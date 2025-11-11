@@ -67,6 +67,11 @@ public class CamelHuskEntity extends CamelEntity {
     }
 
     @Override
+    public boolean canEat() {
+        return false;
+    }
+
+    @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_CAMEL_HUSK_DEATH;
     }
@@ -116,7 +121,7 @@ public class CamelHuskEntity extends CamelEntity {
     }
 
     @Override
-    public float method_76091() {
+    public float getRiderChargingSpeedMultiplier() {
         return 4.0F;
     }
 }

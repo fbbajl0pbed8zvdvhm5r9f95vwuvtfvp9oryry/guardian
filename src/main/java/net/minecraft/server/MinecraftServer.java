@@ -12,6 +12,7 @@ import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 import java.lang.management.ManagementFactory;
@@ -816,15 +817,9 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
                 this.tickStartTimeNanos += l;
 
                 try (Profilers.Scoped scoped = Profilers.using(this.startTickMetrics())) {
+                    this.processPacketsAndTick(bl);
                     Profiler profiler = Profilers.get();
-                    profiler.push("tick");
-                    this.discontinuousFrame.start();
-                    profiler.push("scheduledPacketProcessing");
-                    this.packetApplyBatcher.apply();
-                    profiler.pop();
-                    this.tick(bl ? () -> false : this::shouldKeepTicking);
-                    this.discontinuousFrame.end();
-                    profiler.swap("nextTickWait");
+                    profiler.push("nextTickWait");
                     this.hasJustExecutedTask = true;
                     this.tickEndTimeNanos = Math.max(Util.getMeasuringTimeNano() + l, this.tickStartTimeNanos);
                     this.startTaskPerformanceLog();
@@ -1089,6 +1084,18 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         profiler.pop();
     }
 
+    public void processPacketsAndTick(boolean sprint) {
+        Profiler profiler = Profilers.get();
+        profiler.push("tick");
+        this.discontinuousFrame.start();
+        profiler.push("scheduledPacketProcessing");
+        this.packetApplyBatcher.apply();
+        profiler.pop();
+        this.tick(sprint ? () -> false : this::shouldKeepTicking);
+        this.discontinuousFrame.end();
+        profiler.pop();
+    }
+
     private void runAutosave() {
         this.ticksUntilAutosave = this.getAutosaveInterval();
         LOGGER.debug("Autosave started");
@@ -1203,8 +1210,8 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
         profiler.swap("server gui refresh");
 
-        for (int i = 0; i < this.serverGuiTickables.size(); i++) {
-            this.serverGuiTickables.get(i).run();
+        for (Runnable runnable : this.serverGuiTickables) {
+            runnable.run();
         }
 
         profiler.swap("send chunks");
@@ -1342,7 +1349,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public KeyPair getKeyPair() {
-        return this.keyPair;
+        return Objects.requireNonNull(this.keyPair);
     }
 
     public int getServerPort() {
@@ -1537,10 +1544,6 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     /**
@@ -2029,7 +2032,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     private void dumpClasspath(Path path) throws IOException {
         try (Writer writer = Files.newBufferedWriter(path)) {
             String string = System.getProperty("java.class.path");
-            String string2 = System.getProperty("path.separator");
+            String string2 = File.pathSeparator;
 
             for (String string3 : Splitter.on(string2).split(string)) {
                 writer.write(string3);
@@ -2319,7 +2322,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     }
 
     public void onPacketException(Throwable exception, PacketType<?> type) {
-        this.suppressedExceptionsTracker.onSuppressedException("packet/" + type.toString(), exception);
+        this.suppressedExceptionsTracker.onSuppressedException("packet/" + type, exception);
     }
 
     public BrewingRecipeRegistry getBrewingRecipeRegistry() {

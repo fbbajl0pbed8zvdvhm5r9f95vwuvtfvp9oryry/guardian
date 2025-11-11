@@ -13,6 +13,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.MusicToastMode;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Util;
@@ -33,9 +34,7 @@ public class ToastManager {
 
     public ToastManager(MinecraftClient client, GameOptions gameOptions) {
         this.client = client;
-        if (gameOptions.getShowNowPlayingToast().getValue()) {
-            this.showNowPlayingToast();
-        }
+        this.initMusicToast(gameOptions.getMusicToast().getValue());
     }
 
     public void update() {
@@ -91,7 +90,7 @@ public class ToastManager {
                 entry.draw(context, i);
             }
 
-            if (this.client.options.getShowNowPlayingToast().getValue()
+            if (this.client.options.getMusicToast().getValue().canShowAsToast()
                 && this.nowPlayingToast != null
                 && (this.client.currentScreen == null || !(this.client.currentScreen instanceof GameMenuScreen))) {
                 this.nowPlayingToast.draw(context, i);
@@ -158,20 +157,34 @@ public class ToastManager {
         }
     }
 
-    public void showNowPlayingToast() {
-        this.nowPlayingToast = new ToastManager.Entry<>(new NowPlayingToast(), 0, 0);
-    }
-
-    public void hideNowPlayingToast() {
-        this.nowPlayingToast = null;
-    }
-
     public MinecraftClient getClient() {
         return this.client;
     }
 
     public double getNotificationDisplayTimeMultiplier() {
         return this.client.options.getNotificationDisplayTime().getValue();
+    }
+
+    private void initMusicToast(MusicToastMode toastMode) {
+        switch (toastMode) {
+            case PAUSE:
+            case PAUSE_AND_TOAST:
+                this.nowPlayingToast = new ToastManager.Entry<>(new NowPlayingToast(), 0, 0);
+        }
+    }
+
+    public void onMusicToastModeUpdated(MusicToastMode toastMode) {
+        switch (toastMode) {
+            case PAUSE:
+                this.nowPlayingToast = new ToastManager.Entry<>(new NowPlayingToast(), 0, 0);
+                break;
+            case PAUSE_AND_TOAST:
+                this.nowPlayingToast = new ToastManager.Entry<>(new NowPlayingToast(), 0, 0);
+                this.nowPlayingToast.getInstance().show(this.client.options);
+                break;
+            case NEVER:
+                this.nowPlayingToast = null;
+        }
     }
 
     @Environment(EnvType.CLIENT)

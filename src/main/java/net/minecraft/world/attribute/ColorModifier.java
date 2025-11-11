@@ -20,7 +20,7 @@ public interface ColorModifier<Argument> extends EnvironmentAttributeModifier<In
         }
 
         @Override
-        public Interpolator<Integer> argumentKeyframeLerp(EnvironmentAttribute<Integer> environmentAttribute) {
+        public Interpolator<Integer> argumentKeyframeLerp(EnvironmentAttribute<Integer> attribute) {
             return Interpolator.ofColor();
         }
     };
@@ -40,7 +40,7 @@ public interface ColorModifier<Argument> extends EnvironmentAttributeModifier<In
         }
 
         @Override
-        public Interpolator<ColorModifier.BlendToGrayArg> argumentKeyframeLerp(EnvironmentAttribute<Integer> environmentAttribute) {
+        public Interpolator<ColorModifier.BlendToGrayArg> argumentKeyframeLerp(EnvironmentAttribute<Integer> attribute) {
             return (t, a, b) -> new ColorModifier.BlendToGrayArg(MathHelper.lerp(t, a.brightness, b.brightness), MathHelper.lerp(t, a.factor, b.factor));
         }
     };
@@ -54,7 +54,7 @@ public interface ColorModifier<Argument> extends EnvironmentAttributeModifier<In
         }
 
         @Override
-        default Interpolator<Integer> argumentKeyframeLerp(EnvironmentAttribute<Integer> environmentAttribute) {
+        default Interpolator<Integer> argumentKeyframeLerp(EnvironmentAttribute<Integer> attribute) {
             return Interpolator.ofColor();
         }
     }
@@ -77,7 +77,7 @@ public interface ColorModifier<Argument> extends EnvironmentAttributeModifier<In
         }
 
         @Override
-        default Interpolator<Integer> argumentKeyframeLerp(EnvironmentAttribute<Integer> environmentAttribute) {
+        default Interpolator<Integer> argumentKeyframeLerp(EnvironmentAttribute<Integer> attribute) {
             return Interpolator.ofColor();
         }
     }

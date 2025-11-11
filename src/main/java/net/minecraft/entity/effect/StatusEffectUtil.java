@@ -46,6 +46,12 @@ public final class StatusEffectUtil {
             || entity.hasStatusEffect(StatusEffects.BREATH_OF_THE_NAUTILUS);
     }
 
+    public static boolean canIncreaseAirOnLand(LivingEntity entity) {
+        return !entity.hasStatusEffect(StatusEffects.BREATH_OF_THE_NAUTILUS)
+            || entity.hasStatusEffect(StatusEffects.WATER_BREATHING)
+            || entity.hasStatusEffect(StatusEffects.CONDUIT_POWER);
+    }
+
     public static List<ServerPlayerEntity> addEffectToPlayersWithinDistance(
         ServerWorld world, @Nullable Entity entity, Vec3d origin, double range, StatusEffectInstance statusEffectInstance, int duration
     ) {

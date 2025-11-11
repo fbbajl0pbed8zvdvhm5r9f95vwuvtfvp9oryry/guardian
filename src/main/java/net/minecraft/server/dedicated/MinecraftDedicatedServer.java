@@ -510,11 +510,6 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         }
     }
 
-    @Override
-    public boolean hasGui() {
-        return this.gui != null;
-    }
-
     public int getSpawnProtectionRadius() {
         return this.getProperties().spawnProtection.get();
     }

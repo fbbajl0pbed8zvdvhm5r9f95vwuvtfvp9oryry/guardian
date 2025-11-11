@@ -9,7 +9,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_338$class_12333;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.Alignment;
 import net.minecraft.client.font.TextConsumer;
@@ -98,13 +97,13 @@ public class ChatHud {
         return j;
     }
 
-    public void render(DrawContext context, TextRenderer textRenderer, int currentTick, int mouseX, int mouseY, boolean expanded) {
+    public void render(DrawContext context, TextRenderer textRenderer, int currentTick, int mouseX, int mouseY, boolean interactable) {
         context.getMatrices().pushMatrix();
         this.render(
-            expanded ? new ChatHud.Drawer(context, textRenderer, mouseX, mouseY) : new class_338$class_12333(context),
+            interactable ? new ChatHud.Interactable(context, textRenderer, mouseX, mouseY) : new ChatHud.Hud(context),
             context.getScaledWindowHeight(),
             currentTick,
-            expanded
+            interactable
         );
         context.getMatrices().popMatrix();
     }
@@ -145,7 +144,7 @@ public class ChatHud {
                 }
 
                 int q = this.forEachVisibleLine(opacityRule, new ChatHud.LineConsumer() {
-                    boolean field_63866;
+                    boolean styledCurrentLine;
 
                     @Override
                     public void accept(ChatHudLine.Visible line, int y1, float opacity) {
@@ -153,11 +152,11 @@ public class ChatHud {
                         int jx = ix - n;
                         int kx = ix - o;
                         boolean bl = drawer.text(kx, opacity * g, line.content());
-                        this.field_63866 |= bl;
+                        this.styledCurrentLine |= bl;
                         boolean bl2;
                         if (line.endOfEntry()) {
-                            bl2 = this.field_63866;
-                            this.field_63866 = false;
+                            bl2 = this.styledCurrentLine;
+                            this.styledCurrentLine = false;
                         } else {
                             bl2 = false;
                         }
@@ -441,7 +440,7 @@ public class ChatHud {
 
     @Environment(EnvType.CLIENT)
     public interface Backend {
-        void updatePose(Consumer<Matrix3x2f> consumer);
+        void updatePose(Consumer<Matrix3x2f> transformer);
 
         void fill(int x1, int y1, int x2, int y2, int color);
 
@@ -508,7 +507,82 @@ public class ChatHud {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Drawer implements ChatHud.Backend, Consumer<Style> {
+    static class Forwarder implements ChatHud.Backend {
+        private final TextConsumer drawer;
+
+        public Forwarder(TextConsumer drawer) {
+            this.drawer = drawer;
+        }
+
+        @Override
+        public void updatePose(Consumer<Matrix3x2f> transformer) {
+            TextConsumer.Transformation transformation = this.drawer.getTransformation();
+            Matrix3x2f matrix3x2f = new Matrix3x2f(transformation.pose());
+            transformer.accept(matrix3x2f);
+            this.drawer.setTransformation(transformation.withPose(matrix3x2f));
+        }
+
+        @Override
+        public void fill(int x1, int y1, int x2, int y2, int color) {
+        }
+
+        @Override
+        public boolean text(int y, float opacity, OrderedText text) {
+            this.drawer.text(Alignment.LEFT, 0, y, text);
+            return false;
+        }
+
+        @Override
+        public void indicator(int x1, int y1, int x2, int y2, float opacity, MessageIndicator indicator) {
+        }
+
+        @Override
+        public void indicatorIcon(int left, int bottom, boolean forceDraw, MessageIndicator indicator, MessageIndicator.Icon icon) {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Hud implements ChatHud.Backend {
+        private final DrawContext context;
+        private final TextConsumer textConsumer;
+        private TextConsumer.Transformation transformation;
+
+        public Hud(DrawContext context) {
+            this.context = context;
+            this.textConsumer = context.getTextConsumer(DrawContext.HoverType.NONE, null);
+            this.transformation = this.textConsumer.getTransformation();
+        }
+
+        @Override
+        public void updatePose(Consumer<Matrix3x2f> transformer) {
+            transformer.accept(this.context.getMatrices());
+            this.transformation = this.transformation.withPose(new Matrix3x2f(this.context.getMatrices()));
+        }
+
+        @Override
+        public void fill(int x1, int y1, int x2, int y2, int color) {
+            this.context.fill(x1, y1, x2, y2, color);
+        }
+
+        @Override
+        public boolean text(int y, float opacity, OrderedText text) {
+            this.textConsumer.text(Alignment.LEFT, 0, y, this.transformation.withOpacity(opacity), text);
+            return false;
+        }
+
+        @Override
+        public void indicator(int x1, int y1, int x2, int y2, float opacity, MessageIndicator indicator) {
+            int i = ColorHelper.withAlpha(opacity, indicator.indicatorColor());
+            this.context.fill(x1, y1, x2, y2, i);
+        }
+
+        @Override
+        public void indicatorIcon(int left, int bottom, boolean forceDraw, MessageIndicator indicator, MessageIndicator.Icon icon) {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Interactable implements ChatHud.Backend, Consumer<Style> {
         private final DrawContext context;
         private final TextRenderer textRenderer;
         private final TextConsumer drawer;
@@ -518,7 +592,7 @@ public class ChatHud {
         private final Vector2f untransformedOffset = new Vector2f();
         private @Nullable Style style;
 
-        public Drawer(DrawContext context, TextRenderer textRenderer, int mouseX, int mouseY) {
+        public Interactable(DrawContext context, TextRenderer textRenderer, int mouseX, int mouseY) {
             this.context = context;
             this.textRenderer = textRenderer;
             this.drawer = context.getTextConsumer(DrawContext.HoverType.TOOLTIP_AND_CURSOR, this);
@@ -533,8 +607,8 @@ public class ChatHud {
         }
 
         @Override
-        public void updatePose(Consumer<Matrix3x2f> consumer) {
-            consumer.accept(this.context.getMatrices());
+        public void updatePose(Consumer<Matrix3x2f> transformer) {
+            transformer.accept(this.context.getMatrices());
             this.transformation = this.transformation.withPose(new Matrix3x2f(this.context.getMatrices()));
             this.calculateUntransformedOffset();
         }
@@ -589,41 +663,6 @@ public class ChatHud {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    static class Forwarder implements ChatHud.Backend {
-        private final TextConsumer drawer;
-
-        public Forwarder(TextConsumer drawer) {
-            this.drawer = drawer;
-        }
-
-        @Override
-        public void updatePose(Consumer<Matrix3x2f> consumer) {
-            TextConsumer.Transformation transformation = this.drawer.getTransformation();
-            Matrix3x2f matrix3x2f = new Matrix3x2f(transformation.pose());
-            consumer.accept(matrix3x2f);
-            this.drawer.setTransformation(transformation.withPose(matrix3x2f));
-        }
-
-        @Override
-        public void fill(int x1, int y1, int x2, int y2, int color) {
-        }
-
-        @Override
-        public boolean text(int y, float opacity, OrderedText text) {
-            this.drawer.text(Alignment.LEFT, 0, y, text);
-            return false;
-        }
-
-        @Override
-        public void indicator(int x1, int y1, int x2, int y2, float opacity, MessageIndicator indicator) {
-        }
-
-        @Override
-        public void indicatorIcon(int left, int bottom, boolean forceDraw, MessageIndicator indicator, MessageIndicator.Icon icon) {
-        }
-    }
-
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface LineConsumer {
@@ -633,7 +672,7 @@ public class ChatHud {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface OpacityRule {
-        ChatHud.OpacityRule CONSTANT = visible -> 1.0F;
+        ChatHud.OpacityRule CONSTANT = line -> 1.0F;
 
         static ChatHud.OpacityRule timeBased(int currentTick) {
             return line -> {

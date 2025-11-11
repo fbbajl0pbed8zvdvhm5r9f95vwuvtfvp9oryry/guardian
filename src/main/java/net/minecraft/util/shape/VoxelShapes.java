@@ -13,7 +13,6 @@ import net.minecraft.block.enums.BlockFace;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.math.AxisCycleDirection;
-import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.DirectionTransformation;
@@ -366,11 +365,7 @@ public final class VoxelShapes {
     }
 
     public static Map<Direction.Axis, VoxelShape> createHorizontalAxisShapeMap(VoxelShape shape, Vec3d anchor) {
-        return Maps.newEnumMap(
-            Map.of(
-                Direction.Axis.Z, shape, Direction.Axis.X, transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor)
-            )
-        );
+        return Maps.newEnumMap(Map.of(Direction.Axis.Z, shape, Direction.Axis.X, transform(shape, DirectionTransformation.field_64511, anchor)));
     }
 
     public static Map<Direction.Axis, VoxelShape> createAxisShapeMap(VoxelShape shape) {
@@ -383,63 +378,75 @@ public final class VoxelShapes {
                 Direction.Axis.Z,
                 shape,
                 Direction.Axis.X,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor),
+                transform(shape, DirectionTransformation.field_64511, anchor),
                 Direction.Axis.Y,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R90, AxisRotation.R0), anchor)
+                transform(shape, DirectionTransformation.field_64508, anchor)
             )
         );
     }
 
     public static Map<Direction, VoxelShape> createHorizontalFacingShapeMap(VoxelShape shape) {
-        return createHorizontalFacingShapeMap(shape, BLOCK_CENTER);
+        return createHorizontalFacingShapeMap(shape, DirectionTransformation.IDENTITY, BLOCK_CENTER);
     }
 
-    public static Map<Direction, VoxelShape> createHorizontalFacingShapeMap(VoxelShape shape, Vec3d anchor) {
+    public static Map<Direction, VoxelShape> createHorizontalFacingShapeMap(VoxelShape shape, DirectionTransformation transformation) {
+        return createHorizontalFacingShapeMap(shape, transformation, BLOCK_CENTER);
+    }
+
+    public static Map<Direction, VoxelShape> createHorizontalFacingShapeMap(VoxelShape shape, DirectionTransformation transformation, Vec3d anchor) {
         return Maps.newEnumMap(
             Map.of(
                 Direction.NORTH,
-                shape,
+                transform(shape, transformation),
                 Direction.EAST,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor),
+                transform(shape, DirectionTransformation.field_64511.prepend(transformation), anchor),
                 Direction.SOUTH,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R180), anchor),
+                transform(shape, DirectionTransformation.field_64510.prepend(transformation), anchor),
                 Direction.WEST,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R270), anchor)
+                transform(shape, DirectionTransformation.field_64509.prepend(transformation), anchor)
             )
         );
     }
 
     public static Map<Direction, VoxelShape> createFacingShapeMap(VoxelShape shape) {
-        return createFacingShapeMap(shape, BLOCK_CENTER);
+        return createFacingShapeMap(shape, DirectionTransformation.IDENTITY, BLOCK_CENTER);
     }
 
     public static Map<Direction, VoxelShape> createFacingShapeMap(VoxelShape shape, Vec3d anchor) {
+        return createFacingShapeMap(shape, DirectionTransformation.IDENTITY, anchor);
+    }
+
+    public static Map<Direction, VoxelShape> createFacingShapeMap(VoxelShape shape, DirectionTransformation transformation, Vec3d anchor) {
         return Maps.newEnumMap(
             Map.of(
                 Direction.NORTH,
-                shape,
+                transform(shape, transformation),
                 Direction.EAST,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90), anchor),
+                transform(shape, DirectionTransformation.field_64511.prepend(transformation), anchor),
                 Direction.SOUTH,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R180), anchor),
+                transform(shape, DirectionTransformation.field_64510.prepend(transformation), anchor),
                 Direction.WEST,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R270), anchor),
+                transform(shape, DirectionTransformation.field_64509.prepend(transformation), anchor),
                 Direction.UP,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R270, AxisRotation.R0), anchor),
+                transform(shape, DirectionTransformation.field_64506.prepend(transformation), anchor),
                 Direction.DOWN,
-                transform(shape, DirectionTransformation.fromRotations(AxisRotation.R90, AxisRotation.R0), anchor)
+                transform(shape, DirectionTransformation.field_64508.prepend(transformation), anchor)
             )
         );
     }
 
     public static Map<BlockFace, Map<Direction, VoxelShape>> createBlockFaceHorizontalFacingShapeMap(VoxelShape shape) {
+        return createBlockFaceHorizontalFacingShapeMap(shape, DirectionTransformation.IDENTITY);
+    }
+
+    public static Map<BlockFace, Map<Direction, VoxelShape>> createBlockFaceHorizontalFacingShapeMap(VoxelShape shape, DirectionTransformation transformation) {
         return Map.of(
             BlockFace.WALL,
-            createHorizontalFacingShapeMap(shape),
+            createHorizontalFacingShapeMap(shape, transformation),
             BlockFace.FLOOR,
-            createHorizontalFacingShapeMap(transform(shape, DirectionTransformation.fromRotations(AxisRotation.R270, AxisRotation.R0))),
+            createHorizontalFacingShapeMap(shape, DirectionTransformation.field_64506.prepend(transformation)),
             BlockFace.CEILING,
-            createHorizontalFacingShapeMap(transform(shape, DirectionTransformation.fromRotations(AxisRotation.R90, AxisRotation.R180)))
+            createHorizontalFacingShapeMap(shape, DirectionTransformation.field_64510.prepend(DirectionTransformation.field_64508).prepend(transformation))
         );
     }
 

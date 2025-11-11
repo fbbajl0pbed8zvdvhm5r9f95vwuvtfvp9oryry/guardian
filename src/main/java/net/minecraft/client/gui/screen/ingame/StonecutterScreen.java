@@ -6,6 +6,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.recipe.StonecuttingRecipe;
@@ -60,12 +61,18 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
         int k = (int)(41.0F * this.scrollAmount);
         Identifier identifier = this.shouldScroll() ? SCROLLER_TEXTURE : SCROLLER_DISABLED_TEXTURE;
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i + 119, j + 15 + k, 12, 15);
-        int l = this.x + 52;
-        int m = this.y + 14;
-        int n = this.scrollOffset + 12;
-        this.renderRecipeBackground(context, mouseX, mouseY, l, m, n);
-        this.renderRecipeIcons(context, l, m, n);
+        int l = i + 119;
+        int m = j + 15 + k;
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, l, m, 12, 15);
+        if (mouseX >= l && mouseX < l + 12 && mouseY >= m && mouseY < m + 15) {
+            context.setCursor(this.mouseClicked ? StandardCursors.RESIZE_NS : StandardCursors.POINTING_HAND);
+        }
+
+        int n = this.x + 52;
+        int o = this.y + 14;
+        int p = this.scrollOffset + 12;
+        this.renderRecipeBackground(context, mouseX, mouseY, n, o, p);
+        this.renderRecipeIcons(context, n, o, p);
     }
 
     @Override
@@ -105,7 +112,11 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
                 identifier = RECIPE_TEXTURE;
             }
 
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, k, m - 1, 16, 18);
+            int n = m - 1;
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, k, n, 16, 18);
+            if (mouseX >= k && mouseY >= n && mouseX < k + 16 && mouseY < n + 18) {
+                context.setCursor(StandardCursors.POINTING_HAND);
+            }
         }
     }
 
@@ -125,7 +136,6 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        this.mouseClicked = false;
         if (this.canCraft) {
             int i = this.x + 52;
             int j = this.y + 14;
@@ -164,6 +174,12 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
         } else {
             return super.mouseDragged(click, offsetX, offsetY);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        this.mouseClicked = false;
+        return super.mouseReleased(click);
     }
 
     @Override

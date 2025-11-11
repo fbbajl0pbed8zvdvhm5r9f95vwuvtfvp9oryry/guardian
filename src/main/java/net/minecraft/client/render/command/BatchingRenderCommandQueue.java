@@ -156,7 +156,6 @@ public class BatchingRenderCommandQueue implements RenderCommandQueue {
         MinecraftClient.getInstance()
             .getBakedModelManager()
             .getBlockEntityModelsSupplier()
-            .get()
             .render(state.getBlock(), ItemDisplayContext.NONE, matrices, this.orderedQueueImpl, light, overlay, outlineColor);
     }
 

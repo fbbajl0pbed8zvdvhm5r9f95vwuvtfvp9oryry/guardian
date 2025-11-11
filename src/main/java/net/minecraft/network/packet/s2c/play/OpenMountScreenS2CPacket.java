@@ -7,35 +7,35 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
 
-public class OpenHorseScreenS2CPacket implements Packet<ClientPlayPacketListener> {
-    public static final PacketCodec<PacketByteBuf, OpenHorseScreenS2CPacket> CODEC = Packet.createCodec(
-        OpenHorseScreenS2CPacket::write, OpenHorseScreenS2CPacket::new
+public class OpenMountScreenS2CPacket implements Packet<ClientPlayPacketListener> {
+    public static final PacketCodec<PacketByteBuf, OpenMountScreenS2CPacket> CODEC = Packet.createCodec(
+        OpenMountScreenS2CPacket::write, OpenMountScreenS2CPacket::new
     );
     private final int syncId;
     private final int slotColumnCount;
-    private final int horseId;
+    private final int mountId;
 
-    public OpenHorseScreenS2CPacket(int syncId, int slotColumnCount, int horseId) {
+    public OpenMountScreenS2CPacket(int syncId, int slotColumnCount, int mountId) {
         this.syncId = syncId;
         this.slotColumnCount = slotColumnCount;
-        this.horseId = horseId;
+        this.mountId = mountId;
     }
 
-    private OpenHorseScreenS2CPacket(PacketByteBuf buf) {
+    private OpenMountScreenS2CPacket(PacketByteBuf buf) {
         this.syncId = buf.readSyncId();
         this.slotColumnCount = buf.readVarInt();
-        this.horseId = buf.readInt();
+        this.mountId = buf.readInt();
     }
 
     private void write(PacketByteBuf buf) {
         buf.writeSyncId(this.syncId);
         buf.writeVarInt(this.slotColumnCount);
-        buf.writeInt(this.horseId);
+        buf.writeInt(this.mountId);
     }
 
     @Override
-    public PacketType<OpenHorseScreenS2CPacket> getPacketType() {
-        return PlayPackets.HORSE_SCREEN_OPEN;
+    public PacketType<OpenMountScreenS2CPacket> getPacketType() {
+        return PlayPackets.MOUNT_SCREEN_OPEN;
     }
 
     public void apply(ClientPlayPacketListener clientPlayPacketListener) {
@@ -50,8 +50,8 @@ public class OpenHorseScreenS2CPacket implements Packet<ClientPlayPacketListener
         return this.slotColumnCount;
     }
 
-    public int getHorseId() {
-        return this.horseId;
+    public int getMountId() {
+        return this.mountId;
     }
 }
 

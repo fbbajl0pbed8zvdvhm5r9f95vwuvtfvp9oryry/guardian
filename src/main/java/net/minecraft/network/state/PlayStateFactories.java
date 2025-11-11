@@ -152,7 +152,7 @@ import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.MoveMinecartAlongTrackS2CPacket;
 import net.minecraft.network.packet.s2c.play.NbtQueryResponseS2CPacket;
-import net.minecraft.network.packet.s2c.play.OpenHorseScreenS2CPacket;
+import net.minecraft.network.packet.s2c.play.OpenMountScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenWrittenBookS2CPacket;
 import net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket;
@@ -345,7 +345,7 @@ public class PlayStateFactories {
             .add(PlayPackets.FORGET_LEVEL_CHUNK, UnloadChunkS2CPacket.CODEC)
             .add(PlayPackets.GAME_EVENT, GameStateChangeS2CPacket.CODEC)
             .add(PlayPackets.GAME_TEST_HIGHLIGHT_POS, GameTestHighlightPosS2CPacket.PACKET_CODEC)
-            .add(PlayPackets.HORSE_SCREEN_OPEN, OpenHorseScreenS2CPacket.CODEC)
+            .add(PlayPackets.MOUNT_SCREEN_OPEN, OpenMountScreenS2CPacket.CODEC)
             .add(PlayPackets.HURT_ANIMATION, DamageTiltS2CPacket.CODEC)
             .add(PlayPackets.INITIALIZE_BORDER, WorldBorderInitializeS2CPacket.CODEC)
             .add(CommonPackets.KEEP_ALIVE_S2C, KeepAliveS2CPacket.CODEC)

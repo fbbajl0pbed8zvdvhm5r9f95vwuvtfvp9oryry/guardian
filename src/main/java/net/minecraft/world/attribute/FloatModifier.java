@@ -16,7 +16,7 @@ public interface FloatModifier<Argument> extends EnvironmentAttributeModifier<Fl
         }
 
         @Override
-        public Interpolator<BlendArgument> argumentKeyframeLerp(EnvironmentAttribute<Float> environmentAttribute) {
+        public Interpolator<BlendArgument> argumentKeyframeLerp(EnvironmentAttribute<Float> attribute) {
             return (f, blendArgument, blendArgument2) -> new BlendArgument(
                 MathHelper.lerp(f, blendArgument.value(), blendArgument2.value()), MathHelper.lerp(f, blendArgument.alpha(), blendArgument2.alpha())
             );
@@ -36,7 +36,7 @@ public interface FloatModifier<Argument> extends EnvironmentAttributeModifier<Fl
         }
 
         @Override
-        default Interpolator<Float> argumentKeyframeLerp(EnvironmentAttribute<Float> environmentAttribute) {
+        default Interpolator<Float> argumentKeyframeLerp(EnvironmentAttribute<Float> attribute) {
             return Interpolator.ofFloat();
         }
     }

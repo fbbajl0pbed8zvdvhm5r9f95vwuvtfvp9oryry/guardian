@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.MinecraftServer;
@@ -141,7 +142,7 @@ public class GameRules {
     }
 
     public GameRules(FeatureSet enabledFeatures) {
-        this.rules = ServerGameRules.ofDefault(Registries.GAME_RULE.stream().filter(rule -> rule.getRequiredFeatures().isSubsetOf(enabledFeatures)));
+        this.rules = ServerGameRules.ofDefault(Registries.GAME_RULE.withFeatureFilter(enabledFeatures).streamEntries().map(RegistryEntry::value));
     }
 
     public Stream<GameRule<?>> streamRules() {

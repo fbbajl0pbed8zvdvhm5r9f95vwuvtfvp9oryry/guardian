@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.TranslucentBlock;
 import net.minecraft.client.color.world.BiomeColors;
@@ -27,15 +26,17 @@ import net.minecraft.world.BlockRenderView;
 @Environment(EnvType.CLIENT)
 public class FluidRenderer {
     private static final float FLUID_HEIGHT = 0.8888889F;
-    private final Sprite[] lavaSprites = new Sprite[2];
-    private final Sprite[] waterSprites = new Sprite[2];
-    private Sprite waterOverlaySprite;
+    private final Sprite field_64568;
+    private final Sprite field_64569;
+    private final Sprite field_64570;
+    private final Sprite field_64571;
+    private final Sprite waterOverlaySprite;
 
-    protected void onResourceReload(BlockModels blockModels, SpriteHolder spriteHolder) {
-        this.lavaSprites[0] = blockModels.getModel(Blocks.LAVA.getDefaultState()).particleSprite();
-        this.lavaSprites[1] = spriteHolder.getSprite(ModelBaker.LAVA_FLOW);
-        this.waterSprites[0] = blockModels.getModel(Blocks.WATER.getDefaultState()).particleSprite();
-        this.waterSprites[1] = spriteHolder.getSprite(ModelBaker.WATER_FLOW);
+    public FluidRenderer(SpriteHolder spriteHolder) {
+        this.field_64568 = spriteHolder.getSprite(ModelBaker.field_64594);
+        this.field_64569 = spriteHolder.getSprite(ModelBaker.LAVA_FLOW);
+        this.field_64570 = spriteHolder.getSprite(ModelBaker.field_64595);
+        this.field_64571 = spriteHolder.getSprite(ModelBaker.WATER_FLOW);
         this.waterOverlaySprite = spriteHolder.getSprite(ModelBaker.WATER_OVERLAY);
     }
 
@@ -70,7 +71,8 @@ public class FluidRenderer {
 
     public void render(BlockRenderView world, BlockPos pos, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState) {
         boolean bl = fluidState.isIn(FluidTags.LAVA);
-        Sprite[] sprites = bl ? this.lavaSprites : this.waterSprites;
+        Sprite sprite = bl ? this.field_64568 : this.field_64570;
+        Sprite sprite2 = bl ? this.field_64569 : this.field_64571;
         int i = bl ? 16777215 : BiomeColors.getWaterColor(world, pos);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
@@ -140,7 +142,6 @@ public class FluidRenderer {
                 float kb;
                 float mb;
                 if (vec3d.x == 0.0 && vec3d.z == 0.0) {
-                    Sprite sprite = sprites[0];
                     fb = sprite.getFrameU(0.0F);
                     gb = sprite.getFrameV(0.0F);
                     hb = fb;
@@ -150,7 +151,6 @@ public class FluidRenderer {
                     lb = jb;
                     mb = gb;
                 } else {
-                    Sprite sprite2 = sprites[1];
                     float nb = (float)MathHelper.atan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
                     float ob = MathHelper.sin(nb) * 0.25F;
                     float pb = MathHelper.cos(nb) * 0.25F;
@@ -182,10 +182,10 @@ public class FluidRenderer {
             }
 
             if (bl3) {
-                float dc = sprites[0].getMinU();
-                float ec = sprites[0].getMaxU();
-                float fc = sprites[0].getMinV();
-                float gc = sprites[0].getMaxV();
+                float dc = sprite.getMinU();
+                float ec = sprite.getMaxU();
+                float fc = sprite.getMinV();
+                float gc = sprite.getMaxV();
                 int hc = this.getLight(world, pos.down());
                 float ic = j * f;
                 float jc = j * g;
@@ -246,7 +246,7 @@ public class FluidRenderer {
 
                 if (bl8 && !shouldSkipRendering(direction, Math.max(mc, nc), world.getBlockState(pos.offset(direction)))) {
                     BlockPos blockPos = pos.offset(direction);
-                    Sprite sprite3 = sprites[1];
+                    Sprite sprite3 = sprite2;
                     if (!bl) {
                         Block block = world.getBlockState(blockPos).getBlock();
                         if (block instanceof TranslucentBlock || block instanceof LeavesBlock) {

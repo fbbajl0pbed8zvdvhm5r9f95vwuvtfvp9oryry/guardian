@@ -34,24 +34,24 @@ public class SamplerCache {
         }
     }
 
-    public GpuSampler get(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, boolean bl) {
-        return this.samplers[toIndex(addressModeU, addressModeV, minFilterMode, magFilterMode, bl)];
+    public GpuSampler get(AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilterMode, FilterMode magFilterMode, boolean defaultLineOfDetail) {
+        return this.samplers[toIndex(addressModeU, addressModeV, minFilterMode, magFilterMode, defaultLineOfDetail)];
     }
 
     public GpuSampler get(FilterMode filterMode) {
         return this.get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filterMode, filterMode, false);
     }
 
-    public GpuSampler method_76520(FilterMode filterMode, boolean bl) {
-        return this.get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filterMode, filterMode, bl);
+    public GpuSampler get(FilterMode filterMode, boolean defaultLineOfDetail) {
+        return this.get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, filterMode, filterMode, defaultLineOfDetail);
     }
 
     public GpuSampler getRepeated(FilterMode filterMode) {
         return this.get(AddressMode.REPEAT, AddressMode.REPEAT, filterMode, filterMode, false);
     }
 
-    public GpuSampler method_76521(FilterMode filterMode, boolean bl) {
-        return this.get(AddressMode.REPEAT, AddressMode.REPEAT, filterMode, filterMode, bl);
+    public GpuSampler getRepeated(FilterMode filterMode, boolean defaultLineOfDetail) {
+        return this.get(AddressMode.REPEAT, AddressMode.REPEAT, filterMode, filterMode, defaultLineOfDetail);
     }
 
     public void close() {

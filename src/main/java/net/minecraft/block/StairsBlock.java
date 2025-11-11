@@ -15,7 +15,6 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
-import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.DirectionTransformation;
@@ -38,24 +37,16 @@ public class StairsBlock extends Block implements Waterloggable {
     private static final VoxelShape OUTER_SHAPE = VoxelShapes.union(
         Block.createColumnShape(16.0, 0.0, 8.0), Block.createCuboidShape(0.0, 8.0, 0.0, 8.0, 16.0, 8.0)
     );
-    private static final VoxelShape STRAIGHT_SHAPE = VoxelShapes.union(
-        OUTER_SHAPE, VoxelShapes.transform(OUTER_SHAPE, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90))
-    );
-    private static final VoxelShape INNER_SHAPE = VoxelShapes.union(
-        STRAIGHT_SHAPE, VoxelShapes.transform(STRAIGHT_SHAPE, DirectionTransformation.fromRotations(AxisRotation.R0, AxisRotation.R90))
-    );
+    private static final VoxelShape STRAIGHT_SHAPE = VoxelShapes.union(OUTER_SHAPE, VoxelShapes.transform(OUTER_SHAPE, DirectionTransformation.field_64511));
+    private static final VoxelShape INNER_SHAPE = VoxelShapes.union(STRAIGHT_SHAPE, VoxelShapes.transform(STRAIGHT_SHAPE, DirectionTransformation.field_64511));
     private static final Map<Direction, VoxelShape> OUTER_BOTTOM_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(OUTER_SHAPE);
     private static final Map<Direction, VoxelShape> STRAIGHT_BOTTOM_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(STRAIGHT_SHAPE);
     private static final Map<Direction, VoxelShape> INNER_BOTTOM_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(INNER_SHAPE);
-    private static final Map<Direction, VoxelShape> OUTER_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
-        VoxelShapes.transform(OUTER_SHAPE, DirectionTransformation.INVERT_Y)
-    );
+    private static final Map<Direction, VoxelShape> OUTER_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(OUTER_SHAPE, DirectionTransformation.INVERT_Y);
     private static final Map<Direction, VoxelShape> STRAIGHT_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
-        VoxelShapes.transform(STRAIGHT_SHAPE, DirectionTransformation.INVERT_Y)
+        STRAIGHT_SHAPE, DirectionTransformation.INVERT_Y
     );
-    private static final Map<Direction, VoxelShape> INNER_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(
-        VoxelShapes.transform(INNER_SHAPE, DirectionTransformation.INVERT_Y)
-    );
+    private static final Map<Direction, VoxelShape> INNER_TOP_SHAPES = VoxelShapes.createHorizontalFacingShapeMap(INNER_SHAPE, DirectionTransformation.INVERT_Y);
     private final Block baseBlock;
     protected final BlockState baseBlockState;
 

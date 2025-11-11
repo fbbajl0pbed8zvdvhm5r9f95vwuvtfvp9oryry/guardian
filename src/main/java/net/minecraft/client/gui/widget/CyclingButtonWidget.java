@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Updatable;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
@@ -18,7 +19,9 @@ import net.minecraft.client.option.SimpleOption;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CyclingButtonWidget<T> extends PressableWidget implements Updatable {
@@ -32,8 +35,9 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
     private final Function<T, Text> valueToText;
     private final Function<CyclingButtonWidget<T>, MutableText> narrationMessageFactory;
     private final CyclingButtonWidget.UpdateCallback<T> callback;
-    private final boolean optionTextOmitted;
+    private final CyclingButtonWidget.LabelType labelType;
     private final SimpleOption.TooltipFactory<T> tooltipFactory;
+    private final CyclingButtonWidget.IconGetter<T> icon;
 
     CyclingButtonWidget(
         int x,
@@ -50,7 +54,8 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
         Function<CyclingButtonWidget<T>, MutableText> narrationMessageFactory,
         CyclingButtonWidget.UpdateCallback<T> callback,
         SimpleOption.TooltipFactory<T> tooltipFactory,
-        boolean optionTextOmitted
+        CyclingButtonWidget.LabelType labelType,
+        CyclingButtonWidget.IconGetter<T> icon
     ) {
         super(x, y, width, height, message);
         this.optionText = optionText;
@@ -61,15 +66,24 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
         this.valueToText = valueToText;
         this.narrationMessageFactory = narrationMessageFactory;
         this.callback = callback;
-        this.optionTextOmitted = optionTextOmitted;
+        this.labelType = labelType;
         this.tooltipFactory = tooltipFactory;
+        this.icon = icon;
         this.refreshTooltip();
     }
 
     @Override
     protected void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.drawButton(context);
-        this.drawLabel(context.getHoverListener(this, DrawContext.HoverType.NONE));
+        Identifier identifier = this.icon.apply(this, this.getValue());
+        if (identifier != null) {
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+        } else {
+            this.drawButton(context);
+        }
+
+        if (this.labelType != CyclingButtonWidget.LabelType.HIDE) {
+            this.drawLabel(context.getHoverListener(this, DrawContext.HoverType.NONE));
+        }
     }
 
     private void refreshTooltip() {
@@ -132,7 +146,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
     }
 
     private Text composeText(T value) {
-        return this.optionTextOmitted ? this.valueToText.apply(value) : this.composeGenericOptionText(value);
+        return this.labelType == CyclingButtonWidget.LabelType.VALUE ? this.valueToText.apply(value) : this.composeGenericOptionText(value);
     }
 
     private MutableText composeGenericOptionText(T value) {
@@ -170,7 +184,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
      * "Option: Value".
      */
     public MutableText getGenericNarrationMessage() {
-        return getNarrationMessage(this.optionTextOmitted ? this.composeGenericOptionText(this.value) : this.getMessage());
+        return getNarrationMessage(this.labelType == CyclingButtonWidget.LabelType.VALUE ? this.composeGenericOptionText(this.value) : this.getMessage());
     }
 
     public static <T> CyclingButtonWidget.Builder<T> builder(Function<T, Text> valueToText, Supplier<T> valueSupplier) {
@@ -219,9 +233,10 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
         private final Supplier<T> valueSupplier;
         private final Function<T, Text> valueToText;
         private SimpleOption.TooltipFactory<T> tooltipFactory = value -> null;
+        private CyclingButtonWidget.IconGetter<T> icon = (button, value) -> null;
         private Function<CyclingButtonWidget<T>, MutableText> narrationMessageFactory = CyclingButtonWidget::getGenericNarrationMessage;
         private CyclingButtonWidget.Values<T> values = CyclingButtonWidget.Values.of(ImmutableList.of());
-        private boolean optionTextOmitted;
+        private CyclingButtonWidget.LabelType labelType = CyclingButtonWidget.LabelType.NAME_AND_VALUE;
 
         /**
          * Creates a builder.
@@ -298,8 +313,13 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
             return this;
         }
 
-        public CyclingButtonWidget.Builder<T> optionTextOmitted(boolean optionTextOmitted) {
-            this.optionTextOmitted = optionTextOmitted;
+        public CyclingButtonWidget.Builder<T> icon(CyclingButtonWidget.IconGetter<T> icon) {
+            this.icon = icon;
+            return this;
+        }
+
+        public CyclingButtonWidget.Builder<T> labelType(CyclingButtonWidget.LabelType labelType) {
+            this.labelType = labelType;
             return this;
         }
 
@@ -308,7 +328,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
          * for its text, such as showing "Jump Mode" than "Mode: Jump Mode".
          */
         public CyclingButtonWidget.Builder<T> omitKeyText() {
-            return this.optionTextOmitted(true);
+            return this.labelType(CyclingButtonWidget.LabelType.VALUE);
         }
 
         public CyclingButtonWidget<T> build(Text optionText, CyclingButtonWidget.UpdateCallback<T> callback) {
@@ -334,7 +354,7 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
             T object = this.valueSupplier.get();
             int i = list.indexOf(object);
             Text text = this.valueToText.apply(object);
-            Text text2 = this.optionTextOmitted ? text : ScreenTexts.composeGenericOptionText(optionText, text);
+            Text text2 = this.labelType == CyclingButtonWidget.LabelType.VALUE ? text : ScreenTexts.composeGenericOptionText(optionText, text);
             return new CyclingButtonWidget<>(
                 x,
                 y,
@@ -350,9 +370,23 @@ public class CyclingButtonWidget<T> extends PressableWidget implements Updatable
                 this.narrationMessageFactory,
                 callback,
                 this.tooltipFactory,
-                this.optionTextOmitted
+                this.labelType,
+                this.icon
             );
         }
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface IconGetter<T> {
+        @Nullable Identifier apply(CyclingButtonWidget<T> button, T value);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum LabelType {
+        NAME_AND_VALUE,
+        VALUE,
+        HIDE;
     }
 
     @FunctionalInterface

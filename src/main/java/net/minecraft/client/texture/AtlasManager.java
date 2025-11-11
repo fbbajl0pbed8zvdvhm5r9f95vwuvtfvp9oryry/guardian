@@ -1,5 +1,6 @@
 package net.minecraft.client.texture;
 
+import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -19,15 +20,17 @@ import net.minecraft.resource.ResourceReloader;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Atlases;
 import net.minecraft.util.Identifier;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class AtlasManager implements ResourceReloader, SpriteHolder, AutoCloseable {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final List<AtlasManager.Metadata> ATLAS_METADATA = List.of(
         new AtlasManager.Metadata(TexturedRenderLayers.ARMOR_TRIMS_ATLAS_TEXTURE, Atlases.ARMOR_TRIMS, false),
         new AtlasManager.Metadata(TexturedRenderLayers.BANNER_PATTERNS_ATLAS_TEXTURE, Atlases.BANNER_PATTERNS, false),
         new AtlasManager.Metadata(TexturedRenderLayers.BEDS_ATLAS_TEXTURE, Atlases.BEDS, false),
         new AtlasManager.Metadata(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Atlases.BLOCKS, true),
-        new AtlasManager.Metadata(SpriteAtlasTexture.field_64467, Atlases.field_64477, false),
+        new AtlasManager.Metadata(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE, Atlases.ITEMS, false),
         new AtlasManager.Metadata(TexturedRenderLayers.CHEST_ATLAS_TEXTURE, Atlases.CHESTS, false),
         new AtlasManager.Metadata(TexturedRenderLayers.DECORATED_POT_ATLAS_TEXTURE, Atlases.DECORATED_POT, false),
         new AtlasManager.Metadata(TexturedRenderLayers.GUI_ATLAS_TEXTURE, Atlases.GUI, false, Set.of(GuiResourceMetadata.SERIALIZER)),
@@ -127,9 +130,28 @@ public class AtlasManager implements ResourceReloader, SpriteHolder, AutoCloseab
                 entry.preparations.completeExceptionally(throwable);
             }
         }));
-        return stitch.readyForUpload
-            .thenCompose(reloadSynchronizer::whenPrepared)
-            .thenAcceptAsync(object -> this.sprites = stitch.createSpriteMap(), applyExecutor);
+        return stitch.readyForUpload.thenCompose(reloadSynchronizer::whenPrepared).thenAcceptAsync(v -> this.logDuplicates(stitch), applyExecutor);
+    }
+
+    private void logDuplicates(AtlasManager.Stitch stitch) {
+        this.sprites = stitch.createSpriteMap();
+        Map<Identifier, Sprite> map = new HashMap<>();
+        this.sprites
+            .forEach(
+                (id, sprite) -> {
+                    if (!id.getTextureId().equals(MissingSprite.getMissingSpriteId())) {
+                        Sprite sprite2 = map.putIfAbsent(id.getTextureId(), sprite);
+                        if (sprite2 != null) {
+                            LOGGER.warn(
+                                "Duplicate sprite {} from atlas {}, already defined in atlas {}. This will be rejected in a future version",
+                                id.getTextureId(),
+                                id.getAtlasId(),
+                                sprite2.getAtlasId()
+                            );
+                        }
+                    }
+                }
+            );
     }
 
     @Environment(EnvType.CLIENT)

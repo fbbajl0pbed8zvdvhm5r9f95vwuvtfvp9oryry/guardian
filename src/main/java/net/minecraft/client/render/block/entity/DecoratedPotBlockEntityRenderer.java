@@ -2,7 +2,7 @@ package net.minecraft.client.render.block.entity;
 
 import java.util.EnumSet;
 import java.util.Optional;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DecoratedPotPatterns;
@@ -36,7 +36,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -247,11 +247,11 @@ public class DecoratedPotBlockEntityRenderer implements BlockEntityRenderer<Deco
         );
     }
 
-    public void collectVertices(Set<Vector3f> vertices) {
+    public void collectVertices(Consumer<Vector3fc> consumer) {
         MatrixStack matrixStack = new MatrixStack();
-        this.neck.collectVertices(matrixStack, vertices);
-        this.top.collectVertices(matrixStack, vertices);
-        this.bottom.collectVertices(matrixStack, vertices);
+        this.neck.collectVertices(matrixStack, consumer);
+        this.top.collectVertices(matrixStack, consumer);
+        this.bottom.collectVertices(matrixStack, consumer);
     }
 }
 

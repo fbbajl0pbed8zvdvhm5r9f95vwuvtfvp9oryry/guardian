@@ -32,7 +32,7 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
     private static final int field_64202 = 15;
     final LanguageManager languageManager;
     private LanguageOptionsScreen.@Nullable LanguageSelectionListWidget languageSelectionList;
-    private @Nullable TextFieldWidget field_64430;
+    private @Nullable TextFieldWidget searchBox;
 
     public LanguageOptionsScreen(Screen parent, GameOptions options, LanguageManager languageManager) {
         super(parent, options, Text.translatable("options.language.title"));
@@ -45,11 +45,11 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addHeader(DirectionalLayoutWidget.vertical().spacing(4));
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
-        this.field_64430 = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
-        this.field_64430.setPlaceholder(SEARCH_TEXT);
-        this.field_64430.setChangedListener(string -> {
+        this.searchBox = directionalLayoutWidget.add(new TextFieldWidget(this.textRenderer, 0, 0, 200, 15, Text.empty()));
+        this.searchBox.setPlaceholder(SEARCH_TEXT);
+        this.searchBox.setChangedListener(search -> {
             if (this.languageSelectionList != null) {
-                this.languageSelectionList.setSearch(string);
+                this.languageSelectionList.setSearch(search);
             }
         });
         this.layout.setHeaderHeight((int)(12.0 + 9.0 + 15.0));
@@ -57,8 +57,8 @@ public class LanguageOptionsScreen extends GameOptionsScreen {
 
     @Override
     protected void setInitialFocus() {
-        if (this.field_64430 != null) {
-            this.setInitialFocus(this.field_64430);
+        if (this.searchBox != null) {
+            this.setInitialFocus(this.searchBox);
         } else {
             super.setInitialFocus();
         }

@@ -436,7 +436,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                         serverWorld2.sendEntityStatus(this, EntityStatuses.ADD_BUBBLE_PARTICLES);
                         this.damage(serverWorld2, this.getDamageSources().drown(), 2.0F);
                     }
-                } else if (this.getAir() < this.getMaxAir() && !this.hasStatusEffect(StatusEffects.BREATH_OF_THE_NAUTILUS)) {
+                } else if (this.getAir() < this.getMaxAir() && StatusEffectUtil.canIncreaseAirOnLand(this)) {
                     this.setAir(this.getNextAirOnLand(this.getAir()));
                 }
 
@@ -1483,7 +1483,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             if (this instanceof ServerPlayerEntity serverPlayerEntity) {
                 serverPlayerEntity.incrementStat(Stats.USED.getOrCreateStat(itemStack.getItem()));
                 Criteria.USED_TOTEM.trigger(serverPlayerEntity, itemStack);
-                this.emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                itemStack.emitUseGameEvent(this, GameEvent.ITEM_INTERACT_FINISH);
             }
 
             this.setHealth(1.0F);
@@ -1730,7 +1730,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     public void takeKnockback(double strength, double x, double z) {
         strength *= 1.0 - this.getAttributeValue(EntityAttributes.KNOCKBACK_RESISTANCE);
         if (!(strength <= 0.0)) {
-            this.field_64356 = true;
+            this.velocityDirty = true;
             Vec3d vec3d = this.getVelocity();
 
             while (x * x + z * z < 1.0E-5F) {
@@ -2419,7 +2419,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 this.addVelocityInternal(new Vec3d(-MathHelper.sin(g) * 0.2, 0.0, MathHelper.cos(g) * 0.2));
             }
 
-            this.field_64356 = true;
+            this.velocityDirty = true;
         }
     }
 
@@ -2891,7 +2891,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         }
     }
 
-    public int method_76444() {
+    public int getPiercedEntityCount() {
         return this.piercingCooldowns == null ? 0 : this.piercingCooldowns.size();
     }
 
@@ -3522,7 +3522,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             if (!this.getEntityWorld().isClient()) {
                 this.setLivingFlag(USING_ITEM_FLAG, true);
                 this.setLivingFlag(OFF_HAND_ACTIVE_FLAG, hand == Hand.OFF_HAND);
-                this.emitGameEvent(GameEvent.ITEM_INTERACT_START);
+                this.activeItemStack.emitUseGameEvent(this, GameEvent.ITEM_INTERACT_START);
                 if (this.activeItemStack.contains(DataComponentTypes.KINETIC_WEAPON)) {
                     this.piercingCooldowns = new Object2LongOpenHashMap<>();
                 }
@@ -3634,7 +3634,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             this.piercingCooldowns = null;
             this.setLivingFlag(USING_ITEM_FLAG, false);
             if (bl) {
-                this.emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                this.activeItemStack.emitUseGameEvent(this, GameEvent.ITEM_INTERACT_FINISH);
             }
         }
 
@@ -3812,7 +3812,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.setPositionInBed(pos);
         this.setSleepingPosition(pos);
         this.setVelocity(Vec3d.ZERO);
-        this.field_64356 = true;
+        this.velocityDirty = true;
     }
 
     private void setPositionInBed(BlockPos pos) {

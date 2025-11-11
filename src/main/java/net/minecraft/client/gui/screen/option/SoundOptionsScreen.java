@@ -23,7 +23,7 @@ public class SoundOptionsScreen extends GameOptionsScreen {
         this.body.addAll(this.getVolumeOptions());
         this.body.addSingleOptionEntry(this.gameOptions.getSoundDevice());
         this.body.addAll(this.gameOptions.getShowSubtitles(), this.gameOptions.getDirectionalAudio());
-        this.body.addAll(this.gameOptions.getMusicFrequency(), this.gameOptions.getShowNowPlayingToast());
+        this.body.addAll(this.gameOptions.getMusicFrequency(), this.gameOptions.getMusicToast());
     }
 
     private SimpleOption<?>[] getVolumeOptions() {

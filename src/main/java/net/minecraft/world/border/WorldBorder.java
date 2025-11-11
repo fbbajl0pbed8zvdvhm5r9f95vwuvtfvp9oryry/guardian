@@ -527,7 +527,7 @@ public class WorldBorder extends PersistentState {
         long lerpTime,
         double lerpTarget
     ) {
-        public static final WorldBorder.Properties DEFAULT = new WorldBorder.Properties(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
+        public static final WorldBorder.Properties DEFAULT = new WorldBorder.Properties(0.0, 0.0, 0.2, 5.0, 5, 300, 5.999997E7F, 0L, 0.0);
         public static final Codec<WorldBorder.Properties> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.doubleRange(-2.9999984E7, 2.9999984E7).fieldOf("center_x").forGetter(WorldBorder.Properties::centerX),

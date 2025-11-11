@@ -67,7 +67,7 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
 
     Codec<Argument> argumentCodec(EnvironmentAttribute<Subject> attribute);
 
-    Interpolator<Argument> argumentKeyframeLerp(EnvironmentAttribute<Subject> environmentAttribute);
+    Interpolator<Argument> argumentKeyframeLerp(EnvironmentAttribute<Subject> attribute);
 
     record OverrideModifier<Value>() implements EnvironmentAttributeModifier<Value, Value> {
         static final EnvironmentAttributeModifier.OverrideModifier<?> INSTANCE = new EnvironmentAttributeModifier.OverrideModifier();
@@ -83,8 +83,8 @@ public interface EnvironmentAttributeModifier<Subject, Argument> {
         }
 
         @Override
-        public Interpolator<Value> argumentKeyframeLerp(EnvironmentAttribute<Value> environmentAttribute) {
-            return environmentAttribute.getType().keyframeLerp();
+        public Interpolator<Value> argumentKeyframeLerp(EnvironmentAttribute<Value> attribute) {
+            return attribute.getType().keyframeLerp();
         }
     }
 

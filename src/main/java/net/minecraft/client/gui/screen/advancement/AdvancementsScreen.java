@@ -138,7 +138,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         context.createNewRootLayer();
         this.drawAdvancementTree(context, i, j);
         context.createNewRootLayer();
-        this.drawWindow(context, i, j);
+        this.drawWindow(context, i, j, mouseX, mouseY);
         if (this.movingTab && this.selectedTab != null) {
             if (this.selectedTab.canScrollHorizontally() && this.selectedTab.canScrollVertically()) {
                 context.setCursor(StandardCursors.RESIZE_ALL);
@@ -196,11 +196,11 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         }
     }
 
-    public void drawWindow(DrawContext context, int x, int y) {
+    public void drawWindow(DrawContext context, int x, int y, int mouseX, int mouseY) {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, WINDOW_TEXTURE, x, y, 0.0F, 0.0F, 252, 140, 256, 256);
         if (this.tabs.size() > 1) {
             for (AdvancementTab advancementTab : this.tabs.values()) {
-                advancementTab.drawBackground(context, x, y, advancementTab == this.selectedTab);
+                advancementTab.drawBackground(context, x, y, mouseX, mouseY, advancementTab == this.selectedTab);
             }
 
             for (AdvancementTab advancementTab2 : this.tabs.values()) {

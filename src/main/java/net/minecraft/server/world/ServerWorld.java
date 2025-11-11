@@ -729,14 +729,14 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         Chunk chunk = this.getChunk(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()), ChunkStatus.FULL, false);
         if (chunk != null) {
             l = chunk.getInhabitedTime();
-            f = this.method_76332(pos);
+            f = this.getMoonSize(pos);
         }
 
         return new LocalDifficulty(this.getDifficulty(), this.getTimeOfDay(), l, f);
     }
 
-    public float method_76332(BlockPos blockPos) {
-        MoonPhase moonPhase = this.environmentAttributeAccess.getAttributeValue(EnvironmentAttributes.MOON_PHASE_VISUAL, blockPos);
+    public float getMoonSize(BlockPos pos) {
+        MoonPhase moonPhase = this.environmentAttributeAccess.getAttributeValue(EnvironmentAttributes.MOON_PHASE_VISUAL, pos);
         return DimensionType.MOON_SIZES[moonPhase.getIndex()];
     }
 

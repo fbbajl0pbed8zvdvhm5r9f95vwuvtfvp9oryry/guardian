@@ -157,16 +157,17 @@ public class BookScreen extends Screen {
             return true;
         }
 
-        switch (input.key()) {
-            case 266:
+        return switch (input.key()) {
+            case 266 -> {
                 this.previousPageButton.onPress(input);
-                return true;
-            case 267:
+                yield true;
+            }
+            case 267 -> {
                 this.nextPageButton.onPress(input);
-                return true;
-            default:
-                return false;
-        }
+                yield true;
+            }
+            default -> false;
+        };
     }
 
     @Override

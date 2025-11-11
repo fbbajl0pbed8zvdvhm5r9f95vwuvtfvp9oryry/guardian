@@ -121,7 +121,7 @@ import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.MoveMinecartAlongTrackS2CPacket;
 import net.minecraft.network.packet.s2c.play.NbtQueryResponseS2CPacket;
-import net.minecraft.network.packet.s2c.play.OpenHorseScreenS2CPacket;
+import net.minecraft.network.packet.s2c.play.OpenMountScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenWrittenBookS2CPacket;
 import net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket;
@@ -222,7 +222,7 @@ public class PlayPackets {
     public static final PacketType<UnloadChunkS2CPacket> FORGET_LEVEL_CHUNK = s2c("forget_level_chunk");
     public static final PacketType<GameStateChangeS2CPacket> GAME_EVENT = s2c("game_event");
     public static final PacketType<GameTestHighlightPosS2CPacket> GAME_TEST_HIGHLIGHT_POS = s2c("game_test_highlight_pos");
-    public static final PacketType<OpenHorseScreenS2CPacket> HORSE_SCREEN_OPEN = s2c("horse_screen_open");
+    public static final PacketType<OpenMountScreenS2CPacket> MOUNT_SCREEN_OPEN = s2c("mount_screen_open");
     public static final PacketType<DamageTiltS2CPacket> HURT_ANIMATION = s2c("hurt_animation");
     public static final PacketType<WorldBorderInitializeS2CPacket> INITIALIZE_BORDER = s2c("initialize_border");
     public static final PacketType<ChunkDataS2CPacket> LEVEL_CHUNK_WITH_LIGHT = s2c("level_chunk_with_light");

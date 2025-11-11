@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -136,6 +137,17 @@ public class GameModeSwitcherScreen extends Screen {
             return true;
         } else {
             return super.keyReleased(input);
+        }
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        if (this.client.options.debugModifierKey.matchesMouse(click)) {
+            this.apply();
+            this.client.setScreen(null);
+            return true;
+        } else {
+            return super.mouseReleased(click);
         }
     }
 

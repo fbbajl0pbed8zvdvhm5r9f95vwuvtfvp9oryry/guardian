@@ -1,61 +1,65 @@
 package net.minecraft.client.render.model;
 
+import java.util.EnumMap;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.Direction;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public enum CubeFace {
     DOWN(
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH)
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MAX_Z)
     ),
     UP(
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH)
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MIN_Z)
     ),
     NORTH(
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH)
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MIN_Z)
     ),
     SOUTH(
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH)
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MAX_Z)
     ),
     WEST(
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH)
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MIN_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MAX_Z)
     ),
     EAST(
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
-        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH)
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MAX_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MIN_Y, CubeFace.class_12350.MIN_Z),
+        new CubeFace.Corner(CubeFace.class_12350.MAX_X, CubeFace.class_12350.MAX_Y, CubeFace.class_12350.MIN_Z)
     );
 
-    private static final CubeFace[] DIRECTION_LOOKUP = Util.make(new CubeFace[6], lookup -> {
-        lookup[CubeFace.DirectionIds.DOWN] = DOWN;
-        lookup[CubeFace.DirectionIds.UP] = UP;
-        lookup[CubeFace.DirectionIds.NORTH] = NORTH;
-        lookup[CubeFace.DirectionIds.SOUTH] = SOUTH;
-        lookup[CubeFace.DirectionIds.WEST] = WEST;
-        lookup[CubeFace.DirectionIds.EAST] = EAST;
+    private static final Map<Direction, CubeFace> DIRECTION_LOOKUP = Util.make(new EnumMap<>(Direction.class), enumMap -> {
+        enumMap.put(Direction.DOWN, DOWN);
+        enumMap.put(Direction.UP, UP);
+        enumMap.put(Direction.NORTH, NORTH);
+        enumMap.put(Direction.SOUTH, SOUTH);
+        enumMap.put(Direction.WEST, WEST);
+        enumMap.put(Direction.EAST, EAST);
     });
     private final CubeFace.Corner[] corners;
 
     public static CubeFace getFace(Direction direction) {
-        return DIRECTION_LOOKUP[direction.getIndex()];
+        return DIRECTION_LOOKUP.get(direction);
     }
 
     CubeFace(final CubeFace.Corner... corners) {
@@ -67,26 +71,44 @@ public enum CubeFace {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Corner {
-        public final int xSide;
-        public final int ySide;
-        public final int zSide;
-
-        Corner(int xSide, int ySide, int zSide) {
-            this.xSide = xSide;
-            this.ySide = ySide;
-            this.zSide = zSide;
+    public record Corner(CubeFace.class_12350 xSide, CubeFace.class_12350 ySide, CubeFace.class_12350 zSide) {
+        public Vector3f method_76646(Vector3fc vector3fc, Vector3fc vector3fc2) {
+            return new Vector3f(
+                this.xSide.method_76645(vector3fc, vector3fc2), this.ySide.method_76645(vector3fc, vector3fc2), this.zSide.method_76645(vector3fc, vector3fc2)
+            );
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class DirectionIds {
-        public static final int SOUTH = Direction.SOUTH.getIndex();
-        public static final int UP = Direction.UP.getIndex();
-        public static final int EAST = Direction.EAST.getIndex();
-        public static final int NORTH = Direction.NORTH.getIndex();
-        public static final int DOWN = Direction.DOWN.getIndex();
-        public static final int WEST = Direction.WEST.getIndex();
+    public enum class_12350 {
+        MIN_X,
+        MIN_Y,
+        MIN_Z,
+        MAX_X,
+        MAX_Y,
+        MAX_Z;
+
+        public float method_76645(Vector3fc vector3fc, Vector3fc vector3fc2) {
+            return switch (this) {
+                case MIN_X -> vector3fc.x();
+                case MIN_Y -> vector3fc.y();
+                case MIN_Z -> vector3fc.z();
+                case MAX_X -> vector3fc2.x();
+                case MAX_Y -> vector3fc2.y();
+                case MAX_Z -> vector3fc2.z();
+            };
+        }
+
+        public float method_76644(float f, float g, float h, float i, float j, float k) {
+            return switch (this) {
+                case MIN_X -> f;
+                case MIN_Y -> g;
+                case MIN_Z -> h;
+                case MAX_X -> i;
+                case MAX_Y -> j;
+                case MAX_Z -> k;
+            };
+        }
     }
 }
 

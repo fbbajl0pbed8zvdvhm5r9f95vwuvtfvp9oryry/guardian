@@ -83,7 +83,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.statusEffectsDisplay.method_75368(context, mouseX, mouseY);
+        this.statusEffectsDisplay.render(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, deltaTicks);
         this.mouseX = mouseX;
         this.mouseY = mouseY;

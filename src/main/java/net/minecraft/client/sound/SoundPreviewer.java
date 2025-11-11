@@ -12,7 +12,7 @@ public final class SoundPreviewer {
     private static @Nullable SoundInstance currentSoundPreview;
     private static @Nullable SoundCategory category;
 
-    public static void preview(SoundManager manager, SoundCategory category, float pitch) {
+    public static void preview(SoundManager manager, SoundCategory category, float volume) {
         stopPreviewOfOtherCategory(manager, category);
         if (canPlaySound(manager)) {
             SoundEvent soundEvent = switch (category) {
@@ -27,7 +27,7 @@ public final class SoundPreviewer {
                 default -> SoundEvents.INTENTIONALLY_EMPTY;
             };
             if (soundEvent != SoundEvents.INTENTIONALLY_EMPTY) {
-                currentSoundPreview = PositionedSoundInstance.master(soundEvent, 1.0F, pitch);
+                currentSoundPreview = PositionedSoundInstance.master(soundEvent, 1.0F, volume);
                 manager.play(currentSoundPreview);
             }
         }

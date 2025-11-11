@@ -16,7 +16,6 @@ import net.minecraft.entity.passive.FrogEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.Vec3d;
 
 public class FrogEatEntityTask extends MultiTickTask<FrogEntity> {
     public static final int RUN_TIME = 100;
@@ -30,7 +29,6 @@ public class FrogEatEntityTask extends MultiTickTask<FrogEntity> {
     private int moveToTargetTick;
     private final SoundEvent tongueSound;
     private final SoundEvent eatSound;
-    private Vec3d targetPos;
     private FrogEatEntityTask.Phase phase = FrogEatEntityTask.Phase.DONE;
 
     public FrogEatEntityTask(SoundEvent tongueSound, SoundEvent eatSound) {
@@ -106,7 +104,6 @@ public class FrogEatEntityTask extends MultiTickTask<FrogEntity> {
                     serverWorld.playSoundFromEntity(null, frogEntity, this.tongueSound, SoundCategory.NEUTRAL, 2.0F, 1.0F);
                     frogEntity.setPose(EntityPose.USING_TONGUE);
                     livingEntity.setVelocity(livingEntity.getEntityPos().relativize(frogEntity.getEntityPos()).normalize().multiply(0.75));
-                    this.targetPos = livingEntity.getEntityPos();
                     this.eatTick = 0;
                     this.phase = FrogEatEntityTask.Phase.CATCH_ANIMATION;
                 } else if (this.moveToTargetTick <= 0) {

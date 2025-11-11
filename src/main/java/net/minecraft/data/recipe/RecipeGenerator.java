@@ -2,6 +2,7 @@ package net.minecraft.data.recipe;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -638,10 +639,14 @@ public abstract class RecipeGenerator {
             .forEach(
                 (unwaxed, waxed) -> {
                     if (waxed.getRequiredFeatures().isSubsetOf(enabledFeatures)) {
-                        this.createShapeless(RecipeCategory.BUILDING_BLOCKS, waxed)
+                        Pair<RecipeCategory, String> pair = HoneycombItem.WAXED_RECIPE_GROUPS
+                            .getOrDefault(waxed, Pair.of(RecipeCategory.BUILDING_BLOCKS, getItemPath(waxed)));
+                        RecipeCategory recipeCategory = pair.getFirst();
+                        String string = pair.getSecond();
+                        this.createShapeless(recipeCategory, waxed)
                             .input(unwaxed)
                             .input(Items.HONEYCOMB)
-                            .group(getItemPath(waxed))
+                            .group(string)
                             .criterion(hasItem(unwaxed), this.conditionsFromItem(unwaxed))
                             .offerTo(this.exporter, convertBetween(waxed, Items.HONEYCOMB));
                     }
@@ -655,6 +660,7 @@ public abstract class RecipeGenerator {
             .pattern(" M ")
             .pattern("M M")
             .pattern(" M ")
+            .group(getItemPath(output))
             .criterion(hasItem(input), this.conditionsFromItem(input))
             .offerTo(this.exporter);
     }
@@ -667,6 +673,17 @@ public abstract class RecipeGenerator {
             .pattern(" C ")
             .pattern("CBC")
             .pattern(" R ")
+            .criterion(hasItem(input), this.conditionsFromItem(input))
+            .group(getItemPath(output))
+            .offerTo(this.exporter);
+    }
+
+    protected void offerWaxedChiseledCopperRecipe(Block output, Block input) {
+        this.createShaped(RecipeCategory.BUILDING_BLOCKS, output, 2)
+            .input('M', input)
+            .pattern(" M ")
+            .pattern(" M ")
+            .group(getItemPath(output))
             .criterion(hasItem(input), this.conditionsFromItem(input))
             .offerTo(this.exporter);
     }

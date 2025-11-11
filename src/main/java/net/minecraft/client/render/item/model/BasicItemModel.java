@@ -20,7 +20,6 @@ import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.tint.TintSource;
 import net.minecraft.client.render.item.tint.TintSourceTypes;
 import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.render.model.BakedQuadFactory;
 import net.minecraft.client.render.model.BakedSimpleModel;
 import net.minecraft.client.render.model.Baker;
 import net.minecraft.client.render.model.ModelRotation;
@@ -36,7 +35,7 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -54,7 +53,7 @@ public class BasicItemModel implements ItemModel {
     };
     private final List<TintSource> tints;
     private final List<BakedQuad> quads;
-    private final Supplier<Vector3f[]> vector;
+    private final Supplier<Vector3fc[]> vector;
     private final ModelSettings settings;
     private final boolean animated;
     private final Function<ItemStack, RenderLayer> field_64461;
@@ -77,14 +76,16 @@ public class BasicItemModel implements ItemModel {
         this.animated = bl;
     }
 
-    public static Vector3f[] bakeQuads(List<BakedQuad> quads) {
-        Set<Vector3f> set = new HashSet<>();
+    public static Vector3fc[] bakeQuads(List<BakedQuad> quads) {
+        Set<Vector3fc> set = new HashSet<>();
 
         for (BakedQuad bakedQuad : quads) {
-            BakedQuadFactory.calculatePosition(bakedQuad.vertexData(), set::add);
+            for (int i = 0; i < 4; i++) {
+                set.add(bakedQuad.method_76648(i));
+            }
         }
 
-        return set.toArray(Vector3f[]::new);
+        return set.toArray(Vector3fc[]::new);
     }
 
     @Override
@@ -140,7 +141,7 @@ public class BasicItemModel implements ItemModel {
             }
         }
 
-        if (identifier.equals(SpriteAtlasTexture.field_64467)) {
+        if (identifier.equals(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE)) {
             return field_64459;
         } else if (identifier.equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)) {
             return field_64460;

@@ -35,7 +35,7 @@ public class PlayerLikeEntity extends LivingEntity {
         )
         .put(EntityPose.DYING, EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(1.62F))
         .build();
-    protected static final TrackedData<Arm> MAIN_ARM_ID = DataTracker.registerData(PlayerLikeEntity.class, TrackedDataHandlerRegistry.field_64258);
+    protected static final TrackedData<Arm> MAIN_ARM_ID = DataTracker.registerData(PlayerLikeEntity.class, TrackedDataHandlerRegistry.ARM);
     protected static final TrackedData<Byte> PLAYER_MODE_CUSTOMIZATION_ID = DataTracker.registerData(PlayerLikeEntity.class, TrackedDataHandlerRegistry.BYTE);
 
     protected PlayerLikeEntity(EntityType<? extends LivingEntity> entityType, World world) {

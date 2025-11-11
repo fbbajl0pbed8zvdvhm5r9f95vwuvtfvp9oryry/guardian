@@ -14,15 +14,15 @@ public enum CloudRenderMode implements StringIdentifiable {
 
     public static final Codec<CloudRenderMode> CODEC = StringIdentifiable.createCodec(CloudRenderMode::values);
     private final String serializedId;
-    private final Text field_64421;
+    private final Text text;
 
-    CloudRenderMode(final String string, final String serializedId) {
-        this.serializedId = string;
-        this.field_64421 = Text.translatable(serializedId);
+    CloudRenderMode(final String serializedId, final String translationKey) {
+        this.serializedId = serializedId;
+        this.text = Text.translatable(translationKey);
     }
 
-    public Text method_76525() {
-        return this.field_64421;
+    public Text getText() {
+        return this.text;
     }
 
     @Override

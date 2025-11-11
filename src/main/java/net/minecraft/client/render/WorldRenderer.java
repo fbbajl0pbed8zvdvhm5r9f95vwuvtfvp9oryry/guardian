@@ -28,6 +28,7 @@ import java.util.SortedSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
@@ -154,16 +155,17 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private final RenderDispatcher entityRenderDispatcher;
     private @Nullable GpuSampler terrainSampler;
     private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
+    private WorldRenderer.class_12351 field_64566 = new WorldRenderer.class_12351(new GizmoDrawerImpl(), new GizmoDrawerImpl());
 
     public WorldRenderer(
-        MinecraftClient client,
+        MinecraftClient minecraftClient,
         EntityRenderManager entityRenderManager,
         BlockEntityRenderManager blockEntityRenderManager,
         BufferBuilderStorage bufferBuilders,
         WorldRenderState worldRenderState,
         RenderDispatcher entityRenderDispatcher
     ) {
-        this.client = client;
+        this.client = minecraftClient;
         this.entityRenderManager = entityRenderManager;
         this.blockEntityRenderManager = blockEntityRenderManager;
         this.bufferBuilders = bufferBuilders;
@@ -676,6 +678,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 profiler.pop();
+                this.method_76647();
+                this.field_64566.standardPrimitives().draw(matrixStack, immediate, state.cameraRenderState, posMatrix);
+                immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
                 immediate.draw(TexturedRenderLayers.getItemEntityTranslucentCull());
                 immediate.draw(TexturedRenderLayers.getBannerPatterns());
@@ -777,33 +782,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
             RenderSystem.outputColorTextureOverride = handle.get().getColorAttachmentView();
             RenderSystem.outputDepthTextureOverride = handle.get().getDepthAttachmentView();
-            GizmoDrawerImpl gizmoDrawerImpl = new GizmoDrawerImpl();
-            GizmoDrawerImpl gizmoDrawerImpl2 = new GizmoDrawerImpl();
-            boolean bl = false;
-            this.gizmoCollector.add(this.client.getGizmos());
-            IntegratedServer integratedServer = this.client.getServer();
-            if (integratedServer != null) {
-                this.gizmoCollector.add(integratedServer.getGizmoEntries());
-            }
-
-            long l = Util.getMeasuringTimeMs();
-
-            for (GizmoCollectorImpl.Entry entry : this.gizmoCollector.extractGizmos()) {
-                float f = entry.getOpacity(l);
-                if (entry.ignoresOcclusion()) {
-                    bl = true;
-                    entry.getGizmo().draw(gizmoDrawerImpl2, f);
-                } else {
-                    entry.getGizmo().draw(gizmoDrawerImpl, f);
-                }
-            }
-
-            gizmoDrawerImpl.draw(matrixStack, immediate, cameraRenderState, matrix4f);
-            immediate.drawCurrentLayer();
-            if (bl) {
+            if (!this.field_64566.alwaysOnTopPrimitives().method_76659()) {
                 Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
-                gizmoDrawerImpl2.draw(matrixStack, immediate, cameraRenderState, matrix4f);
+                this.field_64566.alwaysOnTopPrimitives().draw(matrixStack, immediate, cameraRenderState, matrix4f);
                 immediate.drawCurrentLayer();
             }
 
@@ -1344,8 +1326,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    public void updateBlock(BlockView world, BlockPos pos, BlockState oldState, BlockState newState, int flags) {
-        this.scheduleSectionRender(pos, (flags & 8) != 0);
+    public void updateBlock(BlockView world, BlockPos pos, BlockState oldState, BlockState newState, @Block.SetBlockStateFlag int flags) {
+        this.scheduleSectionRender(pos, (flags & Block.REDRAW_ON_MAIN_THREAD) != 0);
     }
 
     private void scheduleSectionRender(BlockPos pos, boolean important) {
@@ -1518,6 +1500,24 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return GizmoDrawing.using(this.gizmoCollector);
     }
 
+    private void method_76647() {
+        GizmoDrawerImpl gizmoDrawerImpl = new GizmoDrawerImpl();
+        GizmoDrawerImpl gizmoDrawerImpl2 = new GizmoDrawerImpl();
+        this.gizmoCollector.add(this.client.getGizmos());
+        IntegratedServer integratedServer = this.client.getServer();
+        if (integratedServer != null) {
+            this.gizmoCollector.add(integratedServer.getGizmoEntries());
+        }
+
+        long l = Util.getMeasuringTimeMs();
+
+        for (GizmoCollectorImpl.Entry entry : this.gizmoCollector.extractGizmos()) {
+            entry.getGizmo().draw(entry.ignoresOcclusion() ? gizmoDrawerImpl2 : gizmoDrawerImpl, entry.getOpacity(l));
+        }
+
+        this.field_64566 = new WorldRenderer.class_12351(gizmoDrawerImpl, gizmoDrawerImpl2);
+    }
+
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface BrightnessGetter {
@@ -1528,6 +1528,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         };
 
         int packedBrightness(BlockRenderView world, BlockPos pos);
+    }
+
+    @Environment(EnvType.CLIENT)
+    record class_12351(GizmoDrawerImpl standardPrimitives, GizmoDrawerImpl alwaysOnTopPrimitives) {
     }
 }
 

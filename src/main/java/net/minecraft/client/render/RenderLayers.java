@@ -360,6 +360,13 @@ public class RenderLayers {
             .outputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .build()
     );
+    public static final RenderLayer field_64592 = RenderLayer.of(
+        "lines_translucent",
+        RenderSetup.builder(RenderPipelines.LINES_TRANSLUCENT)
+            .layeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .outputTarget(OutputTarget.ITEM_ENTITY_TARGET)
+            .build()
+    );
     public static final RenderLayer SECONDARY_BLOCK_OUTLINE = RenderLayer.of(
         "secondary_block_outline",
         RenderSetup.builder(RenderPipelines.SECOND_BLOCK_OUTLINE)
@@ -612,6 +619,10 @@ public class RenderLayers {
 
     public static RenderLayer lines() {
         return LINES;
+    }
+
+    public static RenderLayer method_76668() {
+        return field_64592;
     }
 
     public static RenderLayer secondaryBlockOutline() {

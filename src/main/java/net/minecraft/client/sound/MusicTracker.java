@@ -129,7 +129,7 @@ public class MusicTracker {
             this.stop();
             return false;
         } else {
-            this.client.getSoundManager().method_76570(SoundCategory.MUSIC, this.volume);
+            this.client.getSoundManager().setVolume(SoundCategory.MUSIC, this.volume);
             return true;
         }
     }
@@ -161,14 +161,14 @@ public class MusicTracker {
         CONSTANT("CONSTANT", "options.music_frequency.constant", 0);
 
         public static final Codec<MusicTracker.MusicFrequency> CODEC = StringIdentifiable.createCodec(MusicTracker.MusicFrequency::values);
-        private final String field_64471;
+        private final String name;
         private final int delayBetweenTracks;
-        private final Text field_64472;
+        private final Text text;
 
-        MusicFrequency(final String string, final String string2, final int i) {
-            this.field_64471 = string;
-            this.delayBetweenTracks = i * 1200;
-            this.field_64472 = Text.translatable(string2);
+        MusicFrequency(final String name, final String translationKey, final int minutesBetweenTracks) {
+            this.name = name;
+            this.delayBetweenTracks = minutesBetweenTracks * 1200;
+            this.text = Text.translatable(translationKey);
         }
 
         int getDelayBeforePlaying(@Nullable MusicSound music, Random random) {
@@ -185,13 +185,13 @@ public class MusicTracker {
             return MathHelper.nextInt(random, i, j);
         }
 
-        public Text method_76564() {
-            return this.field_64472;
+        public Text getText() {
+            return this.text;
         }
 
         @Override
         public String asString() {
-            return this.field_64471;
+            return this.name;
         }
     }
 }

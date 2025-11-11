@@ -3,11 +3,11 @@ package net.minecraft.world.attribute.timeline;
 import java.util.Optional;
 import java.util.function.LongSupplier;
 import net.minecraft.util.math.Interpolator;
-import net.minecraft.world.attribute.EnvironmentAttributeModification;
+import net.minecraft.world.attribute.EnvironmentAttributeFunction;
 import net.minecraft.world.attribute.EnvironmentAttributeModifier;
 import org.jspecify.annotations.Nullable;
 
-public class TrackAttributeModification<Value, Argument> implements EnvironmentAttributeModification.TimeBased<Value> {
+public class TrackAttributeModification<Value, Argument> implements EnvironmentAttributeFunction.TimeBased<Value> {
     private final EnvironmentAttributeModifier<Value, Argument> modifiers;
     private final TrackEvaluator<Argument> evaluator;
     private final LongSupplier timeSupplier;

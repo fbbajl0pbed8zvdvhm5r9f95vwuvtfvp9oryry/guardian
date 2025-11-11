@@ -29,7 +29,6 @@ public class NowPlayingToast implements Toast {
     private static int musicNotesIconColor = -1;
     private boolean showing;
     private double displayTimeMultiplier;
-    private static @Nullable String musicTranslationKey;
     private final MinecraftClient client;
     private Toast.Visibility visibility = Toast.Visibility.HIDE;
 
@@ -37,18 +36,22 @@ public class NowPlayingToast implements Toast {
         this.client = MinecraftClient.getInstance();
     }
 
-    public static void draw(MinecraftClient client, DrawContext context, TextRenderer textRenderer) {
-        musicTranslationKey = client.getMusicTracker().getCurrentMusicTranslationKey();
-        if (musicTranslationKey != null) {
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, getMusicTextWidth(musicTranslationKey, textRenderer), 30);
+    public static void draw(DrawContext context, TextRenderer textRenderer) {
+        String string = getCurrentMusicTranslationKey();
+        if (string != null) {
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, getMusicTextWidth(string, textRenderer), 30);
             int i = 7;
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MUSIC_NOTES_ICON, 7, 7, 16, 16, musicNotesIconColor);
-            context.drawTextWithShadow(textRenderer, getMusicText(musicTranslationKey), 30, 15 - 9 / 2, TEXT_COLOR);
+            context.drawTextWithShadow(textRenderer, getMusicText(string), 30, 15 - 9 / 2, TEXT_COLOR);
         }
     }
 
+    private static @Nullable String getCurrentMusicTranslationKey() {
+        return MinecraftClient.getInstance().getMusicTracker().getCurrentMusicTranslationKey();
+    }
+
     public static void tick() {
-        if (musicTranslationKey != null) {
+        if (getCurrentMusicTranslationKey() != null) {
             long l = System.currentTimeMillis();
             if (l > lastMusicNoteColorChangeTime + 25L) {
                 musicNoteColorChanges++;
@@ -78,7 +81,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
-        draw(this.client, context, textRenderer);
+        draw(context, textRenderer);
     }
 
     @Override
@@ -88,7 +91,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public int getWidth() {
-        return getMusicTextWidth(musicTranslationKey, this.client.textRenderer);
+        return getMusicTextWidth(getCurrentMusicTranslationKey(), this.client.textRenderer);
     }
 
     private static int getMusicTextWidth(@Nullable String translationKey, TextRenderer textRenderer) {

@@ -38,7 +38,7 @@ public class ServerConfigHandler {
 
         for (String string : list) {
             string = string.trim();
-            if (!string.startsWith("#") && string.length() >= 1) {
+            if (!string.startsWith("#") && !string.isEmpty()) {
                 String[] strings = string.split("\\|");
                 valueMap.put(strings[0].toLowerCase(Locale.ROOT), strings);
             }

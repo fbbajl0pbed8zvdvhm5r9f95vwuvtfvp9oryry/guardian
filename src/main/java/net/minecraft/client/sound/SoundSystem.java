@@ -61,9 +61,7 @@ public class SoundSystem {
     private final AtomicReference<SoundSystem.DeviceChangeStatus> deviceChangeStatus = new AtomicReference<>(SoundSystem.DeviceChangeStatus.NO_CHANGE);
     private final Map<SoundInstance, Channel.SourceManager> sources = Maps.newHashMap();
     private final Multimap<SoundCategory, SoundInstance> sounds = HashMultimap.create();
-    private final Object2FloatMap<SoundCategory> field_64473 = Util.make(
-        new Object2FloatOpenHashMap<>(), object2FloatOpenHashMap -> object2FloatOpenHashMap.defaultReturnValue(1.0F)
-    );
+    private final Object2FloatMap<SoundCategory> volumes = Util.make(new Object2FloatOpenHashMap<>(), map -> map.defaultReturnValue(1.0F));
     private final List<TickableSoundInstance> tickingSounds = Lists.newArrayList();
     private final Map<SoundInstance, Integer> soundStartTicks = Maps.newHashMap();
     private final Map<SoundInstance, Integer> soundEndTicks = Maps.newHashMap();
@@ -71,9 +69,9 @@ public class SoundSystem {
     private final List<TickableSoundInstance> soundsToPlayNextTick = Lists.newArrayList();
     private final List<Sound> preloadedSounds = Lists.newArrayList();
 
-    public SoundSystem(SoundManager soundManager, GameOptions gameOptions, ResourceFactory resourceFactory) {
+    public SoundSystem(SoundManager soundManager, GameOptions options, ResourceFactory resourceFactory) {
         this.soundManager = soundManager;
-        this.options = gameOptions;
+        this.options = options;
         this.soundLoader = new SoundLoader(resourceFactory);
     }
 
@@ -109,12 +107,12 @@ public class SoundSystem {
         }
     }
 
-    public void method_76566(SoundCategory soundCategory) {
+    public void refreshSoundVolumes(SoundCategory category) {
         if (this.started) {
-            this.sources.forEach((soundInstance, sourceManager) -> {
-                if (soundCategory == soundInstance.getCategory() || soundCategory == SoundCategory.MASTER) {
-                    float f = this.getAdjustedVolume(soundInstance);
-                    sourceManager.run(source -> source.setVolume(f));
+            this.sources.forEach((sound, manager) -> {
+                if (category == sound.getCategory() || category == SoundCategory.MASTER) {
+                    float f = this.getAdjustedVolume(sound);
+                    manager.run(source -> source.setVolume(f));
                 }
             });
         }
@@ -144,9 +142,9 @@ public class SoundSystem {
         }
     }
 
-    public void updateSoundVolume(SoundCategory category, float f) {
-        this.field_64473.put(category, MathHelper.clamp(f, 0.0F, 1.0F));
-        this.method_76566(category);
+    public void setVolume(SoundCategory category, float volume) {
+        this.volumes.put(category, MathHelper.clamp(volume, 0.0F, 1.0F));
+        this.refreshSoundVolumes(category);
     }
 
     public void stopAll() {
@@ -159,7 +157,7 @@ public class SoundSystem {
             this.sounds.clear();
             this.soundEndTicks.clear();
             this.soundsToPlayNextTick.clear();
-            this.field_64473.clear();
+            this.volumes.clear();
             this.taskQueue.restart();
         }
     }
@@ -454,7 +452,7 @@ public class SoundSystem {
     }
 
     private float getAdjustedVolume(float volume, SoundCategory category) {
-        return MathHelper.clamp(volume, 0.0F, 1.0F) * MathHelper.clamp(this.options.getSoundVolume(category), 0.0F, 1.0F) * this.field_64473.getFloat(category);
+        return MathHelper.clamp(volume, 0.0F, 1.0F) * MathHelper.clamp(this.options.getSoundVolume(category), 0.0F, 1.0F) * this.volumes.getFloat(category);
     }
 
     public void pauseAllExcept(SoundCategory... categories) {

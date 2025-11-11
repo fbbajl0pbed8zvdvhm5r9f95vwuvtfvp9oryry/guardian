@@ -62,5 +62,10 @@ public class ParchedEntity extends AbstractSkeletonEntity {
     protected int getRegularAttackInterval() {
         return 70;
     }
+
+    @Override
+    public boolean canHaveStatusEffect(StatusEffectInstance effect) {
+        return effect.getEffectType() == StatusEffects.WEAKNESS ? false : super.canHaveStatusEffect(effect);
+    }
 }
 

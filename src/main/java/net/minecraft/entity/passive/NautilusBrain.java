@@ -32,6 +32,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.rule.GameRules;
@@ -132,7 +133,7 @@ public class NautilusBrain {
     private static void addFightActivities(Brain<NautilusEntity> brain) {
         brain.setTaskList(
             Activity.FIGHT,
-            ImmutableList.of(Pair.of(0, new DashAttackTask(80, FIGHT_TARGET_PREDICATE, 0.6F, 2.0F, 12.0, 11.0))),
+            ImmutableList.of(Pair.of(0, new DashAttackTask(80, FIGHT_TARGET_PREDICATE, 0.6F, 2.0F, 12.0, 11.0, SoundEvents.ENTITY_NAUTILUS_DASH))),
             ImmutableSet.of(
                 Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryModuleState.VALUE_PRESENT),
                 Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryModuleState.VALUE_ABSENT),

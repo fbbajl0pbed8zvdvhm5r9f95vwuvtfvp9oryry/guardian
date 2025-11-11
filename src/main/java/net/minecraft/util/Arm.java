@@ -19,15 +19,15 @@ public enum Arm implements StringIdentifiable {
 
     public static final Codec<Arm> CODEC = StringIdentifiable.createCodec(Arm::values);
     private static final IntFunction<Arm> BY_ID = ValueLists.createIndexToValueFunction(arm -> arm.id, values(), ValueLists.OutOfBoundsHandling.ZERO);
-    public static final PacketCodec<ByteBuf, Arm> field_64359 = PacketCodecs.indexed(BY_ID, arm -> arm.id);
+    public static final PacketCodec<ByteBuf, Arm> PACKET_CODEC = PacketCodecs.indexed(BY_ID, arm -> arm.id);
     private final int id;
     private final String name;
-    private final Text field_64360;
+    private final Text text;
 
     Arm(final int id, final String name, final String translationKey) {
         this.id = id;
         this.name = name;
-        this.field_64360 = Text.translatable(translationKey);
+        this.text = Text.translatable(translationKey);
     }
 
     /**
@@ -40,8 +40,8 @@ public enum Arm implements StringIdentifiable {
         };
     }
 
-    public Text method_76442() {
-        return this.field_64360;
+    public Text getText() {
+        return this.text;
     }
 
     @Override

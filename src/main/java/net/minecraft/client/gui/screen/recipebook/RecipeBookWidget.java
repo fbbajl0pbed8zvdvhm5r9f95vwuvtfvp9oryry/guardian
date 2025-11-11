@@ -22,9 +22,10 @@ import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.gui.widget.ToggleButtonWidget;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -44,6 +45,7 @@ import net.minecraft.recipe.display.RecipeDisplay;
 import net.minecraft.recipe.display.SlotDisplayContexts;
 import net.minecraft.screen.AbstractFurnaceScreenHandler;
 import net.minecraft.screen.AbstractRecipeScreenHandler;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -74,7 +76,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
     private final GhostRecipe ghostRecipe;
     private final List<RecipeGroupButtonWidget> tabButtons = Lists.newArrayList();
     private @Nullable RecipeGroupButtonWidget currentTab;
-    protected ToggleButtonWidget toggleCraftableButton;
+    protected CyclingButtonWidget<Boolean> toggleCraftableButton;
     protected final T craftingScreenHandler;
     protected MinecraftClient client;
     private @Nullable TextFieldWidget searchField;
@@ -131,13 +133,19 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
             NavigationAxis.HORIZONTAL, i + 8, this.searchField.getY(), this.searchField.getX() - this.getLeft(), this.searchField.getHeight()
         );
         this.recipesArea.initialize(this.client, i, j);
-        this.toggleCraftableButton = new ToggleButtonWidget(i + 110, j + 12, 26, 16, bl);
-        this.updateTooltip();
-        this.setBookButtonTexture();
+        this.toggleCraftableButton = CyclingButtonWidget.onOffBuilder(this.getToggleCraftableButtonText(), TOGGLE_ALL_RECIPES_TEXT, bl)
+            .tooltip(value -> value ? Tooltip.of(this.getToggleCraftableButtonText()) : Tooltip.of(TOGGLE_ALL_RECIPES_TEXT))
+            .icon((button, value) -> this.getBookButtonTextures().get(value, button.isSelected()))
+            .labelType(CyclingButtonWidget.LabelType.HIDE)
+            .build(i + 110, j + 12, 26, 16, ScreenTexts.EMPTY, (button, value) -> {
+                this.toggleFilteringCraftable();
+                this.sendBookDataPacket();
+                this.refreshResults(false, value);
+            });
         this.tabButtons.clear();
 
         for (RecipeBookWidget.Tab tab : this.tabs) {
-            this.tabButtons.add(new RecipeGroupButtonWidget(tab));
+            this.tabButtons.add(new RecipeGroupButtonWidget(0, 0, tab, this::onTabSelected));
         }
 
         if (this.currentTab != null) {
@@ -148,7 +156,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
             this.currentTab = this.tabButtons.get(0);
         }
 
-        this.currentTab.setToggled(true);
+        this.currentTab.focus();
         this.populateAllRecipes();
         this.refreshTabButtons(bl);
         this.refreshResults(false, bl);
@@ -162,12 +170,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
         return (this.parentWidth - 147) / 2 - this.leftOffset;
     }
 
-    private void updateTooltip() {
-        this.toggleCraftableButton
-            .setTooltip(this.toggleCraftableButton.isToggled() ? Tooltip.of(this.getToggleCraftableButtonText()) : Tooltip.of(TOGGLE_ALL_RECIPES_TEXT));
-    }
-
-    protected abstract void setBookButtonTexture();
+    protected abstract ButtonTextures getBookButtonTextures();
 
     public int findLeftEdge(int width, int backgroundWidth) {
         int i;
@@ -362,26 +365,11 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
                 }
 
                 if (this.toggleCraftableButton.mouseClicked(click, doubled)) {
-                    boolean bl2 = this.toggleFilteringCraftable();
-                    this.toggleCraftableButton.setToggled(bl2);
-                    this.updateTooltip();
-                    this.sendBookDataPacket();
-                    this.refreshResults(false, bl2);
                     return true;
                 }
 
                 for (RecipeGroupButtonWidget recipeGroupButtonWidget : this.tabButtons) {
                     if (recipeGroupButtonWidget.mouseClicked(click, doubled)) {
-                        if (this.currentTab != recipeGroupButtonWidget) {
-                            if (this.currentTab != null) {
-                                this.currentTab.setToggled(false);
-                            }
-
-                            this.currentTab = recipeGroupButtonWidget;
-                            this.currentTab.setToggled(true);
-                            this.refreshResults(true, this.isFilteringCraftable());
-                        }
-
                         return true;
                     }
                 }
@@ -398,22 +386,37 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
         return this.searchField != null && this.searchField.isFocused() ? this.searchField.mouseDragged(click, offsetX, offsetY) : false;
     }
 
-    private boolean select(RecipeResultCollection results, NetworkRecipeId recipeId, boolean bl) {
+    private boolean select(RecipeResultCollection results, NetworkRecipeId recipeId, boolean craftAll) {
         if (!results.isCraftable(recipeId) && recipeId.equals(this.selectedRecipeId)) {
             return false;
         }
 
         this.selectedRecipeId = recipeId;
         this.ghostRecipe.clear();
-        this.client.interactionManager.clickRecipe(this.client.player.currentScreenHandler.syncId, recipeId, bl);
+        this.client.interactionManager.clickRecipe(this.client.player.currentScreenHandler.syncId, recipeId, craftAll);
         return true;
     }
 
-    private boolean toggleFilteringCraftable() {
+    private void onTabSelected(ButtonWidget button) {
+        if (this.currentTab != button && button instanceof RecipeGroupButtonWidget recipeGroupButtonWidget) {
+            this.setCurrentTab(recipeGroupButtonWidget);
+            this.refreshResults(true, this.isFilteringCraftable());
+        }
+    }
+
+    private void setCurrentTab(RecipeGroupButtonWidget currentTab) {
+        if (this.currentTab != null) {
+            this.currentTab.unfocus();
+        }
+
+        currentTab.focus();
+        this.currentTab = currentTab;
+    }
+
+    private void toggleFilteringCraftable() {
         net.minecraft.recipe.book.RecipeBookType recipeBookType = this.craftingScreenHandler.getCategory();
         boolean bl = !this.recipeBook.isFilteringCraftable(recipeBookType);
         this.recipeBook.setFilteringCraftable(recipeBookType, bl);
-        return bl;
     }
 
     public boolean isClickOutsideBounds(double mouseX, double mouseY, int x, int y, int backgroundWidth, int backgroundHeight) {

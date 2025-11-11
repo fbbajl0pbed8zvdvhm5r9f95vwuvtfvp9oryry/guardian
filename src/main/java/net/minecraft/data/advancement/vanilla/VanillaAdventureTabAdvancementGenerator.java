@@ -15,7 +15,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.class_12322;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.AdvancementEntry;
@@ -35,6 +34,7 @@ import net.minecraft.advancement.criterion.PlayerInteractedWithEntityCriterion;
 import net.minecraft.advancement.criterion.RecipeCraftedCriterion;
 import net.minecraft.advancement.criterion.ShotCrossbowCriterion;
 import net.minecraft.advancement.criterion.SlideDownBlockCriterion;
+import net.minecraft.advancement.criterion.SpearMobsCriterion;
 import net.minecraft.advancement.criterion.SummonedEntityCriterion;
 import net.minecraft.advancement.criterion.TargetHitCriterion;
 import net.minecraft.advancement.criterion.TickCriterion;
@@ -380,7 +380,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 true,
                 false
             )
-            .criterion("spear_many_mobs", class_12322.class_12323.method_76462(5))
+            .criterion("spear_many_mobs", SpearMobsCriterion.Conditions.method_76462(5))
             .build(exporter, "adventure/spear_many_mobs");
         AdvancementEntry advancementEntry7 = Advancement.Builder.create()
             .parent(advancementEntry)

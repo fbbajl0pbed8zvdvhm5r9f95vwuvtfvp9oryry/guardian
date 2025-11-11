@@ -11,21 +11,21 @@ import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class BlockMarkerParticle extends BillboardParticle {
-    private final BillboardParticle.RenderType field_64445;
+    private final BillboardParticle.RenderType renderType;
 
     BlockMarkerParticle(ClientWorld world, double x, double y, double z, BlockState state) {
         super(world, x, y, z, MinecraftClient.getInstance().getBlockRenderManager().getModels().getModelParticleSprite(state));
         this.gravityStrength = 0.0F;
         this.maxAge = 80;
         this.collidesWithWorld = false;
-        this.field_64445 = this.sprite.getAtlasId() == SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE
+        this.renderType = this.sprite.getAtlasId().equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
             ? BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT
-            : BillboardParticle.RenderType.field_64447;
+            : BillboardParticle.RenderType.ITEM_ATLAS_TRANSLUCENT;
     }
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return this.field_64445;
+        return this.renderType;
     }
 
     @Override

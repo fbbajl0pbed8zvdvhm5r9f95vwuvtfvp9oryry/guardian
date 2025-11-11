@@ -152,7 +152,7 @@ public class InputControlHandlers {
             SingleOptionInputControl.Entry entry = singleOptionInputControl.getInitialEntry().orElse(singleOptionInputControl.entries().getFirst());
             CyclingButtonWidget.Builder<SingleOptionInputControl.Entry> builder = CyclingButtonWidget.builder(SingleOptionInputControl.Entry::getDisplay, entry)
                 .values(singleOptionInputControl.entries())
-                .optionTextOmitted(!singleOptionInputControl.labelVisible());
+                .labelType(!singleOptionInputControl.labelVisible() ? CyclingButtonWidget.LabelType.VALUE : CyclingButtonWidget.LabelType.NAME_AND_VALUE);
             CyclingButtonWidget<SingleOptionInputControl.Entry> cyclingButtonWidget = builder.build(
                 0, 0, singleOptionInputControl.width(), 20, singleOptionInputControl.label()
             );

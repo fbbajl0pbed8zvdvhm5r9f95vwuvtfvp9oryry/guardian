@@ -16,6 +16,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -27,10 +28,13 @@ public class DashAttackTask extends MultiTickTask<AnimalEntity> {
     private final float knockbackStrength;
     private final double maxDistance;
     private final double maxEntitySpeed;
+    private final SoundEvent sound;
     private Vec3d velocity;
     private Vec3d lastPos;
 
-    public DashAttackTask(int cooldownTicks, TargetPredicate predicate, float speed, float knockbackStrength, double maxEntitySpeed, double maxDistance) {
+    public DashAttackTask(
+        int cooldownTicks, TargetPredicate predicate, float speed, float knockbackStrength, double maxEntitySpeed, double maxDistance, SoundEvent sound
+    ) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.CHARGE_COOLDOWN_TICKS, MemoryModuleState.VALUE_ABSENT, MemoryModuleType.ATTACK_TARGET, MemoryModuleState.VALUE_PRESENT
@@ -42,6 +46,7 @@ public class DashAttackTask extends MultiTickTask<AnimalEntity> {
         this.knockbackStrength = knockbackStrength;
         this.maxEntitySpeed = maxEntitySpeed;
         this.maxDistance = maxDistance;
+        this.sound = sound;
         this.velocity = Vec3d.ZERO;
         this.lastPos = Vec3d.ZERO;
     }
@@ -75,6 +80,9 @@ public class DashAttackTask extends MultiTickTask<AnimalEntity> {
         LivingEntity livingEntity = brain.getOptionalRegisteredMemory(MemoryModuleType.ATTACK_TARGET).get();
         Vec3d vec3d = livingEntity.getEntityPos().subtract(animalEntity.getEntityPos()).normalize();
         this.velocity = vec3d.multiply(this.speed);
+        if (this.shouldKeepRunning(serverWorld, animalEntity, l)) {
+            animalEntity.playSoundIfNotSilent(this.sound);
+        }
     }
 
     protected void keepRunning(ServerWorld serverWorld, AnimalEntity animalEntity, long l) {

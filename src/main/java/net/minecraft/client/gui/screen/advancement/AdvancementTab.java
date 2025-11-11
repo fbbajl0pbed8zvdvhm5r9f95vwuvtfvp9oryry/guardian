@@ -11,6 +11,7 @@ import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -75,8 +76,13 @@ public class AdvancementTab {
         return this.display;
     }
 
-    public void drawBackground(DrawContext context, int x, int y, boolean selected) {
-        this.type.drawBackground(context, x, y, selected, this.index);
+    public void drawBackground(DrawContext context, int x, int y, int mouseX, int mouseY, boolean selected) {
+        int i = x + this.type.getTabX(this.index);
+        int j = y + this.type.getTabY(this.index);
+        this.type.drawBackground(context, i, j, selected, this.index);
+        if (!selected && mouseX > i && mouseY > j && mouseX < i + this.type.getWidth() && mouseY < j + this.type.getHeight()) {
+            context.setCursor(StandardCursors.POINTING_HAND);
+        }
     }
 
     public void drawIcon(DrawContext context, int x, int y) {

@@ -209,19 +209,27 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             boolean bl3 = bipedEntityRenderState.activeHand == Hand.MAIN_HAND;
             if (bl3 == bl2) {
                 this.positionRightArm(bipedEntityRenderState);
-                this.positionLeftArm(bipedEntityRenderState);
+                if (!bipedEntityRenderState.rightArmPose.method_76639()) {
+                    this.positionLeftArm(bipedEntityRenderState);
+                }
             } else {
                 this.positionLeftArm(bipedEntityRenderState);
-                this.positionRightArm(bipedEntityRenderState);
+                if (!bipedEntityRenderState.leftArmPose.method_76639()) {
+                    this.positionRightArm(bipedEntityRenderState);
+                }
             }
         } else {
             boolean bl4 = bl2 ? armPose.isTwoHanded() : armPose2.isTwoHanded();
             if (bl2 != bl4) {
                 this.positionLeftArm(bipedEntityRenderState);
-                this.positionRightArm(bipedEntityRenderState);
+                if (!bipedEntityRenderState.leftArmPose.method_76639()) {
+                    this.positionRightArm(bipedEntityRenderState);
+                }
             } else {
                 this.positionRightArm(bipedEntityRenderState);
-                this.positionLeftArm(bipedEntityRenderState);
+                if (!bipedEntityRenderState.rightArmPose.method_76639()) {
+                    this.positionLeftArm(bipedEntityRenderState);
+                }
             }
         }
 
@@ -452,17 +460,17 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
 
     @Environment(EnvType.CLIENT)
     public enum ArmPose {
-        EMPTY(false),
-        ITEM(false),
-        BLOCK(false),
-        BOW_AND_ARROW(true),
-        THROW_TRIDENT(false),
-        CROSSBOW_CHARGE(true),
-        CROSSBOW_HOLD(true),
-        SPYGLASS(false),
-        TOOT_HORN(false),
-        BRUSH(false),
-        SPEAR(false) {
+        EMPTY(false, false),
+        ITEM(false, false),
+        BLOCK(false, false),
+        BOW_AND_ARROW(true, true),
+        THROW_TRIDENT(false, true),
+        CROSSBOW_CHARGE(true, true),
+        CROSSBOW_HOLD(true, true),
+        SPYGLASS(false, false),
+        TOOT_HORN(false, false),
+        BRUSH(false, false),
+        SPEAR(false, true) {
             @Override
             public <S extends ArmedEntityRenderState> void method_75382(
                 S armedEntityRenderState, MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack
@@ -472,13 +480,19 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         };
 
         private final boolean twoHanded;
+        private final boolean field_64557;
 
-        ArmPose(final boolean twoHanded) {
+        ArmPose(final boolean twoHanded, final boolean bl) {
             this.twoHanded = twoHanded;
+            this.field_64557 = bl;
         }
 
         public boolean isTwoHanded() {
             return this.twoHanded;
+        }
+
+        public boolean method_76639() {
+            return this.field_64557;
         }
 
         public <S extends ArmedEntityRenderState> void method_75382(S armedEntityRenderState, MatrixStack matrixStack, float f, Arm arm, ItemStack itemStack) {

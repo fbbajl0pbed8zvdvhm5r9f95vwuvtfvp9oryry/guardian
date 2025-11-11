@@ -32,7 +32,6 @@ import net.minecraft.entity.passive.TurtleEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.TridentEntity;
-import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -217,15 +216,14 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
     }
 
     @Override
-    protected boolean isTravellingInFluid(FluidState state) {
-        return this.isSubmergedInWater() && this.isTargetingUnderwater();
-    }
-
-    @Override
     protected void travelInWater(Vec3d movementInput, double gravity, boolean falling, double y) {
-        this.updateVelocity(0.01F, movementInput);
-        this.move(MovementType.SELF, this.getVelocity());
-        this.setVelocity(this.getVelocity().multiply(0.9));
+        if (this.isSubmergedInWater() && this.isTargetingUnderwater()) {
+            this.updateVelocity(0.01F, movementInput);
+            this.move(MovementType.SELF, this.getVelocity());
+            this.setVelocity(this.getVelocity().multiply(0.9));
+        } else {
+            super.travelInWater(movementInput, gravity, falling, y);
+        }
     }
 
     @Override

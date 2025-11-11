@@ -8,6 +8,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -127,7 +128,7 @@ public final class ModelPart {
         this.setAngles(vector3f.x, vector3f.y, vector3f.z);
     }
 
-    public void collectVertices(MatrixStack matrices, Set<Vector3f> vertices) {
+    public void collectVertices(MatrixStack matrices, Consumer<Vector3fc> collector) {
         this.forEachCuboid(matrices, (matrix, path, index, cuboid) -> {
             for (ModelPart.Quad quad : cuboid.sides) {
                 for (ModelPart.Vertex vertex : quad.vertices()) {
@@ -135,7 +136,7 @@ public final class ModelPart {
                     float g = vertex.worldY();
                     float h = vertex.worldZ();
                     Vector3f vector3f = matrix.getPositionMatrix().transformPosition(f, g, h, new Vector3f());
-                    vertices.add(vector3f);
+                    collector.accept(vector3f);
                 }
             }
         });

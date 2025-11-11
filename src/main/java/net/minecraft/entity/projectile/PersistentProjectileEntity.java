@@ -277,12 +277,12 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             if (arrayList.isEmpty()) {
                 if (this.isAlive() && blockHitResult.getType() != HitResult.Type.MISS) {
                     this.hitOrDeflect(blockHitResult);
-                    this.field_64356 = true;
+                    this.velocityDirty = true;
                 }
                 break;
             } else if (this.isAlive() && !this.noClip) {
                 ProjectileDeflection projectileDeflection = this.hitOrDeflect(arrayList);
-                this.field_64356 = true;
+                this.velocityDirty = true;
                 if (this.getPierceLevel() > 0 && projectileDeflection == ProjectileDeflection.NONE) {
                     continue;
                 }

@@ -13,20 +13,20 @@ public enum ChunkBuilderMode {
     PLAYER_AFFECTED(1, "options.prioritizeChunkUpdates.byPlayer"),
     NEARBY(2, "options.prioritizeChunkUpdates.nearby");
 
-    private static final IntFunction<ChunkBuilderMode> field_64425 = ValueLists.createIndexToValueFunction(
+    private static final IntFunction<ChunkBuilderMode> BY_ID = ValueLists.createIndexToValueFunction(
         chunkBuilderMode -> chunkBuilderMode.id, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
-    public static final Codec<ChunkBuilderMode> field_64424 = Codec.INT.xmap(field_64425::apply, chunkBuilderMode -> chunkBuilderMode.id);
+    public static final Codec<ChunkBuilderMode> CODEC = Codec.INT.xmap(BY_ID::apply, mode -> mode.id);
     private final int id;
-    private final Text field_64426;
+    private final Text text;
 
     ChunkBuilderMode(final int id, final String name) {
         this.id = id;
-        this.field_64426 = Text.translatable(name);
+        this.text = Text.translatable(name);
     }
 
-    public Text method_76535() {
-        return this.field_64426;
+    public Text getText() {
+        return this.text;
     }
 }
 

@@ -37,7 +37,7 @@ public class FishingRodItem extends Item {
                 1.0F,
                 0.4F / (world.getRandom().nextFloat() * 0.4F + 0.8F)
             );
-            user.emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
+            itemStack.emitUseGameEvent(user, GameEvent.ITEM_INTERACT_FINISH);
         } else {
             world.playSound(
                 null,
@@ -56,7 +56,7 @@ public class FishingRodItem extends Item {
             }
 
             user.incrementStat(Stats.USED.getOrCreateStat(this));
-            user.emitGameEvent(GameEvent.ITEM_INTERACT_START);
+            itemStack.emitUseGameEvent(user, GameEvent.ITEM_INTERACT_START);
         }
 
         return ActionResult.SUCCESS;

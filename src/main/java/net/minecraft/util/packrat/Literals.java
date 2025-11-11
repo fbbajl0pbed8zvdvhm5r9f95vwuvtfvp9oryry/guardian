@@ -41,7 +41,7 @@ public interface Literals {
 
         public CharacterLiteral(CharList values) {
             String string = values.intStream().mapToObj(Character::toString).collect(Collectors.joining("|"));
-            this.exception = CursorExceptionType.create(CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect(), String.valueOf(string));
+            this.exception = CursorExceptionType.create(CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect(), string);
             this.suggestions = state -> values.intStream().mapToObj(Character::toString);
         }
 

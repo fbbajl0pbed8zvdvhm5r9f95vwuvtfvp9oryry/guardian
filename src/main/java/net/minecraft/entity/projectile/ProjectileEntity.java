@@ -163,7 +163,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     public void setVelocity(double x, double y, double z, float power, float uncertainty) {
         Vec3d vec3d = this.calculateVelocity(x, y, z, power, uncertainty);
         this.setVelocity(vec3d);
-        this.field_64356 = true;
+        this.velocityDirty = true;
         double d = vec3d.horizontalLength();
         this.setYaw((float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI));
         this.setPitch((float)(MathHelper.atan2(vec3d.y, d) * 180.0F / (float)Math.PI));

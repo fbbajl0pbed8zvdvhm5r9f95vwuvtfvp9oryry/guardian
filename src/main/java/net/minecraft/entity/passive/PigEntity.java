@@ -206,12 +206,9 @@ public class PigEntity extends AnimalEntity implements ItemSteerable {
     public void onStruckByLightning(ServerWorld world, LightningEntity lightning) {
         if (world.getDifficulty() != Difficulty.PEACEFUL) {
             ZombifiedPiglinEntity zombifiedPiglinEntity = this.convertTo(
-                EntityType.ZOMBIFIED_PIGLIN, EntityConversionContext.create(this, false, true), zombifiedPiglin -> {
-                    if (this.getMainHandStack().isEmpty()) {
-                        zombifiedPiglin.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
-                    }
-
-                    zombifiedPiglin.setPersistent();
+                EntityType.ZOMBIFIED_PIGLIN, EntityConversionContext.create(this, false, true), zombifiedPiglinEntityx -> {
+                    zombifiedPiglinEntityx.initEquipment(this.getRandom(), world.getLocalDifficulty(this.getBlockPos()));
+                    zombifiedPiglinEntityx.setPersistent();
                 }
             );
             if (zombifiedPiglinEntity == null) {

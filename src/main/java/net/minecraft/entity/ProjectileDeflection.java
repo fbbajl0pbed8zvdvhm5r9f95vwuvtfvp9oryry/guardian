@@ -13,20 +13,20 @@ public interface ProjectileDeflection {
         projectile.setVelocity(projectile.getVelocity().multiply(-0.5));
         projectile.setYaw(projectile.getYaw() + f);
         projectile.lastYaw += f;
-        projectile.field_64356 = true;
+        projectile.velocityDirty = true;
     };
     ProjectileDeflection REDIRECTED = (projectile, hitEntity, random) -> {
         if (hitEntity != null) {
             Vec3d vec3d = hitEntity.getRotationVector();
             projectile.setVelocity(vec3d);
-            projectile.field_64356 = true;
+            projectile.velocityDirty = true;
         }
     };
     ProjectileDeflection TRANSFER_VELOCITY_DIRECTION = (projectile, hitEntity, random) -> {
         if (hitEntity != null) {
             Vec3d vec3d = hitEntity.getVelocity().normalize();
             projectile.setVelocity(vec3d);
-            projectile.field_64356 = true;
+            projectile.velocityDirty = true;
         }
     };
 

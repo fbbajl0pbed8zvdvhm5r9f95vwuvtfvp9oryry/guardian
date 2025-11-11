@@ -92,12 +92,12 @@ public class MathHelper {
      */
     private static final double[] COSINE_OF_ARCSINE_TABLE = new double[257];
 
-    public static float sin(double d) {
-        return SINE_TABLE[(int)((long)(d * 10430.378350470453) & 65535L)];
+    public static float sin(double value) {
+        return SINE_TABLE[(int)((long)(value * 10430.378350470453) & 65535L)];
     }
 
-    public static float cos(double d) {
-        return SINE_TABLE[(int)((long)(d * 10430.378350470453 + 16384.0) & 65535L)];
+    public static float cos(double value) {
+        return SINE_TABLE[(int)((long)(value * 10430.378350470453 + 16384.0) & 65535L)];
     }
 
     public static float sqrt(float value) {
@@ -158,19 +158,19 @@ public class MathHelper {
         return value < min ? min : Math.min(value, max);
     }
 
-    public static double clampedLerp(double d, double e, double f) {
-        if (d < 0.0) {
-            return e;
+    public static double clampedLerp(double delta, double start, double end) {
+        if (delta < 0.0) {
+            return start;
         } else {
-            return d > 1.0 ? f : lerp(d, e, f);
+            return delta > 1.0 ? end : lerp(delta, start, end);
         }
     }
 
-    public static float clampedLerp(float f, float g, float h) {
-        if (f < 0.0F) {
-            return g;
+    public static float clampedLerp(float delta, float start, float end) {
+        if (delta < 0.0F) {
+            return start;
         } else {
-            return f > 1.0F ? h : lerp(f, g, h);
+            return delta > 1.0F ? end : lerp(delta, start, end);
         }
     }
 
@@ -843,8 +843,8 @@ public class MathHelper {
      * @param oldStart the starting value of the original range
      * @param newEnd the end value of the new range
      */
-    public static double clampedMap(double d, double oldStart, double e, double f, double newEnd) {
-        return clampedLerp(getLerpProgress(d, oldStart, e), f, newEnd);
+    public static double clampedMap(double value, double oldStart, double oldEnd, double newStart, double newEnd) {
+        return clampedLerp(getLerpProgress(value, oldStart, oldEnd), newStart, newEnd);
     }
 
     /**
@@ -857,8 +857,8 @@ public class MathHelper {
      * @param oldStart the starting value of the original range
      * @param newEnd the end value of the new range
      */
-    public static float clampedMap(float f, float oldStart, float g, float h, float newEnd) {
-        return clampedLerp(getLerpProgress(f, oldStart, g), h, newEnd);
+    public static float clampedMap(float value, float oldStart, float oldEnd, float newStart, float newEnd) {
+        return clampedLerp(getLerpProgress(value, oldStart, oldEnd), newStart, newEnd);
     }
 
     /**

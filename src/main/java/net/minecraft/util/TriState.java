@@ -23,8 +23,8 @@ public enum TriState implements StringIdentifiable {
         this.name = name;
     }
 
-    public static TriState ofBoolean(boolean bl) {
-        return bl ? TRUE : FALSE;
+    public static TriState ofBoolean(boolean value) {
+        return value ? TRUE : FALSE;
     }
 
     public boolean asBoolean(boolean fallback) {

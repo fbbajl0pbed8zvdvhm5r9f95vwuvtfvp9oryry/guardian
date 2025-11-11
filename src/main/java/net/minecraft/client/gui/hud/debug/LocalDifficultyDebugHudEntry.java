@@ -21,12 +21,16 @@ public class LocalDifficultyDebugHudEntry implements DebugHudEntry {
         if (entity != null && chunk != null && world instanceof ServerWorld serverWorld) {
             BlockPos blockPos = entity.getBlockPos();
             if (serverWorld.isInHeightLimit(blockPos.getY())) {
-                float f = serverWorld.method_76332(blockPos);
+                float f = serverWorld.getMoonSize(blockPos);
                 long l = chunk.getInhabitedTime();
                 LocalDifficulty localDifficulty = new LocalDifficulty(serverWorld.getDifficulty(), serverWorld.getTimeOfDay(), l, f);
                 lines.addLine(
                     String.format(
-                        Locale.ROOT, "Local Difficulty: %.2f // %.2f", localDifficulty.getLocalDifficulty(), localDifficulty.getClampedLocalDifficulty()
+                        Locale.ROOT,
+                        "Local Difficulty: %.2f // %.2f (Day %d)",
+                        localDifficulty.getLocalDifficulty(),
+                        localDifficulty.getClampedLocalDifficulty(),
+                        serverWorld.getDay()
                     )
                 );
             }

@@ -1,7 +1,6 @@
 package net.minecraft.advancement.criterion;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.class_12322;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
@@ -39,7 +38,7 @@ public class Criteria {
     public static final FishingRodHookedCriterion FISHING_ROD_HOOKED = register("fishing_rod_hooked", new FishingRodHookedCriterion());
     public static final ChanneledLightningCriterion CHANNELED_LIGHTNING = register("channeled_lightning", new ChanneledLightningCriterion());
     public static final ShotCrossbowCriterion SHOT_CROSSBOW = register("shot_crossbow", new ShotCrossbowCriterion());
-    public static final class_12322 field_64256 = register("spear_mobs", new class_12322());
+    public static final SpearMobsCriterion SPEAR_MOBS = register("spear_mobs", new SpearMobsCriterion());
     public static final KilledByArrowCriterion KILLED_BY_ARROW = register("killed_by_arrow", new KilledByArrowCriterion());
     public static final TickCriterion HERO_OF_THE_VILLAGE = register("hero_of_the_village", new TickCriterion());
     public static final TickCriterion VOLUNTARY_EXILE = register("voluntary_exile", new TickCriterion());

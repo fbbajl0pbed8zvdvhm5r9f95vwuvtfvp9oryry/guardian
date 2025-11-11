@@ -3,7 +3,7 @@ package net.minecraft.client.render.item.model.special;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.CopperGolemStatueBlock;
@@ -18,7 +18,7 @@ import net.minecraft.entity.passive.CopperGolemOxidationLevels;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRenderer {
@@ -47,10 +47,10 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
     }
 
     @Override
-    public void collectVertices(Set<Vector3f> vertices) {
+    public void collectVertices(Consumer<Vector3fc> consumer) {
         MatrixStack matrixStack = new MatrixStack();
         this.setAngles(matrixStack);
-        this.model.getRootPart().collectVertices(matrixStack, vertices);
+        this.model.getRootPart().collectVertices(matrixStack, consumer);
     }
 
     private void setAngles(MatrixStack matrices) {

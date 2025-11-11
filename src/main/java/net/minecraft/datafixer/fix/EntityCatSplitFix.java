@@ -17,7 +17,7 @@ public class EntityCatSplitFix extends EntitySimpleTransformFix {
             if (i == 0) {
                 String string = entityDynamic.get("Owner").asString("");
                 String string2 = entityDynamic.get("OwnerUUID").asString("");
-                if (string.length() > 0 || string2.length() > 0) {
+                if (!string.isEmpty() || !string2.isEmpty()) {
                     entityDynamic.set("Trusting", entityDynamic.createBoolean(true));
                 }
             } else if (i > 0 && i < 4) {

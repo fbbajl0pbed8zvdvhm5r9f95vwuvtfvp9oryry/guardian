@@ -4,26 +4,25 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class Vector2f {
-    private final float x;
-    private final float y;
-
-    public Vector2f(float x, float y) {
-        this.x = x;
-        this.y = y;
-    }
-
-    public float getX() {
-        return this.x;
-    }
-
-    public float getY() {
-        return this.y;
-    }
-
+public record Vector2f(float x, float y) {
     @Override
     public String toString() {
         return "(" + this.x + "," + this.y + ")";
+    }
+
+    public static long toLong(float x, float y) {
+        long l = Float.floatToIntBits(x) & 4294967295L;
+        long m = Float.floatToIntBits(y) & 4294967295L;
+        return l << 32 | m;
+    }
+
+    public static float getX(long x) {
+        int i = (int)(x >> 32);
+        return Float.intBitsToFloat(i);
+    }
+
+    public static float getY(long y) {
+        return Float.intBitsToFloat((int)y);
     }
 }
 

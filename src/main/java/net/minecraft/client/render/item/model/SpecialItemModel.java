@@ -1,9 +1,11 @@
 package net.minecraft.client.render.item.model;
 
+import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.item.ItemModelManager;
@@ -20,17 +22,23 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.HeldItemContext;
 import net.minecraft.util.Identifier;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpecialItemModel<T> implements ItemModel {
     private final SpecialModelRenderer<T> specialModelType;
     private final ModelSettings settings;
+    private final Supplier<Vector3fc[]> field_64591;
 
     public SpecialItemModel(SpecialModelRenderer<T> specialModelType, ModelSettings settings) {
         this.specialModelType = specialModelType;
         this.settings = settings;
+        this.field_64591 = Suppliers.memoize(() -> {
+            Set<Vector3fc> set = new HashSet<>();
+            specialModelType.collectVertices(set::add);
+            return set.toArray(new Vector3fc[0]);
+        });
     }
 
     @Override
@@ -53,11 +61,7 @@ public class SpecialItemModel<T> implements ItemModel {
         }
 
         T object = this.specialModelType.getData(stack);
-        layerRenderState.setVertices(() -> {
-            Set<Vector3f> set = new HashSet<>();
-            this.specialModelType.collectVertices(set);
-            return set.toArray(new Vector3f[0]);
-        });
+        layerRenderState.setVertices(this.field_64591);
         layerRenderState.setSpecialModel(this.specialModelType, object);
         if (object != null) {
             state.addModelKey(object);

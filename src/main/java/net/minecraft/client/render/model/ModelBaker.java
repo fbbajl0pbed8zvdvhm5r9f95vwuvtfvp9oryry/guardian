@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1088$class_12357;
+import net.minecraft.class_7775$class_12356;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.ItemAsset;
 import net.minecraft.client.render.RenderLayer;
@@ -33,7 +35,9 @@ import org.slf4j.Logger;
 public class ModelBaker {
     public static final SpriteIdentifier FIRE_0 = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("fire_0");
     public static final SpriteIdentifier FIRE_1 = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("fire_1");
+    public static final SpriteIdentifier field_64594 = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("lava_still");
     public static final SpriteIdentifier LAVA_FLOW = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("lava_flow");
+    public static final SpriteIdentifier field_64595 = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("water_still");
     public static final SpriteIdentifier WATER_FLOW = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("water_flow");
     public static final SpriteIdentifier WATER_OVERLAY = TexturedRenderLayers.BLOCK_SPRITE_MAPPER.mapVanilla("water_overlay");
     public static final SpriteIdentifier BANNER_BASE = new SpriteIdentifier(
@@ -83,8 +87,9 @@ public class ModelBaker {
     }
 
     public CompletableFuture<ModelBaker.BakedModels> bake(ErrorCollectingSpriteGetter spriteGetter, Executor executor) {
-        ModelBaker.BlockItemModels blockItemModels = ModelBaker.BlockItemModels.bake(this.missingModel, spriteGetter);
-        ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter);
+        class_1088$class_12357 lvt3 = new class_1088$class_12357();
+        ModelBaker.BlockItemModels blockItemModels = ModelBaker.BlockItemModels.bake(this.missingModel, spriteGetter, lvt3);
+        ModelBaker.BakerImpl bakerImpl = new ModelBaker.BakerImpl(spriteGetter, lvt3, blockItemModels);
         CompletableFuture<Map<BlockState, BlockStateModel>> completableFuture = AsyncHelper.mapValues(this.blockModels, (state, unbaked) -> {
             try {
                 return unbaked.bake(state, bakerImpl);
@@ -137,16 +142,30 @@ public class ModelBaker {
     @Environment(EnvType.CLIENT)
     class BakerImpl implements Baker {
         private final ErrorCollectingSpriteGetter spriteGetter;
+        private final class_7775$class_12356 field_64597;
+        private final ModelBaker.BlockItemModels field_64598;
         private final Map<Baker.ResolvableCacheKey<Object>, Object> cache = new ConcurrentHashMap<>();
         private final Function<Baker.ResolvableCacheKey<Object>, Object> cacheValueFunction = key -> key.compute(this);
 
-        BakerImpl(final ErrorCollectingSpriteGetter spriteGetter) {
+        BakerImpl(final ErrorCollectingSpriteGetter spriteGetter, final class_7775$class_12356 lvt3, final ModelBaker.BlockItemModels blockItemModels) {
             this.spriteGetter = spriteGetter;
+            this.field_64597 = lvt3;
+            this.field_64598 = blockItemModels;
+        }
+
+        @Override
+        public BlockModelPart method_76673() {
+            return this.field_64598.blockPart;
         }
 
         @Override
         public ErrorCollectingSpriteGetter getSpriteGetter() {
             return this.spriteGetter;
+        }
+
+        @Override
+        public class_7775$class_12356 method_76674() {
+            return this.field_64597;
         }
 
         @Override
@@ -167,12 +186,19 @@ public class ModelBaker {
     }
 
     @Environment(EnvType.CLIENT)
-    public record BlockItemModels(BlockStateModel block, ItemModel item) {
-        public static ModelBaker.BlockItemModels bake(BakedSimpleModel model, final ErrorCollectingSpriteGetter errorCollectingSpriteGetter) {
+    public record BlockItemModels(BlockModelPart blockPart, BlockStateModel block, ItemModel item) {
+        public static ModelBaker.BlockItemModels bake(
+            BakedSimpleModel model, final ErrorCollectingSpriteGetter errorCollectingSpriteGetter, final class_7775$class_12356 lvt2
+        ) {
             Baker baker = new Baker() {
                 @Override
                 public BakedSimpleModel getModel(Identifier id) {
                     throw new IllegalStateException("Missing model can't have dependencies, but asked for " + id);
+                }
+
+                @Override
+                public BlockModelPart method_76673() {
+                    throw new IllegalStateException();
                 }
 
                 @Override
@@ -184,6 +210,11 @@ public class ModelBaker {
                 public ErrorCollectingSpriteGetter getSpriteGetter() {
                     return errorCollectingSpriteGetter;
                 }
+
+                @Override
+                public class_7775$class_12356 method_76674() {
+                    return lvt2;
+                }
             };
             ModelTextures modelTextures = model.getTextures();
             boolean bl = model.getAmbientOcclusion();
@@ -191,9 +222,10 @@ public class ModelBaker {
             ModelTransformation modelTransformation = model.getTransformations();
             BakedGeometry bakedGeometry = model.bakeGeometry(modelTextures, baker, ModelRotation.IDENTITY);
             Sprite sprite = model.getParticleTexture(modelTextures, baker);
-            BlockStateModel blockStateModel = new SimpleBlockStateModel(new GeometryBakedModel(bakedGeometry, bl, sprite));
+            GeometryBakedModel geometryBakedModel = new GeometryBakedModel(bakedGeometry, bl, sprite);
+            BlockStateModel blockStateModel = new SimpleBlockStateModel(geometryBakedModel);
             ItemModel itemModel = new MissingItemModel(bakedGeometry.getAllQuads(), new ModelSettings(bl2, sprite, modelTransformation));
-            return new ModelBaker.BlockItemModels(blockStateModel, itemModel);
+            return new ModelBaker.BlockItemModels(geometryBakedModel, blockStateModel, itemModel);
         }
     }
 }

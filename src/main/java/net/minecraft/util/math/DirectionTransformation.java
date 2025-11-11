@@ -61,6 +61,15 @@ public enum DirectionTransformation implements StringIdentifiable {
     ROT_90_REF_Z_NEG("rot_90_ref_z_neg", AxisTransformation.P213, false, true, true),
     ROT_90_REF_Z_POS("rot_90_ref_z_pos", AxisTransformation.P213, true, false, true);
 
+    public static final DirectionTransformation field_64506 = ROT_90_X_POS;
+    public static final DirectionTransformation field_64507 = ROT_180_FACE_YZ;
+    public static final DirectionTransformation field_64508 = ROT_90_X_NEG;
+    public static final DirectionTransformation field_64509 = ROT_90_Y_POS;
+    public static final DirectionTransformation field_64510 = ROT_180_FACE_XZ;
+    public static final DirectionTransformation field_64511 = ROT_90_Y_NEG;
+    public static final DirectionTransformation field_64512 = ROT_90_Z_POS;
+    public static final DirectionTransformation field_64513 = ROT_180_FACE_XY;
+    public static final DirectionTransformation field_64514 = ROT_90_Z_NEG;
     private final Matrix3fc matrix;
     private final String name;
     private @Nullable Map<Direction, Direction> mappings;
@@ -96,25 +105,6 @@ public enum DirectionTransformation implements StringIdentifiable {
     private static final DirectionTransformation[] INVERSES = Arrays.stream(values())
         .map(a -> Arrays.stream(values()).filter(b -> a.prepend(b) == IDENTITY).findAny().get())
         .toArray(DirectionTransformation[]::new);
-    private static final DirectionTransformation[][] BY_ROTATIONS = Util.make(
-        new DirectionTransformation[AxisRotation.values().length][AxisRotation.values().length], byRotations -> {
-            for (AxisRotation axisRotation : AxisRotation.values()) {
-                for (AxisRotation axisRotation2 : AxisRotation.values()) {
-                    DirectionTransformation directionTransformation = IDENTITY;
-
-                    for (int i = 0; i < axisRotation2.index; i++) {
-                        directionTransformation = directionTransformation.prepend(ROT_90_Y_NEG);
-                    }
-
-                    for (int j = 0; j < axisRotation.index; j++) {
-                        directionTransformation = directionTransformation.prepend(ROT_90_X_NEG);
-                    }
-
-                    byRotations[axisRotation.ordinal()][axisRotation2.ordinal()] = directionTransformation;
-                }
-            }
-        }
-    );
 
     DirectionTransformation(final String name, final AxisTransformation axisTransformation, final boolean flipX, final boolean flipY, final boolean flipZ) {
         this.name = name;
@@ -192,10 +182,6 @@ public enum DirectionTransformation implements StringIdentifiable {
 
     public Orientation mapJigsawOrientation(Orientation orientation) {
         return Orientation.byDirections(this.map(orientation.getFacing()), this.map(orientation.getRotation()));
-    }
-
-    public static DirectionTransformation fromRotations(AxisRotation x, AxisRotation y) {
-        return BY_ROTATIONS[x.ordinal()][y.ordinal()];
     }
 }
 

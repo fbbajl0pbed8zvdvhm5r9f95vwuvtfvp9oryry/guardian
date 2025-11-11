@@ -1243,7 +1243,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
                 entityTracker.trackedSection = chunkSectionPos2;
             }
 
-            if (bl || entityTracker.entity.field_64356 || this.levelManager.shouldTickEntities(chunkSectionPos2.toChunkPos().toLong())) {
+            if (bl || entityTracker.entity.velocityDirty || this.levelManager.shouldTickEntities(chunkSectionPos2.toChunkPos().toLong())) {
                 entityTracker.entry.tick();
             }
         }

@@ -54,6 +54,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectUtil;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.AbstractNautilusEntity;
 import net.minecraft.entity.passive.ParrotEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -846,6 +847,9 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     public void openHorseInventory(AbstractHorseEntity horse, Inventory inventory) {
     }
 
+    public void openNautilusInventory(AbstractNautilusEntity nautilus, Inventory inventory) {
+    }
+
     public OptionalInt openHandledScreen(@Nullable NamedScreenHandlerFactory factory) {
         return OptionalInt.empty();
     }
@@ -1011,14 +1015,14 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
             DamageSource damageSource = this.getDamageSource(itemStack);
             float g = this.getAttackCooldownProgress(0.5F);
             float h = g * (this.getDamageAgainst(target, f, damageSource) - f);
-            f *= this.method_76459();
+            f *= this.getAttackCooldownDamageModifier();
             this.beforePlayerAttack();
             if (!this.tryDeflect(target)) {
                 if (f > 0.0F || h > 0.0F) {
                     boolean bl = g > 0.9F;
                     boolean bl2;
                     if (this.isSprinting() && bl) {
-                        this.playSound(SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK);
+                        this.playAttackSound(SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK);
                         bl2 = true;
                     } else {
                         bl2 = false;
@@ -1051,7 +1055,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
                         this.handleAttackDamage(target, j);
                         this.addExhaustion(0.1F);
                     } else {
-                        this.method_76457(SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE);
+                        this.playAttackSound(SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE);
                     }
                 }
 
@@ -1060,8 +1064,8 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         }
     }
 
-    private void method_76457(SoundEvent soundEvent) {
-        this.getEntityWorld().playSound(null, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundCategory(), 1.0F, 1.0F);
+    private void playAttackSound(SoundEvent sound) {
+        this.getEntityWorld().playSound(null, this.getX(), this.getY(), this.getZ(), sound, this.getSoundCategory(), 1.0F, 1.0F);
     }
 
     private DamageSource getDamageSource(ItemStack stack) {
@@ -1108,12 +1112,12 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
     private void addAttackParticlesAndSounds(Entity target, boolean criticalHit, boolean sweeping, boolean cooldownPassed, float enchantDamage) {
         if (criticalHit) {
-            this.method_76457(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT);
+            this.playAttackSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT);
             this.addCritParticles(target);
         }
 
         if (!criticalHit && !sweeping) {
-            this.method_76457(cooldownPassed ? SoundEvents.ENTITY_PLAYER_ATTACK_STRONG : SoundEvents.ENTITY_PLAYER_ATTACK_WEAK);
+            this.playAttackSound(cooldownPassed ? SoundEvents.ENTITY_PLAYER_ATTACK_STRONG : SoundEvents.ENTITY_PLAYER_ATTACK_WEAK);
         }
 
         if (enchantDamage > 0.0F) {
@@ -1197,7 +1201,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     }
 
     private void doSweepingAttack(Entity target, float damage, DamageSource damageSource, float cooldownProgress) {
-        this.method_76457(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
+        this.playAttackSound(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP);
         if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             float f = 1.0F + (float)this.getAttributeValue(EntityAttributes.SWEEPING_DAMAGE_RATIO) * damage;
 
@@ -1235,7 +1239,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     public void addCritParticles(Entity target) {
     }
 
-    private float method_76459() {
+    private float getAttackCooldownDamageModifier() {
         float f = this.getAttackCooldownProgress(0.5F);
         return 0.2F + f * f * 0.8F;
     }
@@ -1248,8 +1252,12 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
         ItemStack itemStack = this.getEquippedStack(slot);
         DamageSource damageSource = this.getDamageSource(itemStack);
-        float f = this.getAttackCooldownProgress(0.5F) * (this.getDamageAgainst(target, damage, damageSource) - damage);
-        damage *= this.method_76459();
+        float f = this.getDamageAgainst(target, damage, damageSource) - damage;
+        if (!this.isUsingItem() || this.getActiveHand().getEquipmentSlot() != slot) {
+            f *= this.getAttackCooldownProgress(0.5F);
+            damage *= this.getAttackCooldownDamageModifier();
+        }
+
         if (knockback && this.tryDeflect(target)) {
             return true;
         }
@@ -1678,12 +1686,12 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
 
     @Override
     public void useAttackEnchantmentEffects() {
-        if (this.method_76458()) {
+        if (this.canSprintOrFly()) {
             super.useAttackEnchantmentEffects();
         }
     }
 
-    protected boolean method_76458() {
+    protected boolean canSprintOrFly() {
         return this.getHungerManager().canSprint() || this.getAbilities().allowFlying;
     }
 

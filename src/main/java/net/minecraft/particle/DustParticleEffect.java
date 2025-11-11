@@ -34,7 +34,7 @@ public class DustParticleEffect extends AbstractDustParticleEffect {
     }
 
     public Vector3f getColor() {
-        return ColorHelper.toVector(this.color);
+        return ColorHelper.toRgbVector(this.color);
     }
 }
 

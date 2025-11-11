@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -144,7 +145,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
         }
     }
 
-    private void renderScrollbar(DrawContext context, int x, int y, TradeOfferList tradeOffers) {
+    private void renderScrollbar(DrawContext context, int x, int y, int mouseX, int mouseY, TradeOfferList tradeOffers) {
         int i = tradeOffers.size() + 1 - 7;
         if (i > 1) {
             int j = 139 - (27 + (i - 1) * 139 / i);
@@ -155,7 +156,12 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                 m = 113;
             }
 
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, x + 94, y + 18 + m, 6, 27);
+            int n = x + 94;
+            int o = y + 18 + m;
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, n, o, 6, 27);
+            if (mouseX >= n && mouseX < x + 94 + 6 && mouseY >= o && mouseY <= o + 27) {
+                context.setCursor(this.scrolling ? StandardCursors.RESIZE_NS : StandardCursors.POINTING_HAND);
+            }
         } else {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_DISABLED_TEXTURE, x + 94, y + 18, 6, 27);
         }
@@ -170,7 +176,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
             int j = (this.height - this.backgroundHeight) / 2;
             int k = j + 16 + 1;
             int l = i + 5 + 5;
-            this.renderScrollbar(context, i, j, tradeOfferList);
+            this.renderScrollbar(context, i, j, mouseX, mouseY, tradeOfferList);
             int m = 0;
 
             for (TradeOffer tradeOffer : tradeOfferList) {
@@ -274,7 +280,6 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        this.scrolling = false;
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         if (this.canScroll(this.handler.getRecipes().size())
@@ -286,6 +291,12 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
         }
 
         return super.mouseClicked(click, doubled);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        this.scrolling = false;
+        return super.mouseReleased(click);
     }
 
     @Environment(EnvType.CLIENT)

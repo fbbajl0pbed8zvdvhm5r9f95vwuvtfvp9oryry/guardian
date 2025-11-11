@@ -10,8 +10,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.client.gui.widget.ToggleButtonWidget;
+import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.recipebook.ClientRecipeBook;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.component.DataComponentTypes;
@@ -33,14 +34,18 @@ public class RecipeBookResults {
     private static final ButtonTextures PAGE_BACKWARD_TEXTURES = new ButtonTextures(
         Identifier.ofVanilla("recipe_book/page_backward"), Identifier.ofVanilla("recipe_book/page_backward_highlighted")
     );
+    private static final Text NEXT_PAGE_TOOLTIP = Text.translatable("gui.recipebook.next_page");
+    private static final Text PREVIOUS_PAGE_TOOLTIP = Text.translatable("gui.recipebook.previous_page");
+    private static final int field_64552 = 12;
+    private static final int field_64553 = 17;
     private final List<AnimatedResultButton> resultButtons = Lists.newArrayListWithCapacity(20);
     private @Nullable AnimatedResultButton hoveredResultButton;
     private final RecipeAlternativesWidget alternatesWidget;
     private MinecraftClient client;
     private final RecipeBookWidget<?> recipeBookWidget;
     private List<RecipeResultCollection> resultCollections = ImmutableList.of();
-    private ToggleButtonWidget nextPageButton;
-    private ToggleButtonWidget prevPageButton;
+    private @Nullable TexturedButtonWidget nextPageButton;
+    private @Nullable TexturedButtonWidget prevPageButton;
     private int pageCount;
     private int currentPage;
     private ClientRecipeBook recipeBook;
@@ -65,10 +70,14 @@ public class RecipeBookResults {
             this.resultButtons.get(i).setPosition(parentLeft + 11 + 25 * (i % 5), parentTop + 31 + 25 * (i / 5));
         }
 
-        this.nextPageButton = new ToggleButtonWidget(parentLeft + 93, parentTop + 137, 12, 17, false);
-        this.nextPageButton.setTextures(PAGE_FORWARD_TEXTURES);
-        this.prevPageButton = new ToggleButtonWidget(parentLeft + 38, parentTop + 137, 12, 17, true);
-        this.prevPageButton.setTextures(PAGE_BACKWARD_TEXTURES);
+        this.nextPageButton = new TexturedButtonWidget(
+            parentLeft + 93, parentTop + 137, 12, 17, PAGE_FORWARD_TEXTURES, buttonWidget -> this.hideShowPageButtons(), NEXT_PAGE_TOOLTIP
+        );
+        this.nextPageButton.setTooltip(Tooltip.of(NEXT_PAGE_TOOLTIP));
+        this.prevPageButton = new TexturedButtonWidget(
+            parentLeft + 38, parentTop + 137, 12, 17, PAGE_BACKWARD_TEXTURES, buttonWidget -> this.hideShowPageButtons(), PREVIOUS_PAGE_TOOLTIP
+        );
+        this.prevPageButton.setTooltip(Tooltip.of(PREVIOUS_PAGE_TOOLTIP));
     }
 
     public void setResults(List<RecipeResultCollection> resultCollections, boolean resetCurrentPage, boolean filteringCraftable) {
@@ -101,8 +110,13 @@ public class RecipeBookResults {
     }
 
     private void hideShowPageButtons() {
-        this.nextPageButton.visible = this.pageCount > 1 && this.currentPage < this.pageCount - 1;
-        this.prevPageButton.visible = this.pageCount > 1 && this.currentPage > 0;
+        if (this.nextPageButton != null) {
+            this.nextPageButton.visible = this.pageCount > 1 && this.currentPage < this.pageCount - 1;
+        }
+
+        if (this.prevPageButton != null) {
+            this.prevPageButton.visible = this.pageCount > 1 && this.currentPage > 0;
+        }
     }
 
     public void draw(DrawContext context, int x, int y, int mouseX, int mouseY, float deltaTicks) {
@@ -121,8 +135,14 @@ public class RecipeBookResults {
             }
         }
 
-        this.prevPageButton.render(context, mouseX, mouseY, deltaTicks);
-        this.nextPageButton.render(context, mouseX, mouseY, deltaTicks);
+        if (this.nextPageButton != null) {
+            this.nextPageButton.render(context, mouseX, mouseY, deltaTicks);
+        }
+
+        if (this.prevPageButton != null) {
+            this.prevPageButton.render(context, mouseX, mouseY, deltaTicks);
+        }
+
         context.createNewRootLayer();
         this.alternatesWidget.render(context, mouseX, mouseY, deltaTicks);
     }
@@ -147,11 +167,11 @@ public class RecipeBookResults {
         this.alternatesWidget.setVisible(false);
     }
 
-    public boolean mouseClicked(Click click, int left, int top, int width, int height, boolean bl) {
+    public boolean mouseClicked(Click click, int left, int top, int width, int height, boolean doubled) {
         this.lastClickedRecipe = null;
         this.resultCollection = null;
         if (this.alternatesWidget.isVisible()) {
-            if (this.alternatesWidget.mouseClicked(click, bl)) {
+            if (this.alternatesWidget.mouseClicked(click, doubled)) {
                 this.lastClickedRecipe = this.alternatesWidget.getLastClickedRecipe();
                 this.resultCollection = this.alternatesWidget.getResults();
             } else {
@@ -160,13 +180,13 @@ public class RecipeBookResults {
 
             return true;
         } else {
-            if (this.nextPageButton.mouseClicked(click, bl)) {
+            if (this.nextPageButton.mouseClicked(click, doubled)) {
                 this.currentPage++;
                 this.refreshResultButtons();
                 return true;
             }
 
-            if (this.prevPageButton.mouseClicked(click, bl)) {
+            if (this.prevPageButton.mouseClicked(click, doubled)) {
                 this.currentPage--;
                 this.refreshResultButtons();
                 return true;
@@ -175,7 +195,7 @@ public class RecipeBookResults {
             ContextParameterMap contextParameterMap = SlotDisplayContexts.createParameters(this.client.world);
 
             for (AnimatedResultButton animatedResultButton : this.resultButtons) {
-                if (animatedResultButton.mouseClicked(click, bl)) {
+                if (animatedResultButton.mouseClicked(click, doubled)) {
                     if (click.button() == 0) {
                         this.lastClickedRecipe = animatedResultButton.getCurrentId();
                         this.resultCollection = animatedResultButton.getResultCollection();
@@ -211,10 +231,8 @@ public class RecipeBookResults {
         return this.recipeBook;
     }
 
-    protected void forEachButton(Consumer<ClickableWidget> consumer) {
-        consumer.accept(this.nextPageButton);
-        consumer.accept(this.prevPageButton);
-        this.resultButtons.forEach(consumer);
+    protected void forEachButton(Consumer<ClickableWidget> action) {
+        this.resultButtons.forEach(action);
     }
 }
 

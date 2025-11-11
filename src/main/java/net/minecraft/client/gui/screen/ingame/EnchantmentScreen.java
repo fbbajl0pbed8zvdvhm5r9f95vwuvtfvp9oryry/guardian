@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.enchantment.Enchantment;
@@ -117,6 +118,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
                     int s = mouseY - (j + 14 + 19 * l);
                     if (r >= 0 && s >= 0 && r < 108 && s < 19) {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
+                        context.setCursor(StandardCursors.POINTING_HAND);
                         q = -128;
                     } else {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_TEXTURE, m, j + 14 + 19 * l, 108, 19);
@@ -161,7 +163,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
             if (!optional.isEmpty()) {
                 int l = this.handler.enchantmentLevel[j];
                 int m = j + 1;
-                if (this.isPointWithinBounds(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0 && optional != null) {
+                if (this.isPointWithinBounds(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0) {
                     List<Text> list = Lists.newArrayList();
                     list.add(Text.translatable("container.enchant.clue", Enchantment.getName(optional.get(), l)).formatted(Formatting.WHITE));
                     if (!bl) {
@@ -212,6 +214,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
         for (int i = 0; i < 3; i++) {
             if (this.handler.enchantmentPower[i] != 0) {
                 bl = true;
+                break;
             }
         }
 

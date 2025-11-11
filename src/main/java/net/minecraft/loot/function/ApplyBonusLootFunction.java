@@ -80,7 +80,7 @@ public class ApplyBonusLootFunction extends ConditionalLootFunction {
     }
 
     public static ConditionalLootFunction.Builder<?> oreDrops(RegistryEntry<Enchantment> enchantment) {
-        return builder(conditions -> new ApplyBonusLootFunction(conditions, enchantment, ApplyBonusLootFunction.OreDrops.field_64391));
+        return builder(conditions -> new ApplyBonusLootFunction(conditions, enchantment, ApplyBonusLootFunction.OreDrops.INSTANCE));
     }
 
     public static ConditionalLootFunction.Builder<?> uniformBonusCount(RegistryEntry<Enchantment> enchantment) {
@@ -125,8 +125,8 @@ public class ApplyBonusLootFunction extends ConditionalLootFunction {
     }
 
     record OreDrops() implements ApplyBonusLootFunction.Formula {
-        public static final ApplyBonusLootFunction.OreDrops field_64391 = new ApplyBonusLootFunction.OreDrops();
-        public static final Codec<ApplyBonusLootFunction.OreDrops> CODEC = MapCodec.unitCodec(field_64391);
+        public static final ApplyBonusLootFunction.OreDrops INSTANCE = new ApplyBonusLootFunction.OreDrops();
+        public static final Codec<ApplyBonusLootFunction.OreDrops> CODEC = MapCodec.unitCodec(INSTANCE);
         public static final ApplyBonusLootFunction.Type TYPE = new ApplyBonusLootFunction.Type(Identifier.ofVanilla("ore_drops"), CODEC);
 
         @Override

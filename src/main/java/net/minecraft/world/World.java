@@ -321,7 +321,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return this.setBlockState(pos, state, Block.NOTIFY_ALL);
     }
 
-    public abstract void updateListeners(BlockPos pos, BlockState oldState, BlockState newState, int flags);
+    public abstract void updateListeners(BlockPos pos, BlockState oldState, BlockState newState, @Block.SetBlockStateFlag int flags);
 
     public void scheduleBlockRerenderIfNeeded(BlockPos pos, BlockState old, BlockState updated) {
     }

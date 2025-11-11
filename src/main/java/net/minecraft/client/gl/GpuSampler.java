@@ -18,7 +18,7 @@ public abstract class GpuSampler implements AutoCloseable {
 
     public abstract int getMaxAnisotropy();
 
-    public abstract OptionalDouble method_76519();
+    public abstract OptionalDouble getMaxLevelOfDetail();
 
     @Override
     public abstract void close();

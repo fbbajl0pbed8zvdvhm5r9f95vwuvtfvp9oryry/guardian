@@ -27,6 +27,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, ListInventory {
@@ -85,10 +86,13 @@ public class ShelfBlockEntity extends BlockEntity implements HeldItemContext, Li
         return itemStack;
     }
 
-    public void markDirty(RegistryEntry.Reference<GameEvent> gameEvent) {
+    public void markDirty(RegistryEntry.@Nullable Reference<GameEvent> gameEvent) {
         super.markDirty();
         if (this.world != null) {
-            this.world.emitGameEvent(gameEvent, this.pos, GameEvent.Emitter.of(this.getCachedState()));
+            if (gameEvent != null) {
+                this.world.emitGameEvent(gameEvent, this.pos, GameEvent.Emitter.of(this.getCachedState()));
+            }
+
             this.getWorld().updateListeners(this.getPos(), this.getCachedState(), this.getCachedState(), Block.NOTIFY_ALL);
         }
     }

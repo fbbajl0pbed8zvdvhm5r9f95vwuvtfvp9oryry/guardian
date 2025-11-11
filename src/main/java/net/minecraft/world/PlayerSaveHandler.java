@@ -65,7 +65,7 @@ public class PlayerSaveHandler {
     }
 
     private Optional<NbtCompound> loadPlayerData(PlayerConfigEntry playerConfigEntry, String extension) {
-        File file = new File(this.playerDataDir, playerConfigEntry.id().toString() + extension);
+        File file = new File(this.playerDataDir, playerConfigEntry.id() + extension);
         if (file.exists() && file.isFile()) {
             try {
                 return Optional.of(NbtIo.readCompressed(file.toPath(), NbtSizeTracker.ofUnlimitedBytes()));

@@ -832,7 +832,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
                         )
                         .build()
                 )
-                .component(DataComponentTypes.USE_EFFECTS, new UseEffectsComponent(true, 1.0F))
+                .component(DataComponentTypes.USE_EFFECTS, new UseEffectsComponent(true, false, 1.0F))
                 .component(DataComponentTypes.WEAPON, new WeaponComponent(1));
         }
 

@@ -155,7 +155,7 @@ public class LightmapTextureManager implements AutoCloseable {
                         .putFloat(l)
                         .putFloat(this.renderer.getSkyDarkness(tickProgress))
                         .putFloat(Math.max(0.0F, r - k))
-                        .putVec3(ColorHelper.toVector(i))
+                        .putVec3(ColorHelper.toRgbVector(i))
                         .putVec3(vector3f);
                 }
 

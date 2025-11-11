@@ -33,7 +33,6 @@ import org.jspecify.annotations.Nullable;
  * <p>An instance of this is created for every chunk.
  */
 public class ChunkNoiseSampler implements DensityFunction.EachApplier, DensityFunction.NoisePos {
-    private final GenerationShapeConfig generationShapeConfig;
     final int horizontalCellCount;
     final int verticalCellCount;
     final int minimumCellY;
@@ -124,7 +123,6 @@ public class ChunkNoiseSampler implements DensityFunction.EachApplier, DensityFu
         AquiferSampler.FluidLevelSampler fluidLevelSampler,
         Blender blender
     ) {
-        this.generationShapeConfig = generationShapeConfig;
         this.horizontalCellBlockCount = generationShapeConfig.horizontalCellBlockCount();
         this.verticalCellBlockCount = generationShapeConfig.verticalCellBlockCount();
         this.horizontalCellCount = horizontalCellCount;

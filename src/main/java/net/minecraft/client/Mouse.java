@@ -46,6 +46,7 @@ public class Mouse {
     private double x;
     private double y;
     private Mouse.@Nullable MouseClickTime lastMouseClick;
+    @MouseInput.ButtonCode
     protected int lastMouseButton;
     private int controlLeftClicks;
     private @Nullable MouseInput activeButton = null;

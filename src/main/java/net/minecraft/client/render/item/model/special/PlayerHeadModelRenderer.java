@@ -1,7 +1,7 @@
 package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.SkullBlock;
@@ -15,7 +15,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -43,11 +43,11 @@ public class PlayerHeadModelRenderer implements SpecialModelRenderer<PlayerSkinC
     }
 
     @Override
-    public void collectVertices(Set<Vector3f> vertices) {
+    public void collectVertices(Consumer<Vector3fc> consumer) {
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.translate(0.5F, 0.0F, 0.5F);
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        this.model.getRootPart().collectVertices(matrixStack, vertices);
+        this.model.getRootPart().collectVertices(matrixStack, consumer);
     }
 
     public PlayerSkinCache.@Nullable Entry getData(ItemStack itemStack) {

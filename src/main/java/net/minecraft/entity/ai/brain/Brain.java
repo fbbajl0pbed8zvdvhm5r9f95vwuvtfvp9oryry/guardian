@@ -242,8 +242,8 @@ public class Brain<E extends LivingEntity> {
                 || state == MemoryModuleState.VALUE_ABSENT && optional.isEmpty();
     }
 
-    public void setSchedule(EnvironmentAttribute<Activity> environmentAttribute) {
-        this.schedule = environmentAttribute;
+    public void setSchedule(EnvironmentAttribute<Activity> schedule) {
+        this.schedule = schedule;
     }
 
     public void setCoreActivities(Set<Activity> coreActivities) {
@@ -318,10 +318,10 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    public void refreshActivities(WorldEnvironmentAttributeAccess worldEnvironmentAttributeAccess, long l, Vec3d vec3d) {
-        if (l - this.activityStartTime > 20L) {
-            this.activityStartTime = l;
-            Activity activity = this.schedule != null ? worldEnvironmentAttributeAccess.getAttributeValue(this.schedule, vec3d) : Activity.IDLE;
+    public void refreshActivities(WorldEnvironmentAttributeAccess attributeAccess, long time, Vec3d pos) {
+        if (time - this.activityStartTime > 20L) {
+            this.activityStartTime = time;
+            Activity activity = this.schedule != null ? attributeAccess.getAttributeValue(this.schedule, pos) : Activity.IDLE;
             if (!this.possibleActivities.contains(activity)) {
                 this.doExclusively(activity);
             }

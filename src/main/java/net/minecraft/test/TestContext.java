@@ -516,6 +516,13 @@ public class TestContext {
         }
     }
 
+    public void expectEntityIn(EntityType<?> type, Box box, Text message) {
+        Box box2 = this.getAbsolute(box);
+        if (!this.getWorld().hasEntities(type, box2, Entity::isAlive)) {
+            throw this.createError(BlockPos.ofFloored(box.getCenter()), message);
+        }
+    }
+
     public void expectEntities(EntityType<?> type, int amount) {
         List<? extends Entity> list = this.getWorld().getEntitiesByType(type, this.getTestBox(), Entity::isAlive);
         if (list.size() != amount) {
@@ -768,12 +775,6 @@ public class TestContext {
         this.addInstantFinalTask(() -> this.expectEntityWithData(pos, type, entityDataGetter, data));
     }
 
-    public void expectEntityIn(Entity entity, Box box, Text message) {
-        if (!box.contains(this.getRelative(entity.getEntityPos()))) {
-            throw this.createError(message);
-        }
-    }
-
     public <E extends Entity> void testEntity(E entity, Predicate<E> predicate, Text message) {
         if (!predicate.test(entity)) {
             throw this.createError(entity.getBlockPos(), "test.error.entity_property", entity.getName(), message);
@@ -950,6 +951,10 @@ public class TestContext {
 
     public Direction getDirection() {
         return this.test.getRotation().rotate(Direction.SOUTH);
+    }
+
+    public Direction rotate(Direction direction) {
+        return this.getRotation().rotate(direction);
     }
 
     public void assertTrue(boolean condition, Text message) {

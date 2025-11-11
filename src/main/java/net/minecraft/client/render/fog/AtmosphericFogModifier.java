@@ -2,10 +2,10 @@ package net.minecraft.client.render.fog;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_12335;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.CameraOverride;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -31,8 +31,8 @@ public class AtmosphericFogModifier extends FogModifier {
         if (viewDistance >= 4) {
             float f = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SUN_ANGLE_VISUAL, skyDarkness) * (float) (Math.PI / 180.0);
             float g = MathHelper.sin(f) > 0.0F ? -1.0F : 1.0F;
-            class_12335 record = MinecraftClient.getInstance().gameRenderer.method_76544();
-            Vector3fc vector3fc = record != null ? record.forwardVector() : camera.getHorizontalPlane();
+            CameraOverride cameraOverride = MinecraftClient.getInstance().gameRenderer.getCameraOverride();
+            Vector3fc vector3fc = cameraOverride != null ? cameraOverride.forwardVector() : camera.getHorizontalPlane();
             float h = vector3fc.dot(g, 0.0F, 0.0F);
             if (h > 0.0F) {
                 int j = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SUNRISE_SUNSET_COLOR_VISUAL, skyDarkness);

@@ -106,8 +106,18 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     }
 
     @Override
+    protected SoundEvent getEatSound() {
+        return SoundEvents.ENTITY_ZOMBIE_HORSE_EAT;
+    }
+
+    @Override
     public @Nullable PassiveEntity createChild(ServerWorld world, PassiveEntity entity) {
-        return EntityType.ZOMBIE_HORSE.create(world, SpawnReason.BREEDING);
+        return null;
+    }
+
+    @Override
+    public boolean canEat() {
+        return false;
     }
 
     @Override
@@ -184,7 +194,7 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public float method_76091() {
+    public float getRiderChargingSpeedMultiplier() {
         return 1.4F;
     }
 }

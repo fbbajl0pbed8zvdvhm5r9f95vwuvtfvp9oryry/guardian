@@ -140,7 +140,7 @@ public class SeaPickleBlock extends PlantBlock implements Fertilizable, Waterlog
 
                 for (int r = q - 2; r < q; r++) {
                     BlockPos blockPos = new BlockPos(m + o, r, pos.getZ() - n + p);
-                    if (blockPos != pos && random.nextInt(6) == 0 && world.getBlockState(blockPos).isOf(Blocks.WATER)) {
+                    if (!blockPos.equals(pos) && random.nextInt(6) == 0 && world.getBlockState(blockPos).isOf(Blocks.WATER)) {
                         BlockState blockState = world.getBlockState(blockPos.down());
                         if (blockState.isIn(BlockTags.CORAL_BLOCKS)) {
                             world.setBlockState(blockPos, Blocks.SEA_PICKLE.getDefaultState().with(PICKLES, random.nextInt(4) + 1), Block.NOTIFY_ALL);

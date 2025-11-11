@@ -9,10 +9,11 @@ import java.util.Objects;
 import java.util.function.ToIntFunction;
 import net.minecraft.registry.Registries;
 import net.minecraft.resource.featuretoggle.FeatureSet;
+import net.minecraft.resource.featuretoggle.ToggleableFeature;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
-public final class GameRule<T> {
+public final class GameRule<T> implements ToggleableFeature {
     private final GameRuleCategory category;
     private final GameRuleType type;
     private final ArgumentType<T> argumentType;
@@ -105,6 +106,7 @@ public final class GameRule<T> {
         return this.defaultValue;
     }
 
+    @Override
     public FeatureSet getRequiredFeatures() {
         return this.requiredFeatures;
     }

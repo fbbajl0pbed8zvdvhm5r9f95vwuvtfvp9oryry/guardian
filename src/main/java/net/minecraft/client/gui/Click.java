@@ -12,6 +12,7 @@ public record Click(double x, double y, MouseInput buttonInfo) implements Abstra
         return this.button();
     }
 
+    @MouseInput.ButtonCode
     public int button() {
         return this.buttonInfo().button();
     }

@@ -46,7 +46,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_12335;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -109,6 +108,7 @@ import net.minecraft.client.realms.RealmsPeriodicCheckers;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.CameraOverride;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.RenderTickCounter;
@@ -470,6 +470,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private long uptimeInTicks;
     private final PacketApplyBatcher packetApplyBatcher;
     private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
+    private List<GizmoCollectorImpl.Entry> gizmos = new ArrayList<>();
 
     public MinecraftClient(final RunArgs args) {
         super("Client");
@@ -646,15 +647,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         this.socialInteractionsManager = new SocialInteractionsManager(this, this.userApiService);
-        this.blockRenderManager = new BlockRenderManager(
-            this.bakedModelManager.getBlockModels(), this.atlasManager, this.bakedModelManager.getBlockEntityModelsSupplier(), this.blockColors
-        );
+        this.blockRenderManager = new BlockRenderManager(this.bakedModelManager.getBlockModels(), this.atlasManager, this.blockColors);
         this.resourceManager.registerReloader(this.blockRenderManager);
         this.entityRenderManager = new EntityRenderManager(
             this,
             this.textureManager,
             this.itemModelManager,
-            this.itemRenderer,
             this.mapRenderer,
             this.blockRenderManager,
             this.atlasManager,
@@ -1344,26 +1342,31 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         int i = this.renderTickCounter.beginRenderTick(Util.getMeasuringTimeMs(), tick);
         Profiler profiler = Profilers.get();
         if (tick) {
-            profiler.push("scheduledPacketProcessing");
-            this.packetApplyBatcher.apply();
-            profiler.swap("scheduledExecutables");
-            this.runTasks();
-            profiler.swap("tick");
-            if (i > 0) {
-                this.gizmoCollector.extractGizmos();
-                if (this.shouldTick()) {
-                    profiler.push("textures");
-                    this.textureManager.method_76322();
-                    profiler.pop();
-                }
+            try (GizmoDrawing.CollectorScope collectorScope = this.newGizmoScope()) {
+                profiler.push("scheduledPacketProcessing");
+                this.packetApplyBatcher.apply();
+                profiler.swap("scheduledExecutables");
+                this.runTasks();
+                profiler.pop();
+            }
+
+            profiler.push("tick");
+            if (i > 0 && this.shouldTick()) {
+                profiler.push("textures");
+                this.textureManager.method_76322();
+                profiler.pop();
             }
 
             for (int j = 0; j < Math.min(10, i); j++) {
                 profiler.visit("clientTick");
 
-                try (GizmoDrawing.CollectorScope collectorScope = this.newGizmoScope()) {
+                try (GizmoDrawing.CollectorScope collectorScope2 = this.newGizmoScope()) {
                     this.tick();
                 }
+            }
+
+            if (i > 0 && (this.world == null || this.world.getTickManager().shouldTick())) {
+                this.gizmos = this.gizmoCollector.extractGizmos();
             }
 
             profiler.pop();
@@ -1372,7 +1375,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.window.setPhase("Render");
 
         boolean bl2;
-        try (GizmoDrawing.CollectorScope collectorScope2 = this.worldRenderer.startDrawingGizmos()) {
+        try (GizmoDrawing.CollectorScope collectorScope3 = this.worldRenderer.startDrawingGizmos()) {
             profiler.push("gpuAsync");
             RenderSystem.executePendingTasks();
             profiler.swap("sound");
@@ -2780,7 +2783,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.gameRenderer.setBlockOutlineEnabled(false);
 
         try {
-            this.gameRenderer.method_76543(new class_12335(new Vector3f(this.gameRenderer.getCamera().getHorizontalPlane())));
+            this.gameRenderer.setCameraOverride(new CameraOverride(new Vector3f(this.gameRenderer.getCamera().getHorizontalPlane())));
             this.window.setFramebufferWidth(4096);
             this.window.setFramebufferHeight(4096);
             framebuffer.resize(4096, 4096);
@@ -2842,7 +2845,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.setFramebufferWidth(l);
             this.window.setFramebufferHeight(m);
             framebuffer.resize(l, m);
-            this.gameRenderer.method_76543(null);
+            this.gameRenderer.setCameraOverride(null);
         }
     }
 
@@ -2963,7 +2966,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public Collection<GizmoCollectorImpl.Entry> getGizmos() {
-        return this.gizmoCollector.getGizmos();
+        return this.gizmos;
     }
 
     /**

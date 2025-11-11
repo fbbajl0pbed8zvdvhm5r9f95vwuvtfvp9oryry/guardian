@@ -40,7 +40,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     @Deprecated
     public static final Identifier BLOCK_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/blocks.png");
     @Deprecated
-    public static final Identifier field_64467 = Identifier.ofVanilla("textures/atlas/items.png");
+    public static final Identifier ITEMS_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/items.png");
     @Deprecated
     public static final Identifier PARTICLE_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/particles.png");
     private List<Sprite> spritesToLoad = List.of();
@@ -137,7 +137,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         GpuDevice gpuDevice = RenderSystem.getDevice();
         int i = MathHelper.roundUpToMultiple(SpriteContents.field_64235, RenderSystem.getDevice().getUniformOffsetAlignment());
         int j = i * this.field_64245;
-        GpuSampler gpuSampler = RenderSystem.getSamplerCache().method_76520(FilterMode.NEAREST, true);
+        GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST, true);
         List<Sprite> list = this.spritesToLoad.stream().filter(sprite -> !sprite.isAnimated()).toList();
         List<GpuTextureView[]> list2 = new ArrayList<>();
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(list.size() * j);
@@ -188,6 +188,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         }
 
         MemoryUtil.memFree(byteBuffer);
+        this.method_76669();
     }
 
     @Override
@@ -226,15 +227,19 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
                 autoCloseable.method_76307();
             }
 
-            if (this.field_64243.stream().anyMatch(class_7764$class_12298::method_76310)) {
-                for (int i = 0; i <= this.field_64244; i++) {
-                    try (RenderPass renderPass = RenderSystem.getDevice()
-                            .createCommandEncoder()
-                            .createRenderPass(() -> "Animate " + this.id, this.field_64246[i], OptionalInt.empty())) {
-                        for (class_7764$class_12298 autoCloseable2 : this.field_64243) {
-                            if (autoCloseable2.method_76310()) {
-                                autoCloseable2.method_76309(renderPass, autoCloseable2.method_76308(i));
-                            }
+            this.method_76669();
+        }
+    }
+
+    private void method_76669() {
+        if (this.field_64243.stream().anyMatch(class_7764$class_12298::method_76310)) {
+            for (int i = 0; i <= this.field_64244; i++) {
+                try (RenderPass renderPass = RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .createRenderPass(() -> "Animate " + this.id, this.field_64246[i], OptionalInt.empty())) {
+                    for (class_7764$class_12298 autoCloseable : this.field_64243) {
+                        if (autoCloseable.method_76310()) {
+                            autoCloseable.method_76309(renderPass, autoCloseable.method_76308(i));
                         }
                     }
                 }

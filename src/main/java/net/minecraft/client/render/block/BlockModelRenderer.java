@@ -25,6 +25,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
@@ -177,7 +178,7 @@ public class BlockModelRenderer {
         int overlay
     ) {
         for (BakedQuad bakedQuad : quads) {
-            getQuadDimensions(world, state, pos, bakedQuad.vertexData(), bakedQuad.face(), ambientOcclusionCalculator);
+            getQuadDimensions(world, state, pos, bakedQuad, ambientOcclusionCalculator);
             ambientOcclusionCalculator.apply(world, state, pos, bakedQuad.face(), bakedQuad.shade());
             this.renderQuad(world, state, pos, vertexConsumer, matrices.peek(), bakedQuad, ambientOcclusionCalculator, overlay);
         }
@@ -216,11 +217,11 @@ public class BlockModelRenderer {
             h = 1.0F;
         }
 
-        vertexConsumer.quad(matrixEntry, quad, lightmap.fs, f, g, h, 1.0F, lightmap.is, light, true);
+        vertexConsumer.quad(matrixEntry, quad, lightmap.fs, f, g, h, 1.0F, lightmap.is, light);
     }
 
     private static void getQuadDimensions(
-        BlockRenderView world, BlockState state, BlockPos pos, int[] vertexData, Direction face, BlockModelRenderer.LightmapCache lightmap
+        BlockRenderView world, BlockState state, BlockPos pos, BakedQuad bakedQuad, BlockModelRenderer.LightmapCache lightmapCache
     ) {
         float f = 32.0F;
         float g = 32.0F;
@@ -230,9 +231,10 @@ public class BlockModelRenderer {
         float k = -32.0F;
 
         for (int l = 0; l < 4; l++) {
-            float m = Float.intBitsToFloat(vertexData[l * 8]);
-            float n = Float.intBitsToFloat(vertexData[l * 8 + 1]);
-            float o = Float.intBitsToFloat(vertexData[l * 8 + 2]);
+            Vector3fc vector3fc = bakedQuad.method_76648(l);
+            float m = vector3fc.x();
+            float n = vector3fc.y();
+            float o = vector3fc.z();
             f = Math.min(f, m);
             g = Math.min(g, n);
             h = Math.min(h, o);
@@ -241,7 +243,7 @@ public class BlockModelRenderer {
             k = Math.max(k, o);
         }
 
-        if (lightmap instanceof BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator) {
+        if (lightmapCache instanceof BlockModelRenderer.AmbientOcclusionCalculator ambientOcclusionCalculator) {
             ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.WEST.index] = f;
             ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.EAST.index] = i;
             ambientOcclusionCalculator.field_58158[BlockModelRenderer.NeighborOrientation.DOWN.index] = g;
@@ -259,13 +261,13 @@ public class BlockModelRenderer {
         float p = 1.0E-4F;
         float q = 0.9999F;
 
-        lightmap.field_58161 = switch (face) {
+        lightmapCache.field_58161 = switch (bakedQuad.face()) {
             case DOWN, UP -> f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F;
             case NORTH, SOUTH -> f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F;
             case WEST, EAST -> g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F;
         };
 
-        lightmap.field_58160 = switch (face) {
+        lightmapCache.field_58160 = switch (bakedQuad.face()) {
             case DOWN -> g == j && (g < 1.0E-4F || state.isFullCube(world, pos));
             case UP -> g == j && (j > 0.9999F || state.isFullCube(world, pos));
             case NORTH -> h == k && (h < 1.0E-4F || state.isFullCube(world, pos));
@@ -289,7 +291,7 @@ public class BlockModelRenderer {
     ) {
         for (BakedQuad bakedQuad : quads) {
             if (useWorldLight) {
-                getQuadDimensions(world, state, pos, bakedQuad.vertexData(), bakedQuad.face(), lightmap);
+                getQuadDimensions(world, state, pos, bakedQuad, lightmap);
                 BlockPos blockPos = lightmap.field_58160 ? lightmap.pos.set(pos, bakedQuad.face()) : pos;
                 light = lightmap.brightnessCache.getInt(state, world, blockPos);
             }

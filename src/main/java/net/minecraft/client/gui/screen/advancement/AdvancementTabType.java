@@ -90,6 +90,14 @@ enum AdvancementTabType {
         this.tabCount = tabCount;
     }
 
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
     public int getTabCount() {
         return this.tabCount;
     }
@@ -105,7 +113,7 @@ enum AdvancementTabType {
             identifier = textures.middle();
         }
 
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x + this.getTabX(index), y + this.getTabY(index), this.width, this.height);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x, y, this.width, this.height);
     }
 
     public void drawIcon(DrawContext context, int x, int y, int index, ItemStack stack) {

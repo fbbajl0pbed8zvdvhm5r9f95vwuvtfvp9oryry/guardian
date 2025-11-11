@@ -1,7 +1,6 @@
 package net.minecraft.util.math;
 
 import com.google.common.collect.AbstractIterator;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -25,7 +24,6 @@ import net.minecraft.util.Util;
 import net.minecraft.util.math.random.Random;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
 
 /**
  * Represents the position of a block in a three-dimensional volume.
@@ -53,7 +51,6 @@ public class BlockPos extends Vec3i {
             PacketByteBuf.writeBlockPos(byteBuf, blockPos);
         }
     };
-    private static final Logger LOGGER = LogUtils.getLogger();
     /**
      * The block position which x, y, and z values are all zero.
      */
@@ -234,17 +231,12 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos rotate(BlockRotation rotation) {
-        switch (rotation) {
-            case NONE:
-            default:
-                return this;
-            case CLOCKWISE_90:
-                return new BlockPos(-this.getZ(), this.getY(), this.getX());
-            case CLOCKWISE_180:
-                return new BlockPos(-this.getX(), this.getY(), -this.getZ());
-            case COUNTERCLOCKWISE_90:
-                return new BlockPos(this.getZ(), this.getY(), -this.getX());
-        }
+        return switch (rotation) {
+            case CLOCKWISE_90 -> new BlockPos(-this.getZ(), this.getY(), this.getX());
+            case CLOCKWISE_180 -> new BlockPos(-this.getX(), this.getY(), -this.getZ());
+            case COUNTERCLOCKWISE_90 -> new BlockPos(this.getZ(), this.getY(), -this.getX());
+            case NONE -> this;
+        };
     }
 
     public BlockPos crossProduct(Vec3i pos) {
@@ -822,16 +814,11 @@ public class BlockPos extends Vec3i {
          * Clamps the component corresponding to the given {@code axis} between {@code min} and {@code max}.
          */
         public BlockPos.Mutable clamp(Direction.Axis axis, int min, int max) {
-            switch (axis) {
-                case X:
-                    return this.set(MathHelper.clamp(this.getX(), min, max), this.getY(), this.getZ());
-                case Y:
-                    return this.set(this.getX(), MathHelper.clamp(this.getY(), min, max), this.getZ());
-                case Z:
-                    return this.set(this.getX(), this.getY(), MathHelper.clamp(this.getZ(), min, max));
-                default:
-                    throw new IllegalStateException("Unable to clamp axis " + axis);
-            }
+            return switch (axis) {
+                case X -> this.set(MathHelper.clamp(this.getX(), min, max), this.getY(), this.getZ());
+                case Y -> this.set(this.getX(), MathHelper.clamp(this.getY(), min, max), this.getZ());
+                case Z -> this.set(this.getX(), this.getY(), MathHelper.clamp(this.getZ(), min, max));
+            };
         }
 
         public BlockPos.Mutable setX(int i) {

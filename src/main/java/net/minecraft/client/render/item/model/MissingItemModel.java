@@ -14,13 +14,13 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.HeldItemContext;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MissingItemModel implements ItemModel {
     private final List<BakedQuad> quads;
-    private final Supplier<Vector3f[]> vector;
+    private final Supplier<Vector3fc[]> vector;
     private final ModelSettings settings;
 
     public MissingItemModel(List<BakedQuad> quads, ModelSettings settings) {

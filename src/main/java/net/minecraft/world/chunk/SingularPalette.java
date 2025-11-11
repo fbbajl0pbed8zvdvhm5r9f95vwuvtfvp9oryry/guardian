@@ -16,9 +16,9 @@ public class SingularPalette<T> implements Palette<T> {
     private @Nullable T entry;
 
     public SingularPalette(List<T> idList) {
-        if (idList.size() > 0) {
+        if (!idList.isEmpty()) {
             Validate.isTrue(idList.size() <= 1, "Can't initialize SingleValuePalette with %d values.", idList.size());
-            this.entry = idList.get(0);
+            this.entry = idList.getFirst();
         }
     }
 

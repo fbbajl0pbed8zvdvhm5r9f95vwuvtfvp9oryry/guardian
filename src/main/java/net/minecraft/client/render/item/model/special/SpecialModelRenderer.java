@@ -1,7 +1,7 @@
 package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -11,7 +11,7 @@ import net.minecraft.client.texture.SpriteHolder;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -27,7 +27,7 @@ public interface SpecialModelRenderer<T> {
         int i
     );
 
-    void collectVertices(Set<Vector3f> vertices);
+    void collectVertices(Consumer<Vector3fc> consumer);
 
     @Nullable T getData(ItemStack stack);
 

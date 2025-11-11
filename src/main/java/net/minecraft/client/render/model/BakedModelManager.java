@@ -114,7 +114,7 @@ public class BakedModelManager implements ResourceReloader {
         );
         AtlasManager.Stitch stitch = store.getOrThrow(AtlasManager.stitchKey);
         CompletableFuture<SpriteLoader.StitchResult> completableFuture8 = stitch.getPreparations(Atlases.BLOCKS);
-        CompletableFuture<SpriteLoader.StitchResult> completableFuture9 = stitch.getPreparations(Atlases.field_64477);
+        CompletableFuture<SpriteLoader.StitchResult> completableFuture9 = stitch.getPreparations(Atlases.ITEMS);
         return CompletableFuture.allOf(
                 completableFuture8,
                 completableFuture9,
@@ -210,7 +210,7 @@ public class BakedModelManager implements ResourceReloader {
                 public Sprite get(SpriteIdentifier id, SimpleModel model) {
                     Identifier identifier = id.getAtlasId();
                     boolean bl = identifier.equals(BakedModelManager.field_64468);
-                    boolean bl2 = identifier.equals(SpriteAtlasTexture.field_64467);
+                    boolean bl2 = identifier.equals(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE);
                     boolean bl3 = identifier.equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
                     if (bl || bl2) {
                         Sprite sprite = stitchResult2.getSprite(id.getTextureId());
@@ -314,8 +314,8 @@ public class BakedModelManager implements ResourceReloader {
         return true;
     }
 
-    public Supplier<LoadedBlockEntityModels> getBlockEntityModelsSupplier() {
-        return () -> this.blockEntityModels;
+    public LoadedBlockEntityModels getBlockEntityModelsSupplier() {
+        return this.blockEntityModels;
     }
 
     public Supplier<LoadedEntityModels> getEntityModelsSupplier() {

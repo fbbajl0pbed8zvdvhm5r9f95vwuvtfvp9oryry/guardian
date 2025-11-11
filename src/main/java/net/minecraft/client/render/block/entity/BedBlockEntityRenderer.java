@@ -1,6 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -33,7 +33,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -184,13 +184,13 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         matrices.translate(-0.5F, -0.5F, -0.5F);
     }
 
-    public void collectVertices(Set<Vector3f> vertices) {
+    public void collectVertices(Consumer<Vector3fc> consumer) {
         MatrixStack matrixStack = new MatrixStack();
         setTransforms(matrixStack, false, Direction.SOUTH);
-        this.bedHead.getRootPart().collectVertices(matrixStack, vertices);
+        this.bedHead.getRootPart().collectVertices(matrixStack, consumer);
         matrixStack.loadIdentity();
         setTransforms(matrixStack, true, Direction.SOUTH);
-        this.bedFoot.getRootPart().collectVertices(matrixStack, vertices);
+        this.bedFoot.getRootPart().collectVertices(matrixStack, consumer);
     }
 }
 

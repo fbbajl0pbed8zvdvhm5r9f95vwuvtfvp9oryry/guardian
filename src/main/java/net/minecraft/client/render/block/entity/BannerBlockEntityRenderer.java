@@ -1,6 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BannerBlock;
@@ -31,7 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -244,13 +244,13 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
         );
     }
 
-    public void collectVertices(Set<Vector3f> vertices) {
+    public void collectVertices(Consumer<Vector3fc> consumer) {
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.translate(0.5F, 0.0F, 0.5F);
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        this.standingModel.getRootPart().collectVertices(matrixStack, vertices);
+        this.standingModel.getRootPart().collectVertices(matrixStack, consumer);
         this.standingFlagModel.setAngles(0.0F);
-        this.standingFlagModel.getRootPart().collectVertices(matrixStack, vertices);
+        this.standingFlagModel.getRootPart().collectVertices(matrixStack, consumer);
     }
 }
 

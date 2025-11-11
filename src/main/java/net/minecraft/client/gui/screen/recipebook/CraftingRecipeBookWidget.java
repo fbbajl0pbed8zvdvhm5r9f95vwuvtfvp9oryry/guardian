@@ -89,8 +89,8 @@ public class CraftingRecipeBookWidget extends RecipeBookWidget<AbstractCraftingS
     }
 
     @Override
-    protected void setBookButtonTexture() {
-        this.toggleCraftableButton.setTextures(FILTER_BUTTON_TEXTURES);
+    protected ButtonTextures getBookButtonTextures() {
+        return FILTER_BUTTON_TEXTURES;
     }
 
     @Override

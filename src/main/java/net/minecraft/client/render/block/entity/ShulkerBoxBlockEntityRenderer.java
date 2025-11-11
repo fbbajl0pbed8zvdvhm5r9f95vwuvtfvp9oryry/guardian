@@ -1,6 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -23,7 +23,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -126,10 +126,10 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         this.model.setAngles(openness);
     }
 
-    public void collectVertices(Direction facing, float openness, Set<Vector3f> vertices) {
+    public void collectVertices(Direction facing, float openness, Consumer<Vector3fc> consumer) {
         MatrixStack matrixStack = new MatrixStack();
         this.setTransforms(matrixStack, facing, openness);
-        this.model.getRootPart().collectVertices(matrixStack, vertices);
+        this.model.getRootPart().collectVertices(matrixStack, consumer);
     }
 
     @Environment(EnvType.CLIENT)

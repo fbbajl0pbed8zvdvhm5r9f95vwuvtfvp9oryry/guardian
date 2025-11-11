@@ -11,17 +11,17 @@ public enum InactivityFpsLimit implements StringIdentifiable {
     MINIMIZED("minimized", "options.inactivityFpsLimit.minimized"),
     AFK("afk", "options.inactivityFpsLimit.afk");
 
-    public static final Codec<InactivityFpsLimit> Codec = StringIdentifiable.createCodec(InactivityFpsLimit::values);
+    public static final Codec<InactivityFpsLimit> CODEC = StringIdentifiable.createCodec(InactivityFpsLimit::values);
     private final String name;
-    private final Text field_64422;
+    private final Text text;
 
-    InactivityFpsLimit(final String string, final String name) {
-        this.name = string;
-        this.field_64422 = Text.translatable(name);
+    InactivityFpsLimit(final String name, final String translationKey) {
+        this.name = name;
+        this.text = Text.translatable(translationKey);
     }
 
-    public Text method_76526() {
-        return this.field_64422;
+    public Text getText() {
+        return this.text;
     }
 
     @Override

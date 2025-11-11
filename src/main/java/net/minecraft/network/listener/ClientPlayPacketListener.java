@@ -63,7 +63,7 @@ import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.MoveMinecartAlongTrackS2CPacket;
 import net.minecraft.network.packet.s2c.play.NbtQueryResponseS2CPacket;
-import net.minecraft.network.packet.s2c.play.OpenHorseScreenS2CPacket;
+import net.minecraft.network.packet.s2c.play.OpenMountScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenWrittenBookS2CPacket;
 import net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket;
@@ -178,7 +178,7 @@ public interface ClientPlayPacketListener extends ClientCommonPacketListener, Cl
 
     void onInventory(InventoryS2CPacket packet);
 
-    void onOpenHorseScreen(OpenHorseScreenS2CPacket packet);
+    void onOpenHorseScreen(OpenMountScreenS2CPacket packet);
 
     void onScreenHandlerPropertyUpdate(ScreenHandlerPropertyUpdateS2CPacket packet);
 

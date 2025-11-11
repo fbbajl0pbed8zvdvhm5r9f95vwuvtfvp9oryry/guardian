@@ -71,8 +71,8 @@ public abstract class RecipeBookScreen<T extends AbstractRecipeScreenHandler> ex
     }
 
     @Override
-    protected void drawSlots(DrawContext context) {
-        super.drawSlots(context);
+    protected void drawSlots(DrawContext context, int mouseX, int mouseY) {
+        super.drawSlots(context, mouseX, mouseY);
         this.recipeBook.drawGhostSlots(context, this.shouldAddPaddingToGhostResult());
     }
 

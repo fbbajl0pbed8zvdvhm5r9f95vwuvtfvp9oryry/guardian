@@ -7,7 +7,7 @@ public interface PermissionPredicate {
     boolean hasPermission(Permission perm);
 
     default PermissionPredicate or(PermissionPredicate other) {
-        return perm -> this.hasPermission(perm) || other.hasPermission(perm);
+        return other instanceof OrPermissionPredicate ? other.or(this) : new OrPermissionPredicate(this, other);
     }
 }
 

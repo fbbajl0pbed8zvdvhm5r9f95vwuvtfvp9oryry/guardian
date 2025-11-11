@@ -30,7 +30,7 @@ public interface GpuDevice {
         FilterMode minFilterMode,
         FilterMode magFilterMode,
         int maxAnisotropy,
-        OptionalDouble optionalDouble
+        OptionalDouble maxLevelOfDetail
     );
 
     GpuTexture createTexture(

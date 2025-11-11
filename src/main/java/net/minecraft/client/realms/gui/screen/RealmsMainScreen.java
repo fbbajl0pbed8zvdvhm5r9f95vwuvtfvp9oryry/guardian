@@ -1052,7 +1052,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        private boolean drawPlayers(DrawContext drawContext, int top, int left, int width, int height, int mouseX, int mouseY, float tickProgress) {
+        private boolean drawPlayers(DrawContext context, int top, int left, int width, int height, int mouseX, int mouseY, float tickProgress) {
             List<ProfileComponent> list = RealmsMainScreen.this.onlinePlayers.get(this.server.id);
             int i = list.size();
             if (i > 0) {
@@ -1073,14 +1073,14 @@ public class RealmsMainScreen extends RealmsScreen {
                     ProfileComponent profileComponent = list.get(n);
                     PlayerSkinCache.Entry entry = playerSkinCache.get(profileComponent);
                     int o = m + 12 * n;
-                    PlayerSkinDrawer.draw(drawContext, entry.getTextures(), o, k, 9);
+                    PlayerSkinDrawer.draw(context, entry.getTextures(), o, k, 9);
                     if (list2 != null) {
                         list2.add(entry);
                     }
                 }
 
                 if (list2 != null) {
-                    drawContext.drawTooltip(
+                    context.drawTooltip(
                         RealmsMainScreen.this.textRenderer,
                         List.of(ONLINE_PLAYERS_TEXT),
                         Optional.of(new ProfilesTooltipComponent.ProfilesData(list2)),
@@ -1270,6 +1270,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }
 
             this.urlButton = this.grid.add(url.createButton(parent), 1, 1, this.grid.copyPositioner().alignHorizontalCenter().margin(4));
+            this.urlButton.setFocusOverride(() -> this.isFocused());
             this.grid.forEachChild(this.gridChildren::add);
         }
 
@@ -1305,13 +1306,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, float deltaTicks) {
             this.grid.setPosition(this.getContentX(), this.getContentY());
             this.setWidth();
-            this.gridChildren.forEach(child -> {
-                if (child == this.urlButton && this.isFocused()) {
-                    this.urlButton.render(context, this.urlButton.getX(), this.urlButton.getY(), deltaTicks);
-                } else {
-                    child.render(context, mouseX, mouseY, deltaTicks);
-                }
-            });
+            this.gridChildren.forEach(child -> child.render(context, mouseX, mouseY, deltaTicks));
         }
 
         @Override

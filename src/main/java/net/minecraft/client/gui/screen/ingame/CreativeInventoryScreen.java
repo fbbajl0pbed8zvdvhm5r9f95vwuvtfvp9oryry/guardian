@@ -15,6 +15,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
@@ -675,7 +676,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.statusEffectsDisplay.method_75368(context, mouseX, mouseY);
+        this.statusEffectsDisplay.render(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, deltaTicks);
 
         for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
@@ -738,13 +739,17 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
             if (itemGroup != selectedTab) {
-                this.renderTabIcon(context, itemGroup);
+                this.renderTabIcon(context, mouseX, mouseY, itemGroup);
             }
         }
 
         context.drawTexture(
             RenderPipelines.GUI_TEXTURED, selectedTab.getTexture(), this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256
         );
+        if (this.isClickInScrollbar(mouseX, mouseY)) {
+            context.setCursor(this.scrolling ? StandardCursors.RESIZE_NS : StandardCursors.POINTING_HAND);
+        }
+
         this.searchBox.render(context, mouseX, mouseY, deltaTicks);
         int i = this.x + 175;
         int j = this.y + 18;
@@ -754,7 +759,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, j + (int)((k - j - 17) * this.scrollPosition), 12, 15);
         }
 
-        this.renderTabIcon(context, selectedTab);
+        this.renderTabIcon(context, mouseX, mouseY, selectedTab);
         if (selectedTab.getType() == ItemGroup.Type.INVENTORY) {
             InventoryScreen.drawEntity(context, this.x + 73, this.y + 6, this.x + 105, this.y + 49, 20, 0.0625F, mouseX, mouseY, this.client.player);
         }
@@ -799,11 +804,11 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         }
     }
 
-    protected void renderTabIcon(DrawContext context, ItemGroup group) {
-        boolean bl = group == selectedTab;
-        boolean bl2 = group.getRow() == ItemGroup.Row.TOP;
-        int i = group.getColumn();
-        int j = this.x + this.getTabX(group);
+    protected void renderTabIcon(DrawContext context, int mouseX, int mouseY, ItemGroup tab) {
+        boolean bl = tab == selectedTab;
+        boolean bl2 = tab.getRow() == ItemGroup.Row.TOP;
+        int i = tab.getColumn();
+        int j = this.x + this.getTabX(tab);
         int k = this.y - (bl2 ? 28 : -(this.backgroundHeight - 4));
         Identifier[] identifiers;
         if (bl2) {
@@ -812,10 +817,14 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             identifiers = bl ? TAB_BOTTOM_SELECTED_TEXTURES : TAB_BOTTOM_UNSELECTED_TEXTURES;
         }
 
+        if (!bl && mouseX > j && mouseY > k && mouseX < j + 26 && mouseY < k + 32) {
+            context.setCursor(StandardCursors.POINTING_HAND);
+        }
+
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifiers[MathHelper.clamp(i, 0, identifiers.length)], j, k, 26, 32);
         int l = j + 13 - 8;
         int m = k + 16 - 8 + (bl2 ? 1 : -1);
-        context.drawItem(group.getIcon(), l, m);
+        context.drawItem(tab.getIcon(), l, m);
     }
 
     public boolean isInventoryTabSelected() {

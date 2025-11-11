@@ -68,7 +68,7 @@ public class BlockListProvider implements DataProvider {
                                         jsonObject5.addProperty(property2.getName(), Util.getValueAsString(property2, blockState.get(property2)));
                                     }
 
-                                    if (jsonObject5.size() > 0) {
+                                    if (!jsonObject5.isEmpty()) {
                                         jsonObject4.add("properties", jsonObject5);
                                     }
 

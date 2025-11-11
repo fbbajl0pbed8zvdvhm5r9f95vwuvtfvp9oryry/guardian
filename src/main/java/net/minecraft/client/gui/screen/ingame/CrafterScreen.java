@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -73,11 +74,17 @@ public class CrafterScreen extends HandledScreen<CrafterScreenHandler> {
     }
 
     @Override
-    public void drawSlot(DrawContext context, Slot slot) {
+    public void drawSlot(DrawContext context, Slot slot, int mouseX, int mouseY) {
         if (slot instanceof CrafterInputSlot crafterInputSlot && this.handler.isSlotDisabled(slot.id)) {
             this.drawDisabledSlot(context, crafterInputSlot);
         } else {
-            super.drawSlot(context, slot);
+            super.drawSlot(context, slot, mouseX, mouseY);
+        }
+
+        int i = this.x + slot.x - 2;
+        int j = this.y + slot.y - 2;
+        if (mouseX > i && mouseY > j && mouseX < i + 19 && mouseY < j + 19) {
+            context.setCursor(StandardCursors.POINTING_HAND);
         }
     }
 

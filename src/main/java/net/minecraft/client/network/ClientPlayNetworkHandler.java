@@ -51,6 +51,7 @@ import net.minecraft.client.gui.screen.ingame.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.gui.screen.ingame.HorseScreen;
+import net.minecraft.client.gui.screen.ingame.NautilusScreen;
 import net.minecraft.client.gui.screen.ingame.TestInstanceBlockScreen;
 import net.minecraft.client.gui.screen.recipebook.RecipeBookProvider;
 import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
@@ -99,6 +100,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.GuardianEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.AbstractNautilusEntity;
 import net.minecraft.entity.passive.BeeEntity;
 import net.minecraft.entity.passive.SnifferEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -213,7 +215,7 @@ import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.MoveMinecartAlongTrackS2CPacket;
 import net.minecraft.network.packet.s2c.play.NbtQueryResponseS2CPacket;
-import net.minecraft.network.packet.s2c.play.OpenHorseScreenS2CPacket;
+import net.minecraft.network.packet.s2c.play.OpenMountScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenWrittenBookS2CPacket;
 import net.minecraft.network.packet.s2c.play.OverlayMessageS2CPacket;
@@ -297,6 +299,8 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.screen.HorseScreenHandler;
 import net.minecraft.screen.MerchantScreenHandler;
+import net.minecraft.screen.MountScreenHandler;
+import net.minecraft.screen.NautilusScreenHandler;
 import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenTexts;
@@ -1368,17 +1372,24 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     @Override
-    public void onOpenHorseScreen(OpenHorseScreenS2CPacket packet) {
+    public void onOpenHorseScreen(OpenMountScreenS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
-        if (this.world.getEntityById(packet.getHorseId()) instanceof AbstractHorseEntity abstractHorseEntity) {
-            ClientPlayerEntity clientPlayerEntity = this.client.player;
-            int i = packet.getSlotColumnCount();
-            SimpleInventory simpleInventory = new SimpleInventory(AbstractHorseEntity.getInventorySize(i));
+        Entity entity = this.world.getEntityById(packet.getMountId());
+        ClientPlayerEntity clientPlayerEntity = this.client.player;
+        int i = packet.getSlotColumnCount();
+        SimpleInventory simpleInventory = new SimpleInventory(MountScreenHandler.getSlotCount(i));
+        if (entity instanceof AbstractHorseEntity abstractHorseEntity) {
             HorseScreenHandler horseScreenHandler = new HorseScreenHandler(
                 packet.getSyncId(), clientPlayerEntity.getInventory(), simpleInventory, abstractHorseEntity, i
             );
             clientPlayerEntity.currentScreenHandler = horseScreenHandler;
             this.client.setScreen(new HorseScreen(horseScreenHandler, clientPlayerEntity.getInventory(), abstractHorseEntity, i));
+        } else if (entity instanceof AbstractNautilusEntity abstractNautilusEntity) {
+            NautilusScreenHandler nautilusScreenHandler = new NautilusScreenHandler(
+                packet.getSyncId(), clientPlayerEntity.getInventory(), simpleInventory, abstractNautilusEntity, i
+            );
+            clientPlayerEntity.currentScreenHandler = nautilusScreenHandler;
+            this.client.setScreen(new NautilusScreen(nautilusScreenHandler, clientPlayerEntity.getInventory(), abstractNautilusEntity, i));
         }
     }
 

@@ -14,7 +14,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_12335;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.enums.CameraSubmersionType;
@@ -141,7 +140,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private long lastWindowFocusedTime = Util.getMeasuringTimeMs();
     private final LightmapTextureManager lightmapTextureManager;
     private final OverlayTexture overlayTexture = new OverlayTexture();
-    private @Nullable class_12335 field_64449;
+    private @Nullable CameraOverride cameraOverride;
     protected final CubeMapRenderer panoramaRenderer = new CubeMapRenderer(Identifier.ofVanilla("textures/gui/title/background/panorama"));
     protected final RotatingCubeMapRenderer rotatingPanoramaRenderer = new RotatingCubeMapRenderer(this.panoramaRenderer);
     private final Pool pool = new Pool(3);
@@ -227,16 +226,16 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.blockOutlineEnabled = blockOutlineEnabled;
     }
 
-    public void method_76543(@Nullable class_12335 record) {
-        this.field_64449 = record;
+    public void setCameraOverride(@Nullable CameraOverride cameraOverride) {
+        this.cameraOverride = cameraOverride;
     }
 
-    public @Nullable class_12335 method_76544() {
-        return this.field_64449;
+    public @Nullable CameraOverride getCameraOverride() {
+        return this.cameraOverride;
     }
 
     public boolean isRenderingPanorama() {
-        return this.field_64449 != null;
+        return this.cameraOverride != null;
     }
 
     public void clearPostProcessor() {

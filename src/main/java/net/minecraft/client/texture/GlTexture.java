@@ -3,8 +3,8 @@ package net.minecraft.client.texture;
 import com.mojang.blaze3d.opengl.GlStateManager;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
+import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.BufferManager;
@@ -12,8 +12,11 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlTexture extends GpuTexture {
+    private static final int UNINITIALIZED = -1;
     protected final int glId;
-    private final Int2IntMap depthTexToFramebufferIdCache = new Int2IntOpenHashMap();
+    private int framebufferId = -1;
+    private int depthGlId = -1;
+    private @Nullable Int2IntMap depthTexToFramebufferIdCache;
     protected boolean closed;
     private int refCount;
 
@@ -34,9 +37,14 @@ public class GlTexture extends GpuTexture {
 
     private void free() {
         GlStateManager._deleteTexture(this.glId);
+        if (this.framebufferId != -1) {
+            GlStateManager._glDeleteFramebuffers(this.framebufferId);
+        }
 
-        for (int i : this.depthTexToFramebufferIdCache.values()) {
-            GlStateManager._glDeleteFramebuffers(i);
+        if (this.depthTexToFramebufferIdCache != null) {
+            for (int i : this.depthTexToFramebufferIdCache.values()) {
+                GlStateManager._glDeleteFramebuffers(i);
+            }
         }
     }
 
@@ -45,13 +53,29 @@ public class GlTexture extends GpuTexture {
         return this.closed;
     }
 
-    public int getOrCreateFramebuffer(BufferManager manager, @Nullable GpuTexture depthTexture) {
+    public int getOrCreateFramebuffer(BufferManager bufferManager, @Nullable GpuTexture depthTexture) {
         int i = depthTexture == null ? 0 : ((GlTexture)depthTexture).glId;
-        return this.depthTexToFramebufferIdCache.computeIfAbsent(i, unused -> {
-            int j = manager.createFramebuffer();
-            manager.setupFramebuffer(j, this.glId, i, 0, 0);
-            return j;
-        });
+        if (this.depthGlId == i) {
+            return this.framebufferId;
+        }
+
+        if (this.framebufferId == -1) {
+            this.framebufferId = this.createFramebuffer(bufferManager, i);
+            this.depthGlId = i;
+            return this.framebufferId;
+        }
+
+        if (this.depthTexToFramebufferIdCache == null) {
+            this.depthTexToFramebufferIdCache = new Int2IntArrayMap();
+        }
+
+        return this.depthTexToFramebufferIdCache.computeIfAbsent(i, depthGlId -> this.createFramebuffer(bufferManager, depthGlId));
+    }
+
+    private int createFramebuffer(BufferManager bufferManager, int depthGlId) {
+        int i = bufferManager.createFramebuffer();
+        bufferManager.setupFramebuffer(i, this.glId, depthGlId, 0, 0);
+        return i;
     }
 
     public int getGlId() {

@@ -129,7 +129,7 @@ public class TrackedDataHandlerRegistry {
     public static final TrackedDataHandler<Vector3fc> VECTOR_3F = TrackedDataHandler.create(PacketCodecs.VECTOR_3F);
     public static final TrackedDataHandler<Quaternionfc> QUATERNION_F = TrackedDataHandler.create(PacketCodecs.QUATERNION_F);
     public static final TrackedDataHandler<ProfileComponent> PROFILE = TrackedDataHandler.create(ProfileComponent.PACKET_CODEC);
-    public static final TrackedDataHandler<Arm> field_64258 = TrackedDataHandler.create(Arm.field_64359);
+    public static final TrackedDataHandler<Arm> ARM = TrackedDataHandler.create(Arm.PACKET_CODEC);
 
     public static void register(TrackedDataHandler<?> handler) {
         DATA_HANDLERS.add(handler);
@@ -185,7 +185,7 @@ public class TrackedDataHandlerRegistry {
         register(VECTOR_3F);
         register(QUATERNION_F);
         register(PROFILE);
-        register(field_64258);
+        register(ARM);
     }
 }
 

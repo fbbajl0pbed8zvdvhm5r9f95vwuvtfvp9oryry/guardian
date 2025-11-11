@@ -1506,7 +1506,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
     }
 
-    public float method_76091() {
+    public float getRiderChargingSpeedMultiplier() {
         return 1.0F;
     }
 }

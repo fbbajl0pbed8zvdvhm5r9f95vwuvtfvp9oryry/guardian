@@ -8,6 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -111,48 +112,55 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
 
         int k = (int)(41.0F * this.scrollPosition);
         Identifier identifier = this.canApplyDyePattern ? SCROLLER_TEXTURE : SCROLLER_DISABLED_TEXTURE;
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i + 119, j + 13 + k, 12, 15);
+        int l = i + 119;
+        int m = j + 13 + k;
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, l, m, 12, 15);
+        if (mouseX >= l && mouseX < l + 12 && mouseY >= m && mouseY < m + 15) {
+            context.setCursor(this.scrollbarClicked ? StandardCursors.RESIZE_NS : StandardCursors.POINTING_HAND);
+        }
+
         if (this.bannerPatterns != null && !this.hasTooManyPatterns) {
             DyeColor dyeColor = ((BannerItem)slot4.getStack().getItem()).getColor();
-            int l = i + 141;
-            int m = j + 8;
-            context.addBannerResult(this.bannerField, dyeColor, this.bannerPatterns, l, m, l + 20, m + 40);
+            int n = i + 141;
+            int o = j + 8;
+            context.addBannerResult(this.bannerField, dyeColor, this.bannerPatterns, n, o, n + 20, o + 40);
         } else if (this.hasTooManyPatterns) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ERROR_TEXTURE, i + slot4.x - 5, j + slot4.y - 5, 26, 26);
         }
 
         if (this.canApplyDyePattern) {
-            int n = i + 60;
-            int o = j + 13;
+            int p = i + 60;
+            int q = j + 13;
             List<RegistryEntry<BannerPattern>> list = this.handler.getBannerPatterns();
 
-            label64:
-            for (int p = 0; p < 4; p++) {
-                for (int q = 0; q < 4; q++) {
-                    int r = p + this.visibleTopRow;
-                    int s = r * 4 + q;
-                    if (s >= list.size()) {
-                        break label64;
+            label79:
+            for (int r = 0; r < 4; r++) {
+                for (int s = 0; s < 4; s++) {
+                    int t = r + this.visibleTopRow;
+                    int u = t * 4 + s;
+                    if (u >= list.size()) {
+                        break label79;
                     }
 
-                    int t = n + q * 14;
-                    int u = o + p * 14;
-                    RegistryEntry<BannerPattern> registryEntry = list.get(s);
-                    boolean bl = mouseX >= t && mouseY >= u && mouseX < t + 14 && mouseY < u + 14;
+                    int v = p + s * 14;
+                    int w = q + r * 14;
+                    RegistryEntry<BannerPattern> registryEntry = list.get(u);
+                    boolean bl = mouseX >= v && mouseY >= w && mouseX < v + 14 && mouseY < w + 14;
                     Identifier identifier2;
-                    if (s == this.handler.getSelectedPattern()) {
+                    if (u == this.handler.getSelectedPattern()) {
                         identifier2 = PATTERN_SELECTED_TEXTURE;
                     } else if (bl) {
                         identifier2 = PATTERN_HIGHLIGHTED_TEXTURE;
                         DyeColor dyeColor2 = ((DyeItem)this.dye.getItem()).getColor();
                         context.drawTooltip(Text.translatable(registryEntry.value().translationKey() + "." + dyeColor2.getId()), mouseX, mouseY);
+                        context.setCursor(StandardCursors.POINTING_HAND);
                     } else {
                         identifier2 = PATTERN_TEXTURE;
                     }
 
-                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, t, u, 14, 14);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, v, w, 14, 14);
                     Sprite sprite = context.getSprite(TexturedRenderLayers.getBannerPatternTextureId(registryEntry));
-                    this.drawBanner(context, t, u, sprite);
+                    this.drawBanner(context, v, w, sprite);
                 }
             }
         }
@@ -177,7 +185,6 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        this.scrollbarClicked = false;
         if (this.canApplyDyePattern) {
             int i = this.x + 60;
             int j = this.y + 13;
@@ -219,6 +226,12 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         } else {
             return super.mouseDragged(click, offsetX, offsetY);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        this.scrollbarClicked = false;
+        return super.mouseReleased(click);
     }
 
     @Override

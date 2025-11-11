@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.BakedGeometry;
 import net.minecraft.client.render.model.Baker;
-import net.minecraft.client.render.model.ErrorCollectingSpriteGetter;
 import net.minecraft.client.render.model.Geometry;
 import net.minecraft.client.render.model.ModelBakeSettings;
 import net.minecraft.client.render.model.ModelTextures;
@@ -49,12 +48,6 @@ public class GeneratedItemModel implements UnbakedModel {
     }
 
     private static BakedGeometry bakeGeometry(ModelTextures textures, Baker baker, ModelBakeSettings settings, SimpleModel model) {
-        return bakeGeometry(textures, baker.getSpriteGetter(), settings, model);
-    }
-
-    private static BakedGeometry bakeGeometry(
-        ModelTextures textures, ErrorCollectingSpriteGetter errorCollectingSpriteGetter, ModelBakeSettings settings, SimpleModel model
-    ) {
         List<ModelElement> list = new ArrayList<>();
 
         for (int i = 0; i < LAYERS.size(); i++) {
@@ -64,11 +57,11 @@ public class GeneratedItemModel implements UnbakedModel {
                 break;
             }
 
-            SpriteContents spriteContents = errorCollectingSpriteGetter.get(spriteIdentifier, model).getContents();
+            SpriteContents spriteContents = baker.getSpriteGetter().get(spriteIdentifier, model).getContents();
             list.addAll(addLayerElements(i, string, spriteContents));
         }
 
-        return UnbakedGeometry.bakeGeometry(list, textures, errorCollectingSpriteGetter, settings, model);
+        return UnbakedGeometry.bakeGeometry(list, textures, baker, settings, model);
     }
 
     private static List<ModelElement> addLayerElements(int tintIndex, String name, SpriteContents spriteContents) {

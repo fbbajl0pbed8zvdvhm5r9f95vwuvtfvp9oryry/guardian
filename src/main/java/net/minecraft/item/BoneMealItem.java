@@ -37,9 +37,10 @@ public class BoneMealItem extends Item {
         World world = context.getWorld();
         BlockPos blockPos = context.getBlockPos();
         BlockPos blockPos2 = blockPos.offset(context.getSide());
-        if (useOnFertilizable(context.getStack(), world, blockPos)) {
+        ItemStack itemStack = context.getStack();
+        if (useOnFertilizable(itemStack, world, blockPos)) {
             if (!world.isClient()) {
-                context.getPlayer().emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                itemStack.emitUseGameEvent(context.getPlayer(), GameEvent.ITEM_INTERACT_FINISH);
                 world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, blockPos, 15);
             }
 
@@ -47,9 +48,9 @@ public class BoneMealItem extends Item {
         } else {
             BlockState blockState = world.getBlockState(blockPos);
             boolean bl = blockState.isSideSolidFullSquare(world, blockPos, context.getSide());
-            if (bl && useOnGround(context.getStack(), world, blockPos2, context.getSide())) {
+            if (bl && useOnGround(itemStack, world, blockPos2, context.getSide())) {
                 if (!world.isClient()) {
-                    context.getPlayer().emitGameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                    itemStack.emitUseGameEvent(context.getPlayer(), GameEvent.ITEM_INTERACT_FINISH);
                     world.syncWorldEvent(WorldEvents.BONE_MEAL_USED, blockPos2, 15);
                 }
 

@@ -16,7 +16,7 @@ public class GlSampler extends GpuSampler {
     private final FilterMode minFilterMode;
     private final FilterMode magFilterMode;
     private final int maxAnisotropy;
-    private final OptionalDouble field_64416;
+    private final OptionalDouble maxLevelOfDetail;
     private boolean closed;
 
     public GlSampler(
@@ -25,14 +25,14 @@ public class GlSampler extends GpuSampler {
         FilterMode minFilterMode,
         FilterMode magFilterMode,
         int maxAnisotropy,
-        OptionalDouble optionalDouble
+        OptionalDouble maxLevelOfDetail
     ) {
         this.addressModeU = addressModeU;
         this.addressModeV = addressModeV;
         this.minFilterMode = minFilterMode;
         this.magFilterMode = magFilterMode;
         this.maxAnisotropy = maxAnisotropy;
-        this.field_64416 = optionalDouble;
+        this.maxLevelOfDetail = maxLevelOfDetail;
         this.samplerId = GL33C.glGenSamplers();
         GL33C.glSamplerParameteri(this.samplerId, 10242, GlConst.toGl(addressModeU));
         GL33C.glSamplerParameteri(this.samplerId, 10243, GlConst.toGl(addressModeV));
@@ -56,8 +56,8 @@ public class GlSampler extends GpuSampler {
                 GL33C.glSamplerParameteri(this.samplerId, 10240, 9729);
         }
 
-        if (optionalDouble.isPresent()) {
-            GL33C.glSamplerParameterf(this.samplerId, 33083, (float)optionalDouble.getAsDouble());
+        if (maxLevelOfDetail.isPresent()) {
+            GL33C.glSamplerParameterf(this.samplerId, 33083, (float)maxLevelOfDetail.getAsDouble());
         }
     }
 
@@ -91,8 +91,8 @@ public class GlSampler extends GpuSampler {
     }
 
     @Override
-    public OptionalDouble method_76519() {
-        return this.field_64416;
+    public OptionalDouble getMaxLevelOfDetail() {
+        return this.maxLevelOfDetail;
     }
 
     @Override

@@ -96,10 +96,10 @@ public class ItemRenderState {
             ItemRenderState.LayerRenderState layerRenderState = this.layers[i];
             layerRenderState.transform.apply(this.displayContext.isLeftHand(), entry);
             Matrix4f matrix4f = entry.getPositionMatrix();
-            Vector3f[] vector3fs = layerRenderState.vertices.get();
+            Vector3fc[] vector3fcs = layerRenderState.vertices.get();
 
-            for (Vector3f vector3f2 : vector3fs) {
-                posConsumer.accept(vector3f.set(vector3f2).mulPosition(matrix4f));
+            for (Vector3fc vector3fc : vector3fcs) {
+                posConsumer.accept(vector3f.set(vector3fc).mulPosition(matrix4f));
             }
 
             entry.loadIdentity();
@@ -141,8 +141,8 @@ public class ItemRenderState {
 
     @Environment(EnvType.CLIENT)
     public class LayerRenderState {
-        private static final Vector3f[] EMPTY = new Vector3f[0];
-        public static final Supplier<Vector3f[]> DEFAULT = () -> EMPTY;
+        private static final Vector3fc[] EMPTY = new Vector3fc[0];
+        public static final Supplier<Vector3fc[]> DEFAULT = () -> EMPTY;
         private final List<BakedQuad> quads = new ArrayList<>();
         boolean useLight;
         @Nullable Sprite particle;
@@ -152,7 +152,7 @@ public class ItemRenderState {
         private int[] tints = new int[0];
         private @Nullable SpecialModelRenderer<Object> specialModelType;
         private @Nullable Object data;
-        Supplier<Vector3f[]> vertices = DEFAULT;
+        Supplier<Vector3fc[]> vertices = DEFAULT;
 
         public void clear() {
             this.quads.clear();
@@ -179,7 +179,7 @@ public class ItemRenderState {
             this.useLight = useLight;
         }
 
-        public void setVertices(Supplier<Vector3f[]> vertices) {
+        public void setVertices(Supplier<Vector3fc[]> vertices) {
             this.vertices = vertices;
         }
 

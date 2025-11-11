@@ -314,7 +314,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     public void jump() {
         Vec3d vec3d = this.getVelocity();
         this.setVelocity(vec3d.x, this.getJumpVelocity(), vec3d.z);
-        this.field_64356 = true;
+        this.velocityDirty = true;
     }
 
     @Override

@@ -73,7 +73,7 @@ public class VideoWarningManager extends SinglePreparationResourceReloader<Video
     public @Nullable String getWarningsAsString() {
         StringBuilder stringBuilder = new StringBuilder();
         this.warnings.forEach((key, value) -> stringBuilder.append(key).append(": ").append(value));
-        return stringBuilder.length() == 0 ? null : stringBuilder.toString();
+        return stringBuilder.isEmpty() ? null : stringBuilder.toString();
     }
 
     protected VideoWarningManager.WarningPatternLoader prepare(ResourceManager resourceManager, Profiler profiler) {

@@ -246,7 +246,7 @@ public class SkyRendering implements AutoCloseable {
 
     public void renderTopSky(int i) {
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .write(RenderSystem.getModelViewMatrix(), ColorHelper.method_76335(i), new Vector3f(), new Matrix4f());
+            .write(RenderSystem.getModelViewMatrix(), ColorHelper.toRgbaVector(i), new Vector3f(), new Matrix4f());
         GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
         GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
 
@@ -425,7 +425,7 @@ public class SkyRendering implements AutoCloseable {
             matrix4fStack.mul(matrices.peek().getPositionMatrix());
             matrix4fStack.scale(1.0F, 1.0F, f);
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .write(matrix4fStack, ColorHelper.method_76335(color), new Vector3f(), new Matrix4f());
+                .write(matrix4fStack, ColorHelper.toRgbaVector(color), new Vector3f(), new Matrix4f());
             GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
             GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
 

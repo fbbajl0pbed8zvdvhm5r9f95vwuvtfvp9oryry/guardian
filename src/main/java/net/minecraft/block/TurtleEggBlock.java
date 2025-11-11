@@ -131,8 +131,8 @@ public class TurtleEggBlock extends Block {
         }
     }
 
-    private boolean shouldHatchProgress(World world, BlockPos blockPos) {
-        float f = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.TURTLE_EGG_HATCH_CHANCE_GAMEPLAY, blockPos);
+    private boolean shouldHatchProgress(World world, BlockPos pos) {
+        float f = world.getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.TURTLE_EGG_HATCH_CHANCE_GAMEPLAY, pos);
         return f > 0.0F && world.random.nextFloat() < f;
     }
 

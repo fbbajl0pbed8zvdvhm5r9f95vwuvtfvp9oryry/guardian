@@ -193,6 +193,7 @@ import net.minecraft.datafixer.fix.OptionsKeyLwjgl3Fix;
 import net.minecraft.datafixer.fix.OptionsKeyTranslationFix;
 import net.minecraft.datafixer.fix.OptionsLowerCaseLanguageFix;
 import net.minecraft.datafixer.fix.OptionsMenuBlurrinessFix;
+import net.minecraft.datafixer.fix.OptionsMusicToastFix;
 import net.minecraft.datafixer.fix.OptionsProgrammerArtFix;
 import net.minecraft.datafixer.fix.ParticleUnflatteningFix;
 import net.minecraft.datafixer.fix.PersistentStateUuidFix;
@@ -1605,6 +1606,8 @@ public class Schemas {
         builder.addFixer(new WorldBorderWarningTimeFix(schema285));
         Schema schema286 = builder.addSchema(4658, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new GameRuleRegistryFix(schema286));
+        Schema schema287 = builder.addSchema(4661, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new OptionsMusicToastFix(schema287, false));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

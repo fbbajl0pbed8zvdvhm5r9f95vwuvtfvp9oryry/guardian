@@ -122,13 +122,11 @@ public class HeldItemRenderer {
     private float equipProgressOffHand;
     private float lastEquipProgressOffHand;
     private final EntityRenderManager entityRenderDispatcher;
-    private final ItemRenderer itemRenderer;
     private final ItemModelManager itemModelManager;
 
-    public HeldItemRenderer(MinecraftClient client, EntityRenderManager entityRenderDispatcher, ItemRenderer itemRenderer, ItemModelManager itemModelManager) {
+    public HeldItemRenderer(MinecraftClient client, EntityRenderManager entityRenderDispatcher, ItemModelManager itemModelManager) {
         this.client = client;
         this.entityRenderDispatcher = entityRenderDispatcher;
-        this.itemRenderer = itemRenderer;
         this.itemModelManager = itemModelManager;
     }
 

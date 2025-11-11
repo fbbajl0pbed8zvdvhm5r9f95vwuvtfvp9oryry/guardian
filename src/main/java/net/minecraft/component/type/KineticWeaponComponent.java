@@ -88,7 +88,7 @@ public record KineticWeaponComponent(
             entity = entity.getRootVehicle();
         }
 
-        return entity.method_76333().multiply(20.0);
+        return entity.getKineticAttackMovement().multiply(20.0);
     }
 
     public void playSound(Entity entity) {
@@ -145,7 +145,7 @@ public record KineticWeaponComponent(
                 this.playHitSound(user);
                 user.getEntityWorld().sendEntityStatus(user, EntityStatuses.KINETIC_ATTACK);
                 if (user instanceof ServerPlayerEntity serverPlayerEntity) {
-                    Criteria.field_64256.method_76461(serverPlayerEntity, user.method_76444());
+                    Criteria.SPEAR_MOBS.trigger(serverPlayerEntity, user.getPiercedEntityCount());
                 }
             }
         }

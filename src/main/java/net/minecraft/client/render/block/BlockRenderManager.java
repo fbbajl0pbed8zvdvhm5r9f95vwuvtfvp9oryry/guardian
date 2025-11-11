@@ -2,7 +2,7 @@ package net.minecraft.client.render.block;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
@@ -12,7 +12,6 @@ import net.minecraft.client.render.BlockRenderLayers;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.entity.LoadedBlockEntityModels;
 import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.texture.SpriteHolder;
@@ -26,25 +25,23 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderManager implements SynchronousResourceReloader {
     private final BlockModels models;
     private final SpriteHolder spriteHolder;
     private final BlockModelRenderer blockModelRenderer;
-    private final Supplier<LoadedBlockEntityModels> blockEntityModelsGetter;
-    private final FluidRenderer fluidRenderer;
+    private @Nullable FluidRenderer fluidRenderer;
     private final Random random = Random.create();
     private final List<BlockModelPart> parts = new ArrayList<>();
     private final BlockColors blockColors;
 
-    public BlockRenderManager(BlockModels models, SpriteHolder spriteHolder, Supplier<LoadedBlockEntityModels> blockEntityModelsGetter, BlockColors blockColors) {
+    public BlockRenderManager(BlockModels models, SpriteHolder spriteHolder, BlockColors blockColors) {
         this.models = models;
         this.spriteHolder = spriteHolder;
-        this.blockEntityModelsGetter = blockEntityModelsGetter;
         this.blockColors = blockColors;
         this.blockModelRenderer = new BlockModelRenderer(this.blockColors);
-        this.fluidRenderer = new FluidRenderer();
     }
 
     public BlockModels getModels() {
@@ -76,7 +73,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
 
     public void renderFluid(BlockPos pos, BlockRenderView world, VertexConsumer vertexConsumer, BlockState blockState, FluidState fluidState) {
         try {
-            this.fluidRenderer.render(world, pos, vertexConsumer, blockState, fluidState);
+            Objects.requireNonNull(this.fluidRenderer).render(world, pos, vertexConsumer, blockState, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Tesselating liquid in world");
             CrashReportSection crashReportSection = crashReport.addElement("Block being tesselated");
@@ -109,7 +106,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
 
     @Override
     public void reload(ResourceManager manager) {
-        this.fluidRenderer.onResourceReload(this.models, this.spriteHolder);
+        this.fluidRenderer = new FluidRenderer(this.spriteHolder);
     }
 }
 

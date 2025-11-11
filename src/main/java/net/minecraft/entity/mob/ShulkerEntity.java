@@ -302,7 +302,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    public void setVelocity(Vec3d vec3d) {
+    public void setVelocity(Vec3d velocity) {
     }
 
     @Override
@@ -318,7 +318,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             BlockPos blockPos2 = this.getBlockPos();
             if (!blockPos2.equals(blockPos)) {
                 this.dataTracker.set(PEEK_AMOUNT, (byte)0);
-                this.field_64356 = true;
+                this.velocityDirty = true;
                 if (this.getEntityWorld().isClient() && !this.hasVehicle() && !blockPos2.equals(this.lastAttachedBlock)) {
                     this.lastAttachedBlock = blockPos;
                     this.teleportLerpTimer = 6;

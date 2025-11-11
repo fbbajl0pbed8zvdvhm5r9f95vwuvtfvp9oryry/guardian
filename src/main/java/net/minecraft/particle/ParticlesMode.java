@@ -13,17 +13,17 @@ public enum ParticlesMode {
     private static final IntFunction<ParticlesMode> BY_ID = ValueLists.createIndexToValueFunction(
         particlesMode -> particlesMode.id, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
-    public static final Codec<ParticlesMode> field_64259 = Codec.INT.xmap(BY_ID::apply, particlesMode -> particlesMode.id);
+    public static final Codec<ParticlesMode> CODEC = Codec.INT.xmap(BY_ID::apply, mode -> mode.id);
     private final int id;
-    private final Text field_64260;
+    private final Text text;
 
     ParticlesMode(final int id, final String translationKey) {
         this.id = id;
-        this.field_64260 = Text.translatable(translationKey);
+        this.text = Text.translatable(translationKey);
     }
 
-    public Text method_76329() {
-        return this.field_64260;
+    public Text getText() {
+        return this.text;
     }
 }
 

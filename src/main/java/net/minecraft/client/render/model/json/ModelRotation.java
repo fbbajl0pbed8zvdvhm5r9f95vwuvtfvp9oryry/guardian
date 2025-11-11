@@ -2,38 +2,72 @@ package net.minecraft.client.render.model.json;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_789$class_12353;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.MatrixUtil;
+import org.joml.Math;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
-public record ModelRotation(Vector3fc origin, Direction.Axis axis, float angle, boolean rescale, Matrix4fc transform) {
-    private static final Vector3fc field_63582 = new Vector3f(1.0F, 1.0F, 1.0F);
-
-    public ModelRotation(Vector3fc vector3fc, Direction.Axis axis, float angle, boolean rescale) {
-        this(vector3fc, axis, angle, rescale, method_75421(axis, angle, rescale));
+public record ModelRotation(Vector3fc origin, class_789$class_12353 value, boolean rescale, Matrix4fc transform) {
+    public ModelRotation(Vector3fc vector3fc, class_789$class_12353 lvt2, boolean bl) {
+        this(vector3fc, lvt2, bl, method_75421(lvt2, bl));
     }
 
-    private static Matrix4f method_75421(Direction.Axis axis, float f, boolean bl) {
-        Vector3fc vector3fc = axis.getPositiveDirection().getFloatVector();
-        return new Matrix4f().rotation(f * (float) (Math.PI / 180.0), vector3fc).scale(method_75422(bl, f, axis));
+    private static Matrix4f method_75421(class_789$class_12353 lvt0, boolean bl) {
+        Matrix4f matrix4f = lvt0.method_76652();
+        if (bl && !MatrixUtil.isIdentity(matrix4f)) {
+            Vector3fc vector3fc = method_75422(matrix4f);
+            matrix4f.scale(vector3fc);
+        }
+
+        return matrix4f;
     }
 
-    private static Vector3fc method_75422(boolean bl, float f, Direction.Axis axis) {
-        if (bl && f != 0.0F) {
-            float g = Math.abs(f);
-            float h = 1.0F / MathHelper.cos(g * (float) (Math.PI / 180.0));
+    private static Vector3fc method_75422(Matrix4fc matrix4fc) {
+        Vector3f vector3f = new Vector3f();
+        float f = method_76651(matrix4fc, Direction.Axis.X, vector3f);
+        float g = method_76651(matrix4fc, Direction.Axis.Y, vector3f);
+        float h = method_76651(matrix4fc, Direction.Axis.Z, vector3f);
+        return vector3f.set(f, g, h);
+    }
 
-            return switch (axis) {
-                case X -> new Vector3f(1.0F, h, h);
-                case Y -> new Vector3f(h, 1.0F, h);
-                case Z -> new Vector3f(h, h, 1.0F);
-            };
-        } else {
-            return field_63582;
+    private static float method_76651(Matrix4fc matrix4fc, Direction.Axis axis, Vector3f vector3f) {
+        Vector3f vector3f2 = vector3f.set(axis.getPositiveDirection().getFloatVector());
+        Vector3f vector3f3 = matrix4fc.transformDirection(vector3f2);
+        float f = Math.abs(vector3f3.x);
+        float g = Math.abs(vector3f3.y);
+        float h = Math.abs(vector3f3.z);
+        float i = Math.max(Math.max(f, g), h);
+        return 1.0F / i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record class_12352(float x, float y, float z) implements class_789$class_12353 {
+        @Override
+        public Matrix4f method_76652() {
+            return new Matrix4f()
+                .rotationZYX(
+                    this.z * (float) (java.lang.Math.PI / 180.0), this.y * (float) (java.lang.Math.PI / 180.0), this.x * (float) (java.lang.Math.PI / 180.0)
+                );
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record class_12354(Direction.Axis axis, float angle) implements class_789$class_12353 {
+        @Override
+        public Matrix4f method_76652() {
+            Matrix4f matrix4f = new Matrix4f();
+            if (this.angle == 0.0F) {
+                return matrix4f;
+            }
+
+            Vector3fc vector3fc = this.axis.getPositiveDirection().getFloatVector();
+            matrix4f.rotation(this.angle * (float) (java.lang.Math.PI / 180.0), vector3fc);
+            return matrix4f;
         }
     }
 }

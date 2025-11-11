@@ -21,6 +21,15 @@ public interface LeveledPermissionPredicate extends PermissionPredicate {
         }
     }
 
+    @Override
+    default PermissionPredicate or(PermissionPredicate other) {
+        if (other instanceof LeveledPermissionPredicate leveledPermissionPredicate) {
+            return this.getLevel().isAtLeast(leveledPermissionPredicate.getLevel()) ? leveledPermissionPredicate : this;
+        } else {
+            return PermissionPredicate.super.or(other);
+        }
+    }
+
     static LeveledPermissionPredicate fromLevel(PermissionLevel level) {
         return switch (level) {
             case ALL -> ALL;

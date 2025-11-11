@@ -51,6 +51,7 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.screen.MountScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
@@ -129,7 +130,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
     @Override
     protected void initGoals() {
-        this.goalSelector.add(1, new EscapeDangerGoal(this, 1.2));
+        this.goalSelector.add(1, new AbstractHorseEntity.HorseEscapeDangerGoal(1.2));
         this.goalSelector.add(1, new HorseBondWithPlayerGoal(this, 1.2));
         this.goalSelector.add(2, new AnimalMateGoal(this, 1.0, AbstractHorseEntity.class));
         this.goalSelector.add(4, new FollowParentGoal(this, 1.0));
@@ -291,11 +292,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     public final int getInventorySize() {
-        return getInventorySize(this.getInventoryColumns());
-    }
-
-    public static int getInventorySize(int columns) {
-        return columns * 3;
+        return MountScreenHandler.getSlotCount(this.getInventoryColumns());
     }
 
     protected void onChestedStatusChanged() {
@@ -779,7 +776,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         double d = this.getJumpVelocity(strength);
         Vec3d vec3d = this.getVelocity();
         this.setVelocity(vec3d.x, d, vec3d.z);
-        this.field_64356 = true;
+        this.velocityDirty = true;
         if (movementInput.z > 0.0) {
             float f = MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0));
             float g = MathHelper.cos(this.getYaw() * (float) (Math.PI / 180.0));
@@ -1040,6 +1037,17 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
     public int getInventoryColumns() {
         return 0;
+    }
+
+    class HorseEscapeDangerGoal extends EscapeDangerGoal {
+        public HorseEscapeDangerGoal(final double speed) {
+            super(AbstractHorseEntity.this, speed);
+        }
+
+        @Override
+        public boolean isInDanger() {
+            return !AbstractHorseEntity.this.isControlledByMob() && super.isInDanger();
+        }
     }
 }
 

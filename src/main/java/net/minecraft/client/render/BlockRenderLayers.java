@@ -307,8 +307,8 @@ public class BlockRenderLayers {
         map.put(Blocks.WAXED_OXIDIZED_COPPER_GRATE, blockRenderLayer2);
         map.put(Blocks.FIREFLY_BUSH, blockRenderLayer2);
         map.put(Blocks.CACTUS_FLOWER, blockRenderLayer2);
+        map.put(Blocks.BEACON, blockRenderLayer2);
         BlockRenderLayer blockRenderLayer3 = BlockRenderLayer.TRANSLUCENT;
-        map.put(Blocks.BEACON, blockRenderLayer3);
         map.put(Blocks.ICE, blockRenderLayer3);
         map.put(Blocks.NETHER_PORTAL, blockRenderLayer3);
         map.put(Blocks.GLASS, blockRenderLayer3);

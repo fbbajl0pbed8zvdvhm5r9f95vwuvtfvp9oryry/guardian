@@ -41,7 +41,6 @@ public class TestBlockScreen extends Screen {
         this.textField.setMaxLength(128);
         this.textField.setText(this.message);
         this.addDrawableChild(this.textField);
-        this.setInitialFocus(this.textField);
         this.setMode(this.mode);
         this.addDrawableChild(
             CyclingButtonWidget.builder(TestBlockMode::getName, this.mode)
@@ -51,6 +50,15 @@ public class TestBlockScreen extends Screen {
         );
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).dimensions(this.width / 2 - 4 - 150, 210, 150, 20).build());
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.onCancel()).dimensions(this.width / 2 + 4, 210, 150, 20).build());
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.textField != null) {
+            this.setInitialFocus(this.textField);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     @Override

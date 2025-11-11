@@ -110,10 +110,10 @@ public class GlBackend implements GpuDevice {
         FilterMode minFilterMode,
         FilterMode magFilterMode,
         int maxAnisotropy,
-        OptionalDouble optionalDouble
+        OptionalDouble maxLevelOfDetail
     ) {
         if (maxAnisotropy >= 1 && maxAnisotropy <= this.maxSupportedAnisotropy) {
-            return new GlSampler(addressModeU, addressModeV, minFilterMode, magFilterMode, maxAnisotropy, optionalDouble);
+            return new GlSampler(addressModeU, addressModeV, minFilterMode, magFilterMode, maxAnisotropy, maxLevelOfDetail);
         } else {
             throw new IllegalArgumentException(
                 "maxAnisotropy out of range; must be >= 1 and <= " + this.getMaxSupportedAnisotropy() + ", but was " + maxAnisotropy

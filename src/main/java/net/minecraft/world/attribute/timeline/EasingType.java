@@ -11,7 +11,7 @@ import net.minecraft.util.math.Easing;
 public interface EasingType {
     Codecs.IdMapper<String, EasingType> EASING_TYPES_BY_NAME = new Codecs.IdMapper<>();
     Codec<EasingType> CODEC = Codec.either(EASING_TYPES_BY_NAME.getCodec(Codec.STRING), EasingType.CubicBezier.CODEC)
-        .xmap(Either::unwrap, easingType -> easingType instanceof EasingType.CubicBezier cubicBezier ? Either.right(cubicBezier) : Either.left(easingType));
+        .xmap(Either::unwrap, easing -> easing instanceof EasingType.CubicBezier cubicBezier ? Either.right(cubicBezier) : Either.left(easing));
     EasingType CONSTANT = register("constant", x -> 0.0F);
     EasingType LINEAR = register("linear", x -> x);
     EasingType IN_BACK = register("in_back", Easing::inBack);
@@ -66,7 +66,7 @@ public interface EasingType {
      */
     final class CubicBezier implements EasingType {
         public static final Codec<EasingType.CubicBezier> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(EasingType.CubicBezierControlPoints.CODEC.fieldOf("cubic_bezier").forGetter(cubicBezier -> cubicBezier.controlPoints))
+            instance -> instance.group(EasingType.CubicBezierControlPoints.CODEC.fieldOf("cubic_bezier").forGetter(easing -> easing.controlPoints))
                 .apply(instance, EasingType.CubicBezier::new)
         );
         private static final int MAX_NEWTON_ITERATIONS = 4;
@@ -138,10 +138,8 @@ public interface EasingType {
         public static final Codec<EasingType.CubicBezierControlPoints> CODEC = Codec.FLOAT
             .listOf(4, 4)
             .xmap(
-                list -> new EasingType.CubicBezierControlPoints(list.get(0), list.get(1), list.get(2), list.get(3)),
-                cubicBezierControlPoints -> List.of(
-                    cubicBezierControlPoints.x1, cubicBezierControlPoints.y1, cubicBezierControlPoints.x2, cubicBezierControlPoints.y2
-                )
+                points -> new EasingType.CubicBezierControlPoints(points.get(0), points.get(1), points.get(2), points.get(3)),
+                points -> List.of(points.x1, points.y1, points.x2, points.y2)
             )
             .validate(EasingType.CubicBezierControlPoints::validate);
 

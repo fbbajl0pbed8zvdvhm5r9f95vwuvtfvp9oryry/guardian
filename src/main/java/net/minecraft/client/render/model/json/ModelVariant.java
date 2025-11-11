@@ -12,7 +12,6 @@ import net.minecraft.client.render.model.ModelBakeSettings;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.AxisRotation;
-import net.minecraft.util.math.DirectionTransformation;
 
 @Environment(EnvType.CLIENT)
 public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelState) implements BlockModelPart.Unbaked {
@@ -34,6 +33,10 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
 
     public ModelVariant withRotationY(AxisRotation amount) {
         return this.setState(this.modelState.setRotationY(amount));
+    }
+
+    public ModelVariant method_76657(AxisRotation axisRotation) {
+        return this.setState(this.modelState.method_76658(axisRotation));
     }
 
     public ModelVariant withUVLock(boolean uvLock) {
@@ -63,34 +66,39 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
     }
 
     @Environment(EnvType.CLIENT)
-    public record ModelState(AxisRotation x, AxisRotation y, boolean uvLock) {
+    public record ModelState(AxisRotation x, AxisRotation y, AxisRotation z, boolean uvLock) {
         public static final MapCodec<ModelVariant.ModelState> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     AxisRotation.CODEC.optionalFieldOf("x", AxisRotation.R0).forGetter(ModelVariant.ModelState::x),
                     AxisRotation.CODEC.optionalFieldOf("y", AxisRotation.R0).forGetter(ModelVariant.ModelState::y),
+                    AxisRotation.CODEC.optionalFieldOf("z", AxisRotation.R0).forGetter(ModelVariant.ModelState::z),
                     Codec.BOOL.optionalFieldOf("uvlock", false).forGetter(ModelVariant.ModelState::uvLock)
                 )
                 .apply(instance, ModelVariant.ModelState::new)
         );
-        public static final ModelVariant.ModelState DEFAULT = new ModelVariant.ModelState(AxisRotation.R0, AxisRotation.R0, false);
+        public static final ModelVariant.ModelState DEFAULT = new ModelVariant.ModelState(AxisRotation.R0, AxisRotation.R0, AxisRotation.R0, false);
 
         public ModelBakeSettings asModelBakeSettings() {
             net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.fromDirectionTransformation(
-                DirectionTransformation.fromRotations(this.x, this.y)
+                AxisRotation.method_76600(this.x, this.y, this.z)
             );
             return this.uvLock ? modelRotation.getUVModel() : modelRotation;
         }
 
         public ModelVariant.ModelState setRotationX(AxisRotation amount) {
-            return new ModelVariant.ModelState(amount, this.y, this.uvLock);
+            return new ModelVariant.ModelState(amount, this.y, this.z, this.uvLock);
         }
 
         public ModelVariant.ModelState setRotationY(AxisRotation amount) {
-            return new ModelVariant.ModelState(this.x, amount, this.uvLock);
+            return new ModelVariant.ModelState(this.x, amount, this.z, this.uvLock);
+        }
+
+        public ModelVariant.ModelState method_76658(AxisRotation axisRotation) {
+            return new ModelVariant.ModelState(this.x, this.y, axisRotation, this.uvLock);
         }
 
         public ModelVariant.ModelState setUVLock(boolean uvLock) {
-            return new ModelVariant.ModelState(this.x, this.y, uvLock);
+            return new ModelVariant.ModelState(this.x, this.y, this.z, uvLock);
         }
     }
 }

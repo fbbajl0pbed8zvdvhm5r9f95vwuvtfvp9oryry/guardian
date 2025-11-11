@@ -113,12 +113,11 @@ public class AtlasDefinitionProvider implements DataProvider {
             createDirectoryAtlasSource(TexturedRenderLayers.BLOCK_SPRITE_MAPPER),
             createDirectoryAtlasSource(ConduitBlockEntityRenderer.SPRITE_MAPPER),
             createSingleAtlasSource(BellBlockEntityRenderer.BELL_BODY_TEXTURE),
-            createSingleAtlasSource(TexturedRenderLayers.DECORATED_POT_SIDE),
             createSingleAtlasSource(EnchantingTableBlockEntityRenderer.BOOK_TEXTURE)
         );
     }
 
-    private static List<AtlasSource> method_76538() {
+    private static List<AtlasSource> createItemsAtlasSources() {
         return List.of(
             createDirectoryAtlasSource(TexturedRenderLayers.ITEM_SPRITE_MAPPER),
             new PalettedPermutationsAtlasSource(
@@ -157,7 +156,7 @@ public class AtlasDefinitionProvider implements DataProvider {
             this.runForAtlas(writer, Atlases.BANNER_PATTERNS, createBannerPatternsAtlasSources()),
             this.runForAtlas(writer, Atlases.BEDS, createAtlasSources(TexturedRenderLayers.BED_SPRITE_MAPPER)),
             this.runForAtlas(writer, Atlases.BLOCKS, createBlocksAtlasSources()),
-            this.runForAtlas(writer, Atlases.field_64477, method_76538()),
+            this.runForAtlas(writer, Atlases.ITEMS, createItemsAtlasSources()),
             this.runForAtlas(writer, Atlases.CHESTS, createAtlasSources(TexturedRenderLayers.CHEST_SPRITE_MAPPER)),
             this.runForAtlas(writer, Atlases.DECORATED_POT, createAtlasSources(TexturedRenderLayers.DECORATED_POT_SPRITE_MAPPER)),
             this.runForAtlas(writer, Atlases.GUI, createGuiAtlasSources()),

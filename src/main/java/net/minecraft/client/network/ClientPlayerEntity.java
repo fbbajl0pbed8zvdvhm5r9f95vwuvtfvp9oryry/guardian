@@ -110,7 +110,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private static final float field_32674 = 0.6F;
     private static final double field_32675 = 0.35;
     private static final double MAX_SOFT_COLLISION_RADIANS = 0.13962634F;
-    public static final float field_55135 = 0.2F;
     public final ClientPlayNetworkHandler networkHandler;
     private final StatHandler statHandler;
     private final ClientRecipeBook recipeBook;
@@ -472,7 +471,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     public void setExperience(float progress, int total, int level) {
         if (progress != this.experienceProgress) {
-            this.updateExperienceBarDisplayStartTime(progress);
+            this.updateExperienceBarDisplayStartTime();
         }
 
         this.experienceProgress = progress;
@@ -480,7 +479,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         this.experienceLevel = level;
     }
 
-    private void updateExperienceBarDisplayStartTime(float f) {
+    private void updateExperienceBarDisplayStartTime() {
         if (this.experienceBarDisplayStartTime == Integer.MIN_VALUE) {
             this.experienceBarDisplayStartTime = -2147483647;
         } else {
@@ -828,7 +827,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             } else if (!bl && this.input.playerInput.jump() && !bl4) {
                 if (this.abilityResyncCountdown == 0) {
                     this.abilityResyncCountdown = 7;
-                } else if (!this.isSwimming()) {
+                } else if (!this.isSwimming() && (this.getVehicle() == null || this.getJumpingMount() != null)) {
                     playerAbilities.flying = !playerAbilities.flying;
                     if (playerAbilities.flying && this.isOnGround()) {
                         this.jump();
@@ -1129,7 +1128,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     private boolean canSprint(boolean allowTouchingWater) {
         return !this.hasBlindnessEffect()
-            && (this.hasVehicle() ? this.canVehicleSprint(this.getVehicle()) : this.method_76458())
+            && (this.hasVehicle() ? this.canVehicleSprint(this.getVehicle()) : this.canSprintOrFly())
             && (allowTouchingWater || !this.isPartlyTouchingWater());
     }
 

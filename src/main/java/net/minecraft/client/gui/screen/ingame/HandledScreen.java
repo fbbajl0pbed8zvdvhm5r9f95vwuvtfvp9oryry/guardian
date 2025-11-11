@@ -14,6 +14,7 @@ import net.minecraft.client.gui.tooltip.BundleTooltipSubmenuHandler;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.gui.tooltip.TooltipSubmenuHandler;
 import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.input.MouseInput;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerInventory;
@@ -61,6 +62,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     protected final Set<Slot> cursorDragSlots = Sets.newHashSet();
     protected boolean cursorDragging;
     private int heldButtonType;
+    @MouseInput.ButtonCode
     private int heldButtonCode;
     private boolean cancelNextRelease;
     private int draggedStackRemainder;
@@ -108,7 +110,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         Slot slot = this.focusedSlot;
         this.focusedSlot = this.getSlotAt(mouseX, mouseY);
         this.drawSlotHighlightBack(context);
-        this.drawSlots(context);
+        this.drawSlots(context, mouseX, mouseY);
         this.drawSlotHighlightFront(context);
         if (slot != null && slot != this.focusedSlot) {
             this.resetTooltipSubmenus(slot);
@@ -152,10 +154,10 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         }
     }
 
-    protected void drawSlots(DrawContext context) {
+    protected void drawSlots(DrawContext context, int mouseX, int mouseY) {
         for (Slot slot : this.handler.slots) {
             if (slot.isEnabled()) {
-                this.drawSlot(context, slot);
+                this.drawSlot(context, slot, mouseX, mouseY);
             }
         }
     }
@@ -223,7 +225,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     protected abstract void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY);
 
-    protected void drawSlot(DrawContext context, Slot slot) {
+    protected void drawSlot(DrawContext context, Slot slot, int mouseX, int mouseY) {
         int i = slot.x;
         int j = slot.y;
         ItemStack itemStack = slot.getStack();

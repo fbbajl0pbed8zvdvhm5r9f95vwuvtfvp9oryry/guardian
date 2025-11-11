@@ -664,7 +664,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     @Override
-    public void updateListeners(BlockPos pos, BlockState oldState, BlockState newState, int flags) {
+    public void updateListeners(BlockPos pos, BlockState oldState, BlockState newState, @Block.SetBlockStateFlag int flags) {
         this.worldRenderer.updateBlock(this, pos, oldState, newState, flags);
     }
 

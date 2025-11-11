@@ -33,7 +33,7 @@ public enum NarratorMode {
     private static final IntFunction<NarratorMode> BY_ID = ValueLists.createIndexToValueFunction(
         NarratorMode::getId, values(), ValueLists.OutOfBoundsHandling.WRAP
     );
-    public static final Codec<NarratorMode> field_64423 = Codec.INT.xmap(NarratorMode::byId, NarratorMode::getId);
+    public static final Codec<NarratorMode> CODEC = Codec.INT.xmap(NarratorMode::byId, NarratorMode::getId);
     private final int id;
     private final Text name;
 

@@ -107,7 +107,7 @@ import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.network.packet.s2c.play.HealthUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryS2CPacket;
 import net.minecraft.network.packet.s2c.play.LookAtS2CPacket;
-import net.minecraft.network.packet.s2c.play.OpenHorseScreenS2CPacket;
+import net.minecraft.network.packet.s2c.play.OpenMountScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenWrittenBookS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
@@ -141,6 +141,7 @@ import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.screen.HorseScreenHandler;
 import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.screen.NautilusScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.screen.ScreenHandlerSyncHandler;
@@ -1360,8 +1361,21 @@ public class ServerPlayerEntity extends PlayerEntity {
 
         this.incrementScreenHandlerSyncId();
         int i = horse.getInventoryColumns();
-        this.networkHandler.sendPacket(new OpenHorseScreenS2CPacket(this.screenHandlerSyncId, i, horse.getId()));
+        this.networkHandler.sendPacket(new OpenMountScreenS2CPacket(this.screenHandlerSyncId, i, horse.getId()));
         this.currentScreenHandler = new HorseScreenHandler(this.screenHandlerSyncId, this.getInventory(), inventory, horse, i);
+        this.onScreenHandlerOpened(this.currentScreenHandler);
+    }
+
+    @Override
+    public void openNautilusInventory(AbstractNautilusEntity nautilus, Inventory inventory) {
+        if (this.currentScreenHandler != this.playerScreenHandler) {
+            this.closeHandledScreen();
+        }
+
+        this.incrementScreenHandlerSyncId();
+        int i = nautilus.getInventoryColumns();
+        this.networkHandler.sendPacket(new OpenMountScreenS2CPacket(this.screenHandlerSyncId, i, nautilus.getId()));
+        this.currentScreenHandler = new NautilusScreenHandler(this.screenHandlerSyncId, this.getInventory(), inventory, nautilus, i);
         this.onScreenHandlerOpened(this.currentScreenHandler);
     }
 
@@ -1726,6 +1740,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         if (gameMode == GameMode.SPECTATOR) {
             this.dropShoulderEntities();
             this.stopRiding();
+            this.clearActiveItem();
             EnchantmentHelper.removeLocationBasedEffects(this);
         } else {
             this.setCameraEntity(this);
@@ -2207,9 +2222,9 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public Vec3d method_76333() {
+    public Vec3d getKineticAttackMovement() {
         Entity entity = this.getVehicle();
-        return entity != null && entity.getControllingPassenger() != this ? entity.method_76333() : this.movement;
+        return entity != null && entity.getControllingPassenger() != this ? entity.getKineticAttackMovement() : this.movement;
     }
 
     public void setMovement(Vec3d movement) {

@@ -136,6 +136,10 @@ public class CamelBrain {
             super(f);
         }
 
+        protected boolean shouldRun(ServerWorld serverWorld, CamelEntity camelEntity) {
+            return super.shouldRun(serverWorld, camelEntity) && !camelEntity.isControlledByMob();
+        }
+
         protected void run(ServerWorld serverWorld, CamelEntity camelEntity, long l) {
             camelEntity.setStanding();
             super.run(serverWorld, camelEntity, l);

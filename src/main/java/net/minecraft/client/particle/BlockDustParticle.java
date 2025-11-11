@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.util.math.BlockPos;
@@ -14,6 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockDustParticle extends BillboardParticle {
+    private final BillboardParticle.RenderType renderType;
     private final BlockPos blockPos;
     private final float sampleU;
     private final float sampleV;
@@ -41,11 +43,14 @@ public class BlockDustParticle extends BillboardParticle {
         this.scale /= 2.0F;
         this.sampleU = this.random.nextFloat() * 3.0F;
         this.sampleV = this.random.nextFloat() * 3.0F;
+        this.renderType = this.sprite.getAtlasId().equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
+            ? BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT
+            : BillboardParticle.RenderType.ITEM_ATLAS_TRANSLUCENT;
     }
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT;
+        return this.renderType;
     }
 
     @Override

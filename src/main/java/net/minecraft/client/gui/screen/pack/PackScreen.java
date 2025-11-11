@@ -125,8 +125,16 @@ public class PackScreen extends Screen {
             ClickableWidget var10000 = this.addDrawableChild(child);
         });
         this.refreshWidgetPositions();
-        this.setInitialFocus(this.searchBox);
         this.refresh();
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.searchBox != null) {
+            this.setInitialFocus(this.searchBox);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     private void setSearch(String search) {

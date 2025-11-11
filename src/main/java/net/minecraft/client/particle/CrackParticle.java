@@ -20,7 +20,7 @@ import net.minecraft.util.math.random.Random;
 public class CrackParticle extends BillboardParticle {
     private final float sampleU;
     private final float sampleV;
-    private final BillboardParticle.RenderType field_64446;
+    private final BillboardParticle.RenderType renderType;
 
     CrackParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
         this(clientWorld, d, e, f, sprite);
@@ -38,9 +38,9 @@ public class CrackParticle extends BillboardParticle {
         this.scale /= 2.0F;
         this.sampleU = this.random.nextFloat() * 3.0F;
         this.sampleV = this.random.nextFloat() * 3.0F;
-        this.field_64446 = sprite.getAtlasId() == SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE
+        this.renderType = sprite.getAtlasId().equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)
             ? BillboardParticle.RenderType.BLOCK_ATLAS_TRANSLUCENT
-            : BillboardParticle.RenderType.field_64447;
+            : BillboardParticle.RenderType.ITEM_ATLAS_TRANSLUCENT;
     }
 
     @Override
@@ -65,7 +65,7 @@ public class CrackParticle extends BillboardParticle {
 
     @Override
     public BillboardParticle.RenderType getRenderType() {
-        return this.field_64446;
+        return this.renderType;
     }
 
     @Environment(EnvType.CLIENT)
@@ -84,7 +84,7 @@ public class CrackParticle extends BillboardParticle {
         protected Sprite getSprite(ItemStack stack, ClientWorld world, Random random) {
             MinecraftClient.getInstance().getItemModelManager().clearAndUpdate(this.itemRenderState, stack, ItemDisplayContext.GROUND, world, null, 0);
             Sprite sprite = this.itemRenderState.getParticleSprite(random);
-            return sprite != null ? sprite : MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.field_64477).getMissingSprite();
+            return sprite != null ? sprite : MinecraftClient.getInstance().getAtlasManager().getAtlasTexture(Atlases.ITEMS).getMissingSprite();
         }
     }
 

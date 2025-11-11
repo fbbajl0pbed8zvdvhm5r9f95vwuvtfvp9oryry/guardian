@@ -78,7 +78,7 @@ public class ChargeKineticWeaponGoal<T extends HostileEntity> extends Goal {
         Entity entity = this.entity.getRootVehicle();
         float f = 1.0F;
         if (entity instanceof MobEntity mobEntity) {
-            f = mobEntity.method_76091();
+            f = mobEntity.getRiderChargingSpeedMultiplier();
         }
 
         this.entity.lookAtEntity(livingEntity, 30.0F, 30.0F);

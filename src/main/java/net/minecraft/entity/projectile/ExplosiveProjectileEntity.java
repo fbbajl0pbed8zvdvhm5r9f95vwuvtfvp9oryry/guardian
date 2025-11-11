@@ -167,7 +167,7 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
 
     private void setVelocityWithAcceleration(Vec3d velocity, double accelerationPower) {
         this.setVelocity(velocity.normalize().multiply(accelerationPower));
-        this.field_64356 = true;
+        this.velocityDirty = true;
     }
 
     @Override

@@ -244,24 +244,28 @@ public class HashCodeOps implements DynamicOps<HashCode> {
         return error();
     }
 
+    boolean isEmpty(HashCode hashCode) {
+        return hashCode.equals(this.empty);
+    }
+
     public DataResult<HashCode> mergeToList(HashCode hashCode, HashCode hashCode2) {
-        return error();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createList(Stream.of(hashCode2))) : error();
     }
 
     public DataResult<HashCode> mergeToList(HashCode hashCode, List<HashCode> list) {
-        return error();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createList(list.stream())) : error();
     }
 
     public DataResult<HashCode> mergeToMap(HashCode hashCode, HashCode hashCode2, HashCode hashCode3) {
-        return error();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createMap(Map.of(hashCode2, hashCode3))) : error();
     }
 
     public DataResult<HashCode> mergeToMap(HashCode hashCode, Map<HashCode, HashCode> map) {
-        return error();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createMap(map)) : error();
     }
 
     public DataResult<HashCode> mergeToMap(HashCode hashCode, MapLike<HashCode> mapLike) {
-        return error();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createMap(mapLike.entries())) : error();
     }
 
     public DataResult<Stream<Pair<HashCode, HashCode>>> getMapValues(HashCode hashCode) {
@@ -311,7 +315,7 @@ public class HashCodeOps implements DynamicOps<HashCode> {
         }
 
         protected DataResult<HashCode> build(List<Pair<HashCode, HashCode>> list, HashCode hashCode) {
-            assert hashCode.equals(HashCodeOps.this.empty());
+            assert HashCodeOps.this.isEmpty(hashCode);
             return DataResult.success(HashCodeOps.hash(HashCodeOps.this.function.newHasher(), list.stream()).hash());
         }
     }

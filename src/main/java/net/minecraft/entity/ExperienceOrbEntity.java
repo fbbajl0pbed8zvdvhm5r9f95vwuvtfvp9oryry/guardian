@@ -125,7 +125,7 @@ public class ExperienceOrbEntity extends Entity {
                 boolean bl2 = !this.getEntityWorld().isSpaceEmpty(this.getBoundingBox().offset(this.getVelocity()));
                 if (bl2) {
                     this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-                    this.field_64356 = true;
+                    this.velocityDirty = true;
                 }
             }
 

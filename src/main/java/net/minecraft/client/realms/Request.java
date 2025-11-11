@@ -256,7 +256,7 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setUseCaches(false);
                 this.connection.setRequestMethod("POST");
                 OutputStream outputStream = this.connection.getOutputStream();
-                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, "UTF-8");
+                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
                 outputStreamWriter.write(this.content);
                 outputStreamWriter.close();
                 outputStream.flush();
@@ -286,7 +286,7 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setDoInput(true);
                 this.connection.setRequestMethod("PUT");
                 OutputStream outputStream = this.connection.getOutputStream();
-                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, "UTF-8");
+                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
                 outputStreamWriter.write(this.content);
                 outputStreamWriter.close();
                 outputStream.flush();

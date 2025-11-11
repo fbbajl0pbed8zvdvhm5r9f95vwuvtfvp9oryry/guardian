@@ -237,7 +237,6 @@ public class BlockFamilies {
     public static final BlockFamily WAXED_CUT_COPPER = register(Blocks.WAXED_CUT_COPPER)
         .slab(Blocks.WAXED_CUT_COPPER_SLAB)
         .stairs(Blocks.WAXED_CUT_COPPER_STAIRS)
-        .chiseled(Blocks.WAXED_CHISELED_COPPER)
         .group("waxed_cut_copper")
         .noGenerateModels()
         .build();
@@ -256,7 +255,6 @@ public class BlockFamilies {
     public static final BlockFamily WAXED_EXPOSED_CUT_COPPER = register(Blocks.WAXED_EXPOSED_CUT_COPPER)
         .slab(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB)
         .stairs(Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS)
-        .chiseled(Blocks.WAXED_EXPOSED_CHISELED_COPPER)
         .group("waxed_exposed_cut_copper")
         .noGenerateModels()
         .build();
@@ -275,7 +273,6 @@ public class BlockFamilies {
     public static final BlockFamily WAXED_WEATHERED_CUT_COPPER = register(Blocks.WAXED_WEATHERED_CUT_COPPER)
         .slab(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB)
         .stairs(Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS)
-        .chiseled(Blocks.WAXED_WEATHERED_CHISELED_COPPER)
         .group("waxed_weathered_cut_copper")
         .noGenerateModels()
         .build();
@@ -294,7 +291,6 @@ public class BlockFamilies {
     public static final BlockFamily WAXED_OXIDIZED_CUT_COPPER = register(Blocks.WAXED_OXIDIZED_CUT_COPPER)
         .slab(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB)
         .stairs(Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS)
-        .chiseled(Blocks.WAXED_OXIDIZED_CHISELED_COPPER)
         .group("waxed_oxidized_cut_copper")
         .noGenerateModels()
         .build();

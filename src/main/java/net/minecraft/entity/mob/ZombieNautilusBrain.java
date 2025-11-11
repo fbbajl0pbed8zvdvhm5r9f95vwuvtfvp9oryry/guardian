@@ -20,6 +20,7 @@ import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.passive.NautilusBrain;
+import net.minecraft.sound.SoundEvents;
 
 public class ZombieNautilusBrain {
     private static final float field_63366 = 1.0F;
@@ -102,7 +103,9 @@ public class ZombieNautilusBrain {
     private static void addFightActivities(Brain<ZombieNautilusEntity> brain) {
         brain.setTaskList(
             Activity.FIGHT,
-            ImmutableList.of(Pair.of(0, new DashAttackTask(80, NautilusBrain.FIGHT_TARGET_PREDICATE, 0.5F, 2.0F, 12.0, 11.0))),
+            ImmutableList.of(
+                Pair.of(0, new DashAttackTask(80, NautilusBrain.FIGHT_TARGET_PREDICATE, 0.5F, 2.0F, 12.0, 11.0, SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DASH))
+            ),
             ImmutableSet.of(
                 Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryModuleState.VALUE_PRESENT),
                 Pair.of(MemoryModuleType.TEMPTING_PLAYER, MemoryModuleState.VALUE_ABSENT),

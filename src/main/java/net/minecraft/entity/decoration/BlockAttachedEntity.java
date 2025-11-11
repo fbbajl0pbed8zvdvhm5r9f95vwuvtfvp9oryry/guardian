@@ -143,7 +143,7 @@ public abstract class BlockAttachedEntity extends Entity {
     public void setPosition(double x, double y, double z) {
         this.attachedBlockPos = BlockPos.ofFloored(x, y, z);
         this.updateAttachmentPosition();
-        this.field_64356 = true;
+        this.velocityDirty = true;
     }
 
     public BlockPos getAttachedBlockPos() {

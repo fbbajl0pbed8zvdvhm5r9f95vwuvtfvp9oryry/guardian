@@ -162,11 +162,11 @@ public class ItemEntity extends Entity implements Ownable {
                 this.itemAge++;
             }
 
-            this.field_64356 = this.field_64356 | this.updateWaterState();
+            this.velocityDirty = this.velocityDirty | this.updateWaterState();
             if (!this.getEntityWorld().isClient()) {
                 double d = this.getVelocity().subtract(vec3d).lengthSquared();
                 if (d > 0.01) {
-                    this.field_64356 = true;
+                    this.velocityDirty = true;
                 }
             }
 

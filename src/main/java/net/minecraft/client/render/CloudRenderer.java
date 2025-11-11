@@ -188,7 +188,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                 try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .mapBuffer(this.cloudInfoBuffer.getBlocking(), false, true)) {
-                    Std140Builder.intoBuffer(mappedView2.data()).putVec4(ColorHelper.method_76335(color)).putVec3(-r, g, -s).putVec3(12.0F, 4.0F, 12.0F);
+                    Std140Builder.intoBuffer(mappedView2.data()).putVec4(ColorHelper.toRgbaVector(color)).putVec3(-r, g, -s).putVec3(12.0F, 4.0F, 12.0F);
                 }
 
                 GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()

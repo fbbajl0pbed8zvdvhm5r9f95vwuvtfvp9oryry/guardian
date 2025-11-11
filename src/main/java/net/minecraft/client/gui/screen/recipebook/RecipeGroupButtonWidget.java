@@ -6,23 +6,26 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
-import net.minecraft.client.gui.widget.ToggleButtonWidget;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.recipebook.ClientRecipeBook;
 import net.minecraft.recipe.RecipeDisplayEntry;
 import net.minecraft.recipe.book.RecipeBookGroup;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class RecipeGroupButtonWidget extends ToggleButtonWidget {
+public class RecipeGroupButtonWidget extends TexturedButtonWidget {
     private static final ButtonTextures TEXTURES = new ButtonTextures(Identifier.ofVanilla("recipe_book/tab"), Identifier.ofVanilla("recipe_book/tab_selected"));
+    public static final int field_64554 = 35;
+    public static final int field_64555 = 27;
     private final RecipeBookWidget.Tab tab;
     private static final float field_32412 = 15.0F;
     private float bounce;
+    private boolean groupFocused = false;
 
-    public RecipeGroupButtonWidget(RecipeBookWidget.Tab tab) {
-        super(0, 0, 35, 27, false);
+    public RecipeGroupButtonWidget(int x, int y, RecipeBookWidget.Tab tab, ButtonWidget.PressAction onPress) {
+        super(x, y, 35, 27, TEXTURES, onPress);
         this.tab = tab;
-        this.setTextures(TEXTURES);
     }
 
     public void checkForNewRecipes(ClientRecipeBook recipeBook, boolean filteringCraftable) {
@@ -41,33 +44,38 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
     }
 
     @Override
-    public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        if (this.textures != null) {
-            if (this.bounce > 0.0F) {
-                float f = 1.0F + 0.1F * (float)Math.sin(this.bounce / 15.0F * (float) Math.PI);
-                context.getMatrices().pushMatrix();
-                context.getMatrices().translate(this.getX() + 8, this.getY() + 12);
-                context.getMatrices().scale(1.0F, f);
-                context.getMatrices().translate(-(this.getX() + 8), -(this.getY() + 12));
-            }
+    public void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        if (this.bounce > 0.0F) {
+            float f = 1.0F + 0.1F * (float)Math.sin(this.bounce / 15.0F * (float) Math.PI);
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(this.getX() + 8, this.getY() + 12);
+            context.getMatrices().scale(1.0F, f);
+            context.getMatrices().translate(-(this.getX() + 8), -(this.getY() + 12));
+        }
 
-            Identifier identifier = this.textures.get(true, this.toggled);
-            int i = this.getX();
-            if (this.toggled) {
-                i -= 2;
-            }
+        Identifier identifier = this.textures.get(true, this.groupFocused);
+        int i = this.getX();
+        if (this.groupFocused) {
+            i -= 2;
+        }
 
-            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, this.getY(), this.width, this.height);
-            this.renderIcons(context);
-            if (this.bounce > 0.0F) {
-                context.getMatrices().popMatrix();
-                this.bounce -= deltaTicks;
-            }
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, this.getY(), this.width, this.height);
+        this.renderIcons(context);
+        if (this.bounce > 0.0F) {
+            context.getMatrices().popMatrix();
+            this.bounce -= deltaTicks;
+        }
+    }
+
+    @Override
+    protected void setCursor(DrawContext context) {
+        if (!this.groupFocused) {
+            super.setCursor(context);
         }
     }
 
     private void renderIcons(DrawContext context) {
-        int i = this.toggled ? -2 : 0;
+        int i = this.groupFocused ? -2 : 0;
         if (this.tab.secondaryIcon().isPresent()) {
             context.drawItemWithoutEntity(this.tab.primaryIcon(), this.getX() + 3 + i, this.getY() + 5);
             context.drawItemWithoutEntity(this.tab.secondaryIcon().get(), this.getX() + 14 + i, this.getY() + 5);
@@ -92,6 +100,14 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
         }
 
         return this.visible;
+    }
+
+    public void focus() {
+        this.groupFocused = true;
+    }
+
+    public void unfocus() {
+        this.groupFocused = false;
     }
 }
 

@@ -22,7 +22,6 @@ import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.render.item.HeldItemRenderer;
-import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.PlayerSkinCache;
@@ -69,26 +68,25 @@ public class EntityRenderManager implements SynchronousResourceReloader {
         MinecraftClient client,
         TextureManager textureManager,
         ItemModelManager itemModelManager,
-        ItemRenderer itemRenderer,
         MapRenderer mapRenderer,
         BlockRenderManager blockRenderManager,
         AtlasManager atlasManager,
         TextRenderer textRenderer,
         GameOptions gameOptions,
-        Supplier<LoadedEntityModels> entityModelsGetter,
+        Supplier<LoadedEntityModels> supplier,
         EquipmentModelLoader equipmentModelLoader,
-        PlayerSkinCache skinCache
+        PlayerSkinCache playerSkinCache
     ) {
         this.textureManager = textureManager;
         this.itemModelManager = itemModelManager;
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
-        this.skinCache = skinCache;
-        this.heldItemRenderer = new HeldItemRenderer(client, this, itemRenderer, itemModelManager);
+        this.skinCache = playerSkinCache;
+        this.heldItemRenderer = new HeldItemRenderer(client, this, itemModelManager);
         this.blockRenderManager = blockRenderManager;
         this.textRenderer = textRenderer;
         this.gameOptions = gameOptions;
-        this.entityModelsGetter = entityModelsGetter;
+        this.entityModelsGetter = supplier;
         this.equipmentModelLoader = equipmentModelLoader;
     }
 

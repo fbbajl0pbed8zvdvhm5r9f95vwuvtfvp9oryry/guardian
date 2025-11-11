@@ -61,7 +61,7 @@ public class SkeletonEntityModel<S extends SkeletonEntityRenderState> extends Bi
                 .uv(28, 0)
                 .cuboid(-4.0F, 10.0F, -2.0F, 8.0F, 1.0F, 4.0F)
                 .uv(16, 48)
-                .cuboid(-4.0F, 0.0F, -2.05F, 8.0F, 12.0F, 4.1F, new Dilation(0.025F)),
+                .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new Dilation(0.025F)),
             ModelTransform.origin(0.0F, 0.0F, 0.0F)
         );
         modelPartData.addChild(
@@ -86,12 +86,12 @@ public class SkeletonEntityModel<S extends SkeletonEntityRenderState> extends Bi
         );
         modelPartData.addChild(
             EntityModelPartNames.RIGHT_LEG,
-            ModelPartBuilder.create().uv(0, 16).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(0, 49).cuboid(-1.4F, -0.2588F, -1.5341F, 3.0F, 12.0F, 3.0F),
+            ModelPartBuilder.create().uv(0, 16).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(0, 49).cuboid(-1.5F, -0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
             ModelTransform.origin(-2.0F, 12.0F, 0.0F)
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_LEG,
-            ModelPartBuilder.create().uv(0, 16).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(5, 49).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
+            ModelPartBuilder.create().uv(0, 16).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).uv(4, 49).cuboid(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
             ModelTransform.origin(2.0F, 12.0F, 0.0F)
         );
         return TexturedModelData.of(modelData, 64, 64);

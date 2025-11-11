@@ -23,8 +23,8 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class StatusEffectsDisplay {
-    private static final Identifier field_63532 = Identifier.ofVanilla("container/inventory/effect_background");
-    private static final Identifier field_63533 = Identifier.ofVanilla("container/inventory/effect_background_ambient");
+    private static final Identifier BACKGROUND_TEXTURE = Identifier.ofVanilla("container/inventory/effect_background");
+    private static final Identifier AMBIENT_BACKGROUND_TEXTURE = Identifier.ofVanilla("container/inventory/effect_background_ambient");
     private static final int field_63534 = 18;
     public static final int field_63530 = 7;
     private static final int field_63535 = 32;
@@ -43,62 +43,66 @@ public class StatusEffectsDisplay {
         return j >= 32;
     }
 
-    public void method_75368(DrawContext drawContext, int i, int j) {
-        int k = this.parent.x + this.parent.backgroundWidth + 2;
-        int l = this.parent.width - k;
+    public void render(DrawContext context, int mouseX, int mouseY) {
+        int i = this.parent.x + this.parent.backgroundWidth + 2;
+        int j = this.parent.width - i;
         Collection<StatusEffectInstance> collection = this.client.player.getStatusEffects();
-        if (!collection.isEmpty() && l >= 32) {
-            int m = l >= 120 ? l - 7 : 32;
-            int n = 33;
+        if (!collection.isEmpty() && j >= 32) {
+            int k = j >= 120 ? j - 7 : 32;
+            int l = 33;
             if (collection.size() > 5) {
-                n = 132 / (collection.size() - 1);
+                l = 132 / (collection.size() - 1);
             }
 
-            this.drawStatusEffects(drawContext, collection, k, n, i, j, m);
+            this.drawStatusEffects(context, collection, i, l, mouseX, mouseY, k);
         }
     }
 
-    private void drawStatusEffects(DrawContext drawContext, Collection<StatusEffectInstance> collection, int i, int j, int k, int l, int m) {
-        Iterable<StatusEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
-        int n = this.parent.y;
+    private void drawStatusEffects(DrawContext context, Collection<StatusEffectInstance> effects, int x, int height, int mouseX, int mouseY, int width) {
+        Iterable<StatusEffectInstance> iterable = Ordering.natural().sortedCopy(effects);
+        int i = this.parent.y;
         TextRenderer textRenderer = this.parent.getTextRenderer();
 
         for (StatusEffectInstance statusEffectInstance : iterable) {
             boolean bl = statusEffectInstance.isAmbient();
             Text text = this.getStatusEffectDescription(statusEffectInstance);
             Text text2 = StatusEffectUtil.getDurationText(statusEffectInstance, 1.0F, this.client.world.getTickManager().getTickRate());
-            int o = this.drawStatusEffectBackgrounds(drawContext, textRenderer, text, text2, i, n, bl, m);
-            this.method_75369(drawContext, text, text2, textRenderer, i, n, o, j, k, l);
-            drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, InGameHud.getEffectTexture(statusEffectInstance.getEffectType()), i + 7, n + 7, 18, 18);
-            n += j;
+            int j = this.drawStatusEffectBackgrounds(context, textRenderer, text, text2, x, i, bl, width);
+            this.drawTexts(context, text, text2, textRenderer, x, i, j, height, mouseX, mouseY);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, InGameHud.getEffectTexture(statusEffectInstance.getEffectType()), x + 7, i + 7, 18, 18);
+            i += height;
         }
     }
 
-    private int drawStatusEffectBackgrounds(DrawContext context, TextRenderer textRenderer, Text text, Text text2, int i, int j, boolean bl, int k) {
-        int l = 32 + textRenderer.getWidth(text) + 7;
-        int m = 32 + textRenderer.getWidth(text2) + 7;
-        int n = Math.min(k, Math.max(l, m));
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, bl ? field_63533 : field_63532, i, j, n, 32);
-        return n;
+    private int drawStatusEffectBackgrounds(
+        DrawContext context, TextRenderer textRenderer, Text description, Text duration, int x, int y, boolean ambient, int width
+    ) {
+        int i = 32 + textRenderer.getWidth(description) + 7;
+        int j = 32 + textRenderer.getWidth(duration) + 7;
+        int k = Math.min(width, Math.max(i, j));
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ambient ? AMBIENT_BACKGROUND_TEXTURE : BACKGROUND_TEXTURE, x, y, k, 32);
+        return k;
     }
 
-    private void method_75369(DrawContext drawContext, Text text, Text text2, TextRenderer textRenderer, int i, int j, int k, int l, int m, int n) {
-        int o = i + 32;
-        int p = j + 7;
-        int q = k - 32 - 7;
+    private void drawTexts(
+        DrawContext context, Text description, Text duration, TextRenderer textRenderer, int x, int y, int width, int height, int mouseX, int mouseY
+    ) {
+        int i = x + 32;
+        int j = y + 7;
+        int k = width - 32 - 7;
         boolean bl2;
-        if (q > 0) {
-            boolean bl = textRenderer.getWidth(text) > q;
-            OrderedText orderedText = bl ? TextWidget.trim(text, textRenderer, q) : text.asOrderedText();
-            drawContext.drawTextWithShadow(textRenderer, orderedText, o, p, -1);
-            drawContext.drawTextWithShadow(textRenderer, text2, o, p + 9, Colors.GRAY);
+        if (k > 0) {
+            boolean bl = textRenderer.getWidth(description) > k;
+            OrderedText orderedText = bl ? TextWidget.trim(description, textRenderer, k) : description.asOrderedText();
+            context.drawTextWithShadow(textRenderer, orderedText, i, j, -1);
+            context.drawTextWithShadow(textRenderer, duration, i, j + 9, Colors.GRAY);
             bl2 = bl;
         } else {
             bl2 = true;
         }
 
-        if (bl2 && m >= i && m <= i + k && n >= j && n <= j + l) {
-            drawContext.drawTooltip(this.parent.getTextRenderer(), List.of(text, text2), Optional.empty(), m, n);
+        if (bl2 && mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height) {
+            context.drawTooltip(this.parent.getTextRenderer(), List.of(description, duration), Optional.empty(), mouseX, mouseY);
         }
     }
 

@@ -169,7 +169,7 @@ public class GameMenuScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         if (this.shouldShowNowPlayingToast()) {
-            NowPlayingToast.draw(this.client, context, this.textRenderer);
+            NowPlayingToast.draw(context, this.textRenderer);
         }
 
         if (this.showMenu && this.client.getAbuseReportContext().hasDraft() && this.exitButton != null) {
@@ -193,7 +193,7 @@ public class GameMenuScreen extends Screen {
 
     public boolean shouldShowNowPlayingToast() {
         GameOptions gameOptions = this.client.options;
-        return gameOptions.getShowNowPlayingToast().getValue() && gameOptions.getSoundVolume(SoundCategory.MUSIC) > 0.0F && this.showMenu;
+        return gameOptions.getMusicToast().getValue().canShow() && gameOptions.getSoundVolume(SoundCategory.MUSIC) > 0.0F && this.showMenu;
     }
 
     private ButtonWidget createButton(Text text, Supplier<Screen> screenSupplier) {

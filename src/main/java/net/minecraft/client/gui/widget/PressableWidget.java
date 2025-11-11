@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.widget;
 
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -13,6 +14,7 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A pressable widget has a press action. It is pressed when it is clicked. It is
@@ -24,6 +26,7 @@ public abstract class PressableWidget extends ClickableWidget.InactivityIndicati
     private static final ButtonTextures TEXTURES = new ButtonTextures(
         Identifier.ofVanilla("widget/button"), Identifier.ofVanilla("widget/button_disabled"), Identifier.ofVanilla("widget/button_highlighted")
     );
+    private @Nullable Supplier<Boolean> focusOverride;
 
     public PressableWidget(int i, int j, int k, int l, Text text) {
         super(i, j, k, l, text);
@@ -46,7 +49,7 @@ public abstract class PressableWidget extends ClickableWidget.InactivityIndicati
     protected final void drawButton(DrawContext context) {
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
-            TEXTURES.get(this.active, this.isSelected()),
+            TEXTURES.get(this.active, this.focusOverride != null ? this.focusOverride.get() : this.isSelected()),
             this.getX(),
             this.getY(),
             this.getWidth(),
@@ -71,6 +74,10 @@ public abstract class PressableWidget extends ClickableWidget.InactivityIndicati
         } else {
             return false;
         }
+    }
+
+    public void setFocusOverride(Supplier<Boolean> focusOverride) {
+        this.focusOverride = focusOverride;
     }
 }
 

@@ -15,6 +15,7 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.realms.ServiceQuality;
 import net.minecraft.client.realms.dto.RealmsRegion;
 import net.minecraft.client.realms.dto.RegionSelectionMethod;
@@ -61,10 +62,7 @@ public class RealmsRegionPreferenceScreen extends Screen {
         directionalLayoutWidget.add(new TextWidget(this.getTitle(), this.textRenderer));
         this.regionList = this.layout.addBody(new RealmsRegionPreferenceScreen.RegionListWidget());
         DirectionalLayoutWidget directionalLayoutWidget2 = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
-        this.doneButton = directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.DONE, button -> {
-            this.onRegionChanged.accept(this.currentRegion.preference(), this.currentRegion.region());
-            this.close();
-        }).build());
+        this.doneButton = directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).build());
         directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.close()).build());
         this.regionList
             .setSelected(this.regionList.children().stream().filter(region -> Objects.equals(region.region, this.currentRegion)).findFirst().orElse(null));
@@ -77,11 +75,23 @@ public class RealmsRegionPreferenceScreen extends Screen {
     @Override
     protected void refreshWidgetPositions() {
         this.layout.refreshPositions();
-        this.regionList.position(this.width, this.layout);
+        if (this.regionList != null) {
+            this.regionList.position(this.width, this.layout);
+        }
+    }
+
+    void onDone() {
+        if (this.currentRegion.region() != null) {
+            this.onRegionChanged.accept(this.currentRegion.preference(), this.currentRegion.region());
+        }
+
+        this.close();
     }
 
     void refreshDoneButton() {
-        this.doneButton.active = this.regionList.getSelectedOrNull() != null;
+        if (this.doneButton != null && this.regionList != null) {
+            this.doneButton.active = this.regionList.getSelectedOrNull() != null;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -150,7 +160,24 @@ public class RealmsRegionPreferenceScreen extends Screen {
             @Override
             public boolean mouseClicked(Click click, boolean doubled) {
                 RegionListWidget.this.setSelected(this);
-                return super.mouseClicked(click, doubled);
+                if (doubled) {
+                    RegionListWidget.this.playDownSound(RegionListWidget.this.client.getSoundManager());
+                    RealmsRegionPreferenceScreen.this.onDone();
+                    return true;
+                } else {
+                    return super.mouseClicked(click, doubled);
+                }
+            }
+
+            @Override
+            public boolean keyPressed(KeyInput input) {
+                if (input.isEnterOrSpace()) {
+                    RegionListWidget.this.playDownSound(RegionListWidget.this.client.getSoundManager());
+                    RealmsRegionPreferenceScreen.this.onDone();
+                    return true;
+                } else {
+                    return super.keyPressed(input);
+                }
             }
         }
     }

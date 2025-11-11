@@ -7,6 +7,7 @@ import java.util.OptionalInt;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ShelfBlockEntity;
 import net.minecraft.block.enums.SideChainPart;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -200,7 +201,11 @@ public class ShelfBlock extends BlockWithEntity implements InteractibleSlotConta
         ItemStack itemStack2 = player.isInCreativeMode() && itemStack.isEmpty() ? stack.copy() : itemStack;
         playerInventory.setStack(playerInventory.getSelectedSlot(), itemStack2);
         playerInventory.markDirty();
-        blockEntity.markDirty(GameEvent.ITEM_INTERACT_FINISH);
+        blockEntity.markDirty(
+            itemStack2.contains(DataComponentTypes.USE_EFFECTS) && !itemStack2.get(DataComponentTypes.USE_EFFECTS).interactVibrations()
+                ? null
+                : GameEvent.ITEM_INTERACT_FINISH
+        );
         return !itemStack.isEmpty();
     }
 

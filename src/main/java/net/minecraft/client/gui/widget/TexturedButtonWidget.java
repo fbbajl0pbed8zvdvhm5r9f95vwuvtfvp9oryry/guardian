@@ -16,15 +16,15 @@ public class TexturedButtonWidget extends ButtonWidget {
         this(x, y, width, height, textures, pressAction, ScreenTexts.EMPTY);
     }
 
+    public TexturedButtonWidget(int width, int height, ButtonTextures textures, ButtonWidget.PressAction pressAction, net.minecraft.text.Text text) {
+        this(0, 0, width, height, textures, pressAction, text);
+    }
+
     public TexturedButtonWidget(
         int x, int y, int width, int height, ButtonTextures textures, ButtonWidget.PressAction pressAction, net.minecraft.text.Text text
     ) {
         super(x, y, width, height, text, pressAction, DEFAULT_NARRATION_SUPPLIER);
         this.textures = textures;
-    }
-
-    public TexturedButtonWidget(int width, int height, ButtonTextures textures, ButtonWidget.PressAction pressAction, net.minecraft.text.Text text) {
-        this(0, 0, width, height, textures, pressAction, text);
     }
 
     @Override

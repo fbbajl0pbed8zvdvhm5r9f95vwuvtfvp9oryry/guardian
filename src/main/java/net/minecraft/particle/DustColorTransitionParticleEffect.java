@@ -39,11 +39,11 @@ public class DustColorTransitionParticleEffect extends AbstractDustParticleEffec
     }
 
     public Vector3f getFromColor() {
-        return ColorHelper.toVector(this.fromColor);
+        return ColorHelper.toRgbVector(this.fromColor);
     }
 
     public Vector3f getToColor() {
-        return ColorHelper.toVector(this.toColor);
+        return ColorHelper.toRgbVector(this.toColor);
     }
 
     @Override

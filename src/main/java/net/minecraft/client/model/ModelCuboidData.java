@@ -48,8 +48,8 @@ public final class ModelCuboidData {
 
     public ModelPart.Cuboid createCuboid(int textureWidth, int textureHeight) {
         return new ModelPart.Cuboid(
-            (int)this.textureUV.getX(),
-            (int)this.textureUV.getY(),
+            (int)this.textureUV.x(),
+            (int)this.textureUV.y(),
             this.offset.x(),
             this.offset.y(),
             this.offset.z(),
@@ -60,8 +60,8 @@ public final class ModelCuboidData {
             this.extraSize.radiusY,
             this.extraSize.radiusZ,
             this.mirror,
-            textureWidth * this.textureScale.getX(),
-            textureHeight * this.textureScale.getY(),
+            textureWidth * this.textureScale.x(),
+            textureHeight * this.textureScale.y(),
             this.directions
         );
     }

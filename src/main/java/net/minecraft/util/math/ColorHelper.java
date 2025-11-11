@@ -243,12 +243,12 @@ public class ColorHelper {
         return getArgb(channelFromFloat(alpha), channelFromFloat(red), channelFromFloat(green), channelFromFloat(blue));
     }
 
-    public static Vector3f toVector(int rgb) {
+    public static Vector3f toRgbVector(int rgb) {
         return new Vector3f(getRedFloat(rgb), getGreenFloat(rgb), getBlueFloat(rgb));
     }
 
-    public static Vector4f method_76335(int i) {
-        return new Vector4f(getRedFloat(i), getGreenFloat(i), getBlueFloat(i), getAlphaFloat(i));
+    public static Vector4f toRgbaVector(int argb) {
+        return new Vector4f(getRedFloat(argb), getGreenFloat(argb), getBlueFloat(argb), getAlphaFloat(argb));
     }
 
     public static int average(int first, int second) {

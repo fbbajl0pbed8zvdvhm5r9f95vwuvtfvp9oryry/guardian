@@ -28,7 +28,7 @@ public enum BooleanModifier implements EnvironmentAttributeModifier<Boolean, Boo
     }
 
     @Override
-    public Interpolator<Boolean> argumentKeyframeLerp(EnvironmentAttribute<Boolean> environmentAttribute) {
+    public Interpolator<Boolean> argumentKeyframeLerp(EnvironmentAttribute<Boolean> attribute) {
         return Interpolator.first();
     }
 }

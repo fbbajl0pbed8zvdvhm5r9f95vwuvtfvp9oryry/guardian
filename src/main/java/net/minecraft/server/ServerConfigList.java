@@ -97,7 +97,7 @@ public abstract class ServerConfigList<K, V extends ServerConfigEntry<K>> {
     }
 
     public boolean isEmpty() {
-        return this.map.size() < 1;
+        return this.map.isEmpty();
     }
 
     protected String toString(K profile) {

@@ -45,6 +45,7 @@ import net.minecraft.component.type.RepairableComponent;
 import net.minecraft.component.type.SwingAnimationComponent;
 import net.minecraft.component.type.TooltipDisplayComponent;
 import net.minecraft.component.type.UseCooldownComponent;
+import net.minecraft.component.type.UseEffectsComponent;
 import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
@@ -97,6 +98,7 @@ import net.minecraft.util.dynamic.NullOps;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
@@ -1005,6 +1007,13 @@ public final class ItemStack implements ComponentHolder {
             if (itemStack2 != this) {
                 user.setStackInHand(user.getActiveHand(), itemStack2);
             }
+        }
+    }
+
+    public void emitUseGameEvent(Entity user, RegistryEntry.Reference<GameEvent> gameEvent) {
+        UseEffectsComponent useEffectsComponent = this.get(DataComponentTypes.USE_EFFECTS);
+        if (useEffectsComponent != null && useEffectsComponent.interactVibrations()) {
+            user.emitGameEvent(gameEvent);
         }
     }
 

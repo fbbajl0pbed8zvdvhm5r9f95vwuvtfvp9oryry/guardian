@@ -20,7 +20,7 @@ public class EndermanEntityRenderer extends MobEntityRenderer<EndermanEntity, En
     public EndermanEntityRenderer(EntityRendererFactory.Context context) {
         super(context, new EndermanEntityModel<>(context.getPart(EntityModelLayers.ENDERMAN)), 0.5F);
         this.addFeature(new EndermanEyesFeatureRenderer(this));
-        this.addFeature(new EndermanBlockFeatureRenderer(this, context.getBlockRenderManager()));
+        this.addFeature(new EndermanBlockFeatureRenderer(this));
     }
 
     public Vec3d getPositionOffset(EndermanEntityRenderState endermanEntityRenderState) {

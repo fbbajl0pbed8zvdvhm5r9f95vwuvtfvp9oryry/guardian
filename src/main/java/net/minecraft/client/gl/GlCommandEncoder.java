@@ -108,7 +108,8 @@ public class GlCommandEncoder implements CommandEncoder {
 
         this.renderPassOpen = true;
         this.backend.getDebugLabelManager().pushDebugGroup(labelGetter);
-        int i = ((GlTextureView)colorAttachment).method_76232(this.backend.getBufferManager(), depthAttachment == null ? null : depthAttachment.texture());
+        int i = ((GlTextureView)colorAttachment)
+            .getOrCreateFramebuffer(this.backend.getBufferManager(), depthAttachment == null ? null : depthAttachment.texture());
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, i);
         int j = 0;
         if (clearColor.isPresent()) {

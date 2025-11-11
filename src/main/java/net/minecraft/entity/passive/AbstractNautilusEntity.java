@@ -13,6 +13,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
+import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.control.AquaticMoveControl;
 import net.minecraft.entity.ai.control.YawAdjustingLookControl;
@@ -28,6 +29,9 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
@@ -35,6 +39,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.screen.MountScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -53,7 +58,9 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.event.GameEvent;
 import org.jspecify.annotations.Nullable;
 
-public abstract class AbstractNautilusEntity extends TameableEntity implements JumpingMount {
+public abstract class AbstractNautilusEntity extends TameableEntity implements RideableInventory, JumpingMount {
+    public static final int field_64484 = 500;
+    public static final int field_64482 = 3;
     public static final int field_63349 = 16;
     public static final int field_63328 = 32;
     public static final int field_63329 = 8;
@@ -70,6 +77,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     private static final float field_63341 = 0.5F;
     private int jumpCooldown = 0;
     protected float dashStrength;
+    protected SimpleInventory inventory;
     private static final double field_63343 = 0.8;
     private static final double field_63344 = 1.1;
     private static final double field_63345 = 0.25;
@@ -82,6 +90,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         this.moveControl = new AquaticMoveControl(this, 85, 10, 0.011F, 0.0F, true);
         this.lookControl = new YawAdjustingLookControl(this, 10);
         this.setPathfindingPenalty(PathNodeType.WATER, 0.0F);
+        this.initInventory();
     }
 
     @Override
@@ -237,7 +246,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
     }
 
     private void tickController(World world) {
-        if (this.getControllingPassenger() instanceof PlayerEntity playerEntity) {
+        if (this.getFirstPassenger() instanceof PlayerEntity playerEntity) {
             boolean bl = playerEntity.hasStatusEffect(StatusEffects.BREATH_OF_THE_NAUTILUS);
             boolean bl2 = world.getTime() % 40L == 0L;
             if (!bl || bl2) {
@@ -320,7 +329,7 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         );
         this.jumpCooldown = 40;
         this.setDashing(true);
-        this.field_64356 = true;
+        this.velocityDirty = true;
     }
 
     @Override
@@ -373,6 +382,11 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
             return super.interactMob(player, hand);
         }
 
+        if (this.isTamed() && player.shouldCancelInteraction()) {
+            this.openInventory(player);
+            return ActionResult.SUCCESS;
+        }
+
         if (!itemStack.isEmpty()) {
             if (!this.getEntityWorld().isClient() && !this.isTamed() && this.isBreedingItem(itemStack)) {
                 this.eat(player, hand, itemStack);
@@ -381,9 +395,9 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
             }
 
             if (this.isBreedingItem(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                this.eat(player, hand, itemStack);
                 FoodComponent foodComponent = itemStack.get(DataComponentTypes.FOOD);
                 this.heal(foodComponent != null ? 2 * foodComponent.nutrition() : 1.0F);
+                this.eat(player, hand, itemStack);
                 this.playEatSound();
                 return ActionResult.SUCCESS;
             }
@@ -398,7 +412,13 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
             this.putPlayerOnBack(player);
             return ActionResult.SUCCESS;
         } else {
-            return super.interactMob(player, hand);
+            ActionResult actionResult2 = super.interactMob(player, hand);
+            if (actionResult2 == ActionResult.PASS) {
+                this.openInventory(player);
+                return ActionResult.SUCCESS;
+            } else {
+                return actionResult2;
+            }
         }
     }
 
@@ -448,6 +468,46 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements J
         } else {
             return slot == EquipmentSlot.SADDLE ? SoundEvents.ITEM_NAUTILUS_SADDLE_EQUIP : super.getEquipSound(slot, stack, equippableComponent);
         }
+    }
+
+    public final int getSlotCount() {
+        return MountScreenHandler.getSlotCount(this.getInventoryColumns());
+    }
+
+    protected void initInventory() {
+        SimpleInventory simpleInventory = this.inventory;
+        this.inventory = new SimpleInventory(this.getSlotCount());
+        if (simpleInventory != null) {
+            int i = Math.min(simpleInventory.size(), this.inventory.size());
+
+            for (int j = 0; j < i; j++) {
+                ItemStack itemStack = simpleInventory.getStack(j);
+                if (!itemStack.isEmpty()) {
+                    this.inventory.setStack(j, itemStack.copy());
+                }
+            }
+        }
+    }
+
+    @Override
+    public void openInventory(PlayerEntity player) {
+        if (!this.getEntityWorld().isClient() && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTamed()) {
+            player.openNautilusInventory(this, this.inventory);
+        }
+    }
+
+    @Override
+    public @Nullable StackReference getStackReference(int slot) {
+        int i = slot - 500;
+        return i >= 0 && i < this.inventory.size() ? this.inventory.getStackReference(i) : super.getStackReference(slot);
+    }
+
+    public boolean areInventoriesDifferent(Inventory inventory) {
+        return this.inventory != inventory;
+    }
+
+    public int getInventoryColumns() {
+        return 0;
     }
 }
 

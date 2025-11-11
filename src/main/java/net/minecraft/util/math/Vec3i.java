@@ -60,12 +60,8 @@ public class Vec3i implements Comparable<Vec3i> {
     public boolean equals(Object o) {
         if (this == o) {
             return true;
-        } else if (!(o instanceof Vec3i vec3i)) {
-            return false;
-        } else if (this.getX() != vec3i.getX()) {
-            return false;
         } else {
-            return this.getY() != vec3i.getY() ? false : this.getZ() == vec3i.getZ();
+            return !(o instanceof Vec3i vec3i) ? false : this.getX() == vec3i.getX() && this.getY() == vec3i.getY() && this.getZ() == vec3i.getZ();
         }
     }
 
