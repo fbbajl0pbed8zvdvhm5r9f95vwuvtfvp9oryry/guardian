@@ -69,7 +69,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         Minecraft minecraft,
         TextureManager textureManager,
         ItemModelResolver itemModelResolver,
-        ItemRenderer itemRenderer,
         MapRenderer mapRenderer,
         BlockRenderDispatcher blockRenderDispatcher,
         AtlasManager atlasManager,
@@ -84,7 +83,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
         this.playerSkinRenderCache = playerSkinRenderCache;
-        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemRenderer, itemModelResolver);
+        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemModelResolver);
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.font = font;
         this.options = options;

@@ -1,9 +1,11 @@
 package net.minecraft.client.renderer.item;
 
+import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,17 +19,23 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpecialModelWrapper<T> implements ItemModel {
     private final SpecialModelRenderer<T> specialRenderer;
     private final ModelRenderProperties properties;
+    private final Supplier<Vector3fc[]> extents;
 
     public SpecialModelWrapper(SpecialModelRenderer<T> specialModelRenderer, ModelRenderProperties modelRenderProperties) {
         this.specialRenderer = specialModelRenderer;
         this.properties = modelRenderProperties;
+        this.extents = Suppliers.memoize(() -> {
+            Set<Vector3fc> set = new HashSet<>();
+            specialModelRenderer.getExtents(set::add);
+            return set.toArray(new Vector3fc[0]);
+        });
     }
 
     @Override
@@ -50,11 +58,7 @@ public class SpecialModelWrapper<T> implements ItemModel {
         }
 
         T object = this.specialRenderer.extractArgument(itemStack);
-        layerRenderState.setExtents(() -> {
-            Set<Vector3f> set = new HashSet<>();
-            this.specialRenderer.getExtents(set);
-            return set.toArray(new Vector3f[0]);
-        });
+        layerRenderState.setExtents(this.extents);
         layerRenderState.setupSpecialModel(this.specialRenderer, object);
         if (object != null) {
             itemStackRenderState.appendModelIdentityElement(object);

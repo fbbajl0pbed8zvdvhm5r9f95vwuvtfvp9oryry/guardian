@@ -47,7 +47,7 @@ public interface StringReaderTerms {
 
         public TerminalCharacters(CharList charList) {
             String string = charList.intStream().mapToObj(Character::toString).collect(Collectors.joining("|"));
-            this.error = DelayedException.create(CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect(), String.valueOf(string));
+            this.error = DelayedException.create(CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect(), string);
             this.suggestions = parseState -> charList.intStream().mapToObj(Character::toString);
         }
 

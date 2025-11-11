@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -111,48 +112,55 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
         int m = (int)(41.0F * this.scrollOffs);
         Identifier identifier = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k + 119, l + 13 + m, 12, 15);
+        int n = k + 119;
+        int o = l + 13 + m;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, n, o, 12, 15);
+        if (i >= n && i < n + 12 && j >= o && j < o + 15) {
+            guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        }
+
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             DyeColor dyeColor = ((BannerItem)slot4.getItem().getItem()).getColor();
-            int n = k + 141;
-            int o = l + 8;
-            guiGraphics.submitBannerPatternRenderState(this.flag, dyeColor, this.resultBannerPatterns, n, o, n + 20, o + 40);
+            int p = k + 141;
+            int q = l + 8;
+            guiGraphics.submitBannerPatternRenderState(this.flag, dyeColor, this.resultBannerPatterns, p, q, p + 20, q + 40);
         } else if (this.hasMaxPatterns) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, k + slot4.x - 5, l + slot4.y - 5, 26, 26);
         }
 
         if (this.displayPatterns) {
-            int p = k + 60;
-            int q = l + 13;
+            int r = k + 60;
+            int s = l + 13;
             List<Holder<BannerPattern>> list = this.menu.getSelectablePatterns();
 
-            label64:
-            for (int r = 0; r < 4; r++) {
-                for (int s = 0; s < 4; s++) {
-                    int t = r + this.startRow;
-                    int u = t * 4 + s;
-                    if (u >= list.size()) {
-                        break label64;
+            label79:
+            for (int t = 0; t < 4; t++) {
+                for (int u = 0; u < 4; u++) {
+                    int v = t + this.startRow;
+                    int w = v * 4 + u;
+                    if (w >= list.size()) {
+                        break label79;
                     }
 
-                    int v = p + s * 14;
-                    int w = q + r * 14;
-                    Holder<BannerPattern> holder = list.get(u);
-                    boolean bl = i >= v && j >= w && i < v + 14 && j < w + 14;
+                    int x = r + u * 14;
+                    int y = s + t * 14;
+                    Holder<BannerPattern> holder = list.get(w);
+                    boolean bl = i >= x && j >= y && i < x + 14 && j < y + 14;
                     Identifier identifier2;
-                    if (u == this.menu.getSelectedBannerPatternIndex()) {
+                    if (w == this.menu.getSelectedBannerPatternIndex()) {
                         identifier2 = PATTERN_SELECTED_SPRITE;
                     } else if (bl) {
                         identifier2 = PATTERN_HIGHLIGHTED_SPRITE;
                         DyeColor dyeColor2 = ((DyeItem)this.dyeStack.getItem()).getDyeColor();
                         guiGraphics.setTooltipForNextFrame(Component.translatable(holder.value().translationKey() + "." + dyeColor2.getName()), i, j);
+                        guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
                     } else {
                         identifier2 = PATTERN_SPRITE;
                     }
 
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier2, v, w, 14, 14);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier2, x, y, 14, 14);
                     TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(Sheets.getBannerMaterial(holder));
-                    this.renderBannerOnButton(guiGraphics, v, w, textureAtlasSprite);
+                    this.renderBannerOnButton(guiGraphics, x, y, textureAtlasSprite);
                 }
             }
         }
@@ -177,7 +185,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        this.scrolling = false;
         if (this.displayPatterns) {
             int i = this.leftPos + 60;
             int j = this.topPos + 13;
@@ -219,6 +226,12 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         } else {
             return super.mouseDragged(mouseButtonEvent, d, e);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        this.scrolling = false;
+        return super.mouseReleased(mouseButtonEvent);
     }
 
     @Override

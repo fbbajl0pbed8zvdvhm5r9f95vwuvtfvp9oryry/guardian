@@ -2,16 +2,19 @@ package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
+import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlTexture extends GpuTexture {
+    private static final int EMPTY = -1;
     protected final int id;
-    private final Int2IntMap fboCache = new Int2IntOpenHashMap();
+    private int firstFboId = -1;
+    private int firstFboDepthId = -1;
+    private @Nullable Int2IntMap fboCache;
     protected boolean closed;
     private int views;
 
@@ -32,9 +35,14 @@ public class GlTexture extends GpuTexture {
 
     private void destroyImmediately() {
         GlStateManager._deleteTexture(this.id);
+        if (this.firstFboId != -1) {
+            GlStateManager._glDeleteFramebuffers(this.firstFboId);
+        }
 
-        for (int i : this.fboCache.values()) {
-            GlStateManager._glDeleteFramebuffers(i);
+        if (this.fboCache != null) {
+            for (int i : this.fboCache.values()) {
+                GlStateManager._glDeleteFramebuffers(i);
+            }
         }
     }
 
@@ -45,11 +53,27 @@ public class GlTexture extends GpuTexture {
 
     public int getFbo(DirectStateAccess directStateAccess, @Nullable GpuTexture gpuTexture) {
         int i = gpuTexture == null ? 0 : ((GlTexture)gpuTexture).id;
-        return this.fboCache.computeIfAbsent(i, j -> {
-            int k = directStateAccess.createFrameBufferObject();
-            directStateAccess.bindFrameBufferTextures(k, this.id, i, 0, 0);
-            return k;
-        });
+        if (this.firstFboDepthId == i) {
+            return this.firstFboId;
+        }
+
+        if (this.firstFboId == -1) {
+            this.firstFboId = this.createFbo(directStateAccess, i);
+            this.firstFboDepthId = i;
+            return this.firstFboId;
+        }
+
+        if (this.fboCache == null) {
+            this.fboCache = new Int2IntArrayMap();
+        }
+
+        return this.fboCache.computeIfAbsent(i, ix -> this.createFbo(directStateAccess, ix));
+    }
+
+    private int createFbo(DirectStateAccess directStateAccess, int i) {
+        int j = directStateAccess.createFrameBufferObject();
+        directStateAccess.bindFrameBufferTextures(j, this.id, i, 0, 0);
+        return j;
     }
 
     public int glId() {

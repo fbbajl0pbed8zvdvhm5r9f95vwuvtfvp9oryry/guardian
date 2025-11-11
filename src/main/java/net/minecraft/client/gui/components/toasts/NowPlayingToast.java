@@ -29,7 +29,6 @@ public class NowPlayingToast implements Toast {
     private static int musicNoteColor = -1;
     private boolean updateToast;
     private double notificationDisplayTimeMultiplier;
-    private static @Nullable String currentSong;
     private final Minecraft minecraft;
     private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
 
@@ -37,18 +36,22 @@ public class NowPlayingToast implements Toast {
         this.minecraft = Minecraft.getInstance();
     }
 
-    public static void renderToast(Minecraft minecraft, GuiGraphics guiGraphics, Font font) {
-        currentSong = minecraft.getMusicManager().getCurrentMusicTranslationKey();
-        if (currentSong != null) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, NOW_PLAYING_BACKGROUND_SPRITE, 0, 0, getWidth(currentSong, font), 30);
+    public static void renderToast(GuiGraphics guiGraphics, Font font) {
+        String string = getCurrentSongName();
+        if (string != null) {
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, NOW_PLAYING_BACKGROUND_SPRITE, 0, 0, getWidth(string, font), 30);
             int i = 7;
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, MUSIC_NOTES_SPRITE, 7, 7, 16, 16, musicNoteColor);
-            guiGraphics.drawString(font, getNowPlayingString(currentSong), 30, 15 - 9 / 2, TEXT_COLOR);
+            guiGraphics.drawString(font, getNowPlayingString(string), 30, 15 - 9 / 2, TEXT_COLOR);
         }
     }
 
+    private static @Nullable String getCurrentSongName() {
+        return Minecraft.getInstance().getMusicManager().getCurrentMusicTranslationKey();
+    }
+
     public static void tickMusicNotes() {
-        if (currentSong != null) {
+        if (getCurrentSongName() != null) {
             long l = System.currentTimeMillis();
             if (l > lastMusicNoteColorChange + 25L) {
                 musicNoteColorTick++;
@@ -78,7 +81,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
-        renderToast(this.minecraft, guiGraphics, font);
+        renderToast(guiGraphics, font);
     }
 
     @Override
@@ -88,7 +91,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public int width() {
-        return getWidth(currentSong, this.minecraft.font);
+        return getWidth(getCurrentSongName(), this.minecraft.font);
     }
 
     private static int getWidth(@Nullable String string, Font font) {

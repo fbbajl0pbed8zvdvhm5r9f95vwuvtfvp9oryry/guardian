@@ -270,7 +270,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public boolean setBlock(BlockPos blockPos, BlockState blockState, int i, int j) {
+    public boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i, int j) {
         if (!this.ensureCanWrite(blockPos)) {
             return false;
         }

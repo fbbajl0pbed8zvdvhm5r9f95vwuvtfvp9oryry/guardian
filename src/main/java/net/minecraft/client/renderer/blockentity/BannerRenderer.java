@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BannerFlagModel;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -217,13 +217,13 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         );
     }
 
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Consumer<Vector3fc> consumer) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        this.standingModel.root().getExtentsForGui(poseStack, set);
+        this.standingModel.root().getExtentsForGui(poseStack, consumer);
         this.standingFlagModel.setupAnim(0.0F);
-        this.standingFlagModel.root().getExtentsForGui(poseStack, set);
+        this.standingFlagModel.root().getExtentsForGui(poseStack, consumer);
     }
 }
 

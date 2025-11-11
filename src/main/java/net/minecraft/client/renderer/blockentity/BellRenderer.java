@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRenderState> {
-    public static final Material BELL_RESOURCE_LOCATION = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("bell/bell_body");
+    public static final Material BELL_TEXTURE = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("bell/bell_body");
     private final MaterialSet materials;
     private final BellModel model;
 
@@ -45,7 +45,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRe
     public void submit(BellRenderState bellRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         BellModel.State state = new BellModel.State(bellRenderState.ticks, bellRenderState.shakeDirection);
         this.model.setupAnim(state);
-        RenderType renderType = BELL_RESOURCE_LOCATION.renderType(RenderTypes::entitySolid);
+        RenderType renderType = BELL_TEXTURE.renderType(RenderTypes::entitySolid);
         submitNodeCollector.submitModel(
             this.model,
             state,
@@ -54,7 +54,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRe
             bellRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             -1,
-            this.materials.get(BELL_RESOURCE_LOCATION),
+            this.materials.get(BELL_TEXTURE),
             0,
             bellRenderState.breakProgress
         );

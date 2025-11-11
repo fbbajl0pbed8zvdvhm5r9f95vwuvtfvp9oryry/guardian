@@ -245,24 +245,28 @@ public class HashOps implements DynamicOps<HashCode> {
         return unsupported();
     }
 
+    boolean isEmpty(HashCode hashCode) {
+        return hashCode.equals(this.empty);
+    }
+
     public DataResult<HashCode> mergeToList(HashCode hashCode, HashCode hashCode2) {
-        return unsupported();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createList(Stream.of(hashCode2))) : unsupported();
     }
 
     public DataResult<HashCode> mergeToList(HashCode hashCode, List<HashCode> list) {
-        return unsupported();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createList(list.stream())) : unsupported();
     }
 
     public DataResult<HashCode> mergeToMap(HashCode hashCode, HashCode hashCode2, HashCode hashCode3) {
-        return unsupported();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createMap(Map.of(hashCode2, hashCode3))) : unsupported();
     }
 
     public DataResult<HashCode> mergeToMap(HashCode hashCode, Map<HashCode, HashCode> map) {
-        return unsupported();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createMap(map)) : unsupported();
     }
 
     public DataResult<HashCode> mergeToMap(HashCode hashCode, MapLike<HashCode> mapLike) {
-        return unsupported();
+        return this.isEmpty(hashCode) ? DataResult.success(this.createMap(mapLike.entries())) : unsupported();
     }
 
     public DataResult<Stream<Pair<HashCode, HashCode>>> getMapValues(HashCode hashCode) {
@@ -333,7 +337,7 @@ public class HashOps implements DynamicOps<HashCode> {
         }
 
         protected DataResult<HashCode> build(List<Pair<HashCode, HashCode>> list, HashCode hashCode) {
-            assert hashCode.equals(HashOps.this.empty());
+            assert HashOps.this.isEmpty(hashCode);
 
             return DataResult.success(HashOps.hashMap(HashOps.this.hashFunction.newHasher(), list.stream()).hash());
         }

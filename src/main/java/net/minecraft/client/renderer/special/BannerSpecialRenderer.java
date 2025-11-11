@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -14,7 +14,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -46,8 +46,8 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.bannerRenderer.getExtents(set);
+    public void getExtents(Consumer<Vector3fc> consumer) {
+        this.bannerRenderer.getExtents(consumer);
     }
 
     @Environment(EnvType.CLIENT)

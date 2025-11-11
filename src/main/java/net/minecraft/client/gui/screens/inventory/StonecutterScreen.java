@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -60,12 +61,18 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         int m = (int)(41.0F * this.scrollOffs);
         Identifier identifier = this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k + 119, l + 15 + m, 12, 15);
-        int n = this.leftPos + 52;
-        int o = this.topPos + 14;
-        int p = this.startIndex + 12;
-        this.renderButtons(guiGraphics, i, j, n, o, p);
-        this.renderRecipes(guiGraphics, n, o, p);
+        int n = k + 119;
+        int o = l + 15 + m;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, n, o, 12, 15);
+        if (i >= n && i < n + 12 && j >= o && j < o + 15) {
+            guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        }
+
+        int p = this.leftPos + 52;
+        int q = this.topPos + 14;
+        int r = this.startIndex + 12;
+        this.renderButtons(guiGraphics, i, j, p, q, r);
+        this.renderRecipes(guiGraphics, p, q, r);
     }
 
     @Override
@@ -105,7 +112,11 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
                 identifier = RECIPE_SPRITE;
             }
 
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, p, r - 1, 16, 18);
+            int s = r - 1;
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, p, s, 16, 18);
+            if (i >= p && j >= s && i < p + 16 && j < s + 18) {
+                guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+            }
         }
     }
 
@@ -125,7 +136,6 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
 
     @Override
     public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        this.scrolling = false;
         if (this.displayRecipes) {
             int i = this.leftPos + 52;
             int j = this.topPos + 14;
@@ -164,6 +174,12 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
         } else {
             return super.mouseDragged(mouseButtonEvent, d, e);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        this.scrolling = false;
+        return super.mouseReleased(mouseButtonEvent);
     }
 
     @Override

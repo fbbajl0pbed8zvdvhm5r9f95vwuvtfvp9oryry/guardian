@@ -52,7 +52,7 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
 
     void handleContainerContent(ClientboundContainerSetContentPacket clientboundContainerSetContentPacket);
 
-    void handleHorseScreenOpen(ClientboundHorseScreenOpenPacket clientboundHorseScreenOpenPacket);
+    void handleMountScreenOpen(ClientboundMountScreenOpenPacket clientboundMountScreenOpenPacket);
 
     void handleContainerSetData(ClientboundContainerSetDataPacket clientboundContainerSetDataPacket);
 

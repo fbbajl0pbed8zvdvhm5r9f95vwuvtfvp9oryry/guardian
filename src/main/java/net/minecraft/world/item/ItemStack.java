@@ -80,6 +80,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TooltipProvider;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.component.UseCooldown;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -95,6 +96,7 @@ import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.gameevent.GameEvent;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
@@ -752,6 +754,13 @@ public final class ItemStack implements DataComponentHolder {
             if (itemStack2 != this) {
                 livingEntity.setItemInHand(livingEntity.getUsedItemHand(), itemStack2);
             }
+        }
+    }
+
+    public void causeUseVibration(Entity entity, Holder.Reference<GameEvent> reference) {
+        UseEffects useEffects = this.get(DataComponents.USE_EFFECTS);
+        if (useEffects != null && useEffects.interactVibrations()) {
+            entity.gameEvent(reference);
         }
     }
 

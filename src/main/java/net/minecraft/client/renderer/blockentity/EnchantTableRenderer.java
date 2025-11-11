@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTableBlockEntity, EnchantTableRenderState> {
-    public static final Material BOOK_LOCATION = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("enchanting_table_book");
+    public static final Material BOOK_TEXTURE = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("enchanting_table_book");
     private final MaterialSet materials;
     private final BookModel bookModel;
 
@@ -77,11 +77,11 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
             this.bookModel,
             state,
             poseStack,
-            BOOK_LOCATION.renderType(RenderTypes::entitySolid),
+            BOOK_TEXTURE.renderType(RenderTypes::entitySolid),
             enchantTableRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             -1,
-            this.materials.get(BOOK_LOCATION),
+            this.materials.get(BOOK_TEXTURE),
             0,
             enchantTableRenderState.breakProgress
         );

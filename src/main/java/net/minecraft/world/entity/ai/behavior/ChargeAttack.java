@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -27,10 +28,11 @@ public class ChargeAttack extends Behavior<Animal> {
     private final float knockbackForce;
     private final double maxTargetDetectionDistance;
     private final double maxChargeDistance;
+    private final SoundEvent chargeSound;
     private Vec3 chargeVelocityVector;
     private Vec3 startPosition;
 
-    public ChargeAttack(int i, TargetingConditions targetingConditions, float f, float g, double d, double e) {
+    public ChargeAttack(int i, TargetingConditions targetingConditions, float f, float g, double d, double e, SoundEvent soundEvent) {
         super(ImmutableMap.of(MemoryModuleType.CHARGE_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
         this.timeBetweenAttacks = i;
         this.chargeTargeting = targetingConditions;
@@ -38,6 +40,7 @@ public class ChargeAttack extends Behavior<Animal> {
         this.knockbackForce = g;
         this.maxChargeDistance = d;
         this.maxTargetDetectionDistance = e;
+        this.chargeSound = soundEvent;
         this.chargeVelocityVector = Vec3.ZERO;
         this.startPosition = Vec3.ZERO;
     }
@@ -71,6 +74,9 @@ public class ChargeAttack extends Behavior<Animal> {
         LivingEntity livingEntity = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get();
         Vec3 vec3 = livingEntity.position().subtract(animal.position()).normalize();
         this.chargeVelocityVector = vec3.scale(this.speed);
+        if (this.canStillUse(serverLevel, animal, l)) {
+            animal.playSound(this.chargeSound);
+        }
     }
 
     protected void tick(ServerLevel serverLevel, Animal animal, long l) {

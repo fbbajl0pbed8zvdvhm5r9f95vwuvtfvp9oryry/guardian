@@ -10,6 +10,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MusicToastDisplayState;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.PauseScreen;
@@ -33,9 +34,7 @@ public class ToastManager {
 
     public ToastManager(Minecraft minecraft, Options options) {
         this.minecraft = minecraft;
-        if (options.showNowPlayingToast().get()) {
-            this.createNowPlayingToast();
-        }
+        this.initializeMusicToast(options.musicToast().get());
     }
 
     public void update() {
@@ -91,7 +90,7 @@ public class ToastManager {
                 toastInstance.render(guiGraphics, i);
             }
 
-            if (this.minecraft.options.showNowPlayingToast().get()
+            if (this.minecraft.options.musicToast().get().renderToast()
                 && this.nowPlayingToast != null
                 && (this.minecraft.screen == null || !(this.minecraft.screen instanceof PauseScreen))) {
                 this.nowPlayingToast.render(guiGraphics, i);
@@ -158,20 +157,34 @@ public class ToastManager {
         }
     }
 
-    public void createNowPlayingToast() {
-        this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
-    }
-
-    public void removeNowPlayingToast() {
-        this.nowPlayingToast = null;
-    }
-
     public Minecraft getMinecraft() {
         return this.minecraft;
     }
 
     public double getNotificationDisplayTimeMultiplier() {
         return this.minecraft.options.notificationDisplayTime().get();
+    }
+
+    private void initializeMusicToast(MusicToastDisplayState musicToastDisplayState) {
+        switch (musicToastDisplayState) {
+            case PAUSE:
+            case PAUSE_AND_TOAST:
+                this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
+        }
+    }
+
+    public void setMusicToastDisplayState(MusicToastDisplayState musicToastDisplayState) {
+        switch (musicToastDisplayState) {
+            case PAUSE:
+                this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
+                break;
+            case PAUSE_AND_TOAST:
+                this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
+                this.nowPlayingToast.getToast().showToast(this.minecraft.options);
+                break;
+            case NEVER:
+                this.nowPlayingToast = null;
+        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -30,6 +30,8 @@ public class SpearAnimations {
             modelPart.xRot -= 0.9599311F;
         }
 
+        modelPart.yRot = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * modelPart.yRot, -60.0F, 60.0F);
+        modelPart.xRot = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * modelPart.xRot, -120.0F, 30.0F);
         if (!(humanoidRenderState.ticksUsingItem <= 0.0F)) {
             KineticWeapon kineticWeapon = itemStack.get(DataComponents.KINETIC_WEAPON);
             if (kineticWeapon != null) {
@@ -55,14 +57,18 @@ public class SpearAnimations {
     ) {
         KineticWeapon kineticWeapon = itemStack.get(DataComponents.KINETIC_WEAPON);
         if (kineticWeapon != null && f != 0.0F) {
+            float g = Ease.inQuad(progress(armedEntityRenderState.attackTime, 0.05F, 0.2F));
+            float h = Ease.inOutExpo(progress(armedEntityRenderState.attackTime, 0.4F, 1.0F));
             SpearAnimations.UseParams useParams = SpearAnimations.UseParams.fromKineticWeapon(kineticWeapon, f);
             int i = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
-            float g = 1.0F - Ease.outBack(1.0F - useParams.raiseProgress());
-            float h = 0.125F;
-            float j = hitFeedbackAmount(armedEntityRenderState.ticksSinceEnemyHit);
-            poseStack.translate(0.0, -j * 0.4, -kineticWeapon.forwardMovement() * (g - useParams.raiseBackProgress()) + j);
-            poseStack.rotateAround(Axis.XN.rotationDegrees(useParams.raiseProgress() * 70.0F - useParams.raiseBackProgress() * 70.0F), 0.0F, -0.03125F, 0.125F);
-            poseStack.rotateAround(Axis.YP.rotationDegrees(useParams.raiseProgress() * i * 90.0F - useParams.swayProgress() * i * 90.0F), 0.0F, 0.0F, 0.125F);
+            float j = 1.0F - Ease.outBack(1.0F - useParams.raiseProgress());
+            float k = 0.125F;
+            float l = hitFeedbackAmount(armedEntityRenderState.ticksSinceEnemyHit);
+            poseStack.translate(0.0, -l * 0.4, -kineticWeapon.forwardMovement() * (j - useParams.raiseBackProgress()) + l);
+            poseStack.rotateAround(
+                Axis.XN.rotationDegrees(70.0F * (useParams.raiseProgress() - useParams.raiseBackProgress()) - 40.0F * (g - h)), 0.0F, -0.03125F, 0.125F
+            );
+            poseStack.rotateAround(Axis.YP.rotationDegrees(i * 90 * (useParams.raiseProgress() - useParams.swayProgress() + h - g)), 0.0F, 0.0F, 0.125F);
         }
     }
 

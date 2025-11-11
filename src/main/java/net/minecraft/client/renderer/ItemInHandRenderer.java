@@ -11,7 +11,6 @@ import net.minecraft.client.model.SpearAnimations;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -123,15 +122,11 @@ public class ItemInHandRenderer {
     private float offHandHeight;
     private float oOffHandHeight;
     private final EntityRenderDispatcher entityRenderDispatcher;
-    private final ItemRenderer itemRenderer;
     private final ItemModelResolver itemModelResolver;
 
-    public ItemInHandRenderer(
-        Minecraft minecraft, EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer, ItemModelResolver itemModelResolver
-    ) {
+    public ItemInHandRenderer(Minecraft minecraft, EntityRenderDispatcher entityRenderDispatcher, ItemModelResolver itemModelResolver) {
         this.minecraft = minecraft;
         this.entityRenderDispatcher = entityRenderDispatcher;
-        this.itemRenderer = itemRenderer;
         this.itemModelResolver = itemModelResolver;
     }
 

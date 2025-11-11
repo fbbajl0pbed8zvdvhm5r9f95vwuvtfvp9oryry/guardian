@@ -68,7 +68,7 @@ public class BlockListReport implements DataProvider {
                                         jsonObject5.addProperty(property2.getName(), Util.getPropertyName(property2, blockState.getValue(property2)));
                                     }
 
-                                    if (jsonObject5.size() > 0) {
+                                    if (!jsonObject5.isEmpty()) {
                                         jsonObject4.add("properties", jsonObject5);
                                     }
 

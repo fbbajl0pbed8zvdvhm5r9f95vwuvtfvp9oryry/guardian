@@ -96,10 +96,10 @@ public class ItemStackRenderState {
             ItemStackRenderState.LayerRenderState layerRenderState = this.layers[i];
             layerRenderState.transform.apply(this.displayContext.leftHand(), pose);
             Matrix4f matrix4f = pose.pose();
-            Vector3f[] vector3fs = layerRenderState.extents.get();
+            Vector3fc[] vector3fcs = layerRenderState.extents.get();
 
-            for (Vector3f vector3f2 : vector3fs) {
-                consumer.accept(vector3f.set(vector3f2).mulPosition(matrix4f));
+            for (Vector3fc vector3fc : vector3fcs) {
+                consumer.accept(vector3f.set(vector3fc).mulPosition(matrix4f));
             }
 
             pose.setIdentity();
@@ -141,8 +141,8 @@ public class ItemStackRenderState {
 
     @Environment(EnvType.CLIENT)
     public class LayerRenderState {
-        private static final Vector3f[] NO_EXTENTS = new Vector3f[0];
-        public static final Supplier<Vector3f[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
+        private static final Vector3fc[] NO_EXTENTS = new Vector3fc[0];
+        public static final Supplier<Vector3fc[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
         private final List<BakedQuad> quads = new ArrayList<>();
         boolean usesBlockLight;
         @Nullable TextureAtlasSprite particleIcon;
@@ -152,7 +152,7 @@ public class ItemStackRenderState {
         private int[] tintLayers = new int[0];
         private @Nullable SpecialModelRenderer<Object> specialRenderer;
         private @Nullable Object argumentForSpecialRendering;
-        Supplier<Vector3f[]> extents = NO_EXTENTS_SUPPLIER;
+        Supplier<Vector3fc[]> extents = NO_EXTENTS_SUPPLIER;
 
         public void clear() {
             this.quads.clear();
@@ -179,7 +179,7 @@ public class ItemStackRenderState {
             this.usesBlockLight = bl;
         }
 
-        public void setExtents(Supplier<Vector3f[]> supplier) {
+        public void setExtents(Supplier<Vector3fc[]> supplier) {
             this.extents = supplier;
         }
 

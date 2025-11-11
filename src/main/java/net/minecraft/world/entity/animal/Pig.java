@@ -209,10 +209,7 @@ public class Pig extends Animal implements ItemSteerable {
     public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
         if (serverLevel.getDifficulty() != Difficulty.PEACEFUL) {
             ZombifiedPiglin zombifiedPiglin = this.convertTo(EntityType.ZOMBIFIED_PIGLIN, ConversionParams.single(this, false, true), zombifiedPiglinx -> {
-                if (this.getMainHandItem().isEmpty()) {
-                    zombifiedPiglinx.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
-                }
-
+                zombifiedPiglinx.populateDefaultEquipmentSlots(this.getRandom(), serverLevel.getCurrentDifficultyAt(this.blockPosition()));
                 zombifiedPiglinx.setPersistenceRequired();
             });
             if (zombifiedPiglin == null) {

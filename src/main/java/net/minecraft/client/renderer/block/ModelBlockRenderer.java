@@ -25,6 +25,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class ModelBlockRenderer {
@@ -181,7 +182,7 @@ public class ModelBlockRenderer {
         int i
     ) {
         for (BakedQuad bakedQuad : list) {
-            calculateShape(blockAndTintGetter, blockState, blockPos, bakedQuad.vertices(), bakedQuad.direction(), ambientOcclusionRenderStorage);
+            calculateShape(blockAndTintGetter, blockState, blockPos, bakedQuad, ambientOcclusionRenderStorage);
             ambientOcclusionRenderStorage.calculate(blockAndTintGetter, blockState, blockPos, bakedQuad.direction(), bakedQuad.shade());
             this.putQuadData(blockAndTintGetter, blockState, blockPos, vertexConsumer, poseStack.last(), bakedQuad, ambientOcclusionRenderStorage, i);
         }
@@ -220,15 +221,14 @@ public class ModelBlockRenderer {
             h = 1.0F;
         }
 
-        vertexConsumer.putBulkData(pose, bakedQuad, commonRenderStorage.brightness, f, g, h, 1.0F, commonRenderStorage.lightmap, i, true);
+        vertexConsumer.putBulkData(pose, bakedQuad, commonRenderStorage.brightness, f, g, h, 1.0F, commonRenderStorage.lightmap, i);
     }
 
     private static void calculateShape(
         BlockAndTintGetter blockAndTintGetter,
         BlockState blockState,
         BlockPos blockPos,
-        int[] is,
-        Direction direction,
+        BakedQuad bakedQuad,
         ModelBlockRenderer.CommonRenderStorage commonRenderStorage
     ) {
         float f = 32.0F;
@@ -239,9 +239,10 @@ public class ModelBlockRenderer {
         float k = -32.0F;
 
         for (int l = 0; l < 4; l++) {
-            float m = Float.intBitsToFloat(is[l * 8]);
-            float n = Float.intBitsToFloat(is[l * 8 + 1]);
-            float o = Float.intBitsToFloat(is[l * 8 + 2]);
+            Vector3fc vector3fc = bakedQuad.position(l);
+            float m = vector3fc.x();
+            float n = vector3fc.y();
+            float o = vector3fc.z();
             f = Math.min(f, m);
             g = Math.min(g, n);
             h = Math.min(h, o);
@@ -268,13 +269,13 @@ public class ModelBlockRenderer {
         float p = 1.0E-4F;
         float q = 0.9999F;
 
-        commonRenderStorage.facePartial = switch (direction) {
+        commonRenderStorage.facePartial = switch (bakedQuad.direction()) {
             case DOWN, UP -> f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F;
             case NORTH, SOUTH -> f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F;
             case WEST, EAST -> g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F;
         };
 
-        commonRenderStorage.faceCubic = switch (direction) {
+        commonRenderStorage.faceCubic = switch (bakedQuad.direction()) {
             case DOWN -> g == j && (g < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos));
             case UP -> g == j && (j > 0.9999F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos));
             case NORTH -> h == k && (h < 1.0E-4F || blockState.isCollisionShapeFullBlock(blockAndTintGetter, blockPos));
@@ -298,7 +299,7 @@ public class ModelBlockRenderer {
     ) {
         for (BakedQuad bakedQuad : list) {
             if (bl) {
-                calculateShape(blockAndTintGetter, blockState, blockPos, bakedQuad.vertices(), bakedQuad.direction(), commonRenderStorage);
+                calculateShape(blockAndTintGetter, blockState, blockPos, bakedQuad, commonRenderStorage);
                 BlockPos blockPos2 = commonRenderStorage.faceCubic ? commonRenderStorage.scratchPos.setWithOffset(blockPos, bakedQuad.direction()) : blockPos;
                 i = commonRenderStorage.cache.getLightColor(blockState, blockAndTintGetter, blockPos2);
             }

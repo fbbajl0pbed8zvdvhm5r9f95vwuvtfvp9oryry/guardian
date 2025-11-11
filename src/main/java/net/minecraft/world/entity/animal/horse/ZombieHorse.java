@@ -107,8 +107,18 @@ public class ZombieHorse extends AbstractHorse {
     }
 
     @Override
+    protected SoundEvent getEatingSound() {
+        return SoundEvents.ZOMBIE_HORSE_EAT;
+    }
+
+    @Override
     public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.ZOMBIE_HORSE.create(serverLevel, EntitySpawnReason.BREEDING);
+        return null;
+    }
+
+    @Override
+    public boolean canFallInLove() {
+        return false;
     }
 
     @Override

@@ -46,6 +46,12 @@ public final class MobEffectUtil {
             || livingEntity.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
     }
 
+    public static boolean shouldEffectsRefillAirsupply(LivingEntity livingEntity) {
+        return !livingEntity.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS)
+            || livingEntity.hasEffect(MobEffects.WATER_BREATHING)
+            || livingEntity.hasEffect(MobEffects.CONDUIT_POWER);
+    }
+
     public static List<ServerPlayer> addEffectToPlayersAround(
         ServerLevel serverLevel, @Nullable Entity entity, Vec3 vec3, double d, MobEffectInstance mobEffectInstance, int i
     ) {

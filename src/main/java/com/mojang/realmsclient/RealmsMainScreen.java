@@ -1026,6 +1026,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
             this.button = this.gridLayout
                 .addChild(visitUrl.buildOpenLinkButton(realmsMainScreen), 1, 1, this.gridLayout.newCellSettings().alignHorizontallyCenter().padding(4));
+            this.button.setOverrideRenderHighlightedSprite(() -> this.isFocused());
             this.gridLayout.visitWidgets(this.children::add);
         }
 
@@ -1061,13 +1062,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
             this.gridLayout.setPosition(this.getContentX(), this.getContentY());
             this.updateEntryWidth();
-            this.children.forEach(abstractWidget -> {
-                if (abstractWidget == this.button && this.isFocused()) {
-                    this.button.render(guiGraphics, this.button.getX(), this.button.getY(), f);
-                } else {
-                    abstractWidget.render(guiGraphics, i, j, f);
-                }
-            });
+            this.children.forEach(abstractWidget -> abstractWidget.render(guiGraphics, i, j, f));
         }
 
         @Override

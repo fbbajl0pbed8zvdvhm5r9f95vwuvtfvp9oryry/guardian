@@ -56,11 +56,11 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
                 this.bookModel,
                 this.bookState,
                 poseStack,
-                EnchantTableRenderer.BOOK_LOCATION.renderType(RenderTypes::entitySolid),
+                EnchantTableRenderer.BOOK_TEXTURE.renderType(RenderTypes::entitySolid),
                 lecternRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
-                this.materials.get(EnchantTableRenderer.BOOK_LOCATION),
+                this.materials.get(EnchantTableRenderer.BOOK_TEXTURE),
                 0,
                 lecternRenderState.breakProgress
             );

@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -729,7 +730,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
             if (creativeModeTab != selectedTab) {
-                this.renderTabButton(guiGraphics, creativeModeTab);
+                this.renderTabButton(guiGraphics, i, j, creativeModeTab);
             }
         }
 
@@ -745,6 +746,10 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             256,
             256
         );
+        if (this.insideScrollbar(i, j)) {
+            guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        }
+
         this.searchBox.render(guiGraphics, i, j, f);
         int k = this.leftPos + 175;
         int l = this.topPos + 18;
@@ -754,7 +759,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k, l + (int)((m - l - 17) * this.scrollOffs), 12, 15);
         }
 
-        this.renderTabButton(guiGraphics, selectedTab);
+        this.renderTabButton(guiGraphics, i, j, selectedTab);
         if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
             InventoryScreen.renderEntityInInventoryFollowsMouse(
                 guiGraphics, this.leftPos + 73, this.topPos + 6, this.leftPos + 105, this.topPos + 49, 20, 0.0625F, i, j, this.minecraft.player
@@ -801,12 +806,12 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
     }
 
-    protected void renderTabButton(GuiGraphics guiGraphics, CreativeModeTab creativeModeTab) {
+    protected void renderTabButton(GuiGraphics guiGraphics, int i, int j, CreativeModeTab creativeModeTab) {
         boolean bl = creativeModeTab == selectedTab;
         boolean bl2 = creativeModeTab.row() == CreativeModeTab.Row.TOP;
-        int i = creativeModeTab.column();
-        int j = this.leftPos + this.getTabX(creativeModeTab);
-        int k = this.topPos - (bl2 ? 28 : -(this.imageHeight - 4));
+        int k = creativeModeTab.column();
+        int l = this.leftPos + this.getTabX(creativeModeTab);
+        int m = this.topPos - (bl2 ? 28 : -(this.imageHeight - 4));
         Identifier[] identifiers;
         if (bl2) {
             identifiers = bl ? SELECTED_TOP_TABS : UNSELECTED_TOP_TABS;
@@ -814,10 +819,14 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             identifiers = bl ? SELECTED_BOTTOM_TABS : UNSELECTED_BOTTOM_TABS;
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifiers[Mth.clamp(i, 0, identifiers.length)], j, k, 26, 32);
-        int l = j + 13 - 8;
-        int m = k + 16 - 8 + (bl2 ? 1 : -1);
-        guiGraphics.renderItem(creativeModeTab.getIconItem(), l, m);
+        if (!bl && i > l && j > m && i < l + 26 && j < m + 32) {
+            guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+        }
+
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifiers[Mth.clamp(k, 0, identifiers.length)], l, m, 26, 32);
+        int n = l + 13 - 8;
+        int o = m + 16 - 8 + (bl2 ? 1 : -1);
+        guiGraphics.renderItem(creativeModeTab.getIconItem(), n, o);
     }
 
     public boolean isInventoryOpen() {

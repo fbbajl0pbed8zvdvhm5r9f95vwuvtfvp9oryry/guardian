@@ -288,7 +288,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.setBlock(blockPos, blockState, 3);
     }
 
-    public abstract void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i);
+    public abstract void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, @Block.UpdateFlags int i);
 
     public void setBlocksDirty(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
     }

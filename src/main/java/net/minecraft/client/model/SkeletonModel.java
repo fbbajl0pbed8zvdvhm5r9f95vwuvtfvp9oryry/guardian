@@ -53,7 +53,7 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
                 .texOffs(28, 0)
                 .addBox(-4.0F, 10.0F, -2.0F, 8.0F, 1.0F, 4.0F)
                 .texOffs(16, 48)
-                .addBox(-4.0F, 0.0F, -2.05F, 8.0F, 12.0F, 4.1F, new CubeDeformation(0.025F)),
+                .addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(0.025F)),
             PartPose.offset(0.0F, 0.0F, 0.0F)
         );
         partDefinition.addOrReplaceChild(
@@ -86,16 +86,12 @@ public class SkeletonModel<S extends SkeletonRenderState> extends HumanoidModel<
         );
         partDefinition.addOrReplaceChild(
             "right_leg",
-            CubeListBuilder.create()
-                .texOffs(0, 16)
-                .addBox(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F)
-                .texOffs(0, 49)
-                .addBox(-1.4F, -0.2588F, -1.5341F, 3.0F, 12.0F, 3.0F),
+            CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).texOffs(0, 49).addBox(-1.5F, -0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
             PartPose.offset(-2.0F, 12.0F, 0.0F)
         );
         partDefinition.addOrReplaceChild(
             "left_leg",
-            CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).texOffs(5, 49).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
+            CubeListBuilder.create().texOffs(0, 16).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F).texOffs(4, 49).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 12.0F, 3.0F),
             PartPose.offset(2.0F, 12.0F, 0.0F)
         );
         return LayerDefinition.create(meshDefinition, 64, 64);
