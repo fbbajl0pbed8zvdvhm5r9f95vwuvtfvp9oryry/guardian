@@ -668,7 +668,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+    public void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, @Block.UpdateFlags int i) {
         this.levelRenderer.blockChanged(this, blockPos, blockState, blockState2, i);
     }
 

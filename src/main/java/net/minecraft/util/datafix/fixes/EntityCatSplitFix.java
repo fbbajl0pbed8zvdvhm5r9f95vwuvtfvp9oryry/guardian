@@ -17,7 +17,7 @@ public class EntityCatSplitFix extends SimpleEntityRenameFix {
             if (i == 0) {
                 String string2 = dynamic.get("Owner").asString("");
                 String string3 = dynamic.get("OwnerUUID").asString("");
-                if (string2.length() > 0 || string3.length() > 0) {
+                if (!string2.isEmpty() || !string3.isEmpty()) {
                     dynamic.set("Trusting", dynamic.createBoolean(true));
                 }
             } else if (i > 0 && i < 4) {

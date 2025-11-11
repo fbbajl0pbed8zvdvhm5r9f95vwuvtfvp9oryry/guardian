@@ -84,6 +84,14 @@ enum AdvancementTabType {
         this.max = k;
     }
 
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
     public int getMax() {
         return this.max;
     }
@@ -99,7 +107,7 @@ enum AdvancementTabType {
             identifier = sprites.middle();
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i + this.getX(k), j + this.getY(k), this.width, this.height);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i, j, this.width, this.height);
     }
 
     public void drawIcon(GuiGraphics guiGraphics, int i, int j, int k, ItemStack itemStack) {

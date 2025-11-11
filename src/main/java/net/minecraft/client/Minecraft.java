@@ -387,6 +387,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private long clientTickCount;
     private final PacketProcessor packetProcessor;
     private final SimpleGizmoCollector perTickGizmos = new SimpleGizmoCollector();
+    private List<SimpleGizmoCollector.GizmoInstance> drainedLatestTickGizmos = new ArrayList<>();
 
     public Minecraft(final GameConfig gameConfig) {
         super("Client");
@@ -557,15 +558,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.playerSocialManager = new PlayerSocialManager(this, this.userApiService);
-        this.blockRenderer = new BlockRenderDispatcher(
-            this.modelManager.getBlockModelShaper(), this.atlasManager, this.modelManager.specialBlockModelRenderer(), this.blockColors
-        );
+        this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getBlockModelShaper(), this.atlasManager, this.blockColors);
         this.resourceManager.registerReloadListener(this.blockRenderer);
         this.entityRenderDispatcher = new EntityRenderDispatcher(
             this,
             this.textureManager,
             this.itemModelResolver,
-            this.itemRenderer,
             this.mapRenderer,
             this.blockRenderer,
             this.atlasManager,
@@ -1248,26 +1246,31 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         int i = this.deltaTracker.advanceTime(Util.getMillis(), bl);
         ProfilerFiller profilerFiller = Profiler.get();
         if (bl) {
-            profilerFiller.push("scheduledPacketProcessing");
-            this.packetProcessor.processQueuedPackets();
-            profilerFiller.popPush("scheduledExecutables");
-            this.runAllTasks();
-            profilerFiller.popPush("tick");
-            if (i > 0) {
-                this.perTickGizmos.drainGizmos();
-                if (this.isLevelRunningNormally()) {
-                    profilerFiller.push("textures");
-                    this.textureManager.tick();
-                    profilerFiller.pop();
-                }
+            try (Gizmos.TemporaryCollection temporaryCollection = this.collectPerTickGizmos()) {
+                profilerFiller.push("scheduledPacketProcessing");
+                this.packetProcessor.processQueuedPackets();
+                profilerFiller.popPush("scheduledExecutables");
+                this.runAllTasks();
+                profilerFiller.pop();
+            }
+
+            profilerFiller.push("tick");
+            if (i > 0 && this.isLevelRunningNormally()) {
+                profilerFiller.push("textures");
+                this.textureManager.tick();
+                profilerFiller.pop();
             }
 
             for (int j = 0; j < Math.min(10, i); j++) {
                 profilerFiller.incrementCounter("clientTick");
 
-                try (Gizmos.TemporaryCollection temporaryCollection = this.collectPerTickGizmos()) {
+                try (Gizmos.TemporaryCollection temporaryCollection2 = this.collectPerTickGizmos()) {
                     this.tick();
                 }
+            }
+
+            if (i > 0 && (this.level == null || this.level.tickRateManager().runsNormally())) {
+                this.drainedLatestTickGizmos = this.perTickGizmos.drainGizmos();
             }
 
             profilerFiller.pop();
@@ -1276,7 +1279,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.window.setErrorSection("Render");
 
         boolean bl3;
-        try (Gizmos.TemporaryCollection temporaryCollection2 = this.levelRenderer.collectPerFrameGizmos()) {
+        try (Gizmos.TemporaryCollection temporaryCollection3 = this.levelRenderer.collectPerFrameGizmos()) {
             profilerFiller.push("gpuAsync");
             RenderSystem.executePendingTasks();
             profilerFiller.popPush("sound");
@@ -2824,7 +2827,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public Collection<SimpleGizmoCollector.GizmoInstance> getPerTickGizmos() {
-        return this.perTickGizmos.getGizmos();
+        return this.drainedLatestTickGizmos;
     }
 
     @Environment(EnvType.CLIENT)

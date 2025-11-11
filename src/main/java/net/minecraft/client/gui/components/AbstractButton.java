@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components;
 
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractButton extends AbstractWidget.WithInactiveMessage {
@@ -21,6 +23,7 @@ public abstract class AbstractButton extends AbstractWidget.WithInactiveMessage 
         Identifier.withDefaultNamespace("widget/button_disabled"),
         Identifier.withDefaultNamespace("widget/button_highlighted")
     );
+    private @Nullable Supplier<Boolean> overrideRenderHighlightedSprite;
 
     public AbstractButton(int i, int j, int k, int l, Component component) {
         super(i, j, k, l, component);
@@ -43,7 +46,7 @@ public abstract class AbstractButton extends AbstractWidget.WithInactiveMessage 
     protected final void renderDefaultSprite(GuiGraphics guiGraphics) {
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
-            SPRITES.get(this.active, this.isHoveredOrFocused()),
+            SPRITES.get(this.active, this.overrideRenderHighlightedSprite != null ? this.overrideRenderHighlightedSprite.get() : this.isHoveredOrFocused()),
             this.getX(),
             this.getY(),
             this.getWidth(),
@@ -68,6 +71,10 @@ public abstract class AbstractButton extends AbstractWidget.WithInactiveMessage 
         } else {
             return false;
         }
+    }
+
+    public void setOverrideRenderHighlightedSprite(Supplier<Boolean> supplier) {
+        this.overrideRenderHighlightedSprite = supplier;
     }
 }
 

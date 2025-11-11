@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.Map;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -80,8 +81,13 @@ public class AdvancementTab {
         return this.display;
     }
 
-    public void drawTab(GuiGraphics guiGraphics, int i, int j, boolean bl) {
-        this.type.draw(guiGraphics, i, j, bl, this.index);
+    public void drawTab(GuiGraphics guiGraphics, int i, int j, int k, int l, boolean bl) {
+        int m = i + this.type.getX(this.index);
+        int n = j + this.type.getY(this.index);
+        this.type.draw(guiGraphics, m, n, bl, this.index);
+        if (!bl && k > m && l > n && k < m + this.type.getWidth() && l < n + this.type.getHeight()) {
+            guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+        }
     }
 
     public void drawIcon(GuiGraphics guiGraphics, int i, int j) {

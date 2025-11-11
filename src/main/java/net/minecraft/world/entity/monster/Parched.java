@@ -62,5 +62,10 @@ public class Parched extends AbstractSkeleton {
     protected int getAttackInterval() {
         return 70;
     }
+
+    @Override
+    public boolean canBeAffected(MobEffectInstance mobEffectInstance) {
+        return mobEffectInstance.getEffect() == MobEffects.WEAKNESS ? false : super.canBeAffected(mobEffectInstance);
+    }
 }
 

@@ -514,7 +514,7 @@ public class Item implements FeatureElement, ItemLike {
                         )
                         .build()
                 )
-                .component(DataComponents.USE_EFFECTS, new UseEffects(true, 1.0F))
+                .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1.0F))
                 .component(DataComponents.WEAPON, new Weapon(1));
         }
 

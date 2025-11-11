@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.block.model;
 
-import com.mojang.math.OctahedralGroup;
 import com.mojang.math.Quadrant;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -35,6 +34,10 @@ public record Variant(Identifier modelLocation, Variant.SimpleModelState modelSt
         return this.withState(this.modelState.withY(quadrant));
     }
 
+    public Variant withZRot(Quadrant quadrant) {
+        return this.withState(this.modelState.withZ(quadrant));
+    }
+
     public Variant withUvLock(boolean bl) {
         return this.withState(this.modelState.withUvLock(bl));
     }
@@ -62,32 +65,37 @@ public record Variant(Identifier modelLocation, Variant.SimpleModelState modelSt
     }
 
     @Environment(EnvType.CLIENT)
-    public record SimpleModelState(Quadrant x, Quadrant y, boolean uvLock) {
+    public record SimpleModelState(Quadrant x, Quadrant y, Quadrant z, boolean uvLock) {
         public static final MapCodec<Variant.SimpleModelState> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Quadrant.CODEC.optionalFieldOf("x", Quadrant.R0).forGetter(Variant.SimpleModelState::x),
                     Quadrant.CODEC.optionalFieldOf("y", Quadrant.R0).forGetter(Variant.SimpleModelState::y),
+                    Quadrant.CODEC.optionalFieldOf("z", Quadrant.R0).forGetter(Variant.SimpleModelState::z),
                     Codec.BOOL.optionalFieldOf("uvlock", false).forGetter(Variant.SimpleModelState::uvLock)
                 )
                 .apply(instance, Variant.SimpleModelState::new)
         );
-        public static final Variant.SimpleModelState DEFAULT = new Variant.SimpleModelState(Quadrant.R0, Quadrant.R0, false);
+        public static final Variant.SimpleModelState DEFAULT = new Variant.SimpleModelState(Quadrant.R0, Quadrant.R0, Quadrant.R0, false);
 
         public ModelState asModelState() {
-            BlockModelRotation blockModelRotation = BlockModelRotation.get(OctahedralGroup.fromXYAngles(this.x, this.y));
+            BlockModelRotation blockModelRotation = BlockModelRotation.get(Quadrant.fromXYZAngles(this.x, this.y, this.z));
             return this.uvLock ? blockModelRotation.withUvLock() : blockModelRotation;
         }
 
         public Variant.SimpleModelState withX(Quadrant quadrant) {
-            return new Variant.SimpleModelState(quadrant, this.y, this.uvLock);
+            return new Variant.SimpleModelState(quadrant, this.y, this.z, this.uvLock);
         }
 
         public Variant.SimpleModelState withY(Quadrant quadrant) {
-            return new Variant.SimpleModelState(this.x, quadrant, this.uvLock);
+            return new Variant.SimpleModelState(this.x, quadrant, this.z, this.uvLock);
+        }
+
+        public Variant.SimpleModelState withZ(Quadrant quadrant) {
+            return new Variant.SimpleModelState(this.x, this.y, quadrant, this.uvLock);
         }
 
         public Variant.SimpleModelState withUvLock(boolean bl) {
-            return new Variant.SimpleModelState(this.x, this.y, bl);
+            return new Variant.SimpleModelState(this.x, this.y, this.z, bl);
         }
     }
 }

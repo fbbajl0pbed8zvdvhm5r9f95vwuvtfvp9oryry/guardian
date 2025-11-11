@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -73,11 +74,17 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
     }
 
     @Override
-    public void renderSlot(GuiGraphics guiGraphics, Slot slot) {
+    public void renderSlot(GuiGraphics guiGraphics, Slot slot, int i, int j) {
         if (slot instanceof CrafterSlot crafterSlot && this.menu.isSlotDisabled(slot.index)) {
             this.renderDisabledSlot(guiGraphics, crafterSlot);
         } else {
-            super.renderSlot(guiGraphics, slot);
+            super.renderSlot(guiGraphics, slot, i, j);
+        }
+
+        int k = this.leftPos + slot.x - 2;
+        int l = this.topPos + slot.y - 2;
+        if (i > k && j > l && i < k + 19 && j < l + 19) {
+            guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 

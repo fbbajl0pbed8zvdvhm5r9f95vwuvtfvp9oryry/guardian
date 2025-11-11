@@ -124,7 +124,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return this.setBlockState(blockPos, blockState, 3);
     }
 
-    public abstract @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, int i);
+    public abstract @Nullable BlockState setBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i);
 
     public abstract void setBlockEntity(BlockEntity blockEntity);
 

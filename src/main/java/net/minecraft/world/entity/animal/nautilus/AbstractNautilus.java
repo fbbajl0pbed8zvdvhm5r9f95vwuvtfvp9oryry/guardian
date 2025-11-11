@@ -14,9 +14,11 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -24,9 +26,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -38,6 +42,7 @@ import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.inventory.AbstractMountInventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -54,7 +59,9 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public abstract class AbstractNautilus extends TamableAnimal implements PlayerRideableJumping {
+public abstract class AbstractNautilus extends TamableAnimal implements HasCustomInventoryScreen, PlayerRideableJumping {
+    public static final int INVENTORY_SLOT_OFFSET = 500;
+    public static final int INVENTORY_ROWS = 3;
     public static final int SMALL_RESTRICTION_RADIUS = 16;
     public static final int LARGE_RESTRICTION_RADIUS = 32;
     public static final int RESTRICTION_RADIUS_BUFFER = 8;
@@ -71,6 +78,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     private static final float DASH_MOMENTUM_ON_LAND = 0.5F;
     private int dashCooldown = 0;
     protected float playerJumpPendingScale;
+    protected SimpleContainer inventory;
     private static final double BUBBLE_SPREAD_FACTOR = 0.8;
     private static final double BUBBLE_DIRECTION_SCALE = 1.1;
     private static final double BUBBLE_Y_OFFSET = 0.25;
@@ -83,6 +91,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
         this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.011F, 0.0F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
+        this.createInventory();
     }
 
     @Override
@@ -246,7 +255,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     private void applyEffects(Level level) {
-        if (this.getControllingPassenger() instanceof Player player) {
+        if (this.getFirstPassenger() instanceof Player player) {
             boolean bl = player.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
             boolean bl2 = level.getGameTime() % 40L == 0L;
             if (!bl || bl2) {
@@ -378,6 +387,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
             return super.mobInteract(player, interactionHand);
         }
 
+        if (this.isTame() && player.isSecondaryUseActive()) {
+            this.openCustomInventoryScreen(player);
+            return InteractionResult.SUCCESS;
+        }
+
         if (!itemStack.isEmpty()) {
             if (!this.level().isClientSide() && !this.isTame() && this.isFood(itemStack)) {
                 this.usePlayerItem(player, interactionHand, itemStack);
@@ -386,9 +400,9 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
             }
 
             if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                this.usePlayerItem(player, interactionHand, itemStack);
                 FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
                 this.heal(foodProperties != null ? 2 * foodProperties.nutrition() : 1.0F);
+                this.usePlayerItem(player, interactionHand, itemStack);
                 this.playEatingSound();
                 return InteractionResult.SUCCESS;
             }
@@ -403,7 +417,13 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
             this.doPlayerRide(player);
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            InteractionResult interactionResult2 = super.mobInteract(player, interactionHand);
+            if (interactionResult2 == InteractionResult.PASS) {
+                this.openCustomInventoryScreen(player);
+                return InteractionResult.SUCCESS;
+            } else {
+                return interactionResult2;
+            }
         }
     }
 
@@ -458,6 +478,46 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
         } else {
             return equipmentSlot == EquipmentSlot.SADDLE ? SoundEvents.NAUTILUS_SADDLE_EQUIP : super.getEquipSound(equipmentSlot, itemStack, equippable);
         }
+    }
+
+    public final int getInventorySize() {
+        return AbstractMountInventoryMenu.getInventorySize(this.getInventoryColumns());
+    }
+
+    protected void createInventory() {
+        SimpleContainer simpleContainer = this.inventory;
+        this.inventory = new SimpleContainer(this.getInventorySize());
+        if (simpleContainer != null) {
+            int i = Math.min(simpleContainer.getContainerSize(), this.inventory.getContainerSize());
+
+            for (int j = 0; j < i; j++) {
+                ItemStack itemStack = simpleContainer.getItem(j);
+                if (!itemStack.isEmpty()) {
+                    this.inventory.setItem(j, itemStack.copy());
+                }
+            }
+        }
+    }
+
+    @Override
+    public void openCustomInventoryScreen(Player player) {
+        if (!this.level().isClientSide() && (!this.isVehicle() || this.hasPassenger(player)) && this.isTame()) {
+            player.openNautilusInventory(this, this.inventory);
+        }
+    }
+
+    @Override
+    public @Nullable SlotAccess getSlot(int i) {
+        int j = i - 500;
+        return j >= 0 && j < this.inventory.getContainerSize() ? this.inventory.getSlot(j) : super.getSlot(i);
+    }
+
+    public boolean hasInventoryChanged(Container container) {
+        return this.inventory != container;
+    }
+
+    public int getInventoryColumns() {
+        return 0;
     }
 }
 

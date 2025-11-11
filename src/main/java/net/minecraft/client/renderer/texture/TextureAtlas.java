@@ -187,6 +187,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
         }
 
         MemoryUtil.memFree(byteBuffer);
+        this.uploadAnimationFrames();
     }
 
     @Override
@@ -225,15 +226,19 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
                 animationState.tick();
             }
 
-            if (this.animatedTexturesStates.stream().anyMatch(SpriteContents.AnimationState::needsToDraw)) {
-                for (int i = 0; i <= this.maxMipLevel; i++) {
-                    try (RenderPass renderPass = RenderSystem.getDevice()
-                            .createCommandEncoder()
-                            .createRenderPass(() -> "Animate " + this.location, this.mipViews[i], OptionalInt.empty())) {
-                        for (SpriteContents.AnimationState animationState2 : this.animatedTexturesStates) {
-                            if (animationState2.needsToDraw()) {
-                                animationState2.drawToAtlas(renderPass, animationState2.getDrawUbo(i));
-                            }
+            this.uploadAnimationFrames();
+        }
+    }
+
+    private void uploadAnimationFrames() {
+        if (this.animatedTexturesStates.stream().anyMatch(SpriteContents.AnimationState::needsToDraw)) {
+            for (int i = 0; i <= this.maxMipLevel; i++) {
+                try (RenderPass renderPass = RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .createRenderPass(() -> "Animate " + this.location, this.mipViews[i], OptionalInt.empty())) {
+                    for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
+                        if (animationState.needsToDraw()) {
+                            animationState.drawToAtlas(renderPass, animationState.getDrawUbo(i));
                         }
                     }
                 }

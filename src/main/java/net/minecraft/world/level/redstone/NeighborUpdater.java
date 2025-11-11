@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 public interface NeighborUpdater {
     Direction[] UPDATE_ORDER = new Direction[]{Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH};
 
-    void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j);
+    void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, @Block.UpdateFlags int i, int j);
 
     void neighborChanged(BlockPos blockPos, Block block, @Nullable Orientation orientation);
 

@@ -20,7 +20,7 @@ public class EndermanRenderer extends MobRenderer<EnderMan, EndermanRenderState,
     public EndermanRenderer(EntityRendererProvider.Context context) {
         super(context, new EndermanModel<>(context.bakeLayer(ModelLayers.ENDERMAN)), 0.5F);
         this.addLayer(new EnderEyesLayer(this));
-        this.addLayer(new CarriedBlockLayer(this, context.getBlockRenderDispatcher()));
+        this.addLayer(new CarriedBlockLayer(this));
     }
 
     public Vec3 getRenderOffset(EndermanRenderState endermanRenderState) {

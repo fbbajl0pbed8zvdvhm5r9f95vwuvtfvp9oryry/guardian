@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
@@ -59,10 +60,7 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
         linearLayout.addChild(new StringWidget(this.getTitle(), this.font));
         this.list = this.layout.addToContents(new RealmsPreferredRegionSelectionScreen.RegionSelectionList());
         LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
-            this.applySettings.accept(this.selection.preference(), this.selection.region());
-            this.onClose();
-        }).build());
+        this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).build());
         linearLayout2.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
         this.list.setSelected(this.list.children().stream().filter(entry -> Objects.equals(entry.regionSelection, this.selection)).findFirst().orElse(null));
         this.layout.visitWidgets(guiEventListener -> {
@@ -74,11 +72,23 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
     @Override
     protected void repositionElements() {
         this.layout.arrangeElements();
-        this.list.updateSize(this.width, this.layout);
+        if (this.list != null) {
+            this.list.updateSize(this.width, this.layout);
+        }
+    }
+
+    void onDone() {
+        if (this.selection.region() != null) {
+            this.applySettings.accept(this.selection.preference(), this.selection.region());
+        }
+
+        this.onClose();
     }
 
     void updateButtonValidity() {
-        this.doneButton.active = this.list.getSelected() != null;
+        if (this.doneButton != null && this.list != null) {
+            this.doneButton.active = this.list.getSelected() != null;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -150,7 +160,24 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             @Override
             public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
                 RegionSelectionList.this.setSelected(this);
-                return super.mouseClicked(mouseButtonEvent, bl);
+                if (bl) {
+                    RegionSelectionList.this.playDownSound(RegionSelectionList.this.minecraft.getSoundManager());
+                    RealmsPreferredRegionSelectionScreen.this.onDone();
+                    return true;
+                } else {
+                    return super.mouseClicked(mouseButtonEvent, bl);
+                }
+            }
+
+            @Override
+            public boolean keyPressed(KeyEvent keyEvent) {
+                if (keyEvent.isSelection()) {
+                    RegionSelectionList.this.playDownSound(RegionSelectionList.this.minecraft.getSoundManager());
+                    RealmsPreferredRegionSelectionScreen.this.onDone();
+                    return true;
+                } else {
+                    return super.keyPressed(keyEvent);
+                }
             }
         }
     }

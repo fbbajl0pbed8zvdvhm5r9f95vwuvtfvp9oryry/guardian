@@ -17,7 +17,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.Vec3;
 
 public class ShootTongue extends Behavior<Frog> {
     public static final int TIME_OUT_DURATION = 100;
@@ -31,7 +30,6 @@ public class ShootTongue extends Behavior<Frog> {
     private int calculatePathCounter;
     private final SoundEvent tongueSound;
     private final SoundEvent eatSound;
-    private Vec3 itemSpawnPos;
     private ShootTongue.State state = ShootTongue.State.DONE;
 
     public ShootTongue(SoundEvent soundEvent, SoundEvent soundEvent2) {
@@ -107,7 +105,6 @@ public class ShootTongue extends Behavior<Frog> {
                     serverLevel.playSound(null, frog, this.tongueSound, SoundSource.NEUTRAL, 2.0F, 1.0F);
                     frog.setPose(Pose.USING_TONGUE);
                     livingEntity.setDeltaMovement(livingEntity.position().vectorTo(frog.position()).normalize().scale(0.75));
-                    this.itemSpawnPos = livingEntity.position();
                     this.eatAnimationTimer = 0;
                     this.state = ShootTongue.State.CATCH_ANIMATION;
                 } else if (this.calculatePathCounter <= 0) {

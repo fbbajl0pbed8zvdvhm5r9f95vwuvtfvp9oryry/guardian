@@ -19,6 +19,15 @@ public interface LevelBasedPermissionSet extends PermissionSet {
         }
     }
 
+    @Override
+    default PermissionSet union(PermissionSet permissionSet) {
+        if (permissionSet instanceof LevelBasedPermissionSet levelBasedPermissionSet) {
+            return this.level().isEqualOrHigherThan(levelBasedPermissionSet.level()) ? levelBasedPermissionSet : this;
+        } else {
+            return PermissionSet.super.union(permissionSet);
+        }
+    }
+
     static LevelBasedPermissionSet forLevel(PermissionLevel permissionLevel) {
         return switch (permissionLevel) {
             case ALL -> ALL;

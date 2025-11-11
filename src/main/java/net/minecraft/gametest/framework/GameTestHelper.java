@@ -523,6 +523,13 @@ public class GameTestHelper {
         }
     }
 
+    public void assertEntityPresent(EntityType<?> entityType, AABB aABB, Component component) {
+        AABB aABB2 = this.absoluteAABB(aABB);
+        if (!this.getLevel().hasEntities(entityType, aABB2, Entity::isAlive)) {
+            throw this.assertionException(BlockPos.containing(aABB.getCenter()), component);
+        }
+    }
+
     public void assertEntitiesPresent(EntityType<?> entityType, int i) {
         List<? extends Entity> list = this.getLevel().getEntities(entityType, this.getBounds(), Entity::isAlive);
         if (list.size() != i) {
@@ -776,12 +783,6 @@ public class GameTestHelper {
         this.succeedWhen(() -> this.assertEntityData(blockPos, entityType, function, object));
     }
 
-    public void assertEntityPosition(Entity entity, AABB aABB, Component component) {
-        if (!aABB.contains(this.relativeVec(entity.position()))) {
-            throw this.assertionException(component);
-        }
-    }
-
     public <E extends Entity> void assertEntityProperty(E entity, Predicate<E> predicate, Component component) {
         if (!predicate.test(entity)) {
             throw this.assertionException(entity.blockPosition(), "test.error.entity_property", entity.getName(), component);
@@ -958,6 +959,10 @@ public class GameTestHelper {
 
     public Direction getTestDirection() {
         return this.testInfo.getRotation().rotate(Direction.SOUTH);
+    }
+
+    public Direction getAbsoluteDirection(Direction direction) {
+        return this.getTestRotation().rotate(direction);
     }
 
     public void assertTrue(boolean bl, Component component) {

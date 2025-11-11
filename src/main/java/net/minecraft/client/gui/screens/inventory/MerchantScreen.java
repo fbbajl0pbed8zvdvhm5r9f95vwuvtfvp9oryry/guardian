@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -141,18 +142,23 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         }
     }
 
-    private void renderScroller(GuiGraphics guiGraphics, int i, int j, MerchantOffers merchantOffers) {
-        int k = merchantOffers.size() + 1 - 7;
-        if (k > 1) {
-            int l = 139 - (27 + (k - 1) * 139 / k);
-            int m = 1 + l / k + 139 / k;
-            int n = 113;
-            int o = Math.min(113, this.scrollOff * m);
-            if (this.scrollOff == k - 1) {
-                o = 113;
+    private void renderScroller(GuiGraphics guiGraphics, int i, int j, int k, int l, MerchantOffers merchantOffers) {
+        int m = merchantOffers.size() + 1 - 7;
+        if (m > 1) {
+            int n = 139 - (27 + (m - 1) * 139 / m);
+            int o = 1 + n / m + 139 / m;
+            int p = 113;
+            int q = Math.min(113, this.scrollOff * o);
+            if (this.scrollOff == m - 1) {
+                q = 113;
             }
 
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, i + 94, j + 18 + o, 6, 27);
+            int r = i + 94;
+            int s = j + 18 + q;
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, r, s, 6, 27);
+            if (k >= r && k < i + 94 + 6 && l >= s && l <= s + 27) {
+                guiGraphics.requestCursor(this.isDragging ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+            }
         } else {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_DISABLED_SPRITE, i + 94, j + 18, 6, 27);
         }
@@ -167,7 +173,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int l = (this.height - this.imageHeight) / 2;
             int m = l + 16 + 1;
             int n = k + 5 + 5;
-            this.renderScroller(guiGraphics, k, l, merchantOffers);
+            this.renderScroller(guiGraphics, k, l, i, j, merchantOffers);
             int o = 0;
 
             for (MerchantOffer merchantOffer : merchantOffers) {
@@ -271,7 +277,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        this.isDragging = false;
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
         if (this.canScroll(this.menu.getOffers().size())
@@ -283,6 +288,12 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         }
 
         return super.mouseClicked(mouseButtonEvent, bl);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
+        this.isDragging = false;
+        return super.mouseReleased(mouseButtonEvent);
     }
 
     @Environment(EnvType.CLIENT)

@@ -2,6 +2,7 @@ package net.minecraft.data.recipes;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -595,10 +596,14 @@ public abstract class RecipeProvider {
             .forEach(
                 (block, block2) -> {
                     if (block2.requiredFeatures().isSubsetOf(featureFlagSet)) {
-                        this.shapeless(RecipeCategory.BUILDING_BLOCKS, block2)
+                        Pair<RecipeCategory, String> pair = HoneycombItem.WAXED_RECIPES
+                            .getOrDefault(block2, Pair.of(RecipeCategory.BUILDING_BLOCKS, getItemName(block2)));
+                        RecipeCategory recipeCategory = pair.getFirst();
+                        String string = pair.getSecond();
+                        this.shapeless(recipeCategory, block2)
                             .requires(block)
                             .requires(Items.HONEYCOMB)
-                            .group(getItemName(block2))
+                            .group(string)
                             .unlockedBy(getHasName(block), this.has(block))
                             .save(this.output, getConversionRecipeName(block2, Items.HONEYCOMB));
                     }
@@ -612,6 +617,7 @@ public abstract class RecipeProvider {
             .pattern(" M ")
             .pattern("M M")
             .pattern(" M ")
+            .group(getItemName(block))
             .unlockedBy(getHasName(block2), this.has(block2))
             .save(this.output);
     }
@@ -624,6 +630,17 @@ public abstract class RecipeProvider {
             .pattern(" C ")
             .pattern("CBC")
             .pattern(" R ")
+            .unlockedBy(getHasName(block2), this.has(block2))
+            .group(getItemName(block))
+            .save(this.output);
+    }
+
+    protected void waxedChiseled(Block block, Block block2) {
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, block, 2)
+            .define('M', block2)
+            .pattern(" M ")
+            .pattern(" M ")
+            .group(getItemName(block))
             .unlockedBy(getHasName(block2), this.has(block2))
             .save(this.output);
     }

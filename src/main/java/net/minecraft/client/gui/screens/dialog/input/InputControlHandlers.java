@@ -148,7 +148,7 @@ public class InputControlHandlers {
             SingleOptionInput.Entry entry = singleOptionInput.initial().orElse(singleOptionInput.entries().getFirst());
             CycleButton.Builder<SingleOptionInput.Entry> builder = CycleButton.builder(SingleOptionInput.Entry::displayOrDefault, entry)
                 .withValues(singleOptionInput.entries())
-                .displayOnlyValue(!singleOptionInput.labelVisible());
+                .displayState(!singleOptionInput.labelVisible() ? CycleButton.DisplayState.VALUE : CycleButton.DisplayState.NAME_AND_VALUE);
             CycleButton<SingleOptionInput.Entry> cycleButton = builder.create(0, 0, singleOptionInput.width(), 20, singleOptionInput.label());
             output.accept(cycleButton, Action.ValueGetter.of(() -> cycleButton.getValue().id()));
         }

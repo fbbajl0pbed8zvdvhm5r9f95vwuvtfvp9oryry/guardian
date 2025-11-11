@@ -16,13 +16,13 @@ public class ImageButton extends Button {
         this(i, j, k, l, widgetSprites, onPress, CommonComponents.EMPTY);
     }
 
+    public ImageButton(int i, int j, WidgetSprites widgetSprites, Button.OnPress onPress, Component component) {
+        this(0, 0, i, j, widgetSprites, onPress, component);
+    }
+
     public ImageButton(int i, int j, int k, int l, WidgetSprites widgetSprites, Button.OnPress onPress, Component component) {
         super(i, j, k, l, component, onPress, DEFAULT_NARRATION);
         this.sprites = widgetSprites;
-    }
-
-    public ImageButton(int i, int j, WidgetSprites widgetSprites, Button.OnPress onPress, Component component) {
-        this(0, 0, i, j, widgetSprites, onPress, component);
     }
 
     @Override

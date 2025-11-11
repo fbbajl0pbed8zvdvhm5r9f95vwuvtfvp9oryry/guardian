@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
@@ -97,7 +98,7 @@ public class GameRules {
     }
 
     public GameRules(FeatureFlagSet featureFlagSet) {
-        this.rules = GameRuleMap.of(BuiltInRegistries.GAME_RULE.stream().filter(gameRule -> gameRule.requiredFeatures().isSubsetOf(featureFlagSet)));
+        this.rules = GameRuleMap.of(BuiltInRegistries.GAME_RULE.filterFeatures(featureFlagSet).listElements().map(Holder::value));
     }
 
     public Stream<GameRule<?>> availableRules() {

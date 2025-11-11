@@ -17,7 +17,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.FaceBakery;
 import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -33,7 +32,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -51,7 +50,7 @@ public class BlockModelWrapper implements ItemModel {
     };
     private final List<ItemTintSource> tints;
     private final List<BakedQuad> quads;
-    private final Supplier<Vector3f[]> extents;
+    private final Supplier<Vector3fc[]> extents;
     private final ModelRenderProperties properties;
     private final boolean animated;
     private final Function<ItemStack, RenderType> renderType;
@@ -74,14 +73,16 @@ public class BlockModelWrapper implements ItemModel {
         this.animated = bl;
     }
 
-    public static Vector3f[] computeExtents(List<BakedQuad> list) {
-        Set<Vector3f> set = new HashSet<>();
+    public static Vector3fc[] computeExtents(List<BakedQuad> list) {
+        Set<Vector3fc> set = new HashSet<>();
 
         for (BakedQuad bakedQuad : list) {
-            FaceBakery.extractPositions(bakedQuad.vertices(), set::add);
+            for (int i = 0; i < 4; i++) {
+                set.add(bakedQuad.position(i));
+            }
         }
 
-        return set.toArray(Vector3f[]::new);
+        return set.toArray(Vector3fc[]::new);
     }
 
     @Override

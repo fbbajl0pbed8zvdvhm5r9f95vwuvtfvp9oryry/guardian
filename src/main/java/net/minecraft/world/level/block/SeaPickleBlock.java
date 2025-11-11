@@ -146,7 +146,7 @@ public class SeaPickleBlock extends VegetationBlock implements BonemealableBlock
 
                 for (int r = q - 2; r < q; r++) {
                     BlockPos blockPos2 = new BlockPos(m + o, r, blockPos.getZ() - n + p);
-                    if (blockPos2 != blockPos && randomSource.nextInt(6) == 0 && serverLevel.getBlockState(blockPos2).is(Blocks.WATER)) {
+                    if (!blockPos2.equals(blockPos) && randomSource.nextInt(6) == 0 && serverLevel.getBlockState(blockPos2).is(Blocks.WATER)) {
                         BlockState blockState2 = serverLevel.getBlockState(blockPos2.below());
                         if (blockState2.is(BlockTags.CORAL_BLOCKS)) {
                             serverLevel.setBlock(blockPos2, Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, randomSource.nextInt(4) + 1), 3);

@@ -127,8 +127,16 @@ public class PackSelectionScreen extends Screen {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
         this.repositionElements();
-        this.setInitialFocus(this.search);
         this.reload();
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.search != null) {
+            this.setInitialFocus(this.search);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     private void updateFilteredEntries(String string) {

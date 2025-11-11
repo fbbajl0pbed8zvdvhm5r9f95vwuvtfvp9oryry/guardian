@@ -890,15 +890,13 @@ public class Options {
         MusicManager.MusicFrequency.DEFAULT,
         musicFrequency -> Minecraft.getInstance().getMusicManager().setMinutesBetweenSongs(musicFrequency)
     );
-    private static final Component NOW_PLAYING_TOAST_TOOLTIP = Component.translatable("options.showNowPlayingToast.tooltip");
-    private final OptionInstance<Boolean> showNowPlayingToast = OptionInstance.createBoolean(
-        "options.showNowPlayingToast", OptionInstance.cachedConstantTooltip(NOW_PLAYING_TOAST_TOOLTIP), false, boolean_ -> {
-            if (boolean_) {
-                this.minecraft.getToastManager().createNowPlayingToast();
-            } else {
-                this.minecraft.getToastManager().removeNowPlayingToast();
-            }
-        }
+    private final OptionInstance<MusicToastDisplayState> musicToast = new OptionInstance<>(
+        "options.musicToast",
+        musicToastDisplayState -> Tooltip.create(musicToastDisplayState.tooltip()),
+        (component, musicToastDisplayState) -> musicToastDisplayState.text(),
+        new OptionInstance.Enum<>(Arrays.asList(MusicToastDisplayState.values()), MusicToastDisplayState.CODEC),
+        MusicToastDisplayState.NEVER,
+        musicToastDisplayState -> this.minecraft.getToastManager().setMusicToastDisplayState(musicToastDisplayState)
     );
     public boolean syncWrites;
     public boolean startedCleanly = true;
@@ -1353,8 +1351,8 @@ public class Options {
         return this.musicFrequency;
     }
 
-    public OptionInstance<Boolean> showNowPlayingToast() {
-        return this.showNowPlayingToast;
+    public OptionInstance<MusicToastDisplayState> musicToast() {
+        return this.musicToast;
     }
 
     public Options(Minecraft minecraft, File file) {
@@ -1507,7 +1505,7 @@ public class Options {
         this.onboardAccessibility = fieldAccess.process("onboardAccessibility", this.onboardAccessibility);
         fieldAccess.process("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
         this.startedCleanly = fieldAccess.process("startedCleanly", this.startedCleanly);
-        fieldAccess.process("showNowPlayingToast", this.showNowPlayingToast);
+        fieldAccess.process("musicToast", this.musicToast);
         fieldAccess.process("musicFrequency", this.musicFrequency);
 
         for (KeyMapping keyMapping : this.keyMappings) {

@@ -1,5 +1,7 @@
 package net.minecraft.client.resources.model;
 
+import com.google.common.collect.Interner;
+import com.google.common.collect.Interners;
 import com.mojang.logging.LogUtils;
 import java.util.HashMap;
 import java.util.List;
@@ -15,6 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
@@ -30,13 +33,16 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.thread.ParallelMapTransform;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3fc;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelBakery {
     public static final Material FIRE_0 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_0");
     public static final Material FIRE_1 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_1");
+    public static final Material LAVA_STILL = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("lava_still");
     public static final Material LAVA_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("lava_flow");
+    public static final Material WATER_STILL = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_still");
     public static final Material WATER_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_flow");
     public static final Material WATER_OVERLAY = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_overlay");
     public static final Material BANNER_BASE = new Material(Sheets.BANNER_SHEET, Identifier.withDefaultNamespace("entity/banner_base"));
@@ -78,8 +84,9 @@ public class ModelBakery {
     }
 
     public CompletableFuture<ModelBakery.BakingResult> bakeModels(SpriteGetter spriteGetter, Executor executor) {
-        ModelBakery.MissingModels missingModels = ModelBakery.MissingModels.bake(this.missingModel, spriteGetter);
-        ModelBakery.ModelBakerImpl modelBakerImpl = new ModelBakery.ModelBakerImpl(spriteGetter);
+        ModelBakery.PartCacheImpl partCacheImpl = new ModelBakery.PartCacheImpl();
+        ModelBakery.MissingModels missingModels = ModelBakery.MissingModels.bake(this.missingModel, spriteGetter, partCacheImpl);
+        ModelBakery.ModelBakerImpl modelBakerImpl = new ModelBakery.ModelBakerImpl(spriteGetter, partCacheImpl, missingModels);
         CompletableFuture<Map<BlockState, BlockStateModel>> completableFuture = ParallelMapTransform.schedule(
             this.unbakedBlockStateModels, (blockState, unbakedRoot) -> {
                 try {
@@ -135,12 +142,17 @@ public class ModelBakery {
     }
 
     @Environment(EnvType.CLIENT)
-    public record MissingModels(BlockStateModel block, ItemModel item) {
-        public static ModelBakery.MissingModels bake(ResolvedModel resolvedModel, final SpriteGetter spriteGetter) {
+    public record MissingModels(BlockModelPart blockPart, BlockStateModel block, ItemModel item) {
+        public static ModelBakery.MissingModels bake(ResolvedModel resolvedModel, final SpriteGetter spriteGetter, final ModelBaker.PartCache partCache) {
             ModelBaker modelBaker = new ModelBaker() {
                 @Override
                 public ResolvedModel getModel(Identifier identifier) {
                     throw new IllegalStateException("Missing model can't have dependencies, but asked for " + identifier);
+                }
+
+                @Override
+                public BlockModelPart missingBlockModelPart() {
+                    throw new IllegalStateException();
                 }
 
                 @Override
@@ -152,6 +164,11 @@ public class ModelBakery {
                 public SpriteGetter sprites() {
                     return spriteGetter;
                 }
+
+                @Override
+                public ModelBaker.PartCache parts() {
+                    return partCache;
+                }
             };
             TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
             boolean bl = resolvedModel.getTopAmbientOcclusion();
@@ -159,25 +176,40 @@ public class ModelBakery {
             ItemTransforms itemTransforms = resolvedModel.getTopTransforms();
             QuadCollection quadCollection = resolvedModel.bakeTopGeometry(textureSlots, modelBaker, BlockModelRotation.IDENTITY);
             TextureAtlasSprite textureAtlasSprite = resolvedModel.resolveParticleSprite(textureSlots, modelBaker);
-            BlockStateModel blockStateModel = new SingleVariant(new SimpleModelWrapper(quadCollection, bl, textureAtlasSprite));
+            SimpleModelWrapper simpleModelWrapper = new SimpleModelWrapper(quadCollection, bl, textureAtlasSprite);
+            BlockStateModel blockStateModel = new SingleVariant(simpleModelWrapper);
             ItemModel itemModel = new MissingItemModel(quadCollection.getAll(), new ModelRenderProperties(bl2, textureAtlasSprite, itemTransforms));
-            return new ModelBakery.MissingModels(blockStateModel, itemModel);
+            return new ModelBakery.MissingModels(simpleModelWrapper, blockStateModel, itemModel);
         }
     }
 
     @Environment(EnvType.CLIENT)
     class ModelBakerImpl implements ModelBaker {
         private final SpriteGetter sprites;
+        private final ModelBaker.PartCache parts;
+        private final ModelBakery.MissingModels missingModels;
         private final Map<ModelBaker.SharedOperationKey<Object>, Object> operationCache = new ConcurrentHashMap<>();
         private final Function<ModelBaker.SharedOperationKey<Object>, Object> cacheComputeFunction = sharedOperationKey -> sharedOperationKey.compute(this);
 
-        ModelBakerImpl(final SpriteGetter spriteGetter) {
+        ModelBakerImpl(final SpriteGetter spriteGetter, final ModelBaker.PartCache partCache, final ModelBakery.MissingModels missingModels) {
             this.sprites = spriteGetter;
+            this.parts = partCache;
+            this.missingModels = missingModels;
+        }
+
+        @Override
+        public BlockModelPart missingBlockModelPart() {
+            return this.missingModels.blockPart;
         }
 
         @Override
         public SpriteGetter sprites() {
             return this.sprites;
+        }
+
+        @Override
+        public ModelBaker.PartCache parts() {
+            return this.parts;
         }
 
         @Override
@@ -194,6 +226,16 @@ public class ModelBakery {
         @Override
         public <T> T compute(ModelBaker.SharedOperationKey<T> sharedOperationKey) {
             return (T)this.operationCache.computeIfAbsent(sharedOperationKey, this.cacheComputeFunction);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class PartCacheImpl implements ModelBaker.PartCache {
+        private final Interner<Vector3fc> vectors = Interners.newStrongInterner();
+
+        @Override
+        public Vector3fc vector(Vector3fc vector3fc) {
+            return this.vectors.intern(vector3fc);
         }
     }
 }

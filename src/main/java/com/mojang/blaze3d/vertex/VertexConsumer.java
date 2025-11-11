@@ -1,9 +1,8 @@
 package com.mojang.blaze3d.vertex;
 
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.util.ARGB;
@@ -13,7 +12,6 @@ import org.joml.Matrix4fc;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public interface VertexConsumer {
@@ -55,52 +53,25 @@ public interface VertexConsumer {
     }
 
     default void putBulkData(PoseStack.Pose pose, BakedQuad bakedQuad, float f, float g, float h, float i, int j, int k) {
-        this.putBulkData(pose, bakedQuad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, g, h, i, new int[]{j, j, j, j}, k, false);
+        this.putBulkData(pose, bakedQuad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, f, g, h, i, new int[]{j, j, j, j}, k);
     }
 
-    default void putBulkData(PoseStack.Pose pose, BakedQuad bakedQuad, float[] fs, float f, float g, float h, float i, int[] is, int j, boolean bl) {
-        int[] js = bakedQuad.vertices();
+    default void putBulkData(PoseStack.Pose pose, BakedQuad bakedQuad, float[] fs, float f, float g, float h, float i, int[] is, int j) {
         Vector3fc vector3fc = bakedQuad.direction().getUnitVec3f();
         Matrix4f matrix4f = pose.pose();
         Vector3f vector3f = pose.transformNormal(vector3fc, new Vector3f());
-        int k = 8;
-        int l = js.length / 8;
-        int m = (int)(i * 255.0F);
-        int n = bakedQuad.lightEmission();
+        int k = bakedQuad.lightEmission();
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
-            IntBuffer intBuffer = byteBuffer.asIntBuffer();
-
-            for (int o = 0; o < l; o++) {
-                intBuffer.clear();
-                intBuffer.put(js, o * 8, 8);
-                float p = byteBuffer.getFloat(0);
-                float q = byteBuffer.getFloat(4);
-                float r = byteBuffer.getFloat(8);
-                float v;
-                float w;
-                float x;
-                if (bl) {
-                    float s = byteBuffer.get(12) & 0xFF;
-                    float t = byteBuffer.get(13) & 0xFF;
-                    float u = byteBuffer.get(14) & 0xFF;
-                    v = s * fs[o] * f;
-                    w = t * fs[o] * g;
-                    x = u * fs[o] * h;
-                } else {
-                    v = fs[o] * f * 255.0F;
-                    w = fs[o] * g * 255.0F;
-                    x = fs[o] * h * 255.0F;
-                }
-
-                int bb = ARGB.color(m, (int)v, (int)w, (int)x);
-                int cb = LightTexture.lightCoordsWithEmission(is[o], n);
-                float db = byteBuffer.getFloat(16);
-                float eb = byteBuffer.getFloat(20);
-                Vector3f vector3f2 = matrix4f.transformPosition(p, q, r, new Vector3f());
-                this.addVertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), bb, db, eb, j, cb, vector3f.x(), vector3f.y(), vector3f.z());
-            }
+        for (int l = 0; l < 4; l++) {
+            Vector3fc vector3fc2 = bakedQuad.position(l);
+            long m = bakedQuad.packedUV(l);
+            float n = fs[l];
+            int o = ARGB.colorFromFloat(i, n * f, n * g, n * h);
+            int p = LightTexture.lightCoordsWithEmission(is[l], k);
+            Vector3f vector3f2 = matrix4f.transformPosition(vector3fc2, new Vector3f());
+            float q = UVPair.unpackU(m);
+            float r = UVPair.unpackV(m);
+            this.addVertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), o, q, r, j, p, vector3f.x(), vector3f.y(), vector3f.z());
         }
     }
 

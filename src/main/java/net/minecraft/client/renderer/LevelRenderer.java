@@ -100,6 +100,7 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -164,6 +165,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final FeatureRenderDispatcher featureRenderDispatcher;
     private @Nullable GpuSampler chunkLayerSampler;
     private final SimpleGizmoCollector collectedGizmos = new SimpleGizmoCollector();
+    private LevelRenderer.FinalizedGizmos finalizedGizmos = new LevelRenderer.FinalizedGizmos(new DrawableGizmoPrimitives(), new DrawableGizmoPrimitives());
 
     public LevelRenderer(
         Minecraft minecraft,
@@ -675,6 +677,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 profilerFiller.pop();
+                this.finalizeGizmoCollection();
+                this.finalizedGizmos.standardPrimitives().render(poseStack, bufferSource, levelRenderState.cameraRenderState, matrix4f);
+                bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
                 bufferSource.endBatch(Sheets.translucentItemSheet());
                 bufferSource.endBatch(Sheets.bannerSheet());
@@ -776,33 +781,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
             RenderSystem.outputColorTextureOverride = resourceHandle.get().getColorTextureView();
             RenderSystem.outputDepthTextureOverride = resourceHandle.get().getDepthTextureView();
-            DrawableGizmoPrimitives drawableGizmoPrimitives = new DrawableGizmoPrimitives();
-            DrawableGizmoPrimitives drawableGizmoPrimitives2 = new DrawableGizmoPrimitives();
-            boolean bl = false;
-            this.collectedGizmos.addTemporaryGizmos(this.minecraft.getPerTickGizmos());
-            IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-            if (integratedServer != null) {
-                this.collectedGizmos.addTemporaryGizmos(integratedServer.getPerTickGizmos());
-            }
-
-            long l = Util.getMillis();
-
-            for (SimpleGizmoCollector.GizmoInstance gizmoInstance : this.collectedGizmos.drainGizmos()) {
-                float f = gizmoInstance.getAlphaMultiplier(l);
-                if (gizmoInstance.isAlwaysOnTop()) {
-                    bl = true;
-                    gizmoInstance.gizmo().emit(drawableGizmoPrimitives2, f);
-                } else {
-                    gizmoInstance.gizmo().emit(drawableGizmoPrimitives, f);
-                }
-            }
-
-            drawableGizmoPrimitives.render(poseStack, bufferSource, cameraRenderState, matrix4f);
-            bufferSource.endLastBatch();
-            if (bl) {
+            if (!this.finalizedGizmos.alwaysOnTopPrimitives().isEmpty()) {
                 RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
-                drawableGizmoPrimitives2.render(poseStack, bufferSource, cameraRenderState, matrix4f);
+                this.finalizedGizmos.alwaysOnTopPrimitives().render(poseStack, bufferSource, cameraRenderState, matrix4f);
                 bufferSource.endLastBatch();
             }
 
@@ -1340,7 +1322,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    public void blockChanged(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+    public void blockChanged(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, BlockState blockState2, @Block.UpdateFlags int i) {
         this.setBlockDirty(blockPos, (i & 8) != 0);
     }
 
@@ -1514,6 +1496,24 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         return Gizmos.withCollector(this.collectedGizmos);
     }
 
+    private void finalizeGizmoCollection() {
+        DrawableGizmoPrimitives drawableGizmoPrimitives = new DrawableGizmoPrimitives();
+        DrawableGizmoPrimitives drawableGizmoPrimitives2 = new DrawableGizmoPrimitives();
+        this.collectedGizmos.addTemporaryGizmos(this.minecraft.getPerTickGizmos());
+        IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
+        if (integratedServer != null) {
+            this.collectedGizmos.addTemporaryGizmos(integratedServer.getPerTickGizmos());
+        }
+
+        long l = Util.getMillis();
+
+        for (SimpleGizmoCollector.GizmoInstance gizmoInstance : this.collectedGizmos.drainGizmos()) {
+            gizmoInstance.gizmo().emit(gizmoInstance.isAlwaysOnTop() ? drawableGizmoPrimitives2 : drawableGizmoPrimitives, gizmoInstance.getAlphaMultiplier(l));
+        }
+
+        this.finalizedGizmos = new LevelRenderer.FinalizedGizmos(drawableGizmoPrimitives, drawableGizmoPrimitives2);
+    }
+
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface BrightnessGetter {
@@ -1524,6 +1524,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         };
 
         int packedBrightness(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos);
+    }
+
+    @Environment(EnvType.CLIENT)
+    record FinalizedGizmos(DrawableGizmoPrimitives standardPrimitives, DrawableGizmoPrimitives alwaysOnTopPrimitives) {
     }
 }
 

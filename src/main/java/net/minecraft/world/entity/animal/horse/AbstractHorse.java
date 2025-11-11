@@ -57,6 +57,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.inventory.AbstractMountInventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
@@ -130,7 +131,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.2));
+        this.goalSelector.addGoal(1, new AbstractHorse.MountPanicGoal(1.2));
         this.goalSelector.addGoal(1, new RunAroundLikeCrazyGoal(this, 1.2));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0, AbstractHorse.class));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.0));
@@ -293,11 +294,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     public final int getInventorySize() {
-        return getInventorySize(this.getInventoryColumns());
-    }
-
-    public static int getInventorySize(int i) {
-        return i * 3;
+        return AbstractMountInventoryMenu.getInventorySize(this.getInventoryColumns());
     }
 
     protected void createInventory() {
@@ -1043,6 +1040,17 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
     public int getInventoryColumns() {
         return 0;
+    }
+
+    class MountPanicGoal extends PanicGoal {
+        public MountPanicGoal(final double d) {
+            super(AbstractHorse.this, d);
+        }
+
+        @Override
+        public boolean shouldPanic() {
+            return !AbstractHorse.this.isMobControlled() && super.shouldPanic();
+        }
     }
 }
 

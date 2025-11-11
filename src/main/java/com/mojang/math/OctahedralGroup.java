@@ -62,6 +62,15 @@ public enum OctahedralGroup implements StringRepresentable {
     ROT_90_REF_Z_NEG("rot_90_ref_z_neg", SymmetricGroup3.P213, false, true, true),
     ROT_90_REF_Z_POS("rot_90_ref_z_pos", SymmetricGroup3.P213, true, false, true);
 
+    public static final OctahedralGroup BLOCK_ROT_X_270 = ROT_90_X_POS;
+    public static final OctahedralGroup BLOCK_ROT_X_180 = ROT_180_FACE_YZ;
+    public static final OctahedralGroup BLOCK_ROT_X_90 = ROT_90_X_NEG;
+    public static final OctahedralGroup BLOCK_ROT_Y_270 = ROT_90_Y_POS;
+    public static final OctahedralGroup BLOCK_ROT_Y_180 = ROT_180_FACE_XZ;
+    public static final OctahedralGroup BLOCK_ROT_Y_90 = ROT_90_Y_NEG;
+    public static final OctahedralGroup BLOCK_ROT_Z_270 = ROT_90_Z_POS;
+    public static final OctahedralGroup BLOCK_ROT_Z_180 = ROT_180_FACE_XY;
+    public static final OctahedralGroup BLOCK_ROT_Z_90 = ROT_90_Z_NEG;
     private final Matrix3fc transformation;
     private final String name;
     private @Nullable Map<Direction, Direction> rotatedDirections;
@@ -95,25 +104,6 @@ public enum OctahedralGroup implements StringRepresentable {
     private static final OctahedralGroup[] INVERSE_TABLE = Arrays.stream(values())
         .map(octahedralGroup -> Arrays.stream(values()).filter(octahedralGroup2 -> octahedralGroup.compose(octahedralGroup2) == IDENTITY).findAny().get())
         .toArray(OctahedralGroup[]::new);
-    private static final OctahedralGroup[][] XY_TABLE = Util.make(
-        new OctahedralGroup[Quadrant.values().length][Quadrant.values().length], octahedralGroups -> {
-            for (Quadrant quadrant : Quadrant.values()) {
-                for (Quadrant quadrant2 : Quadrant.values()) {
-                    OctahedralGroup octahedralGroup = IDENTITY;
-
-                    for (int i = 0; i < quadrant2.shift; i++) {
-                        octahedralGroup = octahedralGroup.compose(ROT_90_Y_NEG);
-                    }
-
-                    for (int j = 0; j < quadrant.shift; j++) {
-                        octahedralGroup = octahedralGroup.compose(ROT_90_X_NEG);
-                    }
-
-                    octahedralGroups[quadrant.ordinal()][quadrant2.ordinal()] = octahedralGroup;
-                }
-            }
-        }
-    );
 
     OctahedralGroup(final String string, final SymmetricGroup3 symmetricGroup3, final boolean bl, final boolean bl2, final boolean bl3) {
         this.name = string;
@@ -191,10 +181,6 @@ public enum OctahedralGroup implements StringRepresentable {
 
     public FrontAndTop rotate(FrontAndTop frontAndTop) {
         return FrontAndTop.fromFrontAndTop(this.rotate(frontAndTop.front()), this.rotate(frontAndTop.top()));
-    }
-
-    public static OctahedralGroup fromXYAngles(Quadrant quadrant, Quadrant quadrant2) {
-        return XY_TABLE[quadrant.ordinal()][quadrant2.ordinal()];
     }
 }
 

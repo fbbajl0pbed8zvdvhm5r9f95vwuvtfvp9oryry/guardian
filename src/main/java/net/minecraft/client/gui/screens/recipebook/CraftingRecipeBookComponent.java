@@ -88,8 +88,8 @@ public class CraftingRecipeBookComponent extends RecipeBookComponent<AbstractCra
     }
 
     @Override
-    protected void initFilterButtonTextures() {
-        this.filterButton.initTextureValues(FILTER_BUTTON_SPRITES);
+    protected WidgetSprites getFilterButtonTextures() {
+        return FILTER_BUTTON_SPRITES;
     }
 
     @Override

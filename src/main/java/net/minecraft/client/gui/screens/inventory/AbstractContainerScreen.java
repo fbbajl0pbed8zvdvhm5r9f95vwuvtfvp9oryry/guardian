@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -59,6 +60,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     protected final Set<Slot> quickCraftSlots = Sets.newHashSet();
     protected boolean isQuickCrafting;
     private int quickCraftingType;
+    @MouseButtonInfo.MouseButton
     private int quickCraftingButton;
     private boolean skipNextRelease;
     private int quickCraftingRemainder;
@@ -106,7 +108,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         Slot slot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(i, j);
         this.renderSlotHighlightBack(guiGraphics);
-        this.renderSlots(guiGraphics);
+        this.renderSlots(guiGraphics, i, j);
         this.renderSlotHighlightFront(guiGraphics);
         if (slot != null && slot != this.hoveredSlot) {
             this.onStopHovering(slot);
@@ -150,10 +152,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
-    protected void renderSlots(GuiGraphics guiGraphics) {
+    protected void renderSlots(GuiGraphics guiGraphics, int i, int j) {
         for (Slot slot : this.menu.slots) {
             if (slot.isActive()) {
-                this.renderSlot(guiGraphics, slot);
+                this.renderSlot(guiGraphics, slot, i, j);
             }
         }
     }
@@ -221,9 +223,9 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     protected abstract void renderBg(GuiGraphics guiGraphics, float f, int i, int j);
 
-    protected void renderSlot(GuiGraphics guiGraphics, Slot slot) {
-        int i = slot.x;
-        int j = slot.y;
+    protected void renderSlot(GuiGraphics guiGraphics, Slot slot, int i, int j) {
+        int k = slot.x;
+        int l = slot.y;
         ItemStack itemStack = slot.getItem();
         boolean bl = false;
         boolean bl2 = slot == this.clickedSlot && !this.draggingItem.isEmpty() && !this.isSplittingStack;
@@ -238,15 +240,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
             if (AbstractContainerMenu.canItemQuickReplace(slot, itemStack2, true) && this.menu.canDragTo(slot)) {
                 bl = true;
-                int k = Math.min(itemStack2.getMaxStackSize(), slot.getMaxStackSize(itemStack2));
-                int l = slot.getItem().isEmpty() ? 0 : slot.getItem().getCount();
-                int m = AbstractContainerMenu.getQuickCraftPlaceCount(this.quickCraftSlots, this.quickCraftingType, itemStack2) + l;
-                if (m > k) {
-                    m = k;
-                    string = ChatFormatting.YELLOW.toString() + k;
+                int m = Math.min(itemStack2.getMaxStackSize(), slot.getMaxStackSize(itemStack2));
+                int n = slot.getItem().isEmpty() ? 0 : slot.getItem().getCount();
+                int o = AbstractContainerMenu.getQuickCraftPlaceCount(this.quickCraftSlots, this.quickCraftingType, itemStack2) + n;
+                if (o > m) {
+                    o = m;
+                    string = ChatFormatting.YELLOW.toString() + m;
                 }
 
-                itemStack = itemStack2.copyWithCount(m);
+                itemStack = itemStack2.copyWithCount(o);
             } else {
                 this.quickCraftSlots.remove(slot);
                 this.recalculateQuickCraftRemaining();
@@ -256,24 +258,24 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         if (itemStack.isEmpty() && slot.isActive()) {
             Identifier identifier = slot.getNoItemIcon();
             if (identifier != null) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i, j, 16, 16);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k, l, 16, 16);
                 bl2 = true;
             }
         }
 
         if (!bl2) {
             if (bl) {
-                guiGraphics.fill(i, j, i + 16, j + 16, -2130706433);
+                guiGraphics.fill(k, l, k + 16, l + 16, -2130706433);
             }
 
-            int n = slot.x + slot.y * this.imageWidth;
+            int p = slot.x + slot.y * this.imageWidth;
             if (slot.isFake()) {
-                guiGraphics.renderFakeItem(itemStack, i, j, n);
+                guiGraphics.renderFakeItem(itemStack, k, l, p);
             } else {
-                guiGraphics.renderItem(itemStack, i, j, n);
+                guiGraphics.renderItem(itemStack, k, l, p);
             }
 
-            guiGraphics.renderItemDecorations(this.font, itemStack, i, j, string);
+            guiGraphics.renderItemDecorations(this.font, itemStack, k, l, string);
         }
     }
 

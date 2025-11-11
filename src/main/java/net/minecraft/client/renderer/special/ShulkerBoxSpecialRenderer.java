@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.Sheets;
@@ -15,7 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
@@ -37,8 +37,8 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.shulkerBoxRenderer.getExtents(this.orientation, this.openness, set);
+    public void getExtents(Consumer<Vector3fc> consumer) {
+        this.shulkerBoxRenderer.getExtents(this.orientation, this.openness, consumer);
     }
 
     @Environment(EnvType.CLIENT)

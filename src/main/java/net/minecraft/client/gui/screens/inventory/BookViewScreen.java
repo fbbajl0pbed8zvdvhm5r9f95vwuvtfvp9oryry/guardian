@@ -155,16 +155,17 @@ public class BookViewScreen extends Screen {
             return true;
         }
 
-        switch (keyEvent.key()) {
-            case 266:
+        return switch (keyEvent.key()) {
+            case 266 -> {
                 this.backButton.onPress(keyEvent);
-                return true;
-            case 267:
+                yield true;
+            }
+            case 267 -> {
                 this.forwardButton.onPress(keyEvent);
-                return true;
-            default:
-                return false;
-        }
+                yield true;
+            }
+            default -> false;
+        };
     }
 
     @Override

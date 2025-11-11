@@ -5,21 +5,21 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 
-public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacketListener> {
-    public static final StreamCodec<FriendlyByteBuf, ClientboundHorseScreenOpenPacket> STREAM_CODEC = Packet.codec(
-        ClientboundHorseScreenOpenPacket::write, ClientboundHorseScreenOpenPacket::new
+public class ClientboundMountScreenOpenPacket implements Packet<ClientGamePacketListener> {
+    public static final StreamCodec<FriendlyByteBuf, ClientboundMountScreenOpenPacket> STREAM_CODEC = Packet.codec(
+        ClientboundMountScreenOpenPacket::write, ClientboundMountScreenOpenPacket::new
     );
     private final int containerId;
     private final int inventoryColumns;
     private final int entityId;
 
-    public ClientboundHorseScreenOpenPacket(int i, int j, int k) {
+    public ClientboundMountScreenOpenPacket(int i, int j, int k) {
         this.containerId = i;
         this.inventoryColumns = j;
         this.entityId = k;
     }
 
-    private ClientboundHorseScreenOpenPacket(FriendlyByteBuf friendlyByteBuf) {
+    private ClientboundMountScreenOpenPacket(FriendlyByteBuf friendlyByteBuf) {
         this.containerId = friendlyByteBuf.readContainerId();
         this.inventoryColumns = friendlyByteBuf.readVarInt();
         this.entityId = friendlyByteBuf.readInt();
@@ -32,12 +32,12 @@ public class ClientboundHorseScreenOpenPacket implements Packet<ClientGamePacket
     }
 
     @Override
-    public PacketType<ClientboundHorseScreenOpenPacket> type() {
-        return GamePacketTypes.CLIENTBOUND_HORSE_SCREEN_OPEN;
+    public PacketType<ClientboundMountScreenOpenPacket> type() {
+        return GamePacketTypes.CLIENTBOUND_MOUNT_SCREEN_OPEN;
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleHorseScreenOpen(this);
+        clientGamePacketListener.handleMountScreenOpen(this);
     }
 
     public int getContainerId() {

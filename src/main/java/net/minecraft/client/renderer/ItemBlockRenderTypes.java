@@ -310,8 +310,8 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.WAXED_OXIDIZED_COPPER_GRATE, chunkSectionLayer2);
         hashMap.put(Blocks.FIREFLY_BUSH, chunkSectionLayer2);
         hashMap.put(Blocks.CACTUS_FLOWER, chunkSectionLayer2);
+        hashMap.put(Blocks.BEACON, chunkSectionLayer2);
         ChunkSectionLayer chunkSectionLayer3 = ChunkSectionLayer.TRANSLUCENT;
-        hashMap.put(Blocks.BEACON, chunkSectionLayer3);
         hashMap.put(Blocks.ICE, chunkSectionLayer3);
         hashMap.put(Blocks.NETHER_PORTAL, chunkSectionLayer3);
         hashMap.put(Blocks.GLASS, chunkSectionLayer3);

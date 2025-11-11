@@ -74,6 +74,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -818,6 +819,9 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void openHorseInventory(AbstractHorse abstractHorse, Container container) {
     }
 
+    public void openNautilusInventory(AbstractNautilus abstractNautilus, Container container) {
+    }
+
     public OptionalInt openMenu(@Nullable MenuProvider menuProvider) {
         return OptionalInt.empty();
     }
@@ -965,7 +969,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                     boolean bl = g > 0.9F;
                     boolean bl2;
                     if (this.isSprinting() && bl) {
-                        this.makeSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK);
+                        this.playServerSideSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK);
                         bl2 = true;
                     } else {
                         bl2 = false;
@@ -1187,8 +1191,12 @@ public abstract class Player extends Avatar implements ContainerUser {
 
         ItemStack itemStack = this.getItemBySlot(equipmentSlot);
         DamageSource damageSource = this.createAttackSource(itemStack);
-        float g = this.getAttackStrengthScale(0.5F) * (this.getEnchantedDamage(entity, f, damageSource) - f);
-        f *= this.baseDamageScaleFactor();
+        float g = this.getEnchantedDamage(entity, f, damageSource) - f;
+        if (!this.isUsingItem() || this.getUsedItemHand().asEquipmentSlot() != equipmentSlot) {
+            g *= this.getAttackStrengthScale(0.5F);
+            f *= this.baseDamageScaleFactor();
+        }
+
         if (bl2 && this.deflectProjectile(entity)) {
             return true;
         }

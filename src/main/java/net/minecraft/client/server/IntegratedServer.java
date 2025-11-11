@@ -96,6 +96,17 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
+    public void processPacketsAndTick(boolean bl) {
+        try (Gizmos.TemporaryCollection temporaryCollection = Gizmos.withCollector(this.gizmoCollector)) {
+            super.processPacketsAndTick(bl);
+        }
+
+        if (this.tickRateManager().runsNormally()) {
+            this.latestTicksGizmos = this.gizmoCollector.drainGizmos();
+        }
+    }
+
+    @Override
     public void tickServer(BooleanSupplier booleanSupplier) {
         boolean bl = this.paused;
         this.paused = Minecraft.getInstance().isPaused() || this.getPlayerList().getPlayers().isEmpty();
@@ -114,11 +125,7 @@ public class IntegratedServer extends MinecraftServer {
                 this.forceTimeSynchronization();
             }
 
-            try (Gizmos.TemporaryCollection temporaryCollection = Gizmos.withCollector(this.gizmoCollector)) {
-                super.tickServer(booleanSupplier);
-            }
-
-            this.latestTicksGizmos = this.gizmoCollector.drainGizmos();
+            super.tickServer(booleanSupplier);
             int i = Math.max(2, this.minecraft.options.renderDistance().get());
             if (i != this.getPlayerList().getViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerList().getViewDistance());
