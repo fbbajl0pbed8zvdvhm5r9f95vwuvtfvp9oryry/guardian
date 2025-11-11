@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -134,6 +135,17 @@ public class GameModeSwitcherScreen extends Screen {
             return true;
         } else {
             return super.keyReleased(event);
+        }
+    }
+
+    @Override
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        if (this.minecraft.options.keyDebugModifier.matchesMouse(event)) {
+            this.switchToHoveredGameMode();
+            this.minecraft.setScreen(null);
+            return true;
+        } else {
+            return super.mouseReleased(event);
         }
     }
 

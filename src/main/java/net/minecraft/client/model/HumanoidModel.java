@@ -169,19 +169,27 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
             boolean mainHandUsed = state.useItemHand == InteractionHand.MAIN_HAND;
             if (mainHandUsed == rightHanded) {
                 this.poseRightArm(state);
-                this.poseLeftArm(state);
+                if (!state.rightArmPose.affectsOffhandPose()) {
+                    this.poseLeftArm(state);
+                }
             } else {
                 this.poseLeftArm(state);
-                this.poseRightArm(state);
+                if (!state.leftArmPose.affectsOffhandPose()) {
+                    this.poseRightArm(state);
+                }
             }
         } else {
             boolean twoHandedOffhand = rightHanded ? leftArmPose.isTwoHanded() : rightArmPose.isTwoHanded();
             if (rightHanded != twoHandedOffhand) {
                 this.poseLeftArm(state);
-                this.poseRightArm(state);
+                if (!state.leftArmPose.affectsOffhandPose()) {
+                    this.poseRightArm(state);
+                }
             } else {
                 this.poseRightArm(state);
-                this.poseLeftArm(state);
+                if (!state.rightArmPose.affectsOffhandPose()) {
+                    this.poseLeftArm(state);
+                }
             }
         }
 
@@ -414,17 +422,17 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
 
     @Environment(EnvType.CLIENT)
     public enum ArmPose {
-        EMPTY(false),
-        ITEM(false),
-        BLOCK(false),
-        BOW_AND_ARROW(true),
-        THROW_TRIDENT(false),
-        CROSSBOW_CHARGE(true),
-        CROSSBOW_HOLD(true),
-        SPYGLASS(false),
-        TOOT_HORN(false),
-        BRUSH(false),
-        SPEAR(false) {
+        EMPTY(false, false),
+        ITEM(false, false),
+        BLOCK(false, false),
+        BOW_AND_ARROW(true, true),
+        THROW_TRIDENT(false, true),
+        CROSSBOW_CHARGE(true, true),
+        CROSSBOW_HOLD(true, true),
+        SPYGLASS(false, false),
+        TOOT_HORN(false, false),
+        BRUSH(false, false),
+        SPEAR(false, true) {
             @Override
             public <S extends ArmedEntityRenderState> void animateUseItem(
                 final S state, final PoseStack poseStack, final float ticksUsingItem, final HumanoidArm arm, final ItemStack actualItem
@@ -434,13 +442,19 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         };
 
         private final boolean twoHanded;
+        private final boolean affectsOffhandPose;
 
-        ArmPose(final boolean twoHanded) {
+        ArmPose(final boolean twoHanded, final boolean affectsOffhandPose) {
             this.twoHanded = twoHanded;
+            this.affectsOffhandPose = affectsOffhandPose;
         }
 
         public boolean isTwoHanded() {
             return this.twoHanded;
+        }
+
+        public boolean affectsOffhandPose() {
+            return this.affectsOffhandPose;
         }
 
         public <S extends ArmedEntityRenderState> void animateUseItem(

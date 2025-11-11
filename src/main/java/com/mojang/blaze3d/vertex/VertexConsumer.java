@@ -1,9 +1,8 @@
 package com.mojang.blaze3d.vertex;
 
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.util.ARGB;
@@ -13,7 +12,6 @@ import org.joml.Matrix4fc;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public interface VertexConsumer {
@@ -77,7 +75,7 @@ public interface VertexConsumer {
         final int overlayCoords
     ) {
         this.putBulkData(
-            pose, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, r, g, b, a, new int[]{lightCoords, lightCoords, lightCoords, lightCoords}, overlayCoords, false
+            pose, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, r, g, b, a, new int[]{lightCoords, lightCoords, lightCoords, lightCoords}, overlayCoords
         );
     }
 
@@ -90,51 +88,23 @@ public interface VertexConsumer {
         final float b,
         final float a,
         final int[] lightmapCoord,
-        final int overlayCoords,
-        final boolean useQuadColor
+        final int overlayCoords
     ) {
-        int[] data = quad.vertices();
         Vector3fc normalVec = quad.direction().getUnitVec3f();
         Matrix4f matrix = pose.pose();
         Vector3f normal = pose.transformNormal(normalVec, new Vector3f());
-        int integerSize = 8;
-        int vertices = data.length / 8;
-        int alpha = (int)(a * 255.0F);
         int lightEmission = quad.lightEmission();
 
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            ByteBuffer quadBuffer = stack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
-            IntBuffer quadIntBuffer = quadBuffer.asIntBuffer();
-
-            for (int vertex = 0; vertex < vertices; vertex++) {
-                quadIntBuffer.clear();
-                quadIntBuffer.put(data, vertex * 8, 8);
-                float x = quadBuffer.getFloat(0);
-                float y = quadBuffer.getFloat(4);
-                float z = quadBuffer.getFloat(8);
-                float r1;
-                float g1;
-                float b1;
-                if (useQuadColor) {
-                    float ro = quadBuffer.get(12) & 0xFF;
-                    float go = quadBuffer.get(13) & 0xFF;
-                    float bo = quadBuffer.get(14) & 0xFF;
-                    r1 = ro * brightness[vertex] * r;
-                    g1 = go * brightness[vertex] * g;
-                    b1 = bo * brightness[vertex] * b;
-                } else {
-                    r1 = brightness[vertex] * r * 255.0F;
-                    g1 = brightness[vertex] * g * 255.0F;
-                    b1 = brightness[vertex] * b * 255.0F;
-                }
-
-                int color = ARGB.color(alpha, (int)r1, (int)g1, (int)b1);
-                int light = LightTexture.lightCoordsWithEmission(lightmapCoord[vertex], lightEmission);
-                float u = quadBuffer.getFloat(16);
-                float v = quadBuffer.getFloat(20);
-                Vector3f pos = matrix.transformPosition(x, y, z, new Vector3f());
-                this.addVertex(pos.x(), pos.y(), pos.z(), color, u, v, overlayCoords, light, normal.x(), normal.y(), normal.z());
-            }
+        for (int vertex = 0; vertex < 4; vertex++) {
+            Vector3fc position = quad.position(vertex);
+            long packedUv = quad.packedUV(vertex);
+            float brightnessForVertex = brightness[vertex];
+            int color = ARGB.colorFromFloat(a, brightnessForVertex * r, brightnessForVertex * g, brightnessForVertex * b);
+            int light = LightTexture.lightCoordsWithEmission(lightmapCoord[vertex], lightEmission);
+            Vector3f pos = matrix.transformPosition(position, new Vector3f());
+            float u = UVPair.unpackU(packedUv);
+            float v = UVPair.unpackV(packedUv);
+            this.addVertex(pos.x(), pos.y(), pos.z(), color, u, v, overlayCoords, light, normal.x(), normal.y(), normal.z());
         }
     }
 

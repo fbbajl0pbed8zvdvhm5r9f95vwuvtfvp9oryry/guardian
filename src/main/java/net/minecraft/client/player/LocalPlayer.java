@@ -107,7 +107,6 @@ public class LocalPlayer extends AbstractClientPlayer {
     private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
     private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
     private static final double MINOR_COLLISION_ANGLE_THRESHOLD_RADIAN = 0.13962634F;
-    public static final float USING_ITEM_SPEED_FACTOR = 0.2F;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
@@ -459,7 +458,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public void setExperienceValues(final float experienceProgress, final int totalExp, final int experienceLevel) {
         if (experienceProgress != this.experienceProgress) {
-            this.setExperienceDisplayStartTickToTickCount(experienceProgress);
+            this.setExperienceDisplayStartTickToTickCount();
         }
 
         this.experienceProgress = experienceProgress;
@@ -467,7 +466,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.experienceLevel = experienceLevel;
     }
 
-    private void setExperienceDisplayStartTickToTickCount(final float experienceProgress) {
+    private void setExperienceDisplayStartTickToTickCount() {
         if (this.experienceDisplayStartTick == Integer.MIN_VALUE) {
             this.experienceDisplayStartTick = -2147483647;
         } else {
@@ -817,7 +816,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             } else if (!wasJumping && this.input.keyPresses.jump() && !wasAutoJump) {
                 if (this.jumpTriggerTime == 0) {
                     this.jumpTriggerTime = 7;
-                } else if (!this.isSwimming()) {
+                } else if (!this.isSwimming() && (this.getVehicle() == null || this.jumpableVehicle() != null)) {
                     abilities.flying = !abilities.flying;
                     if (abilities.flying && this.onGround()) {
                         this.jumpFromGround();

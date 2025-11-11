@@ -30,6 +30,8 @@ public class SpearAnimations {
             arm.xRot -= 0.9599311F;
         }
 
+        arm.yRot = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * arm.yRot, -60.0F, 60.0F);
+        arm.xRot = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * arm.xRot, -120.0F, 30.0F);
         if (!(state.ticksUsingItem <= 0.0F)) {
             KineticWeapon kineticWeapon = item.get(DataComponents.KINETIC_WEAPON);
             if (kineticWeapon != null) {
@@ -55,15 +57,19 @@ public class SpearAnimations {
     ) {
         KineticWeapon kineticWeapon = actualItem.get(DataComponents.KINETIC_WEAPON);
         if (kineticWeapon != null && timeHeld != 0.0F) {
+            float attack = Ease.inQuad(progress(state.attackTime, 0.05F, 0.2F));
+            float retract = Ease.inOutExpo(progress(state.attackTime, 0.4F, 1.0F));
             SpearAnimations.UseParams params = SpearAnimations.UseParams.fromKineticWeapon(kineticWeapon, timeHeld);
             int invert = arm == HumanoidArm.RIGHT ? 1 : -1;
             float raiseProgressModified = 1.0F - Ease.outBack(1.0F - params.raiseProgress());
             float itemInHandDepth = 0.125F;
             float hitFeedback = hitFeedbackAmount(state.ticksSinceEnemyHit);
             poseStack.translate(0.0, -hitFeedback * 0.4, -kineticWeapon.forwardMovement() * (raiseProgressModified - params.raiseBackProgress()) + hitFeedback);
-            poseStack.rotateAround(Axis.XN.rotationDegrees(params.raiseProgress() * 70.0F - params.raiseBackProgress() * 70.0F), 0.0F, -0.03125F, 0.125F);
             poseStack.rotateAround(
-                Axis.YP.rotationDegrees(params.raiseProgress() * invert * 90.0F - params.swayProgress() * invert * 90.0F), 0.0F, 0.0F, 0.125F
+                Axis.XN.rotationDegrees(70.0F * (params.raiseProgress() - params.raiseBackProgress()) - 40.0F * (attack - retract)), 0.0F, -0.03125F, 0.125F
+            );
+            poseStack.rotateAround(
+                Axis.YP.rotationDegrees(invert * 90 * (params.raiseProgress() - params.swayProgress() + retract - attack)), 0.0F, 0.0F, 0.125F
             );
         }
     }

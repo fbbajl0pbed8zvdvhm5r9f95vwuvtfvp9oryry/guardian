@@ -29,7 +29,6 @@ public class NowPlayingToast implements Toast {
     private static int musicNoteColor = -1;
     private boolean updateToast;
     private double notificationDisplayTimeMultiplier;
-    private static @Nullable String currentSong;
     private final Minecraft minecraft;
     private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
 
@@ -37,8 +36,8 @@ public class NowPlayingToast implements Toast {
         this.minecraft = Minecraft.getInstance();
     }
 
-    public static void renderToast(final Minecraft minecraft, final GuiGraphics graphics, final Font font) {
-        currentSong = minecraft.getMusicManager().getCurrentMusicTranslationKey();
+    public static void renderToast(final GuiGraphics graphics, final Font font) {
+        String currentSong = getCurrentSongName();
         if (currentSong != null) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, NOW_PLAYING_BACKGROUND_SPRITE, 0, 0, getWidth(currentSong, font), 30);
             int notesOffset = 7;
@@ -47,8 +46,12 @@ public class NowPlayingToast implements Toast {
         }
     }
 
+    private static @Nullable String getCurrentSongName() {
+        return Minecraft.getInstance().getMusicManager().getCurrentMusicTranslationKey();
+    }
+
     public static void tickMusicNotes() {
-        if (currentSong != null) {
+        if (getCurrentSongName() != null) {
             long now = System.currentTimeMillis();
             if (now > lastMusicNoteColorChange + 25L) {
                 musicNoteColorTick++;
@@ -78,7 +81,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public void render(final GuiGraphics graphics, final Font font, final long fullyVisibleForMs) {
-        renderToast(this.minecraft, graphics, font);
+        renderToast(graphics, font);
     }
 
     @Override
@@ -88,7 +91,7 @@ public class NowPlayingToast implements Toast {
 
     @Override
     public int width() {
-        return getWidth(currentSong, this.minecraft.font);
+        return getWidth(getCurrentSongName(), this.minecraft.font);
     }
 
     private static int getWidth(final @Nullable String currentSong, final Font font) {

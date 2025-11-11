@@ -362,6 +362,13 @@ public class RenderTypes {
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .createRenderSetup()
     );
+    public static final RenderType LINES_TRANSLUCENT = RenderType.create(
+        "lines_translucent",
+        RenderSetup.builder(RenderPipelines.LINES_TRANSLUCENT)
+            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+            .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
+            .createRenderSetup()
+    );
     public static final RenderType SECONDARY_BLOCK_OUTLINE = RenderType.create(
         "secondary_block_outline",
         RenderSetup.builder(RenderPipelines.SECONDARY_BLOCK_OUTLINE)
@@ -620,6 +627,10 @@ public class RenderTypes {
 
     public static RenderType lines() {
         return LINES;
+    }
+
+    public static RenderType linesTranslucent() {
+        return LINES_TRANSLUCENT;
     }
 
     public static RenderType secondaryBlockOutline() {

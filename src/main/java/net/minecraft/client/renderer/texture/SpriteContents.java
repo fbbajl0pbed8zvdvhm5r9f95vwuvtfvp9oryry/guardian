@@ -292,7 +292,7 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
         private final SpriteContents.AnimatedTexture animationInfo;
         private final Int2ObjectMap<GpuTextureView> frameTexturesByIndex;
         private final GpuBufferSlice[] spriteUbosByMip;
-        private boolean isDirty;
+        private boolean isDirty = true;
 
         private AnimationState(
             final SpriteContents.AnimatedTexture animationInfo,

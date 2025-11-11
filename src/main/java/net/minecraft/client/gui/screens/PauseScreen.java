@@ -170,7 +170,7 @@ public class PauseScreen extends Screen {
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         super.render(graphics, mouseX, mouseY, a);
         if (this.rendersNowPlayingToast()) {
-            NowPlayingToast.renderToast(this.minecraft, graphics, this.font);
+            NowPlayingToast.renderToast(graphics, this.font);
         }
 
         if (this.showPauseMenu && this.minecraft.getReportingContext().hasDraftReport() && this.disconnectButton != null) {
@@ -194,7 +194,7 @@ public class PauseScreen extends Screen {
 
     public boolean rendersNowPlayingToast() {
         Options options = this.minecraft.options;
-        return options.showNowPlayingToast().get() && options.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F && this.showPauseMenu;
+        return options.musicToast().get().renderInPauseScreen() && options.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F && this.showPauseMenu;
     }
 
     private Button openScreenButton(final Component message, final Supplier<Screen> newScreen) {

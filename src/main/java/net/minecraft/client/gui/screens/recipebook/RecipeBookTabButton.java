@@ -5,7 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.StateSwitchingButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -13,18 +14,20 @@ import net.minecraft.world.item.crafting.ExtendedRecipeBookCategory;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookTabButton extends StateSwitchingButton {
+public class RecipeBookTabButton extends ImageButton {
     private static final WidgetSprites SPRITES = new WidgetSprites(
         Identifier.withDefaultNamespace("recipe_book/tab"), Identifier.withDefaultNamespace("recipe_book/tab_selected")
     );
+    public static final int WIDTH = 35;
+    public static final int HEIGHT = 27;
     private final RecipeBookComponent.TabInfo tabInfo;
     private static final float ANIMATION_TIME = 15.0F;
     private float animationTime;
+    private boolean selected = false;
 
-    public RecipeBookTabButton(final RecipeBookComponent.TabInfo tabInfo) {
-        super(0, 0, 35, 27, false);
+    public RecipeBookTabButton(final int x, final int y, final RecipeBookComponent.TabInfo tabInfo, final Button.OnPress onPress) {
+        super(x, y, 35, 27, SPRITES, onPress);
         this.tabInfo = tabInfo;
-        this.initTextureValues(SPRITES);
     }
 
     public void startAnimation(final ClientRecipeBook recipeBook, final boolean isFiltering) {
@@ -41,33 +44,38 @@ public class RecipeBookTabButton extends StateSwitchingButton {
     }
 
     @Override
-    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        if (this.sprites != null) {
-            if (this.animationTime > 0.0F) {
-                float squeeze = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-                graphics.pose().pushMatrix();
-                graphics.pose().translate(this.getX() + 8, this.getY() + 12);
-                graphics.pose().scale(1.0F, squeeze);
-                graphics.pose().translate(-(this.getX() + 8), -(this.getY() + 12));
-            }
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        if (this.animationTime > 0.0F) {
+            float squeeze = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(this.getX() + 8, this.getY() + 12);
+            graphics.pose().scale(1.0F, squeeze);
+            graphics.pose().translate(-(this.getX() + 8), -(this.getY() + 12));
+        }
 
-            Identifier sprite = this.sprites.get(true, this.isStateTriggered);
-            int xPos = this.getX();
-            if (this.isStateTriggered) {
-                xPos -= 2;
-            }
+        Identifier sprite = this.sprites.get(true, this.selected);
+        int xPos = this.getX();
+        if (this.selected) {
+            xPos -= 2;
+        }
 
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xPos, this.getY(), this.width, this.height);
-            this.renderIcon(graphics);
-            if (this.animationTime > 0.0F) {
-                graphics.pose().popMatrix();
-                this.animationTime -= a;
-            }
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xPos, this.getY(), this.width, this.height);
+        this.renderIcon(graphics);
+        if (this.animationTime > 0.0F) {
+            graphics.pose().popMatrix();
+            this.animationTime -= a;
+        }
+    }
+
+    @Override
+    protected void handleCursor(final GuiGraphics graphics) {
+        if (!this.selected) {
+            super.handleCursor(graphics);
         }
     }
 
     private void renderIcon(final GuiGraphics graphics) {
-        int moveLeft = this.isStateTriggered ? -2 : 0;
+        int moveLeft = this.selected ? -2 : 0;
         if (this.tabInfo.secondaryIcon().isPresent()) {
             graphics.renderFakeItem(this.tabInfo.primaryIcon(), this.getX() + 3 + moveLeft, this.getY() + 5);
             graphics.renderFakeItem(this.tabInfo.secondaryIcon().get(), this.getX() + 14 + moveLeft, this.getY() + 5);
@@ -92,6 +100,14 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         }
 
         return this.visible;
+    }
+
+    public void select() {
+        this.selected = true;
+    }
+
+    public void unselect() {
+        this.selected = false;
     }
 }
 

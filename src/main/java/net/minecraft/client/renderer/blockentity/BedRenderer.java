@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -184,13 +184,13 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         poseStack.translate(-0.5F, -0.5F, -0.5F);
     }
 
-    public void getExtents(final Set<Vector3f> result) {
+    public void getExtents(final Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
         preparePose(poseStack, false, Direction.SOUTH);
-        this.headModel.root().getExtentsForGui(poseStack, result);
+        this.headModel.root().getExtentsForGui(poseStack, output);
         poseStack.setIdentity();
         preparePose(poseStack, true, Direction.SOUTH);
-        this.footModel.root().getExtentsForGui(poseStack, result);
+        this.footModel.root().getExtentsForGui(poseStack, output);
     }
 }
 

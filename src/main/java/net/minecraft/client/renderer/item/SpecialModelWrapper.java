@@ -1,9 +1,11 @@
 package net.minecraft.client.renderer.item;
 
+import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,17 +19,23 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpecialModelWrapper<T> implements ItemModel {
     private final SpecialModelRenderer<T> specialRenderer;
     private final ModelRenderProperties properties;
+    private final Supplier<Vector3fc[]> extents;
 
     public SpecialModelWrapper(final SpecialModelRenderer<T> specialRenderer, final ModelRenderProperties properties) {
         this.specialRenderer = specialRenderer;
         this.properties = properties;
+        this.extents = Suppliers.memoize(() -> {
+            Set<Vector3fc> results = new HashSet<>();
+            specialRenderer.getExtents(results::add);
+            return results.toArray(new Vector3fc[0]);
+        });
     }
 
     @Override
@@ -50,11 +58,7 @@ public class SpecialModelWrapper<T> implements ItemModel {
         }
 
         T argument = this.specialRenderer.extractArgument(item);
-        layer.setExtents(() -> {
-            Set<Vector3f> results = new HashSet<>();
-            this.specialRenderer.getExtents(results);
-            return results.toArray(new Vector3f[0]);
-        });
+        layer.setExtents(this.extents);
         layer.setupSpecialModel(this.specialRenderer, argument);
         if (argument != null) {
             output.appendModelIdentityElement(argument);

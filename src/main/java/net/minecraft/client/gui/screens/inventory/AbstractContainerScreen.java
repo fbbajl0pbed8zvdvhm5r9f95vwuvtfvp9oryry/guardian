@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -59,6 +60,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     protected final Set<Slot> quickCraftSlots = Sets.newHashSet();
     protected boolean isQuickCrafting;
     private int quickCraftingType;
+    @MouseButtonInfo.MouseButton
     private int quickCraftingButton;
     private boolean skipNextRelease;
     private int quickCraftingRemainder;
@@ -106,7 +108,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         Slot previouslyHoveredSlot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(mouseX, mouseY);
         this.renderSlotHighlightBack(graphics);
-        this.renderSlots(graphics);
+        this.renderSlots(graphics, mouseX, mouseY);
         this.renderSlotHighlightFront(graphics);
         if (previouslyHoveredSlot != null && previouslyHoveredSlot != this.hoveredSlot) {
             this.onStopHovering(previouslyHoveredSlot);
@@ -150,10 +152,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
-    protected void renderSlots(final GuiGraphics graphics) {
+    protected void renderSlots(final GuiGraphics graphics, final int mouseX, final int mouseY) {
         for (Slot slot : this.menu.slots) {
             if (slot.isActive()) {
-                this.renderSlot(graphics, slot);
+                this.renderSlot(graphics, slot, mouseX, mouseY);
             }
         }
     }
@@ -221,7 +223,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     protected abstract void renderBg(final GuiGraphics graphics, float a, int xm, int ym);
 
-    protected void renderSlot(final GuiGraphics graphics, final Slot slot) {
+    protected void renderSlot(final GuiGraphics graphics, final Slot slot, final int mouseX, final int mouseY) {
         int x = slot.x;
         int y = slot.y;
         ItemStack itemStack = slot.getItem();

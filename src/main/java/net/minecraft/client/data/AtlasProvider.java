@@ -113,9 +113,8 @@ public class AtlasProvider implements DataProvider {
         return List.of(
             forMapper(Sheets.BLOCKS_MAPPER),
             forMapper(ConduitRenderer.MAPPER),
-            forMaterial(BellRenderer.BELL_RESOURCE_LOCATION),
-            forMaterial(Sheets.DECORATED_POT_SIDE),
-            forMaterial(EnchantTableRenderer.BOOK_LOCATION)
+            forMaterial(BellRenderer.BELL_TEXTURE),
+            forMaterial(EnchantTableRenderer.BOOK_TEXTURE)
         );
     }
 

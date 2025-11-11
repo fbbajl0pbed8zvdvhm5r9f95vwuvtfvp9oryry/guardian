@@ -2,6 +2,7 @@ package net.minecraft.data.recipes;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -602,10 +603,14 @@ public abstract class RecipeProvider {
             .forEach(
                 (block, waxedBlock) -> {
                     if (waxedBlock.requiredFeatures().isSubsetOf(flagSet)) {
-                        this.shapeless(RecipeCategory.BUILDING_BLOCKS, waxedBlock)
+                        Pair<RecipeCategory, String> pair = HoneycombItem.WAXED_RECIPES
+                            .getOrDefault(waxedBlock, Pair.of(RecipeCategory.BUILDING_BLOCKS, getItemName(waxedBlock)));
+                        RecipeCategory recipeCategory = pair.getFirst();
+                        String group = pair.getSecond();
+                        this.shapeless(recipeCategory, waxedBlock)
                             .requires(block)
                             .requires(Items.HONEYCOMB)
-                            .group(getItemName(waxedBlock))
+                            .group(group)
                             .unlockedBy(getHasName(block), this.has(block))
                             .save(this.output, getConversionRecipeName(waxedBlock, Items.HONEYCOMB));
                     }
@@ -619,6 +624,7 @@ public abstract class RecipeProvider {
             .pattern(" M ")
             .pattern("M M")
             .pattern(" M ")
+            .group(getItemName(grateBlock))
             .unlockedBy(getHasName(material), this.has(material))
             .save(this.output);
     }
@@ -632,6 +638,17 @@ public abstract class RecipeProvider {
             .pattern("CBC")
             .pattern(" R ")
             .unlockedBy(getHasName(copperMaterial), this.has(copperMaterial))
+            .group(getItemName(copperBulb))
+            .save(this.output);
+    }
+
+    protected void waxedChiseled(final Block result, final Block material) {
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, result, 2)
+            .define('M', material)
+            .pattern(" M ")
+            .pattern(" M ")
+            .group(getItemName(result))
+            .unlockedBy(getHasName(material), this.has(material))
             .save(this.output);
     }
 

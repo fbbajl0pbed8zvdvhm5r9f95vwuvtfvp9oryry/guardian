@@ -430,7 +430,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                         level.broadcastEntityEvent(this, (byte)67);
                         this.hurtServer(level, this.damageSources().drown(), 2.0F);
                     }
-                } else if (this.getAirSupply() < this.getMaxAirSupply() && !this.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS)) {
+                } else if (this.getAirSupply() < this.getMaxAirSupply() && MobEffectUtil.shouldEffectsRefillAirsupply(this)) {
                     this.setAirSupply(this.increaseAirSupply(this.getAirSupply()));
                 }
 
@@ -1384,7 +1384,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             if (this instanceof ServerPlayer player) {
                 player.awardStat(Stats.ITEM_USED.get(protectionItem.getItem()));
                 CriteriaTriggers.USED_TOTEM.trigger(player, protectionItem);
-                this.gameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                protectionItem.causeUseVibration(this, GameEvent.ITEM_INTERACT_FINISH);
             }
 
             this.setHealth(1.0F);
@@ -3379,7 +3379,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             if (!this.level().isClientSide()) {
                 this.setLivingEntityFlag(1, true);
                 this.setLivingEntityFlag(2, hand == InteractionHand.OFF_HAND);
-                this.gameEvent(GameEvent.ITEM_INTERACT_START);
+                this.useItem.causeUseVibration(this, GameEvent.ITEM_INTERACT_START);
                 if (this.useItem.has(DataComponents.KINETIC_WEAPON)) {
                     this.recentKineticEnemies = new Object2LongOpenHashMap<>();
                 }
@@ -3490,7 +3490,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             this.recentKineticEnemies = null;
             this.setLivingEntityFlag(1, false);
             if (wasUsingItem) {
-                this.gameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                this.useItem.causeUseVibration(this, GameEvent.ITEM_INTERACT_FINISH);
             }
         }
 

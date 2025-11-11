@@ -29,8 +29,8 @@ public class FurnaceRecipeBookComponent extends RecipeBookComponent<AbstractFurn
     }
 
     @Override
-    protected void initFilterButtonTextures() {
-        this.filterButton.initTextureValues(FILTER_SPRITES);
+    protected WidgetSprites getFilterButtonTextures() {
+        return FILTER_SPRITES;
     }
 
     @Override

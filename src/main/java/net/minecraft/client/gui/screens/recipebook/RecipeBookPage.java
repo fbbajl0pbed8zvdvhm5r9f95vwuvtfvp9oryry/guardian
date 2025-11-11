@@ -10,7 +10,8 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.StateSwitchingButton;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
@@ -31,14 +32,18 @@ public class RecipeBookPage {
     private static final WidgetSprites PAGE_BACKWARD_SPRITES = new WidgetSprites(
         Identifier.withDefaultNamespace("recipe_book/page_backward"), Identifier.withDefaultNamespace("recipe_book/page_backward_highlighted")
     );
+    private static final Component NEXT_PAGE_TEXT = Component.translatable("gui.recipebook.next_page");
+    private static final Component PREVIOUS_PAGE_TEXT = Component.translatable("gui.recipebook.previous_page");
+    private static final int TURN_PAGE_SPRITE_WIDTH = 12;
+    private static final int TURN_PAGE_SPRITE_HEIGHT = 17;
     private final List<RecipeButton> buttons = Lists.newArrayListWithCapacity(20);
     private @Nullable RecipeButton hoveredButton;
     private final OverlayRecipeComponent overlay;
     private Minecraft minecraft;
     private final RecipeBookComponent<?> parent;
     private List<RecipeCollection> recipeCollections = ImmutableList.of();
-    private StateSwitchingButton forwardButton;
-    private StateSwitchingButton backButton;
+    private @Nullable ImageButton forwardButton;
+    private @Nullable ImageButton backButton;
     private int totalPages;
     private int currentPage;
     private ClientRecipeBook recipeBook;
@@ -63,10 +68,10 @@ public class RecipeBookPage {
             this.buttons.get(i).setPosition(xo + 11 + 25 * (i % 5), yo + 31 + 25 * (i / 5));
         }
 
-        this.forwardButton = new StateSwitchingButton(xo + 93, yo + 137, 12, 17, false);
-        this.forwardButton.initTextureValues(PAGE_FORWARD_SPRITES);
-        this.backButton = new StateSwitchingButton(xo + 38, yo + 137, 12, 17, true);
-        this.backButton.initTextureValues(PAGE_BACKWARD_SPRITES);
+        this.forwardButton = new ImageButton(xo + 93, yo + 137, 12, 17, PAGE_FORWARD_SPRITES, button -> this.updateArrowButtons(), NEXT_PAGE_TEXT);
+        this.forwardButton.setTooltip(Tooltip.create(NEXT_PAGE_TEXT));
+        this.backButton = new ImageButton(xo + 38, yo + 137, 12, 17, PAGE_BACKWARD_SPRITES, button -> this.updateArrowButtons(), PREVIOUS_PAGE_TEXT);
+        this.backButton.setTooltip(Tooltip.create(PREVIOUS_PAGE_TEXT));
     }
 
     public void updateCollections(final List<RecipeCollection> recipeCollections, final boolean resetPage, final boolean isFiltering) {
@@ -99,15 +104,20 @@ public class RecipeBookPage {
     }
 
     private void updateArrowButtons() {
-        this.forwardButton.visible = this.totalPages > 1 && this.currentPage < this.totalPages - 1;
-        this.backButton.visible = this.totalPages > 1 && this.currentPage > 0;
+        if (this.forwardButton != null) {
+            this.forwardButton.visible = this.totalPages > 1 && this.currentPage < this.totalPages - 1;
+        }
+
+        if (this.backButton != null) {
+            this.backButton.visible = this.totalPages > 1 && this.currentPage > 0;
+        }
     }
 
     public void render(final GuiGraphics graphics, final int xo, final int yo, final int mouseX, final int mouseY, final float a) {
         if (this.totalPages > 1) {
-            Component pageMsg = Component.translatable("gui.recipebook.page", this.currentPage + 1, this.totalPages);
-            int pWidth = this.minecraft.font.width(pageMsg);
-            graphics.drawString(this.minecraft.font, pageMsg, xo - pWidth / 2 + 73, yo + 141, -1);
+            Component pageNumbers = Component.translatable("gui.recipebook.page", this.currentPage + 1, this.totalPages);
+            int pWidth = this.minecraft.font.width(pageNumbers);
+            graphics.drawString(this.minecraft.font, pageNumbers, xo - pWidth / 2 + 73, yo + 141, -1);
         }
 
         this.hoveredButton = null;
@@ -119,8 +129,14 @@ public class RecipeBookPage {
             }
         }
 
-        this.backButton.render(graphics, mouseX, mouseY, a);
-        this.forwardButton.render(graphics, mouseX, mouseY, a);
+        if (this.forwardButton != null) {
+            this.forwardButton.render(graphics, mouseX, mouseY, a);
+        }
+
+        if (this.backButton != null) {
+            this.backButton.render(graphics, mouseX, mouseY, a);
+        }
+
         graphics.nextStratum();
         this.overlay.render(graphics, mouseX, mouseY, a);
     }
@@ -210,8 +226,6 @@ public class RecipeBookPage {
     }
 
     protected void listButtons(final Consumer<AbstractWidget> buttonConsumer) {
-        buttonConsumer.accept(this.forwardButton);
-        buttonConsumer.accept(this.backButton);
         this.buttons.forEach(buttonConsumer);
     }
 }

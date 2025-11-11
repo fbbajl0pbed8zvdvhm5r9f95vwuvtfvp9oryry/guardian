@@ -31,7 +31,11 @@ public class DebugEntryLocalDifficulty implements DebugScreenEntry {
                 DifficultyInstance localDifficulty = new DifficultyInstance(serverLevel.getDifficulty(), serverLevel.getDayTime(), localTime, moonBrightness);
                 displayer.addLine(
                     String.format(
-                        Locale.ROOT, "Local Difficulty: %.2f // %.2f", localDifficulty.getEffectiveDifficulty(), localDifficulty.getSpecialMultiplier()
+                        Locale.ROOT,
+                        "Local Difficulty: %.2f // %.2f (Day %d)",
+                        localDifficulty.getEffectiveDifficulty(),
+                        localDifficulty.getSpecialMultiplier(),
+                        serverLevel.getDayCount()
                     )
                 );
             }

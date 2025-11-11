@@ -1,5 +1,6 @@
 package net.minecraft.client.resources.model;
 
+import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +13,7 @@ import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -22,9 +24,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class AtlasManager implements AutoCloseable, PreparableReloadListener, MaterialSet {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final List<AtlasManager.AtlasConfig> KNOWN_ATLASES = List.of(
         new AtlasManager.AtlasConfig(Sheets.ARMOR_TRIMS_SHEET, AtlasIds.ARMOR_TRIMS, false),
         new AtlasManager.AtlasConfig(Sheets.BANNER_SHEET, AtlasIds.BANNER_PATTERNS, false),
@@ -136,7 +140,28 @@ public class AtlasManager implements AutoCloseable, PreparableReloadListener, Ma
             }));
         return pendingStitches.allReadyToUpload
             .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(unused -> this.materialLookup = pendingStitches.joinAndUpload(), reloadExecutor);
+            .thenAcceptAsync(unused -> this.updateSpriteMaps(pendingStitches), reloadExecutor);
+    }
+
+    private void updateSpriteMaps(final AtlasManager.PendingStitchResults pendingStitches) {
+        this.materialLookup = pendingStitches.joinAndUpload();
+        Map<Identifier, TextureAtlasSprite> globalSpriteLookup = new HashMap<>();
+        this.materialLookup
+            .forEach(
+                (material, sprite) -> {
+                    if (!material.texture().equals(MissingTextureAtlasSprite.getLocation())) {
+                        TextureAtlasSprite previous = globalSpriteLookup.putIfAbsent(material.texture(), sprite);
+                        if (previous != null) {
+                            LOGGER.warn(
+                                "Duplicate sprite {} from atlas {}, already defined in atlas {}. This will be rejected in a future version",
+                                material.texture(),
+                                material.atlasLocation(),
+                                previous.atlasLocation()
+                            );
+                        }
+                    }
+                }
+            );
     }
 
     @Environment(EnvType.CLIENT)

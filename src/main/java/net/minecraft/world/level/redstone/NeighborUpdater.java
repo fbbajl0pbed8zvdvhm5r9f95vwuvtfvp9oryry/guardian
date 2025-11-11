@@ -17,15 +17,11 @@ import org.jspecify.annotations.Nullable;
 public interface NeighborUpdater {
     Direction[] UPDATE_ORDER = new Direction[]{Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH};
 
-    void shapeUpdate(
-        final Direction direction, final BlockState neighborState, final BlockPos pos, final BlockPos neighborPos, final int updateFlags, final int updateLimit
-    );
+    void shapeUpdate(Direction direction, BlockState neighborState, BlockPos pos, BlockPos neighborPos, @Block.UpdateFlags int updateFlags, int updateLimit);
 
-    void neighborChanged(final BlockPos pos, final Block changedBlock, final @Nullable Orientation orientation);
+    void neighborChanged(BlockPos pos, Block changedBlock, @Nullable Orientation orientation);
 
-    void neighborChanged(
-        final BlockState state, final BlockPos pos, final Block changedBlock, final @Nullable Orientation orientation, final boolean movedByPiston
-    );
+    void neighborChanged(BlockState state, BlockPos pos, Block changedBlock, @Nullable Orientation orientation, boolean movedByPiston);
 
     default void updateNeighborsAtExceptFromFacing(
         final BlockPos pos, final Block block, final @Nullable Direction skipDirection, final @Nullable Orientation orientation

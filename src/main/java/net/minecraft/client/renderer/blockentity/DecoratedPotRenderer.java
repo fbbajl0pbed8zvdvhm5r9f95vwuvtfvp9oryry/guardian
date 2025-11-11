@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.EnumSet;
 import java.util.Optional;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -240,11 +240,11 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         );
     }
 
-    public void getExtents(final Set<Vector3f> result) {
+    public void getExtents(final Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
-        this.neck.getExtentsForGui(poseStack, result);
-        this.top.getExtentsForGui(poseStack, result);
-        this.bottom.getExtentsForGui(poseStack, result);
+        this.neck.getExtentsForGui(poseStack, output);
+        this.top.getExtentsForGui(poseStack, output);
+        this.bottom.getExtentsForGui(poseStack, output);
     }
 }
 

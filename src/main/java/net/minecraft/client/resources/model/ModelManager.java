@@ -326,8 +326,8 @@ public class ModelManager implements PreparableReloadListener {
         return true;
     }
 
-    public Supplier<SpecialBlockModelRenderer> specialBlockModelRenderer() {
-        return () -> this.specialBlockModelRenderer;
+    public SpecialBlockModelRenderer specialBlockModelRenderer() {
+        return this.specialBlockModelRenderer;
     }
 
     public Supplier<EntityModelSet> entityModels() {

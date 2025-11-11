@@ -210,6 +210,7 @@ import net.minecraft.util.datafix.fixes.OptionsKeyLwjgl3Fix;
 import net.minecraft.util.datafix.fixes.OptionsKeyTranslationFix;
 import net.minecraft.util.datafix.fixes.OptionsLowerCaseLanguageFix;
 import net.minecraft.util.datafix.fixes.OptionsMenuBlurrinessFix;
+import net.minecraft.util.datafix.fixes.OptionsMusicToastFix;
 import net.minecraft.util.datafix.fixes.OptionsProgrammerArtFix;
 import net.minecraft.util.datafix.fixes.OptionsRenameFieldFix;
 import net.minecraft.util.datafix.fixes.OptionsSetGraphicsPresetToCustomFix;
@@ -1584,6 +1585,8 @@ public class DataFixers {
         fixerUpper.addFixer(new WorldBorderWarningTimeFix(v4657));
         Schema v4658 = fixerUpper.addSchema(4658, SAME_NAMESPACED);
         fixerUpper.addFixer(new GameRuleRegistryFix(v4658));
+        Schema v4661 = fixerUpper.addSchema(4661, SAME_NAMESPACED);
+        fixerUpper.addFixer(new OptionsMusicToastFix(v4661, false));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

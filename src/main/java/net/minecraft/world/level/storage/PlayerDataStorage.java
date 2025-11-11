@@ -61,7 +61,7 @@ public class PlayerDataStorage {
     }
 
     private Optional<CompoundTag> load(final NameAndId nameAndId, final String suffix) {
-        File realFile = new File(this.playerDir, nameAndId.id().toString() + suffix);
+        File realFile = new File(this.playerDir, nameAndId.id() + suffix);
         if (realFile.exists() && realFile.isFile()) {
             try {
                 return Optional.of(NbtIo.readCompressed(realFile.toPath(), NbtAccounter.unlimitedHeap()));

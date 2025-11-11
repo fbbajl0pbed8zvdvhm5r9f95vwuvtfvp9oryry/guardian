@@ -25,6 +25,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class ModelBlockRenderer {
@@ -179,7 +180,7 @@ public class ModelBlockRenderer {
         final int overlayCoords
     ) {
         for (BakedQuad quad : quads) {
-            calculateShape(level, state, pos, quad.vertices(), quad.direction(), storage);
+            calculateShape(level, state, pos, quad, storage);
             storage.calculate(level, state, pos, quad.direction(), quad.shade());
             this.putQuadData(level, state, pos, builder, poseStack.last(), quad, storage, overlayCoords);
         }
@@ -218,16 +219,11 @@ public class ModelBlockRenderer {
             b = 1.0F;
         }
 
-        builder.putBulkData(pose, quad, renderStorage.brightness, r, g, b, 1.0F, renderStorage.lightmap, overlayCoords, true);
+        builder.putBulkData(pose, quad, renderStorage.brightness, r, g, b, 1.0F, renderStorage.lightmap, overlayCoords);
     }
 
     private static void calculateShape(
-        final BlockAndTintGetter level,
-        final BlockState state,
-        final BlockPos pos,
-        final int[] vertices,
-        final Direction direction,
-        final ModelBlockRenderer.CommonRenderStorage storage
+        final BlockAndTintGetter level, final BlockState state, final BlockPos pos, final BakedQuad quad, final ModelBlockRenderer.CommonRenderStorage storage
     ) {
         float minX = 32.0F;
         float minY = 32.0F;
@@ -237,9 +233,10 @@ public class ModelBlockRenderer {
         float maxZ = -32.0F;
 
         for (int i = 0; i < 4; i++) {
-            float x = Float.intBitsToFloat(vertices[i * 8]);
-            float y = Float.intBitsToFloat(vertices[i * 8 + 1]);
-            float z = Float.intBitsToFloat(vertices[i * 8 + 2]);
+            Vector3fc position = quad.position(i);
+            float x = position.x();
+            float y = position.y();
+            float z = position.z();
             minX = Math.min(minX, x);
             minY = Math.min(minY, y);
             minZ = Math.min(minZ, z);
@@ -266,13 +263,13 @@ public class ModelBlockRenderer {
         float minEpsilon = 1.0E-4F;
         float maxEpsilon = 0.9999F;
 
-        storage.facePartial = switch (direction) {
+        storage.facePartial = switch (quad.direction()) {
             case DOWN, UP -> minX >= 1.0E-4F || minZ >= 1.0E-4F || maxX <= 0.9999F || maxZ <= 0.9999F;
             case NORTH, SOUTH -> minX >= 1.0E-4F || minY >= 1.0E-4F || maxX <= 0.9999F || maxY <= 0.9999F;
             case WEST, EAST -> minY >= 1.0E-4F || minZ >= 1.0E-4F || maxY <= 0.9999F || maxZ <= 0.9999F;
         };
 
-        storage.faceCubic = switch (direction) {
+        storage.faceCubic = switch (quad.direction()) {
             case DOWN -> minY == maxY && (minY < 1.0E-4F || state.isCollisionShapeFullBlock(level, pos));
             case UP -> minY == maxY && (maxY > 0.9999F || state.isCollisionShapeFullBlock(level, pos));
             case NORTH -> minZ == maxZ && (minZ < 1.0E-4F || state.isCollisionShapeFullBlock(level, pos));
@@ -296,7 +293,7 @@ public class ModelBlockRenderer {
     ) {
         for (BakedQuad quad : quads) {
             if (checkLight) {
-                calculateShape(level, state, pos, quad.vertices(), quad.direction(), shapeState);
+                calculateShape(level, state, pos, quad, shapeState);
                 BlockPos lightPos = shapeState.faceCubic ? shapeState.scratchPos.setWithOffset(pos, quad.direction()) : pos;
                 lightColor = shapeState.cache.getLightColor(state, level, lightPos);
             }

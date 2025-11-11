@@ -310,8 +310,8 @@ public class ItemBlockRenderTypes {
         map.put(Blocks.WAXED_OXIDIZED_COPPER_GRATE, cutout);
         map.put(Blocks.FIREFLY_BUSH, cutout);
         map.put(Blocks.CACTUS_FLOWER, cutout);
+        map.put(Blocks.BEACON, cutout);
         ChunkSectionLayer translucent = ChunkSectionLayer.TRANSLUCENT;
-        map.put(Blocks.BEACON, translucent);
         map.put(Blocks.ICE, translucent);
         map.put(Blocks.NETHER_PORTAL, translucent);
         map.put(Blocks.GLASS, translucent);

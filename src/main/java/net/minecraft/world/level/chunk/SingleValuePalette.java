@@ -12,9 +12,9 @@ public class SingleValuePalette<T> implements Palette<T> {
     private @Nullable T value;
 
     public SingleValuePalette(final List<T> paletteEntries) {
-        if (paletteEntries.size() > 0) {
+        if (!paletteEntries.isEmpty()) {
             Validate.isTrue(paletteEntries.size() <= 1, "Can't initialize SingleValuePalette with %d values.", paletteEntries.size());
-            this.value = paletteEntries.get(0);
+            this.value = paletteEntries.getFirst();
         }
     }
 

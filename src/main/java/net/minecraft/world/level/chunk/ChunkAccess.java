@@ -124,7 +124,7 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeM
         return this.setBlockState(pos, state, 3);
     }
 
-    public abstract @Nullable BlockState setBlockState(BlockPos pos, BlockState state, final int flags);
+    public abstract @Nullable BlockState setBlockState(BlockPos pos, BlockState state, @Block.UpdateFlags int flags);
 
     public abstract void setBlockEntity(BlockEntity blockEntity);
 

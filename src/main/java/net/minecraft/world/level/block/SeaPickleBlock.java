@@ -145,7 +145,7 @@ public class SeaPickleBlock extends VegetationBlock implements SimpleWaterlogged
 
                 for (int startY = endY - 2; startY < endY; startY++) {
                     BlockPos position = new BlockPos(xStart + x, startY, pos.getZ() - zOffSet + z);
-                    if (position != pos && random.nextInt(6) == 0 && level.getBlockState(position).is(Blocks.WATER)) {
+                    if (!position.equals(pos) && random.nextInt(6) == 0 && level.getBlockState(position).is(Blocks.WATER)) {
                         BlockState belowState = level.getBlockState(position.below());
                         if (belowState.is(BlockTags.CORAL_BLOCKS)) {
                             level.setBlock(position, Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, random.nextInt(4) + 1), 3);

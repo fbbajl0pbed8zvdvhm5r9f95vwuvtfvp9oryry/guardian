@@ -22,7 +22,6 @@ import net.minecraft.world.level.levelgen.material.MaterialRuleList;
 import org.jspecify.annotations.Nullable;
 
 public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunction.ContextProvider {
-    private final NoiseSettings noiseSettings;
     private final int cellCountXZ;
     private final int cellCountY;
     private final int cellNoiseMinY;
@@ -104,7 +103,6 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         final Aquifer.FluidPicker globalFluidPicker,
         final Blender blender
     ) {
-        this.noiseSettings = noiseSettings;
         this.cellWidth = noiseSettings.getCellWidth();
         this.cellHeight = noiseSettings.getCellHeight();
         this.cellCountXZ = cellCountXZ;

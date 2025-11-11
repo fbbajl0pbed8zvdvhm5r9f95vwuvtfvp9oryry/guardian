@@ -387,6 +387,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private long clientTickCount;
     private final PacketProcessor packetProcessor;
     private final SimpleGizmoCollector perTickGizmos = new SimpleGizmoCollector();
+    private List<SimpleGizmoCollector.GizmoInstance> drainedLatestTickGizmos = new ArrayList<>();
 
     public Minecraft(final GameConfig gameConfig) {
         super("Client");
@@ -557,15 +558,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.playerSocialManager = new PlayerSocialManager(this, this.userApiService);
-        this.blockRenderer = new BlockRenderDispatcher(
-            this.modelManager.getBlockModelShaper(), this.atlasManager, this.modelManager.specialBlockModelRenderer(), this.blockColors
-        );
+        this.blockRenderer = new BlockRenderDispatcher(this.modelManager.getBlockModelShaper(), this.atlasManager, this.blockColors);
         this.resourceManager.registerReloadListener(this.blockRenderer);
         this.entityRenderDispatcher = new EntityRenderDispatcher(
             this,
             this.textureManager,
             this.itemModelResolver,
-            this.itemRenderer,
             this.mapRenderer,
             this.blockRenderer,
             this.atlasManager,
@@ -1242,18 +1240,19 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         int ticksToDo = this.deltaTracker.advanceTime(Util.getMillis(), advanceGameTime);
         ProfilerFiller profiler = Profiler.get();
         if (advanceGameTime) {
-            profiler.push("scheduledPacketProcessing");
-            this.packetProcessor.processQueuedPackets();
-            profiler.popPush("scheduledExecutables");
-            this.runAllTasks();
-            profiler.popPush("tick");
-            if (ticksToDo > 0) {
-                this.perTickGizmos.drainGizmos();
-                if (this.isLevelRunningNormally()) {
-                    profiler.push("textures");
-                    this.textureManager.tick();
-                    profiler.pop();
-                }
+            try (Gizmos.TemporaryCollection ignored = this.collectPerTickGizmos()) {
+                profiler.push("scheduledPacketProcessing");
+                this.packetProcessor.processQueuedPackets();
+                profiler.popPush("scheduledExecutables");
+                this.runAllTasks();
+                profiler.pop();
+            }
+
+            profiler.push("tick");
+            if (ticksToDo > 0 && this.isLevelRunningNormally()) {
+                profiler.push("textures");
+                this.textureManager.tick();
+                profiler.pop();
             }
 
             for (int i = 0; i < Math.min(10, ticksToDo); i++) {
@@ -1262,6 +1261,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 try (Gizmos.TemporaryCollection ignored = this.collectPerTickGizmos()) {
                     this.tick();
                 }
+            }
+
+            if (ticksToDo > 0 && (this.level == null || this.level.tickRateManager().runsNormally())) {
+                this.drainedLatestTickGizmos = this.perTickGizmos.drainGizmos();
             }
 
             profiler.pop();
@@ -2839,7 +2842,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public Collection<SimpleGizmoCollector.GizmoInstance> getPerTickGizmos() {
-        return this.perTickGizmos.getGizmos();
+        return this.drainedLatestTickGizmos;
     }
 
     @Environment(EnvType.CLIENT)

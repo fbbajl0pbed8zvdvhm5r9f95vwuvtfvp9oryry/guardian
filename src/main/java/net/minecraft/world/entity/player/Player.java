@@ -74,6 +74,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -818,6 +819,9 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void openHorseInventory(final AbstractHorse horse, final Container container) {
     }
 
+    public void openNautilusInventory(final AbstractNautilus nautilus, final Container container) {
+    }
+
     public OptionalInt openMenu(final @Nullable MenuProvider provider) {
         return OptionalInt.empty();
     }
@@ -979,7 +983,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                     boolean fullStrengthAttack = attackStrengthScale > 0.9F;
                     boolean knockbackAttack;
                     if (this.isSprinting() && fullStrengthAttack) {
-                        this.makeSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK);
+                        this.playServerSideSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK);
                         knockbackAttack = true;
                     } else {
                         knockbackAttack = false;
@@ -1211,8 +1215,12 @@ public abstract class Player extends Avatar implements ContainerUser {
 
         ItemStack weaponItem = this.getItemBySlot(slot);
         DamageSource damageSource = this.createAttackSource(weaponItem);
-        float magicBoost = this.getAttackStrengthScale(0.5F) * (this.getEnchantedDamage(target, baseDamage, damageSource) - baseDamage);
-        baseDamage *= this.baseDamageScaleFactor();
+        float magicBoost = this.getEnchantedDamage(target, baseDamage, damageSource) - baseDamage;
+        if (!this.isUsingItem() || this.getUsedItemHand().asEquipmentSlot() != slot) {
+            magicBoost *= this.getAttackStrengthScale(0.5F);
+            baseDamage *= this.baseDamageScaleFactor();
+        }
+
         if (dealsKnockback && this.deflectProjectile(target)) {
             return true;
         }

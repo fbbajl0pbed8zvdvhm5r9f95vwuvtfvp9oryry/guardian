@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
@@ -27,6 +28,7 @@ public class ChargeAttack extends Behavior<Animal> {
     private final float knockbackForce;
     private final double maxTargetDetectionDistance;
     private final double maxChargeDistance;
+    private final SoundEvent chargeSound;
     private Vec3 chargeVelocityVector;
     private Vec3 startPosition;
 
@@ -36,7 +38,8 @@ public class ChargeAttack extends Behavior<Animal> {
         final float speed,
         final float knockbackForce,
         final double maxChargeDistance,
-        final double maxTargetDetectionDistance
+        final double maxTargetDetectionDistance,
+        final SoundEvent chargeSound
     ) {
         super(ImmutableMap.of(MemoryModuleType.CHARGE_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT, MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT));
         this.timeBetweenAttacks = timeBetweenAttacks;
@@ -45,6 +48,7 @@ public class ChargeAttack extends Behavior<Animal> {
         this.knockbackForce = knockbackForce;
         this.maxChargeDistance = maxChargeDistance;
         this.maxTargetDetectionDistance = maxTargetDetectionDistance;
+        this.chargeSound = chargeSound;
         this.chargeVelocityVector = Vec3.ZERO;
         this.startPosition = Vec3.ZERO;
     }
@@ -78,6 +82,9 @@ public class ChargeAttack extends Behavior<Animal> {
         LivingEntity attackCandidate = brain.getMemory(MemoryModuleType.ATTACK_TARGET).get();
         Vec3 direction = attackCandidate.position().subtract(body.position()).normalize();
         this.chargeVelocityVector = direction.scale(this.speed);
+        if (this.canStillUse(level, body, timestamp)) {
+            body.playSound(this.chargeSound);
+        }
     }
 
     protected void tick(final ServerLevel level, final Animal body, final long timestamp) {

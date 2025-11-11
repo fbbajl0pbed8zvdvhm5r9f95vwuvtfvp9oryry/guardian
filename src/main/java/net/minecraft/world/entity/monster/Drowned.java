@@ -53,7 +53,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -222,15 +221,14 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    protected boolean shouldTravelInFluid(final FluidState fluidState) {
-        return this.isUnderWater() && this.wantsToSwim();
-    }
-
-    @Override
     protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
-        this.moveRelative(0.01F, input);
-        this.move(MoverType.SELF, this.getDeltaMovement());
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+        if (this.isUnderWater() && this.wantsToSwim()) {
+            this.moveRelative(0.01F, input);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
+        } else {
+            super.travelInWater(input, baseGravity, isFalling, oldY);
+        }
     }
 
     @Override

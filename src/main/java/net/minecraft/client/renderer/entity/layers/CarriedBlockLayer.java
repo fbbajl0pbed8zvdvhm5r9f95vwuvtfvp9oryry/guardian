@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EndermanModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EndermanRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -14,13 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class CarriedBlockLayer extends RenderLayer<EndermanRenderState, EndermanModel<EndermanRenderState>> {
-    private final BlockRenderDispatcher blockRenderer;
-
-    public CarriedBlockLayer(
-        final RenderLayerParent<EndermanRenderState, EndermanModel<EndermanRenderState>> renderer, final BlockRenderDispatcher blockRenderer
-    ) {
+    public CarriedBlockLayer(final RenderLayerParent<EndermanRenderState, EndermanModel<EndermanRenderState>> renderer) {
         super(renderer);
-        this.blockRenderer = blockRenderer;
     }
 
     public void submit(

@@ -67,6 +67,11 @@ public class CamelHusk extends Camel {
     }
 
     @Override
+    public boolean canFallInLove() {
+        return false;
+    }
+
+    @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.CAMEL_HUSK_DEATH;
     }
