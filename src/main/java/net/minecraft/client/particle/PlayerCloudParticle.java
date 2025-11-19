@@ -23,12 +23,12 @@ public class PlayerCloudParticle extends SingleQuadParticle {
         this.xd += g;
         this.yd += h;
         this.zd += i;
-        float k = 1.0F - (float)(Math.random() * 0.3F);
+        float k = 1.0F - this.random.nextFloat() * 0.3F;
         this.rCol = k;
         this.gCol = k;
         this.bCol = k;
         this.quadSize *= 1.875F;
-        int l = (int)(8.0 / (Math.random() * 0.8 + 0.3));
+        int l = (int)(8.0 / (this.random.nextFloat() * 0.8 + 0.3));
         this.lifetime = (int)Math.max(l * 2.5F, 1.0F);
         this.hasPhysics = false;
         this.setSpriteFromAge(spriteSet);

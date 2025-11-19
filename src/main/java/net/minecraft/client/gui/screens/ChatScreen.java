@@ -169,11 +169,12 @@ public class ChatScreen extends Screen {
         if (mouseButtonEvent.button() == 0) {
             int i = this.minecraft.getWindow().getGuiScaledHeight();
             ActiveTextCollector.ClickableStyleFinder clickableStyleFinder = new ActiveTextCollector.ClickableStyleFinder(
-                this.getFont(), (int)mouseButtonEvent.x(), (int)mouseButtonEvent.y()
-            );
+                    this.getFont(), (int)mouseButtonEvent.x(), (int)mouseButtonEvent.y()
+                )
+                .includeInsertions(this.insertionClickMode());
             this.minecraft.gui.getChat().captureClickableText(clickableStyleFinder, i, this.minecraft.gui.getGuiTicks(), true);
             Style style = clickableStyleFinder.result();
-            if (style != null && this.handleComponentClicked(style)) {
+            if (style != null && this.handleComponentClicked(style, this.insertionClickMode())) {
                 this.initial = this.input.getValue();
                 return true;
             }
@@ -182,9 +183,13 @@ public class ChatScreen extends Screen {
         return super.mouseClicked(mouseButtonEvent, bl);
     }
 
-    private boolean handleComponentClicked(Style style) {
+    private boolean insertionClickMode() {
+        return this.minecraft.hasShiftDown();
+    }
+
+    private boolean handleComponentClicked(Style style, boolean bl) {
         ClickEvent clickEvent = style.getClickEvent();
-        if (this.minecraft.hasShiftDown()) {
+        if (bl) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
@@ -240,7 +245,7 @@ public class ChatScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
-        this.minecraft.gui.getChat().render(guiGraphics, this.font, this.minecraft.gui.getGuiTicks(), i, j, true);
+        this.minecraft.gui.getChat().render(guiGraphics, this.font, this.minecraft.gui.getGuiTicks(), i, j, true, this.insertionClickMode());
         super.render(guiGraphics, i, j, f);
         this.commandSuggestions.render(guiGraphics, i, j);
     }

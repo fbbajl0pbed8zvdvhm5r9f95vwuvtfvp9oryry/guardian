@@ -26,11 +26,11 @@ public class FallingDustParticle extends SingleQuadParticle {
         this.bCol = i;
         float j = 0.9F;
         this.quadSize *= 0.67499995F;
-        int k = (int)(32.0 / (Math.random() * 0.8 + 0.2));
+        int k = (int)(32.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.lifetime = (int)Math.max(k * 0.9F, 1.0F);
         this.setSpriteFromAge(spriteSet);
-        this.rotSpeed = ((float)Math.random() - 0.5F) * 0.1F;
-        this.roll = (float)Math.random() * (float) (Math.PI * 2);
+        this.rotSpeed = (this.random.nextFloat() - 0.5F) * 0.1F;
+        this.roll = this.random.nextFloat() * (float) (Math.PI * 2);
     }
 
     @Override

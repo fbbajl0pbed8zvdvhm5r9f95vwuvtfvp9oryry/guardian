@@ -16,6 +16,8 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
@@ -80,7 +82,9 @@ public class SpriteLoader {
                 p = i;
             }
 
-            Stitcher<SpriteContents> stitcher = new Stitcher<>(j, j, p, p == 0 ? 0 : Minecraft.getInstance().options.maxAnisotropyBit().get());
+            Options options = Minecraft.getInstance().options;
+            int r = p != 0 && options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC ? options.maxAnisotropyBit().get() : 0;
+            Stitcher<SpriteContents> stitcher = new Stitcher<>(j, j, p, r);
 
             for (SpriteContents spriteContents2 : list) {
                 stitcher.registerSprite(spriteContents2);
@@ -102,20 +106,14 @@ public class SpriteLoader {
                 throw new ReportedException(crashReport);
             }
 
-            int r = Math.max(stitcher.getWidth(), this.minWidth);
-            int s = Math.max(stitcher.getHeight(), this.minHeight);
-            Map<Identifier, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, r, s);
+            int s = Math.max(stitcher.getWidth(), this.minWidth);
+            int t = Math.max(stitcher.getHeight(), this.minHeight);
+            Map<Identifier, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, s, t);
             TextureAtlasSprite textureAtlasSprite = map.get(MissingTextureAtlasSprite.getLocation());
-            CompletableFuture<Void> completableFuture;
-            if (p > 0) {
-                completableFuture = CompletableFuture.runAsync(
-                    () -> map.values().forEach(textureAtlasSpritex -> textureAtlasSpritex.contents().increaseMipLevel(p)), executor
-                );
-            } else {
-                completableFuture = CompletableFuture.completedFuture(null);
-            }
-
-            return new SpriteLoader.Preparations(r, s, p, textureAtlasSprite, map, completableFuture);
+            CompletableFuture<Void> completableFuture = CompletableFuture.runAsync(
+                () -> map.values().forEach(textureAtlasSpritex -> textureAtlasSpritex.contents().increaseMipLevel(p)), executor
+            );
+            return new SpriteLoader.Preparations(s, t, p, textureAtlasSprite, map, completableFuture);
         }
     }
 

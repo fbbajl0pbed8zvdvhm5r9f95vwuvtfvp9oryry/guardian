@@ -15,9 +15,9 @@ public class ExplodeParticle extends SingleQuadParticle {
         this.gravity = -0.1F;
         this.friction = 0.9F;
         this.sprites = spriteSet;
-        this.xd = g + (Math.random() * 2.0 - 1.0) * 0.05F;
-        this.yd = h + (Math.random() * 2.0 - 1.0) * 0.05F;
-        this.zd = i + (Math.random() * 2.0 - 1.0) * 0.05F;
+        this.xd = g + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
+        this.yd = h + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
+        this.zd = i + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
         float j = this.random.nextFloat() * 0.3F + 0.7F;
         this.rCol = j;
         this.gCol = j;

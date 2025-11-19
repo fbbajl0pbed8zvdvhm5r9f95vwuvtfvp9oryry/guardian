@@ -29,6 +29,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.entity.ClientAvatarState;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -59,7 +60,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Style;
@@ -75,20 +75,17 @@ import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.material.FogType;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -335,45 +332,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         if (entity != null) {
             if (this.minecraft.level != null && this.minecraft.player != null) {
                 Profiler.get().push("pick");
-                double d = this.minecraft.player.blockInteractionRange();
-                double e = this.minecraft.player.entityInteractionRange();
-                HitResult hitResult = this.pick(entity, d, e, f);
-                this.minecraft.hitResult = hitResult;
-                this.minecraft.crosshairPickEntity = hitResult instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
+                this.minecraft.hitResult = this.minecraft.player.raycastHitResult(f, entity);
+                this.minecraft.crosshairPickEntity = this.minecraft.hitResult instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
                 Profiler.get().pop();
             }
-        }
-    }
-
-    private HitResult pick(Entity entity, double d, double e, float f) {
-        double g = Math.max(d, e);
-        double h = Mth.square(g);
-        Vec3 vec3 = entity.getEyePosition(f);
-        HitResult hitResult = entity.pick(g, f, false);
-        double i = hitResult.getLocation().distanceToSqr(vec3);
-        if (hitResult.getType() != HitResult.Type.MISS) {
-            h = i;
-            g = Math.sqrt(h);
-        }
-
-        Vec3 vec32 = entity.getViewVector(f);
-        Vec3 vec33 = vec3.add(vec32.x * g, vec32.y * g, vec32.z * g);
-        float j = 1.0F;
-        AABB aABB = entity.getBoundingBox().expandTowards(vec32.scale(g)).inflate(1.0, 1.0, 1.0);
-        EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(entity, vec3, vec33, aABB, EntitySelector.CAN_BE_PICKED, h);
-        return entityHitResult != null && entityHitResult.getLocation().distanceToSqr(vec3) < i
-            ? filterHitResult(entityHitResult, vec3, e)
-            : filterHitResult(hitResult, vec3, d);
-    }
-
-    private static HitResult filterHitResult(HitResult hitResult, Vec3 vec3, double d) {
-        Vec3 vec32 = hitResult.getLocation();
-        if (!vec32.closerThan(vec3, d)) {
-            Vec3 vec33 = hitResult.getLocation();
-            Direction direction = Direction.getApproximateNearest(vec33.x - vec3.x, vec33.y - vec3.y, vec33.z - vec3.z);
-            return BlockHitResult.miss(vec33, direction, BlockPos.containing(vec33));
-        } else {
-            return hitResult;
         }
     }
 
@@ -524,7 +486,8 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                     this.minecraft.level == null ? 0L : this.minecraft.level.getGameTime(),
                     deltaTracker,
                     this.minecraft.options.getMenuBackgroundBlurriness(),
-                    this.mainCamera
+                    this.mainCamera,
+                    this.minecraft.options.textureFiltering().get() == TextureFilteringMethod.RGSS
                 );
             boolean bl2 = this.minecraft.isGameLoadFinished();
             int i = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());

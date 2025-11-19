@@ -45,6 +45,7 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.PrioritizeChunkUpdates;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -625,15 +626,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 double f = vec3.z();
                 profilerFiller.push("terrain");
                 if (this.chunkLayerSampler == null) {
+                    int i = this.minecraft.options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC
+                        ? this.minecraft.options.maxAnisotropyValue()
+                        : 1;
                     this.chunkLayerSampler = RenderSystem.getDevice()
-                        .createSampler(
-                            AddressMode.CLAMP_TO_EDGE,
-                            AddressMode.CLAMP_TO_EDGE,
-                            FilterMode.LINEAR,
-                            FilterMode.LINEAR,
-                            this.minecraft.options.maxAnisotropyValue(),
-                            OptionalDouble.empty()
-                        );
+                        .createSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, i, OptionalDouble.empty());
                 }
 
                 ChunkSectionsToRender chunkSectionsToRender = this.prepareChunkRenders(matrix4f, d, e, f);
@@ -865,7 +862,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
             List<BlockEntity> list = renderSection.getSectionMesh().getRenderableBlockEntities();
-            if (!list.isEmpty()) {
+            if (!list.isEmpty() && !(renderSection.getVisibility(Util.getMillis()) < 0.3F)) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getBlockPos();
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos.asLong());

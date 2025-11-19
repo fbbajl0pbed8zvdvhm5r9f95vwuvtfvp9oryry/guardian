@@ -80,7 +80,6 @@ public class LevelStorageSource {
     public static final String TAG_DATA = "Data";
     private static final PathMatcher NO_SYMLINKS_ALLOWED = path -> false;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
-    private static final int UNCOMPRESSED_NBT_QUOTA = 104857600;
     private static final int DISK_SPACE_WARNING_THRESHOLD = 67108864;
     private final Path baseDir;
     private final Path backupDir;
@@ -206,7 +205,7 @@ public class LevelStorageSource {
     }
 
     static CompoundTag readLevelDataTagRaw(Path path) throws IOException {
-        return NbtIo.readCompressed(path, NbtAccounter.create(104857600L));
+        return NbtIo.readCompressed(path, NbtAccounter.uncompressedQuota());
     }
 
     static Dynamic<?> readLevelDataTagFixed(Path path, DataFixer dataFixer) throws IOException {
@@ -291,7 +290,7 @@ public class LevelStorageSource {
         SkipFields skipFields = new SkipFields(
             new FieldSelector("Data", CompoundTag.TYPE, "Player"), new FieldSelector("Data", CompoundTag.TYPE, "WorldGenSettings")
         );
-        NbtIo.parseCompressed(path, skipFields, NbtAccounter.create(104857600L));
+        NbtIo.parseCompressed(path, skipFields, NbtAccounter.uncompressedQuota());
         return skipFields.getResult();
     }
 

@@ -63,20 +63,23 @@ import net.minecraft.util.TickThrottler;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.HappyGhast;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
 import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Input;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
@@ -91,6 +94,9 @@ import net.minecraft.world.level.block.entity.TestBlockEntity;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -222,8 +228,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Override
     public void tick() {
-        this.tickClientLoadTimeout();
-        if (this.hasClientLoaded()) {
+        if (this.connection.hasClientLoaded()) {
             this.dropSpamThrottler.tick();
             super.tick();
             if (!this.lastSentInput.equals(this.input.keyPresses)) {
@@ -1223,6 +1228,58 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public Input getLastSentInput() {
         return this.lastSentInput;
+    }
+
+    public HitResult raycastHitResult(float f, Entity entity) {
+        ItemStack itemStack = this.getActiveItem();
+        AttackRange attackRange = itemStack.get(DataComponents.ATTACK_RANGE);
+        double d = this.blockInteractionRange();
+        HitResult hitResult = null;
+        if (attackRange != null) {
+            hitResult = attackRange.getClosesetHit(entity, f, EntitySelector.CAN_BE_PICKED);
+            if (hitResult instanceof BlockHitResult) {
+                hitResult = filterHitResult(hitResult, entity.getEyePosition(f), d);
+            }
+        }
+
+        if (hitResult == null || hitResult.getType() == HitResult.Type.MISS) {
+            double e = this.entityInteractionRange();
+            hitResult = pick(entity, d, e, f);
+        }
+
+        return hitResult;
+    }
+
+    private static HitResult pick(Entity entity, double d, double e, float f) {
+        double g = Math.max(d, e);
+        double h = Mth.square(g);
+        Vec3 vec3 = entity.getEyePosition(f);
+        HitResult hitResult = entity.pick(g, f, false);
+        double i = hitResult.getLocation().distanceToSqr(vec3);
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            h = i;
+            g = Math.sqrt(h);
+        }
+
+        Vec3 vec32 = entity.getViewVector(f);
+        Vec3 vec33 = vec3.add(vec32.x * g, vec32.y * g, vec32.z * g);
+        float j = 1.0F;
+        AABB aABB = entity.getBoundingBox().expandTowards(vec32.scale(g)).inflate(1.0, 1.0, 1.0);
+        EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(entity, vec3, vec33, aABB, EntitySelector.CAN_BE_PICKED, h);
+        return entityHitResult != null && entityHitResult.getLocation().distanceToSqr(vec3) < i
+            ? filterHitResult(entityHitResult, vec3, e)
+            : filterHitResult(hitResult, vec3, d);
+    }
+
+    private static HitResult filterHitResult(HitResult hitResult, Vec3 vec3, double d) {
+        Vec3 vec32 = hitResult.getLocation();
+        if (!vec32.closerThan(vec3, d)) {
+            Vec3 vec33 = hitResult.getLocation();
+            Direction direction = Direction.getApproximateNearest(vec33.x - vec3.x, vec33.y - vec3.y, vec33.z - vec3.z);
+            return BlockHitResult.miss(vec33, direction, BlockPos.containing(vec33));
+        } else {
+            return hitResult;
+        }
     }
 }
 

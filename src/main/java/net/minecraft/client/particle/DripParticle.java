@@ -127,7 +127,7 @@ public class DripParticle extends SingleQuadParticle {
     static class DripLandParticle extends DripParticle {
         DripLandParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, TextureAtlasSprite textureAtlasSprite) {
             super(clientLevel, d, e, f, fluid, textureAtlasSprite);
-            this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+            this.lifetime = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
         }
     }
 
@@ -265,6 +265,7 @@ public class DripParticle extends SingleQuadParticle {
             ClientLevel clientLevel, double d, double e, double f, Fluid fluid, ParticleOptions particleOptions, TextureAtlasSprite textureAtlasSprite
         ) {
             super(clientLevel, d, e, f, fluid, textureAtlasSprite);
+            this.lifetime = (int)(64.0 / (this.random.nextFloat() * 0.8 + 0.2));
             this.landParticle = particleOptions;
         }
 
@@ -280,12 +281,7 @@ public class DripParticle extends SingleQuadParticle {
     @Environment(EnvType.CLIENT)
     static class FallingParticle extends DripParticle {
         FallingParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, TextureAtlasSprite textureAtlasSprite) {
-            this(clientLevel, d, e, f, fluid, (int)(64.0 / (Math.random() * 0.8 + 0.2)), textureAtlasSprite);
-        }
-
-        FallingParticle(ClientLevel clientLevel, double d, double e, double f, Fluid fluid, int i, TextureAtlasSprite textureAtlasSprite) {
             super(clientLevel, d, e, f, fluid, textureAtlasSprite);
-            this.lifetime = i;
         }
 
         @Override
@@ -392,7 +388,7 @@ public class DripParticle extends SingleQuadParticle {
             RandomSource randomSource
         ) {
             DripParticle dripParticle = new DripParticle.DripLandParticle(clientLevel, d, e, f, Fluids.EMPTY, this.sprite.get(randomSource));
-            dripParticle.lifetime = (int)(128.0 / (Math.random() * 0.8 + 0.2));
+            dripParticle.lifetime = (int)(128.0 / (randomSource.nextFloat() * 0.8 + 0.2));
             dripParticle.setColor(0.522F, 0.408F, 0.082F);
             return dripParticle;
         }
@@ -493,7 +489,7 @@ public class DripParticle extends SingleQuadParticle {
             RandomSource randomSource
         ) {
             DripParticle dripParticle = new DripParticle.FallingParticle(clientLevel, d, e, f, Fluids.EMPTY, this.sprite.get(randomSource));
-            dripParticle.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+            dripParticle.lifetime = (int)(16.0 / (randomSource.nextFloat() * 0.8 + 0.2));
             dripParticle.gravity = 0.007F;
             dripParticle.setColor(0.92F, 0.782F, 0.72F);
             return dripParticle;
@@ -580,7 +576,7 @@ public class DripParticle extends SingleQuadParticle {
         ) {
             DripParticle dripParticle = new DripParticle.DripLandParticle(clientLevel, d, e, f, Fluids.EMPTY, this.sprite.get(randomSource));
             dripParticle.isGlowing = true;
-            dripParticle.lifetime = (int)(28.0 / (Math.random() * 0.8 + 0.2));
+            dripParticle.lifetime = (int)(28.0 / (randomSource.nextFloat() * 0.8 + 0.2));
             dripParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
             return dripParticle;
         }
@@ -605,8 +601,8 @@ public class DripParticle extends SingleQuadParticle {
             double i,
             RandomSource randomSource
         ) {
-            int j = (int)(64.0F / Mth.randomBetween(clientLevel.getRandom(), 0.1F, 0.9F));
-            DripParticle dripParticle = new DripParticle.FallingParticle(clientLevel, d, e, f, Fluids.EMPTY, j, this.sprite.get(randomSource));
+            DripParticle dripParticle = new DripParticle.FallingParticle(clientLevel, d, e, f, Fluids.EMPTY, this.sprite.get(randomSource));
+            dripParticle.lifetime = (int)(64.0F / Mth.randomBetween(dripParticle.random, 0.1F, 0.9F));
             dripParticle.gravity = 0.005F;
             dripParticle.setColor(0.32F, 0.5F, 0.22F);
             return dripParticle;

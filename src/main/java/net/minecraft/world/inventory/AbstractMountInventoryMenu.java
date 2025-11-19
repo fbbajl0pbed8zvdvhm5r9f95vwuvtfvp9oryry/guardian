@@ -28,7 +28,7 @@ public abstract class AbstractMountInventoryMenu extends AbstractContainerMenu {
         return !this.hasInventoryChanged(this.mountContainer)
             && this.mountContainer.stillValid(player)
             && this.mount.isAlive()
-            && player.canInteractWithEntity(this.mount, 4.0);
+            && player.isWithinEntityInteractionRange(this.mount, 4.0);
     }
 
     @Override

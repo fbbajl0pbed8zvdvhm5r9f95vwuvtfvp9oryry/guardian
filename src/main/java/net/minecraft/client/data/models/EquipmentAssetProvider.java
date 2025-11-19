@@ -32,7 +32,11 @@ public class EquipmentAssetProvider implements DataProvider {
             EquipmentClientInfo.builder()
                 .addHumanoidLayers(Identifier.withDefaultNamespace("leather"), true)
                 .addHumanoidLayers(Identifier.withDefaultNamespace("leather_overlay"), false)
-                .addLayers(EquipmentClientInfo.LayerType.HORSE_BODY, EquipmentClientInfo.Layer.leatherDyeable(Identifier.withDefaultNamespace("leather"), true))
+                .addLayers(
+                    EquipmentClientInfo.LayerType.HORSE_BODY,
+                    EquipmentClientInfo.Layer.leatherDyeable(Identifier.withDefaultNamespace("leather"), true),
+                    EquipmentClientInfo.Layer.leatherDyeable(Identifier.withDefaultNamespace("leather_overlay"), false)
+                )
                 .build()
         );
         biConsumer.accept(EquipmentAssets.CHAINMAIL, onlyHumanoid("chainmail"));

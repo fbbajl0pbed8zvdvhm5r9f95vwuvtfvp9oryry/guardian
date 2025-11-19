@@ -242,6 +242,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -436,7 +437,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.fixerUpper = DataFixers.getDataFixer();
         this.gameThread = Thread.currentThread();
         this.options = new Options(this, this.gameDirectory);
-        this.options.applyGraphicsPreset(this.options.graphicsPreset().get());
         this.debugEntries = new DebugScreenEntryList(this.gameDirectory);
         this.toastManager = new ToastManager(this, this.options);
         boolean bl = this.options.startedCleanly;
@@ -491,6 +491,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             (identifier, shaderType) -> this.getShaderManager().getShader(identifier, shaderType),
             gameConfig.game.renderDebugLabels
         );
+        this.options.applyGraphicsPreset(this.options.graphicsPreset().get());
         LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getEnabledExtensions()));
         this.mainRenderTarget = new MainTarget(this.window.getWidth(), this.window.getHeight());
         this.resourceManager = new ReloadableResourceManager(PackType.CLIENT_RESOURCES);
@@ -1636,7 +1637,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             switch (this.hitResult.getType()) {
                 case ENTITY:
-                    this.gameMode.attack(this.player, ((EntityHitResult)this.hitResult).getEntity());
+                    AttackRange attackRange = itemStack.get(DataComponents.ATTACK_RANGE);
+                    if (attackRange == null || attackRange.isInRange(this.player, this.hitResult.getLocation())) {
+                        this.gameMode.attack(this.player, ((EntityHitResult)this.hitResult).getEntity());
+                    }
                     break;
                 case BLOCK:
                     BlockHitResult blockHitResult = (BlockHitResult)this.hitResult;
@@ -1681,6 +1685,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                                 EntityHitResult entityHitResult = (EntityHitResult)this.hitResult;
                                 Entity entity = entityHitResult.getEntity();
                                 if (!this.level.getWorldBorder().isWithinBounds(entity.blockPosition())) {
+                                    return;
+                                }
+
+                                if (!this.player.isWithinEntityInteractionRange(entity, 0.0)) {
                                     return;
                                 }
 

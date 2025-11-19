@@ -2,12 +2,12 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.BoggedModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.skeleton.BoggedModel;
 import net.minecraft.client.renderer.entity.layers.SkeletonClothingLayer;
 import net.minecraft.client.renderer.entity.state.BoggedRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.monster.Bogged;
+import net.minecraft.world.entity.monster.skeleton.Bogged;
 
 @Environment(EnvType.CLIENT)
 public class BoggedRenderer extends AbstractSkeletonRenderer<Bogged, BoggedRenderState> {

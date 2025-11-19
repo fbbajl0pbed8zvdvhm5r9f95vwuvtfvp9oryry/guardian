@@ -59,12 +59,12 @@ import net.minecraft.world.entity.ai.sensing.Sensing;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -240,7 +240,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return entityType != EntityType.GHAST;
     }
 
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
+    public boolean canUseNonMeleeWeapon(ItemStack itemStack) {
         return false;
     }
 
@@ -605,7 +605,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     private double getApproximateAttributeWith(ItemStack itemStack, Holder<Attribute> holder, EquipmentSlot equipmentSlot) {
         double d = this.getAttributes().hasAttribute(holder) ? this.getAttributeBaseValue(holder) : 0.0;
         ItemAttributeModifiers itemAttributeModifiers = itemStack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        return itemAttributeModifiers.compute(d, equipmentSlot);
+        return itemAttributeModifiers.compute(holder, d, equipmentSlot);
     }
 
     public boolean canReplaceEqualItem(ItemStack itemStack, ItemStack itemStack2) {
@@ -842,7 +842,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
             @Override
             public boolean stillValid(Player player) {
-                return player.getVehicle() == Mob.this || player.canInteractWithEntity(Mob.this, 4.0);
+                return player.getVehicle() == Mob.this || player.isWithinEntityInteractionRange(Mob.this, 4.0);
             }
         };
     }
@@ -1310,10 +1310,22 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     public boolean isWithinMeleeAttackRange(LivingEntity livingEntity) {
-        return this.getAttackBoundingBox().intersects(livingEntity.getHitbox());
+        AttackRange attackRange = this.getActiveItem().get(DataComponents.ATTACK_RANGE);
+        double d;
+        double e;
+        if (attackRange == null) {
+            d = DEFAULT_ATTACK_REACH;
+            e = 0.0;
+        } else {
+            d = attackRange.effectiveMaxRange(this);
+            e = attackRange.effectiveMinRange(this);
+        }
+
+        AABB aABB = livingEntity.getHitbox();
+        return this.getAttackBoundingBox(d).intersects(aABB) && (e <= 0.0 || !this.getAttackBoundingBox(e).intersects(aABB));
     }
 
-    protected AABB getAttackBoundingBox() {
+    protected AABB getAttackBoundingBox(double d) {
         Entity entity = this.getVehicle();
         AABB aABB3;
         if (entity != null) {
@@ -1331,7 +1343,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             aABB3 = this.getBoundingBox();
         }
 
-        return aABB3.inflate(DEFAULT_ATTACK_REACH, 0.0, DEFAULT_ATTACK_REACH);
+        return aABB3.inflate(d, 0.0, d);
     }
 
     @Override

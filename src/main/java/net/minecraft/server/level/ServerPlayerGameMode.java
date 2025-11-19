@@ -148,7 +148,7 @@ public class ServerPlayerGameMode {
     }
 
     public void handleBlockBreakAction(BlockPos blockPos, ServerboundPlayerActionPacket.Action action, Direction direction, int i, int j) {
-        if (!this.player.canInteractWithBlock(blockPos, 1.0)) {
+        if (!this.player.isWithinBlockInteractionRange(blockPos, 1.0)) {
             this.debugLogging(blockPos, false, j, "too far");
         } else if (blockPos.getY() > i) {
             this.player.connection.send(new ClientboundBlockUpdatePacket(blockPos, this.level.getBlockState(blockPos)));

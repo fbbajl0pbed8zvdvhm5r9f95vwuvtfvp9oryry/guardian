@@ -181,7 +181,7 @@ public class MouseHandler {
             "Screen size",
             () -> String.format(
                 Locale.ROOT,
-                "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
+                "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %d",
                 window.getGuiScaledWidth(),
                 window.getGuiScaledHeight(),
                 window.getWidth(),

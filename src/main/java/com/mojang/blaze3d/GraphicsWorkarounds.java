@@ -40,11 +40,13 @@ public class GraphicsWorkarounds {
     private final WeakReference<GpuDevice> gpuDevice;
     private final boolean alwaysCreateFreshImmediateBuffer;
     private final boolean isGlOnDx12;
+    private final boolean isAmd;
 
     private GraphicsWorkarounds(GpuDevice gpuDevice) {
         this.gpuDevice = new WeakReference<>(gpuDevice);
         this.alwaysCreateFreshImmediateBuffer = isIntelGen11(gpuDevice);
         this.isGlOnDx12 = isGlOnDx12(gpuDevice);
+        this.isAmd = isAmd(gpuDevice);
     }
 
     public static GraphicsWorkarounds get(GpuDevice gpuDevice) {
@@ -62,6 +64,10 @@ public class GraphicsWorkarounds {
 
     public boolean isGlOnDx12() {
         return this.isGlOnDx12;
+    }
+
+    public boolean isAmd() {
+        return this.isAmd;
     }
 
     private static boolean isIntelGen11(GpuDevice gpuDevice) {
@@ -84,6 +90,10 @@ public class GraphicsWorkarounds {
     private static boolean isGlOnDx12(GpuDevice gpuDevice) {
         boolean bl = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64();
         return bl || gpuDevice.getRenderer().startsWith("D3D12");
+    }
+
+    private static boolean isAmd(GpuDevice gpuDevice) {
+        return gpuDevice.getRenderer().contains("AMD");
     }
 }
 

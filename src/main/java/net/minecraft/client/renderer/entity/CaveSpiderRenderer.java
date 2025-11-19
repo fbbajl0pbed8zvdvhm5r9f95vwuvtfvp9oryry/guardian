@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.monster.CaveSpider;
+import net.minecraft.world.entity.monster.spider.CaveSpider;
 
 @Environment(EnvType.CLIENT)
 public class CaveSpiderRenderer extends SpiderRenderer<CaveSpider> {

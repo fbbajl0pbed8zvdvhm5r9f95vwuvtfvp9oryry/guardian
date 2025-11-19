@@ -121,9 +121,10 @@ public interface ActiveTextCollector {
         private final int testX;
         private final int testY;
         private ActiveTextCollector.Parameters defaultParameters = INITIAL;
+        private boolean includeInsertions;
         private @Nullable Style result;
         private final Consumer<Style> styleScanner = style -> {
-            if (style.getClickEvent() != null) {
+            if (style.getClickEvent() != null || this.includeInsertions && style.getInsertion() != null) {
                 this.result = style;
             }
         };
@@ -158,6 +159,11 @@ public interface ActiveTextCollector {
             int n = this.font.width(component);
             int o = 9;
             this.defaultScrollingHelper(component, i, j, k, l, m, n, o, parameters);
+        }
+
+        public ActiveTextCollector.ClickableStyleFinder includeInsertions(boolean bl) {
+            this.includeInsertions = bl;
+            return this;
         }
 
         public @Nullable Style result() {

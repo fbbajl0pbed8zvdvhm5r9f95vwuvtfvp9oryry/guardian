@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.LevelBasedValue;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +18,7 @@ public record ApplyEntityImpulse(Vec3 direction, Vec3 coordinateScale, LevelBase
             )
             .apply(instance, ApplyEntityImpulse::new)
     );
+    private static final int POST_IMPULSE_CONTEXT_RESET_GRACE_TIME_TICKS = 10;
 
     @Override
     public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
@@ -25,6 +27,9 @@ public record ApplyEntityImpulse(Vec3 direction, Vec3 coordinateScale, LevelBase
         entity.addDeltaMovement(vec33);
         entity.hurtMarked = true;
         entity.needsSync = true;
+        if (entity instanceof Player player) {
+            player.applyPostImpulseGraceTime(10);
+        }
     }
 
     @Override

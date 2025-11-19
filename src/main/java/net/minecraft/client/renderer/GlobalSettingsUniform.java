@@ -15,10 +15,10 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class GlobalSettingsUniform implements AutoCloseable {
-    public static final int UBO_SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().get();
+    public static final int UBO_SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().putInt().get();
     private final GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Global Settings UBO", 136, UBO_SIZE);
 
-    public void update(int i, int j, double d, long l, DeltaTracker deltaTracker, int k, Camera camera) {
+    public void update(int i, int j, double d, long l, DeltaTracker deltaTracker, int k, Camera camera, boolean bl) {
         Vec3 vec3 = camera.position();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
@@ -32,6 +32,7 @@ public class GlobalSettingsUniform implements AutoCloseable {
                 .putFloat((float)d)
                 .putFloat(((float)(l % 24000L) + deltaTracker.getGameTimeDeltaPartialTick(false)) / 24000.0F)
                 .putInt(k)
+                .putInt(bl ? 1 : 0)
                 .get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
         }

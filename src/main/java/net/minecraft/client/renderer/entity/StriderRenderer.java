@@ -2,8 +2,8 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.StriderModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.strider.StriderModel;
 import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.StriderRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
