@@ -13,7 +13,7 @@ public class DustPlumeParticle extends BaseAshSmokeParticle {
 
     protected DustPlumeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, float j, SpriteSet spriteSet) {
         super(clientLevel, d, e, f, 0.7F, 0.6F, 0.7F, g, h + 0.15F, i, j, spriteSet, 0.5F, 7, 0.5F, false);
-        float k = (float)Math.random() * 0.2F;
+        float k = this.random.nextFloat() * 0.2F;
         this.rCol = ARGB.red(12235202) / 255.0F - k;
         this.gCol = ARGB.green(12235202) / 255.0F - k;
         this.bCol = ARGB.blue(12235202) / 255.0F - k;

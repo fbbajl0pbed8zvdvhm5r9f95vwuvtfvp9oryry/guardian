@@ -29,7 +29,7 @@ public class PortalParticle extends SingleQuadParticle {
         this.rCol = j * 0.9F;
         this.gCol = j * 0.3F;
         this.bCol = j;
-        this.lifetime = (int)(Math.random() * 10.0) + 40;
+        this.lifetime = (int)(this.random.nextFloat() * 10.0F) + 40;
     }
 
     @Override

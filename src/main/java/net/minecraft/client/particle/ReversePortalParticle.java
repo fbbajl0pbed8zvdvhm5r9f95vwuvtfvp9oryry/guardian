@@ -12,7 +12,7 @@ public class ReversePortalParticle extends PortalParticle {
     ReversePortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
         super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
         this.quadSize *= 1.5F;
-        this.lifetime = (int)(Math.random() * 2.0) + 60;
+        this.lifetime = (int)(this.random.nextFloat() * 2.0F) + 60;
     }
 
     @Override

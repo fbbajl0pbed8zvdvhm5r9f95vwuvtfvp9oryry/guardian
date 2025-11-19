@@ -166,9 +166,9 @@ public interface ByteBufCodecs {
         }
     };
     StreamCodec<ByteBuf, String> STRING_UTF8 = stringUtf8(32767);
-    StreamCodec<ByteBuf, Tag> TAG = tagCodec(() -> NbtAccounter.create(2097152L));
+    StreamCodec<ByteBuf, Tag> TAG = tagCodec(NbtAccounter::defaultQuota);
     StreamCodec<ByteBuf, Tag> TRUSTED_TAG = tagCodec(NbtAccounter::unlimitedHeap);
-    StreamCodec<ByteBuf, CompoundTag> COMPOUND_TAG = compoundTagCodec(() -> NbtAccounter.create(2097152L));
+    StreamCodec<ByteBuf, CompoundTag> COMPOUND_TAG = compoundTagCodec(NbtAccounter::defaultQuota);
     StreamCodec<ByteBuf, CompoundTag> TRUSTED_COMPOUND_TAG = compoundTagCodec(NbtAccounter::unlimitedHeap);
     StreamCodec<ByteBuf, Optional<CompoundTag>> OPTIONAL_COMPOUND_TAG = new StreamCodec<ByteBuf, Optional<CompoundTag>>() {
         public Optional<CompoundTag> decode(ByteBuf byteBuf) {
@@ -207,11 +207,6 @@ public interface ByteBufCodecs {
         }
     };
     StreamCodec<ByteBuf, PropertyMap> GAME_PROFILE_PROPERTIES = new StreamCodec<ByteBuf, PropertyMap>() {
-        private static final int MAX_PROPERTY_NAME_LENGTH = 64;
-        private static final int MAX_PROPERTY_VALUE_LENGTH = 32767;
-        private static final int MAX_PROPERTY_SIGNATURE_LENGTH = 1024;
-        private static final int MAX_PROPERTIES = 16;
-
         public PropertyMap decode(ByteBuf byteBuf) {
             int i = ByteBufCodecs.readCount(byteBuf, 16);
             Builder<String, Property> builder = ImmutableMultimap.builder();
@@ -329,7 +324,7 @@ public interface ByteBufCodecs {
     }
 
     static <T> StreamCodec<ByteBuf, T> fromCodec(Codec<T> codec) {
-        return fromCodec(codec, () -> NbtAccounter.create(2097152L));
+        return fromCodec(codec, NbtAccounter::defaultQuota);
     }
 
     static <T, B extends ByteBuf, V> StreamCodec.CodecOperation<B, T, V> fromCodec(DynamicOps<T> dynamicOps, Codec<V> codec) {
@@ -355,7 +350,7 @@ public interface ByteBufCodecs {
     }
 
     static <T> StreamCodec<RegistryFriendlyByteBuf, T> fromCodecWithRegistries(Codec<T> codec) {
-        return fromCodecWithRegistries(codec, () -> NbtAccounter.create(2097152L));
+        return fromCodecWithRegistries(codec, NbtAccounter::defaultQuota);
     }
 
     static <T> StreamCodec<RegistryFriendlyByteBuf, T> fromCodecWithRegistries(final Codec<T> codec, Supplier<NbtAccounter> supplier) {

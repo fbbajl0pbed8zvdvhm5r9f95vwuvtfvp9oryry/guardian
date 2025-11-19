@@ -2,8 +2,8 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.VexModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.vex.VexModel;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VexRenderState;

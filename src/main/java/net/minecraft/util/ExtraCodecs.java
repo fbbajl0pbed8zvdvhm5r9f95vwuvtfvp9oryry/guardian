@@ -194,15 +194,25 @@ public class ExtraCodecs {
         : Optional.empty();
     public static final Codec<BitSet> BIT_SET = Codec.LONG_STREAM
         .xmap(longStream -> BitSet.valueOf(longStream.toArray()), bitSet -> Arrays.stream(bitSet.toLongArray()));
+    public static final int MAX_PROPERTY_NAME_LENGTH = 64;
+    public static final int MAX_PROPERTY_VALUE_LENGTH = 32767;
+    public static final int MAX_PROPERTY_SIGNATURE_LENGTH = 1024;
+    public static final int MAX_PROPERTIES = 16;
     private static final Codec<Property> PROPERTY = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.STRING.fieldOf("name").forGetter(Property::name),
-                Codec.STRING.fieldOf("value").forGetter(Property::value),
-                Codec.STRING.lenientOptionalFieldOf("signature").forGetter(property -> Optional.ofNullable(property.signature()))
+                Codec.sizeLimitedString(64).fieldOf("name").forGetter(Property::name),
+                Codec.sizeLimitedString(32767).fieldOf("value").forGetter(Property::value),
+                Codec.sizeLimitedString(1024).optionalFieldOf("signature").forGetter(property -> Optional.ofNullable(property.signature()))
             )
             .apply(instance, (string, string2, optional) -> new Property(string, string2, optional.orElse(null)))
     );
-    public static final Codec<PropertyMap> PROPERTY_MAP = Codec.either(Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()), PROPERTY.listOf())
+    public static final Codec<PropertyMap> PROPERTY_MAP = Codec.either(
+            Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())
+                .validate(
+                    map -> map.size() > 16 ? DataResult.error(() -> "Cannot have more than 16 properties, but was " + map.size()) : DataResult.success(map)
+                ),
+            PROPERTY.sizeLimitedListOf(16)
+        )
         .xmap(either -> {
             Builder<String, Property> builder = ImmutableMultimap.builder();
             either.ifLeft(map -> map.forEach((string, list) -> {

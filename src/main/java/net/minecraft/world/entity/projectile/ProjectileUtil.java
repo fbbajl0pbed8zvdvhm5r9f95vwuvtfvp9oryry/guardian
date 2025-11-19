@@ -10,10 +10,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -33,14 +35,13 @@ public final class ProjectileUtil {
         return getHitResult(vec32, entity, predicate, vec3, level, computeMargin(entity), ClipContext.Block.COLLIDER);
     }
 
-    public static Collection<EntityHitResult> getHitEntitiesAlong(LivingEntity livingEntity, float f, float g, float h, Predicate<Entity> predicate) {
-        Vec3 vec3 = livingEntity.getHeadLookAngle();
-        Vec3 vec32 = livingEntity.getEyePosition();
-        Vec3 vec33 = vec32.add(vec3.scale(f));
-        double d = livingEntity.getKnownMovement().dot(vec3);
-        Vec3 vec34 = vec32.add(vec3.scale(g + Math.max(0.0, d)));
-        return getHitEntitiesAlong(livingEntity, vec32, vec33, predicate, vec34, h, ClipContext.Block.COLLIDER)
-            .map(blockHitResult -> List.of(), collection -> collection);
+    public static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(Entity entity, AttackRange attackRange, Predicate<Entity> predicate) {
+        Vec3 vec3 = entity.getHeadLookAngle();
+        Vec3 vec32 = entity.getEyePosition();
+        Vec3 vec33 = vec32.add(vec3.scale(attackRange.effectiveMinRange(entity)));
+        double d = entity.getKnownMovement().dot(vec3);
+        Vec3 vec34 = vec32.add(vec3.scale(attackRange.effectiveMaxRange(entity) + Math.max(0.0, d)));
+        return getHitEntitiesAlong(entity, vec32, vec33, predicate, vec34, attackRange.hitboxMargin(), ClipContext.Block.COLLIDER);
     }
 
     public static HitResult getHitResultOnMoveVector(Entity entity, Predicate<Entity> predicate, ClipContext.Block block) {

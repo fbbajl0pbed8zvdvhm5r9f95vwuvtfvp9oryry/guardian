@@ -54,10 +54,10 @@ public abstract class Particle {
 
     public Particle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
         this(clientLevel, d, e, f);
-        this.xd = g + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.yd = h + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.zd = i + (Math.random() * 2.0 - 1.0) * 0.4F;
-        double j = (Math.random() + Math.random() + 1.0) * 0.15F;
+        this.xd = g + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        this.yd = h + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        this.zd = i + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        double j = (this.random.nextFloat() + this.random.nextFloat() + 1.0F) * 0.15F;
         double k = Math.sqrt(this.xd * this.xd + this.yd * this.yd + this.zd * this.zd);
         this.xd = this.xd / k * j * 0.4F;
         this.yd = this.yd / k * j * 0.4F + 0.1F;

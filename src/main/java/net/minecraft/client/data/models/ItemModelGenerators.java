@@ -118,6 +118,14 @@ public class ItemModelGenerators {
         this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(identifier, BLANK_LAYER, itemTintSource));
     }
 
+    private void generateItemWithTintedBaseLayer(Item item, int i) {
+        Identifier identifier = TextureMapping.getItemTexture(item);
+        Identifier identifier2 = TextureMapping.getItemTexture(item, "_overlay");
+        Identifier identifier3 = ModelLocationUtils.getModelLocation(item);
+        ModelTemplates.TWO_LAYERED_ITEM.create(identifier3, TextureMapping.layered(identifier, identifier2), this.modelOutput);
+        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(identifier3, new Dye(i)));
+    }
+
     private List<RangeSelectItemModel.Entry> createCompassModels(Item item) {
         List<RangeSelectItemModel.Entry> list = new ArrayList<>();
         ItemModel.Unbaked unbaked = ItemModelUtils.plainModel(this.createFlatItemModel(item, "_16", ModelTemplates.FLAT_ITEM));
@@ -356,7 +364,7 @@ public class ItemModelGenerators {
         ItemModel.Unbaked unbaked2 = ItemModelUtils.plainModel(
             ModelTemplates.SPEAR_IN_HAND.create(item, TextureMapping.layer0(TextureMapping.getItemTexture(item, "_in_hand")), this.modelOutput)
         );
-        this.itemModelOutput.accept(item, createFlatModelDispatch(unbaked, unbaked2), new ClientItem.Properties(true, false, 1.9F));
+        this.itemModelOutput.accept(item, createFlatModelDispatch(unbaked, unbaked2), new ClientItem.Properties(true, false, 1.95F));
     }
 
     private void addPotionTint(Item item, Identifier identifier) {
@@ -708,7 +716,7 @@ public class ItemModelGenerators {
         this.generateTrimmableItem(Items.NETHERITE_CHESTPLATE, EquipmentAssets.NETHERITE, TRIM_PREFIX_CHESTPLATE, false);
         this.generateTrimmableItem(Items.NETHERITE_LEGGINGS, EquipmentAssets.NETHERITE, TRIM_PREFIX_LEGGINGS, false);
         this.generateTrimmableItem(Items.NETHERITE_BOOTS, EquipmentAssets.NETHERITE, TRIM_PREFIX_BOOTS, false);
-        this.generateDyedItem(Items.LEATHER_HORSE_ARMOR, -6265536);
+        this.generateItemWithTintedBaseLayer(Items.LEATHER_HORSE_ARMOR, -6265536);
         this.generateFlatItem(Items.ANGLER_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARCHER_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARMS_UP_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);

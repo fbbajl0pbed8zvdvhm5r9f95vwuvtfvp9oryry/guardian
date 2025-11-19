@@ -103,7 +103,7 @@ public class BehaviorUtils {
     }
 
     public static boolean isWithinAttackRange(Mob mob, LivingEntity livingEntity, int i) {
-        if (mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem projectileWeaponItem && mob.canFireProjectileWeapon(projectileWeaponItem)) {
+        if (mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem projectileWeaponItem && mob.canUseNonMeleeWeapon(mob.getMainHandItem())) {
             int j = projectileWeaponItem.getDefaultProjectileRange() - i;
             return mob.closerThan(livingEntity, j);
         } else {

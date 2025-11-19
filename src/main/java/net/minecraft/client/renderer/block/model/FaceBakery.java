@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.math.MatrixUtil;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.builders.UVPair;
@@ -75,7 +76,7 @@ public class FaceBakery {
         }
 
         Direction direction2 = calculateFacing(vector3fcs);
-        if (blockElementRotation == null) {
+        if (blockElementRotation == null && direction2 != null) {
             recalculateWinding(vector3fcs, ls, direction2);
         }
 
@@ -89,7 +90,7 @@ public class FaceBakery {
             ls[2],
             ls[3],
             blockElementFace.tintIndex(),
-            direction2,
+            Objects.requireNonNullElse(direction2, Direction.UP),
             textureAtlasSprite,
             bl,
             i
@@ -152,15 +153,15 @@ public class FaceBakery {
         vector3f.add(vector3fc);
     }
 
-    private static Direction calculateFacing(Vector3fc[] vector3fcs) {
+    private static @Nullable Direction calculateFacing(Vector3fc[] vector3fcs) {
         Vector3f vector3f = new Vector3f();
         GeometryUtils.normal(vector3fcs[0], vector3fcs[1], vector3fcs[2], vector3f);
         return findClosestDirection(vector3f);
     }
 
-    private static Direction findClosestDirection(Vector3f vector3f) {
+    private static @Nullable Direction findClosestDirection(Vector3f vector3f) {
         if (!vector3f.isFinite()) {
-            return Direction.UP;
+            return null;
         }
 
         Direction direction = null;
@@ -174,7 +175,7 @@ public class FaceBakery {
             }
         }
 
-        return direction == null ? Direction.UP : direction;
+        return direction;
     }
 
     private static void recalculateWinding(Vector3fc[] vector3fcs, long[] ls, Direction direction) {

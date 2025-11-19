@@ -375,7 +375,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 Component.translatable("advancements.adventure.spear_many_mobs.title"),
                 Component.translatable("advancements.adventure.spear_many_mobs.description"),
                 null,
-                AdvancementType.CHALLENGE,
+                AdvancementType.GOAL,
                 true,
                 true,
                 false

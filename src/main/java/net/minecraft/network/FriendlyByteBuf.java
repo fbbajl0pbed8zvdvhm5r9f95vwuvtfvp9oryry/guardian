@@ -69,7 +69,6 @@ import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 public class FriendlyByteBuf extends ByteBuf {
-    public static final int DEFAULT_NBT_QUOTA = 2097152;
     private final ByteBuf source;
     public static final short MAX_STRING_LENGTH = 32767;
     public static final int MAX_COMPONENT_STRING_LENGTH = 262144;
@@ -565,7 +564,7 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public static @Nullable CompoundTag readNbt(ByteBuf byteBuf) {
-        Tag tag = readNbt(byteBuf, NbtAccounter.create(2097152L));
+        Tag tag = readNbt(byteBuf, NbtAccounter.defaultQuota());
         if (tag != null && !(tag instanceof CompoundTag)) {
             throw new DecoderException("Not a compound tag: " + tag);
         } else {

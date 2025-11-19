@@ -3,6 +3,8 @@ package net.minecraft.world.item.component;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.Holder;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
@@ -24,9 +27,6 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public record KineticWeapon(
-    float minReach,
-    float maxReach,
-    float hitboxMargin,
     int contactCooldownTicks,
     int delayTicks,
     Optional<KineticWeapon.Condition> dismountConditions,
@@ -39,9 +39,6 @@ public record KineticWeapon(
 ) {
     public static final Codec<KineticWeapon> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("min_reach", 0.0F).forGetter(KineticWeapon::minReach),
-                ExtraCodecs.floatRange(0.0F, 128.0F).optionalFieldOf("max_reach", 3.0F).forGetter(KineticWeapon::maxReach),
-                ExtraCodecs.floatRange(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(KineticWeapon::hitboxMargin),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeapon::contactCooldownTicks),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("delay_ticks", 0).forGetter(KineticWeapon::delayTicks),
                 KineticWeapon.Condition.CODEC.optionalFieldOf("dismount_conditions").forGetter(KineticWeapon::dismountConditions),
@@ -55,12 +52,6 @@ public record KineticWeapon(
             .apply(instance, KineticWeapon::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, KineticWeapon> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.FLOAT,
-        KineticWeapon::minReach,
-        ByteBufCodecs.FLOAT,
-        KineticWeapon::maxReach,
-        ByteBufCodecs.FLOAT,
-        KineticWeapon::hitboxMargin,
         ByteBufCodecs.VAR_INT,
         KineticWeapon::contactCooldownTicks,
         ByteBufCodecs.VAR_INT,
@@ -117,25 +108,30 @@ public record KineticWeapon(
             Vec3 vec3 = livingEntity.getLookAngle();
             double d = vec3.dot(getMotion(livingEntity));
             float f = livingEntity instanceof Player ? 1.0F : 0.2F;
-            float g = livingEntity instanceof Player ? 1.0F : 0.5F;
+            AttackRange attackRange = livingEntity.entityAttackRange();
             double e = livingEntity.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
             boolean bl = false;
 
             for (EntityHitResult entityHitResult : ProjectileUtil.getHitEntitiesAlong(
-                livingEntity, g * this.minReach, g * this.maxReach, this.hitboxMargin, entityx -> PiercingWeapon.canHitEntity(livingEntity, entityx)
-            )) {
+                    livingEntity, attackRange, entityx -> PiercingWeapon.canHitEntity(livingEntity, entityx)
+                )
+                .map(blockHitResult -> List.of(), collection -> (Collection)collection)) {
                 Entity entity = entityHitResult.getEntity();
+                if (entity instanceof EnderDragonPart enderDragonPart) {
+                    entity = enderDragonPart.parentMob;
+                }
+
                 boolean bl2 = livingEntity.wasRecentlyStabbed(entity, this.contactCooldownTicks);
-                livingEntity.rememberStabbedEntity(entity);
                 if (!bl2) {
-                    double h = vec3.dot(getMotion(entity));
-                    double k = Math.max(0.0, d - h);
-                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().test(j, d, k, f);
-                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().test(j, d, k, f);
-                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().test(j, d, k, f);
+                    livingEntity.rememberStabbedEntity(entity);
+                    double g = vec3.dot(getMotion(entity));
+                    double h = Math.max(0.0, d - g);
+                    boolean bl3 = this.dismountConditions.isPresent() && this.dismountConditions.get().test(j, d, h, f);
+                    boolean bl4 = this.knockbackConditions.isPresent() && this.knockbackConditions.get().test(j, d, h, f);
+                    boolean bl5 = this.damageConditions.isPresent() && this.damageConditions.get().test(j, d, h, f);
                     if (bl3 || bl4 || bl5) {
-                        float l = (float)e + Mth.floor(k * this.damageMultiplier);
-                        bl |= livingEntity.stabAttack(equipmentSlot, entity, l, bl5, bl4, bl3);
+                        float k = (float)e + Mth.floor(h * this.damageMultiplier);
+                        bl |= livingEntity.stabAttack(equipmentSlot, entity, k, bl5, bl4, bl3);
                     }
                 }
             }
@@ -144,7 +140,7 @@ public record KineticWeapon(
                 this.makeHitSound(livingEntity);
                 livingEntity.level().broadcastEntityEvent(livingEntity, (byte)2);
                 if (livingEntity instanceof ServerPlayer serverPlayer) {
-                    CriteriaTriggers.SPEAR_MOBS_TRIGGER.trigger(serverPlayer, livingEntity.stabbedEntities());
+                    CriteriaTriggers.SPEAR_MOBS_TRIGGER.trigger(serverPlayer, livingEntity.stabbedEntities(entityx -> entityx instanceof LivingEntity));
                 }
             }
         }

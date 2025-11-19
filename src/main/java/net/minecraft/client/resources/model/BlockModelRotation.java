@@ -16,12 +16,14 @@ import org.joml.Matrix4fc;
 public class BlockModelRotation implements ModelState {
     private static final Map<OctahedralGroup, BlockModelRotation> BY_GROUP_ORDINAL = Util.makeEnumMap(OctahedralGroup.class, BlockModelRotation::new);
     public static final BlockModelRotation IDENTITY = get(OctahedralGroup.IDENTITY);
+    final OctahedralGroup orientation;
     final Transformation transformation;
     final Map<Direction, Matrix4fc> faceMapping = new EnumMap<>(Direction.class);
     final Map<Direction, Matrix4fc> inverseFaceMapping = new EnumMap<>(Direction.class);
     private final BlockModelRotation.WithUvLock withUvLock = new BlockModelRotation.WithUvLock(this);
 
     private BlockModelRotation(OctahedralGroup octahedralGroup) {
+        this.orientation = octahedralGroup;
         if (octahedralGroup != OctahedralGroup.IDENTITY) {
             this.transformation = new Transformation(new Matrix4f(octahedralGroup.transformation()));
         } else {
@@ -48,6 +50,11 @@ public class BlockModelRotation implements ModelState {
         return this.withUvLock;
     }
 
+    @Override
+    public String toString() {
+        return "simple[" + this.orientation.getSerializedName() + "]";
+    }
+
     @Environment(EnvType.CLIENT)
     record WithUvLock(BlockModelRotation parent) implements ModelState {
         @Override
@@ -63,6 +70,11 @@ public class BlockModelRotation implements ModelState {
         @Override
         public Matrix4fc inverseFaceTransformation(Direction direction) {
             return this.parent.inverseFaceMapping.getOrDefault(direction, NO_TRANSFORM);
+        }
+
+        @Override
+        public String toString() {
+            return "uvLocked[" + this.parent.orientation.getSerializedName() + "]";
         }
     }
 }

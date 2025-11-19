@@ -135,7 +135,9 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                 );
 
                 for (int l = 0; l < 8; l++) {
-                    level.addParticle(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
+                    level.addParticle(
+                        ParticleTypes.LARGE_SMOKE, i + level.random.nextFloat(), j + level.random.nextFloat(), k + level.random.nextFloat(), 0.0, 0.0, 0.0
+                    );
                 }
 
                 return true;

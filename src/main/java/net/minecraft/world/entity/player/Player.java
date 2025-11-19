@@ -72,17 +72,17 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Parrot;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
-import net.minecraft.world.entity.boss.EnderDragonPart;
+import net.minecraft.world.entity.animal.parrot.Parrot;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
-import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
+import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
@@ -139,7 +139,6 @@ public abstract class Player extends Avatar implements ContainerUser {
     private static final EntityDataAccessor<OptionalInt> DATA_SHOULDER_PARROT_RIGHT = SynchedEntityData.defineId(
         Player.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT
     );
-    public static final int CLIENT_LOADED_TIMEOUT_TIME = 60;
     private static final short DEFAULT_SLEEP_TIMER = 0;
     private static final float DEFAULT_EXPERIENCE_PROGRESS = 0.0F;
     private static final int DEFAULT_EXPERIENCE_LEVEL = 0;
@@ -155,8 +154,6 @@ public abstract class Player extends Avatar implements ContainerUser {
     public AbstractContainerMenu containerMenu;
     protected FoodData foodData = new FoodData();
     protected int jumpTriggerTime;
-    private boolean clientLoaded = false;
-    protected int clientLoadedTimeoutTimer = 60;
     public int takeXpDelay;
     private int sleepCounter = 0;
     protected boolean wasUnderwater;
@@ -1970,23 +1967,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         }
     }
 
-    public boolean hasClientLoaded() {
-        return this.clientLoaded || this.clientLoadedTimeoutTimer <= 0;
-    }
-
-    public void tickClientLoadTimeout() {
-        if (!this.clientLoaded) {
-            this.clientLoadedTimeoutTimer--;
-        }
-    }
-
-    public void setClientLoaded(boolean bl) {
-        this.clientLoaded = bl;
-        if (!this.clientLoaded) {
-            this.clientLoadedTimeoutTimer = 60;
-        }
-    }
-
     @Override
     public boolean hasContainerOpen(ContainerOpenersCounter containerOpenersCounter, BlockPos blockPos) {
         return containerOpenersCounter.isOwnContainer(this);
@@ -2005,16 +1985,21 @@ public abstract class Player extends Avatar implements ContainerUser {
         return this.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
     }
 
-    public boolean canInteractWithEntity(Entity entity, double d) {
-        return entity.isRemoved() ? false : this.canInteractWithEntity(entity.getBoundingBox(), d);
+    public boolean isWithinEntityInteractionRange(Entity entity, double d) {
+        return entity.isRemoved() ? false : this.isWithinEntityInteractionRange(entity.getBoundingBox(), d);
     }
 
-    public boolean canInteractWithEntity(AABB aABB, double d) {
+    public boolean isWithinEntityInteractionRange(AABB aABB, double d) {
         double e = this.entityInteractionRange() + d;
-        return aABB.distanceToSqr(this.getEyePosition()) < e * e;
+        double f = aABB.distanceToSqr(this.getEyePosition());
+        return f < e * e;
     }
 
-    public boolean canInteractWithBlock(BlockPos blockPos, double d) {
+    public boolean isWithinAttackRange(AABB aABB, double d) {
+        return this.entityAttackRange().isInRange(this, aABB, d);
+    }
+
+    public boolean isWithinBlockInteractionRange(BlockPos blockPos, double d) {
         double e = this.blockInteractionRange() + d;
         return new AABB(blockPos).distanceToSqr(this.getEyePosition()) < e * e;
     }
@@ -2022,10 +2007,14 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void setIgnoreFallDamageFromCurrentImpulse(boolean bl) {
         this.ignoreFallDamageFromCurrentImpulse = bl;
         if (bl) {
-            this.currentImpulseContextResetGraceTime = 40;
+            this.applyPostImpulseGraceTime(40);
         } else {
             this.currentImpulseContextResetGraceTime = 0;
         }
+    }
+
+    public void applyPostImpulseGraceTime(int i) {
+        this.currentImpulseContextResetGraceTime = Math.max(this.currentImpulseContextResetGraceTime, i);
     }
 
     public boolean isIgnoringFallDamageFromCurrentImpulse() {
@@ -2036,6 +2025,10 @@ public abstract class Player extends Avatar implements ContainerUser {
         if (this.currentImpulseContextResetGraceTime == 0) {
             this.resetCurrentImpulseContext();
         }
+    }
+
+    public boolean isInPostImpulseGraceTime() {
+        return this.currentImpulseContextResetGraceTime > 0;
     }
 
     public void resetCurrentImpulseContext() {

@@ -114,7 +114,9 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return this.access
-            .evaluate((level, blockPos) -> !this.isValidBlock(level.getBlockState(blockPos)) ? false : player.canInteractWithBlock(blockPos, 4.0), true);
+            .evaluate(
+                (level, blockPos) -> !this.isValidBlock(level.getBlockState(blockPos)) ? false : player.isWithinBlockInteractionRange(blockPos, 4.0), true
+            );
     }
 
     @Override

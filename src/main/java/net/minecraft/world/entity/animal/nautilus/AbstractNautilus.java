@@ -28,6 +28,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.SlotAccess;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.animal.Animal;
@@ -413,17 +415,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements HasCusto
             }
         }
 
-        if (this.isSaddled() && !player.isSecondaryUseActive() && !this.isFood(itemStack)) {
+        if (this.isTame() && !player.isSecondaryUseActive() && !this.isFood(itemStack)) {
             this.doPlayerRide(player);
             return InteractionResult.SUCCESS;
         } else {
-            InteractionResult interactionResult2 = super.mobInteract(player, interactionHand);
-            if (interactionResult2 == InteractionResult.PASS) {
-                this.openCustomInventoryScreen(player);
-                return InteractionResult.SUCCESS;
-            } else {
-                return interactionResult2;
-            }
+            return super.mobInteract(player, interactionHand);
         }
     }
 
@@ -518,6 +514,14 @@ public abstract class AbstractNautilus extends TamableAnimal implements HasCusto
 
     public int getInventoryColumns() {
         return 0;
+    }
+
+    protected boolean isMobControlled() {
+        return this.getFirstPassenger() instanceof Mob;
+    }
+
+    protected boolean isAggravated() {
+        return this.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT) || this.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET);
     }
 }
 

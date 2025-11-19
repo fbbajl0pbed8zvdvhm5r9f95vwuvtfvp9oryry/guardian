@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -361,7 +362,7 @@ public final class NaturalSpawner {
     public static void spawnMobsForChunkGeneration(ServerLevelAccessor serverLevelAccessor, Holder<Biome> holder, ChunkPos chunkPos, RandomSource randomSource) {
         MobSpawnSettings mobSpawnSettings = holder.value().getMobSettings();
         WeightedList<MobSpawnSettings.SpawnerData> weightedList = mobSpawnSettings.getMobs(MobCategory.CREATURE);
-        if (!weightedList.isEmpty()) {
+        if (!weightedList.isEmpty() && serverLevelAccessor.getLevel().getGameRules().get(GameRules.SPAWN_MOBS)) {
             int i = chunkPos.getMinBlockX();
             int j = chunkPos.getMinBlockZ();
 

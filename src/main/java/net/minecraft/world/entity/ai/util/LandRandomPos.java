@@ -32,6 +32,10 @@ public class LandRandomPos {
 
     public static @Nullable Vec3 getPosAway(PathfinderMob pathfinderMob, double d, double e, int i, Vec3 vec3) {
         Vec3 vec32 = pathfinderMob.position().subtract(vec3);
+        if (vec32.length() == 0.0) {
+            vec32 = new Vec3(pathfinderMob.getRandom().nextDouble() - 0.5, 0.0, pathfinderMob.getRandom().nextDouble() - 0.5);
+        }
+
         boolean bl = GoalUtils.mobRestricted(pathfinderMob, e);
         return getPosInDirection(pathfinderMob, d, e, i, vec32, bl);
     }

@@ -95,11 +95,12 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.DeathProtection;
 import net.minecraft.world.item.component.Weapon;
@@ -273,7 +274,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.equipment = this.createEquipment();
         this.blocksBuilding = true;
         this.reapplyPosition();
-        this.setYRot((float)(Math.random() * (float) (Math.PI * 2)));
+        this.setYRot(this.random.nextFloat() * (float) (Math.PI * 2));
         this.yHeadRot = this.getYRot();
         this.brain = this.makeBrain(EMPTY_BRAIN);
     }
@@ -1621,8 +1622,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             Vec3 vec3 = this.getDeltaMovement();
 
             while (e * e + f * f < 1.0E-5F) {
-                e = (Math.random() - Math.random()) * 0.01;
-                f = (Math.random() - Math.random()) * 0.01;
+                e = (this.random.nextDouble() - this.random.nextDouble()) * 0.01;
+                f = (this.random.nextDouble() - this.random.nextDouble()) * 0.01;
             }
 
             Vec3 vec32 = new Vec3(e, 0.0, f).normalize().scale(d);
@@ -2126,6 +2127,15 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     @Override
     public ItemStack getWeaponItem() {
         return this.getMainHandItem();
+    }
+
+    public AttackRange entityAttackRange() {
+        AttackRange attackRange = this.getActiveItem().get(DataComponents.ATTACK_RANGE);
+        return attackRange != null ? attackRange : AttackRange.defaultFor(this);
+    }
+
+    public ItemStack getActiveItem() {
+        return this.isUsingItem() ? this.getUseItem() : this.getMainHandItem();
     }
 
     public boolean isHolding(Item item) {
@@ -2734,8 +2744,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
-    public int stabbedEntities() {
-        return this.recentKineticEnemies == null ? 0 : this.recentKineticEnemies.size();
+    public int stabbedEntities(Predicate<Entity> predicate) {
+        return this.recentKineticEnemies == null ? 0 : (int)this.recentKineticEnemies.keySet().stream().filter(predicate).count();
     }
 
     public boolean stabAttack(EquipmentSlot equipmentSlot, Entity entity, float f, boolean bl, boolean bl2, boolean bl3) {
@@ -3385,7 +3395,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
     public void spawnItemParticles(ItemStack itemStack, int i) {
         for (int j = 0; j < i; j++) {
-            Vec3 vec3 = new Vec3((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+            Vec3 vec3 = new Vec3((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, 0.0);
             vec3 = vec3.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
             vec3 = vec3.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
             double d = -this.random.nextFloat() * 0.6 - 0.3;

@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,10 +91,10 @@ public class ChatComponent {
         return j;
     }
 
-    public void render(GuiGraphics guiGraphics, Font font, int i, int j, int k, boolean bl) {
+    public void render(GuiGraphics guiGraphics, Font font, int i, int j, int k, boolean bl, boolean bl2) {
         guiGraphics.pose().pushMatrix();
         this.render(
-            bl ? new ChatComponent.DrawingFocusedGraphicsAccess(guiGraphics, font, j, k) : new ChatComponent.DrawingBackgroundGraphicsAccess(guiGraphics),
+            bl ? new ChatComponent.DrawingFocusedGraphicsAccess(guiGraphics, font, j, k, bl2) : new ChatComponent.DrawingBackgroundGraphicsAccess(guiGraphics),
             guiGraphics.guiHeight(),
             i,
             bl
@@ -587,13 +588,15 @@ public class ChatComponent {
         private final int globalMouseY;
         private final Vector2f localMousePos = new Vector2f();
         private @Nullable Style hoveredStyle;
+        private final boolean changeCursorOnInsertions;
 
-        public DrawingFocusedGraphicsAccess(GuiGraphics guiGraphics, Font font, int i, int j) {
+        public DrawingFocusedGraphicsAccess(GuiGraphics guiGraphics, Font font, int i, int j, boolean bl) {
             this.graphics = guiGraphics;
             this.font = font;
             this.textRenderer = guiGraphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR, this);
             this.globalMouseX = i;
             this.globalMouseY = j;
+            this.changeCursorOnInsertions = bl;
             this.parameters = this.textRenderer.defaultParameters();
             this.updateLocalMousePos();
         }
@@ -622,6 +625,10 @@ public class ChatComponent {
         public boolean handleMessage(int i, float f, FormattedCharSequence formattedCharSequence) {
             this.hoveredStyle = null;
             this.textRenderer.accept(TextAlignment.LEFT, 0, i, this.parameters.withOpacity(f), formattedCharSequence);
+            if (this.changeCursorOnInsertions && this.hoveredStyle != null && this.hoveredStyle.getInsertion() != null) {
+                this.graphics.requestCursor(CursorTypes.POINTING_HAND);
+            }
+
             return this.hoveredStyle != null;
         }
 

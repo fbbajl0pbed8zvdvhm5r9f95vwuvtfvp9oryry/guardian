@@ -97,7 +97,7 @@ public interface Container extends Clearable, SlotProvider, Iterable<ItemStack> 
         if (level == null) {
             return false;
         } else {
-            return level.getBlockEntity(blockPos) != blockEntity ? false : player.canInteractWithBlock(blockPos, f);
+            return level.getBlockEntity(blockPos) != blockEntity ? false : player.isWithinBlockInteractionRange(blockPos, f);
         }
     }
 
