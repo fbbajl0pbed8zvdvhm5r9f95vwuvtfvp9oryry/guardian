@@ -1230,19 +1230,19 @@ public class TradeOffers {
         private final int price;
         private final float multiplier;
 
-        public BuyItemFactory(ItemConvertible item, int count, int maxUses, int experience) {
-            this(item, count, maxUses, experience, 1);
+        public BuyItemFactory(ItemConvertible item, int maxUses, int experience, int price) {
+            this(item, maxUses, experience, price, 1);
         }
 
         public BuyItemFactory(ItemConvertible item, int count, int maxUses, int experience, int price) {
             this(new TradedItem(item.asItem(), count), maxUses, experience, price);
         }
 
-        public BuyItemFactory(TradedItem stack, int maxUses, int experience, int price) {
+        public BuyItemFactory(TradedItem stack, int count, int maxUses, int experience) {
             this.stack = stack;
-            this.maxUses = maxUses;
-            this.experience = experience;
-            this.price = price;
+            this.maxUses = count;
+            this.experience = maxUses;
+            this.price = experience;
             this.multiplier = 0.05F;
         }
 

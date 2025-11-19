@@ -42,7 +42,7 @@ dependencies {
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.3.10")
     implementation("com.mojang:datafixerupper:9.0.19")
-    implementation("com.mojang:jtracy:1.0.36")
+    implementation("com.mojang:jtracy:1.0.37")
     implementation("com.mojang:logging:1.6.11")
     implementation("com.mojang:patchy:2.2.10")
     implementation("com.mojang:text2speech:1.18.11")
@@ -84,8 +84,8 @@ dependencies {
 
     if (os_name == "osx") {
         implementation("ca.weblite:java-objc-bridge:1.1")
-        implementation("com.mojang:jtracy:1.0.36:natives-macos")
-        implementation("com.mojang:jtracy:1.0.36:natives-macos-arm64")
+        implementation("com.mojang:jtracy:1.0.37:natives-macos")
+        implementation("com.mojang:jtracy:1.0.37:natives-macos-arm64")
         implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-aarch_64")
         implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-x86_64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
@@ -107,7 +107,7 @@ dependencies {
     }
 
     if (os_name == "linux") {
-        implementation("com.mojang:jtracy:1.0.36:natives-linux")
+        implementation("com.mojang:jtracy:1.0.37:natives-linux")
         implementation("io.netty:netty-transport-native-epoll:4.2.7.Final:linux-aarch_64")
         implementation("io.netty:netty-transport-native-epoll:4.2.7.Final:linux-x86_64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-linux")
@@ -121,7 +121,7 @@ dependencies {
     }
 
     if (os_name == "windows") {
-        implementation("com.mojang:jtracy:1.0.36:natives-windows")
+        implementation("com.mojang:jtracy:1.0.37:natives-windows")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-windows-x86")

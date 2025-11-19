@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -42,7 +42,7 @@ public abstract class PressableWidget extends ClickableWidget.InactivityIndicati
 
     protected abstract void drawIcon(DrawContext context, int mouseX, int mouseY, float deltaTicks);
 
-    protected void drawLabel(TextConsumer drawer) {
+    protected void drawLabel(DrawnTextConsumer drawer) {
         this.drawTextWithMargin(drawer, this.getMessage(), 2);
     }
 

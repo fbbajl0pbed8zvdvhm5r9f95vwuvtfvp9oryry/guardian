@@ -18,7 +18,7 @@ public class SquidInkParticle extends AnimatedParticle {
         this.scale = 0.5F;
         this.setAlpha(1.0F);
         this.setColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color));
-        this.maxAge = (int)(this.scale * 12.0F / (Math.random() * 0.8F + 0.2F));
+        this.maxAge = (int)(this.scale * 12.0F / (this.random.nextFloat() * 0.8F + 0.2F));
         this.updateSprite(spriteProvider);
         this.collidesWithWorld = false;
         this.velocityX = velocityX;

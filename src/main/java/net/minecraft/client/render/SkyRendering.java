@@ -262,9 +262,9 @@ public class SkyRendering implements AutoCloseable {
     }
 
     public void updateRenderState(ClientWorld world, float tickProgress, Camera camera, SkyRenderState state) {
-        state.field_64464 = world.getDimension().skybox();
-        if (state.field_64464 != DimensionType.Skybox.NONE) {
-            if (state.field_64464 == DimensionType.Skybox.END) {
+        state.skybox = world.getDimension().skybox();
+        if (state.skybox != DimensionType.Skybox.NONE) {
+            if (state.skybox == DimensionType.Skybox.END) {
                 EndLightFlashManager endLightFlashManager = world.getEndLightFlashManager();
                 if (endLightFlashManager != null) {
                     state.endFlashIntensity = endLightFlashManager.getSkyFactor(tickProgress);
@@ -273,9 +273,9 @@ public class SkyRendering implements AutoCloseable {
                 }
             } else {
                 EnvironmentAttributeInterpolator environmentAttributeInterpolator = camera.getEnvironmentAttributeInterpolator();
-                state.solarAngle = environmentAttributeInterpolator.get(EnvironmentAttributes.SUN_ANGLE_VISUAL, tickProgress) * (float) (Math.PI / 180.0);
-                state.field_64465 = environmentAttributeInterpolator.get(EnvironmentAttributes.MOON_ANGLE_VISUAL, tickProgress) * (float) (Math.PI / 180.0);
-                state.field_64466 = environmentAttributeInterpolator.get(EnvironmentAttributes.STAR_ANGLE_VISUAL, tickProgress) * (float) (Math.PI / 180.0);
+                state.sunAngle = environmentAttributeInterpolator.get(EnvironmentAttributes.SUN_ANGLE_VISUAL, tickProgress) * (float) (Math.PI / 180.0);
+                state.moonAngle = environmentAttributeInterpolator.get(EnvironmentAttributes.MOON_ANGLE_VISUAL, tickProgress) * (float) (Math.PI / 180.0);
+                state.starAngle = environmentAttributeInterpolator.get(EnvironmentAttributes.STAR_ANGLE_VISUAL, tickProgress) * (float) (Math.PI / 180.0);
                 state.rainGradient = 1.0F - world.getRainGradient(tickProgress);
                 state.starBrightness = environmentAttributeInterpolator.get(EnvironmentAttributes.STAR_BRIGHTNESS_VISUAL, tickProgress);
                 state.sunriseAndSunsetColor = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.SUNRISE_SUNSET_COLOR_VISUAL, tickProgress);
@@ -312,25 +312,27 @@ public class SkyRendering implements AutoCloseable {
         matrix4fStack.popMatrix();
     }
 
-    public void renderCelestialBodies(MatrixStack matrixStack, float time, float f, float g, MoonPhase moonPhase, float h, float i) {
-        matrixStack.push();
-        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F));
-        matrixStack.push();
-        matrixStack.multiply(RotationAxis.POSITIVE_X.rotation(time));
-        this.renderSun(h, matrixStack);
-        matrixStack.pop();
-        matrixStack.push();
-        matrixStack.multiply(RotationAxis.POSITIVE_X.rotation(f));
-        this.renderMoon(moonPhase, h, matrixStack);
-        matrixStack.pop();
-        if (i > 0.0F) {
-            matrixStack.push();
-            matrixStack.multiply(RotationAxis.POSITIVE_X.rotation(g));
-            this.renderStars(i, matrixStack);
-            matrixStack.pop();
+    public void renderCelestialBodies(
+        MatrixStack matrices, float sunAngle, float moonAngle, float starAngle, MoonPhase moonPhase, float alpha, float starBrightness
+    ) {
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F));
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_X.rotation(sunAngle));
+        this.renderSun(alpha, matrices);
+        matrices.pop();
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_X.rotation(moonAngle));
+        this.renderMoon(moonPhase, alpha, matrices);
+        matrices.pop();
+        if (starBrightness > 0.0F) {
+            matrices.push();
+            matrices.multiply(RotationAxis.POSITIVE_X.rotation(starAngle));
+            this.renderStars(starBrightness, matrices);
+            matrices.pop();
         }
 
-        matrixStack.pop();
+        matrices.pop();
     }
 
     private void renderSun(float alpha, MatrixStack matrices) {

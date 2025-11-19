@@ -30,7 +30,7 @@ public enum FontFilterType implements StringIdentifiable {
     public static class FilterMap {
         private final Map<FontFilterType, Boolean> activeFilters;
         public static final Codec<FontFilterType.FilterMap> CODEC = Codec.unboundedMap(FontFilterType.CODEC, Codec.BOOL)
-            .xmap(FontFilterType.FilterMap::new, filterMap -> filterMap.activeFilters);
+            .xmap(FontFilterType.FilterMap::new, filterType -> filterType.activeFilters);
         public static final FontFilterType.FilterMap NO_FILTER = new FontFilterType.FilterMap(Map.of());
 
         public FilterMap(Map<FontFilterType, Boolean> activeFilters) {

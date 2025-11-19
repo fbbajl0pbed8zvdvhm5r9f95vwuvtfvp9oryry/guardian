@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.Alignment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.RenderPipelines;
@@ -1083,24 +1083,24 @@ public class DrawContext {
         return this.spriteHolder.getSprite(id);
     }
 
-    public TextConsumer getHoverListener(ClickableWidget widget, DrawContext.HoverType hoverType) {
+    public DrawnTextConsumer getHoverListener(ClickableWidget widget, DrawContext.HoverType hoverType) {
         return new DrawContext.TextConsumerImpl(this.getTransformationForCurrentState(widget.getAlpha()), hoverType, null);
     }
 
-    public TextConsumer getTextConsumer() {
+    public DrawnTextConsumer getTextConsumer() {
         return this.getTextConsumer(DrawContext.HoverType.TOOLTIP_ONLY);
     }
 
-    public TextConsumer getTextConsumer(DrawContext.HoverType hoverType) {
+    public DrawnTextConsumer getTextConsumer(DrawContext.HoverType hoverType) {
         return this.getTextConsumer(hoverType, null);
     }
 
-    public TextConsumer getTextConsumer(DrawContext.HoverType hoverType, @Nullable Consumer<Style> styleCallback) {
+    public DrawnTextConsumer getTextConsumer(DrawContext.HoverType hoverType, @Nullable Consumer<Style> styleCallback) {
         return new DrawContext.TextConsumerImpl(this.getTransformationForCurrentState(1.0F), hoverType, styleCallback);
     }
 
-    private TextConsumer.Transformation getTransformationForCurrentState(float opacity) {
-        return new TextConsumer.Transformation(new Matrix3x2f(this.matrices), opacity, this.scissorStack.peekLast());
+    private DrawnTextConsumer.Transformation getTransformationForCurrentState(float opacity) {
+        return new DrawnTextConsumer.Transformation(new Matrix3x2f(this.matrices), opacity, this.scissorStack.peekLast());
     }
 
     @Environment(EnvType.CLIENT)
@@ -1157,24 +1157,26 @@ public class DrawContext {
     }
 
     @Environment(EnvType.CLIENT)
-    class TextConsumerImpl implements TextConsumer, Consumer<Style> {
-        private TextConsumer.Transformation transformation;
+    class TextConsumerImpl implements DrawnTextConsumer, Consumer<Style> {
+        private DrawnTextConsumer.Transformation transformation;
         private final DrawContext.HoverType hoverType;
         private final @Nullable Consumer<Style> styleCallback;
 
-        TextConsumerImpl(final TextConsumer.Transformation transformation, final DrawContext.HoverType hoverType, final @Nullable Consumer<Style> styleCallback) {
+        TextConsumerImpl(
+            final DrawnTextConsumer.Transformation transformation, final DrawContext.HoverType hoverType, final @Nullable Consumer<Style> styleCallback
+        ) {
             this.transformation = transformation;
             this.hoverType = hoverType;
             this.styleCallback = styleCallback;
         }
 
         @Override
-        public TextConsumer.Transformation getTransformation() {
+        public DrawnTextConsumer.Transformation getTransformation() {
             return this.transformation;
         }
 
         @Override
-        public void setTransformation(TextConsumer.Transformation transformation) {
+        public void setTransformation(DrawnTextConsumer.Transformation transformation) {
             this.transformation = transformation;
         }
 
@@ -1193,7 +1195,7 @@ public class DrawContext {
         }
 
         @Override
-        public void text(Alignment alignment, int x, int y, TextConsumer.Transformation transformation, OrderedText text) {
+        public void text(Alignment alignment, int x, int y, DrawnTextConsumer.Transformation transformation, OrderedText text) {
             boolean bl = this.hoverType.cursor || this.hoverType.tooltip || this.styleCallback != null;
             int i = alignment.getAdjustedX(x, DrawContext.this.client.textRenderer, text);
             TextGuiElementRenderState textGuiElementRenderState = new TextGuiElementRenderState(
@@ -1213,12 +1215,12 @@ public class DrawContext {
             }
 
             if (bl) {
-                TextConsumer.handleHover(textGuiElementRenderState, DrawContext.this.mouseX, DrawContext.this.mouseY, this);
+                DrawnTextConsumer.handleHover(textGuiElementRenderState, DrawContext.this.mouseX, DrawContext.this.mouseY, this);
             }
         }
 
         @Override
-        public void marqueedText(Text text, int x, int left, int right, int top, int bottom, TextConsumer.Transformation transformation) {
+        public void marqueedText(Text text, int x, int left, int right, int top, int bottom, DrawnTextConsumer.Transformation transformation) {
             int i = DrawContext.this.client.textRenderer.getWidth(text);
             int j = 9;
             this.marqueedText(text, x, left, right, top, bottom, i, j, transformation);

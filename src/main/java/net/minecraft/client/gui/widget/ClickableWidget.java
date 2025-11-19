@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
@@ -96,7 +96,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     protected abstract void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks);
 
-    protected void drawTextWithMargin(TextConsumer drawer, Text text, int marginX) {
+    protected void drawTextWithMargin(DrawnTextConsumer drawer, Text text, int marginX) {
         int i = this.getX() + marginX;
         int j = this.getX() + this.getWidth() - marginX;
         int k = this.getY();

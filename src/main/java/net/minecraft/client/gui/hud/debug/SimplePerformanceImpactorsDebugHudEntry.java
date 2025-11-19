@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.TextureFilteringMode;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import org.jspecify.annotations.Nullable;
@@ -27,7 +28,12 @@ public class SimplePerformanceImpactorsDebugHudEntry implements DebugHudEntry {
                 gameOptions.getBiomeBlendRadius().getValue()
             )
         );
-        lines.addLine(String.format(Locale.ROOT, "Anisotropy: %dx", gameOptions.getEffectiveAnisotropy()));
+        TextureFilteringMode textureFilteringMode = gameOptions.getTextureFiltering().getValue();
+        if (textureFilteringMode == TextureFilteringMode.ANISOTROPIC) {
+            lines.addLine(String.format(Locale.ROOT, "Filtering: %s %dx", textureFilteringMode.getText().getString(), gameOptions.getEffectiveAnisotropy()));
+        } else {
+            lines.addLine(String.format(Locale.ROOT, "Filtering: %s", textureFilteringMode.getText().getString()));
+        }
     }
 
     @Override

@@ -3,8 +3,8 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.MultilineText;
-import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -75,10 +75,10 @@ public class DemoScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
-        TextConsumer textConsumer = context.getTextConsumer();
+        DrawnTextConsumer drawnTextConsumer = context.getTextConsumer();
         context.drawText(this.textRenderer, this.title, i, j, -14737633, false);
-        j = this.movementText.draw(Alignment.LEFT, i, j + 12, 12, textConsumer);
-        this.fullWrappedText.draw(Alignment.LEFT, i, j + 20, 9, textConsumer);
+        j = this.movementText.draw(Alignment.LEFT, i, j + 12, 12, drawnTextConsumer);
+        this.fullWrappedText.draw(Alignment.LEFT, i, j + 20, 9, drawnTextConsumer);
     }
 }
 

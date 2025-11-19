@@ -14,11 +14,11 @@ public class RainSplashParticle extends BillboardParticle {
     protected RainSplashParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
         super(clientWorld, d, e, f, 0.0, 0.0, 0.0, sprite);
         this.velocityX *= 0.3F;
-        this.velocityY = Math.random() * 0.2F + 0.1F;
+        this.velocityY = this.random.nextFloat() * 0.2F + 0.1F;
         this.velocityZ *= 0.3F;
         this.setBoundingBoxSpacing(0.01F, 0.01F);
         this.gravityStrength = 0.06F;
-        this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+        this.maxAge = (int)(8.0 / (this.random.nextFloat() * 0.8 + 0.2));
     }
 
     @Override
@@ -40,7 +40,7 @@ public class RainSplashParticle extends BillboardParticle {
             this.velocityY *= 0.98F;
             this.velocityZ *= 0.98F;
             if (this.onGround) {
-                if (Math.random() < 0.5) {
+                if (this.random.nextFloat() < 0.5F) {
                     this.markDead();
                 }
 

@@ -22,29 +22,29 @@ public record BakedQuad(
     boolean shade,
     int lightEmission
 ) {
-    public static final int field_64572 = 4;
+    public static final int NUM_VERTICES = 4;
 
     public boolean hasTint() {
         return this.tintIndex != -1;
     }
 
-    public Vector3fc method_76648(int i) {
-        return switch (i) {
+    public Vector3fc getPosition(int index) {
+        return switch (index) {
             case 0 -> this.position0;
             case 1 -> this.position1;
             case 2 -> this.position2;
             case 3 -> this.position3;
-            default -> throw new IndexOutOfBoundsException(i);
+            default -> throw new IndexOutOfBoundsException(index);
         };
     }
 
-    public long method_76649(int i) {
-        return switch (i) {
+    public long getTexcoords(int index) {
+        return switch (index) {
             case 0 -> this.packedUV0;
             case 1 -> this.packedUV1;
             case 2 -> this.packedUV2;
             case 3 -> this.packedUV3;
-            default -> throw new IndexOutOfBoundsException(i);
+            default -> throw new IndexOutOfBoundsException(index);
         };
     }
 }

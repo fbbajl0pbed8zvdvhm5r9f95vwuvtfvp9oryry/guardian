@@ -3,8 +3,8 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.MultilineText;
-import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.screen.ScreenTexts;
@@ -98,13 +98,13 @@ public class TaskScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        TextConsumer textConsumer = context.getTextConsumer();
+        DrawnTextConsumer drawnTextConsumer = context.getTextConsumer();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 80, Colors.WHITE);
         if (this.description == null) {
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             context.drawCenteredTextWithShadow(this.textRenderer, string, this.width / 2, 120, Colors.LIGHT_GRAY);
         } else {
-            this.description.draw(Alignment.CENTER, this.width / 2, 120, 9, textConsumer);
+            this.description.draw(Alignment.CENTER, this.width / 2, 120, 9, drawnTextConsumer);
         }
     }
 

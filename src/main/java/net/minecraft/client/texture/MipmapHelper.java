@@ -8,69 +8,148 @@ import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class MipmapHelper {
-    private static final String field_64234 = "item/";
-    private static final float DEFAULT_ALPHA_THRESHOLD = 0.2F;
-    private static final float STRICT_CUTOUT_ALPHA_THRESHOLD = 0.6F;
-    private static final int MIN_ALPHA = 96;
+    private static final String ITEM_PREFIX = "item/";
+    private static final float DEFAULT_ALPHA_THRESHOLD = 0.5F;
+    private static final float STRICT_CUTOUT_ALPHA_THRESHOLD = 0.3F;
 
     private MipmapHelper() {
     }
 
-    public static NativeImage[] getMipmapLevelsImages(Identifier identifier, NativeImage[] nativeImages, int i, MipmapStrategy mipmapStrategy) {
-        if (i + 1 <= nativeImages.length) {
-            return nativeImages;
-        }
+    private static float getOpacityCoverage(NativeImage image, float alphaThreshold, float alphaMulti) {
+        int i = image.getWidth();
+        int j = image.getHeight();
+        float f = 0.0F;
+        int k = 4;
 
-        NativeImage[] nativeImages2 = new NativeImage[i + 1];
-        if (mipmapStrategy == MipmapStrategy.AUTO) {
-            if (identifier.getPath().startsWith("item/")) {
-                mipmapStrategy = MipmapStrategy.STRICT_CUTOUT;
-            } else {
-                mipmapStrategy = hasAlpha(nativeImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
-            }
-        }
+        for (int l = 0; l < j - 1; l++) {
+            for (int m = 0; m < i - 1; m++) {
+                float g = Math.clamp(ColorHelper.getAlphaFloat(image.getColorArgb(m, l)) * alphaMulti, 0.0F, 1.0F);
+                float h = Math.clamp(ColorHelper.getAlphaFloat(image.getColorArgb(m + 1, l)) * alphaMulti, 0.0F, 1.0F);
+                float n = Math.clamp(ColorHelper.getAlphaFloat(image.getColorArgb(m, l + 1)) * alphaMulti, 0.0F, 1.0F);
+                float o = Math.clamp(ColorHelper.getAlphaFloat(image.getColorArgb(m + 1, l + 1)) * alphaMulti, 0.0F, 1.0F);
+                float p = 0.0F;
 
-        if (nativeImages.length == 1 && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT)) {
-            TextureUtil.solidify(nativeImages[0]);
-        }
+                for (int q = 0; q < 4; q++) {
+                    float r = (q + 0.5F) / 4.0F;
 
-        nativeImages2[0] = nativeImages[0];
-
-        for (int j = 1; j <= i; j++) {
-            if (j < nativeImages.length) {
-                nativeImages2[j] = nativeImages[j];
-            } else {
-                NativeImage nativeImage = nativeImages2[j - 1];
-                NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
-                int k = nativeImage2.getWidth();
-                int l = nativeImage2.getHeight();
-
-                for (int m = 0; m < k; m++) {
-                    for (int n = 0; n < l; n++) {
-                        int u;
-                        if (mipmapStrategy != MipmapStrategy.MEAN && mipmapStrategy != MipmapStrategy.DARK_CUTOUT) {
-                            u = blend(m, n, nativeImages2[0], j, mipmapStrategy);
-                        } else {
-                            int o = nativeImage.getColorArgb(m * 2 + 0, n * 2 + 0);
-                            int p = nativeImage.getColorArgb(m * 2 + 1, n * 2 + 0);
-                            int q = nativeImage.getColorArgb(m * 2 + 0, n * 2 + 1);
-                            int r = nativeImage.getColorArgb(m * 2 + 1, n * 2 + 1);
-                            if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
-                                u = blendDarkenedCutout(o, p, q, r);
-                            } else {
-                                u = ColorHelper.interpolate(o, p, q, r);
-                            }
+                    for (int s = 0; s < 4; s++) {
+                        float t = (s + 0.5F) / 4.0F;
+                        float u = g * (1.0F - t) * (1.0F - r) + h * t * (1.0F - r) + n * (1.0F - t) * r + o * t * r;
+                        if (u > alphaThreshold) {
+                            p++;
                         }
-
-                        nativeImage2.setColorArgb(m, n, u);
                     }
                 }
 
-                nativeImages2[j] = nativeImage2;
+                f += p / 16.0F;
             }
         }
 
-        return nativeImages2;
+        return f / ((i - 1) * (j - 1));
+    }
+
+    private static void adjustAlphaForTargetCoverage(NativeImage image, float targetCoverage, float alphaThreshold, float cutoffBias) {
+        float f = 0.0F;
+        float g = 4.0F;
+        float h = 1.0F;
+        float i = 1.0F;
+        float j = Float.MAX_VALUE;
+        int k = image.getWidth();
+        int l = image.getHeight();
+
+        for (int m = 0; m < 5; m++) {
+            float n = getOpacityCoverage(image, alphaThreshold, h);
+            float o = Math.abs(n - targetCoverage);
+            if (o < j) {
+                j = o;
+                i = h;
+            }
+
+            if (n < targetCoverage) {
+                f = h;
+            } else {
+                if (!(n > targetCoverage)) {
+                    break;
+                }
+
+                g = h;
+            }
+
+            h = (f + g) * 0.5F;
+        }
+
+        for (int p = 0; p < l; p++) {
+            for (int q = 0; q < k; q++) {
+                int r = image.getColorArgb(q, p);
+                float s = ColorHelper.getAlphaFloat(r);
+                s = s * i + cutoffBias + 0.025F;
+                s = Math.clamp(s, 0.0F, 1.0F);
+                image.setColorArgb(q, p, ColorHelper.withAlpha(s, r));
+            }
+        }
+    }
+
+    public static NativeImage[] getMipmapLevelsImages(
+        Identifier id, NativeImage[] mipmapLevelImages, int mipmapLevels, MipmapStrategy strategy, float cutoffBias
+    ) {
+        if (strategy == MipmapStrategy.AUTO) {
+            if (id.getPath().startsWith("item/")) {
+                strategy = MipmapStrategy.STRICT_CUTOUT;
+            } else {
+                strategy = hasAlpha(mipmapLevelImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
+            }
+        }
+
+        if (mipmapLevelImages.length == 1
+            && (strategy == MipmapStrategy.CUTOUT || strategy == MipmapStrategy.STRICT_CUTOUT || strategy == MipmapStrategy.DARK_CUTOUT)) {
+            TextureUtil.solidify(mipmapLevelImages[0]);
+        }
+
+        if (mipmapLevels + 1 <= mipmapLevelImages.length) {
+            return mipmapLevelImages;
+        }
+
+        NativeImage[] nativeImages = new NativeImage[mipmapLevels + 1];
+        nativeImages[0] = mipmapLevelImages[0];
+        boolean bl = strategy == MipmapStrategy.CUTOUT || strategy == MipmapStrategy.STRICT_CUTOUT || strategy == MipmapStrategy.DARK_CUTOUT;
+        float f = strategy == MipmapStrategy.STRICT_CUTOUT ? 0.3F : 0.5F;
+        float g = bl ? getOpacityCoverage(mipmapLevelImages[0], f, 1.0F) : 0.0F;
+
+        for (int i = 1; i <= mipmapLevels; i++) {
+            if (i < mipmapLevelImages.length) {
+                nativeImages[i] = mipmapLevelImages[i];
+            } else {
+                NativeImage nativeImage = nativeImages[i - 1];
+                NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
+                int j = nativeImage2.getWidth();
+                int k = nativeImage2.getHeight();
+
+                for (int l = 0; l < j; l++) {
+                    for (int m = 0; m < k; m++) {
+                        int n = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 0);
+                        int o = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 0);
+                        int p = nativeImage.getColorArgb(l * 2 + 0, m * 2 + 1);
+                        int q = nativeImage.getColorArgb(l * 2 + 1, m * 2 + 1);
+                        int r;
+                        if (strategy == MipmapStrategy.DARK_CUTOUT) {
+                            r = blendDarkenedCutout(n, o, p, q);
+                        } else {
+                            r = ColorHelper.interpolate(n, o, p, q);
+                        }
+
+                        nativeImage2.setColorArgb(l, m, r);
+                    }
+                }
+
+                nativeImages[i] = nativeImage2;
+            }
+
+            if (bl) {
+                adjustAlphaForTargetCoverage(nativeImages[i], g, f, cutoffBias);
+            }
+        }
+
+        return nativeImages;
     }
 
     private static boolean hasAlpha(NativeImage image) {
@@ -122,54 +201,7 @@ public class MipmapHelper {
         g /= 4.0F;
         h /= 4.0F;
         i /= 4.0F;
-        int j = ColorHelper.linearToSrgb(f);
-        if (j < 96) {
-            j = 0;
-        }
-
-        return ColorHelper.getArgb(j, ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(i));
-    }
-
-    private static int blend(int x, int y, NativeImage image, int level, MipmapStrategy strategy) {
-        float[] fs = new float[7];
-        int i = 1 << level;
-
-        for (int j = x * i; j < x * i + i; j++) {
-            for (int k = y * i; k < y * i + i; k++) {
-                tallyChannels(image.getColorArgb(j, k), fs);
-            }
-        }
-
-        float f = fs[0];
-        float g = fs[1] / f;
-        float h = fs[2] / f;
-        float l = fs[3] / f;
-        f /= i * i;
-        float m;
-        if (f < (strategy == MipmapStrategy.STRICT_CUTOUT ? 0.6F : 0.2F)) {
-            m = 0.0F;
-            g = fs[4] / (i * i);
-            h = fs[5] / (i * i);
-            l = fs[6] / (i * i);
-        } else {
-            m = 1.0F;
-        }
-
-        return ColorHelper.withAlpha(m, ColorHelper.getArgb(ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(l)));
-    }
-
-    private static void tallyChannels(int color, float[] values) {
-        float f = ColorHelper.getAlphaFloat(color);
-        values[0] += f;
-        float g = ColorHelper.srgbToLinear(ColorHelper.getRed(color));
-        values[1] += g * f;
-        values[4] += g;
-        float h = ColorHelper.srgbToLinear(ColorHelper.getGreen(color));
-        values[2] += h * f;
-        values[5] += h;
-        float i = ColorHelper.srgbToLinear(ColorHelper.getBlue(color));
-        values[3] += i * f;
-        values[6] += i;
+        return ColorHelper.getArgb(ColorHelper.linearToSrgb(f), ColorHelper.linearToSrgb(g), ColorHelper.linearToSrgb(h), ColorHelper.linearToSrgb(i));
     }
 }
 

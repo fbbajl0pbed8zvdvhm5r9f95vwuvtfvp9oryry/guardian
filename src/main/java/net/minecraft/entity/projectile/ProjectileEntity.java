@@ -45,7 +45,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     private boolean shot = false;
     private @Nullable Entity lastDeflectedEntity;
 
-    ProjectileEntity(EntityType<? extends ProjectileEntity> entityType, World world) {
+    protected ProjectileEntity(EntityType<? extends ProjectileEntity> entityType, World world) {
         super(entityType, world);
     }
 

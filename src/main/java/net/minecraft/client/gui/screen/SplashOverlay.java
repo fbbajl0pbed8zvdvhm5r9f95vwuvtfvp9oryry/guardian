@@ -173,7 +173,7 @@ public class SplashOverlay extends Overlay {
             ResourceFactory resourceFactory = MinecraftClient.getInstance().getDefaultResourcePack().getFactory();
 
             try (InputStream inputStream = resourceFactory.open(SplashOverlay.LOGO)) {
-                return new TextureContents(NativeImage.read(inputStream), new TextureResourceMetadata(true, true, MipmapStrategy.MEAN));
+                return new TextureContents(NativeImage.read(inputStream), new TextureResourceMetadata(true, true, MipmapStrategy.MEAN, 0.0F));
             }
         }
     }

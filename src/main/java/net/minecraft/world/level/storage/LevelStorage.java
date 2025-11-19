@@ -84,7 +84,6 @@ public class LevelStorage {
     public static final String DATA_KEY = "Data";
     private static final PathMatcher DEFAULT_ALLOWED_SYMLINK_MATCHER = path -> false;
     public static final String ALLOWED_SYMLINKS_FILE_NAME = "allowed_symlinks.txt";
-    private static final int MAX_LEVEL_DATA_SIZE = 104857600;
     private static final int RECOMMENDED_USABLE_SPACE_BYTES = 67108864;
     private final Path savesDirectory;
     private final Path backupsDirectory;
@@ -210,7 +209,7 @@ public class LevelStorage {
     }
 
     static NbtCompound readLevelProperties(Path path) throws IOException {
-        return NbtIo.readCompressed(path, NbtSizeTracker.of(104857600L));
+        return NbtIo.readCompressed(path, NbtSizeTracker.forLevel());
     }
 
     static Dynamic<?> readLevelProperties(Path path, DataFixer dataFixer) throws IOException {
@@ -300,7 +299,7 @@ public class LevelStorage {
         ExclusiveNbtCollector exclusiveNbtCollector = new ExclusiveNbtCollector(
             new NbtScanQuery("Data", NbtCompound.TYPE, "Player"), new NbtScanQuery("Data", NbtCompound.TYPE, "WorldGenSettings")
         );
-        NbtIo.scanCompressed(path, exclusiveNbtCollector, NbtSizeTracker.of(104857600L));
+        NbtIo.scanCompressed(path, exclusiveNbtCollector, NbtSizeTracker.forLevel());
         return exclusiveNbtCollector.getRoot();
     }
 

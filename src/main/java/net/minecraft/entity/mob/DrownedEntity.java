@@ -288,6 +288,11 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
         }
     }
 
+    @Override
+    public boolean canGather(ServerWorld world, ItemStack stack) {
+        return stack.isIn(ItemTags.SPEARS) ? false : super.canGather(world, stack);
+    }
+
     static class DrownedAttackGoal extends ZombieAttackGoal {
         private final DrownedEntity drowned;
 

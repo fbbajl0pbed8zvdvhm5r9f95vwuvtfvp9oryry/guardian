@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public final class RenderSetup {
     final RenderPipeline pipeline;
-    final Map<String, RenderSetup.class_12338> textures;
+    final Map<String, RenderSetup.TextureSpec> textures;
     final TextureTransform textureTransform;
     final OutputTarget outputTarget;
     final RenderSetup.OutlineMode outlineMode;
@@ -35,7 +35,7 @@ public final class RenderSetup {
 
     RenderSetup(
         RenderPipeline pipeline,
-        Map<String, RenderSetup.class_12338> textures,
+        Map<String, RenderSetup.TextureSpec> textures,
         boolean useLightmap,
         boolean useOverlay,
         LayeringTransform layeringTransform,
@@ -80,16 +80,16 @@ public final class RenderSetup {
         return new RenderSetup.Builder(renderPipeline);
     }
 
-    public Map<String, RenderSetup.class_12337> resolveTextures() {
+    public Map<String, RenderSetup.Texture> resolveTextures() {
         if (this.textures.isEmpty() && !this.useOverlay && !this.useLightmap) {
             return Collections.emptyMap();
         }
 
-        Map<String, RenderSetup.class_12337> map = new HashMap<>();
+        Map<String, RenderSetup.Texture> map = new HashMap<>();
         if (this.useOverlay) {
             map.put(
                 "Sampler1",
-                new RenderSetup.class_12337(
+                new RenderSetup.Texture(
                     MinecraftClient.getInstance().gameRenderer.getOverlayTexture().getTextureView(), RenderSystem.getSamplerCache().get(FilterMode.LINEAR)
                 )
             );
@@ -98,7 +98,7 @@ public final class RenderSetup {
         if (this.useLightmap) {
             map.put(
                 "Sampler2",
-                new RenderSetup.class_12337(
+                new RenderSetup.Texture(
                     MinecraftClient.getInstance().gameRenderer.getLightmapTextureManager().getGlTextureView(),
                     RenderSystem.getSamplerCache().get(FilterMode.LINEAR)
                 )
@@ -107,12 +107,10 @@ public final class RenderSetup {
 
         TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
 
-        for (Entry<String, RenderSetup.class_12338> entry : this.textures.entrySet()) {
+        for (Entry<String, RenderSetup.TextureSpec> entry : this.textures.entrySet()) {
             AbstractTexture abstractTexture = textureManager.getTexture(entry.getValue().location);
             GpuSampler gpuSampler = entry.getValue().sampler().get();
-            map.put(
-                entry.getKey(), new RenderSetup.class_12337(abstractTexture.getGlTextureView(), gpuSampler != null ? gpuSampler : abstractTexture.getSampler())
-            );
+            map.put(entry.getKey(), new RenderSetup.Texture(abstractTexture.getGlTextureView(), gpuSampler != null ? gpuSampler : abstractTexture.getSampler()));
         }
 
         return map;
@@ -130,19 +128,19 @@ public final class RenderSetup {
         private boolean translucent = false;
         private int expectedBufferSize = 1536;
         private RenderSetup.OutlineMode outlineMode = RenderSetup.OutlineMode.NONE;
-        private final Map<String, RenderSetup.class_12338> textures = new HashMap<>();
+        private final Map<String, RenderSetup.TextureSpec> textures = new HashMap<>();
 
         Builder(RenderPipeline pipeline) {
             this.pipeline = pipeline;
         }
 
         public RenderSetup.Builder texture(String name, Identifier id) {
-            this.textures.put(name, new RenderSetup.class_12338(id, () -> null));
+            this.textures.put(name, new RenderSetup.TextureSpec(id, () -> null));
             return this;
         }
 
-        public RenderSetup.Builder method_76560(String string, Identifier identifier, @Nullable Supplier<GpuSampler> supplier) {
-            this.textures.put(string, new RenderSetup.class_12338(identifier, Suppliers.memoize(() -> supplier == null ? null : supplier.get())));
+        public RenderSetup.Builder texture(String name, Identifier id, @Nullable Supplier<GpuSampler> samplerSupplier) {
+            this.textures.put(name, new RenderSetup.TextureSpec(id, Suppliers.memoize(() -> samplerSupplier == null ? null : samplerSupplier.get())));
             return this;
         }
 
@@ -227,11 +225,11 @@ public final class RenderSetup {
     }
 
     @Environment(EnvType.CLIENT)
-    public record class_12337(GpuTextureView textureView, GpuSampler sampler) {
+    public record Texture(GpuTextureView textureView, GpuSampler sampler) {
     }
 
     @Environment(EnvType.CLIENT)
-    record class_12338(Identifier location, Supplier<@Nullable GpuSampler> sampler) {
+    record TextureSpec(Identifier location, Supplier<@Nullable GpuSampler> sampler) {
     }
 }
 

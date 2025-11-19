@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 public interface MultilineText {
     MultilineText EMPTY = new MultilineText() {
         @Override
-        public int draw(Alignment alignment, int x, int y, int lineHeight, TextConsumer consumer) {
+        public int draw(Alignment alignment, int x, int y, int lineHeight, DrawnTextConsumer consumer) {
             return y;
         }
 
@@ -50,7 +50,7 @@ public interface MultilineText {
                 private @Nullable Language language;
 
                 @Override
-                public int draw(Alignment alignment, int x, int y, int lineHeight, TextConsumer consumer) {
+                public int draw(Alignment alignment, int x, int y, int lineHeight, DrawnTextConsumer consumer) {
                     int i = y;
 
                     for (MultilineText.Line line : this.getLines()) {
@@ -110,7 +110,7 @@ public interface MultilineText {
             };
     }
 
-    int draw(Alignment alignment, int x, int y, int lineHeight, TextConsumer consumer);
+    int draw(Alignment alignment, int x, int y, int lineHeight, DrawnTextConsumer consumer);
 
     int getLineCount();
 

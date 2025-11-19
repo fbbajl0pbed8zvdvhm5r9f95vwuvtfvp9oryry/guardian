@@ -15,6 +15,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.control.AquaticMoveControl;
 import net.minecraft.entity.ai.control.YawAdjustingLookControl;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -28,6 +29,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
@@ -408,17 +410,11 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements R
             }
         }
 
-        if (this.hasSaddleEquipped() && !player.shouldCancelInteraction() && !this.isBreedingItem(itemStack)) {
+        if (this.isTamed() && !player.shouldCancelInteraction() && !this.isBreedingItem(itemStack)) {
             this.putPlayerOnBack(player);
             return ActionResult.SUCCESS;
         } else {
-            ActionResult actionResult2 = super.interactMob(player, hand);
-            if (actionResult2 == ActionResult.PASS) {
-                this.openInventory(player);
-                return ActionResult.SUCCESS;
-            } else {
-                return actionResult2;
-            }
+            return super.interactMob(player, hand);
         }
     }
 
@@ -508,6 +504,14 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements R
 
     public int getInventoryColumns() {
         return 0;
+    }
+
+    protected boolean isControlledByMob() {
+        return this.getFirstPassenger() instanceof MobEntity;
+    }
+
+    protected boolean hasAttackTarget() {
+        return this.getBrain().hasMemoryModule(MemoryModuleType.ANGRY_AT) || this.getBrain().hasMemoryModule(MemoryModuleType.ATTACK_TARGET);
     }
 }
 

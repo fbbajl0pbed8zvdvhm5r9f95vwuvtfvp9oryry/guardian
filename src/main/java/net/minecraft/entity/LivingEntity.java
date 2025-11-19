@@ -41,6 +41,7 @@ import net.minecraft.block.PowderSnowBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.type.DeathProtectionComponent;
@@ -279,7 +280,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.equipment = this.createEquipment();
         this.intersectionChecked = true;
         this.refreshPosition();
-        this.setYaw((float)(Math.random() * (float) (Math.PI * 2)));
+        this.setYaw(this.random.nextFloat() * (float) (Math.PI * 2));
         this.headYaw = this.getYaw();
         this.brain = this.deserializeBrain(BRAIN);
     }
@@ -1734,8 +1735,8 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             Vec3d vec3d = this.getVelocity();
 
             while (x * x + z * z < 1.0E-5F) {
-                x = (Math.random() - Math.random()) * 0.01;
-                z = (Math.random() - Math.random()) * 0.01;
+                x = (this.random.nextDouble() - this.random.nextDouble()) * 0.01;
+                z = (this.random.nextDouble() - this.random.nextDouble()) * 0.01;
             }
 
             Vec3d vec3d2 = new Vec3d(x, 0.0, z).normalize().multiply(strength);
@@ -2259,6 +2260,15 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     @Override
     public ItemStack getWeaponStack() {
         return this.getMainHandStack();
+    }
+
+    public AttackRangeComponent getAttackRange() {
+        AttackRangeComponent attackRangeComponent = this.getActiveOrMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
+        return attackRangeComponent != null ? attackRangeComponent : AttackRangeComponent.defaultForEntity(this);
+    }
+
+    public ItemStack getActiveOrMainHandStack() {
+        return this.isUsingItem() ? this.getActiveItem() : this.getMainHandStack();
     }
 
     /**
@@ -2891,8 +2901,8 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         }
     }
 
-    public int getPiercedEntityCount() {
-        return this.piercingCooldowns == null ? 0 : this.piercingCooldowns.size();
+    public int getPiercedEntityCount(Predicate<Entity> predicate) {
+        return this.piercingCooldowns == null ? 0 : (int)this.piercingCooldowns.keySet().stream().filter(predicate).count();
     }
 
     public boolean pierce(EquipmentSlot slot, Entity target, float damage, boolean dealDamage, boolean knockback, boolean dismount) {
@@ -3565,7 +3575,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
 
     public void spawnItemParticles(ItemStack stack, int count) {
         for (int i = 0; i < count; i++) {
-            Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+            Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, 0.0);
             vec3d = vec3d.rotateX(-this.getPitch() * (float) (Math.PI / 180.0));
             vec3d = vec3d.rotateY(-this.getYaw() * (float) (Math.PI / 180.0));
             double d = -this.random.nextFloat() * 0.6 - 0.3;

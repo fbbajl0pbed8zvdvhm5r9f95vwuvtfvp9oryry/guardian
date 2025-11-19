@@ -6,6 +6,7 @@ import net.minecraft.enchantment.EnchantmentEffectContext;
 import net.minecraft.enchantment.EnchantmentLevelBasedValue;
 import net.minecraft.enchantment.effect.EnchantmentEntityEffect;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
@@ -18,6 +19,7 @@ public record ApplyImpulseEnchantmentEffect(Vec3d direction, Vec3d coordinateSca
             )
             .apply(instance, ApplyImpulseEnchantmentEffect::new)
     );
+    private static final int CURRENT_EXPLOSION_RESET_GRACE_TIME = 10;
 
     @Override
     public void apply(ServerWorld world, int level, EnchantmentEffectContext context, Entity user, Vec3d pos) {
@@ -26,6 +28,9 @@ public record ApplyImpulseEnchantmentEffect(Vec3d direction, Vec3d coordinateSca
         user.addVelocityInternal(vec3d2);
         user.velocityModified = true;
         user.velocityDirty = true;
+        if (user instanceof PlayerEntity playerEntity) {
+            playerEntity.setCurrentExplosionResetGraceTime(10);
+        }
     }
 
     @Override

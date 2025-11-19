@@ -30,7 +30,7 @@ public class SpellParticle extends BillboardParticle {
         }
 
         this.scale *= 0.75F;
-        this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+        this.maxAge = (int)(8.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.collidesWithWorld = false;
         this.updateSprite(spriteProvider);
         if (this.isInvisible()) {

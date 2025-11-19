@@ -17,9 +17,9 @@ public class SnowflakeParticle extends BillboardParticle {
         this.gravityStrength = 0.225F;
         this.velocityMultiplier = 1.0F;
         this.spriteProvider = spriteProvider;
-        this.velocityX = velocityX + (Math.random() * 2.0 - 1.0) * 0.05F;
-        this.velocityY = velocityY + (Math.random() * 2.0 - 1.0) * 0.05F;
-        this.velocityZ = velocityZ + (Math.random() * 2.0 - 1.0) * 0.05F;
+        this.velocityX = velocityX + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
+        this.velocityY = velocityY + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
+        this.velocityZ = velocityZ + (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F;
         this.scale = 0.1F * (this.random.nextFloat() * this.random.nextFloat() * 1.0F + 1.0F);
         this.maxAge = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2)) + 2;
         this.updateSprite(spriteProvider);

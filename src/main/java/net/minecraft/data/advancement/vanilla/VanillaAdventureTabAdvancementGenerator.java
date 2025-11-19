@@ -375,7 +375,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 Text.translatable("advancements.adventure.spear_many_mobs.title"),
                 Text.translatable("advancements.adventure.spear_many_mobs.description"),
                 null,
-                AdvancementFrame.CHALLENGE,
+                AdvancementFrame.GOAL,
                 true,
                 true,
                 false

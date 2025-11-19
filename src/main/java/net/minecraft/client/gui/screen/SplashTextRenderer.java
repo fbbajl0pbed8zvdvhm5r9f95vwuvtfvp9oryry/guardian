@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.resource.SplashTextResourceSupplier;
@@ -28,15 +28,15 @@ public class SplashTextRenderer {
 
     public void render(DrawContext context, int screenWidth, TextRenderer textRenderer, float alpha) {
         int i = textRenderer.getWidth(this.text);
-        TextConsumer textConsumer = context.getTextConsumer();
+        DrawnTextConsumer drawnTextConsumer = context.getTextConsumer();
         float f = 1.8F - MathHelper.abs(MathHelper.sin((float)(Util.getMeasuringTimeMs() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
         float g = f * 100.0F / (i + 32);
-        Matrix3x2f matrix3x2f = new Matrix3x2f(textConsumer.getTransformation().pose())
+        Matrix3x2f matrix3x2f = new Matrix3x2f(drawnTextConsumer.getTransformation().pose())
             .translate(screenWidth / 2.0F + 123.0F, 69.0F)
             .rotate((float) (-Math.PI / 9))
             .scale(g);
-        TextConsumer.Transformation transformation = textConsumer.getTransformation().withOpacity(alpha).withPose(matrix3x2f);
-        textConsumer.text(Alignment.LEFT, -i / 2, -8, transformation, this.text);
+        DrawnTextConsumer.Transformation transformation = drawnTextConsumer.getTransformation().withOpacity(alpha).withPose(matrix3x2f);
+        drawnTextConsumer.text(Alignment.LEFT, -i / 2, -8, transformation, this.text);
     }
 }
 

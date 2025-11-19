@@ -54,7 +54,7 @@ public class ConnectionParticle extends BillboardParticle {
         this.green = 0.9F * f;
         this.blue = f;
         this.collidesWithWorld = false;
-        this.maxAge = (int)(Math.random() * 10.0) + 30;
+        this.maxAge = (int)(this.random.nextFloat() * 10.0F) + 30;
     }
 
     @Override

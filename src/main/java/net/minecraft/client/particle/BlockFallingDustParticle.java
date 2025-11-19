@@ -26,11 +26,11 @@ public class BlockFallingDustParticle extends BillboardParticle {
         this.blue = blue;
         float f = 0.9F;
         this.scale *= 0.67499995F;
-        int i = (int)(32.0 / (Math.random() * 0.8 + 0.2));
+        int i = (int)(32.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.maxAge = (int)Math.max(i * 0.9F, 1.0F);
         this.updateSprite(spriteProvider);
-        this.rotationSpeed = ((float)Math.random() - 0.5F) * 0.1F;
-        this.zRotation = (float)Math.random() * (float) (Math.PI * 2);
+        this.rotationSpeed = (this.random.nextFloat() - 0.5F) * 0.1F;
+        this.zRotation = this.random.nextFloat() * (float) (Math.PI * 2);
     }
 
     @Override

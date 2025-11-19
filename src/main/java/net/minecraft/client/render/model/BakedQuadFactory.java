@@ -1,6 +1,7 @@
 package net.minecraft.client.render.model;
 
 import com.google.common.annotations.VisibleForTesting;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.class_7775$class_12356;
@@ -74,12 +75,24 @@ public class BakedQuadFactory {
         }
 
         Direction direction2 = decodeDirection(vector3fcs);
-        if (modelRotation == null) {
+        if (modelRotation == null && direction2 != null) {
             encodeDirection(vector3fcs, ls, direction2);
         }
 
         return new BakedQuad(
-            vector3fcs[0], vector3fcs[1], vector3fcs[2], vector3fcs[3], ls[0], ls[1], ls[2], ls[3], modelElementFace.tintIndex(), direction2, sprite, bl, i
+            vector3fcs[0],
+            vector3fcs[1],
+            vector3fcs[2],
+            vector3fcs[3],
+            ls[0],
+            ls[1],
+            ls[2],
+            ls[3],
+            modelElementFace.tintIndex(),
+            Objects.requireNonNullElse(direction2, Direction.UP),
+            sprite,
+            bl,
+            i
         );
     }
 
@@ -139,15 +152,15 @@ public class BakedQuadFactory {
         vertex.add(vector3fc);
     }
 
-    private static Direction decodeDirection(Vector3fc[] vector3fcs) {
+    private static @Nullable Direction decodeDirection(Vector3fc[] vector3fcs) {
         Vector3f vector3f = new Vector3f();
         GeometryUtils.normal(vector3fcs[0], vector3fcs[1], vector3fcs[2], vector3f);
         return method_76653(vector3f);
     }
 
-    private static Direction method_76653(Vector3f vector3f) {
+    private static @Nullable Direction method_76653(Vector3f vector3f) {
         if (!vector3f.isFinite()) {
-            return Direction.UP;
+            return null;
         }
 
         Direction direction = null;
@@ -161,7 +174,7 @@ public class BakedQuadFactory {
             }
         }
 
-        return direction == null ? Direction.UP : direction;
+        return direction;
     }
 
     private static void encodeDirection(Vector3fc[] vector3fcs, long[] ls, Direction direction) {

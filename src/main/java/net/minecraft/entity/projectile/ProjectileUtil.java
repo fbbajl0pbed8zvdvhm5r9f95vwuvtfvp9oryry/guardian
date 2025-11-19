@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ArrowItem;
@@ -33,16 +34,15 @@ public final class ProjectileUtil {
         return getCollision(vec3d2, entity, predicate, vec3d, world, getToleranceMargin(entity), RaycastContext.ShapeType.COLLIDER);
     }
 
-    public static Collection<EntityHitResult> collectPiercingCollisions(
-        LivingEntity entity, float minReach, float maxReach, float hitboxMargin, Predicate<Entity> hitPredicate
+    public static Either<BlockHitResult, Collection<EntityHitResult>> collectPiercingCollisions(
+        Entity entity, AttackRangeComponent attackRange, Predicate<Entity> hitPredicate
     ) {
         Vec3d vec3d = entity.getHeadRotationVector();
         Vec3d vec3d2 = entity.getEyePos();
-        Vec3d vec3d3 = vec3d2.add(vec3d.multiply(minReach));
+        Vec3d vec3d3 = vec3d2.add(vec3d.multiply(attackRange.getEffectiveMinRange(entity)));
         double d = entity.getMovement().dotProduct(vec3d);
-        Vec3d vec3d4 = vec3d2.add(vec3d.multiply(maxReach + Math.max(0.0, d)));
-        return collectPiercingCollisions(entity, vec3d2, vec3d3, hitPredicate, vec3d4, hitboxMargin, RaycastContext.ShapeType.COLLIDER)
-            .map(hitResult -> List.of(), hitResults -> hitResults);
+        Vec3d vec3d4 = vec3d2.add(vec3d.multiply(attackRange.getEffectiveMaxRange(entity) + Math.max(0.0, d)));
+        return collectPiercingCollisions(entity, vec3d2, vec3d3, hitPredicate, vec3d4, attackRange.hitboxMargin(), RaycastContext.ShapeType.COLLIDER);
     }
 
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate, RaycastContext.ShapeType raycastShapeType) {

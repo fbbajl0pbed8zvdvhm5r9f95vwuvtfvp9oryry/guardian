@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.Alignment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -215,10 +215,10 @@ public class BookEditScreen extends Screen {
         this.method_75830(context.getTextConsumer());
     }
 
-    private void method_75830(TextConsumer textConsumer) {
+    private void method_75830(DrawnTextConsumer drawnTextConsumer) {
         int i = this.method_75831();
         int j = this.method_75828();
-        textConsumer.text(Alignment.RIGHT, i + 148, j + 16, this.pageIndicatorText);
+        drawnTextConsumer.text(Alignment.RIGHT, i + 148, j + 16, this.pageIndicatorText);
     }
 
     @Override

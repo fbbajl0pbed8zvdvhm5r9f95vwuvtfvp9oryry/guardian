@@ -43,6 +43,7 @@ import net.minecraft.client.gui.screen.option.GameOptionsScreen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.input.SystemKeycodes;
 import net.minecraft.client.render.ChunkBuilderMode;
+import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.resource.VideoWarningManager;
 import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -403,11 +404,37 @@ public class GameOptions {
         (optionText, value) -> value == 0
             ? ScreenTexts.composeToggleText(optionText, false)
             : getGenericValueText(optionText, Text.translatable("options.multiplier", Integer.toString(1 << value))),
-        new SimpleOption.ValidatingIntSliderCallbacks(0, 3),
+        new SimpleOption.ValidatingIntSliderCallbacks(1, 3),
         2,
         value -> {
             this.onChangeGraphicsOption();
-            MinecraftClient.getInstance().worldRenderer.refreshTerrainSampler();
+            WorldRenderer worldRenderer = MinecraftClient.getInstance().worldRenderer;
+            if (worldRenderer != null) {
+                worldRenderer.refreshTerrainSampler();
+            }
+        }
+    );
+    private static final Text TEXTURE_FILTERING_NONE_TOOLTIP = Text.translatable("options.textureFiltering.none.tooltip");
+    private static final Text TEXTURE_FILTERING_RGSS_TOOLTIP = Text.translatable("options.textureFiltering.rgss.tooltip");
+    private static final Text TEXTURE_FILTERING_ANISOTROPIC_TOOLTIP = Text.translatable("options.textureFiltering.anisotropic.tooltip");
+    private final SimpleOption<TextureFilteringMode> textureFiltering = new SimpleOption<>(
+        "options.textureFiltering",
+        mode -> {
+            return switch (mode) {
+                case NONE -> Tooltip.of(TEXTURE_FILTERING_NONE_TOOLTIP);
+                case RGSS -> Tooltip.of(TEXTURE_FILTERING_RGSS_TOOLTIP);
+                case ANISOTROPIC -> Tooltip.of(TEXTURE_FILTERING_ANISOTROPIC_TOOLTIP);
+            };
+        },
+        (optionText, value) -> value.getText(),
+        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(TextureFilteringMode.values()), TextureFilteringMode.CODEC),
+        TextureFilteringMode.NONE,
+        textureFilteringMode -> {
+            this.onChangeGraphicsOption();
+            WorldRenderer worldRenderer = MinecraftClient.getInstance().worldRenderer;
+            if (worldRenderer != null) {
+                worldRenderer.refreshTerrainSampler();
+            }
         }
     );
     private boolean useNativeTransport = true;
@@ -1185,6 +1212,10 @@ public class GameOptions {
         return Math.min(1 << this.maxAnisotropy.getValue(), RenderSystem.getDevice().getMaxSupportedAnisotropy());
     }
 
+    public SimpleOption<TextureFilteringMode> getTextureFiltering() {
+        return this.textureFiltering;
+    }
+
     public SimpleOption<AttackIndicator> getAttackIndicator() {
         return this.attackIndicator;
     }
@@ -1520,6 +1551,7 @@ public class GameOptions {
         visitor.accept("gamma", this.gamma);
         visitor.accept("guiScale", this.guiScale);
         visitor.accept("maxAnisotropyBit", this.maxAnisotropy);
+        visitor.accept("textureFiltering", this.textureFiltering);
         visitor.accept("maxFps", this.maxFps);
         visitor.accept("improvedTransparency", this.improvedTransparency);
         visitor.accept("inactivityFpsLimit", this.inactivityFpsLimit);

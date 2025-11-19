@@ -16,7 +16,7 @@ public class WaterSuspendParticle extends BillboardParticle {
         super(clientWorld, d, e - 0.125, f, sprite);
         this.setBoundingBoxSpacing(0.01F, 0.01F);
         this.scale = this.scale * (this.random.nextFloat() * 0.6F + 0.2F);
-        this.maxAge = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+        this.maxAge = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.collidesWithWorld = false;
         this.velocityMultiplier = 1.0F;
         this.gravityStrength = 0.0F;
@@ -26,7 +26,7 @@ public class WaterSuspendParticle extends BillboardParticle {
         super(clientWorld, d, e - 0.125, f, g, h, i, sprite);
         this.setBoundingBoxSpacing(0.01F, 0.01F);
         this.scale = this.scale * (this.random.nextFloat() * 0.6F + 0.6F);
-        this.maxAge = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+        this.maxAge = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.collidesWithWorld = false;
         this.velocityMultiplier = 1.0F;
         this.gravityStrength = 0.0F;

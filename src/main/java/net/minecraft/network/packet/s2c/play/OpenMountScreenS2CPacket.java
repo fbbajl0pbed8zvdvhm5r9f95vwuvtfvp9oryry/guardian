@@ -39,7 +39,7 @@ public class OpenMountScreenS2CPacket implements Packet<ClientPlayPacketListener
     }
 
     public void apply(ClientPlayPacketListener clientPlayPacketListener) {
-        clientPlayPacketListener.onOpenHorseScreen(this);
+        clientPlayPacketListener.onOpenMountScreen(this);
     }
 
     public int getSyncId() {

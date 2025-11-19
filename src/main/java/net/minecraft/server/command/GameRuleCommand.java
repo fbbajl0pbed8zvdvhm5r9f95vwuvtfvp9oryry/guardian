@@ -19,17 +19,21 @@ public class GameRuleCommand {
                     @Override
                     public <T> void visit(GameRule<T> rule) {
                         LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilderx = CommandManager.literal(rule.toShortString());
-                        literalArgumentBuilder.then(
-                            literalArgumentBuilderx.executes(context -> GameRuleCommand.executeQuery(context.getSource(), rule))
-                                .then(CommandManager.argument("value", rule.getArgumentType()).executes(context -> GameRuleCommand.executeSet(context, rule)))
-                        );
+                        LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder2 = CommandManager.literal(rule.getId().toString());
+                        literalArgumentBuilder.then(GameRuleCommand.appendRule(rule, literalArgumentBuilderx))
+                            .then(GameRuleCommand.appendRule(rule, literalArgumentBuilder2));
                     }
                 }
             );
         dispatcher.register(literalArgumentBuilder);
     }
 
-    static <T> int executeSet(CommandContext<ServerCommandSource> context, GameRule<T> key) {
+    static <T> LiteralArgumentBuilder<ServerCommandSource> appendRule(GameRule<T> rule, LiteralArgumentBuilder<ServerCommandSource> builder) {
+        return builder.executes(context -> executeQuery(context.getSource(), rule))
+            .then(CommandManager.argument("value", rule.getArgumentType()).executes(context -> executeSet(context, rule)));
+    }
+
+    private static <T> int executeSet(CommandContext<ServerCommandSource> context, GameRule<T> key) {
         ServerCommandSource serverCommandSource = context.getSource();
         T object = context.getArgument("value", key.getValueClass());
         serverCommandSource.getWorld().getGameRules().setValue(key, object, context.getSource().getServer());
@@ -37,7 +41,7 @@ public class GameRuleCommand {
         return key.getCommandResult(object);
     }
 
-    static <T> int executeQuery(ServerCommandSource source, GameRule<T> key) {
+    private static <T> int executeQuery(ServerCommandSource source, GameRule<T> key) {
         T object = source.getWorld().getGameRules().getValue(key);
         source.sendFeedback(() -> Text.translatable("commands.gamerule.query", key.toShortString(), key.getValueName(object)), false);
         return key.getCommandResult(object);

@@ -601,10 +601,9 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                 .pool(
                     LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1.0F))
-                        .with(ItemEntry.builder(Items.NAUTILUS_SHELL).weight(1))
-                        .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
-                        .with(EmptyEntry.builder().weight(19))
+                        .with(ItemEntry.builder(Items.NAUTILUS_SHELL))
                         .conditionally(KilledByPlayerLootCondition.builder())
+                        .conditionally(RandomChanceWithEnchantedBonusLootCondition.builder(this.registries, 0.05F, 0.01F))
                 )
         );
         this.register(EntityType.OCELOT, LootTable.builder());

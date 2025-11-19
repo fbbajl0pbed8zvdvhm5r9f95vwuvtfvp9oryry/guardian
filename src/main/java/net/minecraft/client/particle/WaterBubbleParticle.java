@@ -15,10 +15,10 @@ public class WaterBubbleParticle extends BillboardParticle {
         super(clientWorld, d, e, f, sprite);
         this.setBoundingBoxSpacing(0.02F, 0.02F);
         this.scale = this.scale * (this.random.nextFloat() * 0.6F + 0.2F);
-        this.velocityX = g * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.velocityY = h * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.velocityZ = i * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+        this.velocityX = g * 0.2F + (this.random.nextFloat() * 2.0F - 1.0F) * 0.02F;
+        this.velocityY = h * 0.2F + (this.random.nextFloat() * 2.0F - 1.0F) * 0.02F;
+        this.velocityZ = i * 0.2F + (this.random.nextFloat() * 2.0F - 1.0F) * 0.02F;
+        this.maxAge = (int)(8.0 / (this.random.nextFloat() * 0.8 + 0.2));
     }
 
     @Override

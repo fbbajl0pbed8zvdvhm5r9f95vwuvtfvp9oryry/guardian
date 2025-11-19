@@ -209,7 +209,7 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    boolean shouldAlwaysKill(DamageSource source) {
+    protected boolean shouldAlwaysKill(DamageSource source) {
         return shouldDetonate(source);
     }
 

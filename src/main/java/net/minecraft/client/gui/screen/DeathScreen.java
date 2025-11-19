@@ -6,7 +6,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -116,8 +116,8 @@ public class DeathScreen extends Screen {
         }
     }
 
-    private void drawTitles(TextConsumer drawer) {
-        TextConsumer.Transformation transformation = drawer.getTransformation();
+    private void drawTitles(DrawnTextConsumer drawer) {
+        DrawnTextConsumer.Transformation transformation = drawer.getTransformation();
         int i = this.width / 2;
         drawer.setTransformation(transformation.scaled(2.0F));
         drawer.text(Alignment.CENTER, i / 2, 30, this.title);
@@ -140,7 +140,7 @@ public class DeathScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        TextConsumer.ClickHandler clickHandler = new TextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y());
+        DrawnTextConsumer.ClickHandler clickHandler = new DrawnTextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y());
         this.drawTitles(clickHandler);
         Style style = clickHandler.getStyle();
         return style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl

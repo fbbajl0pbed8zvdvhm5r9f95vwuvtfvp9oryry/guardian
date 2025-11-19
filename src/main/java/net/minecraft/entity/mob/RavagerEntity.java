@@ -343,8 +343,8 @@ public class RavagerEntity extends RaiderEntity {
     }
 
     @Override
-    protected Box getAttackBox() {
-        Box box = super.getAttackBox();
+    protected Box getAttackBox(double attackRange) {
+        Box box = super.getAttackBox(attackRange);
         return box.contract(0.05, 0.0, 0.05);
     }
 }

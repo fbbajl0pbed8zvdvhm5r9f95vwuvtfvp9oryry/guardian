@@ -64,10 +64,10 @@ public abstract class Particle {
 
     public Particle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ) {
         this(world, x, y, z);
-        this.velocityX = velocityX + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityY = velocityY + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityZ = velocityZ + (Math.random() * 2.0 - 1.0) * 0.4F;
-        double d = (Math.random() + Math.random() + 1.0) * 0.15F;
+        this.velocityX = velocityX + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        this.velocityY = velocityY + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        this.velocityZ = velocityZ + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        double d = (this.random.nextFloat() + this.random.nextFloat() + 1.0F) * 0.15F;
         double e = Math.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
         this.velocityX = this.velocityX / e * d * 0.4F;
         this.velocityY = this.velocityY / e * d * 0.4F + 0.1F;

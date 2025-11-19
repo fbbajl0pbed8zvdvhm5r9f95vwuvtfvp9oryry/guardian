@@ -679,7 +679,7 @@ public abstract class RecipeGenerator {
     }
 
     protected void offerWaxedChiseledCopperRecipe(Block output, Block input) {
-        this.createShaped(RecipeCategory.BUILDING_BLOCKS, output, 2)
+        this.createShaped(RecipeCategory.BUILDING_BLOCKS, output)
             .input('M', input)
             .pattern(" M ")
             .pattern(" M ")

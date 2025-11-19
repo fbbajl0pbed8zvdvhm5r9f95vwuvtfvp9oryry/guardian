@@ -28,6 +28,7 @@ import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.Window;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
@@ -390,7 +391,7 @@ public class InGameHud {
             int i = MathHelper.floor(this.client.mouse.getScaledX(window));
             int j = MathHelper.floor(this.client.mouse.getScaledY(window));
             context.createNewRootLayer();
-            this.chatHud.render(context, this.getTextRenderer(), this.ticks, i, j, false);
+            this.chatHud.render(context, this.getTextRenderer(), this.ticks, i, j, false, false);
         }
     }
 
@@ -448,6 +449,8 @@ public class InGameHud {
                         if (this.client.targetedEntity != null && this.client.targetedEntity instanceof LivingEntity && f >= 1.0F) {
                             bl = this.client.player.getAttackCooldownProgressPerTick() > 5.0F;
                             bl &= this.client.targetedEntity.isAlive();
+                            AttackRangeComponent attackRangeComponent = this.client.player.getActiveOrMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
+                            bl &= attackRangeComponent == null || attackRangeComponent.isWithinRange(this.client.player, this.client.crosshairTarget.getPos());
                         }
 
                         int j = context.getScaledWindowHeight() / 2 - 7 + 16;

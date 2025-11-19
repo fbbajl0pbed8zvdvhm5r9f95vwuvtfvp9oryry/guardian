@@ -40,11 +40,13 @@ public class GpuDeviceInfo {
     private final WeakReference<GpuDevice> device;
     private final boolean requiresRecreateOnUploadToBuffer;
     private final boolean shouldDisableArbDirectAccess;
+    private final boolean field_64657;
 
     private GpuDeviceInfo(GpuDevice device) {
         this.device = new WeakReference<>(device);
         this.requiresRecreateOnUploadToBuffer = requiresRecreateOnUploadToBuffer(device);
         this.shouldDisableArbDirectAccess = shouldDisableArbDirectAccess(device);
+        this.field_64657 = method_76746(device);
     }
 
     public static GpuDeviceInfo get(GpuDevice device) {
@@ -62,6 +64,10 @@ public class GpuDeviceInfo {
 
     public boolean shouldDisableArbDirectAccess() {
         return this.shouldDisableArbDirectAccess;
+    }
+
+    public boolean method_76745() {
+        return this.field_64657;
     }
 
     private static boolean requiresRecreateOnUploadToBuffer(GpuDevice device) {
@@ -84,6 +90,10 @@ public class GpuDeviceInfo {
     private static boolean shouldDisableArbDirectAccess(GpuDevice device) {
         boolean bl = Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS && Util.isOnAarch64();
         return bl || device.getRenderer().startsWith("D3D12");
+    }
+
+    private static boolean method_76746(GpuDevice gpuDevice) {
+        return gpuDevice.getRenderer().contains("AMD");
     }
 }
 

@@ -7,11 +7,11 @@ import net.minecraft.world.dimension.DimensionType;
 
 @Environment(EnvType.CLIENT)
 public class SkyRenderState {
-    public DimensionType.Skybox field_64464 = DimensionType.Skybox.NONE;
+    public DimensionType.Skybox skybox = DimensionType.Skybox.NONE;
     public boolean shouldRenderSkyDark;
-    public float solarAngle;
-    public float field_64465;
-    public float field_64466;
+    public float sunAngle;
+    public float moonAngle;
+    public float starAngle;
     public float rainGradient;
     public float starBrightness;
     public int sunriseAndSunsetColor;
@@ -22,7 +22,7 @@ public class SkyRenderState {
     public float endFlashYaw;
 
     public void clear() {
-        this.field_64464 = DimensionType.Skybox.NONE;
+        this.skybox = DimensionType.Skybox.NONE;
     }
 }
 

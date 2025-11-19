@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.MusicToastMode;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
@@ -180,7 +181,9 @@ public class ToastManager {
                 break;
             case PAUSE_AND_TOAST:
                 this.nowPlayingToast = new ToastManager.Entry<>(new NowPlayingToast(), 0, 0);
-                this.nowPlayingToast.getInstance().show(this.client.options);
+                if (this.client.options.getSoundVolume(SoundCategory.MUSIC) > 0.0F) {
+                    this.nowPlayingToast.getInstance().show(this.client.options);
+                }
                 break;
             case NEVER:
                 this.nowPlayingToast = null;

@@ -239,7 +239,9 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         this.simulationDistance = simulationDistance;
         this.environmentAttributeAccess = this.addClientSideAttributes(WorldEnvironmentAttributeAccess.builder()).build();
         this.calculateAmbientDarkness();
-        this.initWeatherGradients();
+        if (this.canHaveWeather()) {
+            this.initWeatherGradients();
+        }
     }
 
     private WorldEnvironmentAttributeAccess.Builder addClientSideAttributes(WorldEnvironmentAttributeAccess.Builder builder) {

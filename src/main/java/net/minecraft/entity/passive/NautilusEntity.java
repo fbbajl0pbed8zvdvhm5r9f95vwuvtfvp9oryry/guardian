@@ -59,27 +59,39 @@ public class NautilusEntity extends AbstractNautilusEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.isBaby() ? SoundEvents.ENTITY_BABY_NAUTILUS_AMBIENT : SoundEvents.ENTITY_NAUTILUS_AMBIENT;
+        if (this.isBaby()) {
+            return this.isSubmergedInWater() ? SoundEvents.ENTITY_BABY_NAUTILUS_AMBIENT : SoundEvents.ENTITY_BABY_NAUTILUS_AMBIENT_LAND;
+        } else {
+            return this.isSubmergedInWater() ? SoundEvents.ENTITY_NAUTILUS_AMBIENT : SoundEvents.ENTITY_NAUTILUS_AMBIENT_LAND;
+        }
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return this.isBaby() ? SoundEvents.ENTITY_BABY_NAUTILUS_HURT : SoundEvents.ENTITY_NAUTILUS_HURT;
+        if (this.isBaby()) {
+            return this.isSubmergedInWater() ? SoundEvents.ENTITY_BABY_NAUTILUS_HURT : SoundEvents.ENTITY_BABY_NAUTILUS_HURT_LAND;
+        } else {
+            return this.isSubmergedInWater() ? SoundEvents.ENTITY_NAUTILUS_HURT : SoundEvents.ENTITY_NAUTILUS_HURT_LAND;
+        }
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.isBaby() ? SoundEvents.ENTITY_BABY_NAUTILUS_DEATH : SoundEvents.ENTITY_NAUTILUS_DEATH;
+        if (this.isBaby()) {
+            return this.isSubmergedInWater() ? SoundEvents.ENTITY_BABY_NAUTILUS_DEATH : SoundEvents.ENTITY_BABY_NAUTILUS_DEATH_LAND;
+        } else {
+            return this.isSubmergedInWater() ? SoundEvents.ENTITY_NAUTILUS_DEATH : SoundEvents.ENTITY_NAUTILUS_DEATH_LAND;
+        }
     }
 
     @Override
     protected SoundEvent getDashSound() {
-        return SoundEvents.ENTITY_NAUTILUS_DASH;
+        return this.isSubmergedInWater() ? SoundEvents.ENTITY_NAUTILUS_DASH : SoundEvents.ENTITY_NAUTILUS_DASH_LAND;
     }
 
     @Override
     protected SoundEvent getDashReadySound() {
-        return SoundEvents.ENTITY_NAUTILUS_DASH_READY;
+        return this.isSubmergedInWater() ? SoundEvents.ENTITY_NAUTILUS_DASH_READY : SoundEvents.ENTITY_NAUTILUS_DASH_READY_LAND;
     }
 
     @Override
@@ -117,6 +129,11 @@ public class NautilusEntity extends AbstractNautilusEntity {
         if (!this.isAiDisabled() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
             this.tickAir(serverWorld, i);
         }
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return !this.hasAttackTarget();
     }
 }
 

@@ -170,6 +170,7 @@ import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.client.world.ClientChunkLoadProgress;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.component.type.PiercingWeaponComponent;
 import net.minecraft.datafixer.Schemas;
 import net.minecraft.dialog.Dialogs;
@@ -525,7 +526,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.dataFixer = Schemas.getFixer();
         this.thread = Thread.currentThread();
         this.options = new GameOptions(this, this.runDirectory);
-        this.options.applyGraphicsMode(this.options.getPreset().getValue());
         this.debugHudEntryList = new DebugHudProfile(this.runDirectory);
         this.toastManager = new ToastManager(this, this.options);
         boolean bl = this.options.startedCleanly;
@@ -580,6 +580,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             (id, type) -> this.getShaderLoader().getSource(id, type),
             args.game.renderDebugLabels
         );
+        this.options.applyGraphicsMode(this.options.getPreset().getValue());
         LOGGER.info("Using optional rendering extensions: {}", String.join(", ", RenderSystem.getDevice().getEnabledExtensions()));
         this.framebuffer = new WindowFramebuffer(this.window.getFramebufferWidth(), this.window.getFramebufferHeight());
         this.resourceManager = new ReloadableResourceManagerImpl(ResourceType.CLIENT_RESOURCES);
@@ -1745,7 +1746,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             switch (this.crosshairTarget.getType()) {
                 case ENTITY:
-                    this.interactionManager.attackEntity(this.player, ((EntityHitResult)this.crosshairTarget).getEntity());
+                    AttackRangeComponent attackRangeComponent = itemStack.get(DataComponentTypes.ATTACK_RANGE);
+                    if (attackRangeComponent == null || attackRangeComponent.isWithinRange(this.player, this.crosshairTarget.getPos())) {
+                        this.interactionManager.attackEntity(this.player, ((EntityHitResult)this.crosshairTarget).getEntity());
+                    }
                     break;
                 case BLOCK:
                     BlockHitResult blockHitResult = (BlockHitResult)this.crosshairTarget;
@@ -1790,6 +1794,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                                 EntityHitResult entityHitResult = (EntityHitResult)this.crosshairTarget;
                                 Entity entity = entityHitResult.getEntity();
                                 if (!this.world.getWorldBorder().contains(entity.getBlockPos())) {
+                                    return;
+                                }
+
+                                if (!this.player.canInteractWithEntity(entity, 0.0)) {
                                     return;
                                 }
 

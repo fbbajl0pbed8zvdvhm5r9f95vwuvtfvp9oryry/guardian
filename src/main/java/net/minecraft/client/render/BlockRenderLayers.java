@@ -389,7 +389,7 @@ public class BlockRenderLayers {
 
     public static RenderLayer getEntityBlockLayer(BlockState state) {
         BlockRenderLayer blockRenderLayer = getBlockLayer(state);
-        return blockRenderLayer == BlockRenderLayer.TRANSLUCENT ? TexturedRenderLayers.method_76545() : TexturedRenderLayers.getEntityCutout();
+        return blockRenderLayer == BlockRenderLayer.TRANSLUCENT ? TexturedRenderLayers.getBlockTranslucentCull() : TexturedRenderLayers.getEntityCutout();
     }
 
     public static BlockRenderLayer getFluidLayer(FluidState state) {

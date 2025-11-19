@@ -8,6 +8,8 @@ import com.google.common.annotations.VisibleForTesting;
  * #maxBytes} or if the depth exceeds {@link #maxDepth} during addition.
  */
 public class NbtSizeTracker {
+    public static final int PACKET_MAX_SIZE = 2097152;
+    public static final int LEVEL_MAX_SIZE = 104857600;
     private static final int DEFAULT_MAX_DEPTH = 512;
     private final long maxBytes;
     private long allocatedBytes;
@@ -21,6 +23,14 @@ public class NbtSizeTracker {
 
     public static NbtSizeTracker of(long maxBytes) {
         return new NbtSizeTracker(maxBytes, 512);
+    }
+
+    public static NbtSizeTracker forPacket() {
+        return new NbtSizeTracker(2097152L, 512);
+    }
+
+    public static NbtSizeTracker forLevel() {
+        return new NbtSizeTracker(104857600L, 512);
     }
 
     public static NbtSizeTracker ofUnlimitedBytes() {

@@ -66,7 +66,9 @@ public class Lancing {
                 -0.03125F,
                 0.125F
             );
-            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 90 * (record.raiseProgress() - record.swayProgress() + h - g)), 0.0F, 0.0F, 0.125F);
+            matrixStack.multiply(
+                RotationAxis.POSITIVE_Y.rotationDegrees(i * 90 * (record.raiseProgress() - record.swayProgress() + 3.0F * h + g)), 0.0F, 0.0F, 0.125F
+            );
         }
     }
 

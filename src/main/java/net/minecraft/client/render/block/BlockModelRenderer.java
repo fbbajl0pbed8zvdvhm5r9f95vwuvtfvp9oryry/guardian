@@ -231,7 +231,7 @@ public class BlockModelRenderer {
         float k = -32.0F;
 
         for (int l = 0; l < 4; l++) {
-            Vector3fc vector3fc = bakedQuad.method_76648(l);
+            Vector3fc vector3fc = bakedQuad.getPosition(l);
             float m = vector3fc.x();
             float n = vector3fc.y();
             float o = vector3fc.z();

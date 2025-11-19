@@ -67,9 +67,9 @@ public interface VertexConsumerProvider {
         protected final Map<RenderLayer, BufferBuilder> pending = new HashMap<>();
         protected @Nullable RenderLayer currentLayer;
 
-        protected Immediate(BufferAllocator allocator, SequencedMap<RenderLayer, BufferAllocator> sequencedMap) {
+        protected Immediate(BufferAllocator allocator, SequencedMap<RenderLayer, BufferAllocator> layerBuffers) {
             this.allocator = allocator;
-            this.layerBuffers = sequencedMap;
+            this.layerBuffers = layerBuffers;
         }
 
         @Override

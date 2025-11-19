@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.Alignment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -176,7 +176,7 @@ public class BookScreen extends Screen {
         this.method_75835(context.getTextConsumer(DrawContext.HoverType.TOOLTIP_AND_CURSOR), false);
     }
 
-    private void method_75835(TextConsumer drawer, boolean bl) {
+    private void method_75835(DrawnTextConsumer drawer, boolean bl) {
         if (this.cachedPageIndex != this.pageIndex) {
             StringVisitable stringVisitable = Texts.withStyle(this.contents.getPage(this.pageIndex), field_63908);
             this.cachedPage = this.textRenderer.wrapLines(stringVisitable, 114);
@@ -219,7 +219,7 @@ public class BookScreen extends Screen {
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() == 0) {
-            TextConsumer.ClickHandler clickHandler = new TextConsumer.ClickHandler(this.textRenderer, (int)click.x(), (int)click.y());
+            DrawnTextConsumer.ClickHandler clickHandler = new DrawnTextConsumer.ClickHandler(this.textRenderer, (int)click.x(), (int)click.y());
             this.method_75835(clickHandler, true);
             Style style = clickHandler.getStyle();
             if (style != null && this.handleClickEvent(style.getClickEvent())) {

@@ -85,14 +85,16 @@ public class ClientDebugSubscriptionManager {
         });
     }
 
-    private void onSubscriptionsChanged(Set<DebugSubscriptionType<?>> types) {
-        this.valuesBySubscription.keySet().retainAll(types);
+    private void onSubscriptionsChanged(Set<DebugSubscriptionType<?>> set) {
+        this.valuesBySubscription.keySet().retainAll(set);
+        this.method_76759(set);
+        this.networkHandler.sendPacket(new DebugSubscriptionRequestC2SPacket(set));
+    }
 
-        for (DebugSubscriptionType<?> debugSubscriptionType : types) {
+    private void method_76759(Set<DebugSubscriptionType<?>> set) {
+        for (DebugSubscriptionType<?> debugSubscriptionType : set) {
             this.valuesBySubscription.computeIfAbsent(debugSubscriptionType, debugSubscriptionTypex -> new ClientDebugSubscriptionManager.TrackableValueMap());
         }
-
-        this.networkHandler.sendPacket(new DebugSubscriptionRequestC2SPacket(types));
     }
 
     <V> ClientDebugSubscriptionManager.@Nullable TrackableValueMap<V> getTrackableValueMaps(DebugSubscriptionType<V> type) {
@@ -204,6 +206,7 @@ public class ClientDebugSubscriptionManager {
 
     public void clearValues() {
         this.valuesBySubscription.clear();
+        this.method_76759(this.clientSubscriptions);
     }
 
     public void removeChunk(ChunkPos pos) {

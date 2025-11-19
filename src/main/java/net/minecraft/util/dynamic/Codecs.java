@@ -202,16 +202,24 @@ public class Codecs {
         ? Optional.of(optionalLong.getAsLong())
         : Optional.empty();
     public static final Codec<BitSet> BIT_SET = Codec.LONG_STREAM.xmap(stream -> BitSet.valueOf(stream.toArray()), set -> Arrays.stream(set.toLongArray()));
+    public static final int MAX_PROFILE_PROPERTY_NAME_LENGTH = 64;
+    public static final int MAX_PROFILE_PROPERTY_VALUE_LENGTH = 32767;
+    public static final int MAX_PROFILE_PROPERTY_SIGNATURE_LENGTH = 1024;
+    public static final int MAX_PROFILE_PROPERTIES_LENGTH = 16;
     private static final Codec<Property> GAME_PROFILE_PROPERTY = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.STRING.fieldOf("name").forGetter(Property::name),
-                Codec.STRING.fieldOf("value").forGetter(Property::value),
-                Codec.STRING.lenientOptionalFieldOf("signature").forGetter(property -> Optional.ofNullable(property.signature()))
+                Codec.sizeLimitedString(64).fieldOf("name").forGetter(Property::name),
+                Codec.sizeLimitedString(32767).fieldOf("value").forGetter(Property::value),
+                Codec.sizeLimitedString(1024).optionalFieldOf("signature").forGetter(property -> Optional.ofNullable(property.signature()))
             )
             .apply(instance, (key, value, signature) -> new Property(key, value, signature.orElse(null)))
     );
     public static final Codec<PropertyMap> GAME_PROFILE_PROPERTY_MAP = Codec.either(
-            Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()), GAME_PROFILE_PROPERTY.listOf()
+            Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())
+                .validate(
+                    map -> map.size() > 16 ? DataResult.error(() -> "Cannot have more than 16 properties, but was " + map.size()) : DataResult.success(map)
+                ),
+            GAME_PROFILE_PROPERTY.sizeLimitedListOf(16)
         )
         .xmap(either -> {
             Builder<String, Property> builder = ImmutableMultimap.builder();

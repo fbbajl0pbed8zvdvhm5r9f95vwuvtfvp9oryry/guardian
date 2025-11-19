@@ -27,7 +27,7 @@ public class GlGpuFence implements GpuFence {
             if (i == GlConst.GL_TIMEOUT_EXPIRED) {
                 return false;
             } else if (i == GlConst.GL_WAIT_FAILED) {
-                throw new IllegalStateException("Failed to complete gpu fence");
+                throw new IllegalStateException("Failed to complete GPU fence: " + GlStateManager._getError());
             } else {
                 return true;
             }

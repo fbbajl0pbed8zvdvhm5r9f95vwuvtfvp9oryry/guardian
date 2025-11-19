@@ -49,6 +49,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.structure.NetherFortressStructure;
 import net.minecraft.world.gen.structure.Structure;
 import net.minecraft.world.gen.structure.StructureKeys;
+import net.minecraft.world.rule.GameRules;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -340,7 +341,7 @@ public final class SpawnHelper {
     public static void populateEntities(ServerWorldAccess world, RegistryEntry<Biome> biomeEntry, ChunkPos chunkPos, Random random) {
         SpawnSettings spawnSettings = biomeEntry.value().getSpawnSettings();
         Pool<SpawnSettings.SpawnEntry> pool = spawnSettings.getSpawnEntries(SpawnGroup.CREATURE);
-        if (!pool.isEmpty()) {
+        if (!pool.isEmpty() && world.toServerWorld().getGameRules().getValue(GameRules.DO_MOB_SPAWNING)) {
             int i = chunkPos.getStartX();
             int j = chunkPos.getStartZ();
 

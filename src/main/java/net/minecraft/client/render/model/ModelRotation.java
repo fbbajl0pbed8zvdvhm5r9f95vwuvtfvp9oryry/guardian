@@ -18,12 +18,14 @@ public class ModelRotation implements ModelBakeSettings {
         DirectionTransformation.class, ModelRotation::new
     );
     public static final ModelRotation IDENTITY = fromDirectionTransformation(DirectionTransformation.IDENTITY);
+    final DirectionTransformation field_64679;
     final AffineTransformation rotation;
     final Map<Direction, Matrix4fc> faces = new EnumMap<>(Direction.class);
     final Map<Direction, Matrix4fc> invertedFaces = new EnumMap<>(Direction.class);
     private final ModelRotation.UVModel uvModel = new ModelRotation.UVModel(this);
 
     private ModelRotation(DirectionTransformation directionTransformation) {
+        this.field_64679 = directionTransformation;
         if (directionTransformation != DirectionTransformation.IDENTITY) {
             this.rotation = new AffineTransformation(new Matrix4f(directionTransformation.getMatrix()));
         } else {
@@ -50,6 +52,11 @@ public class ModelRotation implements ModelBakeSettings {
         return this.uvModel;
     }
 
+    @Override
+    public String toString() {
+        return "simple[" + this.field_64679.asString() + "]";
+    }
+
     @Environment(EnvType.CLIENT)
     record UVModel(ModelRotation parent) implements ModelBakeSettings {
         @Override
@@ -65,6 +72,11 @@ public class ModelRotation implements ModelBakeSettings {
         @Override
         public Matrix4fc reverse(Direction facing) {
             return this.parent.invertedFaces.getOrDefault(facing, TRANSFORM_NONE);
+        }
+
+        @Override
+        public String toString() {
+            return "uvLocked[" + this.parent.field_64679.asString() + "]";
         }
     }
 }

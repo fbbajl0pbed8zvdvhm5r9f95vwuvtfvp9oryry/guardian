@@ -8,8 +8,10 @@ import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PacketType;
 import net.minecraft.network.packet.PlayPackets;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.jspecify.annotations.Nullable;
 
@@ -83,6 +85,12 @@ public class PlayerInteractEntityC2SPacket implements Packet<ServerPlayPacketLis
 
     public boolean isPlayerSneaking() {
         return this.playerSneaking;
+    }
+
+    public boolean canInteractWithEntityIn(ServerPlayerEntity player, Box box, double additionalRange) {
+        return this.type.getType() == PlayerInteractEntityC2SPacket.InteractType.ATTACK
+            ? player.canAttackEntityIn(box, additionalRange)
+            : player.canInteractWithEntityIn(box, additionalRange);
     }
 
     public void handle(PlayerInteractEntityC2SPacket.Handler handler) {

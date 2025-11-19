@@ -34,10 +34,10 @@ public class Frustum {
         this.recession = frustum.recession;
     }
 
-    public Frustum offset(float f) {
-        this.x = this.x + this.recession.x * f;
-        this.y = this.y + this.recession.y * f;
-        this.z = this.z + this.recession.z * f;
+    public Frustum offset(float distance) {
+        this.x = this.x + this.recession.x * distance;
+        this.y = this.y + this.recession.y * distance;
+        this.z = this.z + this.recession.z * distance;
         return this;
     }
 

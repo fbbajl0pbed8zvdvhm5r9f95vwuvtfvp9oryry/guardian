@@ -1507,13 +1507,6 @@ public class ItemGroups {
                         entries.add(Items.GOLDEN_SWORD);
                         entries.add(Items.DIAMOND_SWORD);
                         entries.add(Items.NETHERITE_SWORD);
-                        entries.add(Items.WOODEN_AXE);
-                        entries.add(Items.STONE_AXE);
-                        entries.add(Items.COPPER_AXE);
-                        entries.add(Items.IRON_AXE);
-                        entries.add(Items.GOLDEN_AXE);
-                        entries.add(Items.DIAMOND_AXE);
-                        entries.add(Items.NETHERITE_AXE);
                         entries.add(Items.WOODEN_SPEAR);
                         entries.add(Items.STONE_SPEAR);
                         entries.add(Items.COPPER_SPEAR);
@@ -1521,6 +1514,13 @@ public class ItemGroups {
                         entries.add(Items.GOLDEN_SPEAR);
                         entries.add(Items.DIAMOND_SPEAR);
                         entries.add(Items.NETHERITE_SPEAR);
+                        entries.add(Items.WOODEN_AXE);
+                        entries.add(Items.STONE_AXE);
+                        entries.add(Items.COPPER_AXE);
+                        entries.add(Items.IRON_AXE);
+                        entries.add(Items.GOLDEN_AXE);
+                        entries.add(Items.DIAMOND_AXE);
+                        entries.add(Items.NETHERITE_AXE);
                         entries.add(Items.TRIDENT);
                         entries.add(Items.MACE);
                         entries.add(Items.SHIELD);

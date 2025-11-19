@@ -378,7 +378,7 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     private static void dropExperience(ServerWorld world, Vec3d pos, int multiplier, float experience) {
         int i = MathHelper.floor(multiplier * experience);
         float f = MathHelper.fractionalPart(multiplier * experience);
-        if (f != 0.0F && Math.random() < f) {
+        if (f != 0.0F && world.random.nextFloat() < f) {
             i++;
         }
 

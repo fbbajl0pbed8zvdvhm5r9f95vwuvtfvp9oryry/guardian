@@ -4,11 +4,13 @@ import com.mojang.serialization.MapCodec;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_7948$class_12299;
+import net.minecraft.client.texture.SpriteContents;
+import net.minecraft.client.texture.SpriteOpener;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface AtlasSource {
@@ -19,7 +21,7 @@ public interface AtlasSource {
     MapCodec<? extends AtlasSource> getCodec();
 
     @Environment(EnvType.CLIENT)
-    interface SpriteRegion extends class_7948$class_12299 {
+    interface SpriteRegion extends AtlasSource.SpriteSource {
         default void close() {
         }
     }
@@ -33,6 +35,12 @@ public interface AtlasSource {
         void add(Identifier arg, AtlasSource.SpriteRegion region);
 
         void removeIf(Predicate<Identifier> predicate);
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    interface SpriteSource {
+        @Nullable SpriteContents load(SpriteOpener spriteOpener);
     }
 }
 

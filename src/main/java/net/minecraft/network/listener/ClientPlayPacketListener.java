@@ -178,7 +178,7 @@ public interface ClientPlayPacketListener extends ClientCommonPacketListener, Cl
 
     void onInventory(InventoryS2CPacket packet);
 
-    void onOpenHorseScreen(OpenMountScreenS2CPacket packet);
+    void onOpenMountScreen(OpenMountScreenS2CPacket packet);
 
     void onScreenHandlerPropertyUpdate(ScreenHandlerPropertyUpdateS2CPacket packet);
 

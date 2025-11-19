@@ -22,75 +22,55 @@ import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class GizmoDrawerImpl implements GizmoDrawer {
-    private final GizmoDrawerImpl.class_12355 field_64588 = new GizmoDrawerImpl.class_12355(true);
-    private final GizmoDrawerImpl.class_12355 field_64589 = new GizmoDrawerImpl.class_12355(false);
-    private boolean field_64590 = true;
+    private final GizmoDrawerImpl.Division opaque = new GizmoDrawerImpl.Division(true);
+    private final GizmoDrawerImpl.Division transparent = new GizmoDrawerImpl.Division(false);
+    private boolean empty = true;
 
-    private GizmoDrawerImpl.class_12355 method_76660(int i) {
-        return ColorHelper.getAlpha(i) < 255 ? this.field_64589 : this.field_64588;
+    private GizmoDrawerImpl.Division getDivision(int color) {
+        return ColorHelper.getAlpha(color) < 255 ? this.transparent : this.opaque;
     }
 
     @Override
     public void addPoint(Vec3d pos, int color, float size) {
-        this.method_76660(color).points.add(new GizmoDrawerImpl.Point(pos, color, size));
-        this.field_64590 = false;
+        this.getDivision(color).points.add(new GizmoDrawerImpl.Point(pos, color, size));
+        this.empty = false;
     }
 
     @Override
     public void addLine(Vec3d start, Vec3d end, int color, float width) {
-        this.method_76660(color).lines.add(new GizmoDrawerImpl.Line(start, end, color, width));
-        this.field_64590 = false;
+        this.getDivision(color).lines.add(new GizmoDrawerImpl.Line(start, end, color, width));
+        this.empty = false;
     }
 
     @Override
     public void addPolygon(Vec3d[] vertices, int color) {
-        this.method_76660(color).triangleFans.add(new GizmoDrawerImpl.Polygon(vertices, color));
-        this.field_64590 = false;
+        this.getDivision(color).triangleFans.add(new GizmoDrawerImpl.Polygon(vertices, color));
+        this.empty = false;
     }
 
     @Override
     public void addQuad(Vec3d a, Vec3d b, Vec3d c, Vec3d d, int color) {
-        this.method_76660(color).quads.add(new GizmoDrawerImpl.Quad(a, b, c, d, color));
-        this.field_64590 = false;
+        this.getDivision(color).quads.add(new GizmoDrawerImpl.Quad(a, b, c, d, color));
+        this.empty = false;
     }
 
     @Override
     public void addText(Vec3d pos, String text, TextGizmo.Style style) {
-        this.method_76660(style.color()).texts.add(new GizmoDrawerImpl.Text(pos, text, style));
-        this.field_64590 = false;
+        this.getDivision(style.color()).texts.add(new GizmoDrawerImpl.Text(pos, text, style));
+        this.empty = false;
     }
 
-    public void draw(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f matrix4f) {
-        this.field_64588.method_76662(matrices, vertexConsumers, cameraRenderState, matrix4f);
-        this.field_64589.method_76662(matrices, vertexConsumers, cameraRenderState, matrix4f);
+    public void draw(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f posMatrix) {
+        this.opaque.draw(matrices, vertexConsumers, cameraRenderState, posMatrix);
+        this.transparent.draw(matrices, vertexConsumers, cameraRenderState, posMatrix);
     }
 
-    public boolean method_76659() {
-        return this.field_64590;
-    }
-
-    @Environment(EnvType.CLIENT)
-    record Line(Vec3d start, Vec3d end, int color, float width) {
+    public boolean isEmpty() {
+        return this.empty;
     }
 
     @Environment(EnvType.CLIENT)
-    record Point(Vec3d pos, int color, float size) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    record Polygon(Vec3d[] points, int color) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    record Quad(Vec3d a, Vec3d b, Vec3d c, Vec3d d, int color) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    record Text(Vec3d pos, String text, TextGizmo.Style style) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    record class_12355(
+    record Division(
         boolean opaque,
         List<GizmoDrawerImpl.Line> lines,
         List<GizmoDrawerImpl.Quad> quads,
@@ -98,19 +78,19 @@ public class GizmoDrawerImpl implements GizmoDrawer {
         List<GizmoDrawerImpl.Text> texts,
         List<GizmoDrawerImpl.Point> points
     ) {
-        class_12355(boolean bl) {
-            this(bl, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        Division(boolean opaque) {
+            this(opaque, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         }
 
-        public void method_76662(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, CameraRenderState cameraRenderState, Matrix4f matrix4f) {
-            this.method_76665(matrixStack, vertexConsumerProvider, cameraRenderState);
-            this.method_76663(matrixStack, vertexConsumerProvider, cameraRenderState);
-            this.method_76664(matrixStack, vertexConsumerProvider, cameraRenderState, matrix4f);
-            this.method_76661(matrixStack, vertexConsumerProvider, cameraRenderState);
-            this.method_76666(matrixStack, vertexConsumerProvider, cameraRenderState);
+        public void draw(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f posMatrix) {
+            this.drawQuads(matrices, vertexConsumers, cameraRenderState);
+            this.drawTriangleFans(matrices, vertexConsumers, cameraRenderState);
+            this.drawLines(matrices, vertexConsumers, cameraRenderState, posMatrix);
+            this.drawText(matrices, vertexConsumers, cameraRenderState);
+            this.drawPoints(matrices, vertexConsumers, cameraRenderState);
         }
 
-        private void method_76661(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, CameraRenderState cameraRenderState) {
+        private void drawText(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState) {
             MinecraftClient minecraftClient = MinecraftClient.getInstance();
             TextRenderer textRenderer = minecraftClient.textRenderer;
             if (cameraRenderState.initialized) {
@@ -119,10 +99,10 @@ public class GizmoDrawerImpl implements GizmoDrawer {
                 double f = cameraRenderState.pos.getZ();
 
                 for (GizmoDrawerImpl.Text text : this.texts) {
-                    matrixStack.push();
-                    matrixStack.translate((float)(text.pos().getX() - d), (float)(text.pos().getY() - e), (float)(text.pos().getZ() - f));
-                    matrixStack.multiply(cameraRenderState.orientation);
-                    matrixStack.scale(text.style.scale() / 16.0F, -text.style.scale() / 16.0F, text.style.scale() / 16.0F);
+                    matrices.push();
+                    matrices.translate((float)(text.pos().getX() - d), (float)(text.pos().getY() - e), (float)(text.pos().getZ() - f));
+                    matrices.multiply(cameraRenderState.orientation);
+                    matrices.scale(text.style.scale() / 16.0F, -text.style.scale() / 16.0F, text.style.scale() / 16.0F);
                     float g;
                     if (text.style.adjustLeft().isEmpty()) {
                         g = -textRenderer.getWidth(text.text) / 2.0F;
@@ -136,22 +116,20 @@ public class GizmoDrawerImpl implements GizmoDrawer {
                         0.0F,
                         text.style.color(),
                         false,
-                        matrixStack.peek().getPositionMatrix(),
-                        vertexConsumerProvider,
+                        matrices.peek().getPositionMatrix(),
+                        vertexConsumers,
                         TextRenderer.TextLayerType.NORMAL,
                         0,
                         LightmapTextureManager.MAX_LIGHT_COORDINATE
                     );
-                    matrixStack.pop();
+                    matrices.pop();
                 }
             }
         }
 
-        private void method_76664(
-            MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, CameraRenderState cameraRenderState, Matrix4f matrix4f
-        ) {
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(this.opaque ? RenderLayers.lines() : RenderLayers.method_76668());
-            MatrixStack.Entry entry = matrixStack.peek();
+        private void drawLines(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState, Matrix4f posMatrix) {
+            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(this.opaque ? RenderLayers.lines() : RenderLayers.linesTranslucent());
+            MatrixStack.Entry entry = matrices.peek();
             Vector4f vector4f = new Vector4f();
             Vector4f vector4f2 = new Vector4f();
             Vector4f vector4f3 = new Vector4f();
@@ -164,8 +142,8 @@ public class GizmoDrawerImpl implements GizmoDrawer {
             for (GizmoDrawerImpl.Line line : this.lines) {
                 vector4f.set(line.start().getX() - d, line.start().getY() - e, line.start().getZ() - f, 1.0);
                 vector4f2.set(line.end().getX() - d, line.end().getY() - e, line.end().getZ() - f, 1.0);
-                vector4f.mul(matrix4f, vector4f3);
-                vector4f2.mul(matrix4f, vector4f4);
+                vector4f.mul(posMatrix, vector4f3);
+                vector4f2.mul(posMatrix, vector4f4);
                 boolean bl = vector4f3.z > -0.05F;
                 boolean bl2 = vector4f4.z > -0.05F;
                 if (!bl || !bl2) {
@@ -196,14 +174,14 @@ public class GizmoDrawerImpl implements GizmoDrawer {
             }
         }
 
-        private void method_76663(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, CameraRenderState cameraRenderState) {
-            MatrixStack.Entry entry = matrixStack.peek();
+        private void drawTriangleFans(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState) {
+            MatrixStack.Entry entry = matrices.peek();
             double d = cameraRenderState.pos.getX();
             double e = cameraRenderState.pos.getY();
             double f = cameraRenderState.pos.getZ();
 
             for (GizmoDrawerImpl.Polygon polygon : this.triangleFans) {
-                VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayers.debugTriangleFan());
+                VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.debugTriangleFan());
 
                 for (Vec3d vec3d : polygon.points()) {
                     vertexConsumer.vertex(entry, (float)(vec3d.getX() - d), (float)(vec3d.getY() - e), (float)(vec3d.getZ() - f)).color(polygon.color());
@@ -211,9 +189,9 @@ public class GizmoDrawerImpl implements GizmoDrawer {
             }
         }
 
-        private void method_76665(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, CameraRenderState cameraRenderState) {
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayers.debugFilledBox());
-            MatrixStack.Entry entry = matrixStack.peek();
+        private void drawQuads(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState) {
+            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.debugFilledBox());
+            MatrixStack.Entry entry = matrices.peek();
             double d = cameraRenderState.pos.getX();
             double e = cameraRenderState.pos.getY();
             double f = cameraRenderState.pos.getZ();
@@ -226,9 +204,9 @@ public class GizmoDrawerImpl implements GizmoDrawer {
             }
         }
 
-        private void method_76666(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, CameraRenderState cameraRenderState) {
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderLayers.debugPoint());
-            MatrixStack.Entry entry = matrixStack.peek();
+        private void drawPoints(MatrixStack matrices, VertexConsumerProvider vertexConsumers, CameraRenderState cameraRenderState) {
+            VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayers.debugPoint());
+            MatrixStack.Entry entry = matrices.peek();
             double d = cameraRenderState.pos.getX();
             double e = cameraRenderState.pos.getY();
             double f = cameraRenderState.pos.getZ();
@@ -239,6 +217,26 @@ public class GizmoDrawerImpl implements GizmoDrawer {
                     .lineWidth(point.size());
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Line(Vec3d start, Vec3d end, int color, float width) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Point(Vec3d pos, int color, float size) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Polygon(Vec3d[] points, int color) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Quad(Vec3d a, Vec3d b, Vec3d c, Vec3d d, int color) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Text(Vec3d pos, String text, TextGizmo.Style style) {
     }
 }
 

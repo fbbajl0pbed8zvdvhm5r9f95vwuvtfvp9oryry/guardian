@@ -449,7 +449,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         this.getArm(arm).applyTransform(matrixStack);
     }
 
-    protected ModelPart getArm(Arm arm) {
+    public ModelPart getArm(Arm arm) {
         return arm == Arm.LEFT ? this.leftArm : this.rightArm;
     }
 

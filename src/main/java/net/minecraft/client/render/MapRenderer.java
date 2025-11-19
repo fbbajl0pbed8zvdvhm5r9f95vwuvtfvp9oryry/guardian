@@ -32,17 +32,17 @@ public class MapRenderer {
         this.textureManager = textureManager;
     }
 
-    public void draw(MapRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, boolean bl, int light) {
-        queue.submitCustom(matrices, RenderLayers.text(state.texture), (entry, vertexConsumer) -> {
-            vertexConsumer.vertex(entry, 0.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(0.0F, 1.0F).light(light);
-            vertexConsumer.vertex(entry, 128.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 1.0F).light(light);
-            vertexConsumer.vertex(entry, 128.0F, 0.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 0.0F).light(light);
-            vertexConsumer.vertex(entry, 0.0F, 0.0F, -0.01F).color(Colors.WHITE).texture(0.0F, 0.0F).light(light);
+    public void draw(MapRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, boolean renderDecorations, int light) {
+        queue.submitCustom(matrices, RenderLayers.text(state.texture), (matrix, vertexConsumer) -> {
+            vertexConsumer.vertex(matrix, 0.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(0.0F, 1.0F).light(light);
+            vertexConsumer.vertex(matrix, 128.0F, 128.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 1.0F).light(light);
+            vertexConsumer.vertex(matrix, 128.0F, 0.0F, -0.01F).color(Colors.WHITE).texture(1.0F, 0.0F).light(light);
+            vertexConsumer.vertex(matrix, 0.0F, 0.0F, -0.01F).color(Colors.WHITE).texture(0.0F, 0.0F).light(light);
         });
         int i = 0;
 
         for (MapRenderState.Decoration decoration : state.decorations) {
-            if (!bl || decoration.alwaysRendered) {
+            if (!renderDecorations || decoration.alwaysRendered) {
                 matrices.push();
                 matrices.translate(decoration.x / 2.0F + 64.0F, decoration.z / 2.0F + 64.0F, -0.02F);
                 matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(decoration.rotation * 360 / 16.0F));
@@ -51,11 +51,11 @@ public class MapRenderer {
                 Sprite sprite = decoration.sprite;
                 if (sprite != null) {
                     float f = i * -0.001F;
-                    queue.submitCustom(matrices, RenderLayers.text(sprite.getAtlasId()), (entry, vertexConsumer) -> {
-                        vertexConsumer.vertex(entry, -1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMinU(), sprite.getMinV()).light(light);
-                        vertexConsumer.vertex(entry, 1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMinV()).light(light);
-                        vertexConsumer.vertex(entry, 1.0F, -1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMaxV()).light(light);
-                        vertexConsumer.vertex(entry, -1.0F, -1.0F, f).color(Colors.WHITE).texture(sprite.getMinU(), sprite.getMaxV()).light(light);
+                    queue.submitCustom(matrices, RenderLayers.text(sprite.getAtlasId()), (matrix, vertexConsumer) -> {
+                        vertexConsumer.vertex(matrix, -1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMinU(), sprite.getMinV()).light(light);
+                        vertexConsumer.vertex(matrix, 1.0F, 1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMinV()).light(light);
+                        vertexConsumer.vertex(matrix, 1.0F, -1.0F, f).color(Colors.WHITE).texture(sprite.getMaxU(), sprite.getMaxV()).light(light);
+                        vertexConsumer.vertex(matrix, -1.0F, -1.0F, f).color(Colors.WHITE).texture(sprite.getMinU(), sprite.getMaxV()).light(light);
                     });
                     matrices.pop();
                 }

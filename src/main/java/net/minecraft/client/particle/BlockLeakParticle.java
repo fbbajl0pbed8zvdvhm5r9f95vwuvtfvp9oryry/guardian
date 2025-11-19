@@ -81,9 +81,10 @@ public class BlockLeakParticle extends BillboardParticle {
     static class ContinuousFalling extends BlockLeakParticle.Falling {
         protected final ParticleEffect nextParticle;
 
-        ContinuousFalling(ClientWorld world, double x, double y, double z, Fluid fluid, ParticleEffect nextParticle, Sprite sprite) {
+        ContinuousFalling(ClientWorld world, double x, double y, double z, Fluid fluid, ParticleEffect particleEffect, Sprite sprite) {
             super(world, x, y, z, fluid, sprite);
-            this.nextParticle = nextParticle;
+            this.maxAge = (int)(64.0 / (this.random.nextFloat() * 0.8 + 0.2));
+            this.nextParticle = particleEffect;
         }
 
         @Override
@@ -273,12 +274,7 @@ public class BlockLeakParticle extends BillboardParticle {
     @Environment(EnvType.CLIENT)
     static class Falling extends BlockLeakParticle {
         Falling(ClientWorld clientWorld, double d, double e, double f, Fluid fluid, Sprite sprite) {
-            this(clientWorld, d, e, f, fluid, (int)(64.0 / (Math.random() * 0.8 + 0.2)), sprite);
-        }
-
-        Falling(ClientWorld world, double x, double y, double z, Fluid fluid, int maxAge, Sprite sprite) {
-            super(world, x, y, z, fluid, sprite);
-            this.maxAge = maxAge;
+            super(clientWorld, d, e, f, fluid, sprite);
         }
 
         @Override
@@ -395,7 +391,7 @@ public class BlockLeakParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Falling(clientWorld, d, e, f, Fluids.EMPTY, this.spriteProvider.getSprite(random));
-            blockLeakParticle.maxAge = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+            blockLeakParticle.maxAge = (int)(16.0 / (random.nextFloat() * 0.8 + 0.2));
             blockLeakParticle.gravityStrength = 0.007F;
             blockLeakParticle.setColor(0.92F, 0.782F, 0.72F);
             return blockLeakParticle;
@@ -434,8 +430,8 @@ public class BlockLeakParticle extends BillboardParticle {
         public Particle createParticle(
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
-            int j = (int)(64.0F / MathHelper.nextBetween(clientWorld.getRandom(), 0.1F, 0.9F));
-            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Falling(clientWorld, d, e, f, Fluids.EMPTY, j, this.spriteProvider.getSprite(random));
+            BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Falling(clientWorld, d, e, f, Fluids.EMPTY, this.spriteProvider.getSprite(random));
+            blockLeakParticle.maxAge = (int)(64.0F / MathHelper.nextBetween(blockLeakParticle.random, 0.1F, 0.9F));
             blockLeakParticle.gravityStrength = 0.005F;
             blockLeakParticle.setColor(0.32F, 0.5F, 0.22F);
             return blockLeakParticle;
@@ -465,7 +461,7 @@ public class BlockLeakParticle extends BillboardParticle {
     static class Landing extends BlockLeakParticle {
         Landing(ClientWorld clientWorld, double d, double e, double f, Fluid fluid, Sprite sprite) {
             super(clientWorld, d, e, f, fluid, sprite);
-            this.maxAge = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+            this.maxAge = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
         }
     }
 
@@ -481,7 +477,7 @@ public class BlockLeakParticle extends BillboardParticle {
             SimpleParticleType simpleParticleType, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Random random
         ) {
             BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.EMPTY, this.spriteProvider.getSprite(random));
-            blockLeakParticle.maxAge = (int)(128.0 / (Math.random() * 0.8 + 0.2));
+            blockLeakParticle.maxAge = (int)(128.0 / (random.nextFloat() * 0.8 + 0.2));
             blockLeakParticle.setColor(0.522F, 0.408F, 0.082F);
             return blockLeakParticle;
         }
@@ -517,7 +513,7 @@ public class BlockLeakParticle extends BillboardParticle {
         ) {
             BlockLeakParticle blockLeakParticle = new BlockLeakParticle.Landing(clientWorld, d, e, f, Fluids.EMPTY, this.spriteProvider.getSprite(random));
             blockLeakParticle.obsidianTear = true;
-            blockLeakParticle.maxAge = (int)(28.0 / (Math.random() * 0.8 + 0.2));
+            blockLeakParticle.maxAge = (int)(28.0 / (random.nextFloat() * 0.8 + 0.2));
             blockLeakParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
             return blockLeakParticle;
         }

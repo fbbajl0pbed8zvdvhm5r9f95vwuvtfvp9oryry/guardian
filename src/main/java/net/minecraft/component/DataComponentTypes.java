@@ -6,6 +6,7 @@ import java.util.function.UnaryOperator;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.Sherds;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.component.type.BeesComponent;
@@ -181,6 +182,9 @@ public class DataComponentTypes {
     );
     public static final ComponentType<WeaponComponent> WEAPON = register(
         "weapon", builder -> builder.codec(WeaponComponent.CODEC).packetCodec(WeaponComponent.PACKET_CODEC).cache()
+    );
+    public static final ComponentType<AttackRangeComponent> ATTACK_RANGE = register(
+        "attack_range", builder -> builder.codec(AttackRangeComponent.CODEC).packetCodec(AttackRangeComponent.PACKET_CODEC).cache()
     );
     public static final ComponentType<EnchantableComponent> ENCHANTABLE = register(
         "enchantable", builder -> builder.codec(EnchantableComponent.CODEC).packetCodec(EnchantableComponent.PACKET_CODEC).cache()

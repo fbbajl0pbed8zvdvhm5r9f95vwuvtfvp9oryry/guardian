@@ -77,7 +77,7 @@ public class RenderLayer {
                 new Vector3f(),
                 this.renderSetup.textureTransform.getTransformSupplier()
             );
-        Map<String, RenderSetup.class_12337> map = this.renderSetup.resolveTextures();
+        Map<String, RenderSetup.Texture> map = this.renderSetup.resolveTextures();
 
         try (buffer) {
             GpuBuffer gpuBuffer = this.renderSetup.pipeline.getVertexFormat().uploadImmediateVertexBuffer(buffer.getBuffer());
@@ -113,7 +113,7 @@ public class RenderLayer {
                 renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                 renderPass.setVertexBuffer(0, gpuBuffer);
 
-                for (Entry<String, RenderSetup.class_12337> entry : map.entrySet()) {
+                for (Entry<String, RenderSetup.Texture> entry : map.entrySet()) {
                     renderPass.bindTexture(entry.getKey(), entry.getValue().textureView(), entry.getValue().sampler());
                 }
 

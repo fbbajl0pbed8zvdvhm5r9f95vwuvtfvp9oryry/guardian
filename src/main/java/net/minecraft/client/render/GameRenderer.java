@@ -47,6 +47,7 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerLikeState;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.TextureFilteringMode;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.command.OrderedRenderCommandQueueImpl;
 import net.minecraft.client.render.command.RenderDispatcher;
@@ -69,9 +70,7 @@ import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.ItemStack;
-import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.ResourceFactory;
@@ -86,9 +85,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
@@ -347,45 +344,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         if (entity != null) {
             if (this.client.world != null && this.client.player != null) {
                 Profilers.get().push("pick");
-                double d = this.client.player.getBlockInteractionRange();
-                double e = this.client.player.getEntityInteractionRange();
-                HitResult hitResult = this.findCrosshairTarget(entity, d, e, tickProgress);
-                this.client.crosshairTarget = hitResult;
-                this.client.targetedEntity = hitResult instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
+                this.client.crosshairTarget = this.client.player.method_76762(tickProgress, entity);
+                this.client.targetedEntity = this.client.crosshairTarget instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
                 Profilers.get().pop();
             }
-        }
-    }
-
-    private HitResult findCrosshairTarget(Entity camera, double blockInteractionRange, double entityInteractionRange, float tickProgress) {
-        double d = Math.max(blockInteractionRange, entityInteractionRange);
-        double e = MathHelper.square(d);
-        Vec3d vec3d = camera.getCameraPosVec(tickProgress);
-        HitResult hitResult = camera.raycast(d, tickProgress, false);
-        double f = hitResult.getPos().squaredDistanceTo(vec3d);
-        if (hitResult.getType() != HitResult.Type.MISS) {
-            e = f;
-            d = Math.sqrt(e);
-        }
-
-        Vec3d vec3d2 = camera.getRotationVec(tickProgress);
-        Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
-        float g = 1.0F;
-        Box box = camera.getBoundingBox().stretch(vec3d2.multiply(d)).expand(1.0, 1.0, 1.0);
-        EntityHitResult entityHitResult = ProjectileUtil.raycast(camera, vec3d, vec3d3, box, EntityPredicates.CAN_HIT, e);
-        return entityHitResult != null && entityHitResult.getPos().squaredDistanceTo(vec3d) < f
-            ? ensureTargetInRange(entityHitResult, vec3d, entityInteractionRange)
-            : ensureTargetInRange(hitResult, vec3d, blockInteractionRange);
-    }
-
-    private static HitResult ensureTargetInRange(HitResult hitResult, Vec3d cameraPos, double interactionRange) {
-        Vec3d vec3d = hitResult.getPos();
-        if (!vec3d.isInRange(cameraPos, interactionRange)) {
-            Vec3d vec3d2 = hitResult.getPos();
-            Direction direction = Direction.getFacing(vec3d2.x - cameraPos.x, vec3d2.y - cameraPos.y, vec3d2.z - cameraPos.z);
-            return BlockHitResult.createMissed(vec3d2, direction, BlockPos.ofFloored(vec3d2));
-        } else {
-            return hitResult;
         }
     }
 
@@ -541,7 +503,8 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                     this.client.world == null ? 0L : this.client.world.getTime(),
                     tickCounter,
                     this.client.options.getMenuBackgroundBlurrinessValue(),
-                    this.camera
+                    this.camera,
+                    this.client.options.getTextureFiltering().getValue() == TextureFilteringMode.RGSS
                 );
             boolean bl = this.client.isFinishedLoading();
             int i = (int)this.client.mouse.getScaledX(this.client.getWindow());

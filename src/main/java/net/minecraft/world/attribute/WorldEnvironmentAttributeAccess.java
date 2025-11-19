@@ -15,6 +15,7 @@ import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.attribute.timeline.Timeline;
@@ -68,6 +69,14 @@ public class WorldEnvironmentAttributeAccess implements EnvironmentAttributeAcce
         world.getDimension().timelines().forEach(attribute -> builder.addFromTimeline((RegistryEntry<Timeline>)attribute, longSupplier));
         if (world.canHaveWeather()) {
             WeatherAttributes.addWeatherAttributes(builder, WeatherAttributes.WeatherAccess.ofWorld(world));
+            builder.positional(
+                EnvironmentAttributes.MONSTERS_BURN_GAMEPLAY,
+                (value, pos, weightedAttributeList) -> {
+                    RegistryEntry<Biome> registryEntry = biomeAccess.getBiomeForNoiseGen(pos.x, pos.y, pos.z);
+                    return value
+                        || registryEntry.value().getPrecipitation(BlockPos.ofFloored(pos.x, pos.y, pos.z), world.getSeaLevel()) != Biome.Precipitation.RAIN;
+                }
+            );
         }
     }
 

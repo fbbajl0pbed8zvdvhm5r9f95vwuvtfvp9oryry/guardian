@@ -35,7 +35,7 @@ public class OminousSpawningParticle extends BillboardParticle {
         this.z = this.lastZ;
         this.scale = 0.1F * (this.random.nextFloat() * 0.5F + 0.2F);
         this.collidesWithWorld = false;
-        this.maxAge = (int)(Math.random() * 5.0) + 25;
+        this.maxAge = (int)(this.random.nextFloat() * 5.0F) + 25;
         this.fromColor = fromColor;
         this.toColor = toColor;
     }

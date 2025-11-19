@@ -3,8 +3,8 @@ package net.minecraft.client.realms.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.MultilineText;
-import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -61,8 +61,8 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 80, Colors.WHITE);
-        TextConsumer textConsumer = context.getTextConsumer();
-        this.field_63825.draw(Alignment.CENTER, this.width / 2, 100, 9, textConsumer);
+        DrawnTextConsumer drawnTextConsumer = context.getTextConsumer();
+        this.field_63825.draw(Alignment.CENTER, this.width / 2, 100, 9, drawnTextConsumer);
     }
 
     @Environment(EnvType.CLIENT)

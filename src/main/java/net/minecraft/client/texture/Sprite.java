@@ -6,7 +6,6 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_7764$class_12298;
 import net.minecraft.client.render.SpriteTexturedVertexConsumer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.util.Identifier;
@@ -24,18 +23,18 @@ public class Sprite implements AutoCloseable {
     private final float maxU;
     private final float minV;
     private final float maxV;
-    private final int field_64248;
+    private final int padding;
 
-    protected Sprite(Identifier atlasId, SpriteContents contents, int atlasWidth, int atlasHeight, int i, int y, int j) {
+    protected Sprite(Identifier atlasId, SpriteContents contents, int atlasWidth, int atlasHeight, int x, int y, int padding) {
         this.atlasId = atlasId;
         this.contents = contents;
-        this.field_64248 = j;
-        this.x = i;
+        this.padding = padding;
+        this.x = x;
         this.y = y;
-        this.minU = (float)(i + j) / atlasWidth;
-        this.maxU = (float)(i + j + contents.getWidth()) / atlasWidth;
-        this.minV = (float)(y + j) / atlasHeight;
-        this.maxV = (float)(y + j + contents.getHeight()) / atlasHeight;
+        this.minU = (float)(x + padding) / atlasWidth;
+        this.maxU = (float)(x + padding + contents.getWidth()) / atlasWidth;
+        this.minV = (float)(y + padding) / atlasHeight;
+        this.maxV = (float)(y + padding + contents.getHeight()) / atlasHeight;
     }
 
     public int getX() {
@@ -58,8 +57,8 @@ public class Sprite implements AutoCloseable {
         return this.contents;
     }
 
-    public class_7764.@Nullable class_7764$class_12298 method_76319(GpuBufferSlice gpuBufferSlice, int i) {
-        return this.contents.createAnimator(gpuBufferSlice, i);
+    public SpriteContents.@Nullable Animator createAnimator(GpuBufferSlice bufferSlice, int animationInfoSize) {
+        return this.contents.createAnimator(bufferSlice, animationInfoSize);
     }
 
     public float getFrameU(float frame) {
@@ -89,8 +88,8 @@ public class Sprite implements AutoCloseable {
         return "TextureAtlasSprite{contents='" + this.contents + "', u0=" + this.minU + ", u1=" + this.maxU + ", v0=" + this.minV + ", v1=" + this.maxV + "}";
     }
 
-    public void upload(GpuTexture texture, int i) {
-        this.contents.upload(texture, i);
+    public void upload(GpuTexture texture, int mipmap) {
+        this.contents.upload(texture, mipmap);
     }
 
     public VertexConsumer getTextureSpecificVertexConsumer(VertexConsumer consumer) {
@@ -101,18 +100,18 @@ public class Sprite implements AutoCloseable {
         return this.contents.isAnimated();
     }
 
-    public void method_76320(ByteBuffer byteBuffer, int i, int j, int k, int l, int m) {
-        for (int n = 0; n <= j; n++) {
-            Std140Builder.intoBuffer(MemoryUtil.memSlice(byteBuffer, i + n * m, m))
-                .putMat4f(new Matrix4f().ortho2D(0.0F, k >> n, 0.0F, l >> n))
+    public void putSpriteInfo(ByteBuffer buffer, int offset, int maxLevel, int width, int height, int stride) {
+        for (int i = 0; i <= maxLevel; i++) {
+            Std140Builder.intoBuffer(MemoryUtil.memSlice(buffer, offset + i * stride, stride))
+                .putMat4f(new Matrix4f().ortho2D(0.0F, width >> i, 0.0F, height >> i))
                 .putMat4f(
                     new Matrix4f()
-                        .translate(this.x >> n, this.y >> n, 0.0F)
-                        .scale(this.contents.getWidth() + this.field_64248 * 2 >> n, this.contents.getHeight() + this.field_64248 * 2 >> n, 1.0F)
+                        .translate(this.x >> i, this.y >> i, 0.0F)
+                        .scale(this.contents.getWidth() + this.padding * 2 >> i, this.contents.getHeight() + this.padding * 2 >> i, 1.0F)
                 )
-                .putFloat((float)this.field_64248 / this.contents.getWidth())
-                .putFloat((float)this.field_64248 / this.contents.getHeight())
-                .putInt(n);
+                .putFloat((float)this.padding / this.contents.getWidth())
+                .putFloat((float)this.padding / this.contents.getHeight())
+                .putInt(i);
         }
     }
 

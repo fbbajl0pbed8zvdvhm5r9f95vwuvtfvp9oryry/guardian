@@ -578,7 +578,7 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public void tick() {
-        this.tickLoaded();
+        this.networkHandler.tickLoading();
         this.interactionManager.update();
         this.sculkShriekerWarningManager.tick();
         if (this.timeUntilRegen > 0) {
@@ -933,7 +933,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.setOnFire(false);
         this.getDamageTracker().update();
         this.setLastDeathPos(Optional.of(GlobalPos.create(this.getEntityWorld().getRegistryKey(), this.getBlockPos())));
-        this.setLoaded(false);
+        this.networkHandler.markAsDead();
     }
 
     private void forgiveMobAnger() {
@@ -1269,7 +1269,9 @@ public class ServerPlayerEntity extends PlayerEntity {
 
     @Override
     public boolean isInvulnerableTo(ServerWorld world, DamageSource source) {
-        return super.isInvulnerableTo(world, source) || this.isInTeleportationState() && !source.isOf(DamageTypes.ENDER_PEARL) || !this.isLoaded();
+        return super.isInvulnerableTo(world, source)
+            || this.isInTeleportationState() && !source.isOf(DamageTypes.ENDER_PEARL)
+            || !this.networkHandler.canInteractWithGame();
     }
 
     @Override

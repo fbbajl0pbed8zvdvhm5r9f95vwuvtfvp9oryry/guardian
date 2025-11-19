@@ -3,7 +3,7 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -59,7 +59,7 @@ public class TabButtonWidget extends ClickableWidget.InactivityIndicatingWidget 
         Screen.renderBackgroundTexture(context, Screen.MENU_BACKGROUND_TEXTURE, left, top, 0.0F, 0.0F, right - left, bottom - top);
     }
 
-    private void drawMessage(TextConsumer textConsumer) {
+    private void drawMessage(DrawnTextConsumer textConsumer) {
         int i = this.getX() + 1;
         int j = this.getY() + (this.isCurrentTab() ? 0 : 3);
         int k = this.getX() + this.getWidth() - 1;

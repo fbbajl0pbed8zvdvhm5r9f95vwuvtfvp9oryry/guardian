@@ -85,11 +85,11 @@ public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry
         }
     }
 
-    public double applyOperations(double base, EquipmentSlot slot) {
+    public double applyOperations(RegistryEntry<EntityAttribute> attribute, double base, EquipmentSlot slot) {
         double d = base;
 
         for (AttributeModifiersComponent.Entry entry : this.modifiers) {
-            if (entry.slot.matches(slot)) {
+            if (entry.slot.matches(slot) && entry.attribute == attribute) {
                 double e = entry.modifier.value();
 
                 d += switch (entry.modifier.operation()) {

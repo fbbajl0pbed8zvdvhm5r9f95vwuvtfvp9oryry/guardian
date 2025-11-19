@@ -138,7 +138,6 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     private static final TrackedData<OptionalInt> RIGHT_SHOULDER_PARROT_VARIANT_ID = DataTracker.registerData(
         PlayerEntity.class, TrackedDataHandlerRegistry.OPTIONAL_INT
     );
-    public static final int field_55202 = 60;
     private static final short field_57725 = 0;
     private static final float field_57726 = 0.0F;
     private static final int field_57727 = 0;
@@ -154,8 +153,6 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     public ScreenHandler currentScreenHandler;
     protected HungerManager hungerManager = new HungerManager();
     protected int abilityResyncCountdown;
-    private boolean loaded = false;
-    protected int remainingLoadTicks = 60;
     public int experiencePickUpDelay;
     private int sleepTimer = 0;
     protected boolean isSubmergedInWater;
@@ -2081,29 +2078,6 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         }
     }
 
-    /**
-     * {@return whether the player is considered "loaded", either because the client
-     * acknowledged loading or because the 60-tick timer elapsed}
-     * 
-     * <p>If {@code false}, the player is invulnerable and cannot perform most actions.
-     */
-    public boolean isLoaded() {
-        return this.loaded || this.remainingLoadTicks <= 0;
-    }
-
-    public void tickLoaded() {
-        if (!this.loaded) {
-            this.remainingLoadTicks--;
-        }
-    }
-
-    public void setLoaded(boolean loaded) {
-        this.loaded = loaded;
-        if (!this.loaded) {
-            this.remainingLoadTicks = 60;
-        }
-    }
-
     @Override
     public boolean isViewingContainerAt(ViewerCountManager viewerCountManager, BlockPos pos) {
         return viewerCountManager.isPlayerViewing(this);
@@ -2143,7 +2117,16 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
      */
     public boolean canInteractWithEntityIn(Box box, double additionalRange) {
         double d = this.getEntityInteractionRange() + additionalRange;
-        return box.squaredMagnitude(this.getEyePos()) < d * d;
+        double e = box.squaredMagnitude(this.getEyePos());
+        return e < d * d;
+    }
+
+    /**
+     * {@return whether the player can attack entity whose bounding box
+     * is {@code box}}
+     */
+    public boolean canAttackEntityIn(Box box, double additionalRange) {
+        return this.getAttackRange().isWithinRange(this, box, additionalRange);
     }
 
     /**
@@ -2160,10 +2143,14 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     public void setIgnoreFallDamageFromCurrentExplosion(boolean ignoreFallDamageFromCurrentExplosion) {
         this.ignoreFallDamageFromCurrentExplosion = ignoreFallDamageFromCurrentExplosion;
         if (ignoreFallDamageFromCurrentExplosion) {
-            this.currentExplosionResetGraceTime = 40;
+            this.setCurrentExplosionResetGraceTime(40);
         } else {
             this.currentExplosionResetGraceTime = 0;
         }
+    }
+
+    public void setCurrentExplosionResetGraceTime(int currentExplosionResetGraceTime) {
+        this.currentExplosionResetGraceTime = Math.max(this.currentExplosionResetGraceTime, currentExplosionResetGraceTime);
     }
 
     public boolean shouldIgnoreFallDamageFromCurrentExplosion() {
@@ -2174,6 +2161,10 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         if (this.currentExplosionResetGraceTime == 0) {
             this.clearCurrentExplosion();
         }
+    }
+
+    public boolean isInCurrentExplosionResetGraceTime() {
+        return this.currentExplosionResetGraceTime > 0;
     }
 
     public void clearCurrentExplosion() {

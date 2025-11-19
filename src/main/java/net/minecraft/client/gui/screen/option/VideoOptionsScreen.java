@@ -12,8 +12,10 @@ import net.minecraft.client.gui.screen.GraphicsWarningScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
+import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.SimpleOption;
+import net.minecraft.client.option.TextureFilteringMode;
 import net.minecraft.client.resource.VideoWarningManager;
 import net.minecraft.client.util.Monitor;
 import net.minecraft.client.util.VideoMode;
@@ -38,6 +40,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
     private final VideoWarningManager warningManager;
     private final int mipmapLevels;
     private final int maxAnisotropy;
+    private final TextureFilteringMode field_64673;
 
     private static SimpleOption<?>[] getQualityOptions(GameOptions options) {
         return new SimpleOption[]{
@@ -55,8 +58,9 @@ public class VideoOptionsScreen extends GameOptionsScreen {
             options.getCloudRenderDistance(),
             options.getCutoutLeaves(),
             options.getImprovedTransparency(),
-            options.getWeatherRadius(),
-            options.getMaxAnisotropy()
+            options.getTextureFiltering(),
+            options.getMaxAnisotropy(),
+            options.getWeatherRadius()
         };
     }
 
@@ -80,6 +84,7 @@ public class VideoOptionsScreen extends GameOptionsScreen {
 
         this.mipmapLevels = gameOptions.getMipmapLevels().getValue();
         this.maxAnisotropy = gameOptions.getMaxAnisotropy().getValue();
+        this.field_64673 = gameOptions.getTextureFiltering().getValue();
     }
 
     @Override
@@ -138,6 +143,15 @@ public class VideoOptionsScreen extends GameOptionsScreen {
     }
 
     @Override
+    public void tick() {
+        if (this.body != null && this.body.getWidgetFor(this.gameOptions.getMaxAnisotropy()) instanceof SliderWidget sliderWidget) {
+            sliderWidget.active = this.gameOptions.getTextureFiltering().getValue() == TextureFilteringMode.ANISOTROPIC;
+        }
+
+        super.tick();
+    }
+
+    @Override
     public void close() {
         this.client.getWindow().applyFullscreenVideoMode();
         super.close();
@@ -145,7 +159,9 @@ public class VideoOptionsScreen extends GameOptionsScreen {
 
     @Override
     public void removed() {
-        if (this.gameOptions.getMipmapLevels().getValue() != this.mipmapLevels || this.gameOptions.getMaxAnisotropy().getValue() != this.maxAnisotropy) {
+        if (this.gameOptions.getMipmapLevels().getValue() != this.mipmapLevels
+            || this.gameOptions.getMaxAnisotropy().getValue() != this.maxAnisotropy
+            || this.gameOptions.getTextureFiltering().getValue() != this.field_64673) {
             this.client.setMipmapLevels(this.gameOptions.getMipmapLevels().getValue());
             this.client.reloadResourcesConcurrently();
         }

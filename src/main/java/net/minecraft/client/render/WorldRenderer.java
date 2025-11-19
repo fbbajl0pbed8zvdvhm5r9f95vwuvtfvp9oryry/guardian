@@ -42,6 +42,7 @@ import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.gl.SimpleFramebufferFactory;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.CloudRenderMode;
+import net.minecraft.client.option.TextureFilteringMode;
 import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
 import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
 import net.minecraft.client.render.chunk.AbstractChunkRenderData;
@@ -155,17 +156,17 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private final RenderDispatcher entityRenderDispatcher;
     private @Nullable GpuSampler terrainSampler;
     private final GizmoCollectorImpl gizmoCollector = new GizmoCollectorImpl();
-    private WorldRenderer.class_12351 field_64566 = new WorldRenderer.class_12351(new GizmoDrawerImpl(), new GizmoDrawerImpl());
+    private WorldRenderer.Gizmos gizmos = new WorldRenderer.Gizmos(new GizmoDrawerImpl(), new GizmoDrawerImpl());
 
     public WorldRenderer(
-        MinecraftClient minecraftClient,
+        MinecraftClient client,
         EntityRenderManager entityRenderManager,
         BlockEntityRenderManager blockEntityRenderManager,
         BufferBuilderStorage bufferBuilders,
         WorldRenderState worldRenderState,
         RenderDispatcher entityRenderDispatcher
     ) {
-        this.client = minecraftClient;
+        this.client = client;
         this.entityRenderManager = entityRenderManager;
         this.blockEntityRenderManager = blockEntityRenderManager;
         this.bufferBuilders = bufferBuilders;
@@ -459,14 +460,14 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         boolean renderBlockOutline,
         Camera camera,
         Matrix4f positionMatrix,
-        Matrix4f matrix4f,
+        Matrix4f basicProjectionMatrix,
         Matrix4f projectionMatrix,
         GpuBufferSlice fogBuffer,
         Vector4f fogColor,
         boolean renderSky
     ) {
         float f = tickCounter.getTickProgress(false);
-        this.worldRenderState.field_64463 = this.world.getTime();
+        this.worldRenderState.time = this.world.getTime();
         this.blockEntityRenderManager.configure(camera);
         this.entityRenderManager.configure(camera, this.client.targetedEntity);
         final Profiler profiler = Profilers.get();
@@ -557,7 +558,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             int k = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_COLOR_VISUAL, f);
             if (ColorHelper.getAlpha(k) > 0) {
                 float g = camera.getEnvironmentAttributeInterpolator().get(EnvironmentAttributes.CLOUD_HEIGHT_VISUAL, f);
-                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, this.worldRenderState.field_64463, f, k, g);
+                this.renderClouds(frameGraphBuilder, cloudRenderMode, this.worldRenderState.cameraRenderState.pos, this.worldRenderState.time, f, k, g);
             }
         }
 
@@ -626,15 +627,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 double f = vec3d.getZ();
                 profiler.push("terrain");
                 if (this.terrainSampler == null) {
+                    int i = this.client.options.getTextureFiltering().getValue() == TextureFilteringMode.ANISOTROPIC
+                        ? this.client.options.getEffectiveAnisotropy()
+                        : 1;
                     this.terrainSampler = RenderSystem.getDevice()
-                        .createSampler(
-                            AddressMode.CLAMP_TO_EDGE,
-                            AddressMode.CLAMP_TO_EDGE,
-                            FilterMode.LINEAR,
-                            FilterMode.LINEAR,
-                            this.client.options.getEffectiveAnisotropy(),
-                            OptionalDouble.empty()
-                        );
+                        .createSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, i, OptionalDouble.empty());
                 }
 
                 SectionRenderState sectionRenderState = this.renderBlockLayers(posMatrix, d, e, f);
@@ -678,11 +675,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 profiler.pop();
-                this.method_76647();
-                this.field_64566.standardPrimitives().draw(matrixStack, immediate, state.cameraRenderState, posMatrix);
+                this.collectGizmos();
+                this.gizmos.standardPrimitives().draw(matrixStack, immediate, state.cameraRenderState, posMatrix);
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
-                immediate.draw(TexturedRenderLayers.getItemEntityTranslucentCull());
+                immediate.draw(TexturedRenderLayers.getItemTranslucentCull());
                 immediate.draw(TexturedRenderLayers.getBannerPatterns());
                 immediate.draw(TexturedRenderLayers.getShieldPatterns());
                 immediate.draw(RenderLayers.armorEntityGlint());
@@ -782,10 +779,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
             RenderSystem.outputColorTextureOverride = handle.get().getColorAttachmentView();
             RenderSystem.outputDepthTextureOverride = handle.get().getDepthAttachmentView();
-            if (!this.field_64566.alwaysOnTopPrimitives().method_76659()) {
+            if (!this.gizmos.alwaysOnTopPrimitives().isEmpty()) {
                 Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
-                this.field_64566.alwaysOnTopPrimitives().draw(matrixStack, immediate, cameraRenderState, matrix4f);
+                this.gizmos.alwaysOnTopPrimitives().draw(matrixStack, immediate, cameraRenderState, matrix4f);
                 immediate.drawCurrentLayer();
             }
 
@@ -866,7 +863,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
         for (ChunkBuilder.BuiltChunk builtChunk : this.builtChunks) {
             List<BlockEntity> list = builtChunk.getCurrentRenderData().getBlockEntities();
-            if (!list.isEmpty()) {
+            if (!list.isEmpty() && !(builtChunk.method_76298(Util.getMeasuringTimeMs()) < 0.3F)) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getPos();
                     SortedSet<BlockBreakingInfo> sortedSet = this.blockBreakingProgressions.get(blockPos.asLong());
@@ -1168,7 +1165,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             && cameraSubmersionType != CameraSubmersionType.LAVA
             && !this.hasBlindnessOrDarkness(camera)) {
             SkyRenderState skyRenderState = this.worldRenderState.skyRenderState;
-            if (skyRenderState.field_64464 != DimensionType.Skybox.NONE) {
+            if (skyRenderState.skybox != DimensionType.Skybox.NONE) {
                 SkyRendering skyRendering = this.skyRendering;
                 if (skyRendering != null) {
                     FramePass framePass = frameGraphBuilder.createPass("sky");
@@ -1176,7 +1173,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     framePass.setRenderer(
                         () -> {
                             RenderSystem.setShaderFog(fogBuffer);
-                            if (skyRenderState.field_64464 == DimensionType.Skybox.END) {
+                            if (skyRenderState.skybox == DimensionType.Skybox.END) {
                                 skyRendering.renderEndSky();
                                 if (skyRenderState.endFlashIntensity > 1.0E-5F) {
                                     MatrixStack matrixStack = new MatrixStack();
@@ -1187,12 +1184,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             } else {
                                 MatrixStack matrixStack2 = new MatrixStack();
                                 skyRendering.renderTopSky(skyRenderState.skyColor);
-                                skyRendering.renderGlowingSky(matrixStack2, skyRenderState.solarAngle, skyRenderState.sunriseAndSunsetColor);
+                                skyRendering.renderGlowingSky(matrixStack2, skyRenderState.sunAngle, skyRenderState.sunriseAndSunsetColor);
                                 skyRendering.renderCelestialBodies(
                                     matrixStack2,
-                                    skyRenderState.solarAngle,
-                                    skyRenderState.field_64465,
-                                    skyRenderState.field_64466,
+                                    skyRenderState.sunAngle,
+                                    skyRenderState.moonAngle,
+                                    skyRenderState.starAngle,
                                     skyRenderState.moonPhase,
                                     skyRenderState.rainGradient,
                                     skyRenderState.starBrightness
@@ -1500,7 +1497,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         return GizmoDrawing.using(this.gizmoCollector);
     }
 
-    private void method_76647() {
+    private void collectGizmos() {
         GizmoDrawerImpl gizmoDrawerImpl = new GizmoDrawerImpl();
         GizmoDrawerImpl gizmoDrawerImpl2 = new GizmoDrawerImpl();
         this.gizmoCollector.add(this.client.getGizmos());
@@ -1515,7 +1512,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             entry.getGizmo().draw(entry.ignoresOcclusion() ? gizmoDrawerImpl2 : gizmoDrawerImpl, entry.getOpacity(l));
         }
 
-        this.field_64566 = new WorldRenderer.class_12351(gizmoDrawerImpl, gizmoDrawerImpl2);
+        this.gizmos = new WorldRenderer.Gizmos(gizmoDrawerImpl, gizmoDrawerImpl2);
     }
 
     @FunctionalInterface
@@ -1531,7 +1528,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     @Environment(EnvType.CLIENT)
-    record class_12351(GizmoDrawerImpl standardPrimitives, GizmoDrawerImpl alwaysOnTopPrimitives) {
+    record Gizmos(GizmoDrawerImpl standardPrimitives, GizmoDrawerImpl alwaysOnTopPrimitives) {
     }
 }
 

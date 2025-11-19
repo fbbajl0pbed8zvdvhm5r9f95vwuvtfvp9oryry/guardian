@@ -29,7 +29,7 @@ public class PortalParticle extends BillboardParticle {
         this.red = j * 0.9F;
         this.green = j * 0.3F;
         this.blue = j;
-        this.maxAge = (int)(Math.random() * 10.0) + 40;
+        this.maxAge = (int)(this.random.nextFloat() * 10.0F) + 40;
     }
 
     @Override

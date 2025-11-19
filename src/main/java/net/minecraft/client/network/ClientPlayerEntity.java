@@ -46,6 +46,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.command.permission.LeveledPermissionPredicate;
 import net.minecraft.command.permission.PermissionPredicate;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.component.type.UseEffectsComponent;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.dialog.type.Dialog;
@@ -59,6 +60,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.AbstractNautilusEntity;
 import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.player.PlayerAbilities;
+import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
@@ -74,6 +76,7 @@ import net.minecraft.network.packet.c2s.play.RecipeBookDataC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdatePlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.recipe.NetworkRecipeId;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
@@ -87,6 +90,9 @@ import net.minecraft.util.ClickType;
 import net.minecraft.util.Cooldown;
 import net.minecraft.util.Hand;
 import net.minecraft.util.PlayerInput;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -229,8 +235,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void tick() {
-        this.tickLoaded();
-        if (this.isLoaded()) {
+        if (this.networkHandler.method_76760()) {
             this.itemDropCooldown.tick();
             super.tick();
             if (!this.lastPlayerInput.equals(this.input.playerInput)) {
@@ -1237,6 +1242,58 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     public PlayerInput getLastPlayerInput() {
         return this.lastPlayerInput;
+    }
+
+    public HitResult method_76762(float f, Entity entity) {
+        ItemStack itemStack = this.getActiveOrMainHandStack();
+        AttackRangeComponent attackRangeComponent = itemStack.get(DataComponentTypes.ATTACK_RANGE);
+        double d = this.getBlockInteractionRange();
+        HitResult hitResult = null;
+        if (attackRangeComponent != null) {
+            hitResult = attackRangeComponent.getHitResult(entity, f, EntityPredicates.CAN_HIT);
+            if (hitResult instanceof BlockHitResult) {
+                hitResult = method_76764(hitResult, entity.getCameraPosVec(f), d);
+            }
+        }
+
+        if (hitResult == null || hitResult.getType() == HitResult.Type.MISS) {
+            double e = this.getEntityInteractionRange();
+            hitResult = method_76763(entity, d, e, f);
+        }
+
+        return hitResult;
+    }
+
+    private static HitResult method_76763(Entity entity, double d, double e, float f) {
+        double g = Math.max(d, e);
+        double h = MathHelper.square(g);
+        Vec3d vec3d = entity.getCameraPosVec(f);
+        HitResult hitResult = entity.raycast(g, f, false);
+        double i = hitResult.getPos().squaredDistanceTo(vec3d);
+        if (hitResult.getType() != HitResult.Type.MISS) {
+            h = i;
+            g = Math.sqrt(h);
+        }
+
+        Vec3d vec3d2 = entity.getRotationVec(f);
+        Vec3d vec3d3 = vec3d.add(vec3d2.x * g, vec3d2.y * g, vec3d2.z * g);
+        float j = 1.0F;
+        Box box = entity.getBoundingBox().stretch(vec3d2.multiply(g)).expand(1.0, 1.0, 1.0);
+        EntityHitResult entityHitResult = ProjectileUtil.raycast(entity, vec3d, vec3d3, box, EntityPredicates.CAN_HIT, h);
+        return entityHitResult != null && entityHitResult.getPos().squaredDistanceTo(vec3d) < i
+            ? method_76764(entityHitResult, vec3d, e)
+            : method_76764(hitResult, vec3d, d);
+    }
+
+    private static HitResult method_76764(HitResult hitResult, Vec3d vec3d, double d) {
+        Vec3d vec3d2 = hitResult.getPos();
+        if (!vec3d2.isInRange(vec3d, d)) {
+            Vec3d vec3d3 = hitResult.getPos();
+            Direction direction = Direction.getFacing(vec3d3.x - vec3d.x, vec3d3.y - vec3d.y, vec3d3.z - vec3d.z);
+            return BlockHitResult.createMissed(vec3d3, direction, BlockPos.ofFloored(vec3d3));
+        } else {
+            return hitResult;
+        }
     }
 }
 

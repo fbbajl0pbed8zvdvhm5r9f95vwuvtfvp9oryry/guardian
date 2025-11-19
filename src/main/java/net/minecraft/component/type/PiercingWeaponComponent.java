@@ -2,11 +2,14 @@ package net.minecraft.component.type;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.decoration.InteractionEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.network.RegistryByteBuf;
@@ -15,23 +18,13 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Hand;
-import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.hit.EntityHitResult;
 
 public record PiercingWeaponComponent(
-    float minReach,
-    float maxReach,
-    float hitboxMargin,
-    boolean dealsKnockback,
-    boolean dismounts,
-    Optional<RegistryEntry<SoundEvent>> sound,
-    Optional<RegistryEntry<SoundEvent>> hitSound
+    boolean dealsKnockback, boolean dismounts, Optional<RegistryEntry<SoundEvent>> sound, Optional<RegistryEntry<SoundEvent>> hitSound
 ) {
     public static final Codec<PiercingWeaponComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codecs.rangedInclusiveFloat(0.0F, 128.0F).optionalFieldOf("min_reach", 0.0F).forGetter(PiercingWeaponComponent::minReach),
-                Codecs.rangedInclusiveFloat(0.0F, 128.0F).optionalFieldOf("max_reach", 3.0F).forGetter(PiercingWeaponComponent::maxReach),
-                Codecs.rangedInclusiveFloat(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(PiercingWeaponComponent::hitboxMargin),
                 Codec.BOOL.optionalFieldOf("deals_knockback", true).forGetter(PiercingWeaponComponent::dealsKnockback),
                 Codec.BOOL.optionalFieldOf("dismounts", false).forGetter(PiercingWeaponComponent::dismounts),
                 SoundEvent.ENTRY_CODEC.optionalFieldOf("sound").forGetter(PiercingWeaponComponent::sound),
@@ -40,12 +33,6 @@ public record PiercingWeaponComponent(
             .apply(instance, PiercingWeaponComponent::new)
     );
     public static final PacketCodec<RegistryByteBuf, PiercingWeaponComponent> PACKET_CODEC = PacketCodec.tuple(
-        PacketCodecs.FLOAT,
-        PiercingWeaponComponent::minReach,
-        PacketCodecs.FLOAT,
-        PiercingWeaponComponent::maxReach,
-        PacketCodecs.FLOAT,
-        PiercingWeaponComponent::hitboxMargin,
         PacketCodecs.BOOLEAN,
         PiercingWeaponComponent::dealsKnockback,
         PacketCodecs.BOOLEAN,
@@ -74,24 +61,28 @@ public record PiercingWeaponComponent(
     }
 
     public static boolean canHit(Entity attacker, Entity target) {
-        if (target.canBeHitByProjectile() && !target.isInvulnerable() && target.isAlive()) {
+        if (target.isInvulnerable() || !target.isAlive()) {
+            return false;
+        } else if (target instanceof InteractionEntity) {
+            return true;
+        } else if (!target.canBeHitByProjectile()) {
+            return false;
+        } else {
             return target instanceof PlayerEntity playerEntity
                     && attacker instanceof PlayerEntity playerEntity2
                     && !playerEntity2.shouldDamagePlayer(playerEntity)
                 ? false
                 : !attacker.isConnectedThroughVehicle(target);
-        } else {
-            return false;
         }
     }
 
     public void stab(LivingEntity attacker, EquipmentSlot slot) {
         float f = (float)attacker.getAttributeValue(EntityAttributes.ATTACK_DAMAGE);
+        AttackRangeComponent attackRangeComponent = attacker.getAttackRange();
         boolean bl = false;
 
-        for (EntityHitResult entityHitResult : ProjectileUtil.collectPiercingCollisions(
-            attacker, this.minReach, this.maxReach, this.hitboxMargin, entity -> canHit(attacker, entity)
-        )) {
+        for (EntityHitResult entityHitResult : ProjectileUtil.collectPiercingCollisions(attacker, attackRangeComponent, target -> canHit(attacker, target))
+            .map(blockHit -> List.of(), entityHits -> (Collection)entityHits)) {
             bl |= attacker.pierce(slot, entityHitResult.getEntity(), f, true, this.dealsKnockback, this.dismounts);
         }
 

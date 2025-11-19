@@ -7,6 +7,6 @@ import org.jspecify.annotations.NullMarked;
 // $VF: synthetic class
 @NullMarked
 @Environment(EnvType.CLIENT)
-interface PackageInfo6228 {
+interface PackageInfo12399 {
 }
 

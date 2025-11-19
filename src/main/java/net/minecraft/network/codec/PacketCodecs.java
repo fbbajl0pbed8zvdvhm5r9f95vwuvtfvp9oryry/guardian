@@ -257,7 +257,7 @@ public interface PacketCodecs {
      * @see net.minecraft.network.PacketByteBuf#readNbt(NbtSizeTracker)
      * @see net.minecraft.network.PacketByteBuf#writeNbt(NbtElement)
      */
-    PacketCodec<ByteBuf, NbtElement> NBT_ELEMENT = nbt(() -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
+    PacketCodec<ByteBuf, NbtElement> NBT_ELEMENT = nbt(NbtSizeTracker::forPacket);
     /**
      * A codec for an NBT element of unlimited size.
      * 
@@ -273,7 +273,7 @@ public interface PacketCodecs {
      * @see net.minecraft.network.PacketByteBuf#readNbt(NbtSizeTracker)
      * @see net.minecraft.network.PacketByteBuf#writeNbt(NbtElement)
      */
-    PacketCodec<ByteBuf, NbtCompound> NBT_COMPOUND = nbtCompound(() -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
+    PacketCodec<ByteBuf, NbtCompound> NBT_COMPOUND = nbtCompound(NbtSizeTracker::forPacket);
     /**
      * A codec for an NBT compound of unlimited size.
      * 
@@ -339,11 +339,6 @@ public interface PacketCodecs {
         }
     };
     PacketCodec<ByteBuf, PropertyMap> PROPERTY_MAP = new PacketCodec<ByteBuf, PropertyMap>() {
-        private static final int NAME_MAX_LENGTH = 64;
-        private static final int VALUE_MAX_LENGTH = 32767;
-        private static final int SIGNATURE_MAX_LENGTH = 1024;
-        private static final int MAP_MAX_SIZE = 16;
-
         public PropertyMap decode(ByteBuf byteBuf) {
             int i = PacketCodecs.readCollectionSize(byteBuf, 16);
             Builder<String, Property> builder = ImmutableMultimap.builder();
@@ -493,7 +488,7 @@ public interface PacketCodecs {
      * bytes.
      */
     static <T> PacketCodec<ByteBuf, T> codec(Codec<T> codec) {
-        return codec(codec, () -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
+        return codec(codec, NbtSizeTracker::forPacket);
     }
 
     static <T, B extends ByteBuf, V> PacketCodec.ResultFunction<B, T, V> fromCodec(DynamicOps<T> ops, Codec<V> codec) {
@@ -519,7 +514,7 @@ public interface PacketCodecs {
     }
 
     static <T> PacketCodec<RegistryByteBuf, T> registryCodec(Codec<T> codec) {
-        return registryCodec(codec, () -> NbtSizeTracker.of(PacketByteBuf.MAX_READ_NBT_SIZE));
+        return registryCodec(codec, NbtSizeTracker::forPacket);
     }
 
     static <T> PacketCodec<RegistryByteBuf, T> registryCodec(final Codec<T> codec, Supplier<NbtSizeTracker> sizeTracker) {

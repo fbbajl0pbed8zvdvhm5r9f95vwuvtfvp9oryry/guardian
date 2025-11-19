@@ -158,7 +158,7 @@ public class AtlasManager implements ResourceReloader, SpriteHolder, AutoCloseab
     record CompletableEntry(AtlasManager.Entry entry, CompletableFuture<SpriteLoader.StitchResult> preparations) {
         public void fillSpriteMap(Map<SpriteIdentifier, Sprite> sprites) {
             SpriteLoader.StitchResult stitchResult = this.preparations.join();
-            this.entry.atlas.upload(stitchResult);
+            this.entry.atlas.create(stitchResult);
             stitchResult.sprites().forEach((id, sprite) -> sprites.put(new SpriteIdentifier(this.entry.metadata.textureId, id), sprite));
         }
     }

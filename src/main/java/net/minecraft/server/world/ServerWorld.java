@@ -281,7 +281,10 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         );
         this.chunkManager.getStructurePlacementCalculator().tryCalculate();
         this.portalForcer = new PortalForcer(this);
-        this.initWeatherGradients();
+        if (this.canHaveWeather()) {
+            this.initWeatherGradients();
+        }
+
         this.raidManager = this.getPersistentStateManager().getOrCreate(RaidManager.getPersistentStateType(this.getDimensionEntry()));
         if (!server.isSingleplayer()) {
             properties.setGameMode(server.getDefaultGameMode());

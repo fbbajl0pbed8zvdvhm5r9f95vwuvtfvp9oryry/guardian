@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.ItemEnchantmentsComponent;
 import net.minecraft.component.type.UseRemainderComponent;
@@ -62,7 +63,6 @@ import net.minecraft.inventory.SingleStackInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
@@ -287,7 +287,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return type != EntityType.GHAST;
     }
 
-    public boolean canUseRangedWeapon(RangedWeaponItem weapon) {
+    public boolean canUseRangedWeapon(ItemStack stack) {
         return false;
     }
 
@@ -655,7 +655,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         AttributeModifiersComponent attributeModifiersComponent = stack.getOrDefault(
             DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT
         );
-        return attributeModifiersComponent.applyOperations(d, slot);
+        return attributeModifiersComponent.applyOperations(attribute, d, slot);
     }
 
     public boolean prefersNewDamageableItem(ItemStack newStack, ItemStack oldStack) {
@@ -1391,7 +1391,19 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public boolean isInAttackRange(LivingEntity entity) {
-        return this.getAttackBox().intersects(entity.getHitbox());
+        AttackRangeComponent attackRangeComponent = this.getActiveOrMainHandStack().get(DataComponentTypes.ATTACK_RANGE);
+        double d;
+        double e;
+        if (attackRangeComponent == null) {
+            d = ATTACK_RANGE;
+            e = 0.0;
+        } else {
+            d = attackRangeComponent.getEffectiveMaxRange(this);
+            e = attackRangeComponent.getEffectiveMinRange(this);
+        }
+
+        Box box = entity.getHitbox();
+        return this.getAttackBox(d).intersects(box) && (e <= 0.0 || !this.getAttackBox(e).intersects(box));
     }
 
     /**
@@ -1399,7 +1411,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
      * 
      * @see LivingEntity#getHitbox
      */
-    protected Box getAttackBox() {
+    protected Box getAttackBox(double attackRange) {
         Entity entity = this.getVehicle();
         Box box3;
         if (entity != null) {
@@ -1417,7 +1429,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             box3 = this.getBoundingBox();
         }
 
-        return box3.expand(ATTACK_RANGE, 0.0, ATTACK_RANGE);
+        return box3.expand(attackRange, 0.0, attackRange);
     }
 
     @Override

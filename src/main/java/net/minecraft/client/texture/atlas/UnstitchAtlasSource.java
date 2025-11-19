@@ -82,7 +82,7 @@ public record UnstitchAtlasSource(Identifier resource, List<UnstitchAtlasSource.
         }
 
         @Override
-        public SpriteContents method_52853(SpriteOpener spriteOpener) {
+        public SpriteContents load(SpriteOpener spriteOpener) {
             try {
                 NativeImage nativeImage = this.sprite.read();
                 double d = nativeImage.getWidth() / this.divisorX;

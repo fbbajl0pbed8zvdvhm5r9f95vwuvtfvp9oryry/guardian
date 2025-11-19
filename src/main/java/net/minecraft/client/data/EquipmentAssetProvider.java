@@ -32,7 +32,11 @@ public class EquipmentAssetProvider implements DataProvider {
             EquipmentModel.builder()
                 .addHumanoidLayers(Identifier.ofVanilla("leather"), true)
                 .addHumanoidLayers(Identifier.ofVanilla("leather_overlay"), false)
-                .addLayers(EquipmentModel.LayerType.HORSE_BODY, EquipmentModel.Layer.createWithLeatherColor(Identifier.ofVanilla("leather"), true))
+                .addLayers(
+                    EquipmentModel.LayerType.HORSE_BODY,
+                    EquipmentModel.Layer.createWithLeatherColor(Identifier.ofVanilla("leather"), true),
+                    EquipmentModel.Layer.createWithLeatherColor(Identifier.ofVanilla("leather_overlay"), false)
+                )
                 .build()
         );
         equipmentBiConsumer.accept(EquipmentAssetKeys.CHAINMAIL, createHumanoidOnlyModel("chainmail"));

@@ -270,7 +270,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
             .add(Items.MACE);
         this.builder(ItemTags.SKELETON_PREFERRED_WEAPONS).add(Items.BOW);
         this.builder(ItemTags.DROWNED_PREFERRED_WEAPONS).add(Items.TRIDENT);
-        this.builder(ItemTags.PIGLIN_PREFERRED_WEAPONS).add(Items.CROSSBOW);
+        this.builder(ItemTags.PIGLIN_PREFERRED_WEAPONS).add(Items.CROSSBOW, Items.GOLDEN_SPEAR);
         this.builder(ItemTags.PILLAGER_PREFERRED_WEAPONS).add(Items.CROSSBOW);
         this.builder(ItemTags.WITHER_SKELETON_DISLIKED_WEAPONS).add(Items.BOW).add(Items.CROSSBOW);
         this.builder(ItemTags.DECORATED_POT_SHERDS)

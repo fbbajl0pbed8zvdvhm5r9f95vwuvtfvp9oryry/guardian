@@ -2,7 +2,7 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
@@ -184,8 +184,8 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             int i = this.getX() + 2;
             int j = this.getX() + this.getWidth() - this.textureWidth - 4;
             int k = this.getX() + this.getWidth() / 2;
-            TextConsumer textConsumer = context.getHoverListener(this, DrawContext.HoverType.NONE);
-            textConsumer.marqueedText(this.getMessage(), k, i, j, this.getY(), this.getY() + this.getHeight());
+            DrawnTextConsumer drawnTextConsumer = context.getHoverListener(this, DrawContext.HoverType.NONE);
+            drawnTextConsumer.marqueedText(this.getMessage(), k, i, j, this.getY(), this.getY() + this.getHeight());
             int l = this.getX() + this.getWidth() - this.textureWidth - 2;
             int m = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
             this.drawIcon(context, l, m);

@@ -254,7 +254,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
         this.builder(EntityTypeTags.CANDIDATE_FOR_IRON_GOLEM_GIFT).add(EntityType.VILLAGER).addTag(EntityTypeTags.ACCEPTS_IRON_GOLEM_GIFT);
         this.builder(EntityTypeTags.NAUTILUS_HOSTILES).add(EntityType.PUFFERFISH);
         this.builder(EntityTypeTags.CAN_FLOAT_WHILE_RIDDEN)
-            .add(EntityType.HORSE, EntityType.ZOMBIE_HORSE, EntityType.MULE, EntityType.DONKEY, EntityType.CAMEL);
+            .add(EntityType.HORSE, EntityType.ZOMBIE_HORSE, EntityType.MULE, EntityType.DONKEY, EntityType.CAMEL, EntityType.CAMEL_HUSK);
     }
 }
 

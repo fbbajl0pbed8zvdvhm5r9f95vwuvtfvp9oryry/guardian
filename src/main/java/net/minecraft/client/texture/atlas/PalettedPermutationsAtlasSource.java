@@ -124,7 +124,7 @@ public record PalettedPermutationsAtlasSource(List<Identifier> textures, Identif
     @Environment(EnvType.CLIENT)
     record PalettedSpriteRegion(AtlasSprite baseImage, Supplier<IntUnaryOperator> palette, Identifier permutationLocation) implements AtlasSource.SpriteRegion {
         @Override
-        public @Nullable SpriteContents method_52853(SpriteOpener spriteOpener) {
+        public @Nullable SpriteContents load(SpriteOpener spriteOpener) {
             try {
                 NativeImage nativeImage = this.baseImage.read().applyToCopy(this.palette.get());
                 return new SpriteContents(this.permutationLocation, new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage);

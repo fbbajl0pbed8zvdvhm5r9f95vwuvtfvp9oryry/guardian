@@ -14,16 +14,17 @@ import net.minecraft.util.math.Vec3d;
 import org.jspecify.annotations.Nullable;
 
 public class ChargeKineticWeaponGoal<T extends HostileEntity> extends Goal {
+    static final int field_64637 = 6;
+    static final int field_64638 = 7;
+    static final int field_64639 = 9;
+    static final int field_64640 = 11;
+    static final double CHARGING_TIME_TICKS = toGoalTicks(100);
     private final T entity;
-    private final double speed;
-    private final double targetFollowingSpeed;
-    private final double maxSquaredDistanceToTarget;
-    private final double minSquaredDistanceToTarget;
-    private static final double CHARGING_TIME_TICKS = toGoalTicks(100);
-    private int remainingUseTicks = -1;
-    private int chargeTicks = -1;
-    private @Nullable Vec3d startPos;
-    private boolean charged = false;
+    private ChargeKineticWeaponGoal.@Nullable Data data;
+    double speed;
+    double targetFollowingSpeed;
+    float maxSquaredDistanceToTarget;
+    float minSquaredDistanceToTarget;
 
     public ChargeKineticWeaponGoal(T entity, double speed, double targetFollowingSpeed, float maxDistanceToTarget, float minDistanceToTarget) {
         this.entity = entity;
@@ -50,13 +51,14 @@ public class ChargeKineticWeaponGoal<T extends HostileEntity> extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return !this.charged && this.canAttack();
+        return this.data != null && !this.data.charged && this.canAttack();
     }
 
     @Override
     public void start() {
         super.start();
         this.entity.setAttacking(true);
+        this.data = new ChargeKineticWeaponGoal.Data();
     }
 
     @Override
@@ -64,69 +66,98 @@ public class ChargeKineticWeaponGoal<T extends HostileEntity> extends Goal {
         super.stop();
         this.entity.getNavigation().stop();
         this.entity.setAttacking(false);
-        this.remainingUseTicks = -1;
-        this.chargeTicks = -1;
-        this.startPos = null;
-        this.charged = false;
+        this.data = null;
         this.entity.clearActiveItem();
     }
 
     @Override
     public void tick() {
-        LivingEntity livingEntity = this.entity.getTarget();
-        double d = this.entity.squaredDistanceTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
-        Entity entity = this.entity.getRootVehicle();
-        float f = 1.0F;
-        if (entity instanceof MobEntity mobEntity) {
-            f = mobEntity.getRiderChargingSpeedMultiplier();
-        }
-
-        this.entity.lookAtEntity(livingEntity, 30.0F, 30.0F);
-        this.entity.getLookControl().lookAt(livingEntity, 30.0F, 30.0F);
-        if (this.remainingUseTicks < 0) {
-            if (d > this.maxSquaredDistanceToTarget) {
-                this.entity.getNavigation().startMovingTo(livingEntity, f * this.targetFollowingSpeed);
-                return;
+        if (this.data != null) {
+            LivingEntity livingEntity = this.entity.getTarget();
+            double d = this.entity.squaredDistanceTo(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
+            Entity entity = this.entity.getRootVehicle();
+            float f = 1.0F;
+            if (entity instanceof MobEntity mobEntity) {
+                f = mobEntity.getRiderChargingSpeedMultiplier();
             }
 
-            this.remainingUseTicks = this.getUseGoalTicks();
-            this.entity.setCurrentHand(Hand.MAIN_HAND);
-        }
-
-        if (this.remainingUseTicks > 0) {
-            this.remainingUseTicks--;
-            if (this.remainingUseTicks == 0) {
-                this.entity.clearActiveItem();
-                double e = Math.sqrt(d);
-                this.startPos = FuzzyTargeting.findFrom(this.entity, Math.max(0.0, 10.0 - e), Math.max(1.0, 14.0 - e), 7, livingEntity.getEntityPos());
-                this.chargeTicks = 1;
-            }
-        }
-
-        if (this.chargeTicks > 0) {
-            this.chargeTicks++;
-            if (this.chargeTicks > CHARGING_TIME_TICKS) {
-                this.charged = true;
-                return;
-            }
-        }
-
-        if (this.startPos != null) {
-            this.entity.getNavigation().startMovingTo(this.startPos.x, this.startPos.y, this.startPos.z, f * this.targetFollowingSpeed);
-            if (this.entity.getNavigation().isIdle()) {
-                if (this.chargeTicks > 0) {
-                    this.charged = true;
+            int i = this.entity.hasVehicle() ? 2 : 0;
+            this.entity.lookAtEntity(livingEntity, 30.0F, 30.0F);
+            this.entity.getLookControl().lookAt(livingEntity, 30.0F, 30.0F);
+            if (this.data.isIdle()) {
+                if (d > this.maxSquaredDistanceToTarget) {
+                    this.entity.getNavigation().startMovingTo(livingEntity, f * this.targetFollowingSpeed);
                     return;
                 }
 
-                this.startPos = null;
+                this.data.setRemainingUseTicks(this.getUseGoalTicks());
+                this.entity.setCurrentHand(Hand.MAIN_HAND);
             }
-        } else {
-            this.entity.getNavigation().startMovingTo(livingEntity, f * this.speed);
-            if (d < this.minSquaredDistanceToTarget || this.entity.getNavigation().isIdle()) {
-                double g = Math.sqrt(d);
-                this.startPos = FuzzyTargeting.findFrom(this.entity, 6.0 - g, 9.0 - g, 7, livingEntity.getEntityPos());
+
+            if (this.data.canStartCharging()) {
+                this.entity.clearActiveItem();
+                double e = Math.sqrt(d);
+                this.data.startPos = FuzzyTargeting.findFrom(this.entity, Math.max(0.0, 9 + i - e), Math.max(1.0, 11 + i - e), 7, livingEntity.getEntityPos());
+                this.data.chargeTicks = 1;
             }
+
+            if (!this.data.finishedCharging()) {
+                if (this.data.startPos != null) {
+                    this.entity.getNavigation().startMovingTo(this.data.startPos.x, this.data.startPos.y, this.data.startPos.z, f * this.targetFollowingSpeed);
+                    if (this.entity.getNavigation().isIdle()) {
+                        if (this.data.chargeTicks > 0) {
+                            this.data.charged = true;
+                            return;
+                        }
+
+                        this.data.startPos = null;
+                    }
+                } else {
+                    this.entity.getNavigation().startMovingTo(livingEntity, f * this.speed);
+                    if (d < this.minSquaredDistanceToTarget || this.entity.getNavigation().isIdle()) {
+                        double g = Math.sqrt(d);
+                        this.data.startPos = FuzzyTargeting.findFrom(this.entity, 6 + i - g, 7 + i - g, 7, livingEntity.getEntityPos());
+                    }
+                }
+            }
+        }
+    }
+
+    public static class Data {
+        private int remainingUseTicks = -1;
+        int chargeTicks = -1;
+        @Nullable Vec3d startPos;
+        boolean charged = false;
+
+        public boolean isIdle() {
+            return this.remainingUseTicks < 0;
+        }
+
+        public void setRemainingUseTicks(int remainingUseTicks) {
+            this.remainingUseTicks = remainingUseTicks;
+        }
+
+        public boolean canStartCharging() {
+            if (this.remainingUseTicks > 0) {
+                this.remainingUseTicks--;
+                if (this.remainingUseTicks == 0) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public boolean finishedCharging() {
+            if (this.chargeTicks > 0) {
+                this.chargeTicks++;
+                if (this.chargeTicks > ChargeKineticWeaponGoal.CHARGING_TIME_TICKS) {
+                    this.charged = true;
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

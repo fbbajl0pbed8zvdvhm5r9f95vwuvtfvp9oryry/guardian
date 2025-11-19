@@ -3,7 +3,7 @@ package net.minecraft.client.gui.widget;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -22,7 +22,7 @@ public abstract class AbstractTextWidget extends ClickableWidget {
         this.textRenderer = textRenderer;
     }
 
-    public abstract void draw(TextConsumer textConsumer);
+    public abstract void draw(DrawnTextConsumer textConsumer);
 
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
@@ -43,7 +43,7 @@ public abstract class AbstractTextWidget extends ClickableWidget {
     @Override
     public void onClick(Click click, boolean doubled) {
         if (this.clickedStyleConsumer != null) {
-            TextConsumer.ClickHandler clickHandler = new TextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y());
+            DrawnTextConsumer.ClickHandler clickHandler = new DrawnTextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y());
             this.draw(clickHandler);
             Style style = clickHandler.getStyle();
             if (style != null) {

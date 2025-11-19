@@ -12,9 +12,11 @@ import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_7948$class_12299;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.TextureFilteringMode;
 import net.minecraft.client.texture.atlas.AtlasLoader;
+import net.minecraft.client.texture.atlas.AtlasSource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.metadata.ResourceMetadataSerializer;
 import net.minecraft.util.Identifier;
@@ -79,9 +81,9 @@ public class SpriteLoader {
                 o = mipLevel;
             }
 
-            TextureStitcher<SpriteContents> textureStitcher = new TextureStitcher<>(
-                i, i, o, o == 0 ? 0 : MinecraftClient.getInstance().options.getMaxAnisotropy().getValue()
-            );
+            GameOptions gameOptions = MinecraftClient.getInstance().options;
+            int q = o != 0 && gameOptions.getTextureFiltering().getValue() == TextureFilteringMode.ANISOTROPIC ? gameOptions.getMaxAnisotropy().getValue() : 0;
+            TextureStitcher<SpriteContents> textureStitcher = new TextureStitcher<>(i, i, o, q);
 
             for (SpriteContents spriteContents2 : sprites) {
                 textureStitcher.add(spriteContents2);
@@ -103,24 +105,20 @@ public class SpriteLoader {
                 throw new CrashException(crashReport);
             }
 
-            int q = Math.max(textureStitcher.getWidth(), this.width);
-            int r = Math.max(textureStitcher.getHeight(), this.height);
-            Map<Identifier, Sprite> map = this.collectStitchedSprites(textureStitcher, q, r);
+            int r = Math.max(textureStitcher.getWidth(), this.width);
+            int s = Math.max(textureStitcher.getHeight(), this.height);
+            Map<Identifier, Sprite> map = this.collectStitchedSprites(textureStitcher, r, s);
             Sprite sprite = map.get(MissingSprite.getMissingSpriteId());
-            CompletableFuture<Void> completableFuture;
-            if (o > 0) {
-                completableFuture = CompletableFuture.runAsync(() -> map.values().forEach(spritex -> spritex.getContents().generateMipmaps(o)), executor);
-            } else {
-                completableFuture = CompletableFuture.completedFuture(null);
-            }
-
-            return new SpriteLoader.StitchResult(q, r, o, sprite, map, completableFuture);
+            CompletableFuture<Void> completableFuture = CompletableFuture.runAsync(
+                () -> map.values().forEach(spritex -> spritex.getContents().generateMipmaps(o)), executor
+            );
+            return new SpriteLoader.StitchResult(r, s, o, sprite, map, completableFuture);
         }
     }
 
-    private static CompletableFuture<List<SpriteContents>> loadAll(SpriteOpener opener, List<class_7948$class_12299> sources, Executor executor) {
+    private static CompletableFuture<List<SpriteContents>> loadAll(SpriteOpener opener, List<AtlasSource.SpriteSource> sources, Executor executor) {
         List<CompletableFuture<SpriteContents>> list = sources.stream()
-            .map(lvt2 -> CompletableFuture.supplyAsync(() -> lvt2.method_52853(opener), executor))
+            .map(source -> CompletableFuture.supplyAsync(() -> source.load(opener), executor))
             .toList();
         return Util.combineSafe(list).thenApply(sprites -> sprites.stream().filter(Objects::nonNull).toList());
     }
@@ -129,14 +127,14 @@ public class SpriteLoader {
         ResourceManager resourceManager, Identifier path, int mipLevel, Executor executor, Set<ResourceMetadataSerializer<?>> additionalMetadata
     ) {
         SpriteOpener spriteOpener = SpriteOpener.create(additionalMetadata);
-        return CompletableFuture.<List<class_7948$class_12299>>supplyAsync(() -> AtlasLoader.of(resourceManager, path).loadSources(resourceManager), executor)
-            .thenCompose(sources -> loadAll(spriteOpener, (List<class_7948$class_12299>)sources, executor))
+        return CompletableFuture.<List<AtlasSource.SpriteSource>>supplyAsync(() -> AtlasLoader.of(resourceManager, path).loadSources(resourceManager), executor)
+            .thenCompose(sources -> loadAll(spriteOpener, (List<AtlasSource.SpriteSource>)sources, executor))
             .thenApply(sprites -> this.stitch((List<SpriteContents>)sprites, mipLevel, executor));
     }
 
     private Map<Identifier, Sprite> collectStitchedSprites(TextureStitcher<SpriteContents> stitcher, int atlasWidth, int atlasHeight) {
         Map<Identifier, Sprite> map = new HashMap<>();
-        stitcher.getStitchedSprites((info, x, y, k) -> map.put(info.getId(), new Sprite(this.id, info, atlasWidth, atlasHeight, x, y, k)));
+        stitcher.getStitchedSprites((info, x, y, padding) -> map.put(info.getId(), new Sprite(this.id, info, atlasWidth, atlasHeight, x, y, padding)));
         return map;
     }
 

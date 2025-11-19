@@ -86,27 +86,27 @@ public class ZombieNautilusEntity extends AbstractNautilusEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_ZOMBIE_NAUTILUS_AMBIENT;
+        return this.isSubmergedInWater() ? SoundEvents.ENTITY_ZOMBIE_NAUTILUS_AMBIENT : SoundEvents.ENTITY_ZOMBIE_NAUTILUS_AMBIENT_LAND;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENTITY_ZOMBIE_NAUTILUS_HURT;
+        return this.isSubmergedInWater() ? SoundEvents.ENTITY_ZOMBIE_NAUTILUS_HURT : SoundEvents.ENTITY_ZOMBIE_NAUTILUS_HURT_LAND;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DEATH;
+        return this.isSubmergedInWater() ? SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DEATH : SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DEATH_LAND;
     }
 
     @Override
     protected SoundEvent getDashSound() {
-        return SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DASH;
+        return this.isSubmergedInWater() ? SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DASH : SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DASH_LAND;
     }
 
     @Override
     protected SoundEvent getDashReadySound() {
-        return SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DASH_READY;
+        return this.isSubmergedInWater() ? SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DASH_READY : SoundEvents.ENTITY_ZOMBIE_NAUTILUS_DASH_READY_LAND;
     }
 
     @Override
@@ -178,6 +178,11 @@ public class ZombieNautilusEntity extends AbstractNautilusEntity {
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         Variants.select(SpawnContext.of(world, this.getBlockPos()), RegistryKeys.ZOMBIE_NAUTILUS_VARIANT).ifPresent(this::setVariant);
         return super.initialize(world, difficulty, spawnReason, entityData);
+    }
+
+    @Override
+    public boolean canBeLeashed() {
+        return !this.hasAttackTarget() && !this.isControlledByMob();
     }
 }
 

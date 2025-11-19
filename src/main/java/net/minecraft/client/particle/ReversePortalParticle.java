@@ -12,7 +12,7 @@ public class ReversePortalParticle extends PortalParticle {
     ReversePortalParticle(ClientWorld clientWorld, double d, double e, double f, double g, double h, double i, Sprite sprite) {
         super(clientWorld, d, e, f, g, h, i, sprite);
         this.scale *= 1.5F;
-        this.maxAge = (int)(Math.random() * 2.0) + 60;
+        this.maxAge = (int)(this.random.nextFloat() * 2.0F) + 60;
     }
 
     @Override

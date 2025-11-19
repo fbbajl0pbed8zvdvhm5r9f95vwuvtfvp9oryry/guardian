@@ -1408,22 +1408,34 @@ public class Items {
     public static final Item PUFFERFISH_BUCKET = register(
         "pufferfish_bucket",
         settings -> new EntityBucketItem(EntityType.PUFFERFISH, Fluids.WATER, SoundEvents.ITEM_BUCKET_EMPTY_FISH, settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT).food(FoodComponents.PUFFERFISH)
+        new Item.Settings()
+            .maxCount(1)
+            .component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT)
+            .component(DataComponentTypes.FOOD, FoodComponents.PUFFERFISH)
     );
     public static final Item SALMON_BUCKET = register(
         "salmon_bucket",
         settings -> new EntityBucketItem(EntityType.SALMON, Fluids.WATER, SoundEvents.ITEM_BUCKET_EMPTY_FISH, settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT).food(FoodComponents.SALMON)
+        new Item.Settings()
+            .maxCount(1)
+            .component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT)
+            .component(DataComponentTypes.FOOD, FoodComponents.SALMON)
     );
     public static final Item COD_BUCKET = register(
         "cod_bucket",
         settings -> new EntityBucketItem(EntityType.COD, Fluids.WATER, SoundEvents.ITEM_BUCKET_EMPTY_FISH, settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT).food(FoodComponents.COD)
+        new Item.Settings()
+            .maxCount(1)
+            .component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT)
+            .component(DataComponentTypes.FOOD, FoodComponents.COD)
     );
     public static final Item TROPICAL_FISH_BUCKET = register(
         "tropical_fish_bucket",
         settings -> new EntityBucketItem(EntityType.TROPICAL_FISH, Fluids.WATER, SoundEvents.ITEM_BUCKET_EMPTY_FISH, settings),
-        new Item.Settings().maxCount(1).component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT).food(FoodComponents.TROPICAL_FISH)
+        new Item.Settings()
+            .maxCount(1)
+            .component(DataComponentTypes.BUCKET_ENTITY_DATA, NbtComponent.DEFAULT)
+            .component(DataComponentTypes.FOOD, FoodComponents.TROPICAL_FISH)
     );
     public static final Item AXOLOTL_BUCKET = register(
         "axolotl_bucket",

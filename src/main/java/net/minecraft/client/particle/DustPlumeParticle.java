@@ -23,7 +23,7 @@ public class DustPlumeParticle extends AscendingParticle {
         SpriteProvider spriteProvider
     ) {
         super(world, x, y, z, 0.7F, 0.6F, 0.7F, velocityX, velocityY + 0.15F, velocityZ, scaleMultiplier, spriteProvider, 0.5F, 7, 0.5F, false);
-        float f = (float)Math.random() * 0.2F;
+        float f = this.random.nextFloat() * 0.2F;
         this.red = ColorHelper.getRed(12235202) / 255.0F - f;
         this.green = ColorHelper.getGreen(12235202) / 255.0F - f;
         this.blue = ColorHelper.getBlue(12235202) / 255.0F - f;

@@ -34,7 +34,6 @@ import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.registry.tag.TagKey;
@@ -94,8 +93,8 @@ public class PillagerEntity extends IllagerEntity implements CrossbowUser, Inven
     }
 
     @Override
-    public boolean canUseRangedWeapon(RangedWeaponItem weapon) {
-        return weapon == Items.CROSSBOW;
+    public boolean canUseRangedWeapon(ItemStack stack) {
+        return stack.getItem() == Items.CROSSBOW;
     }
 
     public boolean isCharging() {

@@ -16,6 +16,7 @@ import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.component.ComponentMap;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.AttackRangeComponent;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.ConsumableComponent;
@@ -786,9 +787,6 @@ public class Item implements ToggleableFeature, ItemConvertible {
                 .component(
                     DataComponentTypes.KINETIC_WEAPON,
                     new KineticWeaponComponent(
-                        2.0F,
-                        4.5F,
-                        0.125F,
                         10,
                         (int)(chargeDelaySeconds * 20.0F),
                         KineticWeaponComponent.Condition.ofMinSpeed((int)(maxDurationForDismountSeconds * 20.0F), minSpeedForDismount),
@@ -803,15 +801,13 @@ public class Item implements ToggleableFeature, ItemConvertible {
                 .component(
                     DataComponentTypes.PIERCING_WEAPON,
                     new PiercingWeaponComponent(
-                        2.0F,
-                        4.5F,
-                        0.25F,
                         true,
                         false,
                         Optional.of(material == ToolMaterial.WOOD ? SoundEvents.ITEM_SPEAR_WOOD_ATTACK : SoundEvents.ITEM_SPEAR_ATTACK),
                         Optional.of(material == ToolMaterial.WOOD ? SoundEvents.ITEM_SPEAR_WOOD_HIT : SoundEvents.ITEM_SPEAR_HIT)
                     )
                 )
+                .component(DataComponentTypes.ATTACK_RANGE, new AttackRangeComponent(2.0F, 4.5F, 0.125F, 0.5F))
                 .component(DataComponentTypes.MINIMUM_ATTACK_CHARGE, 1.0F)
                 .component(DataComponentTypes.SWING_ANIMATION, new SwingAnimationComponent(SwingAnimationType.STAB, (int)(swingAnimationSeconds * 20.0F)))
                 .attributeModifiers(

@@ -102,7 +102,7 @@ public class TargetUtil {
     }
 
     public static boolean isTargetWithinAttackRange(MobEntity mob, LivingEntity target, int rangedWeaponReachReduction) {
-        if (mob.getMainHandStack().getItem() instanceof RangedWeaponItem rangedWeaponItem && mob.canUseRangedWeapon(rangedWeaponItem)) {
+        if (mob.getMainHandStack().getItem() instanceof RangedWeaponItem rangedWeaponItem && mob.canUseRangedWeapon(mob.getMainHandStack())) {
             int i = rangedWeaponItem.getRange() - rangedWeaponReachReduction;
             return mob.isInRange(target, i);
         } else {

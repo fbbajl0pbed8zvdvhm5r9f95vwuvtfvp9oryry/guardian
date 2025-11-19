@@ -40,12 +40,12 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BasicItemModel implements ItemModel {
-    private static final Function<ItemStack, RenderLayer> field_64459 = itemStack -> TexturedRenderLayers.getItemEntityTranslucentCull();
+    private static final Function<ItemStack, RenderLayer> field_64459 = itemStack -> TexturedRenderLayers.getItemTranslucentCull();
     private static final Function<ItemStack, RenderLayer> field_64460 = itemStack -> {
         if (itemStack.getItem() instanceof BlockItem blockItem) {
             BlockRenderLayer blockRenderLayer = BlockRenderLayers.getBlockLayer(blockItem.getBlock().getDefaultState());
             if (blockRenderLayer == BlockRenderLayer.TRANSLUCENT) {
-                return TexturedRenderLayers.method_76545();
+                return TexturedRenderLayers.getBlockTranslucentCull();
             }
         }
 
@@ -81,7 +81,7 @@ public class BasicItemModel implements ItemModel {
 
         for (BakedQuad bakedQuad : quads) {
             for (int i = 0; i < 4; i++) {
-                set.add(bakedQuad.method_76648(i));
+                set.add(bakedQuad.getPosition(i));
             }
         }
 

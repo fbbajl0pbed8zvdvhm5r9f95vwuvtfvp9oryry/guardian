@@ -42,6 +42,9 @@ import net.minecraft.entity.ai.brain.task.RangedApproachTask;
 import net.minecraft.entity.ai.brain.task.RemoveOffHandItemTask;
 import net.minecraft.entity.ai.brain.task.RidingTask;
 import net.minecraft.entity.ai.brain.task.SingleTickTask;
+import net.minecraft.entity.ai.brain.task.SpearAttackTask;
+import net.minecraft.entity.ai.brain.task.SpearChargeTask;
+import net.minecraft.entity.ai.brain.task.SpearFleeTask;
 import net.minecraft.entity.ai.brain.task.StartRidingTask;
 import net.minecraft.entity.ai.brain.task.StrollTask;
 import net.minecraft.entity.ai.brain.task.TargetUtil;
@@ -176,6 +179,9 @@ public class PiglinBrain {
                 ForgetAttackTargetTask.create((world, target) -> !isPreferredAttackTarget(world, piglin, target)),
                 TaskTriggerer.runIf(PiglinBrain::isHoldingCrossbow, LookTowardsAttackTargetTask.create(5, 0.75F)),
                 RangedApproachTask.create(1.0F),
+                new SpearAttackTask(1.0, 10.0F),
+                new SpearChargeTask(1.0, 1.0, 10.0F, 2.0F),
+                new SpearFleeTask(1.0),
                 MeleeAttackTask.create(20),
                 new CrossbowAttackTask(),
                 HuntFinishTask.create(),

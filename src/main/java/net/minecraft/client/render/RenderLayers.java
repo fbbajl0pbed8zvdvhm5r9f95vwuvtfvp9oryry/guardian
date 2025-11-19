@@ -29,13 +29,13 @@ public class RenderLayers {
                 .build()
         )
     );
-    public static final Supplier<GpuSampler> field_64462 = () -> RenderSystem.getSamplerCache()
+    public static final Supplier<GpuSampler> BLOCK_SAMPLER = () -> RenderSystem.getSamplerCache()
         .get(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true);
     private static final RenderLayer SOLID = RenderLayer.of(
         "solid_moving_block",
         RenderSetup.builder(RenderPipelines.SOLID_BLOCK)
             .useLightmap()
-            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
+            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, BLOCK_SAMPLER)
             .crumbling()
             .outlineMode(RenderSetup.OutlineMode.AFFECTS_OUTLINE)
             .build()
@@ -44,7 +44,7 @@ public class RenderLayers {
         "cutout_moving_block",
         RenderSetup.builder(RenderPipelines.CUTOUT_BLOCK)
             .useLightmap()
-            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
+            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, BLOCK_SAMPLER)
             .crumbling()
             .outlineMode(RenderSetup.OutlineMode.AFFECTS_OUTLINE)
             .build()
@@ -53,7 +53,7 @@ public class RenderLayers {
         "translucent_moving_block",
         RenderSetup.builder(RenderPipelines.RENDERTYPE_TRANSLUCENT_MOVING_BLOCK)
             .useLightmap()
-            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
+            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, BLOCK_SAMPLER)
             .outputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .translucent()
             .expectedBufferSize(786432)
@@ -332,7 +332,7 @@ public class RenderLayers {
         "tripwire_moving_block",
         RenderSetup.builder(RenderPipelines.TRIPWIRE_BLOCK)
             .useLightmap()
-            .method_76560("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, field_64462)
+            .texture("Sampler0", SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, BLOCK_SAMPLER)
             .outputTarget(OutputTarget.WEATHER_TARGET)
             .crumbling()
             .translucent()
@@ -360,7 +360,7 @@ public class RenderLayers {
             .outputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .build()
     );
-    public static final RenderLayer field_64592 = RenderLayer.of(
+    public static final RenderLayer LINES_TRANSLUCENT = RenderLayer.of(
         "lines_translucent",
         RenderSetup.builder(RenderPipelines.LINES_TRANSLUCENT)
             .layeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
@@ -621,8 +621,8 @@ public class RenderLayers {
         return LINES;
     }
 
-    public static RenderLayer method_76668() {
-        return field_64592;
+    public static RenderLayer linesTranslucent() {
+        return LINES_TRANSLUCENT;
     }
 
     public static RenderLayer secondaryBlockOutline() {
@@ -645,10 +645,10 @@ public class RenderLayers {
         return DEBUG_TRIANGLE_FAN;
     }
 
-    private static Function<Identifier, RenderLayer> createWeatherFactory(RenderPipeline renderPipeline) {
+    private static Function<Identifier, RenderLayer> createWeatherFactory(RenderPipeline pipeline) {
         return Util.memoize(
             texture -> RenderLayer.of(
-                "weather", RenderSetup.builder(renderPipeline).texture("Sampler0", texture).outputTarget(OutputTarget.WEATHER_TARGET).useLightmap().build()
+                "weather", RenderSetup.builder(pipeline).texture("Sampler0", texture).outputTarget(OutputTarget.WEATHER_TARGET).useLightmap().build()
             )
         );
     }

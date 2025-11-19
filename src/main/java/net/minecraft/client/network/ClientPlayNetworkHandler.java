@@ -425,6 +425,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private final ClientWaypointHandler waypointHandler = new ClientWaypointHandler();
     private final SearchManager searchManager = new SearchManager();
     private final List<WeakReference<DataCache<?, ?>>> cachedData = new ArrayList<>();
+    private boolean field_64674;
 
     public ClientPlayNetworkHandler(MinecraftClient client, ClientConnection clientConnection, ClientConnectionState clientConnectionState) {
         super(client, clientConnection, clientConnectionState);
@@ -522,6 +523,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             }
         }
 
+        this.method_76761(false);
         this.debugSubscriptionManager.clearAllSubscriptions();
         this.client.worldRenderer.debugRenderer.initRenderers();
         this.client.player.init();
@@ -1293,6 +1295,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 .createPlayer(this.world, clientPlayerEntity.getStatHandler(), clientPlayerEntity.getRecipeBook());
         }
 
+        this.method_76761(false);
         this.startWorldLoading(clientPlayerEntity2, this.world, worldEntryReason);
         clientPlayerEntity2.setId(clientPlayerEntity.getId());
         this.client.player = clientPlayerEntity2;
@@ -1372,7 +1375,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     @Override
-    public void onOpenHorseScreen(OpenMountScreenS2CPacket packet) {
+    public void onOpenMountScreen(OpenMountScreenS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client.getPacketApplyBatcher());
         Entity entity = this.world.getEntityById(packet.getMountId());
         ClientPlayerEntity clientPlayerEntity = this.client.player;
@@ -2777,9 +2780,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private void setPlayerLoaded() {
-        if (!this.client.player.isLoaded()) {
+        if (!this.method_76760()) {
             this.connection.send(new PlayerLoadedC2SPacket());
-            this.client.player.setLoaded(true);
+            this.method_76761(true);
         }
     }
 
@@ -2853,6 +2856,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     public DebugDataStore getDebugDataStore() {
         return this.debugSubscriptionManager.createDebugDataStore(this.world);
+    }
+
+    public boolean method_76760() {
+        return this.field_64674;
+    }
+
+    private void method_76761(boolean bl) {
+        this.field_64674 = bl;
     }
 
     @Environment(EnvType.CLIENT)

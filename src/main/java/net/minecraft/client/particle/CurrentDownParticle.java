@@ -19,7 +19,7 @@ public class CurrentDownParticle extends BillboardParticle {
 
     CurrentDownParticle(ClientWorld clientWorld, double d, double e, double f, Sprite sprite) {
         super(clientWorld, d, e, f, sprite);
-        this.maxAge = (int)(Math.random() * 60.0) + 30;
+        this.maxAge = (int)(this.random.nextFloat() * 60.0F) + 30;
         this.collidesWithWorld = false;
         this.velocityX = 0.0;
         this.velocityY = -0.05;

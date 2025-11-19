@@ -4,8 +4,8 @@ import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.Alignment;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.MultilineText;
-import net.minecraft.client.font.TextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.text.Text;
 import net.minecraft.util.CachedMapper;
@@ -58,7 +58,7 @@ public class MultilineTextWidget extends AbstractTextWidget {
     }
 
     @Override
-    public void draw(TextConsumer textConsumer) {
+    public void draw(DrawnTextConsumer textConsumer) {
         MultilineText multilineText = this.cacheKeyToText.map(this.getCacheKey());
         int i = this.getTextX();
         int j = this.getTextY();

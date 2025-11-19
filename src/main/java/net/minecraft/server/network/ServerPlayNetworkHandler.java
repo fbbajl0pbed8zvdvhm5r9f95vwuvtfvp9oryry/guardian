@@ -227,6 +227,7 @@ public class ServerPlayNetworkHandler
     private static final int MAX_PENDING_ACKNOWLEDGMENTS = 4096;
     private static final int field_49027 = 80;
     private static final int field_63175 = 5;
+    public static final int field_64603 = 60;
     private static final Text CHAT_VALIDATION_FAILED_TEXT = Text.translatable("multiplayer.disconnect.chat_validation_failed");
     private static final Text INVALID_COMMAND_SIGNATURE_TEXT = Text.translatable("chat.disabled.invalid_command_signature").formatted(Formatting.RED);
     private static final int field_49778 = 1000;
@@ -266,9 +267,12 @@ public class ServerPlayNetworkHandler
     private final MessageSignatureStorage signatureStorage = MessageSignatureStorage.create();
     private final MessageChainTaskQueue messageChainTaskQueue;
     private boolean requestedReconfiguration;
+    private boolean dead;
+    private int remainingLoadingTicks;
 
     public ServerPlayNetworkHandler(MinecraftServer server, ClientConnection connection, ServerPlayerEntity player, ConnectedClientData clientData) {
         super(server, connection, clientData);
+        this.markRespawned();
         this.chunkDataSender = new ChunkDataSender(connection.isLocal());
         this.player = player;
         player.networkHandler = this;
@@ -413,7 +417,7 @@ public class ServerPlayNetworkHandler
     public void onPlayerInput(PlayerInputC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
         this.player.setPlayerInput(packet.input());
-        if (this.player.isLoaded()) {
+        if (this.canInteractWithGame()) {
             this.player.updateLastActionTime();
             this.player.setSneaking(packet.input().sneak());
         }
@@ -444,7 +448,7 @@ public class ServerPlayNetworkHandler
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
         if (isMovementInvalid(packet.position().getX(), packet.position().getY(), packet.position().getZ(), packet.yaw(), packet.pitch())) {
             this.disconnect(Text.translatable("multiplayer.disconnect.invalid_vehicle_movement"));
-        } else if (!this.handlePendingTeleport() && this.player.isLoaded()) {
+        } else if (!this.handlePendingTeleport() && this.canInteractWithGame()) {
             Entity entity = this.player.getRootVehicle();
             if (entity != this.player && entity.getControllingPassenger() == this.player && entity == this.topmostRiddenEntity) {
                 ServerWorld serverWorld = this.player.getEntityWorld();
@@ -549,7 +553,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerLoaded(PlayerLoadedC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        this.player.setLoaded(true);
+        this.markLoaded();
     }
 
     @Override
@@ -1036,7 +1040,7 @@ public class ServerPlayNetworkHandler
                     this.syncWithPlayerPosition();
                 }
 
-                if (this.player.isLoaded()) {
+                if (this.canInteractWithGame()) {
                     float f = MathHelper.wrapDegrees(packet.getYaw(this.player.getYaw()));
                     float g = MathHelper.wrapDegrees(packet.getPitch(this.player.getPitch()));
                     if (this.handlePendingTeleport()) {
@@ -1110,7 +1114,8 @@ public class ServerPlayNetworkHandler
                                     && p > 0.0625
                                     && !this.player.isSleeping()
                                     && !this.player.isCreative()
-                                    && !this.player.isSpectator()) {
+                                    && !this.player.isSpectator()
+                                    && !this.player.isInCurrentExplosionResetGraceTime()) {
                                     bl4 = true;
                                     LOGGER.warn("{} moved wrongly!", this.player.getStringifiedName());
                                 }
@@ -1226,7 +1231,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerAction(PlayerActionC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.isLoaded()) {
+        if (this.canInteractWithGame()) {
             BlockPos blockPos = packet.getPos();
             this.player.updateLastActionTime();
             PlayerActionC2SPacket.Action action = packet.getAction();
@@ -1305,7 +1310,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerInteractBlock(PlayerInteractBlockC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.isLoaded()) {
+        if (this.canInteractWithGame()) {
             this.updateSequence(packet.getSequence());
             ServerWorld serverWorld = this.player.getEntityWorld();
             Hand hand = packet.getHand();
@@ -1360,7 +1365,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerInteractItem(PlayerInteractItemC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.isLoaded()) {
+        if (this.canInteractWithGame()) {
             this.updateSequence(packet.getSequence());
             ServerWorld serverWorld = this.player.getEntityWorld();
             Hand hand = packet.getHand();
@@ -1675,7 +1680,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onClientCommand(ClientCommandC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.isLoaded()) {
+        if (this.canInteractWithGame()) {
             this.player.updateLastActionTime();
             switch (packet.getMode()) {
                 case START_SPRINTING:
@@ -1770,7 +1775,7 @@ public class ServerPlayNetworkHandler
     @Override
     public void onPlayerInteractEntity(PlayerInteractEntityC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getEntityWorld());
-        if (this.player.isLoaded()) {
+        if (this.canInteractWithGame()) {
             final ServerWorld serverWorld = this.player.getEntityWorld();
             final Entity entity = packet.getEntity(serverWorld);
             this.player.updateLastActionTime();
@@ -1781,7 +1786,7 @@ public class ServerPlayNetworkHandler
                 }
 
                 Box box = entity.getBoundingBox();
-                if (this.player.canInteractWithEntityIn(box, 3.0)) {
+                if (packet.canInteractWithEntityIn(this.player, box, 3.0)) {
                     packet.handle(
                         new PlayerInteractEntityC2SPacket.Handler() {
                             private void processInteract(Hand hand, ServerPlayNetworkHandler.Interaction action) {
@@ -1846,6 +1851,7 @@ public class ServerPlayNetworkHandler
                     this.player.notInAnyWorld = false;
                     this.player = this.server.getPlayerManager().respawnPlayer(this.player, true, Entity.RemovalReason.CHANGED_DIMENSION);
                     this.syncWithPlayerPosition();
+                    this.markRespawned();
                     Criteria.CHANGED_DIMENSION.trigger(this.player, World.END, World.OVERWORLD);
                 } else {
                     if (this.player.getHealth() > 0.0F) {
@@ -1854,6 +1860,7 @@ public class ServerPlayNetworkHandler
 
                     this.player = this.server.getPlayerManager().respawnPlayer(this.player, false, Entity.RemovalReason.KILLED);
                     this.syncWithPlayerPosition();
+                    this.markRespawned();
                     if (this.server.isHardcore()) {
                         this.player.changeGameMode(GameMode.SPECTATOR);
                         this.player.getEntityWorld().getGameRules().setValue(GameRules.SPECTATORS_GENERATE_CHUNKS, false, this.server);
@@ -2146,6 +2153,35 @@ public class ServerPlayNetworkHandler
     @Override
     public ServerPlayerEntity getPlayer() {
         return this.player;
+    }
+
+    public boolean canInteractWithGame() {
+        return !this.dead && this.remainingLoadingTicks <= 0;
+    }
+
+    public void tickLoading() {
+        if (this.remainingLoadingTicks > 0) {
+            this.remainingLoadingTicks--;
+        }
+    }
+
+    private void markLoaded() {
+        this.remainingLoadingTicks = 0;
+    }
+
+    /**
+     * {@return marks the player as dead}
+     * 
+     * <p>This is not the correct method for killing the player. Use methods in
+     * {@link ServerPlayerEntity}, like {@link ServerPlayerEntity#kill}.
+     */
+    public void markAsDead() {
+        this.dead = true;
+    }
+
+    private void markRespawned() {
+        this.dead = false;
+        this.remainingLoadingTicks = 60;
     }
 
     @FunctionalInterface

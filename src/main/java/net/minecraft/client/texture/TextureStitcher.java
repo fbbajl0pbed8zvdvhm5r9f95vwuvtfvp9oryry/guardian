@@ -22,13 +22,13 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
     private int height;
     private final int maxWidth;
     private final int maxHeight;
-    private final int field_64242;
+    private final int padding;
 
-    public TextureStitcher(int maxWidth, int maxHeight, int mipLevel, int i) {
+    public TextureStitcher(int maxWidth, int maxHeight, int mipLevel, int anisotropy) {
         this.mipLevel = mipLevel;
         this.maxWidth = maxWidth;
         this.maxHeight = maxHeight;
-        this.field_64242 = 1 << mipLevel << MathHelper.clamp(i - 1, 0, 4);
+        this.padding = 1 << mipLevel << MathHelper.clamp(anisotropy - 1, 0, 4);
     }
 
     public int getWidth() {
@@ -41,7 +41,7 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
 
     public void add(T info) {
         TextureStitcher.Holder<T> holder = new TextureStitcher.Holder<>(
-            info, applyMipLevel(info.getWidth() + this.field_64242 * 2, this.mipLevel), applyMipLevel(info.getHeight() + this.field_64242 * 2, this.mipLevel)
+            info, applyMipLevel(info.getWidth() + this.padding * 2, this.mipLevel), applyMipLevel(info.getHeight() + this.padding * 2, this.mipLevel)
         );
         this.holders.add(holder);
     }
@@ -61,7 +61,7 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
 
     public void getStitchedSprites(TextureStitcher.SpriteConsumer<T> consumer) {
         for (TextureStitcher.Slot<T> slot : this.slots) {
-            slot.addAllFilledSlots(consumer, this.field_64242);
+            slot.addAllFilledSlots(consumer, this.padding);
         }
     }
 
@@ -192,12 +192,12 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
             }
         }
 
-        public void addAllFilledSlots(TextureStitcher.SpriteConsumer<T> consumer, int i) {
+        public void addAllFilledSlots(TextureStitcher.SpriteConsumer<T> consumer, int padding) {
             if (this.texture != null) {
-                consumer.load(this.texture.sprite, this.getX(), this.getY(), i);
+                consumer.load(this.texture.sprite, this.getX(), this.getY(), padding);
             } else if (this.subSlots != null) {
                 for (TextureStitcher.Slot<T> slot : this.subSlots) {
-                    slot.addAllFilledSlots(consumer, i);
+                    slot.addAllFilledSlots(consumer, padding);
                 }
             }
         }
@@ -222,7 +222,7 @@ public class TextureStitcher<T extends TextureStitcher.Stitchable> {
 
     @Environment(EnvType.CLIENT)
     public interface SpriteConsumer<T extends TextureStitcher.Stitchable> {
-        void load(T info, int x, int y, int i);
+        void load(T info, int x, int y, int padding);
     }
 
     @Environment(EnvType.CLIENT)

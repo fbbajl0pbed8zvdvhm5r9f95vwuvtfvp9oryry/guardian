@@ -2,7 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.ChatHud;
@@ -178,10 +178,11 @@ public class ChatScreen extends Screen {
 
         if (click.button() == 0) {
             int i = this.client.getWindow().getScaledHeight();
-            TextConsumer.ClickHandler clickHandler = new TextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y());
+            DrawnTextConsumer.ClickHandler clickHandler = new DrawnTextConsumer.ClickHandler(this.getTextRenderer(), (int)click.x(), (int)click.y())
+                .insert(this.shouldInsert());
             this.client.inGameHud.getChatHud().render(clickHandler, i, this.client.inGameHud.getTicks(), true);
             Style style = clickHandler.getStyle();
-            if (style != null && this.method_75825(style)) {
+            if (style != null && this.handleClickEvent(style, this.shouldInsert())) {
                 this.originalChatText = this.chatField.getText();
                 return true;
             }
@@ -190,9 +191,13 @@ public class ChatScreen extends Screen {
         return super.mouseClicked(click, doubled);
     }
 
-    private boolean method_75825(Style style) {
+    private boolean shouldInsert() {
+        return this.client.isShiftPressed();
+    }
+
+    private boolean handleClickEvent(Style style, boolean insert) {
         ClickEvent clickEvent = style.getClickEvent();
-        if (this.client.isShiftPressed()) {
+        if (insert) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
@@ -248,7 +253,7 @@ public class ChatScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         context.fill(2, this.height - 14, this.width - 2, this.height - 2, this.client.options.getTextBackgroundColor(Integer.MIN_VALUE));
-        this.client.inGameHud.getChatHud().render(context, this.textRenderer, this.client.inGameHud.getTicks(), mouseX, mouseY, true);
+        this.client.inGameHud.getChatHud().render(context, this.textRenderer, this.client.inGameHud.getTicks(), mouseX, mouseY, true, this.shouldInsert());
         super.render(context, mouseX, mouseY, deltaTicks);
         this.chatInputSuggestor.render(context, mouseX, mouseY);
     }

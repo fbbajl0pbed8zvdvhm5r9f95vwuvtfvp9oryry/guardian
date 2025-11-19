@@ -132,7 +132,9 @@ public class BucketItem extends Item implements FluidModificationItem {
                 );
 
                 for (int l = 0; l < 8; l++) {
-                    world.addParticleClient(ParticleTypes.LARGE_SMOKE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
+                    world.addParticleClient(
+                        ParticleTypes.LARGE_SMOKE, i + world.random.nextFloat(), j + world.random.nextFloat(), k + world.random.nextFloat(), 0.0, 0.0, 0.0
+                    );
                 }
 
                 return true;

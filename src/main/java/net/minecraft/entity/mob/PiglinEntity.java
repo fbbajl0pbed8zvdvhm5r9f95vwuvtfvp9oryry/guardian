@@ -5,6 +5,7 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.CrossbowUser;
@@ -36,7 +37,6 @@ import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
@@ -121,7 +121,12 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
         MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD,
         MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM,
         MemoryModuleType.ATE_RECENTLY,
-        MemoryModuleType.NEAREST_REPELLENT
+        MemoryModuleType.NEAREST_REPELLENT,
+        MemoryModuleType.SPEAR_FLEEING_TIME,
+        MemoryModuleType.SPEAR_FLEEING_POSITION,
+        MemoryModuleType.SPEAR_CHARGE_POSITION,
+        MemoryModuleType.SPEAR_ENGAGE_TIME,
+        MemoryModuleType.SPEAR_STATUS
     );
 
     public PiglinEntity(EntityType<? extends AbstractPiglinEntity> entityType, World world) {
@@ -375,8 +380,8 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     }
 
     @Override
-    public boolean canUseRangedWeapon(RangedWeaponItem weapon) {
-        return weapon == Items.CROSSBOW;
+    public boolean canUseRangedWeapon(ItemStack stack) {
+        return stack.getItem() == Items.CROSSBOW || stack.contains(DataComponentTypes.KINETIC_WEAPON);
     }
 
     protected void equipToMainHand(ItemStack stack) {

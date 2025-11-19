@@ -188,11 +188,6 @@ import org.jspecify.annotations.Nullable;
  * not enough space to write.
  */
 public class PacketByteBuf extends ByteBuf {
-    /**
-     * The maximum size, in number of bytes, allowed of the NBT compound read by
-     * {@link #readNbt()}.
-     */
-    public static final int MAX_READ_NBT_SIZE = 2097152;
     private final ByteBuf parent;
     /**
      * The default max length of strings {@linkplain #readString() read} or {@linkplain
@@ -1197,7 +1192,7 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public static @Nullable NbtCompound readNbt(ByteBuf buf) {
-        NbtElement nbtElement = readNbt(buf, NbtSizeTracker.of(MAX_READ_NBT_SIZE));
+        NbtElement nbtElement = readNbt(buf, NbtSizeTracker.forPacket());
         if (nbtElement != null && !(nbtElement instanceof NbtCompound)) {
             throw new DecoderException("Not a compound tag: " + nbtElement);
         } else {

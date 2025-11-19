@@ -14,10 +14,10 @@ public class FishingParticle extends BillboardParticle {
         super(world, x, y, z, 0.0, 0.0, 0.0, spriteProvider.getFirst());
         this.spriteProvider = spriteProvider;
         this.velocityX *= 0.3F;
-        this.velocityY = Math.random() * 0.2F + 0.1F;
+        this.velocityY = this.random.nextFloat() * 0.2F + 0.1F;
         this.velocityZ *= 0.3F;
         this.setBoundingBoxSpacing(0.01F, 0.01F);
-        this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+        this.maxAge = (int)(8.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.updateSprite(spriteProvider);
         this.gravityStrength = 0.0F;
         this.velocityX = velocityX;

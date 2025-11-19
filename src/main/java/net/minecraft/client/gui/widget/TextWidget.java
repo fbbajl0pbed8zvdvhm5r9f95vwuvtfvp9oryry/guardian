@@ -2,7 +2,7 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.OrderedText;
@@ -62,7 +62,7 @@ public class TextWidget extends AbstractTextWidget {
     }
 
     @Override
-    public void draw(TextConsumer textConsumer) {
+    public void draw(DrawnTextConsumer textConsumer) {
         Text text = this.getMessage();
         TextRenderer textRenderer = this.getTextRenderer();
         int i = this.maxWidth > 0 ? this.maxWidth : this.getWidth();

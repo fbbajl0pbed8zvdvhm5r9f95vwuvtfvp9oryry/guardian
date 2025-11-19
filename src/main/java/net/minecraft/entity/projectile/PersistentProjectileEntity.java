@@ -372,7 +372,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     @Override
-    protected void onBroken(Item item) {
+    public void onBroken(Item item) {
         this.weapon = null;
     }
 

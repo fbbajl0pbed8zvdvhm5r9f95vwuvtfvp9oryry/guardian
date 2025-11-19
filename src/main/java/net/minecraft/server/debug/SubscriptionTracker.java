@@ -50,6 +50,7 @@ public class SubscriptionTracker {
         this.subscribedTypes = subscriberTracker.getSubscribedTypes();
         boolean bl = this.subscribedTypes.isEmpty();
         if (this.stopped != bl) {
+            this.stopped = bl;
             if (bl) {
                 for (TrackedSubscription<?> trackedSubscription : this.subscriptions) {
                     trackedSubscription.clear();
@@ -57,8 +58,6 @@ public class SubscriptionTracker {
             } else {
                 this.startTracking();
             }
-
-            this.stopped = bl;
         }
 
         if (!this.stopped) {

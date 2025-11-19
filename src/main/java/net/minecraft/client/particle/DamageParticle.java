@@ -20,12 +20,12 @@ public class DamageParticle extends BillboardParticle {
         this.velocityX += g * 0.4;
         this.velocityY += h * 0.4;
         this.velocityZ += i * 0.4;
-        float j = (float)(Math.random() * 0.3F + 0.6F);
+        float j = this.random.nextFloat() * 0.3F + 0.6F;
         this.red = j;
         this.green = j;
         this.blue = j;
         this.scale *= 0.75F;
-        this.maxAge = Math.max((int)(6.0 / (Math.random() * 0.8 + 0.6)), 1);
+        this.maxAge = Math.max((int)(6.0 / (this.random.nextFloat() * 0.8 + 0.6)), 1);
         this.collidesWithWorld = false;
         this.tick();
     }

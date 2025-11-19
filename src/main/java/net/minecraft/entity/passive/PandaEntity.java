@@ -424,7 +424,7 @@ public class PandaEntity extends AnimalEntity {
             );
 
             for (int i = 0; i < 6; i++) {
-                Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, (this.random.nextFloat() - 0.5) * 0.1);
+                Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, (this.random.nextFloat() - 0.5) * 0.1);
                 vec3d = vec3d.rotateX(-this.getPitch() * (float) (Math.PI / 180.0));
                 vec3d = vec3d.rotateY(-this.getYaw() * (float) (Math.PI / 180.0));
                 double d = -this.random.nextFloat() * 0.6 - 0.3;

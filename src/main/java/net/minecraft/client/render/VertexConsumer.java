@@ -186,27 +186,29 @@ public interface VertexConsumer {
      * @throws IllegalStateException if a color has been set in {@link
      * #fixedColor}.
      */
-    default void quad(MatrixStack.Entry matrixEntry, BakedQuad quad, float[] brightnesses, float f, float g, float h, float alpha, int[] lights, int overlay) {
+    default void quad(
+        MatrixStack.Entry matrixEntry, BakedQuad quad, float[] brightnesses, float red, float green, float blue, float alpha, int[] lights, int overlay
+    ) {
         Vector3fc vector3fc = quad.face().getFloatVector();
         Matrix4f matrix4f = matrixEntry.getPositionMatrix();
         Vector3f vector3f = matrixEntry.transformNormal(vector3fc, new Vector3f());
         int i = quad.lightEmission();
 
         for (int j = 0; j < 4; j++) {
-            Vector3fc vector3fc2 = quad.method_76648(j);
-            long l = quad.method_76649(j);
-            float k = brightnesses[j];
-            int m = ColorHelper.fromFloats(alpha, k * f, k * g, k * h);
-            int n = LightmapTextureManager.applyEmission(lights[j], i);
+            Vector3fc vector3fc2 = quad.getPosition(j);
+            long l = quad.getTexcoords(j);
+            float f = brightnesses[j];
+            int k = ColorHelper.fromFloats(alpha, f * red, f * green, f * blue);
+            int m = LightmapTextureManager.applyEmission(lights[j], i);
             Vector3f vector3f2 = matrix4f.transformPosition(vector3fc2, new Vector3f());
-            float o = Vector2f.getX(l);
-            float p = Vector2f.getY(l);
-            this.vertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), m, o, p, overlay, n, vector3f.x(), vector3f.y(), vector3f.z());
+            float g = Vector2f.getX(l);
+            float h = Vector2f.getY(l);
+            this.vertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), k, g, h, overlay, m, vector3f.x(), vector3f.y(), vector3f.z());
         }
     }
 
-    default VertexConsumer vertex(Vector3fc vector3fc) {
-        return this.vertex(vector3fc.x(), vector3fc.y(), vector3fc.z());
+    default VertexConsumer vertex(Vector3fc vec) {
+        return this.vertex(vec.x(), vec.y(), vec.z());
     }
 
     default VertexConsumer vertex(MatrixStack.Entry matrix, Vector3f vec) {
@@ -226,13 +228,13 @@ public interface VertexConsumer {
      * 
      * @return this consumer, for chaining
      */
-    default VertexConsumer vertex(Matrix4fc matrix4fc, float x, float y, float z) {
-        Vector3f vector3f = matrix4fc.transformPosition(x, y, z, new Vector3f());
+    default VertexConsumer vertex(Matrix4fc matrix, float x, float y, float z) {
+        Vector3f vector3f = matrix.transformPosition(x, y, z, new Vector3f());
         return this.vertex(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer vertex(Matrix3x2fc matrix3x2fc, float x, float y) {
-        org.joml.Vector2f vector2f = matrix3x2fc.transformPosition(x, y, new org.joml.Vector2f());
+    default VertexConsumer vertex(Matrix3x2fc matrix, float x, float y) {
+        org.joml.Vector2f vector2f = matrix.transformPosition(x, y, new org.joml.Vector2f());
         return this.vertex(vector2f.x(), vector2f.y(), 0.0F);
     }
 

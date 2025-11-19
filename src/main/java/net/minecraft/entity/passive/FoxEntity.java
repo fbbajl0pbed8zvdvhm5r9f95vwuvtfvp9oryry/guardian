@@ -241,7 +241,11 @@ public class FoxEntity extends AnimalEntity {
     }
 
     private boolean canEat(ItemStack stack) {
-        return stack.contains(DataComponentTypes.FOOD) && this.getTarget() == null && this.isOnGround() && !this.isSleeping();
+        return this.isConsumableFood(stack) && this.getTarget() == null && this.isOnGround() && !this.isSleeping();
+    }
+
+    private boolean isConsumableFood(ItemStack stack) {
+        return stack.contains(DataComponentTypes.FOOD) && stack.contains(DataComponentTypes.CONSUMABLE);
     }
 
     @Override
@@ -273,7 +277,7 @@ public class FoxEntity extends AnimalEntity {
             ItemStack itemStack = this.getEquippedStack(EquipmentSlot.MAINHAND);
             if (!itemStack.isEmpty()) {
                 for (int i = 0; i < 8; i++) {
-                    Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0)
+                    Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, 0.0)
                         .rotateX(-this.getPitch() * (float) (Math.PI / 180.0))
                         .rotateY(-this.getYaw() * (float) (Math.PI / 180.0));
                     this.getEntityWorld()
@@ -491,7 +495,7 @@ public class FoxEntity extends AnimalEntity {
     @Override
     public boolean canPickupItem(ItemStack stack) {
         ItemStack itemStack = this.getEquippedStack(EquipmentSlot.MAINHAND);
-        return itemStack.isEmpty() || this.eatingTime > 0 && stack.contains(DataComponentTypes.FOOD) && !itemStack.contains(DataComponentTypes.FOOD);
+        return itemStack.isEmpty() || this.eatingTime > 0 && this.isConsumableFood(stack) && !this.isConsumableFood(itemStack);
     }
 
     private void spit(ItemStack stack) {

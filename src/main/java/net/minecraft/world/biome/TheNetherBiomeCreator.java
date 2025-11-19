@@ -141,7 +141,6 @@ public class TheNetherBiomeCreator {
             .setEnvironmentAttribute(EnvironmentAttributes.FOG_COLOR_VISUAL, -9937040)
             .setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F))
             .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_NETHER_BASALT_DELTAS))
-            .setEnvironmentAttribute(EnvironmentAttributes.AMBIENT_PARTICLES_VISUAL, AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F))
             .setEnvironmentAttribute(
                 EnvironmentAttributes.AMBIENT_SOUNDS_AUDIO,
                 new AmbientSounds(

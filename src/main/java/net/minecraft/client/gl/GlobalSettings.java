@@ -15,11 +15,13 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class GlobalSettings implements AutoCloseable {
-    public static final int SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().get();
+    public static final int SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().putInt().get();
     private final GpuBuffer buffer = RenderSystem.getDevice()
         .createBuffer(() -> "Global Settings UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, SIZE);
 
-    public void set(int width, int height, double glintStrength, long time, RenderTickCounter tickCounter, int menuBackgroundBlurriness, Camera camera) {
+    public void set(
+        int width, int height, double glintStrength, long time, RenderTickCounter tickCounter, int menuBackgroundBlurriness, Camera camera, boolean bl
+    ) {
         Vec3d vec3d = camera.getCameraPos();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
@@ -33,6 +35,7 @@ public class GlobalSettings implements AutoCloseable {
                 .putFloat((float)glintStrength)
                 .putFloat(((float)(time % 24000L) + tickCounter.getTickProgress(false)) / 24000.0F)
                 .putInt(menuBackgroundBlurriness)
+                .putInt(bl ? 1 : 0)
                 .get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
         }

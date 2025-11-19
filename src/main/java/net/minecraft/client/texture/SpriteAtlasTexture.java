@@ -25,7 +25,6 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.class_7764$class_12298;
 import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.util.Identifier;
@@ -44,20 +43,20 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     @Deprecated
     public static final Identifier PARTICLE_ATLAS_TEXTURE = Identifier.ofVanilla("textures/atlas/particles.png");
     private List<Sprite> spritesToLoad = List.of();
-    private List<class_7764$class_12298> field_64243 = List.of();
+    private List<SpriteContents.Animator> animators = List.of();
     private Map<Identifier, Sprite> sprites = Map.of();
     private @Nullable Sprite missingSprite;
     private final Identifier id;
     private final int maxTextureSize;
     private int width;
     private int height;
-    private int field_64244;
-    private int field_64245;
-    private GpuTextureView[] field_64246 = new GpuTextureView[0];
-    private @Nullable GpuBuffer field_64247;
+    private int mipLevel;
+    private int numMipLevels;
+    private GpuTextureView[] mipTextures = new GpuTextureView[0];
+    private @Nullable GpuBuffer uniformBuffer;
 
-    public SpriteAtlasTexture(Identifier identifier) {
-        this.id = identifier;
+    public SpriteAtlasTexture(Identifier id) {
+        this.id = id;
         this.maxTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
@@ -69,16 +68,16 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         this.glTextureView = gpuDevice.createTextureView(this.glTexture);
         this.width = width;
         this.height = height;
-        this.field_64244 = mipLevel;
-        this.field_64245 = mipLevel + 1;
-        this.field_64246 = new GpuTextureView[this.field_64245];
+        this.mipLevel = mipLevel;
+        this.numMipLevels = mipLevel + 1;
+        this.mipTextures = new GpuTextureView[this.numMipLevels];
 
-        for (int i = 0; i <= this.field_64244; i++) {
-            this.field_64246[i] = gpuDevice.createTextureView(this.glTexture, i, 1);
+        for (int i = 0; i <= this.mipLevel; i++) {
+            this.mipTextures[i] = gpuDevice.createTextureView(this.glTexture, i, 1);
         }
     }
 
-    public void upload(SpriteLoader.StitchResult stitchResult) {
+    public void create(SpriteLoader.StitchResult stitchResult) {
         this.createTexture(stitchResult.width(), stitchResult.height(), stitchResult.mipLevel());
         this.clear();
         this.sampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST);
@@ -89,16 +88,16 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         }
 
         List<Sprite> list = new ArrayList<>();
-        List<class_7764$class_12298> list2 = new ArrayList<>();
+        List<SpriteContents.Animator> list2 = new ArrayList<>();
         int i = (int)stitchResult.sprites().values().stream().filter(Sprite::isAnimated).count();
-        int j = MathHelper.roundUpToMultiple(SpriteContents.field_64235, RenderSystem.getDevice().getUniformOffsetAlignment());
-        int k = j * this.field_64245;
+        int j = MathHelper.roundUpToMultiple(SpriteContents.SPRITE_INFO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
+        int k = j * this.numMipLevels;
         ByteBuffer byteBuffer = MemoryUtil.memAlloc(i * k);
         int l = 0;
 
         for (Sprite sprite : stitchResult.sprites().values()) {
             if (sprite.isAnimated()) {
-                sprite.method_76320(byteBuffer, l * k, this.field_64244, this.width, this.height, j);
+                sprite.putSpriteInfo(byteBuffer, l * k, this.mipLevel, this.width, this.height, j);
                 l++;
             }
         }
@@ -109,18 +108,18 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         for (Sprite sprite2 : stitchResult.sprites().values()) {
             list.add(sprite2);
             if (sprite2.isAnimated() && gpuBuffer != null) {
-                class_7764$class_12298 autoCloseable = sprite2.method_76319(gpuBuffer.slice(l * k, k), j);
+                SpriteContents.Animator animator = sprite2.createAnimator(gpuBuffer.slice(l * k, k), j);
                 l++;
-                if (autoCloseable != null) {
-                    list2.add(autoCloseable);
+                if (animator != null) {
+                    list2.add(animator);
                 }
             }
         }
 
-        this.field_64247 = gpuBuffer;
+        this.uniformBuffer = gpuBuffer;
         this.spritesToLoad = list;
-        this.field_64243 = List.copyOf(list2);
-        this.method_76314();
+        this.animators = List.copyOf(list2);
+        this.upload();
         if (SharedConstants.DUMP_TEXTURE_ATLAS) {
             Path path = TextureUtil.getDebugTexturePath();
 
@@ -133,10 +132,10 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         }
     }
 
-    private void method_76314() {
+    private void upload() {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        int i = MathHelper.roundUpToMultiple(SpriteContents.field_64235, RenderSystem.getDevice().getUniformOffsetAlignment());
-        int j = i * this.field_64245;
+        int i = MathHelper.roundUpToMultiple(SpriteContents.SPRITE_INFO_SIZE, RenderSystem.getDevice().getUniformOffsetAlignment());
+        int j = i * this.numMipLevels;
         GpuSampler gpuSampler = RenderSystem.getSamplerCache().get(FilterMode.NEAREST, true);
         List<Sprite> list = this.spritesToLoad.stream().filter(sprite -> !sprite.isAnimated()).toList();
         List<GpuTextureView[]> list2 = new ArrayList<>();
@@ -144,7 +143,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
         for (int k = 0; k < list.size(); k++) {
             Sprite sprite = list.get(k);
-            sprite.method_76320(byteBuffer, k * j, this.field_64244, this.width, this.height, i);
+            sprite.putSpriteInfo(byteBuffer, k * j, this.mipLevel, this.width, this.height, i);
             GpuTexture gpuTexture = gpuDevice.createTexture(
                 () -> sprite.getContents().getId().toString(),
                 5,
@@ -152,11 +151,11 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
                 sprite.getContents().getWidth(),
                 sprite.getContents().getHeight(),
                 1,
-                this.field_64245
+                this.numMipLevels
             );
-            GpuTextureView[] gpuTextureViews = new GpuTextureView[this.field_64245];
+            GpuTextureView[] gpuTextureViews = new GpuTextureView[this.numMipLevels];
 
-            for (int l = 0; l <= this.field_64244; l++) {
+            for (int l = 0; l <= this.mipLevel; l++) {
                 sprite.upload(gpuTexture, l);
                 gpuTextureViews[l] = gpuDevice.createTextureView(gpuTexture);
             }
@@ -165,15 +164,15 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         }
 
         try (GpuBuffer gpuBuffer = gpuDevice.createBuffer(() -> "SpriteAnimationInfo", GpuBuffer.USAGE_UNIFORM, byteBuffer)) {
-            for (int m = 0; m < this.field_64245; m++) {
+            for (int m = 0; m < this.numMipLevels; m++) {
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Animate " + this.id, this.field_64246[m], OptionalInt.empty())) {
+                        .createRenderPass(() -> "Animate " + this.id, this.mipTextures[m], OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT);
 
                     for (int n = 0; n < list.size(); n++) {
                         renderPass.bindTexture("Sprite", list2.get(n)[m], gpuSampler);
-                        renderPass.setUniform("SpriteAnimationInfo", gpuBuffer.slice(n * j + m * i, SpriteContents.field_64235));
+                        renderPass.setUniform("SpriteAnimationInfo", gpuBuffer.slice(n * j + m * i, SpriteContents.SPRITE_INFO_SIZE));
                         renderPass.draw(0, 6);
                     }
                 }
@@ -188,13 +187,13 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
         }
 
         MemoryUtil.memFree(byteBuffer);
-        this.method_76669();
+        this.uploadAnimations();
     }
 
     @Override
     public void save(Identifier id, Path path) throws IOException {
         String string = id.toUnderscoreSeparatedString();
-        TextureUtil.writeAsPNG(path, string, this.getGlTexture(), this.field_64244, color -> color);
+        TextureUtil.writeAsPNG(path, string, this.getGlTexture(), this.mipLevel, color -> color);
         dumpAtlasInfos(path, string, this.sprites);
     }
 
@@ -223,23 +222,23 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
 
     public void tickAnimatedSprites() {
         if (this.glTexture != null) {
-            for (class_7764$class_12298 autoCloseable : this.field_64243) {
-                autoCloseable.method_76307();
+            for (SpriteContents.Animator animator : this.animators) {
+                animator.tick();
             }
 
-            this.method_76669();
+            this.uploadAnimations();
         }
     }
 
-    private void method_76669() {
-        if (this.field_64243.stream().anyMatch(class_7764$class_12298::method_76310)) {
-            for (int i = 0; i <= this.field_64244; i++) {
+    private void uploadAnimations() {
+        if (this.animators.stream().anyMatch(SpriteContents.Animator::isDirty)) {
+            for (int i = 0; i <= this.mipLevel; i++) {
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Animate " + this.id, this.field_64246[i], OptionalInt.empty())) {
-                    for (class_7764$class_12298 autoCloseable : this.field_64243) {
-                        if (autoCloseable.method_76310()) {
-                            autoCloseable.method_76309(renderPass, autoCloseable.method_76308(i));
+                        .createRenderPass(() -> "Animate " + this.id, this.mipTextures[i], OptionalInt.empty())) {
+                    for (SpriteContents.Animator animator : this.animators) {
+                        if (animator.isDirty()) {
+                            animator.upload(renderPass, animator.getBufferSlice(i));
                         }
                     }
                 }
@@ -268,7 +267,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public void clear() {
         this.spritesToLoad.forEach(Sprite::close);
         this.spritesToLoad = List.of();
-        this.field_64243 = List.of();
+        this.animators = List.of();
         this.sprites = Map.of();
         this.missingSprite = null;
     }
@@ -277,17 +276,17 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
     public void close() {
         super.close();
 
-        for (GpuTextureView gpuTextureView : this.field_64246) {
+        for (GpuTextureView gpuTextureView : this.mipTextures) {
             gpuTextureView.close();
         }
 
-        for (class_7764$class_12298 autoCloseable : this.field_64243) {
-            autoCloseable.close();
+        for (SpriteContents.Animator animator : this.animators) {
+            animator.close();
         }
 
-        if (this.field_64247 != null) {
-            this.field_64247.close();
-            this.field_64247 = null;
+        if (this.uniformBuffer != null) {
+            this.uniformBuffer.close();
+            this.uniformBuffer = null;
         }
     }
 

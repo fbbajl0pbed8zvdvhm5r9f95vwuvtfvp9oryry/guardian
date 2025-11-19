@@ -11,9 +11,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.Alignment;
-import net.minecraft.client.font.TextConsumer;
+import net.minecraft.client.font.DrawnTextConsumer;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.cursor.StandardCursors;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.network.message.ChatVisibility;
@@ -97,10 +98,10 @@ public class ChatHud {
         return j;
     }
 
-    public void render(DrawContext context, TextRenderer textRenderer, int currentTick, int mouseX, int mouseY, boolean interactable) {
+    public void render(DrawContext context, TextRenderer textRenderer, int currentTick, int mouseX, int mouseY, boolean interactable, boolean bl) {
         context.getMatrices().pushMatrix();
         this.render(
-            interactable ? new ChatHud.Interactable(context, textRenderer, mouseX, mouseY) : new ChatHud.Hud(context),
+            interactable ? new ChatHud.Interactable(context, textRenderer, mouseX, mouseY, bl) : new ChatHud.Hud(context),
             context.getScaledWindowHeight(),
             currentTick,
             interactable
@@ -108,7 +109,7 @@ public class ChatHud {
         context.getMatrices().popMatrix();
     }
 
-    public void render(TextConsumer textConsumer, int windowHeight, int currentTick, boolean expanded) {
+    public void render(DrawnTextConsumer textConsumer, int windowHeight, int currentTick, boolean expanded) {
         this.render(new ChatHud.Forwarder(textConsumer), windowHeight, currentTick, expanded);
     }
 
@@ -508,15 +509,15 @@ public class ChatHud {
 
     @Environment(EnvType.CLIENT)
     static class Forwarder implements ChatHud.Backend {
-        private final TextConsumer drawer;
+        private final DrawnTextConsumer drawer;
 
-        public Forwarder(TextConsumer drawer) {
+        public Forwarder(DrawnTextConsumer drawer) {
             this.drawer = drawer;
         }
 
         @Override
         public void updatePose(Consumer<Matrix3x2f> transformer) {
-            TextConsumer.Transformation transformation = this.drawer.getTransformation();
+            DrawnTextConsumer.Transformation transformation = this.drawer.getTransformation();
             Matrix3x2f matrix3x2f = new Matrix3x2f(transformation.pose());
             transformer.accept(matrix3x2f);
             this.drawer.setTransformation(transformation.withPose(matrix3x2f));
@@ -544,8 +545,8 @@ public class ChatHud {
     @Environment(EnvType.CLIENT)
     static class Hud implements ChatHud.Backend {
         private final DrawContext context;
-        private final TextConsumer textConsumer;
-        private TextConsumer.Transformation transformation;
+        private final DrawnTextConsumer textConsumer;
+        private DrawnTextConsumer.Transformation transformation;
 
         public Hud(DrawContext context) {
             this.context = context;
@@ -585,19 +586,21 @@ public class ChatHud {
     static class Interactable implements ChatHud.Backend, Consumer<Style> {
         private final DrawContext context;
         private final TextRenderer textRenderer;
-        private final TextConsumer drawer;
-        private TextConsumer.Transformation transformation;
+        private final DrawnTextConsumer drawer;
+        private DrawnTextConsumer.Transformation transformation;
         private final int mouseX;
         private final int mouseY;
         private final Vector2f untransformedOffset = new Vector2f();
         private @Nullable Style style;
+        private final boolean field_64672;
 
-        public Interactable(DrawContext context, TextRenderer textRenderer, int mouseX, int mouseY) {
+        public Interactable(DrawContext context, TextRenderer textRenderer, int mouseX, int mouseY, boolean bl) {
             this.context = context;
             this.textRenderer = textRenderer;
             this.drawer = context.getTextConsumer(DrawContext.HoverType.TOOLTIP_AND_CURSOR, this);
             this.mouseX = mouseX;
             this.mouseY = mouseY;
+            this.field_64672 = bl;
             this.transformation = this.drawer.getTransformation();
             this.calculateUntransformedOffset();
         }
@@ -626,11 +629,15 @@ public class ChatHud {
         public boolean text(int y, float opacity, OrderedText text) {
             this.style = null;
             this.drawer.text(Alignment.LEFT, 0, y, this.transformation.withOpacity(opacity), text);
+            if (this.field_64672 && this.style != null && this.style.getInsertion() != null) {
+                this.context.setCursor(StandardCursors.POINTING_HAND);
+            }
+
             return this.style != null;
         }
 
         private boolean isWithinBounds(int left, int top, int right, int bottom) {
-            return TextConsumer.isWithinBounds(this.untransformedOffset.x, this.untransformedOffset.y, left, top, right, bottom);
+            return DrawnTextConsumer.isWithinBounds(this.untransformedOffset.x, this.untransformedOffset.y, left, top, right, bottom);
         }
 
         @Override

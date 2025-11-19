@@ -49,8 +49,8 @@ public class TexturedRenderLayers {
     private static final RenderLayer ARMOR_TRIMS_DECAL_RENDER_LAYER = RenderLayers.armorDecalCutoutNoCull(ARMOR_TRIMS_ATLAS_TEXTURE);
     private static final RenderLayer ENTITY_SOLID = RenderLayers.entitySolid(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
     private static final RenderLayer ENTITY_CUTOUT = RenderLayers.entityCutout(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-    private static final RenderLayer field_64451 = RenderLayers.itemEntityTranslucentCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
-    private static final RenderLayer field_64452 = RenderLayers.itemEntityTranslucentCull(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE);
+    private static final RenderLayer BLOCK_TRANSLUCENT_CULL = RenderLayers.itemEntityTranslucentCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
+    private static final RenderLayer ITEM_TRANSLUCENT_CULL = RenderLayers.itemEntityTranslucentCull(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE);
     public static final SpriteMapper ITEM_SPRITE_MAPPER = new SpriteMapper(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE, "item");
     public static final SpriteMapper BLOCK_SPRITE_MAPPER = new SpriteMapper(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, "block");
     public static final SpriteMapper ENTITY_SPRITE_MAPPER = new SpriteMapper(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, "entity");
@@ -147,12 +147,12 @@ public class TexturedRenderLayers {
         return ENTITY_CUTOUT;
     }
 
-    public static RenderLayer getItemEntityTranslucentCull() {
-        return field_64452;
+    public static RenderLayer getItemTranslucentCull() {
+        return ITEM_TRANSLUCENT_CULL;
     }
 
-    public static RenderLayer method_76545() {
-        return field_64451;
+    public static RenderLayer getBlockTranslucentCull() {
+        return BLOCK_TRANSLUCENT_CULL;
     }
 
     public static SpriteIdentifier getBedTextureId(DyeColor color) {

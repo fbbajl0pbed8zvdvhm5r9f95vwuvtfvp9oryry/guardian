@@ -21,6 +21,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -69,9 +70,10 @@ public class LightmapTextureManager implements AutoCloseable {
     private final GameRenderer renderer;
     private final MinecraftClient client;
     private final MappableRingBuffer buffer;
+    private final Random field_64675 = Random.create();
 
-    public LightmapTextureManager(GameRenderer renderer, MinecraftClient client) {
-        this.renderer = renderer;
+    public LightmapTextureManager(GameRenderer gameRenderer, MinecraftClient client) {
+        this.renderer = gameRenderer;
         this.client = client;
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.glTexture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
@@ -92,7 +94,8 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void tick() {
-        this.flickerIntensity = this.flickerIntensity + (float)((Math.random() - Math.random()) * Math.random() * Math.random() * 0.1);
+        this.flickerIntensity = this.flickerIntensity
+            + (this.field_64675.nextFloat() - this.field_64675.nextFloat()) * this.field_64675.nextFloat() * this.field_64675.nextFloat() * 0.1F;
         this.flickerIntensity *= 0.9F;
         this.dirty = true;
     }

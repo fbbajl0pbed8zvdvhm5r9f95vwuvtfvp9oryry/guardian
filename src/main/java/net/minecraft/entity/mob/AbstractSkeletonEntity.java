@@ -30,7 +30,6 @@ import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
@@ -176,8 +175,8 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
     }
 
     @Override
-    public boolean canUseRangedWeapon(RangedWeaponItem weapon) {
-        return weapon == Items.BOW;
+    public boolean canUseRangedWeapon(ItemStack stack) {
+        return stack.getItem() == Items.BOW;
     }
 
     @Override
@@ -201,6 +200,11 @@ public abstract class AbstractSkeletonEntity extends HostileEntity implements Ra
 
     public boolean isShaking() {
         return this.isFrozen();
+    }
+
+    @Override
+    public boolean canGather(ServerWorld world, ItemStack stack) {
+        return stack.isIn(ItemTags.SPEARS) ? false : super.canGather(world, stack);
     }
 }
 
