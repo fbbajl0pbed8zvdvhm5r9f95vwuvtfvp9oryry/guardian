@@ -48,6 +48,9 @@ import net.minecraft.world.entity.ai.behavior.SetLookAndInteract;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetAwayFrom;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromAttackTargetIfTargetOutOfReach;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromLookTarget;
+import net.minecraft.world.entity.ai.behavior.SpearApproach;
+import net.minecraft.world.entity.ai.behavior.SpearAttack;
+import net.minecraft.world.entity.ai.behavior.SpearRetreat;
 import net.minecraft.world.entity.ai.behavior.StartAttacking;
 import net.minecraft.world.entity.ai.behavior.StartCelebratingIfTargetDead;
 import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
@@ -173,6 +176,9 @@ public class PiglinAi {
                 StopAttackingIfTargetInvalid.create((level, target) -> !isNearestValidAttackTarget(level, body, target)),
                 BehaviorBuilder.triggerIf(PiglinAi::hasCrossbow, BackUpIfTooClose.create(5, 0.75F)),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.0F),
+                new SpearApproach(1.0, 10.0F),
+                new SpearAttack(1.0, 1.0, 10.0F, 2.0F),
+                new SpearRetreat(1.0),
                 MeleeAttack.create(20),
                 new CrossbowAttack(),
                 RememberIfHoglinWasKilled.create(),

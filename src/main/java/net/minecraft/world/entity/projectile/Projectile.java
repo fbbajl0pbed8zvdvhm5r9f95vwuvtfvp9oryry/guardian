@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -44,7 +45,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     private boolean hasBeenShot = false;
     private @Nullable Entity lastDeflectedBy;
 
-    Projectile(final EntityType<? extends Projectile> type, final Level level) {
+    protected Projectile(final EntityType<? extends Projectile> type, final Level level) {
         super(type, level);
     }
 

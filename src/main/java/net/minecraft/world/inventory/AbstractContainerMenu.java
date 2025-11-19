@@ -91,7 +91,7 @@ public abstract class AbstractContainerMenu {
     }
 
     protected static boolean stillValid(final ContainerLevelAccess access, final Player player, final Block block) {
-        return access.evaluate((level, pos) -> !level.getBlockState(pos).is(block) ? false : player.canInteractWithBlock(pos, 4.0), true);
+        return access.evaluate((level, pos) -> !level.getBlockState(pos).is(block) ? false : player.isWithinBlockInteractionRange(pos, 4.0), true);
     }
 
     public MenuType<?> getType() {

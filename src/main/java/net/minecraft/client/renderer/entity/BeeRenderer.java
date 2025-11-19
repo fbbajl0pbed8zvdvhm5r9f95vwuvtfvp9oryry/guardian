@@ -2,11 +2,11 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.BeeModel;
+import net.minecraft.client.model.animal.bee.BeeModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.BeeRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 
 @Environment(EnvType.CLIENT)
 public class BeeRenderer extends AgeableMobRenderer<Bee, BeeRenderState, BeeModel> {

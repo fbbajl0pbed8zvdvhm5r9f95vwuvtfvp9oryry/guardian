@@ -31,6 +31,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.util.ARGB;
@@ -49,9 +50,10 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
     private final SpriteContents.@Nullable AnimatedTexture animatedTexture;
     private final List<MetadataSectionType.WithValue<?>> additionalMetadata;
     private final MipmapStrategy mipmapStrategy;
+    private final float alphaCutoffBias;
 
     public SpriteContents(final Identifier name, final FrameSize frameSize, final NativeImage image) {
-        this(name, frameSize, image, Optional.empty(), List.of(), MipmapStrategy.AUTO);
+        this(name, frameSize, image, Optional.empty(), List.of(), Optional.empty());
     }
 
     public SpriteContents(
@@ -60,7 +62,7 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
         final NativeImage image,
         final Optional<AnimationMetadataSection> animationInfo,
         final List<MetadataSectionType.WithValue<?>> additionalMetadata,
-        final MipmapStrategy mipmapStrategy
+        final Optional<TextureMetadataSection> textureInfo
     ) {
         this.name = name;
         this.width = frameSize.width();
@@ -72,12 +74,13 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
             .orElse(null);
         this.originalImage = image;
         this.byMipLevel = new NativeImage[]{this.originalImage};
-        this.mipmapStrategy = mipmapStrategy;
+        this.mipmapStrategy = textureInfo.map(TextureMetadataSection::mipmapStrategy).orElse(MipmapStrategy.AUTO);
+        this.alphaCutoffBias = textureInfo.map(TextureMetadataSection::alphaCutoffBias).orElse(0.0F);
     }
 
     public void increaseMipLevel(final int mipLevel) {
         try {
-            this.byMipLevel = MipmapGenerator.generateMipLevels(this.name, this.byMipLevel, mipLevel, this.mipmapStrategy);
+            this.byMipLevel = MipmapGenerator.generateMipLevels(this.name, this.byMipLevel, mipLevel, this.mipmapStrategy, this.alphaCutoffBias);
         } catch (Throwable t) {
             CrashReport report = CrashReport.forThrowable(t, "Generating mipmaps for frame");
             CrashReportCategory frameCategory = report.addCategory("Frame being iterated");

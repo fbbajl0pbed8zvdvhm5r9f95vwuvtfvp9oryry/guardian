@@ -16,7 +16,7 @@ public class SuspendedParticle extends SingleQuadParticle {
         super(level, x, y - 0.125, z, sprite);
         this.setSize(0.01F, 0.01F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
-        this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+        this.lifetime = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.hasPhysics = false;
         this.friction = 1.0F;
         this.gravity = 0.0F;
@@ -35,7 +35,7 @@ public class SuspendedParticle extends SingleQuadParticle {
         super(level, x, y - 0.125, z, xd, yd, zd, sprite);
         this.setSize(0.01F, 0.01F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.6F);
-        this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+        this.lifetime = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.hasPhysics = false;
         this.friction = 1.0F;
         this.gravity = 0.0F;

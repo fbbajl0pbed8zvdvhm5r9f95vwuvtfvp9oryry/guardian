@@ -14,20 +14,22 @@ import net.minecraft.world.level.gamerules.GameRules;
 public class GameRuleCommand {
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
         final LiteralArgumentBuilder<CommandSourceStack> base = Commands.literal("gamerule").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
-        new GameRules(context.enabledFeatures())
-            .visitGameRuleTypes(
-                new GameRuleTypeVisitor() {
-                    @Override
-                    public <T> void visit(final GameRule<T> gameRule) {
-                        LiteralArgumentBuilder<CommandSourceStack> rule = Commands.literal(gameRule.id());
-                        base.then(
-                            rule.executes(c -> GameRuleCommand.queryRule(c.getSource(), gameRule))
-                                .then(Commands.argument("value", gameRule.argument()).executes(c -> GameRuleCommand.setRule(c, gameRule)))
-                        );
-                    }
-                }
-            );
+        new GameRules(context.enabledFeatures()).visitGameRuleTypes(new GameRuleTypeVisitor() {
+            @Override
+            public <T> void visit(final GameRule<T> gameRule) {
+                LiteralArgumentBuilder<CommandSourceStack> unqualified = Commands.literal(gameRule.id());
+                LiteralArgumentBuilder<CommandSourceStack> qualified = Commands.literal(gameRule.getIdentifier().toString());
+                base.then(GameRuleCommand.buildRuleArguments(gameRule, unqualified)).then(GameRuleCommand.buildRuleArguments(gameRule, qualified));
+            }
+        });
         dispatcher.register(base);
+    }
+
+    private static <T> LiteralArgumentBuilder<CommandSourceStack> buildRuleArguments(
+        final GameRule<T> gameRule, final LiteralArgumentBuilder<CommandSourceStack> ruleLiteral
+    ) {
+        return ruleLiteral.executes(c -> queryRule(c.getSource(), gameRule))
+            .then(Commands.argument("value", gameRule.argument()).executes(c -> setRule(c, gameRule)));
     }
 
     private static <T> int setRule(final CommandContext<CommandSourceStack> context, final GameRule<T> gameRule) {

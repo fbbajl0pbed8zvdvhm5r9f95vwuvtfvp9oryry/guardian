@@ -113,7 +113,7 @@ public class BehaviorUtils {
     }
 
     public static boolean isWithinAttackRange(final Mob body, final LivingEntity target, final int projectileAttackRangeMargin) {
-        if (body.getMainHandItem().getItem() instanceof ProjectileWeaponItem weapon && body.canFireProjectileWeapon(weapon)) {
+        if (body.getMainHandItem().getItem() instanceof ProjectileWeaponItem weapon && body.canUseNonMeleeWeapon(body.getMainHandItem())) {
             int maxAllowedDistance = weapon.getDefaultProjectileRange() - projectileAttackRangeMargin;
             return body.closerThan(target, maxAllowedDistance);
         } else {

@@ -2,8 +2,8 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.GhastModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.ghast.GhastModel;
 import net.minecraft.client.renderer.entity.state.GhastRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Ghast;

@@ -203,7 +203,7 @@ public class LoadingOverlay extends Overlay {
             ResourceProvider vanillaProvider = Minecraft.getInstance().getVanillaPackResources().asProvider();
 
             try (InputStream resource = vanillaProvider.open(LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION)) {
-                return new TextureContents(NativeImage.read(resource), new TextureMetadataSection(true, true, MipmapStrategy.MEAN));
+                return new TextureContents(NativeImage.read(resource), new TextureMetadataSection(true, true, MipmapStrategy.MEAN, 0.0F));
             }
         }
     }

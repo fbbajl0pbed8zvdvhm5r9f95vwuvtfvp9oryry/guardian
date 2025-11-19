@@ -21,7 +21,7 @@ public class ReversePortalParticle extends PortalParticle {
     ) {
         super(level, x, y, z, xd, yd, zd, sprite);
         this.quadSize *= 1.5F;
-        this.lifetime = (int)(Math.random() * 2.0) + 60;
+        this.lifetime = (int)(this.random.nextFloat() * 2.0F) + 60;
     }
 
     @Override

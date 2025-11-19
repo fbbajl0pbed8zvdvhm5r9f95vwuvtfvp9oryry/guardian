@@ -10,10 +10,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -33,15 +35,15 @@ public final class ProjectileUtil {
         return getHitResult(from, source, matching, movement, level, computeMargin(source), ClipContext.Block.COLLIDER);
     }
 
-    public static Collection<EntityHitResult> getHitEntitiesAlong(
-        final LivingEntity jabber, final float minReach, final float maxReach, final float margin, final Predicate<Entity> matching
+    public static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(
+        final Entity attacker, final AttackRange attackRange, final Predicate<Entity> matching
     ) {
-        Vec3 look = jabber.getHeadLookAngle();
-        Vec3 eyePosition = jabber.getEyePosition();
-        Vec3 from = eyePosition.add(look.scale(minReach));
-        double movementComponent = jabber.getKnownMovement().dot(look);
-        Vec3 to = eyePosition.add(look.scale(maxReach + Math.max(0.0, movementComponent)));
-        return getHitEntitiesAlong(jabber, eyePosition, from, matching, to, margin, ClipContext.Block.COLLIDER).map(a -> List.of(), e -> e);
+        Vec3 look = attacker.getHeadLookAngle();
+        Vec3 eyePosition = attacker.getEyePosition();
+        Vec3 from = eyePosition.add(look.scale(attackRange.effectiveMinRange(attacker)));
+        double movementComponent = attacker.getKnownMovement().dot(look);
+        Vec3 to = eyePosition.add(look.scale(attackRange.effectiveMaxRange(attacker) + Math.max(0.0, movementComponent)));
+        return getHitEntitiesAlong(attacker, eyePosition, from, matching, to, attackRange.hitboxMargin(), ClipContext.Block.COLLIDER);
     }
 
     public static HitResult getHitResultOnMoveVector(final Entity source, final Predicate<Entity> matching, final ClipContext.Block clipType) {

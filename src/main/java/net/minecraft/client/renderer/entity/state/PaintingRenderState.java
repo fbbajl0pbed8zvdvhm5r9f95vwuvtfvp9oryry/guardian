@@ -3,7 +3,7 @@ package net.minecraft.client.renderer.entity.state;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)

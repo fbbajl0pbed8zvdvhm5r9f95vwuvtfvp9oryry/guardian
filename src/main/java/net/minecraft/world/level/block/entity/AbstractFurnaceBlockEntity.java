@@ -375,7 +375,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     private static void createExperience(final ServerLevel level, final Vec3 position, final int amount, final float value) {
         int xpReward = Mth.floor(amount * value);
         float xpFraction = Mth.frac(amount * value);
-        if (xpFraction != 0.0F && Math.random() < xpFraction) {
+        if (xpFraction != 0.0F && level.random.nextFloat() < xpFraction) {
             xpReward++;
         }
 

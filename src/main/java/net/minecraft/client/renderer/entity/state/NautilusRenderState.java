@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity.state;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.world.entity.animal.ZombieNautilusVariant;
+import net.minecraft.world.entity.animal.nautilus.ZombieNautilusVariant;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 

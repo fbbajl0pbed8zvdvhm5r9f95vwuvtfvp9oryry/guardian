@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -90,11 +91,19 @@ public class ChatComponent {
         return count;
     }
 
-    public void render(final GuiGraphics graphics, final Font font, final int ticks, final int mouseX, final int mouseY, final boolean isChatting) {
+    public void render(
+        final GuiGraphics graphics,
+        final Font font,
+        final int ticks,
+        final int mouseX,
+        final int mouseY,
+        final boolean isChatting,
+        final boolean changeCursorOnInsertions
+    ) {
         graphics.pose().pushMatrix();
         this.render(
             isChatting
-                ? new ChatComponent.DrawingFocusedGraphicsAccess(graphics, font, mouseX, mouseY)
+                ? new ChatComponent.DrawingFocusedGraphicsAccess(graphics, font, mouseX, mouseY, changeCursorOnInsertions)
                 : new ChatComponent.DrawingBackgroundGraphicsAccess(graphics),
             graphics.guiHeight(),
             ticks,
@@ -586,13 +595,17 @@ public class ChatComponent {
         private final int globalMouseY;
         private final Vector2f localMousePos = new Vector2f();
         private @Nullable Style hoveredStyle;
+        private final boolean changeCursorOnInsertions;
 
-        public DrawingFocusedGraphicsAccess(final GuiGraphics graphics, final Font font, final int mouseX, final int mouseY) {
+        public DrawingFocusedGraphicsAccess(
+            final GuiGraphics graphics, final Font font, final int mouseX, final int mouseY, final boolean changeCursorOnInsertions
+        ) {
             this.graphics = graphics;
             this.font = font;
             this.textRenderer = graphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR, this);
             this.globalMouseX = mouseX;
             this.globalMouseY = mouseY;
+            this.changeCursorOnInsertions = changeCursorOnInsertions;
             this.parameters = this.textRenderer.defaultParameters();
             this.updateLocalMousePos();
         }
@@ -621,6 +634,10 @@ public class ChatComponent {
         public boolean handleMessage(final int textTop, final float opacity, final FormattedCharSequence message) {
             this.hoveredStyle = null;
             this.textRenderer.accept(TextAlignment.LEFT, 0, textTop, this.parameters.withOpacity(opacity), message);
+            if (this.changeCursorOnInsertions && this.hoveredStyle != null && this.hoveredStyle.getInsertion() != null) {
+                this.graphics.requestCursor(CursorTypes.POINTING_HAND);
+            }
+
             return this.hoveredStyle != null;
         }
 

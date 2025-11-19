@@ -168,8 +168,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.ProfilePublicKey;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.BeaconMenu;
 import net.minecraft.world.inventory.CrafterMenu;
@@ -224,6 +224,7 @@ public class ServerGamePacketListenerImpl
     private static final int TRACKED_MESSAGE_DISCONNECT_THRESHOLD = 4096;
     private static final int MAXIMUM_FLYING_TICKS = 80;
     private static final int ATTACK_INDICATOR_TOLERANCE_TICKS = 5;
+    public static final int CLIENT_LOADED_TIMEOUT_TIME = 60;
     private static final Component CHAT_VALIDATION_FAILED = Component.translatable("multiplayer.disconnect.chat_validation_failed");
     private static final Component INVALID_COMMAND_SIGNATURE = Component.translatable("chat.disabled.invalid_command_signature").withStyle(ChatFormatting.RED);
     private static final int MAX_COMMAND_SUGGESTIONS = 1000;
@@ -263,9 +264,12 @@ public class ServerGamePacketListenerImpl
     private final MessageSignatureCache messageSignatureCache = MessageSignatureCache.createDefault();
     private final FutureChain chatMessageChain;
     private boolean waitingForSwitchToConfig;
+    private boolean waitingForRespawn;
+    private int clientLoadedTimeoutTimer;
 
     public ServerGamePacketListenerImpl(final MinecraftServer server, final Connection connection, final ServerPlayer player, final CommonListenerCookie cookie) {
         super(server, connection, cookie);
+        this.restartClientLoadTimerAfterRespawn();
         this.chunkSender = new PlayerChunkSender(connection.isMemoryConnection());
         this.player = player;
         player.connection = this;
@@ -405,7 +409,7 @@ public class ServerGamePacketListenerImpl
     public void handlePlayerInput(final ServerboundPlayerInputPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
         this.player.setLastClientInput(packet.input());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.player.resetLastActionTime();
             this.player.setShiftKeyDown(packet.input().shift());
         }
@@ -428,7 +432,7 @@ public class ServerGamePacketListenerImpl
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
         if (containsInvalidValues(packet.position().x(), packet.position().y(), packet.position().z(), packet.yRot(), packet.xRot())) {
             this.disconnect(Component.translatable("multiplayer.disconnect.invalid_vehicle_movement"));
-        } else if (!this.updateAwaitingTeleport() && this.player.hasClientLoaded()) {
+        } else if (!this.updateAwaitingTeleport() && this.hasClientLoaded()) {
             Entity vehicle = this.player.getRootVehicle();
             if (vehicle != this.player && vehicle.getControllingPassenger() == this.player && vehicle == this.lastVehicle) {
                 ServerLevel level = this.player.level();
@@ -539,7 +543,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleAcceptPlayerLoad(final ServerboundPlayerLoadedPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        this.player.setClientLoaded(true);
+        this.markClientLoaded();
     }
 
     @Override
@@ -684,7 +688,7 @@ public class ServerGamePacketListenerImpl
         ServerLevel level = this.player.level();
         PacketUtils.ensureRunningOnSameThread(packet, this, level);
         BlockPos pos = packet.pos();
-        if (this.player.canInteractWithBlock(pos, 1.0)) {
+        if (this.player.isWithinBlockInteractionRange(pos, 1.0)) {
             if (level.isLoaded(pos)) {
                 BlockState blockState = level.getBlockState(pos);
                 boolean includeData = this.player.hasInfiniteMaterials() && packet.includeData();
@@ -718,7 +722,7 @@ public class ServerGamePacketListenerImpl
         ServerLevel level = this.player.level();
         PacketUtils.ensureRunningOnSameThread(packet, this, level);
         Entity entity = level.getEntityOrPart(packet.id());
-        if (entity != null && this.player.canInteractWithEntity(entity, 3.0)) {
+        if (entity != null && this.player.isWithinEntityInteractionRange(entity, 3.0)) {
             ItemStack itemStack = entity.getPickResult();
             if (itemStack != null && !itemStack.isEmpty()) {
                 this.tryPickItem(itemStack);
@@ -1017,7 +1021,7 @@ public class ServerGamePacketListenerImpl
                     this.resetPosition();
                 }
 
-                if (this.player.hasClientLoaded()) {
+                if (this.hasClientLoaded()) {
                     float targetYRot = Mth.wrapDegrees(packet.getYRot(this.player.getYRot()));
                     float targetXRot = Mth.wrapDegrees(packet.getXRot(this.player.getXRot()));
                     if (this.updateAwaitingTeleport()) {
@@ -1093,7 +1097,8 @@ public class ServerGamePacketListenerImpl
                                     && movedDist > 0.0625
                                     && !this.player.isSleeping()
                                     && !this.player.isCreative()
-                                    && !this.player.isSpectator()) {
+                                    && !this.player.isSpectator()
+                                    && !this.player.isInPostImpulseGraceTime()) {
                                     fail = true;
                                     LOGGER.warn("{} moved wrongly!", this.player.getPlainTextName());
                                 }
@@ -1218,7 +1223,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handlePlayerAction(final ServerboundPlayerActionPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             BlockPos pos = packet.getPos();
             this.player.resetLastActionTime();
             ServerboundPlayerActionPacket.Action action = packet.getAction();
@@ -1288,7 +1293,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleUseItemOn(final ServerboundUseItemOnPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.ackBlockChangesUpTo(packet.getSequence());
             ServerLevel level = this.player.level();
             InteractionHand hand = packet.getHand();
@@ -1297,7 +1302,7 @@ public class ServerGamePacketListenerImpl
                 BlockHitResult blockHit = packet.getHitResult();
                 Vec3 location = blockHit.getLocation();
                 BlockPos pos = blockHit.getBlockPos();
-                if (this.player.canInteractWithBlock(pos, 1.0)) {
+                if (this.player.isWithinBlockInteractionRange(pos, 1.0)) {
                     Vec3 distance = location.subtract(Vec3.atCenterOf(pos));
                     double limit = 1.0000001;
                     if (Math.abs(distance.x()) < 1.0000001 && Math.abs(distance.y()) < 1.0000001 && Math.abs(distance.z()) < 1.0000001) {
@@ -1345,7 +1350,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleUseItem(final ServerboundUseItemPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.ackBlockChangesUpTo(packet.getSequence());
             ServerLevel level = this.player.level();
             InteractionHand hand = packet.getHand();
@@ -1638,7 +1643,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handlePlayerCommand(final ServerboundPlayerCommandPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.player.resetLastActionTime();
             switch (packet.getAction()) {
                 case START_SPRINTING:
@@ -1733,7 +1738,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleInteract(final ServerboundInteractPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             final ServerLevel level = this.player.level();
             final Entity target = packet.getTarget(level);
             this.player.resetLastActionTime();
@@ -1744,7 +1749,7 @@ public class ServerGamePacketListenerImpl
                 }
 
                 AABB targetBounds = target.getBoundingBox();
-                if (this.player.canInteractWithEntity(targetBounds, 3.0)) {
+                if (packet.isWithinRange(this.player, targetBounds, 3.0)) {
                     packet.dispatch(
                         new ServerboundInteractPacket.Handler() {
                             private void performInteraction(final InteractionHand hand, final ServerGamePacketListenerImpl.EntityInteraction interaction) {
@@ -1808,6 +1813,7 @@ public class ServerGamePacketListenerImpl
                     this.player.wonGame = false;
                     this.player = this.server.getPlayerList().respawn(this.player, true, Entity.RemovalReason.CHANGED_DIMENSION);
                     this.resetPosition();
+                    this.restartClientLoadTimerAfterRespawn();
                     CriteriaTriggers.CHANGED_DIMENSION.trigger(this.player, Level.END, Level.OVERWORLD);
                 } else {
                     if (this.player.getHealth() > 0.0F) {
@@ -1816,6 +1822,7 @@ public class ServerGamePacketListenerImpl
 
                     this.player = this.server.getPlayerList().respawn(this.player, false, Entity.RemovalReason.KILLED);
                     this.resetPosition();
+                    this.restartClientLoadTimerAfterRespawn();
                     if (this.server.isHardcore()) {
                         this.player.setGameMode(GameType.SPECTATOR);
                         this.player.level().getGameRules().set(GameRules.SPECTATORS_GENERATE_CHUNKS, false, this.server);
@@ -2115,6 +2122,29 @@ public class ServerGamePacketListenerImpl
     @Override
     public ServerPlayer getPlayer() {
         return this.player;
+    }
+
+    public boolean hasClientLoaded() {
+        return !this.waitingForRespawn && this.clientLoadedTimeoutTimer <= 0;
+    }
+
+    public void tickClientLoadTimeout() {
+        if (this.clientLoadedTimeoutTimer > 0) {
+            this.clientLoadedTimeoutTimer--;
+        }
+    }
+
+    private void markClientLoaded() {
+        this.clientLoadedTimeoutTimer = 0;
+    }
+
+    public void markClientUnloadedAfterDeath() {
+        this.waitingForRespawn = true;
+    }
+
+    private void restartClientLoadTimerAfterRespawn() {
+        this.waitingForRespawn = false;
+        this.clientLoadedTimeoutTimer = 60;
     }
 
     @FunctionalInterface

@@ -280,8 +280,8 @@ import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -290,10 +290,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.ProfileKeyPair;
 import net.minecraft.world.entity.player.ProfilePublicKey;
-import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractMountInventoryMenu;
@@ -422,6 +422,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private final ClientWaypointManager waypointManager = new ClientWaypointManager();
     private final SessionSearchTrees searchTrees = new SessionSearchTrees();
     private final List<WeakReference<CacheSlot<?, ?>>> cacheSlots = new ArrayList<>();
+    private boolean clientLoaded;
 
     public ClientPacketListener(final Minecraft minecraft, final Connection connection, final CommonListenerCookie cookie) {
         super(minecraft, connection, cookie);
@@ -519,6 +520,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             }
         }
 
+        this.setClientLoaded(false);
         this.debugSubscriber.clear();
         this.minecraft.levelRenderer.debugRenderer.refreshRendererList();
         this.minecraft.player.resetPos();
@@ -1279,6 +1281,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             newPlayer = this.minecraft.gameMode.createPlayer(this.level, oldPlayer.getStats(), oldPlayer.getRecipeBook());
         }
 
+        this.setClientLoaded(false);
         this.startWaitingForNewLevel(newPlayer, this.level, levelLoadingReason);
         newPlayer.setId(oldPlayer.getId());
         this.minecraft.player = newPlayer;
@@ -2737,9 +2740,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     private void notifyPlayerLoaded() {
-        if (!this.minecraft.player.hasClientLoaded()) {
+        if (!this.hasClientLoaded()) {
             this.connection.send(new ServerboundPlayerLoadedPacket());
-            this.minecraft.player.setClientLoaded(true);
+            this.setClientLoaded(true);
         }
     }
 
@@ -2813,6 +2816,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public DebugValueAccess createDebugValueAccess() {
         return this.debugSubscriber.createDebugValueAccess(this.level);
+    }
+
+    public boolean hasClientLoaded() {
+        return this.clientLoaded;
+    }
+
+    private void setClientLoaded(final boolean loaded) {
+        this.clientLoaded = loaded;
     }
 
     @Environment(EnvType.CLIENT)

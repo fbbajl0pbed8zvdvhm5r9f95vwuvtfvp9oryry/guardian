@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -411,7 +412,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         this.getArm(arm).translateAndRotate(poseStack);
     }
 
-    protected ModelPart getArm(final HumanoidArm arm) {
+    public ModelPart getArm(final HumanoidArm arm) {
         return arm == HumanoidArm.LEFT ? this.leftArm : this.rightArm;
     }
 

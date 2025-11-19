@@ -84,11 +84,11 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
         }
     }
 
-    public double compute(final double baseValue, final EquipmentSlot slot) {
+    public double compute(final Holder<Attribute> attribute, final double baseValue, final EquipmentSlot slot) {
         double value = baseValue;
 
         for (ItemAttributeModifiers.Entry entry : this.modifiers) {
-            if (entry.slot.test(slot)) {
+            if (entry.slot.test(slot) && entry.attribute == attribute) {
                 double amount = entry.modifier.amount();
 
                 value += switch (entry.modifier.operation()) {

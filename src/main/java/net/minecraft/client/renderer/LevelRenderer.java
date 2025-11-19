@@ -45,6 +45,7 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.PrioritizeChunkUpdates;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -634,14 +635,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 double camZ = cameraPos.z();
                 profiler.push("terrain");
                 if (this.chunkLayerSampler == null) {
+                    int maxAnisotropy = this.minecraft.options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC
+                        ? this.minecraft.options.maxAnisotropyValue()
+                        : 1;
                     this.chunkLayerSampler = RenderSystem.getDevice()
                         .createSampler(
-                            AddressMode.CLAMP_TO_EDGE,
-                            AddressMode.CLAMP_TO_EDGE,
-                            FilterMode.LINEAR,
-                            FilterMode.LINEAR,
-                            this.minecraft.options.maxAnisotropyValue(),
-                            OptionalDouble.empty()
+                            AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.LINEAR, maxAnisotropy, OptionalDouble.empty()
                         );
                 }
 
@@ -873,7 +872,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         for (SectionRenderDispatcher.RenderSection section : this.visibleSections) {
             List<BlockEntity> renderableBlockEntities = section.getSectionMesh().getRenderableBlockEntities();
-            if (!renderableBlockEntities.isEmpty()) {
+            if (!renderableBlockEntities.isEmpty() && !(section.getVisibility(Util.getMillis()) < 0.3F)) {
                 for (BlockEntity blockEntity : renderableBlockEntities) {
                     BlockPos blockPos = blockEntity.getBlockPos();
                     SortedSet<BlockDestructionProgress> progresses = this.destructionProgress.get(blockPos.asLong());

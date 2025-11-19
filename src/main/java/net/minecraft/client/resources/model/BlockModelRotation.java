@@ -16,14 +16,16 @@ import org.joml.Matrix4fc;
 public class BlockModelRotation implements ModelState {
     private static final Map<OctahedralGroup, BlockModelRotation> BY_GROUP_ORDINAL = Util.makeEnumMap(OctahedralGroup.class, BlockModelRotation::new);
     public static final BlockModelRotation IDENTITY = get(OctahedralGroup.IDENTITY);
+    private final OctahedralGroup orientation;
     private final Transformation transformation;
     private final Map<Direction, Matrix4fc> faceMapping = new EnumMap<>(Direction.class);
     private final Map<Direction, Matrix4fc> inverseFaceMapping = new EnumMap<>(Direction.class);
     private final BlockModelRotation.WithUvLock withUvLock = new BlockModelRotation.WithUvLock(this);
 
-    private BlockModelRotation(final OctahedralGroup actualRotation) {
-        if (actualRotation != OctahedralGroup.IDENTITY) {
-            this.transformation = new Transformation(new Matrix4f(actualRotation.transformation()));
+    private BlockModelRotation(final OctahedralGroup orientation) {
+        this.orientation = orientation;
+        if (orientation != OctahedralGroup.IDENTITY) {
+            this.transformation = new Transformation(new Matrix4f(orientation.transformation()));
         } else {
             this.transformation = Transformation.identity();
         }
@@ -48,6 +50,11 @@ public class BlockModelRotation implements ModelState {
         return this.withUvLock;
     }
 
+    @Override
+    public String toString() {
+        return "simple[" + this.orientation.getSerializedName() + "]";
+    }
+
     @Environment(EnvType.CLIENT)
     private record WithUvLock(BlockModelRotation parent) implements ModelState {
         @Override
@@ -63,6 +70,11 @@ public class BlockModelRotation implements ModelState {
         @Override
         public Matrix4fc inverseFaceTransformation(final Direction face) {
             return this.parent.inverseFaceMapping.getOrDefault(face, NO_TRANSFORM);
+        }
+
+        @Override
+        public String toString() {
+            return "uvLocked[" + this.parent.orientation.getSerializedName() + "]";
         }
     }
 }

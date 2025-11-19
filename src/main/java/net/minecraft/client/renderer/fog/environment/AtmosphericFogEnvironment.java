@@ -73,7 +73,8 @@ public class AtmosphericFogEnvironment extends FogEnvironment {
         fog.environmentalStart = camera.attributeProbe().getValue(EnvironmentAttributes.FOG_START_DISTANCE, partialTicks);
         fog.environmentalEnd = camera.attributeProbe().getValue(EnvironmentAttributes.FOG_END_DISTANCE, partialTicks);
         fog.environmentalStart = fog.environmentalStart + -160.0F * this.rainFogMultiplier;
-        fog.environmentalEnd = fog.environmentalEnd + -256.0F * this.rainFogMultiplier;
+        float minRainFogEnd = Math.min(96.0F, fog.environmentalEnd);
+        fog.environmentalEnd = Math.max(minRainFogEnd, fog.environmentalEnd + -256.0F * this.rainFogMultiplier);
         fog.skyEnd = Math.min(renderDistance, camera.attributeProbe().getValue(EnvironmentAttributes.SKY_FOG_END_DISTANCE, partialTicks));
         fog.cloudEnd = Math.min(
             Minecraft.getInstance().options.cloudRange().get() * 16,

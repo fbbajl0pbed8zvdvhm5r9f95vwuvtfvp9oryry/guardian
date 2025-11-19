@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
@@ -30,7 +31,12 @@ public class DebugEntrySimplePerformanceImpactors implements DebugScreenEntry {
                 options.biomeBlendRadius().get()
             )
         );
-        displayer.addLine(String.format(Locale.ROOT, "Anisotropy: %dx", options.maxAnisotropyValue()));
+        TextureFilteringMethod filteringMethod = options.textureFiltering().get();
+        if (filteringMethod == TextureFilteringMethod.ANISOTROPIC) {
+            displayer.addLine(String.format(Locale.ROOT, "Filtering: %s %dx", filteringMethod.caption().getString(), options.maxAnisotropyValue()));
+        } else {
+            displayer.addLine(String.format(Locale.ROOT, "Filtering: %s", filteringMethod.caption().getString()));
+        }
     }
 
     @Override

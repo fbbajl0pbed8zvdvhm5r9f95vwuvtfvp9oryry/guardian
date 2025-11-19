@@ -643,7 +643,7 @@ public abstract class RecipeProvider {
     }
 
     protected void waxedChiseled(final Block result, final Block material) {
-        this.shaped(RecipeCategory.BUILDING_BLOCKS, result, 2)
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, result)
             .define('M', material)
             .pattern(" M ")
             .pattern(" M ")

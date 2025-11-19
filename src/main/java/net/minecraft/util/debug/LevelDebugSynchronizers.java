@@ -48,6 +48,7 @@ public class LevelDebugSynchronizers {
         this.enabledSubscriptions = serverSubscribers.enabledSubscriptions();
         boolean shouldSleep = this.enabledSubscriptions.isEmpty();
         if (this.sleeping != shouldSleep) {
+            this.sleeping = shouldSleep;
             if (shouldSleep) {
                 for (TrackingDebugSynchronizer<?> synchronizer : this.allSynchronizers) {
                     synchronizer.clear();
@@ -55,8 +56,6 @@ public class LevelDebugSynchronizers {
             } else {
                 this.wakeUp();
             }
-
-            this.sleeping = shouldSleep;
         }
 
         if (!this.sleeping) {

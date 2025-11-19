@@ -168,7 +168,7 @@ public interface ContainerEntity extends Container, MenuProvider {
     }
 
     default boolean isChestVehicleStillValid(final Player player) {
-        return !this.isRemoved() && player.canInteractWithEntity(this.getBoundingBox(), 4.0);
+        return !this.isRemoved() && player.isWithinEntityInteractionRange(this.getBoundingBox(), 4.0);
     }
 }
 

@@ -15,7 +15,7 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class GlobalSettingsUniform implements AutoCloseable {
-    public static final int UBO_SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().get();
+    public static final int UBO_SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().putInt().get();
     private final GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Global Settings UBO", 136, UBO_SIZE);
 
     public void update(
@@ -25,7 +25,8 @@ public class GlobalSettingsUniform implements AutoCloseable {
         final long gameTime,
         final DeltaTracker deltaTracker,
         final int menuBlurRadius,
-        final Camera mainCamera
+        final Camera mainCamera,
+        final boolean useRgss
     ) {
         Vec3 cameraPos = mainCamera.position();
 
@@ -40,6 +41,7 @@ public class GlobalSettingsUniform implements AutoCloseable {
                 .putFloat((float)glintAlpha)
                 .putFloat(((float)(gameTime % 24000L) + deltaTracker.getGameTimeDeltaPartialTick(false)) / 24000.0F)
                 .putInt(menuBlurRadius)
+                .putInt(useRgss ? 1 : 0)
                 .get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), data);
         }

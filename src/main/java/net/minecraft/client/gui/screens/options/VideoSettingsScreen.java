@@ -13,6 +13,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -35,6 +37,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private final GpuWarnlistManager gpuWarnlistManager;
     private final int oldMipmaps;
     private final int oldAnisotropyBit;
+    private final TextureFilteringMethod oldTextureFiltering;
 
     private static OptionInstance<?>[] qualityOptions(final Options options) {
         return new OptionInstance[]{
@@ -52,8 +55,9 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             options.cloudRange(),
             options.cutoutLeaves(),
             options.improvedTransparency(),
-            options.weatherRadius(),
-            options.maxAnisotropyBit()
+            options.textureFiltering(),
+            options.maxAnisotropyBit(),
+            options.weatherRadius()
         };
     }
 
@@ -77,6 +81,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
         this.oldMipmaps = options.mipmapLevels().get();
         this.oldAnisotropyBit = options.maxAnisotropyBit().get();
+        this.oldTextureFiltering = options.textureFiltering().get();
     }
 
     @Override
@@ -135,6 +140,15 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
+    public void tick() {
+        if (this.list != null && this.list.findOption(this.options.maxAnisotropyBit()) instanceof AbstractSliderButton maxAnisotropy) {
+            maxAnisotropy.active = this.options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC;
+        }
+
+        super.tick();
+    }
+
+    @Override
     public void onClose() {
         this.minecraft.getWindow().changeFullscreenVideoMode();
         super.onClose();
@@ -142,7 +156,9 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     public void removed() {
-        if (this.options.mipmapLevels().get() != this.oldMipmaps || this.options.maxAnisotropyBit().get() != this.oldAnisotropyBit) {
+        if (this.options.mipmapLevels().get() != this.oldMipmaps
+            || this.options.maxAnisotropyBit().get() != this.oldAnisotropyBit
+            || this.options.textureFiltering().get() != this.oldTextureFiltering) {
             this.minecraft.updateMaxMipLevel(this.options.mipmapLevels().get());
             this.minecraft.delayTextureReload();
         }

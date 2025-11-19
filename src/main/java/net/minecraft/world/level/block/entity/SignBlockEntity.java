@@ -258,7 +258,7 @@ public class SignBlockEntity extends BlockEntity {
 
     public boolean playerIsTooFarAwayToEdit(final UUID player) {
         Player editingPlayer = this.level.getPlayerByUUID(player);
-        return editingPlayer == null || !editingPlayer.canInteractWithBlock(this.getBlockPos(), 4.0);
+        return editingPlayer == null || !editingPlayer.isWithinBlockInteractionRange(this.getBlockPos(), 4.0);
     }
 
     public static void tick(final Level level, final BlockPos blockPos, final BlockState blockState, final SignBlockEntity signBlockEntity) {

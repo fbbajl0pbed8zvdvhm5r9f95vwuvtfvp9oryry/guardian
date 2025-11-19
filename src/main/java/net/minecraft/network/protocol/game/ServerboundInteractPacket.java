@@ -6,8 +6,10 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -83,6 +85,12 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
 
     public boolean isUsingSecondaryAction() {
         return this.usingSecondaryAction;
+    }
+
+    public boolean isWithinRange(final ServerPlayer player, final AABB aabb, final double buffer) {
+        return this.action.getType() == ServerboundInteractPacket.ActionType.ATTACK
+            ? player.isWithinAttackRange(aabb, buffer)
+            : player.isWithinEntityInteractionRange(aabb, buffer);
     }
 
     public void dispatch(final ServerboundInteractPacket.Handler handler) {

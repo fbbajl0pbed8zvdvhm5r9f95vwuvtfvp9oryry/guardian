@@ -87,12 +87,14 @@ public class ClientDebugSubscriber {
 
     private void onSubscriptionsChanged(final Set<DebugSubscription<?>> newSubscriptions) {
         this.valuesBySubscription.keySet().retainAll(newSubscriptions);
+        this.initializeSubscriptions(newSubscriptions);
+        this.connection.send(new ServerboundDebugSubscriptionRequestPacket(newSubscriptions));
+    }
 
+    private void initializeSubscriptions(final Set<DebugSubscription<?>> newSubscriptions) {
         for (DebugSubscription<?> subscription : newSubscriptions) {
             this.valuesBySubscription.computeIfAbsent(subscription, s -> new ClientDebugSubscriber.ValueMaps());
         }
-
-        this.connection.send(new ServerboundDebugSubscriptionRequestPacket(newSubscriptions));
     }
 
     private <V> ClientDebugSubscriber.@Nullable ValueMaps<V> getValueMaps(final DebugSubscription<V> subscription) {
@@ -203,6 +205,7 @@ public class ClientDebugSubscriber {
 
     public void dropLevel() {
         this.valuesBySubscription.clear();
+        this.initializeSubscriptions(this.remoteSubscriptions);
     }
 
     public void dropChunk(final ChunkPos chunkPos) {
