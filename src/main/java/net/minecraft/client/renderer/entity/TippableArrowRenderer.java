@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.entity.state.TippableArrowRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 
 @Environment(EnvType.CLIENT)
 public class TippableArrowRenderer extends ArrowRenderer<Arrow, TippableArrowRenderState> {

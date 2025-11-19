@@ -5,8 +5,8 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.TropicalFishModelA;
-import net.minecraft.client.model.TropicalFishModelB;
+import net.minecraft.client.model.animal.fish.TropicalFishLargeModel;
+import net.minecraft.client.model.animal.fish.TropicalFishSmallModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.TropicalFishPatternLayer;
@@ -14,25 +14,25 @@ import net.minecraft.client.renderer.entity.state.TropicalFishRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.TropicalFish;
+import net.minecraft.world.entity.animal.fish.TropicalFish;
 
 @Environment(EnvType.CLIENT)
 public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFishRenderState, EntityModel<TropicalFishRenderState>> {
-    private final EntityModel<TropicalFishRenderState> modelA = this.getModel();
-    private final EntityModel<TropicalFishRenderState> modelB;
-    private static final Identifier MODEL_A_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fish/tropical_a.png");
-    private static final Identifier MODEL_B_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fish/tropical_b.png");
+    private final EntityModel<TropicalFishRenderState> smallModel = this.getModel();
+    private final EntityModel<TropicalFishRenderState> largeModel;
+    private static final Identifier SMALL_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fish/tropical_a.png");
+    private static final Identifier LARGE_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fish/tropical_b.png");
 
     public TropicalFishRenderer(final EntityRendererProvider.Context context) {
-        super(context, new TropicalFishModelA(context.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
-        this.modelB = new TropicalFishModelB(context.bakeLayer(ModelLayers.TROPICAL_FISH_LARGE));
+        super(context, new TropicalFishSmallModel(context.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
+        this.largeModel = new TropicalFishLargeModel(context.bakeLayer(ModelLayers.TROPICAL_FISH_LARGE));
         this.addLayer(new TropicalFishPatternLayer(this, context.getModelSet()));
     }
 
     public Identifier getTextureLocation(final TropicalFishRenderState state) {
         return switch (state.pattern.base()) {
-            case SMALL -> MODEL_A_TEXTURE;
-            case LARGE -> MODEL_B_TEXTURE;
+            case SMALL -> SMALL_TEXTURE;
+            case LARGE -> LARGE_TEXTURE;
         };
     }
 
@@ -51,8 +51,8 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, TropicalFish
         final TropicalFishRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
         this.model = switch (state.pattern.base()) {
-            case SMALL -> this.modelA;
-            case LARGE -> this.modelB;
+            case SMALL -> this.smallModel;
+            case LARGE -> this.largeModel;
         };
         super.submit(state, poseStack, submitNodeCollector, camera);
     }

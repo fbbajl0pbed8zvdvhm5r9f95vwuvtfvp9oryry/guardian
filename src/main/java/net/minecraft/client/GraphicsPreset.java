@@ -1,11 +1,15 @@
 package net.minecraft.client;
 
+import com.mojang.blaze3d.GraphicsWorkarounds;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.Codec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -35,6 +39,7 @@ public enum GraphicsPreset implements StringRepresentable {
 
     public void apply(final Minecraft minecraft) {
         OptionsSubScreen screen = minecraft.screen instanceof OptionsSubScreen ? (OptionsSubScreen)minecraft.screen : null;
+        GpuDevice device = RenderSystem.getDevice();
         switch (this) {
             case FAST: {
                 int viewDistance = 8;
@@ -53,7 +58,8 @@ public enum GraphicsPreset implements StringRepresentable {
                 this.set(screen, minecraft.options.cutoutLeaves(), true);
                 this.set(screen, minecraft.options.improvedTransparency(), false);
                 this.set(screen, minecraft.options.weatherRadius(), 5);
-                this.set(screen, minecraft.options.maxAnisotropyBit(), 0);
+                this.set(screen, minecraft.options.maxAnisotropyBit(), 1);
+                this.set(screen, minecraft.options.textureFiltering(), TextureFilteringMethod.NONE);
                 break;
             }
             case FANCY: {
@@ -74,6 +80,7 @@ public enum GraphicsPreset implements StringRepresentable {
                 this.set(screen, minecraft.options.improvedTransparency(), false);
                 this.set(screen, minecraft.options.weatherRadius(), 10);
                 this.set(screen, minecraft.options.maxAnisotropyBit(), 1);
+                this.set(screen, minecraft.options.textureFiltering(), TextureFilteringMethod.RGSS);
                 break;
             }
             case FABULOUS: {
@@ -91,9 +98,14 @@ public enum GraphicsPreset implements StringRepresentable {
                 this.set(screen, minecraft.options.menuBackgroundBlurriness(), 5);
                 this.set(screen, minecraft.options.cloudRange(), 128);
                 this.set(screen, minecraft.options.cutoutLeaves(), true);
-                this.set(screen, minecraft.options.improvedTransparency(), true);
+                this.set(screen, minecraft.options.improvedTransparency(), Util.getPlatform() != Util.OS.OSX);
                 this.set(screen, minecraft.options.weatherRadius(), 10);
                 this.set(screen, minecraft.options.maxAnisotropyBit(), 2);
+                if (GraphicsWorkarounds.get(device).isAmd()) {
+                    this.set(screen, minecraft.options.textureFiltering(), TextureFilteringMethod.RGSS);
+                } else {
+                    this.set(screen, minecraft.options.textureFiltering(), TextureFilteringMethod.ANISOTROPIC);
+                }
             }
         }
     }

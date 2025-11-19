@@ -59,12 +59,12 @@ import net.minecraft.world.entity.ai.sensing.Sensing;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -240,7 +240,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
         return targetType != EntityType.GHAST;
     }
 
-    public boolean canFireProjectileWeapon(final ProjectileWeaponItem item) {
+    public boolean canUseNonMeleeWeapon(final ItemStack item) {
         return false;
     }
 
@@ -602,7 +602,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
     private double getApproximateAttributeWith(final ItemStack itemStack, final Holder<Attribute> attribute, final EquipmentSlot slot) {
         double baseValue = this.getAttributes().hasAttribute(attribute) ? this.getAttributeBaseValue(attribute) : 0.0;
         ItemAttributeModifiers attributeModifiers = itemStack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        return attributeModifiers.compute(baseValue, slot);
+        return attributeModifiers.compute(attribute, baseValue, slot);
     }
 
     public boolean canReplaceEqualItem(final ItemStack newItemStack, final ItemStack currentItemStack) {
@@ -841,7 +841,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
 
             @Override
             public boolean stillValid(final Player player) {
-                return player.getVehicle() == Mob.this || player.canInteractWithEntity(Mob.this, 4.0);
+                return player.getVehicle() == Mob.this || player.isWithinEntityInteractionRange(Mob.this, 4.0);
             }
         };
     }
@@ -1307,10 +1307,22 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
     }
 
     public boolean isWithinMeleeAttackRange(final LivingEntity target) {
-        return this.getAttackBoundingBox().intersects(target.getHitbox());
+        AttackRange attackRange = this.getActiveItem().get(DataComponents.ATTACK_RANGE);
+        double maxRange;
+        double minRange;
+        if (attackRange == null) {
+            maxRange = DEFAULT_ATTACK_REACH;
+            minRange = 0.0;
+        } else {
+            maxRange = attackRange.effectiveMaxRange(this);
+            minRange = attackRange.effectiveMinRange(this);
+        }
+
+        AABB hitbox = target.getHitbox();
+        return this.getAttackBoundingBox(maxRange).intersects(hitbox) && (minRange <= 0.0 || !this.getAttackBoundingBox(minRange).intersects(hitbox));
     }
 
-    protected AABB getAttackBoundingBox() {
+    protected AABB getAttackBoundingBox(final double horizontalExpansion) {
         Entity vehicle = this.getVehicle();
         AABB aabb;
         if (vehicle != null) {
@@ -1328,7 +1340,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
             aabb = this.getBoundingBox();
         }
 
-        return aabb.inflate(DEFAULT_ATTACK_REACH, 0.0, DEFAULT_ATTACK_REACH);
+        return aabb.inflate(horizontalExpansion, 0.0, horizontalExpansion);
     }
 
     @Override

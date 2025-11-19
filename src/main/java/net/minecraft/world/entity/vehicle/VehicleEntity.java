@@ -58,7 +58,7 @@ public abstract class VehicleEntity extends Entity {
         return true;
     }
 
-    boolean shouldSourceDestroy(final DamageSource source) {
+    protected boolean shouldSourceDestroy(final DamageSource source) {
         return false;
     }
 

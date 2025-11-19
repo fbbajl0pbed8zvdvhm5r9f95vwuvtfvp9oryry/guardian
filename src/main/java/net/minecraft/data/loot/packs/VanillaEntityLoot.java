@@ -595,10 +595,9 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                 .withPool(
                     LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(Items.NAUTILUS_SHELL).setWeight(1))
-                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                        .add(EmptyLootItem.emptyItem().setWeight(19))
+                        .add(LootItem.lootTableItem(Items.NAUTILUS_SHELL))
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(this.registries, 0.05F, 0.01F))
                 )
         );
         this.add(EntityType.OCELOT, LootTable.lootTable());

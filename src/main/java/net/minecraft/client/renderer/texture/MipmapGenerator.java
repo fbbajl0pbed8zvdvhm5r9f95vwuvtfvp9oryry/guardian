@@ -10,19 +10,89 @@ import net.minecraft.util.ARGB;
 @Environment(EnvType.CLIENT)
 public class MipmapGenerator {
     private static final String ITEM_PREFIX = "item/";
-    private static final float ALPHA_CUTOFF = 0.2F;
-    private static final float STRICT_ALPHA_CUTOFF = 0.6F;
-    private static final int ALPHA_CUTOUT_CUTOFF = 96;
+    private static final float ALPHA_CUTOFF = 0.5F;
+    private static final float STRICT_ALPHA_CUTOFF = 0.3F;
 
     private MipmapGenerator() {
     }
 
-    public static NativeImage[] generateMipLevels(final Identifier name, final NativeImage[] currentMips, final int newMipLevel, MipmapStrategy mipmapStrategy) {
-        if (newMipLevel + 1 <= currentMips.length) {
-            return currentMips;
+    private static float alphaTestCoverage(final NativeImage image, final float alphaRef, final float alphaScale) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        float coverage = 0.0F;
+        int subsample_count = 4;
+
+        for (int y = 0; y < height - 1; y++) {
+            for (int x = 0; x < width - 1; x++) {
+                float alpha00 = Math.clamp(ARGB.alphaFloat(image.getPixel(x, y)) * alphaScale, 0.0F, 1.0F);
+                float alpha10 = Math.clamp(ARGB.alphaFloat(image.getPixel(x + 1, y)) * alphaScale, 0.0F, 1.0F);
+                float alpha01 = Math.clamp(ARGB.alphaFloat(image.getPixel(x, y + 1)) * alphaScale, 0.0F, 1.0F);
+                float alpha11 = Math.clamp(ARGB.alphaFloat(image.getPixel(x + 1, y + 1)) * alphaScale, 0.0F, 1.0F);
+                float texelCoverage = 0.0F;
+
+                for (int subsample_y = 0; subsample_y < 4; subsample_y++) {
+                    float fy = (subsample_y + 0.5F) / 4.0F;
+
+                    for (int subsample_x = 0; subsample_x < 4; subsample_x++) {
+                        float fx = (subsample_x + 0.5F) / 4.0F;
+                        float alpha = alpha00 * (1.0F - fx) * (1.0F - fy) + alpha10 * fx * (1.0F - fy) + alpha01 * (1.0F - fx) * fy + alpha11 * fx * fy;
+                        if (alpha > alphaRef) {
+                            texelCoverage++;
+                        }
+                    }
+                }
+
+                coverage += texelCoverage / 16.0F;
+            }
         }
 
-        NativeImage[] result = new NativeImage[newMipLevel + 1];
+        return coverage / ((width - 1) * (height - 1));
+    }
+
+    private static void scaleAlphaToCoverage(final NativeImage image, final float desiredCoverage, final float alphaRef, final float alphaCutoffBias) {
+        float minAlphaScale = 0.0F;
+        float maxAlphaScale = 4.0F;
+        float alphaScale = 1.0F;
+        float bestAlphaScale = 1.0F;
+        float bestError = Float.MAX_VALUE;
+        int width = image.getWidth();
+        int height = image.getHeight();
+
+        for (int i = 0; i < 5; i++) {
+            float currentCoverage = alphaTestCoverage(image, alphaRef, alphaScale);
+            float error = Math.abs(currentCoverage - desiredCoverage);
+            if (error < bestError) {
+                bestError = error;
+                bestAlphaScale = alphaScale;
+            }
+
+            if (currentCoverage < desiredCoverage) {
+                minAlphaScale = alphaScale;
+            } else {
+                if (!(currentCoverage > desiredCoverage)) {
+                    break;
+                }
+
+                maxAlphaScale = alphaScale;
+            }
+
+            alphaScale = (minAlphaScale + maxAlphaScale) * 0.5F;
+        }
+
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
+                int pixel = image.getPixel(x, y);
+                float alpha = ARGB.alphaFloat(pixel);
+                alpha = alpha * bestAlphaScale + alphaCutoffBias + 0.025F;
+                alpha = Math.clamp(alpha, 0.0F, 1.0F);
+                image.setPixel(x, y, ARGB.color(alpha, pixel));
+            }
+        }
+    }
+
+    public static NativeImage[] generateMipLevels(
+        final Identifier name, final NativeImage[] currentMips, final int newMipLevel, MipmapStrategy mipmapStrategy, final float alphaCutoffBias
+    ) {
         if (mipmapStrategy == MipmapStrategy.AUTO) {
             if (name.getPath().startsWith("item/")) {
                 mipmapStrategy = MipmapStrategy.STRICT_CUTOUT;
@@ -31,11 +101,22 @@ public class MipmapGenerator {
             }
         }
 
-        if (currentMips.length == 1 && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT)) {
+        if (currentMips.length == 1
+            && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT || mipmapStrategy == MipmapStrategy.DARK_CUTOUT)) {
             TextureUtil.solidify(currentMips[0]);
         }
 
+        if (newMipLevel + 1 <= currentMips.length) {
+            return currentMips;
+        }
+
+        NativeImage[] result = new NativeImage[newMipLevel + 1];
         result[0] = currentMips[0];
+        boolean isCutoutMip = mipmapStrategy == MipmapStrategy.CUTOUT
+            || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT
+            || mipmapStrategy == MipmapStrategy.DARK_CUTOUT;
+        float cutoutRef = mipmapStrategy == MipmapStrategy.STRICT_CUTOUT ? 0.3F : 0.5F;
+        float originalCoverage = isCutoutMip ? alphaTestCoverage(currentMips[0], cutoutRef, 1.0F) : 0.0F;
 
         for (int level = 1; level <= newMipLevel; level++) {
             if (level < currentMips.length) {
@@ -48,19 +129,15 @@ public class MipmapGenerator {
 
                 for (int x = 0; x < width; x++) {
                     for (int y = 0; y < height; y++) {
+                        int color1 = lastData.getPixel(x * 2 + 0, y * 2 + 0);
+                        int color2 = lastData.getPixel(x * 2 + 1, y * 2 + 0);
+                        int color3 = lastData.getPixel(x * 2 + 0, y * 2 + 1);
+                        int color4 = lastData.getPixel(x * 2 + 1, y * 2 + 1);
                         int color;
-                        if (mipmapStrategy != MipmapStrategy.MEAN && mipmapStrategy != MipmapStrategy.DARK_CUTOUT) {
-                            color = alphaBlend(x, y, result[0], level, mipmapStrategy);
+                        if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
+                            color = darkenedAlphaBlend(color1, color2, color3, color4);
                         } else {
-                            int color1 = lastData.getPixel(x * 2 + 0, y * 2 + 0);
-                            int color2 = lastData.getPixel(x * 2 + 1, y * 2 + 0);
-                            int color3 = lastData.getPixel(x * 2 + 0, y * 2 + 1);
-                            int color4 = lastData.getPixel(x * 2 + 1, y * 2 + 1);
-                            if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
-                                color = darkenedAlphaBlend(color1, color2, color3, color4);
-                            } else {
-                                color = ARGB.meanLinear(color1, color2, color3, color4);
-                            }
+                            color = ARGB.meanLinear(color1, color2, color3, color4);
                         }
 
                         data.setPixel(x, y, color);
@@ -68,6 +145,10 @@ public class MipmapGenerator {
                 }
 
                 result[level] = data;
+            }
+
+            if (isCutoutMip) {
+                scaleAlphaToCoverage(result[level], originalCoverage, cutoutRef, alphaCutoffBias);
             }
         }
 
@@ -123,56 +204,9 @@ public class MipmapGenerator {
         rTotal /= 4.0F;
         gTotal /= 4.0F;
         bTotal /= 4.0F;
-        int finalAlpha = ARGB.linearToSrgbChannel(aTotal);
-        if (finalAlpha < 96) {
-            finalAlpha = 0;
-        }
-
-        return ARGB.color(finalAlpha, ARGB.linearToSrgbChannel(rTotal), ARGB.linearToSrgbChannel(gTotal), ARGB.linearToSrgbChannel(bTotal));
-    }
-
-    private static int alphaBlend(final int x, final int y, final NativeImage originalImage, final int level, final MipmapStrategy mipmapStrategy) {
-        float[] accumulated = new float[7];
-        int size = 1 << level;
-
-        for (int xOrig = x * size; xOrig < x * size + size; xOrig++) {
-            for (int yOrig = y * size; yOrig < y * size + size; yOrig++) {
-                accumulate(originalImage.getPixel(xOrig, yOrig), accumulated);
-            }
-        }
-
-        float alphaTotal = accumulated[0];
-        float resultRed = accumulated[1] / alphaTotal;
-        float resultGreen = accumulated[2] / alphaTotal;
-        float resultBlue = accumulated[3] / alphaTotal;
-        alphaTotal /= size * size;
-        float resultAlpha;
-        if (alphaTotal < (mipmapStrategy == MipmapStrategy.STRICT_CUTOUT ? 0.6F : 0.2F)) {
-            resultAlpha = 0.0F;
-            resultRed = accumulated[4] / (size * size);
-            resultGreen = accumulated[5] / (size * size);
-            resultBlue = accumulated[6] / (size * size);
-        } else {
-            resultAlpha = 1.0F;
-        }
-
         return ARGB.color(
-            resultAlpha, ARGB.color(ARGB.linearToSrgbChannel(resultRed), ARGB.linearToSrgbChannel(resultGreen), ARGB.linearToSrgbChannel(resultBlue))
+            ARGB.linearToSrgbChannel(aTotal), ARGB.linearToSrgbChannel(rTotal), ARGB.linearToSrgbChannel(gTotal), ARGB.linearToSrgbChannel(bTotal)
         );
-    }
-
-    private static void accumulate(final int color, final float[] accumulated) {
-        float alpha = ARGB.alphaFloat(color);
-        accumulated[0] += alpha;
-        float red = ARGB.srgbToLinearChannel(ARGB.red(color));
-        accumulated[1] += red * alpha;
-        accumulated[4] += red;
-        float green = ARGB.srgbToLinearChannel(ARGB.green(color));
-        accumulated[2] += green * alpha;
-        accumulated[5] += green;
-        float blue = ARGB.srgbToLinearChannel(ARGB.blue(color));
-        accumulated[3] += blue * alpha;
-        accumulated[6] += blue;
     }
 }
 

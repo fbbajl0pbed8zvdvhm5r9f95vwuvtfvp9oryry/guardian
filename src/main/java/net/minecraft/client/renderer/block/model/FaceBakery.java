@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.math.MatrixUtil;
 import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.builders.UVPair;
@@ -75,7 +76,7 @@ public class FaceBakery {
         }
 
         Direction finalDirection = calculateFacing(vertexPositions);
-        if (elementRotation == null) {
+        if (elementRotation == null && finalDirection != null) {
             recalculateWinding(vertexPositions, vertexPackedUvs, finalDirection);
         }
 
@@ -89,7 +90,7 @@ public class FaceBakery {
             vertexPackedUvs[2],
             vertexPackedUvs[3],
             face.tintIndex(),
-            finalDirection,
+            Objects.requireNonNullElse(finalDirection, Direction.UP),
             icon,
             shade,
             lightEmission
@@ -152,15 +153,15 @@ public class FaceBakery {
         vertex.add(origin);
     }
 
-    private static Direction calculateFacing(final Vector3fc[] positions) {
+    private static @Nullable Direction calculateFacing(final Vector3fc[] positions) {
         Vector3f normal = new Vector3f();
         GeometryUtils.normal(positions[0], positions[1], positions[2], normal);
         return findClosestDirection(normal);
     }
 
-    private static Direction findClosestDirection(final Vector3f direction) {
+    private static @Nullable Direction findClosestDirection(final Vector3f direction) {
         if (!direction.isFinite()) {
-            return Direction.UP;
+            return null;
         }
 
         Direction best = null;
@@ -174,7 +175,7 @@ public class FaceBakery {
             }
         }
 
-        return best == null ? Direction.UP : best;
+        return best;
     }
 
     private static void recalculateWinding(final Vector3fc[] positions, final long[] uvs, final Direction direction) {

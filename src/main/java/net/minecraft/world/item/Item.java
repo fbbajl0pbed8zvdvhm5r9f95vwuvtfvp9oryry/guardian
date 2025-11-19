@@ -60,6 +60,7 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.DamageResistant;
@@ -493,9 +494,6 @@ public class Item implements ItemLike, FeatureElement {
                 .component(
                     DataComponents.KINETIC_WEAPON,
                     new KineticWeapon(
-                        2.0F,
-                        4.5F,
-                        0.125F,
                         10,
                         (int)(delay * 20.0F),
                         KineticWeapon.Condition.ofAttackerSpeed((int)(dismountTime * 20.0F), dismountThreshold),
@@ -510,15 +508,13 @@ public class Item implements ItemLike, FeatureElement {
                 .component(
                     DataComponents.PIERCING_WEAPON,
                     new PiercingWeapon(
-                        2.0F,
-                        4.5F,
-                        0.25F,
                         true,
                         false,
                         Optional.of(material == ToolMaterial.WOOD ? SoundEvents.SPEAR_WOOD_ATTACK : SoundEvents.SPEAR_ATTACK),
                         Optional.of(material == ToolMaterial.WOOD ? SoundEvents.SPEAR_WOOD_HIT : SoundEvents.SPEAR_HIT)
                     )
                 )
+                .component(DataComponents.ATTACK_RANGE, new AttackRange(2.0F, 4.5F, 0.125F, 0.5F))
                 .component(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0F)
                 .component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, (int)(attackDuration * 20.0F)))
                 .attributes(

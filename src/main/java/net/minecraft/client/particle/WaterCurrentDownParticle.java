@@ -16,7 +16,7 @@ public class WaterCurrentDownParticle extends SingleQuadParticle {
 
     private WaterCurrentDownParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
         super(level, x, y, z, sprite);
-        this.lifetime = (int)(Math.random() * 60.0) + 30;
+        this.lifetime = (int)(this.random.nextFloat() * 60.0F) + 30;
         this.hasPhysics = false;
         this.xd = 0.0;
         this.yd = -0.05;

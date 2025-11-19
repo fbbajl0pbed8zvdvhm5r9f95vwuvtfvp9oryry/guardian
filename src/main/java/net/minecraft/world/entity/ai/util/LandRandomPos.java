@@ -36,6 +36,10 @@ public class LandRandomPos {
         final PathfinderMob mob, final double minHorizontalDist, final double maxHorizontalDist, final int verticalDist, final Vec3 avoidPos
     ) {
         Vec3 dirAway = mob.position().subtract(avoidPos);
+        if (dirAway.length() == 0.0) {
+            dirAway = new Vec3(mob.getRandom().nextDouble() - 0.5, 0.0, mob.getRandom().nextDouble() - 0.5);
+        }
+
         boolean restrict = GoalUtils.mobRestricted(mob, maxHorizontalDist);
         return getPosInDirection(mob, minHorizontalDist, maxHorizontalDist, verticalDist, dirAway, restrict);
     }

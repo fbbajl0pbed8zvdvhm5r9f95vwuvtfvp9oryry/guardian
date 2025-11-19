@@ -44,6 +44,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.renderer.GpuWarnlistManager;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundEngine;
@@ -391,11 +392,37 @@ public class Options {
         (caption, value) -> value == 0
             ? CommonComponents.optionStatus(caption, false)
             : genericValueLabel(caption, Component.translatable("options.multiplier", Integer.toString(1 << value))),
-        new OptionInstance.IntRange(0, 3),
+        new OptionInstance.IntRange(1, 3),
         2,
         value -> {
             this.setGraphicsPresetToCustom();
-            Minecraft.getInstance().levelRenderer.onChangeMaxAnisotropy();
+            LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
+            if (levelRenderer != null) {
+                levelRenderer.onChangeMaxAnisotropy();
+            }
+        }
+    );
+    private static final Component FILTERING_NONE_TOOLTIP = Component.translatable("options.textureFiltering.none.tooltip");
+    private static final Component FILTERING_RGSS_TOOLTIP = Component.translatable("options.textureFiltering.rgss.tooltip");
+    private static final Component FILTERING_ANISOTROPIC_TOOLTIP = Component.translatable("options.textureFiltering.anisotropic.tooltip");
+    private final OptionInstance<TextureFilteringMethod> textureFiltering = new OptionInstance<>(
+        "options.textureFiltering",
+        value -> {
+            return switch (value) {
+                case NONE -> Tooltip.create(FILTERING_NONE_TOOLTIP);
+                case RGSS -> Tooltip.create(FILTERING_RGSS_TOOLTIP);
+                case ANISOTROPIC -> Tooltip.create(FILTERING_ANISOTROPIC_TOOLTIP);
+            };
+        },
+        (caption, value) -> value.caption(),
+        new OptionInstance.Enum<>(Arrays.asList(TextureFilteringMethod.values()), TextureFilteringMethod.LEGACY_CODEC),
+        TextureFilteringMethod.NONE,
+        value -> {
+            this.setGraphicsPresetToCustom();
+            LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
+            if (levelRenderer != null) {
+                levelRenderer.onChangeMaxAnisotropy();
+            }
         }
     );
     private boolean useNativeTransport = true;
@@ -1064,6 +1091,10 @@ public class Options {
         return Math.min(1 << this.maxAnisotropyBit.get(), RenderSystem.getDevice().getMaxSupportedAnisotropy());
     }
 
+    public OptionInstance<TextureFilteringMethod> textureFiltering() {
+        return this.textureFiltering;
+    }
+
     public OptionInstance<AttackIndicatorStatus> attackIndicator() {
         return this.attackIndicator;
     }
@@ -1395,6 +1426,7 @@ public class Options {
         access.process("gamma", this.gamma);
         access.process("guiScale", this.guiScale);
         access.process("maxAnisotropyBit", this.maxAnisotropyBit);
+        access.process("textureFiltering", this.textureFiltering);
         access.process("maxFps", this.framerateLimit);
         access.process("improvedTransparency", this.improvedTransparency);
         access.process("inactivityFpsLimit", this.inactivityFpsLimit);

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -47,7 +48,6 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -122,7 +122,12 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         MemoryModuleType.NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD,
         MemoryModuleType.NEAREST_PLAYER_HOLDING_WANTED_ITEM,
         MemoryModuleType.ATE_RECENTLY,
-        MemoryModuleType.NEAREST_REPELLENT
+        MemoryModuleType.NEAREST_REPELLENT,
+        MemoryModuleType.SPEAR_FLEEING_TIME,
+        MemoryModuleType.SPEAR_FLEEING_POSITION,
+        MemoryModuleType.SPEAR_CHARGE_POSITION,
+        MemoryModuleType.SPEAR_ENGAGE_TIME,
+        MemoryModuleType.SPEAR_STATUS
     );
 
     public Piglin(final EntityType<? extends AbstractPiglin> type, final Level level) {
@@ -377,8 +382,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public boolean canFireProjectileWeapon(final ProjectileWeaponItem item) {
-        return item == Items.CROSSBOW;
+    public boolean canUseNonMeleeWeapon(final ItemStack item) {
+        return item.getItem() == Items.CROSSBOW || item.has(DataComponents.KINETIC_WEAPON);
     }
 
     protected void holdInMainHand(final ItemStack itemStack) {

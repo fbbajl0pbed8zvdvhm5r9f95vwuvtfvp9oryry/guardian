@@ -9,7 +9,6 @@ import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
@@ -69,8 +68,7 @@ public interface SpriteResourceLoader {
                 frameSize = new FrameSize(image.getWidth(), image.getHeight());
             }
 
-            MipmapStrategy mipmapStrategy = textureInfo.map(TextureMetadataSection::mipmapStrategy).orElse(MipmapStrategy.AUTO);
-            return new SpriteContents(spriteLocation, frameSize, image, animationInfo, additionalMetadata, mipmapStrategy);
+            return new SpriteContents(spriteLocation, frameSize, image, animationInfo, additionalMetadata, textureInfo);
         };
     }
 

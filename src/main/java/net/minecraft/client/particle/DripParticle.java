@@ -139,7 +139,7 @@ public class DripParticle extends SingleQuadParticle {
     private static class DripLandParticle extends DripParticle {
         private DripLandParticle(final ClientLevel level, final double x, final double y, final double z, final Fluid type, final TextureAtlasSprite sprite) {
             super(level, x, y, z, type, sprite);
-            this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+            this.lifetime = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
         }
     }
 
@@ -285,6 +285,7 @@ public class DripParticle extends SingleQuadParticle {
             final TextureAtlasSprite sprite
         ) {
             super(level, x, y, z, type, sprite);
+            this.lifetime = (int)(64.0 / (this.random.nextFloat() * 0.8 + 0.2));
             this.landParticle = landParticle;
         }
 
@@ -300,14 +301,7 @@ public class DripParticle extends SingleQuadParticle {
     @Environment(EnvType.CLIENT)
     private static class FallingParticle extends DripParticle {
         private FallingParticle(final ClientLevel level, final double x, final double y, final double z, final Fluid type, final TextureAtlasSprite sprite) {
-            this(level, x, y, z, type, (int)(64.0 / (Math.random() * 0.8 + 0.2)), sprite);
-        }
-
-        private FallingParticle(
-            final ClientLevel level, final double x, final double y, final double z, final Fluid type, final int lifetime, final TextureAtlasSprite sprite
-        ) {
             super(level, x, y, z, type, sprite);
-            this.lifetime = lifetime;
         }
 
         @Override
@@ -420,7 +414,7 @@ public class DripParticle extends SingleQuadParticle {
             final RandomSource random
         ) {
             DripParticle particle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY, this.sprite.get(random));
-            particle.lifetime = (int)(128.0 / (Math.random() * 0.8 + 0.2));
+            particle.lifetime = (int)(128.0 / (random.nextFloat() * 0.8 + 0.2));
             particle.setColor(0.522F, 0.408F, 0.082F);
             return particle;
         }
@@ -519,7 +513,7 @@ public class DripParticle extends SingleQuadParticle {
             final RandomSource random
         ) {
             DripParticle particle = new DripParticle.FallingParticle(level, x, y, z, Fluids.EMPTY, this.sprite.get(random));
-            particle.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+            particle.lifetime = (int)(16.0 / (random.nextFloat() * 0.8 + 0.2));
             particle.gravity = 0.007F;
             particle.setColor(0.92F, 0.782F, 0.72F);
             return particle;
@@ -606,7 +600,7 @@ public class DripParticle extends SingleQuadParticle {
         ) {
             DripParticle particle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY, this.sprite.get(random));
             particle.isGlowing = true;
-            particle.lifetime = (int)(28.0 / (Math.random() * 0.8 + 0.2));
+            particle.lifetime = (int)(28.0 / (random.nextFloat() * 0.8 + 0.2));
             particle.setColor(0.51171875F, 0.03125F, 0.890625F);
             return particle;
         }
@@ -631,8 +625,8 @@ public class DripParticle extends SingleQuadParticle {
             final double zAux,
             final RandomSource random
         ) {
-            int lifetime = (int)(64.0F / Mth.randomBetween(level.getRandom(), 0.1F, 0.9F));
-            DripParticle particle = new DripParticle.FallingParticle(level, x, y, z, Fluids.EMPTY, lifetime, this.sprite.get(random));
+            DripParticle particle = new DripParticle.FallingParticle(level, x, y, z, Fluids.EMPTY, this.sprite.get(random));
+            particle.lifetime = (int)(64.0F / Mth.randomBetween(particle.random, 0.1F, 0.9F));
             particle.gravity = 0.005F;
             particle.setColor(0.32F, 0.5F, 0.22F);
             return particle;

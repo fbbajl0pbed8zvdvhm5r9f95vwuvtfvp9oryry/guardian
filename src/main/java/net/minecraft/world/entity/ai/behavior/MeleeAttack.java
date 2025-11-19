@@ -7,8 +7,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ProjectileWeaponItem;
 
 public class MeleeAttack {
     public static <T extends Mob> OneShot<T> create(final int cooldownBetweenAttacks) {
@@ -28,7 +26,7 @@ public class MeleeAttack {
                     (lookTarget, attackTarget, attackCoolingDown, nearestEntities) -> (level, body, timestamp) -> {
                         LivingEntity target = i.get(attackTarget);
                         if (canAttackPredicate.test(body)
-                            && !isHoldingUsableProjectileWeapon(body)
+                            && !isHoldingUsableNonMeleeWeapon(body)
                             && body.isWithinMeleeAttackRange(target)
                             && i.<NearestVisibleLivingEntities>get(nearestEntities).contains(target)) {
                             lookTarget.set(new EntityTracker(target, true));
@@ -44,11 +42,8 @@ public class MeleeAttack {
         );
     }
 
-    private static boolean isHoldingUsableProjectileWeapon(final Mob body) {
-        return body.isHolding(itemStack -> {
-            Item item = itemStack.getItem();
-            return item instanceof ProjectileWeaponItem && body.canFireProjectileWeapon((ProjectileWeaponItem)item);
-        });
+    private static boolean isHoldingUsableNonMeleeWeapon(final Mob body) {
+        return body.isHolding(body::canUseNonMeleeWeapon);
     }
 }
 

@@ -118,6 +118,14 @@ public class ItemModelGenerators {
         this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, BLANK_LAYER, overlayTint));
     }
 
+    private void generateItemWithTintedBaseLayer(final Item item, final int defaultColor) {
+        Identifier tintedLayer = TextureMapping.getItemTexture(item);
+        Identifier untintedLayer = TextureMapping.getItemTexture(item, "_overlay");
+        Identifier model = ModelLocationUtils.getModelLocation(item);
+        ModelTemplates.TWO_LAYERED_ITEM.create(model, TextureMapping.layered(tintedLayer, untintedLayer), this.modelOutput);
+        this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(model, new Dye(defaultColor)));
+    }
+
     private List<RangeSelectItemModel.Entry> createCompassModels(final Item compass) {
         List<RangeSelectItemModel.Entry> overrides = new ArrayList<>();
         ItemModel.Unbaked base = ItemModelUtils.plainModel(this.createFlatItemModel(compass, "_16", ModelTemplates.FLAT_ITEM));
@@ -364,7 +372,7 @@ public class ItemModelGenerators {
         ItemModel.Unbaked inHandModel = ItemModelUtils.plainModel(
             ModelTemplates.SPEAR_IN_HAND.create(item, TextureMapping.layer0(TextureMapping.getItemTexture(item, "_in_hand")), this.modelOutput)
         );
-        this.itemModelOutput.accept(item, createFlatModelDispatch(flatModel, inHandModel), new ClientItem.Properties(true, false, 1.9F));
+        this.itemModelOutput.accept(item, createFlatModelDispatch(flatModel, inHandModel), new ClientItem.Properties(true, false, 1.95F));
     }
 
     private void addPotionTint(final Item item, final Identifier model) {
@@ -716,7 +724,7 @@ public class ItemModelGenerators {
         this.generateTrimmableItem(Items.NETHERITE_CHESTPLATE, EquipmentAssets.NETHERITE, TRIM_PREFIX_CHESTPLATE, false);
         this.generateTrimmableItem(Items.NETHERITE_LEGGINGS, EquipmentAssets.NETHERITE, TRIM_PREFIX_LEGGINGS, false);
         this.generateTrimmableItem(Items.NETHERITE_BOOTS, EquipmentAssets.NETHERITE, TRIM_PREFIX_BOOTS, false);
-        this.generateDyedItem(Items.LEATHER_HORSE_ARMOR, -6265536);
+        this.generateItemWithTintedBaseLayer(Items.LEATHER_HORSE_ARMOR, -6265536);
         this.generateFlatItem(Items.ANGLER_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARCHER_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARMS_UP_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);

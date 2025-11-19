@@ -268,7 +268,7 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
             .add(Items.MACE);
         this.tag(ItemTags.SKELETON_PREFERRED_WEAPONS).add(Items.BOW);
         this.tag(ItemTags.DROWNED_PREFERRED_WEAPONS).add(Items.TRIDENT);
-        this.tag(ItemTags.PIGLIN_PREFERRED_WEAPONS).add(Items.CROSSBOW);
+        this.tag(ItemTags.PIGLIN_PREFERRED_WEAPONS).add(Items.CROSSBOW, Items.GOLDEN_SPEAR);
         this.tag(ItemTags.PILLAGER_PREFERRED_WEAPONS).add(Items.CROSSBOW);
         this.tag(ItemTags.WITHER_SKELETON_DISLIKED_WEAPONS).add(Items.BOW).add(Items.CROSSBOW);
         this.tag(ItemTags.DECORATED_POT_SHERDS)

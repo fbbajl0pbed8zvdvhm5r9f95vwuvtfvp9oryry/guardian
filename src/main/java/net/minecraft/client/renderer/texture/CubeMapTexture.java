@@ -53,7 +53,7 @@ public class CubeMapTexture extends ReloadableTexture {
                 }
             }
 
-            var15 = new TextureContents(stackedImage, new TextureMetadataSection(true, false, MipmapStrategy.MEAN));
+            var15 = new TextureContents(stackedImage, new TextureMetadataSection(true, false, MipmapStrategy.MEAN, 0.0F));
         }
 
         return var15;

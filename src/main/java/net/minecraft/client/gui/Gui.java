@@ -63,6 +63,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -385,7 +386,7 @@ public class Gui {
             int mouseX = Mth.floor(this.minecraft.mouseHandler.getScaledXPos(window));
             int mouseY = Mth.floor(this.minecraft.mouseHandler.getScaledYPos(window));
             graphics.nextStratum();
-            this.chat.render(graphics, this.getFont(), this.tickCount, mouseX, mouseY, false);
+            this.chat.render(graphics, this.getFont(), this.tickCount, mouseX, mouseY, false, false);
         }
     }
 
@@ -436,6 +437,9 @@ public class Gui {
                             && attackStrengthScale >= 1.0F) {
                             renderMaxAttackIndicator = this.minecraft.player.getCurrentItemAttackStrengthDelay() > 5.0F;
                             renderMaxAttackIndicator &= this.minecraft.crosshairPickEntity.isAlive();
+                            AttackRange attackRange = this.minecraft.player.getActiveItem().get(DataComponents.ATTACK_RANGE);
+                            renderMaxAttackIndicator &= attackRange == null
+                                || attackRange.isInRange(this.minecraft.player, this.minecraft.hitResult.getLocation());
                         }
 
                         int y = graphics.guiHeight() / 2 - 7 + 16;

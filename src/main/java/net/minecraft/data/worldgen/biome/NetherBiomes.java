@@ -149,7 +149,6 @@ public class NetherBiomes {
             .setAttribute(EnvironmentAttributes.FOG_COLOR, -9937040)
             .setAttribute(EnvironmentAttributes.AMBIENT_PARTICLES, AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F))
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_BASALT_DELTAS))
-            .setAttribute(EnvironmentAttributes.AMBIENT_PARTICLES, AmbientParticle.of(ParticleTypes.WHITE_ASH, 0.118093334F))
             .setAttribute(
                 EnvironmentAttributes.AMBIENT_SOUNDS,
                 new AmbientSounds(

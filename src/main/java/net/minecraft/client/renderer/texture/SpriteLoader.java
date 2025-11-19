@@ -16,6 +16,8 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
@@ -49,7 +51,7 @@ public class SpriteLoader {
     }
 
     private SpriteLoader.Preparations stitch(final List<SpriteContents> sprites, final int maxMipmapLevels, final Executor executor) {
-        SpriteLoader.Preparations var17;
+        SpriteLoader.Preparations var19;
         try (Zone ignored = Profiler.get().zone(() -> "stitch " + this.location)) {
             int maxTextureSize = this.maxSupportedTextureSize;
             int minTexelSize = Integer.MAX_VALUE;
@@ -81,9 +83,9 @@ public class SpriteLoader {
                 mipLevel = maxMipmapLevels;
             }
 
-            Stitcher<SpriteContents> stitcher = new Stitcher<>(
-                maxTextureSize, maxTextureSize, mipLevel, mipLevel == 0 ? 0 : Minecraft.getInstance().options.maxAnisotropyBit().get()
-            );
+            Options options = Minecraft.getInstance().options;
+            int anisotropyBit = mipLevel != 0 && options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC ? options.maxAnisotropyBit().get() : 0;
+            Stitcher<SpriteContents> stitcher = new Stitcher<>(maxTextureSize, maxTextureSize, mipLevel, anisotropyBit);
 
             for (SpriteContents spriteInfox : sprites) {
                 stitcher.registerSprite(spriteInfox);
@@ -109,17 +111,13 @@ public class SpriteLoader {
             int height = Math.max(stitcher.getHeight(), this.minHeight);
             Map<Identifier, TextureAtlasSprite> result = this.getStitchedSprites(stitcher, width, height);
             TextureAtlasSprite missingSprite = result.get(MissingTextureAtlasSprite.getLocation());
-            CompletableFuture<Void> readyForUpload;
-            if (mipLevel > 0) {
-                readyForUpload = CompletableFuture.runAsync(() -> result.values().forEach(s -> s.contents().increaseMipLevel(mipLevel)), executor);
-            } else {
-                readyForUpload = CompletableFuture.completedFuture(null);
-            }
-
-            var17 = new SpriteLoader.Preparations(width, height, mipLevel, missingSprite, result, readyForUpload);
+            CompletableFuture<Void> readyForUpload = CompletableFuture.runAsync(
+                () -> result.values().forEach(s -> s.contents().increaseMipLevel(mipLevel)), executor
+            );
+            var19 = new SpriteLoader.Preparations(width, height, mipLevel, missingSprite, result, readyForUpload);
         }
 
-        return var17;
+        return var19;
     }
 
     private static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(

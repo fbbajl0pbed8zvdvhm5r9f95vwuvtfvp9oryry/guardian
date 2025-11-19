@@ -29,12 +29,12 @@ public class CritParticle extends SingleQuadParticle {
         this.xd += xa * 0.4;
         this.yd += ya * 0.4;
         this.zd += za * 0.4;
-        float col = (float)(Math.random() * 0.3F + 0.6F);
+        float col = this.random.nextFloat() * 0.3F + 0.6F;
         this.rCol = col;
         this.gCol = col;
         this.bCol = col;
         this.quadSize *= 0.75F;
-        this.lifetime = Math.max((int)(6.0 / (Math.random() * 0.8 + 0.6)), 1);
+        this.lifetime = Math.max((int)(6.0 / (this.random.nextFloat() * 0.8 + 0.6)), 1);
         this.hasPhysics = false;
         this.tick();
     }
