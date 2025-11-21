@@ -94,16 +94,15 @@ public class MipmapGenerator {
         final Identifier name, final NativeImage[] currentMips, final int newMipLevel, MipmapStrategy mipmapStrategy, final float alphaCutoffBias
     ) {
         if (mipmapStrategy == MipmapStrategy.AUTO) {
-            if (name.getPath().startsWith("item/")) {
-                mipmapStrategy = MipmapStrategy.STRICT_CUTOUT;
-            } else {
-                mipmapStrategy = hasTransparentPixel(currentMips[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
-            }
+            mipmapStrategy = hasTransparentPixel(currentMips[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
         }
 
-        if (currentMips.length == 1
-            && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT || mipmapStrategy == MipmapStrategy.DARK_CUTOUT)) {
-            TextureUtil.solidify(currentMips[0]);
+        if (currentMips.length == 1 && !name.getPath().startsWith("item/")) {
+            if (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT) {
+                TextureUtil.solidify(currentMips[0]);
+            } else if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
+                TextureUtil.fillEmptyAreasWithDarkColor(currentMips[0]);
+            }
         }
 
         if (newMipLevel + 1 <= currentMips.length) {

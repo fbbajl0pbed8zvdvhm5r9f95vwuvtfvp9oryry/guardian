@@ -165,6 +165,44 @@ public class TextureUtil {
         }
     }
 
+    public static void fillEmptyAreasWithDarkColor(final NativeImage image) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        int darkestColor = -1;
+        int minBrightness = Integer.MAX_VALUE;
+
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                int color = image.getPixel(x, y);
+                int alpha = ARGB.alpha(color);
+                if (alpha != 0) {
+                    int red = ARGB.red(color);
+                    int green = ARGB.green(color);
+                    int blue = ARGB.blue(color);
+                    int brightness = red + green + blue;
+                    if (brightness < minBrightness) {
+                        minBrightness = brightness;
+                        darkestColor = color;
+                    }
+                }
+            }
+        }
+
+        int darkRed = 3 * ARGB.red(darkestColor) / 4;
+        int darkGreen = 3 * ARGB.green(darkestColor) / 4;
+        int darkBlue = 3 * ARGB.blue(darkestColor) / 4;
+        int darkenedColor = ARGB.color(0, darkRed, darkGreen, darkBlue);
+
+        for (int x = 0; x < width; x++) {
+            for (int yx = 0; yx < height; yx++) {
+                int color = image.getPixel(x, yx);
+                if (ARGB.alpha(color) == 0) {
+                    image.setPixel(x, yx, darkenedColor);
+                }
+            }
+        }
+    }
+
     private static int pack(final int x, final int y, final int width) {
         return x + y * width;
     }
