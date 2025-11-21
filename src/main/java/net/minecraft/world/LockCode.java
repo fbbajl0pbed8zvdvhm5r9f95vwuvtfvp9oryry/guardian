@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -19,6 +20,10 @@ public record LockCode(ItemPredicate predicate) {
         if (this != NO_LOCK) {
             valueOutput.store("lock", CODEC, this);
         }
+    }
+
+    public boolean canUnlock(Player player) {
+        return player.isSpectator() || this.unlocksWith(player.getMainHandItem());
     }
 
     public static LockCode fromTag(ValueInput valueInput) {

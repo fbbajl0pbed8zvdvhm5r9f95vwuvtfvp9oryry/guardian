@@ -92,16 +92,15 @@ public class MipmapGenerator {
 
     public static NativeImage[] generateMipLevels(Identifier identifier, NativeImage[] nativeImages, int i, MipmapStrategy mipmapStrategy, float f) {
         if (mipmapStrategy == MipmapStrategy.AUTO) {
-            if (identifier.getPath().startsWith("item/")) {
-                mipmapStrategy = MipmapStrategy.STRICT_CUTOUT;
-            } else {
-                mipmapStrategy = hasTransparentPixel(nativeImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
-            }
+            mipmapStrategy = hasTransparentPixel(nativeImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
         }
 
-        if (nativeImages.length == 1
-            && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT || mipmapStrategy == MipmapStrategy.DARK_CUTOUT)) {
-            TextureUtil.solidify(nativeImages[0]);
+        if (nativeImages.length == 1 && !identifier.getPath().startsWith("item/")) {
+            if (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT) {
+                TextureUtil.solidify(nativeImages[0]);
+            } else if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
+                TextureUtil.fillEmptyAreasWithDarkColor(nativeImages[0]);
+            }
         }
 
         if (i + 1 <= nativeImages.length) {
