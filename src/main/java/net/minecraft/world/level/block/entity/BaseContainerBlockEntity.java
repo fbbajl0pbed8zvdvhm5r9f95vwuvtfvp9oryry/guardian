@@ -19,9 +19,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public abstract class BaseContainerBlockEntity extends BlockEntity implements Container, MenuProvider, Nameable {
@@ -64,16 +66,14 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     protected abstract Component getDefaultName();
 
     public boolean canOpen(final Player player) {
-        return canUnlock(player, this.lockKey, this.getDisplayName());
+        return this.lockKey.canUnlock(player);
     }
 
-    public static boolean canUnlock(final Player player, final LockCode lock, final Component displayName) {
-        if (!player.isSpectator() && !lock.unlocksWith(player.getMainHandItem())) {
-            player.displayClientMessage(Component.translatable("container.isLocked", displayName), true);
-            player.playNotifySound(SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);
-            return false;
-        } else {
-            return true;
+    public static void sendChestLockedNotifications(final Vec3 pos, final Player player, final Component displayName) {
+        Level level = player.level();
+        player.displayClientMessage(Component.translatable("container.isLocked", displayName), true);
+        if (!level.isClientSide()) {
+            level.playSound(null, pos.x(), pos.y(), pos.z(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -135,7 +135,12 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
-        return this.canOpen(player) ? this.createMenu(containerId, inventory) : null;
+        if (this.canOpen(player)) {
+            return this.createMenu(containerId, inventory);
+        }
+
+        sendChestLockedNotifications(this.getBlockPos().getCenter(), player, this.getDisplayName());
+        return null;
     }
 
     protected abstract AbstractContainerMenu createMenu(final int containerId, final Inventory inventory);

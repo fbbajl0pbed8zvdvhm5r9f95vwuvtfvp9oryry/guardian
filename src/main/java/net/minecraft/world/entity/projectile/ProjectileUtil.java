@@ -36,14 +36,14 @@ public final class ProjectileUtil {
     }
 
     public static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(
-        final Entity attacker, final AttackRange attackRange, final Predicate<Entity> matching
+        final Entity attacker, final AttackRange attackRange, final Predicate<Entity> matching, final ClipContext.Block blockClipType
     ) {
         Vec3 look = attacker.getHeadLookAngle();
         Vec3 eyePosition = attacker.getEyePosition();
         Vec3 from = eyePosition.add(look.scale(attackRange.effectiveMinRange(attacker)));
         double movementComponent = attacker.getKnownMovement().dot(look);
         Vec3 to = eyePosition.add(look.scale(attackRange.effectiveMaxRange(attacker) + Math.max(0.0, movementComponent)));
-        return getHitEntitiesAlong(attacker, eyePosition, from, matching, to, attackRange.hitboxMargin(), ClipContext.Block.COLLIDER);
+        return getHitEntitiesAlong(attacker, eyePosition, from, matching, to, attackRange.hitboxMargin(), blockClipType);
     }
 
     public static HitResult getHitResultOnMoveVector(final Entity source, final Predicate<Entity> matching, final ClipContext.Block clipType) {

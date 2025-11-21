@@ -70,17 +70,19 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
     private final boolean hasLegacyData;
     private final Map<String, Long2ObjectMap<CompoundTag>> dataMap = Maps.newHashMap();
     private final Map<String, StructureFeatureIndexSavedData> indexMap = Maps.newHashMap();
+    private final @Nullable DimensionDataStorage dimensionDataStorage;
     private final List<String> legacyKeys;
     private final List<String> currentKeys;
     private final DataFixer dataFixer;
+    private boolean cachesInitialized;
 
     public LegacyStructureDataHandler(
         final @Nullable DimensionDataStorage dimensionDataStorage, final List<String> legacyKeys, final List<String> currentKeys, final DataFixer dataFixer
     ) {
+        this.dimensionDataStorage = dimensionDataStorage;
         this.legacyKeys = legacyKeys;
         this.currentKeys = currentKeys;
         this.dataFixer = dataFixer;
-        this.populateCaches(dimensionDataStorage);
         boolean b = false;
 
         for (String legacyKey : this.currentKeys) {
@@ -109,6 +111,10 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
 
     @Override
     public CompoundTag applyFix(CompoundTag chunkTag) {
+        if (!this.cachesInitialized) {
+            this.populateCaches(this.dimensionDataStorage);
+        }
+
         int version = NbtUtils.getDataVersion(chunkTag);
         if (version < 1493) {
             chunkTag = DataFixTypes.CHUNK.update(this.dataFixer, chunkTag, version, 1493);
@@ -242,6 +248,8 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
                     this.indexMap.put(legacyKey, legacyIndexes);
                 }
             }
+
+            this.cachesInitialized = true;
         }
     }
 

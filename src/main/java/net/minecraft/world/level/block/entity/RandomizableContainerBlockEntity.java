@@ -85,6 +85,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
             this.unpackLootTable(inventory.player);
             return this.createMenu(containerId, inventory);
         } else {
+            BaseContainerBlockEntity.sendChestLockedNotifications(this.getBlockPos().getCenter(), player, this.getDisplayName());
             return null;
         }
     }

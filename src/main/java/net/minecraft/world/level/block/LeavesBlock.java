@@ -33,6 +33,7 @@ public abstract class LeavesBlock extends Block implements SimpleWaterloggedBloc
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     protected final float leafParticleChance;
     private static final int TICK_DELAY = 1;
+    private static boolean cutoutLeaves = true;
 
     @Override
     public abstract MapCodec<? extends LeavesBlock> codec();
@@ -41,6 +42,15 @@ public abstract class LeavesBlock extends Block implements SimpleWaterloggedBloc
         super(properties);
         this.leafParticleChance = leafParticleChance;
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, 7).setValue(PERSISTENT, false).setValue(WATERLOGGED, false));
+    }
+
+    @Override
+    protected boolean skipRendering(final BlockState state, final BlockState neighborState, final Direction direction) {
+        return !cutoutLeaves && neighborState.getBlock() instanceof LeavesBlock ? true : super.skipRendering(state, neighborState, direction);
+    }
+
+    public static void setCutoutLeaves(final boolean cutoutLeaves) {
+        LeavesBlock.cutoutLeaves = cutoutLeaves;
     }
 
     @Override
