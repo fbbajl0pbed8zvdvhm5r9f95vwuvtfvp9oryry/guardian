@@ -64,7 +64,7 @@ public class Timer<T> {
         }
     }
 
-    public void setEvent(String name, long triggerTime, TimerCallback<T> callback) {
+    public void setEventIfAbsent(String name, long triggerTime, TimerCallback<T> callback) {
         if (!this.eventsByName.contains(name, triggerTime)) {
             this.eventCounter = this.eventCounter.plus(UnsignedLong.ONE);
             Timer.Event<T> event = new Timer.Event<>(triggerTime, this.eventCounter, name, callback);
@@ -90,7 +90,7 @@ public class Timer<T> {
         if (timerCallback != null) {
             String string = nbt.getString("Name", "");
             long l = nbt.getLong("TriggerTime", 0L);
-            this.setEvent(string, l, timerCallback);
+            this.setEventIfAbsent(string, l, timerCallback);
         }
     }
 

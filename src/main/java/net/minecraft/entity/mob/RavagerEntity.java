@@ -223,7 +223,7 @@ public class RavagerEntity extends RaiderEntity {
                 this.knockBack(target);
             }
 
-            target.velocityModified = true;
+            target.knockedBack = true;
         }
     }
 

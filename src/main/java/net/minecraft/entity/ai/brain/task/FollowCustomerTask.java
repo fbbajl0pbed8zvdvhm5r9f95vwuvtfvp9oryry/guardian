@@ -26,7 +26,7 @@ public class FollowCustomerTask extends MultiTickTask<VillagerEntity> {
         return villagerEntity.isAlive()
             && playerEntity != null
             && !villagerEntity.isTouchingWater()
-            && !villagerEntity.velocityModified
+            && !villagerEntity.knockedBack
             && villagerEntity.squaredDistanceTo(playerEntity) <= 16.0;
     }
 

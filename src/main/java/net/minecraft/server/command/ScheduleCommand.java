@@ -112,7 +112,7 @@ public class ScheduleCommand {
                 timer.remove(string);
             }
 
-            timer.setEvent(string, l, new FunctionTimerCallback(identifier));
+            timer.setEventIfAbsent(string, l, new FunctionTimerCallback(identifier));
             source.sendFeedback(() -> Text.translatable("commands.schedule.created.function", Text.of(identifier), time, l), true);
         } else {
             String string2 = "#" + identifier;
@@ -120,7 +120,7 @@ public class ScheduleCommand {
                 timer.remove(string2);
             }
 
-            timer.setEvent(string2, l, new FunctionTagTimerCallback(identifier));
+            timer.setEventIfAbsent(string2, l, new FunctionTagTimerCallback(identifier));
             source.sendFeedback(() -> Text.translatable("commands.schedule.created.tag", Text.of(identifier), time, l), true);
         }
 

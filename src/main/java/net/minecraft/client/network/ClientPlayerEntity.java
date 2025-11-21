@@ -537,11 +537,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void playSoundToPlayer(SoundEvent sound, SoundCategory category, float volume, float pitch) {
-        this.getEntityWorld().playSoundClient(this.getX(), this.getY(), this.getZ(), sound, category, volume, pitch, false);
-    }
-
-    @Override
     public void setCurrentHand(Hand hand) {
         ItemStack itemStack = this.getStackInHand(hand);
         if (!itemStack.isEmpty() && !this.isUsingItem()) {

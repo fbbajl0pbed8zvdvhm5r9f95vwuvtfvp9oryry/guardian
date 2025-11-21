@@ -19,6 +19,7 @@ import java.util.function.IntUnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
+import net.minecraft.util.Colors;
 import net.minecraft.util.annotation.DeobfuscateClass;
 import net.minecraft.util.math.ColorHelper;
 import org.lwjgl.system.MemoryUtil;
@@ -161,6 +162,44 @@ public class TextureUtil {
                     image.setColorArgb(u, v, ColorHelper.withAlpha(0, is[pack(u, v, i)]));
                 } else {
                     image.setColorArgb(u, v, w);
+                }
+            }
+        }
+    }
+
+    public static void fillEmptyAreasWithDarkColor(NativeImage nativeImage) {
+        int i = nativeImage.getWidth();
+        int j = nativeImage.getHeight();
+        int k = Colors.WHITE;
+        int l = Integer.MAX_VALUE;
+
+        for (int m = 0; m < i; m++) {
+            for (int n = 0; n < j; n++) {
+                int o = nativeImage.getColorArgb(m, n);
+                int p = ColorHelper.getAlpha(o);
+                if (p != 0) {
+                    int q = ColorHelper.getRed(o);
+                    int r = ColorHelper.getGreen(o);
+                    int s = ColorHelper.getBlue(o);
+                    int t = q + r + s;
+                    if (t < l) {
+                        l = t;
+                        k = o;
+                    }
+                }
+            }
+        }
+
+        int u = 3 * ColorHelper.getRed(k) / 4;
+        int v = 3 * ColorHelper.getGreen(k) / 4;
+        int w = 3 * ColorHelper.getBlue(k) / 4;
+        int x = ColorHelper.getArgb(0, u, v, w);
+
+        for (int y = 0; y < i; y++) {
+            for (int z = 0; z < j; z++) {
+                int ab = nativeImage.getColorArgb(y, z);
+                if (ColorHelper.getAlpha(ab) == 0) {
+                    nativeImage.setColorArgb(y, z, x);
                 }
             }
         }

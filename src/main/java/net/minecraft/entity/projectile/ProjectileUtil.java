@@ -35,14 +35,14 @@ public final class ProjectileUtil {
     }
 
     public static Either<BlockHitResult, Collection<EntityHitResult>> collectPiercingCollisions(
-        Entity entity, AttackRangeComponent attackRange, Predicate<Entity> hitPredicate
+        Entity entity, AttackRangeComponent attackRange, Predicate<Entity> hitPredicate, RaycastContext.ShapeType shapeType
     ) {
         Vec3d vec3d = entity.getHeadRotationVector();
         Vec3d vec3d2 = entity.getEyePos();
         Vec3d vec3d3 = vec3d2.add(vec3d.multiply(attackRange.getEffectiveMinRange(entity)));
         double d = entity.getMovement().dotProduct(vec3d);
         Vec3d vec3d4 = vec3d2.add(vec3d.multiply(attackRange.getEffectiveMaxRange(entity) + Math.max(0.0, d)));
-        return collectPiercingCollisions(entity, vec3d2, vec3d3, hitPredicate, vec3d4, attackRange.hitboxMargin(), RaycastContext.ShapeType.COLLIDER);
+        return collectPiercingCollisions(entity, vec3d2, vec3d3, hitPredicate, vec3d4, attackRange.hitboxMargin(), shapeType);
     }
 
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate, RaycastContext.ShapeType raycastShapeType) {

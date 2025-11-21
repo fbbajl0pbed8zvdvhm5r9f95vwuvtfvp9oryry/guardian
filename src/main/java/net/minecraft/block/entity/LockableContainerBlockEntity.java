@@ -22,6 +22,8 @@ import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 import org.jspecify.annotations.Nullable;
 
 public abstract class LockableContainerBlockEntity extends BlockEntity implements Inventory, NamedScreenHandlerFactory, Nameable {
@@ -63,17 +65,15 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
 
     protected abstract Text getContainerName();
 
-    public boolean checkUnlocked(PlayerEntity player) {
-        return checkUnlocked(player, this.lock, this.getDisplayName());
+    public boolean checkUnlocked(PlayerEntity playerEntity) {
+        return this.lock.method_76770(playerEntity);
     }
 
-    public static boolean checkUnlocked(PlayerEntity player, ContainerLock lock, Text containerName) {
-        if (!player.isSpectator() && !lock.canOpen(player.getMainHandStack())) {
-            player.sendMessage(Text.translatable("container.isLocked", containerName), true);
-            player.playSoundToPlayer(SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1.0F, 1.0F);
-            return false;
-        } else {
-            return true;
+    public static void method_76772(Vec3d vec3d, PlayerEntity playerEntity, Text text) {
+        World world = playerEntity.getEntityWorld();
+        playerEntity.sendMessage(Text.translatable("container.isLocked", text), true);
+        if (!world.isClient()) {
+            world.playSound(null, vec3d.getX(), vec3d.getY(), vec3d.getZ(), SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -135,7 +135,12 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
 
     @Override
     public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-        return this.checkUnlocked(player) ? this.createScreenHandler(syncId, playerInventory) : null;
+        if (this.checkUnlocked(player)) {
+            return this.createScreenHandler(syncId, playerInventory);
+        }
+
+        method_76772(this.getPos().toCenterPos(), player, this.getDisplayName());
+        return null;
     }
 
     protected abstract ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory);

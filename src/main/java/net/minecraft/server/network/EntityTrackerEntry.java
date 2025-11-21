@@ -217,8 +217,8 @@ public class EntityTrackerEntry {
         }
 
         this.trackingTick++;
-        if (this.entity.velocityModified) {
-            this.entity.velocityModified = false;
+        if (this.entity.knockedBack) {
+            this.entity.knockedBack = false;
             this.packetSender.sendToSelfAndListeners(new EntityVelocityUpdateS2CPacket(this.entity));
         }
     }

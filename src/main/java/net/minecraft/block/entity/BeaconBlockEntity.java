@@ -312,9 +312,12 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
 
     @Override
     public @Nullable ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
-        return LockableContainerBlockEntity.checkUnlocked(player, this.lock, this.getDisplayName())
-            ? new BeaconScreenHandler(syncId, playerInventory, this.propertyDelegate, ScreenHandlerContext.create(this.world, this.getPos()))
-            : null;
+        if (this.lock.method_76770(player)) {
+            return new BeaconScreenHandler(syncId, playerInventory, this.propertyDelegate, ScreenHandlerContext.create(this.world, this.getPos()));
+        }
+
+        LockableContainerBlockEntity.method_76772(this.getPos().toCenterPos(), player, this.getDisplayName());
+        return null;
     }
 
     @Override

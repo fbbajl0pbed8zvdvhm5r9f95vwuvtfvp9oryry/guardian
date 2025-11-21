@@ -173,7 +173,11 @@ public class GameOptions {
         new SimpleOption.ValidatingIntSliderCallbacks(2, 128, true),
         128,
         value -> {
-            MinecraftClient.getInstance().worldRenderer.getCloudRenderer().scheduleTerrainUpdate();
+            WorldRenderer worldRenderer = MinecraftClient.getInstance().worldRenderer;
+            if (worldRenderer != null) {
+                worldRenderer.getCloudRenderer().scheduleTerrainUpdate();
+            }
+
             this.onChangeGraphicsOption();
         }
     );
@@ -1500,7 +1504,11 @@ public class GameOptions {
             new SimpleOption.ValidatingIntSliderCallbacks(2, bl ? 32 : 16, false),
             12,
             integer -> {
-                MinecraftClient.getInstance().worldRenderer.scheduleTerrainUpdate();
+                WorldRenderer worldRenderer = client.worldRenderer;
+                if (worldRenderer != null) {
+                    worldRenderer.scheduleTerrainUpdate();
+                }
+
                 this.onChangeGraphicsOption();
             }
         );

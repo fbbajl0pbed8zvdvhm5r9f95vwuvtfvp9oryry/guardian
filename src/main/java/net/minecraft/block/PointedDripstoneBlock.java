@@ -67,11 +67,11 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
     private static final VoxelShape TIP_MERGE_SHAPE = Block.createColumnShape(6.0, 0.0, 16.0);
     private static final VoxelShape UP_TIP_SHAPE = Block.createColumnShape(6.0, 0.0, 11.0);
     private static final VoxelShape DOWN_TIP_SHAPE = Block.createColumnShape(6.0, 5.0, 16.0);
-    private static final VoxelShape BASE_SHAPE = Block.createColumnShape(8.0, 0.0, 16.0);
-    private static final VoxelShape FRUSTUM_SHAPE = Block.createColumnShape(10.0, 0.0, 16.0);
-    private static final VoxelShape MIDDLE_SHAPE = Block.createColumnShape(12.0, 0.0, 16.0);
+    private static final VoxelShape FRUSTUM_SHAPE = Block.createColumnShape(8.0, 0.0, 16.0);
+    private static final VoxelShape MIDDLE_SHAPE = Block.createColumnShape(10.0, 0.0, 16.0);
+    private static final VoxelShape BASE_SHAPE = Block.createColumnShape(12.0, 0.0, 16.0);
     private static final double DOWN_TIP_Y = DOWN_TIP_SHAPE.getMin(Direction.Axis.Y);
-    private static final float MAX_HORIZONTAL_MODEL_OFFSET = (float)MIDDLE_SHAPE.getMin(Direction.Axis.X);
+    private static final float MAX_HORIZONTAL_MODEL_OFFSET = (float)BASE_SHAPE.getMin(Direction.Axis.X);
     private static final VoxelShape DRIP_COLLISION_SHAPE = Block.createColumnShape(4.0, 0.0, 16.0);
 
     @Override
@@ -257,9 +257,9 @@ public class PointedDripstoneBlock extends Block implements Falling, Waterloggab
         VoxelShape voxelShape = switch ((Thickness)state.get(THICKNESS)) {
             case TIP_MERGE -> TIP_MERGE_SHAPE;
             case TIP -> state.get(VERTICAL_DIRECTION) == Direction.DOWN ? DOWN_TIP_SHAPE : UP_TIP_SHAPE;
-            case FRUSTUM -> BASE_SHAPE;
-            case MIDDLE -> FRUSTUM_SHAPE;
-            case BASE -> MIDDLE_SHAPE;
+            case FRUSTUM -> FRUSTUM_SHAPE;
+            case MIDDLE -> MIDDLE_SHAPE;
+            case BASE -> BASE_SHAPE;
         };
         return voxelShape.offset(state.getModelOffset(pos));
     }

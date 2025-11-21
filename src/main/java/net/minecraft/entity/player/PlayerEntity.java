@@ -409,16 +409,6 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         this.getEntityWorld().playSound(this, this.getX(), this.getY(), this.getZ(), sound, this.getSoundCategory(), volume, pitch);
     }
 
-    /**
-     * Plays {@code sound} to this player <strong>only</strong>.
-     * 
-     * <p>Use {@link #playSound(SoundEvent, float, float)} to play sound that can be heard by
-     * nearby players. Unlike that method, this method should be called on only one side
-     * (i.e. either the server or the client, alone).
-     */
-    public void playSoundToPlayer(SoundEvent sound, SoundCategory category, float volume, float pitch) {
-    }
-
     @Override
     public SoundCategory getSoundCategory() {
         return SoundCategory.PLAYERS;
@@ -1185,9 +1175,9 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
             this.setSprinting(false);
         }
 
-        if (target instanceof ServerPlayerEntity && target.velocityModified) {
+        if (target instanceof ServerPlayerEntity && target.knockedBack) {
             ((ServerPlayerEntity)target).networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(target));
-            target.velocityModified = false;
+            target.knockedBack = false;
             target.setVelocity(playerTargetVelocity);
         }
     }

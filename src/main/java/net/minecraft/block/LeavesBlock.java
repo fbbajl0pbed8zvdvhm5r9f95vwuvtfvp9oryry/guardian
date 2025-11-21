@@ -31,6 +31,7 @@ public abstract class LeavesBlock extends Block implements Waterloggable {
     public static final BooleanProperty WATERLOGGED = Properties.WATERLOGGED;
     protected final float leafParticleChance;
     private static final int field_31112 = 1;
+    private static boolean field_64683 = true;
 
     @Override
     public abstract MapCodec<? extends LeavesBlock> getCodec();
@@ -39,6 +40,15 @@ public abstract class LeavesBlock extends Block implements Waterloggable {
         super(settings);
         this.leafParticleChance = leafParticleChance;
         this.setDefaultState(this.stateManager.getDefaultState().with(DISTANCE, 7).with(PERSISTENT, false).with(WATERLOGGED, false));
+    }
+
+    @Override
+    protected boolean isSideInvisible(BlockState state, BlockState stateFrom, Direction direction) {
+        return !field_64683 && stateFrom.getBlock() instanceof LeavesBlock ? true : super.isSideInvisible(state, stateFrom, direction);
+    }
+
+    public static void method_76771(boolean bl) {
+        field_64683 = bl;
     }
 
     @Override

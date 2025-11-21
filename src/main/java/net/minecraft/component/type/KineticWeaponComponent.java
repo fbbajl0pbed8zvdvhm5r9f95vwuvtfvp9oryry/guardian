@@ -26,6 +26,7 @@ import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 
 public record KineticWeaponComponent(
     int contactCooldownTicks,
@@ -114,7 +115,7 @@ public record KineticWeaponComponent(
             boolean bl = false;
 
             for (EntityHitResult entityHitResult : ProjectileUtil.collectPiercingCollisions(
-                    user, attackRangeComponent, target -> PiercingWeaponComponent.canHit(user, target)
+                    user, attackRangeComponent, target -> PiercingWeaponComponent.canHit(user, target), RaycastContext.ShapeType.COLLIDER
                 )
                 .map(blockHit -> List.of(), entityHits -> (Collection)entityHits)) {
                 Entity entity = entityHitResult.getEntity();

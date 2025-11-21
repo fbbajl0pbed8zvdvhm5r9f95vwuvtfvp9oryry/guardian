@@ -26,7 +26,7 @@ public class StopFollowingCustomerGoal extends Goal {
             return false;
         }
 
-        if (this.merchant.velocityModified) {
+        if (this.merchant.knockedBack) {
             return false;
         }
 

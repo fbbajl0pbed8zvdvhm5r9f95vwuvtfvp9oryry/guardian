@@ -13,6 +13,7 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.LidOpenable;
+import net.minecraft.block.entity.LockableContainerBlockEntity;
 import net.minecraft.block.enums.ChestType;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.mob.PiglinBrain;
@@ -46,6 +47,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -99,6 +101,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
                         chestBlockEntity2.generateLoot(playerInventory.player);
                         return GenericContainerScreenHandler.createGeneric9x6(syncId, playerInventory, inventory);
                     } else {
+                        Direction direction = ChestBlock.getFacing(chestBlockEntity.getCachedState());
+                        Vec3d vec3d = chestBlockEntity.getPos().toCenterPos();
+                        Vec3d vec3d2 = vec3d.add(direction.getOffsetX() / 2.0, 0.0, direction.getOffsetZ() / 2.0);
+                        LockableContainerBlockEntity.method_76772(vec3d2, player, this.getDisplayName());
                         return null;
                     }
                 }

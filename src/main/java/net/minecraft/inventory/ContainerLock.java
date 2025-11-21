@@ -1,6 +1,7 @@
 package net.minecraft.inventory;
 
 import com.mojang.serialization.Codec;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.storage.ReadView;
@@ -31,6 +32,10 @@ public record ContainerLock(ItemPredicate predicate) {
         if (this != EMPTY) {
             view.put("lock", CODEC, this);
         }
+    }
+
+    public boolean method_76770(PlayerEntity playerEntity) {
+        return playerEntity.isSpectator() || this.canOpen(playerEntity.getMainHandStack());
     }
 
     /**

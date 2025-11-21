@@ -46,7 +46,7 @@ public interface Hoglin {
             Vec3d vec3d = new Vec3d(g, 0.0, h).normalize().multiply(j).rotateY(i);
             double k = f * attacker.getEntityWorld().random.nextFloat() * 0.5;
             target.addVelocity(vec3d.x, k, vec3d.z);
-            target.velocityModified = true;
+            target.knockedBack = true;
         }
     }
 }

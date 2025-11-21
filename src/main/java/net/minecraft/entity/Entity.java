@@ -345,7 +345,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     public boolean verticalCollision;
     public boolean groundCollision;
     public boolean collidedSoftly;
-    public boolean velocityModified;
+    public boolean knockedBack;
     protected Vec3d movementMultiplier = Vec3d.ZERO;
     private Entity.@Nullable RemovalReason removalReason;
     /**
@@ -2323,7 +2323,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
     }
 
     protected void scheduleVelocityUpdate() {
-        this.velocityModified = true;
+        this.knockedBack = true;
     }
 
     @Deprecated

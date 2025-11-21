@@ -22,6 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.RaycastContext;
 
 public record AttackRangeComponent(float minRange, float maxRange, float hitboxMargin, float mobFactor) {
     public static final AttackRangeComponent DEFAULT = new AttackRangeComponent(0.0F, 3.0F, 0.3F, 1.0F);
@@ -51,7 +52,9 @@ public record AttackRangeComponent(float minRange, float maxRange, float hitboxM
     }
 
     public HitResult getHitResult(Entity entity, float tickProgress, Predicate<Entity> hitPredicate) {
-        Either<BlockHitResult, Collection<EntityHitResult>> either = ProjectileUtil.collectPiercingCollisions(entity, this, hitPredicate);
+        Either<BlockHitResult, Collection<EntityHitResult>> either = ProjectileUtil.collectPiercingCollisions(
+            entity, this, hitPredicate, RaycastContext.ShapeType.OUTLINE
+        );
         if (either.left().isPresent()) {
             return either.left().get();
         }

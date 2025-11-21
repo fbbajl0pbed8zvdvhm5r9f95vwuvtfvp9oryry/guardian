@@ -19,6 +19,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.world.RaycastContext;
 
 public record PiercingWeaponComponent(
     boolean dealsKnockback, boolean dismounts, Optional<RegistryEntry<SoundEvent>> sound, Optional<RegistryEntry<SoundEvent>> hitSound
@@ -81,7 +82,9 @@ public record PiercingWeaponComponent(
         AttackRangeComponent attackRangeComponent = attacker.getAttackRange();
         boolean bl = false;
 
-        for (EntityHitResult entityHitResult : ProjectileUtil.collectPiercingCollisions(attacker, attackRangeComponent, target -> canHit(attacker, target))
+        for (EntityHitResult entityHitResult : ProjectileUtil.collectPiercingCollisions(
+                attacker, attackRangeComponent, target -> canHit(attacker, target), RaycastContext.ShapeType.COLLIDER
+            )
             .map(blockHit -> List.of(), entityHits -> (Collection)entityHits)) {
             bl |= attacker.pierce(slot, entityHitResult.getEntity(), f, true, this.dealsKnockback, this.dismounts);
         }

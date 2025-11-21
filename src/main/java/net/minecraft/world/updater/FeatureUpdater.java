@@ -70,15 +70,17 @@ public class FeatureUpdater implements ChunkUpdater {
     private final boolean needsUpdate;
     private final Map<String, Long2ObjectMap<NbtCompound>> featureIdToChunkNbt = Maps.newHashMap();
     private final Map<String, ChunkUpdateState> updateStates = Maps.newHashMap();
+    private final @Nullable PersistentStateManager field_64684;
     private final List<String> oldNames;
     private final List<String> newNames;
     private final DataFixer dataFixer;
+    private boolean field_64685;
 
-    public FeatureUpdater(@Nullable PersistentStateManager persistentStateManager, List<String> oldNames, List<String> newNames, DataFixer dataFixer) {
-        this.oldNames = oldNames;
-        this.newNames = newNames;
+    public FeatureUpdater(@Nullable PersistentStateManager persistentStateManager, List<String> list, List<String> list2, DataFixer dataFixer) {
+        this.field_64684 = persistentStateManager;
+        this.oldNames = list;
+        this.newNames = list2;
         this.dataFixer = dataFixer;
-        this.init(persistentStateManager);
         boolean bl = false;
 
         for (String string : this.newNames) {
@@ -107,6 +109,10 @@ public class FeatureUpdater implements ChunkUpdater {
 
     @Override
     public NbtCompound applyFix(NbtCompound chunkNbt) {
+        if (!this.field_64685) {
+            this.init(this.field_64684);
+        }
+
         int i = NbtHelper.getDataVersion(chunkNbt);
         if (i < 1493) {
             chunkNbt = DataFixTypes.CHUNK.update(this.dataFixer, chunkNbt, i, 1493);
@@ -240,6 +246,8 @@ public class FeatureUpdater implements ChunkUpdater {
                     this.updateStates.put(string, chunkUpdateState);
                 }
             }
+
+            this.field_64685 = true;
         }
     }
 

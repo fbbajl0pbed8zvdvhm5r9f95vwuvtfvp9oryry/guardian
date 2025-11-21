@@ -93,16 +93,15 @@ public class MipmapHelper {
         Identifier id, NativeImage[] mipmapLevelImages, int mipmapLevels, MipmapStrategy strategy, float cutoffBias
     ) {
         if (strategy == MipmapStrategy.AUTO) {
-            if (id.getPath().startsWith("item/")) {
-                strategy = MipmapStrategy.STRICT_CUTOUT;
-            } else {
-                strategy = hasAlpha(mipmapLevelImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
-            }
+            strategy = hasAlpha(mipmapLevelImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
         }
 
-        if (mipmapLevelImages.length == 1
-            && (strategy == MipmapStrategy.CUTOUT || strategy == MipmapStrategy.STRICT_CUTOUT || strategy == MipmapStrategy.DARK_CUTOUT)) {
-            TextureUtil.solidify(mipmapLevelImages[0]);
+        if (mipmapLevelImages.length == 1 && !id.getPath().startsWith("item/")) {
+            if (strategy == MipmapStrategy.CUTOUT || strategy == MipmapStrategy.STRICT_CUTOUT) {
+                TextureUtil.solidify(mipmapLevelImages[0]);
+            } else if (strategy == MipmapStrategy.DARK_CUTOUT) {
+                TextureUtil.fillEmptyAreasWithDarkColor(mipmapLevelImages[0]);
+            }
         }
 
         if (mipmapLevels + 1 <= mipmapLevelImages.length) {
