@@ -102,6 +102,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -293,6 +294,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
             this.cloudRenderer.markForRebuild();
             ItemBlockRenderTypes.setCutoutLeaves(this.minecraft.options.cutoutLeaves().get());
+            LeavesBlock.setCutoutLeaves(this.minecraft.options.cutoutLeaves().get());
             this.lastViewDistance = this.minecraft.options.getEffectiveRenderDistance();
             if (this.viewArea != null) {
                 this.viewArea.releaseAllBuffers();

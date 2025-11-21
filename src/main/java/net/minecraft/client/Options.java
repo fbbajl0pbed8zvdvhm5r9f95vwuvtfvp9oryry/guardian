@@ -180,7 +180,11 @@ public class Options {
         new OptionInstance.IntRange(2, 128, true),
         128,
         integer -> {
-            Minecraft.getInstance().levelRenderer.getCloudRenderer().markForRebuild();
+            LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
+            if (levelRenderer != null) {
+                levelRenderer.getCloudRenderer().markForRebuild();
+            }
+
             this.setGraphicsPresetToCustom();
         }
     );
@@ -1397,7 +1401,11 @@ public class Options {
             new OptionInstance.IntRange(2, bl ? 32 : 16, false),
             12,
             integer -> {
-                Minecraft.getInstance().levelRenderer.needsUpdate();
+                LevelRenderer levelRenderer = minecraft.levelRenderer;
+                if (levelRenderer != null) {
+                    levelRenderer.needsUpdate();
+                }
+
                 this.setGraphicsPresetToCustom();
             }
         );

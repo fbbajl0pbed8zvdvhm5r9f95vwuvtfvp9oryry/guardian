@@ -35,6 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -52,6 +53,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -98,6 +100,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
                         chestBlockEntity2.unpackLootTable(inventory.player);
                         return ChestMenu.sixRows(i, inventory, container);
                     } else {
+                        Direction direction = ChestBlock.getConnectedDirection(chestBlockEntity.getBlockState());
+                        Vec3 vec3 = chestBlockEntity.getBlockPos().getCenter();
+                        Vec3 vec32 = vec3.add(direction.getStepX() / 2.0, 0.0, direction.getStepZ() / 2.0);
+                        BaseContainerBlockEntity.sendChestLockedNotifications(vec32, player, this.getDisplayName());
                         return null;
                     }
                 }

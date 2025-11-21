@@ -407,9 +407,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         this.level().playSound(this, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), f, g);
     }
 
-    public void playNotifySound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
-    }
-
     @Override
     public SoundSource getSoundSource() {
         return SoundSource.PLAYERS;

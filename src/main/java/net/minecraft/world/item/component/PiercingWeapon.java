@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.EntityHitResult;
 
 public record PiercingWeapon(boolean dealsKnockback, boolean dismounts, Optional<Holder<SoundEvent>> sound, Optional<Holder<SoundEvent>> hitSound) {
@@ -77,7 +78,9 @@ public record PiercingWeapon(boolean dealsKnockback, boolean dismounts, Optional
         AttackRange attackRange = livingEntity.entityAttackRange();
         boolean bl = false;
 
-        for (EntityHitResult entityHitResult : ProjectileUtil.getHitEntitiesAlong(livingEntity, attackRange, entity -> canHitEntity(livingEntity, entity))
+        for (EntityHitResult entityHitResult : ProjectileUtil.getHitEntitiesAlong(
+                livingEntity, attackRange, entity -> canHitEntity(livingEntity, entity), ClipContext.Block.COLLIDER
+            )
             .map(blockHitResult -> List.of(), collection -> (Collection)collection)) {
             bl |= livingEntity.stabAttack(equipmentSlot, entityHitResult.getEntity(), f, true, this.dealsKnockback, this.dismounts);
         }

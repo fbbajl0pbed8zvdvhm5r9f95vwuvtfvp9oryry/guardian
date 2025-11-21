@@ -528,11 +528,6 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void playNotifySound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
-        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, soundSource, f, g, false);
-    }
-
-    @Override
     public void startUsingItem(InteractionHand interactionHand) {
         ItemStack itemStack = this.getItemInHand(interactionHand);
         if (!itemStack.isEmpty() && !this.isUsingItem()) {

@@ -35,13 +35,15 @@ public final class ProjectileUtil {
         return getHitResult(vec32, entity, predicate, vec3, level, computeMargin(entity), ClipContext.Block.COLLIDER);
     }
 
-    public static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(Entity entity, AttackRange attackRange, Predicate<Entity> predicate) {
+    public static Either<BlockHitResult, Collection<EntityHitResult>> getHitEntitiesAlong(
+        Entity entity, AttackRange attackRange, Predicate<Entity> predicate, ClipContext.Block block
+    ) {
         Vec3 vec3 = entity.getHeadLookAngle();
         Vec3 vec32 = entity.getEyePosition();
         Vec3 vec33 = vec32.add(vec3.scale(attackRange.effectiveMinRange(entity)));
         double d = entity.getKnownMovement().dot(vec3);
         Vec3 vec34 = vec32.add(vec3.scale(attackRange.effectiveMaxRange(entity) + Math.max(0.0, d)));
-        return getHitEntitiesAlong(entity, vec32, vec33, predicate, vec34, attackRange.hitboxMargin(), ClipContext.Block.COLLIDER);
+        return getHitEntitiesAlong(entity, vec32, vec33, predicate, vec34, attackRange.hitboxMargin(), block);
     }
 
     public static HitResult getHitResultOnMoveVector(Entity entity, Predicate<Entity> predicate, ClipContext.Block block) {
