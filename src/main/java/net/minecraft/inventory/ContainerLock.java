@@ -34,8 +34,8 @@ public record ContainerLock(ItemPredicate predicate) {
         }
     }
 
-    public boolean method_76770(PlayerEntity playerEntity) {
-        return playerEntity.isSpectator() || this.canOpen(playerEntity.getMainHandStack());
+    public boolean checkUnlocked(PlayerEntity player) {
+        return player.isSpectator() || this.canOpen(player.getMainHandStack());
     }
 
     /**

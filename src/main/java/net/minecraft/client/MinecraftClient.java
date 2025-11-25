@@ -1797,21 +1797,19 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                                     return;
                                 }
 
-                                if (!this.player.canInteractWithEntity(entity, 0.0)) {
-                                    return;
-                                }
-
-                                ActionResult actionResult = this.interactionManager.interactEntityAtLocation(this.player, entity, entityHitResult, hand);
-                                if (!actionResult.isAccepted()) {
-                                    actionResult = this.interactionManager.interactEntity(this.player, entity, hand);
-                                }
-
-                                if (actionResult instanceof ActionResult.Success success) {
-                                    if (success.swingSource() == ActionResult.SwingSource.CLIENT) {
-                                        this.player.swingHand(hand);
+                                if (this.player.canInteractWithEntity(entity, 0.0)) {
+                                    ActionResult actionResult = this.interactionManager.interactEntityAtLocation(this.player, entity, entityHitResult, hand);
+                                    if (!actionResult.isAccepted()) {
+                                        actionResult = this.interactionManager.interactEntity(this.player, entity, hand);
                                     }
 
-                                    return;
+                                    if (actionResult instanceof ActionResult.Success success) {
+                                        if (success.swingSource() == ActionResult.SwingSource.CLIENT) {
+                                            this.player.swingHand(hand);
+                                        }
+
+                                        return;
+                                    }
                                 }
                                 break;
                             case BLOCK:

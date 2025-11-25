@@ -286,7 +286,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
             this.cloudRenderer.scheduleTerrainUpdate();
             BlockRenderLayers.setCutoutLeaves(this.client.options.getCutoutLeaves().getValue());
-            LeavesBlock.method_76771(this.client.options.getCutoutLeaves().getValue());
+            LeavesBlock.setCutoutLeaves(this.client.options.getCutoutLeaves().getValue());
             this.viewDistance = this.client.options.getClampedViewDistance();
             if (this.chunks != null) {
                 this.chunks.clear();

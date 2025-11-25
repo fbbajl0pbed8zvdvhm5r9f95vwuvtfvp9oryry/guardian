@@ -75,8 +75,8 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
     }
 
     @Override
-    public boolean checkUnlocked(PlayerEntity playerEntity) {
-        return super.checkUnlocked(playerEntity) && (this.lootTable == null || !playerEntity.isSpectator());
+    public boolean checkUnlocked(PlayerEntity player) {
+        return super.checkUnlocked(player) && (this.lootTable == null || !player.isSpectator());
     }
 
     @Override
@@ -85,7 +85,7 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
             this.generateLoot(playerInventory.player);
             return this.createScreenHandler(syncId, playerInventory);
         } else {
-            LockableContainerBlockEntity.method_76772(this.getPos().toCenterPos(), player, this.getDisplayName());
+            LockableContainerBlockEntity.handleLocked(this.getPos().toCenterPos(), player, this.getDisplayName());
             return null;
         }
     }

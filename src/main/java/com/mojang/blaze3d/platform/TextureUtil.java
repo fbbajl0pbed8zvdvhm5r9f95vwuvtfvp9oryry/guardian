@@ -60,17 +60,21 @@ public class TextureUtil {
 
     public static void writeAsPNG(Path directory, String prefix, GpuTexture texture, int scales, IntUnaryOperator colorFunction) {
         RenderSystem.assertOnRenderThread();
-        int i = 0;
+        long l = 0L;
 
-        for (int j = 0; j <= scales; j++) {
-            i += texture.getFormat().pixelSize() * texture.getWidth(j) * texture.getHeight(j);
+        for (int i = 0; i <= scales; i++) {
+            l += (long)texture.getFormat().pixelSize() * texture.getWidth(i) * texture.getHeight(i);
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, i);
+        if (l > 2147483647L) {
+            throw new IllegalArgumentException("Exporting textures larger than 2GB is not supported");
+        }
+
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", 9, l);
         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         Runnable runnable = () -> {
             try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
-                int j = 0;
+                int jx = 0;
 
                 for (int kx = 0; kx <= scales; kx++) {
                     int lx = texture.getWidth(kx);
@@ -79,7 +83,7 @@ public class TextureUtil {
                     try (NativeImage nativeImage = new NativeImage(lx, m, false)) {
                         for (int n = 0; n < m; n++) {
                             for (int o = 0; o < lx; o++) {
-                                int p = mappedView.data().getInt(j + (o + n * lx) * texture.getFormat().pixelSize());
+                                int p = mappedView.data().getInt(jx + (o + n * lx) * texture.getFormat().pixelSize());
                                 nativeImage.setColor(o, n, colorFunction.applyAsInt(p));
                             }
                         }
@@ -91,22 +95,22 @@ public class TextureUtil {
                         LOGGER.debug("Unable to write: ", iOException);
                     }
 
-                    j += texture.getFormat().pixelSize() * lx * m;
+                    jx += texture.getFormat().pixelSize() * lx * m;
                 }
             }
 
             gpuBuffer.close();
         };
         AtomicInteger atomicInteger = new AtomicInteger();
-        int k = 0;
+        int j = 0;
 
-        for (int l = 0; l <= scales; l++) {
-            commandEncoder.copyTextureToBuffer(texture, gpuBuffer, k, () -> {
+        for (int k = 0; k <= scales; k++) {
+            commandEncoder.copyTextureToBuffer(texture, gpuBuffer, j, () -> {
                 if (atomicInteger.getAndIncrement() == scales) {
                     runnable.run();
                 }
-            }, l);
-            k += texture.getFormat().pixelSize() * texture.getWidth(l) * texture.getHeight(l);
+            }, k);
+            j += texture.getFormat().pixelSize() * texture.getWidth(k) * texture.getHeight(k);
         }
     }
 
@@ -167,15 +171,15 @@ public class TextureUtil {
         }
     }
 
-    public static void fillEmptyAreasWithDarkColor(NativeImage nativeImage) {
-        int i = nativeImage.getWidth();
-        int j = nativeImage.getHeight();
+    public static void fillEmptyAreasWithDarkColor(NativeImage image) {
+        int i = image.getWidth();
+        int j = image.getHeight();
         int k = Colors.WHITE;
         int l = Integer.MAX_VALUE;
 
         for (int m = 0; m < i; m++) {
             for (int n = 0; n < j; n++) {
-                int o = nativeImage.getColorArgb(m, n);
+                int o = image.getColorArgb(m, n);
                 int p = ColorHelper.getAlpha(o);
                 if (p != 0) {
                     int q = ColorHelper.getRed(o);
@@ -197,9 +201,9 @@ public class TextureUtil {
 
         for (int y = 0; y < i; y++) {
             for (int z = 0; z < j; z++) {
-                int ab = nativeImage.getColorArgb(y, z);
+                int ab = image.getColorArgb(y, z);
                 if (ColorHelper.getAlpha(ab) == 0) {
-                    nativeImage.setColorArgb(y, z, x);
+                    image.setColorArgb(y, z, x);
                 }
             }
         }

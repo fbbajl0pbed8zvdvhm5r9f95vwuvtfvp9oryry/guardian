@@ -11,6 +11,7 @@ import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -43,6 +44,8 @@ public class HorseEntity extends AbstractHorseEntity {
 
     public HorseEntity(EntityType<? extends HorseEntity> entityType, World world) {
         super(entityType, world);
+        this.setPathfindingPenalty(PathNodeType.DANGER_OTHER, -1.0F);
+        this.setPathfindingPenalty(PathNodeType.DAMAGE_OTHER, -1.0F);
     }
 
     @Override

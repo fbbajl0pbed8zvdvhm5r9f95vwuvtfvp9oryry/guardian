@@ -154,8 +154,8 @@ public class TextureManager implements ResourceReloader, AutoCloseable {
             if (texture instanceof DynamicTexture dynamicTexture) {
                 try {
                     dynamicTexture.save(id, path);
-                } catch (IOException iOException) {
-                    LOGGER.error("Failed to dump texture {}", id, iOException);
+                } catch (Exception exception) {
+                    LOGGER.error("Failed to dump texture {}", id, exception);
                 }
             }
         });

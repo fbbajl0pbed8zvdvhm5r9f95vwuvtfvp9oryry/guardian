@@ -23,7 +23,7 @@ public class GlGpuBuffer extends GpuBuffer {
         @Nullable Supplier<String> debugLabelSupplier,
         BufferManager bufferManager,
         @GpuBuffer.Usage int usage,
-        int size,
+        long size,
         int id,
         @Nullable ByteBuffer backingBuffer
     ) {
@@ -32,7 +32,8 @@ public class GlGpuBuffer extends GpuBuffer {
         this.bufferManager = bufferManager;
         this.id = id;
         this.backingBuffer = backingBuffer;
-        POOL.malloc(id, size);
+        int i = (int)Math.min(size, 2147483647L);
+        POOL.malloc(id, i);
     }
 
     @Override

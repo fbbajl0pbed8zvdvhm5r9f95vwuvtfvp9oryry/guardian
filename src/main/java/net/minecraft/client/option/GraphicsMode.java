@@ -57,7 +57,7 @@ public enum GraphicsMode implements StringIdentifiable {
                 this.applyOption(gameOptionsScreen, client.options.getEntityDistanceScaling(), 0.75);
                 this.applyOption(gameOptionsScreen, client.options.getMenuBackgroundBlurriness(), 2);
                 this.applyOption(gameOptionsScreen, client.options.getCloudRenderDistance(), 32);
-                this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), true);
+                this.applyOption(gameOptionsScreen, client.options.getCutoutLeaves(), false);
                 this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), false);
                 this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 5);
                 this.applyOption(gameOptionsScreen, client.options.getMaxAnisotropy(), 1);

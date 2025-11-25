@@ -184,5 +184,10 @@ public class ZombieNautilusEntity extends AbstractNautilusEntity {
     public boolean canBeLeashed() {
         return !this.hasAttackTarget() && !this.isControlledByMob();
     }
+
+    @Override
+    public boolean isBaby() {
+        return false;
+    }
 }
 

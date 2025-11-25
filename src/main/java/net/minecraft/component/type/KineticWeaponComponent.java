@@ -39,6 +39,7 @@ public record KineticWeaponComponent(
     Optional<RegistryEntry<SoundEvent>> sound,
     Optional<RegistryEntry<SoundEvent>> hitSound
 ) {
+    public static final int field_64687 = 10;
     public static final Codec<KineticWeaponComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Codecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeaponComponent::contactCooldownTicks),
@@ -92,11 +93,7 @@ public record KineticWeaponComponent(
     }
 
     public void playHitSound(Entity entity) {
-        this.hitSound
-            .ifPresent(
-                sound -> entity.getEntityWorld()
-                    .playSound(null, entity.getX(), entity.getY(), entity.getZ(), (RegistryEntry<SoundEvent>)sound, entity.getSoundCategory(), 1.0F, 1.0F)
-            );
+        this.hitSound.ifPresent(hitSound -> entity.getEntityWorld().playSoundFromEntityClient(entity, hitSound.value(), entity.getSoundCategory(), 1.0F, 1.0F));
     }
 
     public int getUseTicks() {
@@ -139,7 +136,6 @@ public record KineticWeaponComponent(
             }
 
             if (bl) {
-                this.playHitSound(user);
                 user.getEntityWorld().sendEntityStatus(user, EntityStatuses.KINETIC_ATTACK);
                 if (user instanceof ServerPlayerEntity serverPlayerEntity) {
                     Criteria.SPEAR_MOBS.trigger(serverPlayerEntity, user.getPiercedEntityCount(entityx -> entityx instanceof LivingEntity));

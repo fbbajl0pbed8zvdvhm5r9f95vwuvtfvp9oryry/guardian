@@ -20,7 +20,7 @@ import net.minecraft.client.gl.RenderPipelines;
 public class TracyFrameCapturer implements AutoCloseable {
     private static final int MAX_WIDTH = 320;
     private static final int MAX_HEIGHT = 180;
-    private static final int field_54254 = 4;
+    private static final long field_54254 = 4L;
     private int framebufferWidth;
     private int framebufferHeight;
     private int width;
@@ -38,9 +38,7 @@ public class TracyFrameCapturer implements AutoCloseable {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.texture = gpuDevice.createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, this.width, this.height, 1, 1);
         this.textureView = gpuDevice.createTextureView(this.texture);
-        this.buffer = gpuDevice.createBuffer(
-            () -> "Tracy Frame Capture buffer", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, this.width * this.height * 4
-        );
+        this.buffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4L);
     }
 
     private void resize(int framebufferWidth, int framebufferHeight) {
@@ -66,9 +64,7 @@ public class TracyFrameCapturer implements AutoCloseable {
             this.textureView.close();
             this.textureView = gpuDevice.createTextureView(this.texture);
             this.buffer.close();
-            this.buffer = gpuDevice.createBuffer(
-                () -> "Tracy Frame Capture buffer", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, framebufferWidth * framebufferHeight * 4
-            );
+            this.buffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, framebufferWidth * framebufferHeight * 4L);
         }
     }
 
@@ -92,7 +88,7 @@ public class TracyFrameCapturer implements AutoCloseable {
                 renderPass.draw(0, 3);
             }
 
-            commandEncoder.copyTextureToBuffer(this.texture, this.buffer, 0, () -> this.status = TracyFrameCapturer.Status.WAITING_FOR_UPLOAD, 0);
+            commandEncoder.copyTextureToBuffer(this.texture, this.buffer, 0L, () -> this.status = TracyFrameCapturer.Status.WAITING_FOR_UPLOAD, 0);
             this.offset = 0;
         }
     }

@@ -317,7 +317,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.baby = livingEntity.isBaby();
         livingEntityRenderState.touchingWater = livingEntity.isTouchingWater();
         livingEntityRenderState.usingRiptide = livingEntity.isUsingRiptide();
-        livingEntityRenderState.field_63974 = livingEntity.getTimeSinceLastKineticAttack(f);
+        livingEntityRenderState.timeSinceLastKineticAttack = livingEntity.getTimeSinceLastKineticAttack(f);
         livingEntityRenderState.hurt = livingEntity.hurtTime > 0 || livingEntity.deathTime > 0;
         ItemStack itemStack = livingEntity.getEquippedStack(EquipmentSlot.HEAD);
         if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock abstractSkullBlock) {

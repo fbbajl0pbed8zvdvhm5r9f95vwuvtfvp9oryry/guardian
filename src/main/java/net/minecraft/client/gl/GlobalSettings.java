@@ -16,8 +16,7 @@ import org.lwjgl.system.MemoryStack;
 @Environment(EnvType.CLIENT)
 public class GlobalSettings implements AutoCloseable {
     public static final int SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().putInt().get();
-    private final GpuBuffer buffer = RenderSystem.getDevice()
-        .createBuffer(() -> "Global Settings UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, SIZE);
+    private final GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Global Settings UBO", 136, SIZE);
 
     public void set(
         int width, int height, double glintStrength, long time, RenderTickCounter tickCounter, int menuBackgroundBlurriness, Camera camera, boolean bl

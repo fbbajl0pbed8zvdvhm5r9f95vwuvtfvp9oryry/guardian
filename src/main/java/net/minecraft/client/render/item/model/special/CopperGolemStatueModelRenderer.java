@@ -2,7 +2,6 @@ package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,18 +21,9 @@ import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRenderer {
+    private static final Direction field_64689 = Direction.SOUTH;
     private final CopperGolemStatueModel model;
     private final Identifier texture;
-    static final Map<CopperGolemStatueBlock.Pose, EntityModelLayer> POSE_TO_LAYER = Map.of(
-        CopperGolemStatueBlock.Pose.STANDING,
-        EntityModelLayers.COPPER_GOLEM,
-        CopperGolemStatueBlock.Pose.SITTING,
-        EntityModelLayers.COPPER_GOLEM_SITTING,
-        CopperGolemStatueBlock.Pose.STAR,
-        EntityModelLayers.COPPER_GOLEM_STAR,
-        CopperGolemStatueBlock.Pose.RUNNING,
-        EntityModelLayers.COPPER_GOLEM_RUNNING
-    );
 
     public CopperGolemStatueModelRenderer(CopperGolemStatueModel model, Identifier texture) {
         this.model = model;
@@ -42,18 +32,19 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int i) {
-        this.setAngles(matrices);
+        setAngles(matrices);
         queue.submitModel(this.model, Direction.SOUTH, matrices, RenderLayers.entityCutoutNoCull(this.texture), light, overlay, -1, null, i, null);
     }
 
     @Override
     public void collectVertices(Consumer<Vector3fc> consumer) {
         MatrixStack matrixStack = new MatrixStack();
-        this.setAngles(matrixStack);
+        setAngles(matrixStack);
+        this.model.setAngles(field_64689);
         this.model.getRootPart().collectVertices(matrixStack, consumer);
     }
 
-    private void setAngles(MatrixStack matrices) {
+    private static void setAngles(MatrixStack matrices) {
         matrices.translate(0.5F, 1.5F, 0.5F);
         matrices.scale(-1.0F, -1.0F, 1.0F);
     }
@@ -79,10 +70,17 @@ public class CopperGolemStatueModelRenderer implements SimpleSpecialModelRendere
 
         @Override
         public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakeContext context) {
-            CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(
-                context.entityModelSet().getModelPart(CopperGolemStatueModelRenderer.POSE_TO_LAYER.get(this.pose))
-            );
+            CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(context.entityModelSet().getModelPart(getLayer(this.pose)));
             return new CopperGolemStatueModelRenderer(copperGolemStatueModel, this.texture);
+        }
+
+        private static EntityModelLayer getLayer(CopperGolemStatueBlock.Pose pose) {
+            return switch (pose) {
+                case STANDING -> EntityModelLayers.COPPER_GOLEM;
+                case SITTING -> EntityModelLayers.COPPER_GOLEM_SITTING;
+                case STAR -> EntityModelLayers.COPPER_GOLEM_STAR;
+                case RUNNING -> EntityModelLayers.COPPER_GOLEM_RUNNING;
+            };
         }
     }
 }

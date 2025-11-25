@@ -70,16 +70,16 @@ public class FeatureUpdater implements ChunkUpdater {
     private final boolean needsUpdate;
     private final Map<String, Long2ObjectMap<NbtCompound>> featureIdToChunkNbt = Maps.newHashMap();
     private final Map<String, ChunkUpdateState> updateStates = Maps.newHashMap();
-    private final @Nullable PersistentStateManager field_64684;
+    private final @Nullable PersistentStateManager persistentStateManager;
     private final List<String> oldNames;
     private final List<String> newNames;
     private final DataFixer dataFixer;
-    private boolean field_64685;
+    private boolean initialized;
 
-    public FeatureUpdater(@Nullable PersistentStateManager persistentStateManager, List<String> list, List<String> list2, DataFixer dataFixer) {
-        this.field_64684 = persistentStateManager;
-        this.oldNames = list;
-        this.newNames = list2;
+    public FeatureUpdater(@Nullable PersistentStateManager persistentStateManager, List<String> oldNames, List<String> newNames, DataFixer dataFixer) {
+        this.persistentStateManager = persistentStateManager;
+        this.oldNames = oldNames;
+        this.newNames = newNames;
         this.dataFixer = dataFixer;
         boolean bl = false;
 
@@ -109,8 +109,8 @@ public class FeatureUpdater implements ChunkUpdater {
 
     @Override
     public NbtCompound applyFix(NbtCompound chunkNbt) {
-        if (!this.field_64685) {
-            this.init(this.field_64684);
+        if (!this.initialized && this.persistentStateManager != null) {
+            this.init(this.persistentStateManager);
         }
 
         int i = NbtHelper.getDataVersion(chunkNbt);
@@ -202,8 +202,8 @@ public class FeatureUpdater implements ChunkUpdater {
         return nbt;
     }
 
-    private void init(@Nullable PersistentStateManager persistentStateManager) {
-        if (persistentStateManager != null) {
+    private synchronized void init(PersistentStateManager persistentStateManager) {
+        if (!this.initialized) {
             for (String string : this.oldNames) {
                 NbtCompound nbtCompound = new NbtCompound();
 
@@ -247,7 +247,7 @@ public class FeatureUpdater implements ChunkUpdater {
                 }
             }
 
-            this.field_64685 = true;
+            this.initialized = true;
         }
     }
 

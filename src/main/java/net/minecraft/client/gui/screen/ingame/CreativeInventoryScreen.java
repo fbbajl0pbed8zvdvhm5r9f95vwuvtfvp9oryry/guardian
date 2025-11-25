@@ -746,7 +746,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         context.drawTexture(
             RenderPipelines.GUI_TEXTURED, selectedTab.getTexture(), this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256
         );
-        if (this.isClickInScrollbar(mouseX, mouseY)) {
+        if (this.isClickInScrollbar(mouseX, mouseY) && this.hasScrollbar()) {
             context.setCursor(this.scrolling ? StandardCursors.RESIZE_NS : StandardCursors.POINTING_HAND);
         }
 

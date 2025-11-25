@@ -126,7 +126,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements DynamicTextur
             try {
                 Files.createDirectories(path);
                 this.save(this.id, path);
-            } catch (IOException iOException) {
+            } catch (Exception exception) {
                 LOGGER.warn("Failed to dump atlas contents to {}", path);
             }
         }

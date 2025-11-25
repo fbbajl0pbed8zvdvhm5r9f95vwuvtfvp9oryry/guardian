@@ -235,8 +235,8 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.Usage int usage, int size) {
-        if (size <= 0) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, @GpuBuffer.Usage int usage, long size) {
+        if (size <= 0L) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         }
 

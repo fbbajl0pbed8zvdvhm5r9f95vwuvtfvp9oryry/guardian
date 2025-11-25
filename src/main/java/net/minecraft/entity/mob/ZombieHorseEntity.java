@@ -12,6 +12,7 @@ import net.minecraft.entity.Leashable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
+import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -46,6 +47,8 @@ public class ZombieHorseEntity extends AbstractHorseEntity {
 
     public ZombieHorseEntity(EntityType<? extends ZombieHorseEntity> entityType, World world) {
         super(entityType, world);
+        this.setPathfindingPenalty(PathNodeType.DANGER_OTHER, -1.0F);
+        this.setPathfindingPenalty(PathNodeType.DAMAGE_OTHER, -1.0F);
     }
 
     public static DefaultAttributeContainer.Builder createZombieHorseAttributes() {

@@ -53,7 +53,7 @@ public record AttackRangeComponent(float minRange, float maxRange, float hitboxM
 
     public HitResult getHitResult(Entity entity, float tickProgress, Predicate<Entity> hitPredicate) {
         Either<BlockHitResult, Collection<EntityHitResult>> either = ProjectileUtil.collectPiercingCollisions(
-            entity, this, hitPredicate, RaycastContext.ShapeType.OUTLINE
+            entity, this.withRangeForEntity(entity), hitPredicate, RaycastContext.ShapeType.OUTLINE
         );
         if (either.left().isPresent()) {
             return either.left().get();
@@ -81,12 +81,20 @@ public record AttackRangeComponent(float minRange, float maxRange, float hitboxM
         return BlockHitResult.createMissed(vec3d3, Direction.getFacing(vec3d2), BlockPos.ofFloored(vec3d3));
     }
 
-    public double getEffectiveMinRange(Entity entity) {
+    public float getEffectiveMinRange(Entity entity) {
         return entity instanceof PlayerEntity ? this.minRange : this.minRange * this.mobFactor;
     }
 
-    public double getEffectiveMaxRange(Entity entity) {
-        return entity instanceof PlayerEntity ? this.maxRange : this.maxRange * this.mobFactor;
+    public float getEffectiveMaxRange(Entity entity) {
+        if (entity instanceof PlayerEntity playerEntity) {
+            return playerEntity.isCreative() ? this.maxRange + 2.0F : this.maxRange;
+        } else {
+            return this.maxRange * this.mobFactor;
+        }
+    }
+
+    public AttackRangeComponent withRangeForEntity(Entity entiy) {
+        return new AttackRangeComponent(this.getEffectiveMinRange(entiy), this.getEffectiveMaxRange(entiy), this.hitboxMargin, this.mobFactor);
     }
 
     public boolean isWithinRange(LivingEntity entity, Vec3d pos) {

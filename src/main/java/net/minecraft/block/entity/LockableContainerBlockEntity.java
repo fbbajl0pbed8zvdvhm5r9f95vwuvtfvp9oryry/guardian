@@ -65,15 +65,17 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
 
     protected abstract Text getContainerName();
 
-    public boolean checkUnlocked(PlayerEntity playerEntity) {
-        return this.lock.method_76770(playerEntity);
+    public boolean checkUnlocked(PlayerEntity player) {
+        return this.lock.checkUnlocked(player);
     }
 
-    public static void method_76772(Vec3d vec3d, PlayerEntity playerEntity, Text text) {
-        World world = playerEntity.getEntityWorld();
-        playerEntity.sendMessage(Text.translatable("container.isLocked", text), true);
+    public static void handleLocked(Vec3d containerPos, PlayerEntity player, Text name) {
+        World world = player.getEntityWorld();
+        player.sendMessage(Text.translatable("container.isLocked", name), true);
         if (!world.isClient()) {
-            world.playSound(null, vec3d.getX(), vec3d.getY(), vec3d.getZ(), SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound(
+                null, containerPos.getX(), containerPos.getY(), containerPos.getZ(), SoundEvents.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1.0F, 1.0F
+            );
         }
     }
 
@@ -139,7 +141,7 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
             return this.createScreenHandler(syncId, playerInventory);
         }
 
-        method_76772(this.getPos().toCenterPos(), player, this.getDisplayName());
+        handleLocked(this.getPos().toCenterPos(), player, this.getDisplayName());
         return null;
     }
 

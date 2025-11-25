@@ -46,6 +46,7 @@ import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.type.DeathProtectionComponent;
 import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.component.type.KineticWeaponComponent;
 import net.minecraft.component.type.WeaponComponent;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -2107,7 +2108,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     public void handleStatus(byte status) {
         switch (status) {
             case 2:
-                this.lastKineticAttackTime = this.getEntityWorld().getTime();
+                this.playKineticHitSound();
                 break;
             case 3:
                 SoundEvent soundEvent = this.getDeathSound();
@@ -2200,6 +2201,16 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             double e = this.random.nextTriangular(0.0, 1.0);
             double f = this.random.nextTriangular(0.0, 1.0);
             this.getEntityWorld().addParticleClient(ParticleTypes.BUBBLE, this.getX() + d, this.getY() + e, this.getZ() + f, vec3d.x, vec3d.y, vec3d.z);
+        }
+    }
+
+    private void playKineticHitSound() {
+        if (this.getEntityWorld().getTime() - this.lastKineticAttackTime > 10L) {
+            this.lastKineticAttackTime = this.getEntityWorld().getTime();
+            KineticWeaponComponent kineticWeaponComponent = this.activeItemStack.get(DataComponentTypes.KINETIC_WEAPON);
+            if (kineticWeaponComponent != null) {
+                kineticWeaponComponent.playHitSound(this);
+            }
         }
     }
 

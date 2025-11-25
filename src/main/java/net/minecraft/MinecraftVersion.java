@@ -24,7 +24,7 @@ public class MinecraftVersion {
 
     public static GameVersion create(String id, String name, boolean stable) {
         return new GameVersion.Impl(
-            id, name, new SaveVersion(4664, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(75, 0), PackVersion.of(94, 0), new Date(), stable
+            id, name, new SaveVersion(4665, "main"), SharedConstants.getProtocolVersion(), PackVersion.of(75, 0), PackVersion.of(94, 0), new Date(), stable
         );
     }
 

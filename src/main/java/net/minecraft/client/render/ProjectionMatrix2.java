@@ -26,10 +26,8 @@ public class ProjectionMatrix2 implements AutoCloseable {
         this.farZ = farZ;
         this.invertY = invertY;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.buffer = gpuDevice.createBuffer(
-            () -> "Projection matrix UBO " + name, GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, RenderSystem.PROJECTION_MATRIX_UBO_SIZE
-        );
-        this.slice = this.buffer.slice(0, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+        this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + name, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+        this.slice = this.buffer.slice(0L, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
     }
 
     public GpuBufferSlice set(float width, float height) {

@@ -147,6 +147,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
     private static final int field_57731 = 0;
     private static final boolean field_57723 = false;
     private static final int field_57724 = 0;
+    public static final float field_64686 = 2.0F;
     final PlayerInventory inventory;
     protected EnderChestInventory enderChestInventory = new EnderChestInventory();
     public final PlayerScreenHandler playerScreenHandler;
@@ -1036,7 +1037,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
                             this.doSweepingAttack(target, f, damageSource, g);
                         }
 
-                        this.addAttackParticlesAndSounds(target, bl4, bl5, bl, h);
+                        this.addAttackParticlesAndSounds(target, bl4, bl5, bl, false, h);
                         this.onAttacking(target);
                         this.onTargetDamaged(target, itemStack, damageSource, true);
                         this.handleAttackDamage(target, j);
@@ -1097,13 +1098,13 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
         return false;
     }
 
-    private void addAttackParticlesAndSounds(Entity target, boolean criticalHit, boolean sweeping, boolean cooldownPassed, float enchantDamage) {
+    private void addAttackParticlesAndSounds(Entity target, boolean criticalHit, boolean sweeping, boolean cooldownPassed, boolean pierce, float enchantDamage) {
         if (criticalHit) {
             this.playAttackSound(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT);
             this.addCritParticles(target);
         }
 
-        if (!criticalHit && !sweeping) {
+        if (!criticalHit && !sweeping && !pierce) {
             this.playAttackSound(cooldownPassed ? SoundEvents.ENTITY_PLAYER_ATTACK_STRONG : SoundEvents.ENTITY_PLAYER_ATTACK_WEAK);
         }
 
@@ -1271,7 +1272,7 @@ public abstract class PlayerEntity extends PlayerLikeEntity implements Container
             return false;
         }
 
-        this.addAttackParticlesAndSounds(target, false, false, dealDamage, f);
+        this.addAttackParticlesAndSounds(target, false, false, dealDamage, true, f);
         this.onAttacking(target);
         this.onTargetDamaged(target, itemStack, damageSource, bl);
         this.handleAttackDamage(target, h);

@@ -58,7 +58,7 @@ public class Lancing {
             int i = arm == Arm.RIGHT ? 1 : -1;
             float j = 1.0F - Easing.outBack(1.0F - record.raiseProgress());
             float k = 0.125F;
-            float l = method_75916(armedEntityRenderState.field_63974);
+            float l = method_75916(armedEntityRenderState.timeSinceLastKineticAttack);
             matrixStack.translate(0.0, -l * 0.4, -kineticWeaponComponent.forwardMovement() * (j - record.raiseBackProgress()) + l);
             matrixStack.multiply(
                 RotationAxis.NEGATIVE_X.rotationDegrees(70.0F * (record.raiseProgress() - record.raiseBackProgress()) - 40.0F * (g - h)),
@@ -98,7 +98,7 @@ public class Lancing {
     }
 
     private static float method_75916(float f) {
-        return f >= 10.0F ? 0.0F : 0.4F * (Easing.outQuart(method_75390(f, 1.0F, 3.0F)) - Easing.inOutSine(method_75390(f, 3.0F, 10.0F)));
+        return 0.4F * (Easing.outQuart(method_75390(f, 1.0F, 3.0F)) - Easing.inOutSine(method_75390(f, 3.0F, 10.0F)));
     }
 
     public static void method_75396(float f, MatrixStack matrixStack, float g, Arm arm, ItemStack itemStack) {
@@ -126,13 +126,7 @@ public class Lancing {
             matrixStack.multiply(
                 RotationAxis.NEGATIVE_Y
                     .rotationDegrees(
-                        i
-                            * (
-                                -90.0F * method_75390(record.raiseProgress(), 0.5F, 0.55F)
-                                    + 60.0F * record.swayProgress()
-                                    + 30.0F * record.raiseBackProgress()
-                                    + 2.0F * record.swayScaleSlow()
-                            )
+                        i * (-90.0F * method_75390(record.raiseProgress(), 0.5F, 0.55F) + 90.0F * record.swayProgress() + 2.0F * record.swayScaleSlow())
                     ),
                 i * 0.15F,
                 0.0F,

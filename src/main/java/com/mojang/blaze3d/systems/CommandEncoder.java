@@ -54,10 +54,10 @@ public interface CommandEncoder {
 
     void writeToTexture(GpuTexture target, ByteBuffer buf, NativeImage.Format format, int mipLevel, int depth, int offsetX, int offsetY, int width, int height);
 
-    void copyTextureToBuffer(GpuTexture source, GpuBuffer target, int offset, Runnable dataUploadedCallback, int mipLevel);
+    void copyTextureToBuffer(GpuTexture source, GpuBuffer target, long offset, Runnable dataUploadedCallback, int mipLevel);
 
     void copyTextureToBuffer(
-        GpuTexture source, GpuBuffer target, int offset, Runnable dataUploadedCallback, int mipLevel, int intoX, int intoY, int width, int height
+        GpuTexture source, GpuBuffer target, long offset, Runnable dataUploadedCallback, int mipLevel, int intoX, int intoY, int width, int height
     );
 
     void copyTextureToTexture(GpuTexture source, GpuTexture target, int mipLevel, int intoX, int intoY, int sourceX, int sourceY, int width, int height);

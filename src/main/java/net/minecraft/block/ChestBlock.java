@@ -104,7 +104,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
                         Direction direction = ChestBlock.getFacing(chestBlockEntity.getCachedState());
                         Vec3d vec3d = chestBlockEntity.getPos().toCenterPos();
                         Vec3d vec3d2 = vec3d.add(direction.getOffsetX() / 2.0, 0.0, direction.getOffsetZ() / 2.0);
-                        LockableContainerBlockEntity.method_76772(vec3d2, player, this.getDisplayName());
+                        LockableContainerBlockEntity.handleLocked(vec3d2, player, this.getDisplayName());
                         return null;
                     }
                 }

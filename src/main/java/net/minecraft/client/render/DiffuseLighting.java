@@ -24,14 +24,12 @@ public class DiffuseLighting implements AutoCloseable {
     private static final Vector3f INVENTORY_DIFFUSION_LIGHT_1 = new Vector3f(-0.2F, -1.0F, 0.0F).normalize();
     public static final int UBO_SIZE = new Std140SizeCalculator().putVec3().putVec3().get();
     private final GpuBuffer buffer;
-    private final int roundedUboSize;
+    private final long roundedUboSize;
 
     public DiffuseLighting() {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.roundedUboSize = MathHelper.roundUpToMultiple(UBO_SIZE, gpuDevice.getUniformOffsetAlignment());
-        this.buffer = gpuDevice.createBuffer(
-            () -> "Lighting UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, this.roundedUboSize * DiffuseLighting.Type.values().length
-        );
+        this.buffer = gpuDevice.createBuffer(() -> "Lighting UBO", 136, this.roundedUboSize * DiffuseLighting.Type.values().length);
         Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
         this.updateBuffer(
             DiffuseLighting.Type.ITEMS_FLAT,

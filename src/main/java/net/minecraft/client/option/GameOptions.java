@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -173,11 +174,7 @@ public class GameOptions {
         new SimpleOption.ValidatingIntSliderCallbacks(2, 128, true),
         128,
         value -> {
-            WorldRenderer worldRenderer = MinecraftClient.getInstance().worldRenderer;
-            if (worldRenderer != null) {
-                worldRenderer.getCloudRenderer().scheduleTerrainUpdate();
-            }
-
+            refreshWorldRenderer(worldRenderer -> worldRenderer.getCloudRenderer().scheduleTerrainUpdate());
             this.onChangeGraphicsOption();
         }
     );
@@ -193,7 +190,7 @@ public class GameOptions {
     private static final Text CUTOUT_LEAVES_TOOLTIP = Text.translatable("options.cutoutLeaves.tooltip");
     private final SimpleOption<Boolean> cutoutLeaves = SimpleOption.ofBoolean(
         "options.cutoutLeaves", SimpleOption.constantTooltip(CUTOUT_LEAVES_TOOLTIP), true, boolean_ -> {
-            MinecraftClient.getInstance().worldRenderer.reload();
+            refreshWorldRenderer(WorldRenderer::reload);
             this.onChangeGraphicsOption();
         }
     );
@@ -207,13 +204,13 @@ public class GameOptions {
             if (value && videoWarningManager.canWarn()) {
                 videoWarningManager.scheduleWarning();
             } else {
-                minecraftClient.worldRenderer.reload();
+                refreshWorldRenderer(WorldRenderer::reload);
                 this.onChangeGraphicsOption();
             }
         }
     );
     private final SimpleOption<Boolean> ao = SimpleOption.ofBoolean("options.ao", true, value -> {
-        MinecraftClient.getInstance().worldRenderer.reload();
+        refreshWorldRenderer(WorldRenderer::reload);
         this.onChangeGraphicsOption();
     });
     private static final Text CHUNK_FADE_TOOLTIP = Text.translatable("options.chunkFade.tooltip");
@@ -412,10 +409,7 @@ public class GameOptions {
         2,
         value -> {
             this.onChangeGraphicsOption();
-            WorldRenderer worldRenderer = MinecraftClient.getInstance().worldRenderer;
-            if (worldRenderer != null) {
-                worldRenderer.refreshTerrainSampler();
-            }
+            refreshWorldRenderer(WorldRenderer::refreshTerrainSampler);
         }
     );
     private static final Text TEXTURE_FILTERING_NONE_TOOLTIP = Text.translatable("options.textureFiltering.none.tooltip");
@@ -435,10 +429,7 @@ public class GameOptions {
         TextureFilteringMode.NONE,
         textureFilteringMode -> {
             this.onChangeGraphicsOption();
-            WorldRenderer worldRenderer = MinecraftClient.getInstance().worldRenderer;
-            if (worldRenderer != null) {
-                worldRenderer.refreshTerrainSampler();
-            }
+            refreshWorldRenderer(WorldRenderer::refreshTerrainSampler);
         }
     );
     private boolean useNativeTransport = true;
@@ -456,7 +447,7 @@ public class GameOptions {
         int i = value * 2 + 1;
         return getGenericValueText(optionText, Text.translatable("options.biomeBlendRadius." + i));
     }, new SimpleOption.ValidatingIntSliderCallbacks(0, 7, false), 2, value -> {
-        MinecraftClient.getInstance().worldRenderer.reload();
+        refreshWorldRenderer(WorldRenderer::reload);
         this.onChangeGraphicsOption();
     });
     private final SimpleOption<Double> mouseWheelSensitivity = new SimpleOption<>(
@@ -870,7 +861,7 @@ public class GameOptions {
         new SimpleOption.ValidatingIntSliderCallbacks(30, 110),
         Codec.DOUBLE.xmap(value -> (int)(value * 40.0 + 70.0), value -> (value.intValue() - 70.0) / 40.0),
         70,
-        value -> MinecraftClient.getInstance().worldRenderer.scheduleTerrainUpdate()
+        value -> refreshWorldRenderer(WorldRenderer::scheduleTerrainUpdate)
     );
     private static final Text TELEMETRY_TOOLTIP = Text.translatable(
         "options.telemetry.button.tooltip", Text.translatable("options.telemetry.state.minimal"), Text.translatable("options.telemetry.state.all")
@@ -1032,6 +1023,13 @@ public class GameOptions {
     );
     public boolean syncChunkWrites;
     public boolean startedCleanly = true;
+
+    private static void refreshWorldRenderer(Consumer<WorldRenderer> refresher) {
+        WorldRenderer worldRenderer = MinecraftClient.getInstance().worldRenderer;
+        if (worldRenderer != null) {
+            refresher.accept(worldRenderer);
+        }
+    }
 
     public SimpleOption<Boolean> getMonochromeLogo() {
         return this.monochromeLogo;
@@ -1503,12 +1501,8 @@ public class GameOptions {
             (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
             new SimpleOption.ValidatingIntSliderCallbacks(2, bl ? 32 : 16, false),
             12,
-            integer -> {
-                WorldRenderer worldRenderer = client.worldRenderer;
-                if (worldRenderer != null) {
-                    worldRenderer.scheduleTerrainUpdate();
-                }
-
+            value -> {
+                refreshWorldRenderer(WorldRenderer::scheduleTerrainUpdate);
                 this.onChangeGraphicsOption();
             }
         );
@@ -1518,7 +1512,7 @@ public class GameOptions {
             (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
             new SimpleOption.ValidatingIntSliderCallbacks(SharedConstants.ALLOW_LOW_SIM_DISTANCE ? 2 : 5, bl ? 32 : 16, false),
             12,
-            integer -> this.onChangeGraphicsOption()
+            value -> this.onChangeGraphicsOption()
         );
         this.syncChunkWrites = Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS;
         this.load();
