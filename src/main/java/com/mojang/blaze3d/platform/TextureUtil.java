@@ -58,53 +58,57 @@ public class TextureUtil {
 
     public static void writeAsPNG(Path path, String string, GpuTexture gpuTexture, int i, IntUnaryOperator intUnaryOperator) {
         RenderSystem.assertOnRenderThread();
-        int j = 0;
+        long l = 0L;
 
-        for (int k = 0; k <= i; k++) {
-            j += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(k) * gpuTexture.getHeight(k);
+        for (int j = 0; j <= i; j++) {
+            l += (long)gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(j) * gpuTexture.getHeight(j);
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", 9, j);
+        if (l > 2147483647L) {
+            throw new IllegalArgumentException("Exporting textures larger than 2GB is not supported");
+        }
+
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", 9, l);
         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         Runnable runnable = () -> {
             try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
-                int jx = 0;
+                int j = 0;
 
-                for (int k = 0; k <= i; k++) {
-                    int lx = gpuTexture.getWidth(k);
-                    int mx = gpuTexture.getHeight(k);
+                for (int kx = 0; kx <= i; kx++) {
+                    int lx = gpuTexture.getWidth(kx);
+                    int mx = gpuTexture.getHeight(kx);
 
                     try (NativeImage nativeImage = new NativeImage(lx, mx, false)) {
                         for (int n = 0; n < mx; n++) {
                             for (int o = 0; o < lx; o++) {
-                                int p = mappedView.data().getInt(jx + (o + n * lx) * gpuTexture.getFormat().pixelSize());
+                                int p = mappedView.data().getInt(j + (o + n * lx) * gpuTexture.getFormat().pixelSize());
                                 nativeImage.setPixelABGR(o, n, intUnaryOperator.applyAsInt(p));
                             }
                         }
 
-                        Path path2 = path.resolve(string + "_" + k + ".png");
+                        Path path2 = path.resolve(string + "_" + kx + ".png");
                         nativeImage.writeToFile(path2);
                         LOGGER.debug("Exported png to: {}", path2.toAbsolutePath());
                     } catch (IOException iOException) {
                         LOGGER.debug("Unable to write: ", iOException);
                     }
 
-                    jx += gpuTexture.getFormat().pixelSize() * lx * mx;
+                    j += gpuTexture.getFormat().pixelSize() * lx * mx;
                 }
             }
 
             gpuBuffer.close();
         };
         AtomicInteger atomicInteger = new AtomicInteger();
-        int l = 0;
+        int k = 0;
 
         for (int m = 0; m <= i; m++) {
-            commandEncoder.copyTextureToBuffer(gpuTexture, gpuBuffer, l, () -> {
+            commandEncoder.copyTextureToBuffer(gpuTexture, gpuBuffer, k, () -> {
                 if (atomicInteger.getAndIncrement() == i) {
                     runnable.run();
                 }
             }, m);
-            l += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(m) * gpuTexture.getHeight(m);
+            k += gpuTexture.getFormat().pixelSize() * gpuTexture.getWidth(m) * gpuTexture.getHeight(m);
         }
     }
 

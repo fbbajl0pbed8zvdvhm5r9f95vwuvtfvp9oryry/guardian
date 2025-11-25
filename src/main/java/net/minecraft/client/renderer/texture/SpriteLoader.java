@@ -36,18 +36,14 @@ public class SpriteLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Identifier location;
     private final int maxSupportedTextureSize;
-    private final int minWidth;
-    private final int minHeight;
 
-    public SpriteLoader(Identifier identifier, int i, int j, int k) {
+    public SpriteLoader(Identifier identifier, int i) {
         this.location = identifier;
         this.maxSupportedTextureSize = i;
-        this.minWidth = j;
-        this.minHeight = k;
     }
 
     public static SpriteLoader create(TextureAtlas textureAtlas) {
-        return new SpriteLoader(textureAtlas.location(), textureAtlas.maxSupportedTextureSize(), textureAtlas.getWidth(), textureAtlas.getHeight());
+        return new SpriteLoader(textureAtlas.location(), textureAtlas.maxSupportedTextureSize());
     }
 
     private SpriteLoader.Preparations stitch(List<SpriteContents> list, int i, Executor executor) {
@@ -107,8 +103,8 @@ public class SpriteLoader {
                 throw new ReportedException(crashReport);
             }
 
-            int s = Math.max(stitcher.getWidth(), this.minWidth);
-            int t = Math.max(stitcher.getHeight(), this.minHeight);
+            int s = stitcher.getWidth();
+            int t = stitcher.getHeight();
             Map<Identifier, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, s, t);
             TextureAtlasSprite textureAtlasSprite = map.get(MissingTextureAtlasSprite.getLocation());
             CompletableFuture<Void> completableFuture = CompletableFuture.runAsync(

@@ -98,7 +98,7 @@ public class GlRenderPass implements RenderPass {
     @Override
     public void setUniform(String string, GpuBufferSlice gpuBufferSlice) {
         int i = this.encoder.getDevice().getUniformOffsetAlignment();
-        if (gpuBufferSlice.offset() % i > 0) {
+        if (gpuBufferSlice.offset() % i > 0L) {
             throw new IllegalArgumentException("Uniform buffer offset must be aligned to " + i);
         }
 

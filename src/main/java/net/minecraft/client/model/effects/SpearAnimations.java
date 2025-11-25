@@ -64,7 +64,7 @@ public class SpearAnimations {
             int i = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
             float j = 1.0F - Ease.outBack(1.0F - useParams.raiseProgress());
             float k = 0.125F;
-            float l = hitFeedbackAmount(armedEntityRenderState.ticksSinceEnemyHit);
+            float l = hitFeedbackAmount(armedEntityRenderState.ticksSinceKineticHitFeedback);
             poseStack.translate(0.0, -l * 0.4, -kineticWeapon.forwardMovement() * (j - useParams.raiseBackProgress()) + l);
             poseStack.rotateAround(
                 Axis.XN.rotationDegrees(70.0F * (useParams.raiseProgress() - useParams.raiseBackProgress()) - 40.0F * (g - h)), 0.0F, -0.03125F, 0.125F
@@ -99,7 +99,7 @@ public class SpearAnimations {
     }
 
     private static float hitFeedbackAmount(float f) {
-        return f >= 10.0F ? 0.0F : 0.4F * (Ease.outQuart(progress(f, 1.0F, 3.0F)) - Ease.inOutSine(progress(f, 3.0F, 10.0F)));
+        return 0.4F * (Ease.outQuart(progress(f, 1.0F, 3.0F)) - Ease.inOutSine(progress(f, 3.0F, 10.0F)));
     }
 
     public static void firstPersonUse(float f, PoseStack poseStack, float g, HumanoidArm humanoidArm, ItemStack itemStack) {
@@ -133,13 +133,7 @@ public class SpearAnimations {
             poseStack.rotateAround(
                 Axis.YN
                     .rotationDegrees(
-                        i
-                            * (
-                                -90.0F * progress(useParams.raiseProgress(), 0.5F, 0.55F)
-                                    + 60.0F * useParams.swayProgress()
-                                    + 30.0F * useParams.raiseBackProgress()
-                                    + 2.0F * useParams.swayScaleSlow()
-                            )
+                        i * (-90.0F * progress(useParams.raiseProgress(), 0.5F, 0.55F) + 90.0F * useParams.swayProgress() + 2.0F * useParams.swayScaleSlow())
                     ),
                 i * 0.15F,
                 0.0F,

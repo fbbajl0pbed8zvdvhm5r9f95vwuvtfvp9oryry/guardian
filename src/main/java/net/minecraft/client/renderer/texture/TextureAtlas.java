@@ -126,7 +126,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, TickableT
             try {
                 Files.createDirectories(path);
                 this.dumpContents(this.location, path);
-            } catch (IOException iOException) {
+            } catch (Exception exception) {
                 LOGGER.warn("Failed to dump atlas contents to {}", path);
             }
         }

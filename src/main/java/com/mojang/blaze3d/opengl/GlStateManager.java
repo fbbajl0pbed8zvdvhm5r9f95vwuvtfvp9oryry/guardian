@@ -220,9 +220,9 @@ public class GlStateManager {
         GL15.glBufferData(i, byteBuffer, j);
     }
 
-    public static void _glBufferSubData(int i, int j, ByteBuffer byteBuffer) {
+    public static void _glBufferSubData(int i, long l, ByteBuffer byteBuffer) {
         RenderSystem.assertOnRenderThread();
-        GL15.glBufferSubData(i, j, byteBuffer);
+        GL15.glBufferSubData(i, l, byteBuffer);
     }
 
     public static void _glBufferData(int i, long l, int j) {
@@ -230,9 +230,9 @@ public class GlStateManager {
         GL15.glBufferData(i, l, j);
     }
 
-    public static @Nullable ByteBuffer _glMapBufferRange(int i, int j, int k, int l) {
+    public static @Nullable ByteBuffer _glMapBufferRange(int i, long l, long m, int j) {
         RenderSystem.assertOnRenderThread();
-        return GL30.glMapBufferRange(i, j, k, l);
+        return GL30.glMapBufferRange(i, l, m, j);
     }
 
     public static void _glUnmapBuffer(int i) {

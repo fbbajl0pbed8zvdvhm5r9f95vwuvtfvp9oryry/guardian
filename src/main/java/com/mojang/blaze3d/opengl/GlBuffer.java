@@ -19,14 +19,15 @@ public class GlBuffer extends GpuBuffer {
     protected @Nullable ByteBuffer persistentBuffer;
 
     protected GlBuffer(
-        @Nullable Supplier<String> supplier, DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k, @Nullable ByteBuffer byteBuffer
+        @Nullable Supplier<String> supplier, DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, long l, int j, @Nullable ByteBuffer byteBuffer
     ) {
-        super(i, j);
+        super(i, l);
         this.label = supplier;
         this.dsa = directStateAccess;
-        this.handle = k;
+        this.handle = j;
         this.persistentBuffer = byteBuffer;
-        MEMORY_POOl.malloc(k, j);
+        int k = (int)Math.min(l, 2147483647L);
+        MEMORY_POOl.malloc(j, k);
     }
 
     @Override
