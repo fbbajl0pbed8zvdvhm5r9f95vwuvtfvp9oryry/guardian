@@ -76,14 +76,15 @@ public class Screenshot {
         }
 
         if (width % downscaleFactor == 0 && height % downscaleFactor == 0) {
-            GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, width * height * sourceTexture.getFormat().pixelSize());
+            GpuBuffer buffer = RenderSystem.getDevice()
+                .createBuffer(() -> "Screenshot buffer", 9, (long)width * height * sourceTexture.getFormat().pixelSize());
             CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
             RenderSystem.getDevice()
                 .createCommandEncoder()
                 .copyTextureToBuffer(
                     sourceTexture,
                     buffer,
-                    0,
+                    0L,
                     () -> {
                         try (GpuBuffer.MappedView read = commandEncoder.mapBuffer(buffer, true, false)) {
                             int outputHeight = height / downscaleFactor;

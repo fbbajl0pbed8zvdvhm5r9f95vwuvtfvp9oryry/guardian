@@ -38,7 +38,7 @@ public interface GpuDevice {
 
     GpuTextureView createTextureView(GpuTexture texture, int baseMipLevel, int mipLevels);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> label, @GpuBuffer.Usage int usage, int size);
+    GpuBuffer createBuffer(@Nullable Supplier<String> label, @GpuBuffer.Usage int usage, long size);
 
     GpuBuffer createBuffer(@Nullable Supplier<String> label, @GpuBuffer.Usage int usage, ByteBuffer data);
 

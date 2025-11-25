@@ -148,6 +148,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     private static final int DEFAULT_SCORE = 0;
     private static final boolean DEFAULT_IGNORE_FALL_DAMAGE_FROM_CURRENT_IMPULSE = false;
     private static final int DEFAULT_CURRENT_IMPULSE_CONTEXT_RESET_GRACE_TIME = 0;
+    public static final float CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER_VALUE = 2.0F;
     private final Inventory inventory;
     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer();
     public final InventoryMenu inventoryMenu;
@@ -1004,7 +1005,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                             this.doSweepAttack(entity, baseDamage, damageSource, attackStrengthScale);
                         }
 
-                        this.attackVisualEffects(entity, criticalAttack, sweepAttack, fullStrengthAttack, magicBoost);
+                        this.attackVisualEffects(entity, criticalAttack, sweepAttack, fullStrengthAttack, false, magicBoost);
                         this.setLastHurtMob(entity);
                         this.itemAttackInteraction(entity, attackingItemStack, damageSource, true);
                         this.damageStatsAndHearts(entity, oldLivingEntityHealth);
@@ -1066,14 +1067,19 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     private void attackVisualEffects(
-        final Entity entity, final boolean criticalAttack, final boolean sweepAttack, final boolean fullStrengthAttack, final float magicBoost
+        final Entity entity,
+        final boolean criticalAttack,
+        final boolean sweepAttack,
+        final boolean fullStrengthAttack,
+        final boolean stabAttack,
+        final float magicBoost
     ) {
         if (criticalAttack) {
             this.playServerSideSound(SoundEvents.PLAYER_ATTACK_CRIT);
             this.crit(entity);
         }
 
-        if (!criticalAttack && !sweepAttack) {
+        if (!criticalAttack && !sweepAttack && !stabAttack) {
             this.playServerSideSound(fullStrengthAttack ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK);
         }
 
@@ -1241,7 +1247,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             return false;
         }
 
-        this.attackVisualEffects(target, false, false, dealsDamage, magicBoost);
+        this.attackVisualEffects(target, false, false, dealsDamage, true, magicBoost);
         this.setLastHurtMob(target);
         this.itemAttackInteraction(target, weaponItem, damageSource, wasHurt);
         this.damageStatsAndHearts(target, oldLivingEntityHealth);

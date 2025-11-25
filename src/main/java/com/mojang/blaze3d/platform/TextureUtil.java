@@ -54,10 +54,14 @@ public class TextureUtil {
 
     public static void writeAsPNG(final Path dir, final String prefix, final GpuTexture texture, final int maxMipLevel, final IntUnaryOperator pixelModifier) {
         RenderSystem.assertOnRenderThread();
-        int bufferLength = 0;
+        long bufferLength = 0L;
 
         for (int i = 0; i <= maxMipLevel; i++) {
-            bufferLength += texture.getFormat().pixelSize() * texture.getWidth(i) * texture.getHeight(i);
+            bufferLength += (long)texture.getFormat().pixelSize() * texture.getWidth(i) * texture.getHeight(i);
+        }
+
+        if (bufferLength > 2147483647L) {
+            throw new IllegalArgumentException("Exporting textures larger than 2GB is not supported");
         }
 
         GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", 9, bufferLength);

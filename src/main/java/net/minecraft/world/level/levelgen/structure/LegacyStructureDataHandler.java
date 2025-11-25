@@ -111,7 +111,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
 
     @Override
     public CompoundTag applyFix(CompoundTag chunkTag) {
-        if (!this.cachesInitialized) {
+        if (!this.cachesInitialized && this.dimensionDataStorage != null) {
             this.populateCaches(this.dimensionDataStorage);
         }
 
@@ -204,8 +204,8 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
         return tag;
     }
 
-    private void populateCaches(final @Nullable DimensionDataStorage dimensionDataStorage) {
-        if (dimensionDataStorage != null) {
+    private synchronized void populateCaches(final DimensionDataStorage dimensionDataStorage) {
+        if (!this.cachesInitialized) {
             for (String legacyKey : this.legacyKeys) {
                 CompoundTag legacyData = new CompoundTag();
 

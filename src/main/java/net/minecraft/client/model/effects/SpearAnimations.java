@@ -64,7 +64,7 @@ public class SpearAnimations {
             int invert = arm == HumanoidArm.RIGHT ? 1 : -1;
             float raiseProgressModified = 1.0F - Ease.outBack(1.0F - params.raiseProgress());
             float itemInHandDepth = 0.125F;
-            float hitFeedback = hitFeedbackAmount(state.ticksSinceEnemyHit);
+            float hitFeedback = hitFeedbackAmount(state.ticksSinceKineticHitFeedback);
             poseStack.translate(0.0, -hitFeedback * 0.4, -kineticWeapon.forwardMovement() * (raiseProgressModified - params.raiseBackProgress()) + hitFeedback);
             poseStack.rotateAround(
                 Axis.XN.rotationDegrees(70.0F * (params.raiseProgress() - params.raiseBackProgress()) - 40.0F * (attack - retract)), 0.0F, -0.03125F, 0.125F
@@ -100,14 +100,12 @@ public class SpearAnimations {
         }
     }
 
-    private static float hitFeedbackAmount(final float ticksSinceEnemyHit) {
-        return ticksSinceEnemyHit >= 10.0F
-            ? 0.0F
-            : 0.4F * (Ease.outQuart(progress(ticksSinceEnemyHit, 1.0F, 3.0F)) - Ease.inOutSine(progress(ticksSinceEnemyHit, 3.0F, 10.0F)));
+    private static float hitFeedbackAmount(final float ticksSinceFeedbackStart) {
+        return 0.4F * (Ease.outQuart(progress(ticksSinceFeedbackStart, 1.0F, 3.0F)) - Ease.inOutSine(progress(ticksSinceFeedbackStart, 3.0F, 10.0F)));
     }
 
     public static void firstPersonUse(
-        final float ticksSinceEnemyHit, final PoseStack poseStack, final float timeHeld, final HumanoidArm arm, final ItemStack itemStack
+        final float ticksSinceKineticHitFeedback, final PoseStack poseStack, final float timeHeld, final HumanoidArm arm, final ItemStack itemStack
     ) {
         KineticWeapon kineticWeapon = itemStack.get(DataComponents.KINETIC_WEAPON);
         if (kineticWeapon != null) {
@@ -134,19 +132,13 @@ public class SpearAnimations {
             poseStack.rotateAround(
                 Axis.YN
                     .rotationDegrees(
-                        invert
-                            * (
-                                -90.0F * progress(params.raiseProgress(), 0.5F, 0.55F)
-                                    + 60.0F * params.swayProgress()
-                                    + 30.0F * params.raiseBackProgress()
-                                    + 2.0F * params.swayScaleSlow()
-                            )
+                        invert * (-90.0F * progress(params.raiseProgress(), 0.5F, 0.55F) + 90.0F * params.swayProgress() + 2.0F * params.swayScaleSlow())
                     ),
                 invert * 0.15F,
                 0.0F,
                 0.0F
             );
-            poseStack.translate(0.0F, -hitFeedbackAmount(ticksSinceEnemyHit), 0.0F);
+            poseStack.translate(0.0F, -hitFeedbackAmount(ticksSinceKineticHitFeedback), 0.0F);
         }
     }
 

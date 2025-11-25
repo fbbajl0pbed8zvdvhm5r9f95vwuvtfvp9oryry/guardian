@@ -19,7 +19,7 @@ public class PerspectiveProjectionMatrixBuffer implements AutoCloseable {
     public PerspectiveProjectionMatrixBuffer(final String name) {
         GpuDevice device = RenderSystem.getDevice();
         this.buffer = device.createBuffer(() -> "Projection matrix UBO " + name, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
-        this.bufferSlice = this.buffer.slice(0, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+        this.bufferSlice = this.buffer.slice(0L, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
     }
 
     public GpuBufferSlice getBuffer(final Matrix4f projectionMatrix) {

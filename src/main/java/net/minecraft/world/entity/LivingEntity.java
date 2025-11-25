@@ -103,6 +103,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.DeathProtection;
+import net.minecraft.world.item.component.KineticWeapon;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -248,7 +249,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     protected ItemStack useItem = ItemStack.EMPTY;
     protected int useItemRemaining;
     protected int fallFlyTicks;
-    private long lastEnemyHitTime = -2147483648L;
+    private long lastKineticHitFeedbackTime = -2147483648L;
     private BlockPos lastPos;
     private Optional<BlockPos> lastClimbablePos = Optional.empty();
     private @Nullable DamageSource lastDamageSource;
@@ -1998,7 +1999,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public void handleEntityEvent(final byte id) {
         switch (id) {
             case 2:
-                this.lastEnemyHitTime = this.level().getGameTime();
+                this.onKineticHit();
                 break;
             case 3:
                 SoundEvent deathSound = this.getDeathSound();
@@ -2066,8 +2067,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
-    public float getTicksSinceEnemyHit(final float partial) {
-        return this.lastEnemyHitTime < 0L ? 0.0F : (float)(this.level().getGameTime() - this.lastEnemyHitTime) + partial;
+    public float getTicksSinceLastKineticHitFeedback(final float partial) {
+        return this.lastKineticHitFeedbackTime < 0L ? 0.0F : (float)(this.level().getGameTime() - this.lastKineticHitFeedbackTime) + partial;
     }
 
     public void makePoofParticles() {
@@ -2090,6 +2091,16 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             double offsetZ = this.random.triangle(0.0, 1.0);
             this.level()
                 .addParticle(ParticleTypes.BUBBLE, this.getX() + offsetX, this.getY() + offsetY, this.getZ() + offsetZ, movement.x, movement.y, movement.z);
+        }
+    }
+
+    private void onKineticHit() {
+        if (this.level().getGameTime() - this.lastKineticHitFeedbackTime > 10L) {
+            this.lastKineticHitFeedbackTime = this.level().getGameTime();
+            KineticWeapon kineticWeapon = this.useItem.get(DataComponents.KINETIC_WEAPON);
+            if (kineticWeapon != null) {
+                kineticWeapon.makeLocalHitSound(this);
+            }
         }
     }
 

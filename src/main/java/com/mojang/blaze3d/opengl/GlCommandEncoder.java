@@ -607,7 +607,7 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
-    public void copyTextureToBuffer(final GpuTexture source, final GpuBuffer destination, final int offset, final Runnable callback, final int mipLevel) {
+    public void copyTextureToBuffer(final GpuTexture source, final GpuBuffer destination, final long offset, final Runnable callback, final int mipLevel) {
         if (this.inRenderPass) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
@@ -619,7 +619,7 @@ public class GlCommandEncoder implements CommandEncoder {
     public void copyTextureToBuffer(
         final GpuTexture source,
         final GpuBuffer destination,
-        final int offset,
+        final long offset,
         final Runnable callback,
         final int mipLevel,
         final int x,
@@ -1005,7 +1005,7 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
 
                     if (uniform.type() == UniformType.TEXEL_BUFFER) {
-                        if (value.offset() != 0 || value.length() != value.buffer().size()) {
+                        if (value.offset() != 0L || value.length() != value.buffer().size()) {
                             throw new IllegalStateException("Uniform texel buffers do not support a slice of a buffer, must be entire buffer");
                         }
 

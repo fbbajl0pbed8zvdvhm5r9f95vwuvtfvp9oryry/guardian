@@ -1693,21 +1693,19 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                                     return;
                                 }
 
-                                if (!this.player.isWithinEntityInteractionRange(entity, 0.0)) {
-                                    return;
-                                }
-
-                                InteractionResult result = this.gameMode.interactAt(this.player, entity, entityHit, hand);
-                                if (!result.consumesAction()) {
-                                    result = this.gameMode.interact(this.player, entity, hand);
-                                }
-
-                                if (result instanceof InteractionResult.Success success) {
-                                    if (success.swingSource() == InteractionResult.SwingSource.CLIENT) {
-                                        this.player.swing(hand);
+                                if (this.player.isWithinEntityInteractionRange(entity, 0.0)) {
+                                    InteractionResult result = this.gameMode.interactAt(this.player, entity, entityHit, hand);
+                                    if (!result.consumesAction()) {
+                                        result = this.gameMode.interact(this.player, entity, hand);
                                     }
 
-                                    return;
+                                    if (result instanceof InteractionResult.Success success) {
+                                        if (success.swingSource() == InteractionResult.SwingSource.CLIENT) {
+                                            this.player.swing(hand);
+                                        }
+
+                                        return;
+                                    }
                                 }
                                 break;
                             case BLOCK:

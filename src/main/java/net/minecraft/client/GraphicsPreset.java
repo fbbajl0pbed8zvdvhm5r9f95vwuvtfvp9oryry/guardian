@@ -55,7 +55,7 @@ public enum GraphicsPreset implements StringRepresentable {
                 this.set(screen, minecraft.options.entityDistanceScaling(), 0.75);
                 this.set(screen, minecraft.options.menuBackgroundBlurriness(), 2);
                 this.set(screen, minecraft.options.cloudRange(), 32);
-                this.set(screen, minecraft.options.cutoutLeaves(), true);
+                this.set(screen, minecraft.options.cutoutLeaves(), false);
                 this.set(screen, minecraft.options.improvedTransparency(), false);
                 this.set(screen, minecraft.options.weatherRadius(), 5);
                 this.set(screen, minecraft.options.maxAnisotropyBit(), 1);

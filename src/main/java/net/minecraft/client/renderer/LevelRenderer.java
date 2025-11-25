@@ -358,7 +358,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         return rendered;
     }
 
-    public void onChangeMaxAnisotropy() {
+    public void resetSampler() {
         if (this.chunkLayerSampler != null) {
             this.chunkLayerSampler.close();
         }
