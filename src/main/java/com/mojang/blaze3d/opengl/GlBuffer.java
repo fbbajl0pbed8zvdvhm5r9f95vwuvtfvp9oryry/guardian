@@ -22,7 +22,7 @@ public class GlBuffer extends GpuBuffer {
         final @Nullable Supplier<String> label,
         final DirectStateAccess dsa,
         @GpuBuffer.Usage final int usage,
-        final int size,
+        final long size,
         final int handle,
         final @Nullable ByteBuffer persistentBuffer
     ) {
@@ -31,7 +31,8 @@ public class GlBuffer extends GpuBuffer {
         this.dsa = dsa;
         this.handle = handle;
         this.persistentBuffer = persistentBuffer;
-        MEMORY_POOl.malloc(handle, size);
+        int clampedSize = (int)Math.min(size, 2147483647L);
+        MEMORY_POOl.malloc(handle, clampedSize);
     }
 
     @Override

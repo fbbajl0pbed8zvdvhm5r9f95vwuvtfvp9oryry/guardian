@@ -52,7 +52,9 @@ public record AttackRange(float minRange, float maxRange, float hitboxMargin, fl
     }
 
     public HitResult getClosesetHit(final Entity attacker, final float partial, final Predicate<Entity> matching) {
-        Either<BlockHitResult, Collection<EntityHitResult>> result = ProjectileUtil.getHitEntitiesAlong(attacker, this, matching, ClipContext.Block.OUTLINE);
+        Either<BlockHitResult, Collection<EntityHitResult>> result = ProjectileUtil.getHitEntitiesAlong(
+            attacker, this.effectiveRange(attacker), matching, ClipContext.Block.OUTLINE
+        );
         if (result.left().isPresent()) {
             return result.left().get();
         }
@@ -79,12 +81,20 @@ public record AttackRange(float minRange, float maxRange, float hitboxMargin, fl
         return BlockHitResult.miss(missPosition, Direction.getApproximateNearest(eyeGaze), BlockPos.containing(missPosition));
     }
 
-    public double effectiveMinRange(final Entity entity) {
+    public float effectiveMinRange(final Entity entity) {
         return entity instanceof Player ? this.minRange : this.minRange * this.mobFactor;
     }
 
-    public double effectiveMaxRange(final Entity entity) {
-        return entity instanceof Player ? this.maxRange : this.maxRange * this.mobFactor;
+    public float effectiveMaxRange(final Entity entity) {
+        if (entity instanceof Player player) {
+            return player.isCreative() ? this.maxRange + 2.0F : this.maxRange;
+        } else {
+            return this.maxRange * this.mobFactor;
+        }
+    }
+
+    public AttackRange effectiveRange(final Entity entity) {
+        return new AttackRange(this.effectiveMinRange(entity), this.effectiveMaxRange(entity), this.hitboxMargin, this.mobFactor);
     }
 
     public boolean isInRange(final LivingEntity attacker, final Vec3 location) {

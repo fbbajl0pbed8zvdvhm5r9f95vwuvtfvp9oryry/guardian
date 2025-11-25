@@ -1223,7 +1223,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         double blockInteractionRange = this.blockInteractionRange();
         HitResult hitResult = null;
         if (itemAttackRange != null) {
-            hitResult = itemAttackRange.getClosesetHit(cameraEntity, a, EntitySelector.CAN_BE_PICKED);
+            hitResult = itemAttackRange.getClosesetHit(this, a, EntitySelector.CAN_BE_PICKED);
             if (hitResult instanceof BlockHitResult) {
                 hitResult = filterHitResult(hitResult, cameraEntity.getEyePosition(a), blockInteractionRange);
             }

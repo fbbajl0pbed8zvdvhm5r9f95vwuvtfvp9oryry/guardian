@@ -579,7 +579,7 @@ public class ItemInHandRenderer {
                         case SPEAR:
                             poseStack.translate(invert * 0.56F, -0.52F, -0.72F);
                             float timeHeldx = itemStack.getUseDuration(player) - (player.getUseItemRemainingTicks() - frameInterp + 1.0F);
-                            SpearAnimations.firstPersonUse(player.getTicksSinceEnemyHit(frameInterp), poseStack, timeHeldx, arm, itemStack);
+                            SpearAnimations.firstPersonUse(player.getTicksSinceLastKineticHitFeedback(frameInterp), poseStack, timeHeldx, arm, itemStack);
                     }
                 } else if (player.isAutoSpinAttack()) {
                     this.applyItemArmTransform(poseStack, arm, inverseArmHeight);

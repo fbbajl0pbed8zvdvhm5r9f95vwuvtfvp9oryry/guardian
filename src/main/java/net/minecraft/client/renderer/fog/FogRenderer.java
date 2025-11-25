@@ -75,12 +75,12 @@ public class FogRenderer implements AutoCloseable {
 
     public GpuBufferSlice getBuffer(final FogRenderer.FogMode mode) {
         if (!fogEnabled) {
-            return this.emptyBuffer.slice(0, FOG_UBO_SIZE);
+            return this.emptyBuffer.slice(0L, FOG_UBO_SIZE);
         }
 
         return switch (mode) {
-            case NONE -> this.emptyBuffer.slice(0, FOG_UBO_SIZE);
-            case WORLD -> this.regularBuffer.currentBuffer().slice(0, FOG_UBO_SIZE);
+            case NONE -> this.emptyBuffer.slice(0L, FOG_UBO_SIZE);
+            case WORLD -> this.regularBuffer.currentBuffer().slice(0L, FOG_UBO_SIZE);
         };
     }
 

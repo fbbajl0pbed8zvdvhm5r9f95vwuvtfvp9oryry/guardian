@@ -218,7 +218,7 @@ public class GlStateManager {
         GL15.glBufferData(target, data, usage);
     }
 
-    public static void _glBufferSubData(final int target, final int offset, final ByteBuffer data) {
+    public static void _glBufferSubData(final int target, final long offset, final ByteBuffer data) {
         RenderSystem.assertOnRenderThread();
         GL15.glBufferSubData(target, offset, data);
     }
@@ -228,7 +228,7 @@ public class GlStateManager {
         GL15.glBufferData(target, size, usage);
     }
 
-    public static @Nullable ByteBuffer _glMapBufferRange(final int target, final int offset, final int length, final int access) {
+    public static @Nullable ByteBuffer _glMapBufferRange(final int target, final long offset, final long length, final int access) {
         RenderSystem.assertOnRenderThread();
         return GL30.glMapBufferRange(target, offset, length, access);
     }

@@ -287,7 +287,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         state.isBaby = entity.isBaby();
         state.isInWater = entity.isInWater();
         state.isAutoSpinAttack = entity.isAutoSpinAttack();
-        state.ticksSinceEnemyHit = entity.getTicksSinceEnemyHit(partialTicks);
+        state.ticksSinceKineticHitFeedback = entity.getTicksSinceLastKineticHitFeedback(partialTicks);
         state.hasRedOverlay = entity.hurtTime > 0 || entity.deathTime > 0;
         ItemStack headItem = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (headItem.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock skullBlock) {

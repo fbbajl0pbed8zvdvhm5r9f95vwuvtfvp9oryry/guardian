@@ -158,7 +158,7 @@ public class TextureManager implements PreparableReloadListener, AutoCloseable {
             if (texture instanceof Dumpable dumpable) {
                 try {
                     dumpable.dumpContents(location, targetDir);
-                } catch (IOException e) {
+                } catch (Exception e) {
                     LOGGER.error("Failed to dump texture {}", location, e);
                 }
             }

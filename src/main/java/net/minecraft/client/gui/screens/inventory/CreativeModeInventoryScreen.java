@@ -751,7 +751,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             256,
             256
         );
-        if (this.insideScrollbar(xm, ym)) {
+        if (this.insideScrollbar(xm, ym) && this.canScroll()) {
             graphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
         }
 

@@ -255,8 +255,8 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final int size) {
-        if (size <= 0) {
+    public GpuBuffer createBuffer(final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final long size) {
+        if (size <= 0L) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         }
 
