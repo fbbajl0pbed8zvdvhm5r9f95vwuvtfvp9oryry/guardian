@@ -75,16 +75,18 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
 
     @Override
     public void renderSlot(GuiGraphics guiGraphics, Slot slot, int i, int j) {
-        if (slot instanceof CrafterSlot crafterSlot && this.menu.isSlotDisabled(slot.index)) {
-            this.renderDisabledSlot(guiGraphics, crafterSlot);
+        if (slot instanceof CrafterSlot crafterSlot) {
+            if (this.menu.isSlotDisabled(slot.index)) {
+                this.renderDisabledSlot(guiGraphics, crafterSlot);
+            }
+
+            int k = this.leftPos + crafterSlot.x - 2;
+            int l = this.topPos + crafterSlot.y - 2;
+            if (i > k && j > l && i < k + 19 && j < l + 19) {
+                guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+            }
         } else {
             super.renderSlot(guiGraphics, slot, i, j);
-        }
-
-        int k = this.leftPos + slot.x - 2;
-        int l = this.topPos + slot.y - 2;
-        if (i > k && j > l && i < k + 19 && j < l + 19) {
-            guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
         }
     }
 

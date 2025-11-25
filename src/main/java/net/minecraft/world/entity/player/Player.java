@@ -148,6 +148,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     private static final int DEFAULT_SCORE = 0;
     private static final boolean DEFAULT_IGNORE_FALL_DAMAGE_FROM_CURRENT_IMPULSE = false;
     private static final int DEFAULT_CURRENT_IMPULSE_CONTEXT_RESET_GRACE_TIME = 0;
+    public static final float CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER_VALUE = 2.0F;
     final Inventory inventory;
     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer();
     public final InventoryMenu inventoryMenu;
@@ -990,7 +991,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                             this.doSweepAttack(entity, f, damageSource, g);
                         }
 
-                        this.attackVisualEffects(entity, bl4, bl5, bl, h);
+                        this.attackVisualEffects(entity, bl4, bl5, bl, false, h);
                         this.setLastHurtMob(entity);
                         this.itemAttackInteraction(entity, itemStack, damageSource, true);
                         this.damageStatsAndHearts(entity, j);
@@ -1051,13 +1052,13 @@ public abstract class Player extends Avatar implements ContainerUser {
         return false;
     }
 
-    private void attackVisualEffects(Entity entity, boolean bl, boolean bl2, boolean bl3, float f) {
+    private void attackVisualEffects(Entity entity, boolean bl, boolean bl2, boolean bl3, boolean bl4, float f) {
         if (bl) {
             this.playServerSideSound(SoundEvents.PLAYER_ATTACK_CRIT);
             this.crit(entity);
         }
 
-        if (!bl && !bl2) {
+        if (!bl && !bl2 && !bl4) {
             this.playServerSideSound(bl3 ? SoundEvents.PLAYER_ATTACK_STRONG : SoundEvents.PLAYER_ATTACK_WEAK);
         }
 
@@ -1217,7 +1218,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             return false;
         }
 
-        this.attackVisualEffects(entity, false, false, bl, g);
+        this.attackVisualEffects(entity, false, false, bl, true, g);
         this.setLastHurtMob(entity);
         this.itemAttackInteraction(entity, itemStack, damageSource, bl4);
         this.damageStatsAndHearts(entity, i);

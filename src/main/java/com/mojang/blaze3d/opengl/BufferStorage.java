@@ -21,22 +21,22 @@ public abstract class BufferStorage {
         }
     }
 
-    public abstract GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, int j);
+    public abstract GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, long l);
 
     public abstract GlBuffer createBuffer(
         DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, ByteBuffer byteBuffer
     );
 
-    public abstract GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer glBuffer, int i, int j, int k);
+    public abstract GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer glBuffer, long l, long m, int i);
 
     @Environment(EnvType.CLIENT)
     static class Immutable extends BufferStorage {
         @Override
-        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, int j) {
-            int k = directStateAccess.createBuffer();
-            directStateAccess.bufferStorage(k, j, i);
-            ByteBuffer byteBuffer = this.tryMapBufferPersistent(directStateAccess, i, k, j);
-            return new GlBuffer(supplier, directStateAccess, i, j, k, byteBuffer);
+        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, long l) {
+            int j = directStateAccess.createBuffer();
+            directStateAccess.bufferStorage(j, l, i);
+            ByteBuffer byteBuffer = this.tryMapBufferPersistent(directStateAccess, i, j, l);
+            return new GlBuffer(supplier, directStateAccess, i, l, j, byteBuffer);
         }
 
         @Override
@@ -48,20 +48,20 @@ public abstract class BufferStorage {
             return new GlBuffer(supplier, directStateAccess, i, k, j, byteBuffer2);
         }
 
-        private @Nullable ByteBuffer tryMapBufferPersistent(DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k) {
-            int l = 0;
+        private @Nullable ByteBuffer tryMapBufferPersistent(DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, long l) {
+            int k = 0;
             if ((i & 1) != 0) {
-                l |= 1;
+                k |= 1;
             }
 
             if ((i & 2) != 0) {
-                l |= 18;
+                k |= 18;
             }
 
             ByteBuffer byteBuffer;
-            if (l != 0) {
+            if (k != 0) {
                 GlStateManager.clearGlErrors();
-                byteBuffer = directStateAccess.mapBufferRange(j, 0, k, l | 64, i);
+                byteBuffer = directStateAccess.mapBufferRange(j, 0L, l, k | 64, i);
                 if (byteBuffer == null) {
                     throw new IllegalStateException("Can't persistently map buffer, opengl error " + GlStateManager._getError());
                 }
@@ -73,15 +73,19 @@ public abstract class BufferStorage {
         }
 
         @Override
-        public GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer glBuffer, int i, int j, int k) {
+        public GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer glBuffer, long l, long m, int i) {
             if (glBuffer.persistentBuffer == null) {
                 throw new IllegalStateException("Somehow trying to map an unmappable buffer");
-            } else {
+            } else if (l > 2147483647L || m > 2147483647L) {
+                throw new IllegalArgumentException("Mapping buffers larger than 2GB is not supported");
+            } else if (l >= 0L && m >= 0L) {
                 return new GlBuffer.GlMappedView(() -> {
-                    if ((k & 2) != 0) {
-                        directStateAccess.flushMappedBufferRange(glBuffer.handle, i, j, glBuffer.usage());
+                    if ((i & 2) != 0) {
+                        directStateAccess.flushMappedBufferRange(glBuffer.handle, l, m, glBuffer.usage());
                     }
-                }, glBuffer, MemoryUtil.memSlice(glBuffer.persistentBuffer, i, j));
+                }, glBuffer, MemoryUtil.memSlice(glBuffer.persistentBuffer, (int)l, (int)m));
+            } else {
+                throw new IllegalArgumentException("Offset or length must be positive integer values");
             }
         }
     }
@@ -89,10 +93,10 @@ public abstract class BufferStorage {
     @Environment(EnvType.CLIENT)
     static class Mutable extends BufferStorage {
         @Override
-        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, int j) {
-            int k = directStateAccess.createBuffer();
-            directStateAccess.bufferData(k, j, i);
-            return new GlBuffer(supplier, directStateAccess, i, j, k, null);
+        public GlBuffer createBuffer(DirectStateAccess directStateAccess, @Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, long l) {
+            int j = directStateAccess.createBuffer();
+            directStateAccess.bufferData(j, l, i);
+            return new GlBuffer(supplier, directStateAccess, i, l, j, null);
         }
 
         @Override
@@ -104,9 +108,9 @@ public abstract class BufferStorage {
         }
 
         @Override
-        public GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer glBuffer, int i, int j, int k) {
+        public GlBuffer.GlMappedView mapBuffer(DirectStateAccess directStateAccess, GlBuffer glBuffer, long l, long m, int i) {
             GlStateManager.clearGlErrors();
-            ByteBuffer byteBuffer = directStateAccess.mapBufferRange(glBuffer.handle, i, j, k, glBuffer.usage());
+            ByteBuffer byteBuffer = directStateAccess.mapBufferRange(glBuffer.handle, l, m, i, glBuffer.usage());
             if (byteBuffer == null) {
                 throw new IllegalStateException("Can't map buffer, opengl error " + GlStateManager._getError());
             } else {

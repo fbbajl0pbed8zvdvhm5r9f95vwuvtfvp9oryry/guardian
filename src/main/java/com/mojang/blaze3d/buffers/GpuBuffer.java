@@ -23,14 +23,14 @@ public abstract class GpuBuffer implements AutoCloseable {
     public static final int USAGE_UNIFORM_TEXEL_BUFFER = 256;
     @GpuBuffer.Usage
     private final int usage;
-    private final int size;
+    private final long size;
 
-    public GpuBuffer(@GpuBuffer.Usage int i, int j) {
-        this.size = j;
+    public GpuBuffer(@GpuBuffer.Usage int i, long l) {
+        this.size = l;
         this.usage = i;
     }
 
-    public int size() {
+    public long size() {
         return this.size;
     }
 
@@ -44,16 +44,16 @@ public abstract class GpuBuffer implements AutoCloseable {
     @Override
     public abstract void close();
 
-    public GpuBufferSlice slice(int i, int j) {
-        if (i >= 0 && j >= 0 && i + j <= this.size) {
-            return new GpuBufferSlice(this, i, j);
+    public GpuBufferSlice slice(long l, long m) {
+        if (l >= 0L && m >= 0L && l + m <= this.size) {
+            return new GpuBufferSlice(this, l, m);
         } else {
-            throw new IllegalArgumentException("Offset of " + i + " and length " + j + " would put new slice outside buffer's range (of 0," + j + ")");
+            throw new IllegalArgumentException("Offset of " + l + " and length " + m + " would put new slice outside buffer's range (of 0," + m + ")");
         }
     }
 
     public GpuBufferSlice slice() {
-        return new GpuBufferSlice(this, 0, this.size);
+        return new GpuBufferSlice(this, 0L, this.size);
     }
 
     @Environment(EnvType.CLIENT)

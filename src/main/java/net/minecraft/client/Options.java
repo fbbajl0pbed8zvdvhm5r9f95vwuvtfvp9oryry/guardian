@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -180,11 +181,7 @@ public class Options {
         new OptionInstance.IntRange(2, 128, true),
         128,
         integer -> {
-            LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
-            if (levelRenderer != null) {
-                levelRenderer.getCloudRenderer().markForRebuild();
-            }
-
+            operateOnLevelRenderer(levelRenderer -> levelRenderer.getCloudRenderer().markForRebuild());
             this.setGraphicsPresetToCustom();
         }
     );
@@ -200,7 +197,7 @@ public class Options {
     private static final Component GRAPHICS_TOOLTIP_CUTOUT_LEAVES = Component.translatable("options.cutoutLeaves.tooltip");
     private final OptionInstance<Boolean> cutoutLeaves = OptionInstance.createBoolean(
         "options.cutoutLeaves", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_CUTOUT_LEAVES), true, boolean_ -> {
-            Minecraft.getInstance().levelRenderer.allChanged();
+            operateOnLevelRenderer(LevelRenderer::allChanged);
             this.setGraphicsPresetToCustom();
         }
     );
@@ -216,13 +213,13 @@ public class Options {
             if (boolean_ && gpuWarnlistManager.willShowWarning()) {
                 gpuWarnlistManager.showWarning();
             } else {
-                minecraftx.levelRenderer.allChanged();
+                operateOnLevelRenderer(LevelRenderer::allChanged);
                 this.setGraphicsPresetToCustom();
             }
         }
     );
     private final OptionInstance<Boolean> ambientOcclusion = OptionInstance.createBoolean("options.ao", true, boolean_ -> {
-        Minecraft.getInstance().levelRenderer.allChanged();
+        operateOnLevelRenderer(LevelRenderer::allChanged);
         this.setGraphicsPresetToCustom();
     });
     private static final Component GRAPHICS_TOOLTIP_CHUNK_FADE = Component.translatable("options.chunkFade.tooltip");
@@ -410,10 +407,7 @@ public class Options {
         2,
         integer -> {
             this.setGraphicsPresetToCustom();
-            LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
-            if (levelRenderer != null) {
-                levelRenderer.onChangeMaxAnisotropy();
-            }
+            operateOnLevelRenderer(LevelRenderer::resetSampler);
         }
     );
     private static final Component FILTERING_NONE_TOOLTIP = Component.translatable("options.textureFiltering.none.tooltip");
@@ -433,10 +427,7 @@ public class Options {
         TextureFilteringMethod.NONE,
         textureFilteringMethod -> {
             this.setGraphicsPresetToCustom();
-            LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
-            if (levelRenderer != null) {
-                levelRenderer.onChangeMaxAnisotropy();
-            }
+            operateOnLevelRenderer(LevelRenderer::resetSampler);
         }
     );
     private boolean useNativeTransport = true;
@@ -455,7 +446,7 @@ public class Options {
             int i = integer * 2 + 1;
             return genericValueLabel(component, Component.translatable("options.biomeBlendRadius." + i));
         }, new OptionInstance.IntRange(0, 7, false), 2, integer -> {
-            Minecraft.getInstance().levelRenderer.allChanged();
+            operateOnLevelRenderer(LevelRenderer::allChanged);
             this.setGraphicsPresetToCustom();
         }
     );
@@ -765,7 +756,7 @@ public class Options {
         new OptionInstance.IntRange(30, 110),
         Codec.DOUBLE.xmap(double_ -> (int)(double_ * 40.0 + 70.0), integer -> (integer.intValue() - 70.0) / 40.0),
         70,
-        integer -> Minecraft.getInstance().levelRenderer.needsUpdate()
+        integer -> operateOnLevelRenderer(LevelRenderer::needsUpdate)
     );
     private static final Component TELEMETRY_TOOLTIP = Component.translatable(
         "options.telemetry.button.tooltip", Component.translatable("options.telemetry.state.minimal"), Component.translatable("options.telemetry.state.all")
@@ -931,6 +922,13 @@ public class Options {
     );
     public boolean syncWrites;
     public boolean startedCleanly = true;
+
+    private static void operateOnLevelRenderer(Consumer<LevelRenderer> consumer) {
+        LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
+        if (levelRenderer != null) {
+            consumer.accept(levelRenderer);
+        }
+    }
 
     public OptionInstance<Boolean> darkMojangStudiosBackground() {
         return this.darkMojangStudiosBackground;
@@ -1401,11 +1399,7 @@ public class Options {
             new OptionInstance.IntRange(2, bl ? 32 : 16, false),
             12,
             integer -> {
-                LevelRenderer levelRenderer = minecraft.levelRenderer;
-                if (levelRenderer != null) {
-                    levelRenderer.needsUpdate();
-                }
-
+                operateOnLevelRenderer(LevelRenderer::needsUpdate);
                 this.setGraphicsPresetToCustom();
             }
         );

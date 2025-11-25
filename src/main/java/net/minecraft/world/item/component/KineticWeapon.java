@@ -38,6 +38,7 @@ public record KineticWeapon(
     Optional<Holder<SoundEvent>> sound,
     Optional<Holder<SoundEvent>> hitSound
 ) {
+    public static final int HIT_FEEDBACK_TICKS = 10;
     public static final Codec<KineticWeapon> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("contact_cooldown_ticks", 10).forGetter(KineticWeapon::contactCooldownTicks),
@@ -90,12 +91,8 @@ public record KineticWeapon(
             );
     }
 
-    public void makeHitSound(Entity entity) {
-        this.hitSound
-            .ifPresent(
-                holder -> entity.level()
-                    .playSound(null, entity.getX(), entity.getY(), entity.getZ(), (Holder<SoundEvent>)holder, entity.getSoundSource(), 1.0F, 1.0F)
-            );
+    public void makeLocalHitSound(Entity entity) {
+        this.hitSound.ifPresent(holder -> entity.level().playLocalSound(entity, holder.value(), entity.getSoundSource(), 1.0F, 1.0F));
     }
 
     public int computeDamageUseDuration() {
@@ -138,7 +135,6 @@ public record KineticWeapon(
             }
 
             if (bl) {
-                this.makeHitSound(livingEntity);
                 livingEntity.level().broadcastEntityEvent(livingEntity, (byte)2);
                 if (livingEntity instanceof ServerPlayer serverPlayer) {
                     CriteriaTriggers.SPEAR_MOBS_TRIGGER.trigger(serverPlayer, livingEntity.stabbedEntities(entityx -> entityx instanceof LivingEntity));

@@ -233,20 +233,20 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, int j) {
-        if (j <= 0) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, @GpuBuffer.Usage int i, long l) {
+        if (l <= 0L) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         }
 
         GlStateManager.clearGlErrors();
-        GlBuffer glBuffer = this.bufferStorage.createBuffer(this.directStateAccess, supplier, i, j);
-        int k = GlStateManager._getError();
-        if (k == 1285) {
-            throw new GpuOutOfMemoryException("Could not allocate buffer of " + j + " for " + supplier);
+        GlBuffer glBuffer = this.bufferStorage.createBuffer(this.directStateAccess, supplier, i, l);
+        int j = GlStateManager._getError();
+        if (j == 1285) {
+            throw new GpuOutOfMemoryException("Could not allocate buffer of " + l + " for " + supplier);
         }
 
-        if (k != 0) {
-            throw new IllegalStateException("OpenGL error " + k);
+        if (j != 0) {
+            throw new IllegalStateException("OpenGL error " + j);
         }
 
         this.debugLabels.applyLabel(glBuffer);

@@ -24,7 +24,7 @@ public class Lighting implements AutoCloseable {
     private static final Vector3f INVENTORY_DIFFUSE_LIGHT_1 = new Vector3f(-0.2F, -1.0F, 0.0F).normalize();
     public static final int UBO_SIZE = new Std140SizeCalculator().putVec3().putVec3().get();
     private final GpuBuffer buffer;
-    private final int paddedSize;
+    private final long paddedSize;
 
     public Lighting() {
         GpuDevice gpuDevice = RenderSystem.getDevice();

@@ -542,7 +542,7 @@ public class ItemInHandRenderer {
                         case SPEAR:
                             poseStack.translate(q * 0.56F, -0.52F, -0.72F);
                             float bb = itemStack.getUseDuration(abstractClientPlayer) - (abstractClientPlayer.getUseItemRemainingTicks() - f + 1.0F);
-                            SpearAnimations.firstPersonUse(abstractClientPlayer.getTicksSinceEnemyHit(f), poseStack, bb, humanoidArm, itemStack);
+                            SpearAnimations.firstPersonUse(abstractClientPlayer.getTicksSinceLastKineticHitFeedback(f), poseStack, bb, humanoidArm, itemStack);
                     }
                 } else if (abstractClientPlayer.isAutoSpinAttack()) {
                     this.applyItemArmTransform(poseStack, humanoidArm, i);

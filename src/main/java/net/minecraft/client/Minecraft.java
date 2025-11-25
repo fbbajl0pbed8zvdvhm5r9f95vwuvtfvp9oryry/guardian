@@ -1688,21 +1688,19 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                                     return;
                                 }
 
-                                if (!this.player.isWithinEntityInteractionRange(entity, 0.0)) {
-                                    return;
-                                }
-
-                                InteractionResult interactionResult = this.gameMode.interactAt(this.player, entity, entityHitResult, interactionHand);
-                                if (!interactionResult.consumesAction()) {
-                                    interactionResult = this.gameMode.interact(this.player, entity, interactionHand);
-                                }
-
-                                if (interactionResult instanceof InteractionResult.Success success) {
-                                    if (success.swingSource() == InteractionResult.SwingSource.CLIENT) {
-                                        this.player.swing(interactionHand);
+                                if (this.player.isWithinEntityInteractionRange(entity, 0.0)) {
+                                    InteractionResult interactionResult = this.gameMode.interactAt(this.player, entity, entityHitResult, interactionHand);
+                                    if (!interactionResult.consumesAction()) {
+                                        interactionResult = this.gameMode.interact(this.player, entity, interactionHand);
                                     }
 
-                                    return;
+                                    if (interactionResult instanceof InteractionResult.Success success) {
+                                        if (success.swingSource() == InteractionResult.SwingSource.CLIENT) {
+                                            this.player.swing(interactionHand);
+                                        }
+
+                                        return;
+                                    }
                                 }
                                 break;
                             case BLOCK:

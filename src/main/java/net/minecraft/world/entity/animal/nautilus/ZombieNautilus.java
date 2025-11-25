@@ -188,5 +188,10 @@ public class ZombieNautilus extends AbstractNautilus {
     public boolean canBeLeashed() {
         return !this.isAggravated() && !this.isMobControlled();
     }
+
+    @Override
+    public boolean isBaby() {
+        return false;
+    }
 }
 
