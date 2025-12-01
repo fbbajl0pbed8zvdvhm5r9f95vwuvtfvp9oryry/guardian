@@ -78,6 +78,8 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
         if (slot instanceof CrafterSlot crafterSlot) {
             if (this.menu.isSlotDisabled(slot.index)) {
                 this.renderDisabledSlot(guiGraphics, crafterSlot);
+            } else {
+                super.renderSlot(guiGraphics, slot, i, j);
             }
 
             int k = this.leftPos + crafterSlot.x - 2;

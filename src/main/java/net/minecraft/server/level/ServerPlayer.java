@@ -1591,8 +1591,8 @@ public class ServerPlayer extends Player {
         this.chatSession = serverPlayer.chatSession;
         this.gameMode.setGameModeForPlayer(serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer());
         this.onUpdateAbilities();
+        this.getAttributes().assignBaseValues(serverPlayer.getAttributes());
         if (bl) {
-            this.getAttributes().assignBaseValues(serverPlayer.getAttributes());
             this.getAttributes().assignPermanentModifiers(serverPlayer.getAttributes());
             this.setHealth(serverPlayer.getHealth());
             this.foodData = serverPlayer.foodData;
@@ -1601,21 +1601,12 @@ public class ServerPlayer extends Player {
                 this.addEffect(new MobEffectInstance(mobEffectInstance));
             }
 
-            this.getInventory().replaceWith(serverPlayer.getInventory());
-            this.experienceLevel = serverPlayer.experienceLevel;
-            this.totalExperience = serverPlayer.totalExperience;
-            this.experienceProgress = serverPlayer.experienceProgress;
-            this.setScore(serverPlayer.getScore());
+            this.transferInventoryXpAndScore(serverPlayer);
             this.portalProcess = serverPlayer.portalProcess;
         } else {
-            this.getAttributes().assignBaseValues(serverPlayer.getAttributes());
             this.setHealth(this.getMaxHealth());
             if (this.level().getGameRules().get(GameRules.KEEP_INVENTORY) || serverPlayer.isSpectator()) {
-                this.getInventory().replaceWith(serverPlayer.getInventory());
-                this.experienceLevel = serverPlayer.experienceLevel;
-                this.totalExperience = serverPlayer.totalExperience;
-                this.experienceProgress = serverPlayer.experienceProgress;
-                this.setScore(serverPlayer.getScore());
+                this.transferInventoryXpAndScore(serverPlayer);
             }
         }
 
@@ -1633,6 +1624,15 @@ public class ServerPlayer extends Player {
         this.setShoulderEntityLeft(serverPlayer.getShoulderEntityLeft());
         this.setShoulderEntityRight(serverPlayer.getShoulderEntityRight());
         this.setLastDeathLocation(serverPlayer.getLastDeathLocation());
+        this.waypointIcon().copyFrom(serverPlayer.waypointIcon());
+    }
+
+    private void transferInventoryXpAndScore(Player player) {
+        this.getInventory().replaceWith(player.getInventory());
+        this.experienceLevel = player.experienceLevel;
+        this.totalExperience = player.totalExperience;
+        this.experienceProgress = player.experienceProgress;
+        this.setScore(player.getScore());
     }
 
     @Override

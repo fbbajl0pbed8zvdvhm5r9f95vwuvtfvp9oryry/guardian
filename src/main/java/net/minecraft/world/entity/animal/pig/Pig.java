@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.pig;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -28,7 +27,6 @@ import net.minecraft.world.entity.ItemBasedSteering;
 import net.minecraft.world.entity.ItemSteerable;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -45,7 +43,6 @@ import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
-import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
@@ -54,7 +51,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -174,36 +170,6 @@ public class Pig extends Animal implements ItemSteerable {
     @Override
     protected Holder<SoundEvent> getEquipSound(EquipmentSlot equipmentSlot, ItemStack itemStack, Equippable equippable) {
         return equipmentSlot == EquipmentSlot.SADDLE ? SoundEvents.PIG_SADDLE : super.getEquipSound(equipmentSlot, itemStack, equippable);
-    }
-
-    @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
-        Direction direction = this.getMotionDirection();
-        if (direction.getAxis() == Direction.Axis.Y) {
-            return super.getDismountLocationForPassenger(livingEntity);
-        }
-
-        int[][] is = DismountHelper.offsetsForDirection(direction);
-        BlockPos blockPos = this.blockPosition();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-
-        for (Pose pose : livingEntity.getDismountPoses()) {
-            AABB aABB = livingEntity.getLocalBoundsForPose(pose);
-
-            for (int[] js : is) {
-                mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
-                double d = this.level().getBlockFloorHeight(mutableBlockPos);
-                if (DismountHelper.isBlockFloorValid(d)) {
-                    Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
-                    if (DismountHelper.canDismountTo(this.level(), livingEntity, aABB.move(vec3))) {
-                        livingEntity.setPose(pose);
-                        return vec3;
-                    }
-                }
-            }
-        }
-
-        return super.getDismountLocationForPassenger(livingEntity);
     }
 
     @Override
