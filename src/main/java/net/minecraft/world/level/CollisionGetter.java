@@ -49,32 +49,34 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default boolean noCollision(final @Nullable Entity entity, final AABB aabb, final boolean alwaysCollideWithFluids) {
+        return this.noBlockCollision(entity, aabb, alwaysCollideWithFluids) && this.noEntityCollision(entity, aabb) && this.noBorderCollision(entity, aabb);
+    }
+
+    default boolean noBlockCollision(final @Nullable Entity entity, final AABB aabb) {
+        return this.noBlockCollision(entity, aabb, false);
+    }
+
+    default boolean noBlockCollision(final @Nullable Entity entity, final AABB aabb, final boolean alwaysCollideWithFluids) {
         for (VoxelShape blockCollision : alwaysCollideWithFluids ? this.getBlockAndLiquidCollisions(entity, aabb) : this.getBlockCollisions(entity, aabb)) {
             if (!blockCollision.isEmpty()) {
                 return false;
             }
         }
 
-        if (!this.getEntityCollisions(entity, aabb).isEmpty()) {
-            return false;
-        }
+        return true;
+    }
 
+    default boolean noEntityCollision(final @Nullable Entity entity, final AABB aabb) {
+        return this.getEntityCollisions(entity, aabb).isEmpty();
+    }
+
+    default boolean noBorderCollision(final @Nullable Entity entity, final AABB aabb) {
         if (entity == null) {
             return true;
         }
 
         VoxelShape borderShape = this.borderCollision(entity, aabb);
         return borderShape == null || !Shapes.joinIsNotEmpty(borderShape, Shapes.create(aabb), BooleanOp.AND);
-    }
-
-    default boolean noBlockCollision(final @Nullable Entity entity, final AABB aabb) {
-        for (VoxelShape blockCollision : this.getBlockCollisions(entity, aabb)) {
-            if (!blockCollision.isEmpty()) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     List<VoxelShape> getEntityCollisions(final @Nullable Entity source, final AABB testArea);

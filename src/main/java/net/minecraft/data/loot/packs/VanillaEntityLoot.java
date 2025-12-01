@@ -1206,8 +1206,11 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                 .withPool(
                     LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(Items.ROTTEN_FLESH))
-                        .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 3.0F)))
+                        .add(
+                            LootItem.lootTableItem(Items.ROTTEN_FLESH)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 3.0F)))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
+                        )
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
                 )
         );

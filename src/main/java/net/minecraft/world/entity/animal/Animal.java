@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,10 +18,13 @@ import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
@@ -31,6 +35,8 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public abstract class Animal extends AgeableMob {
@@ -237,6 +243,36 @@ public abstract class Animal extends AgeableMob {
         } else {
             super.handleEntityEvent(id);
         }
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
+        Direction forward = this.getMotionDirection();
+        if (forward.getAxis() == Direction.Axis.Y) {
+            return super.getDismountLocationForPassenger(passenger);
+        }
+
+        int[][] offsets = DismountHelper.offsetsForDirection(forward);
+        BlockPos vehicleBlockPos = this.blockPosition();
+        BlockPos.MutableBlockPos targetBlockPos = new BlockPos.MutableBlockPos();
+
+        for (Pose dismountPose : passenger.getDismountPoses()) {
+            AABB poseCollisionBox = passenger.getLocalBoundsForPose(dismountPose);
+
+            for (int[] offsetXZ : offsets) {
+                targetBlockPos.set(vehicleBlockPos.getX() + offsetXZ[0], vehicleBlockPos.getY(), vehicleBlockPos.getZ() + offsetXZ[1]);
+                double blockFloorHeight = this.level().getBlockFloorHeight(targetBlockPos);
+                if (DismountHelper.isBlockFloorValid(blockFloorHeight)) {
+                    Vec3 location = Vec3.upFromBottomCenterOf(targetBlockPos, blockFloorHeight);
+                    if (DismountHelper.canDismountTo(this.level(), passenger, poseCollisionBox.move(location))) {
+                        passenger.setPose(dismountPose);
+                        return location;
+                    }
+                }
+            }
+        }
+
+        return super.getDismountLocationForPassenger(passenger);
     }
 }
 

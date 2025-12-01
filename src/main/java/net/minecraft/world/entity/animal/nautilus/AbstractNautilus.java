@@ -159,6 +159,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.BODY || slot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(slot);
+    }
+
+    @Override
     protected boolean canAddPassenger(final Entity passenger) {
         return !this.isVehicle();
     }
