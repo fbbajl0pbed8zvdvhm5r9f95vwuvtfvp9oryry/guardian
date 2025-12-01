@@ -128,7 +128,7 @@ public class ItemFrame extends HangingEntity {
             return true;
         }
 
-        if (!this.level().noCollision(this, this.getPopBox())) {
+        if (this.hasLevelCollision(this.getPopBox())) {
             return false;
         }
 

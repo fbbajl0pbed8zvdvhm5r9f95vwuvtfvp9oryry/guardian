@@ -2125,10 +2125,18 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public void disconnectWithProgressScreen() {
-        this.disconnect(new ProgressScreen(true), false);
+        this.disconnectWithProgressScreen(true);
+    }
+
+    public void disconnectWithProgressScreen(final boolean stopSound) {
+        this.disconnect(new ProgressScreen(true), false, stopSound);
     }
 
     public void disconnect(final Screen screen, final boolean keepResourcePacks) {
+        this.disconnect(screen, keepResourcePacks, true);
+    }
+
+    public void disconnect(final Screen screen, final boolean keepResourcePacks, final boolean stopSound) {
         ClientPacketListener connection = this.getConnection();
         if (connection != null) {
             this.dropAllTasks();
@@ -2170,7 +2178,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.setScreenAndShow(screen);
             this.isLocalServer = false;
             this.level = null;
-            this.updateLevelInEngines(null);
+            this.updateLevelInEngines(null, stopSound);
             this.player = null;
         } finally {
             this.clientLevelTeardownInProgress = false;
@@ -2216,7 +2224,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private void updateLevelInEngines(final @Nullable ClientLevel level) {
-        this.soundManager.stop();
+        this.updateLevelInEngines(level, true);
+    }
+
+    private void updateLevelInEngines(final @Nullable ClientLevel level, final boolean stopSound) {
+        if (stopSound) {
+            this.soundManager.stop();
+        }
+
         this.setCameraEntity(null);
         this.pendingConnection = null;
         this.levelRenderer.setLevel(level);

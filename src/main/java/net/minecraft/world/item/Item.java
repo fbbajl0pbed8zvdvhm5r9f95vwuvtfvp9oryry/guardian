@@ -514,7 +514,7 @@ public class Item implements ItemLike, FeatureElement {
                         Optional.of(material == ToolMaterial.WOOD ? SoundEvents.SPEAR_WOOD_HIT : SoundEvents.SPEAR_HIT)
                     )
                 )
-                .component(DataComponents.ATTACK_RANGE, new AttackRange(2.0F, 4.5F, 0.125F, 0.5F))
+                .component(DataComponents.ATTACK_RANGE, new AttackRange(2.0F, 4.5F, 2.0F, 6.5F, 0.125F, 0.5F))
                 .component(DataComponents.MINIMUM_ATTACK_CHARGE, 1.0F)
                 .component(DataComponents.SWING_ANIMATION, new SwingAnimation(SwingAnimationType.STAB, (int)(attackDuration * 20.0F)))
                 .attributes(
