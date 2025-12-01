@@ -78,6 +78,8 @@ public class CrafterScreen extends HandledScreen<CrafterScreenHandler> {
         if (slot instanceof CrafterInputSlot crafterInputSlot) {
             if (this.handler.isSlotDisabled(slot.id)) {
                 this.drawDisabledSlot(context, crafterInputSlot);
+            } else {
+                super.drawSlot(context, slot, mouseX, mouseY);
             }
 
             int i = this.x + crafterInputSlot.x - 2;

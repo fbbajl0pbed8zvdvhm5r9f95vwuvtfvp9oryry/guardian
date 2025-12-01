@@ -152,6 +152,11 @@ public abstract class AbstractNautilusEntity extends TameableEntity implements R
     }
 
     @Override
+    protected boolean canDispenserEquipSlot(EquipmentSlot slot) {
+        return slot == EquipmentSlot.BODY || slot == EquipmentSlot.SADDLE || super.canDispenserEquipSlot(slot);
+    }
+
+    @Override
     protected boolean canAddPassenger(Entity passenger) {
         return !this.hasPassengers();
     }

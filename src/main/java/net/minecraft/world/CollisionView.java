@@ -55,32 +55,34 @@ public interface CollisionView extends BlockView {
     }
 
     default boolean isSpaceEmpty(@Nullable Entity entity, Box box, boolean checkFluid) {
-        for (VoxelShape voxelShape : checkFluid ? this.getBlockOrFluidCollisions(entity, box) : this.getBlockCollisions(entity, box)) {
-            if (!voxelShape.isEmpty()) {
-                return false;
-            }
-        }
-
-        if (!this.getEntityCollisions(entity, box).isEmpty()) {
-            return false;
-        }
-
-        if (entity == null) {
-            return true;
-        }
-
-        VoxelShape voxelShape2 = this.getWorldBorderCollisions(entity, box);
-        return voxelShape2 == null || !VoxelShapes.matchesAnywhere(voxelShape2, VoxelShapes.cuboid(box), BooleanBiFunction.AND);
+        return this.method_76791(entity, box, checkFluid) && this.method_76792(entity, box) && this.method_76793(entity, box);
     }
 
     default boolean isBlockSpaceEmpty(@Nullable Entity entity, Box box) {
-        for (VoxelShape voxelShape : this.getBlockCollisions(entity, box)) {
+        return this.method_76791(entity, box, false);
+    }
+
+    default boolean method_76791(@Nullable Entity entity, Box box, boolean bl) {
+        for (VoxelShape voxelShape : bl ? this.getBlockOrFluidCollisions(entity, box) : this.getBlockCollisions(entity, box)) {
             if (!voxelShape.isEmpty()) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    default boolean method_76792(@Nullable Entity entity, Box box) {
+        return this.getEntityCollisions(entity, box).isEmpty();
+    }
+
+    default boolean method_76793(@Nullable Entity entity, Box box) {
+        if (entity == null) {
+            return true;
+        }
+
+        VoxelShape voxelShape = this.getWorldBorderCollisions(entity, box);
+        return voxelShape == null || !VoxelShapes.matchesAnywhere(voxelShape, VoxelShapes.cuboid(box), BooleanBiFunction.AND);
     }
 
     List<VoxelShape> getEntityCollisions(@Nullable Entity entity, Box box);

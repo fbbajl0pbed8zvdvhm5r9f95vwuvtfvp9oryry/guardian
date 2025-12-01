@@ -1,7 +1,9 @@
 package net.minecraft.entity.mob;
 
 import com.google.common.annotations.VisibleForTesting;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BedBlock;
@@ -12,6 +14,7 @@ import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityInteraction;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -47,6 +50,8 @@ import net.minecraft.village.VillagerDataContainer;
 import net.minecraft.village.VillagerGossips;
 import net.minecraft.village.VillagerProfession;
 import net.minecraft.village.VillagerType;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import org.jspecify.annotations.Nullable;
@@ -62,6 +67,9 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     private static final int field_30522 = 4;
     private static final int DEFAULT_CONVERSION_TIME = -1;
     private static final int DEFAULT_EXPERIENCE = 0;
+    private static final Set<SpawnReason> field_64691 = EnumSet.of(
+        SpawnReason.LOAD, SpawnReason.DIMENSION_TRAVEL, SpawnReason.CONVERSION, SpawnReason.SPAWN_ITEM_USE, SpawnReason.SPAWNER, SpawnReason.TRIAL_SPAWNER
+    );
     private int conversionTimer;
     private @Nullable UUID converter;
     private @Nullable VillagerGossips gossip;
@@ -108,11 +116,18 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
         this.experience = view.getInt("Xp", 0);
     }
 
+    @Override
+    public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
+        if (!field_64691.contains(spawnReason)) {
+            this.setVillagerData(this.getVillagerData().withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos()))));
+        }
+
+        return super.initialize(world, difficulty, spawnReason, entityData);
+    }
+
     private VillagerData createVillagerData() {
-        World world = this.getEntityWorld();
         Optional<RegistryEntry.Reference<VillagerProfession>> optional = Registries.VILLAGER_PROFESSION.getRandom(this.random);
-        VillagerData villagerData = VillagerEntity.createVillagerData()
-            .withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos())));
+        VillagerData villagerData = VillagerEntity.createVillagerData();
         if (optional.isPresent()) {
             villagerData = villagerData.withProfession(optional.get());
         }

@@ -80,7 +80,7 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
 
     @Override
     public boolean canStayAttached() {
-        if (!this.getEntityWorld().isSpaceEmpty(this, this.method_74963())) {
+        if (this.method_76790(this.method_74963())) {
             return false;
         }
 
@@ -102,6 +102,11 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
             return entity != this && (bl2 || bl3);
         };
         return !this.getEntityWorld().hasEntities(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.method_74963(), predicate);
+    }
+
+    protected boolean method_76790(Box box) {
+        World world = this.getEntityWorld();
+        return !world.isBlockSpaceEmpty(this, box) || !world.method_76793(this, box);
     }
 
     protected Box method_74963() {

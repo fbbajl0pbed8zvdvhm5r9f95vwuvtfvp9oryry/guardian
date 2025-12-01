@@ -1216,8 +1216,11 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                 .pool(
                     LootPool.builder()
                         .rolls(ConstantLootNumberProvider.create(1.0F))
-                        .with(ItemEntry.builder(Items.ROTTEN_FLESH))
-                        .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 3.0F)))
+                        .with(
+                            ItemEntry.builder(Items.ROTTEN_FLESH)
+                                .apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(0.0F, 3.0F)))
+                                .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
+                        )
                         .conditionally(KilledByPlayerLootCondition.builder())
                 )
         );

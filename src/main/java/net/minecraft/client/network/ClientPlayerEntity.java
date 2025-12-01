@@ -1245,7 +1245,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         double d = this.getBlockInteractionRange();
         HitResult hitResult = null;
         if (attackRangeComponent != null) {
-            hitResult = attackRangeComponent.getHitResult(this, f, EntityPredicates.CAN_HIT);
+            hitResult = attackRangeComponent.getHitResult(entity, f, EntityPredicates.CAN_HIT);
             if (hitResult instanceof BlockHitResult) {
                 hitResult = method_76764(hitResult, entity.getCameraPosVec(f), d);
             }

@@ -807,7 +807,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
                         Optional.of(material == ToolMaterial.WOOD ? SoundEvents.ITEM_SPEAR_WOOD_HIT : SoundEvents.ITEM_SPEAR_HIT)
                     )
                 )
-                .component(DataComponentTypes.ATTACK_RANGE, new AttackRangeComponent(2.0F, 4.5F, 0.125F, 0.5F))
+                .component(DataComponentTypes.ATTACK_RANGE, new AttackRangeComponent(2.0F, 4.5F, 2.0F, 6.5F, 0.125F, 0.5F))
                 .component(DataComponentTypes.MINIMUM_ATTACK_CHARGE, 1.0F)
                 .component(DataComponentTypes.SWING_ANIMATION, new SwingAnimationComponent(SwingAnimationType.STAB, (int)(swingAnimationSeconds * 20.0F)))
                 .attributeModifiers(

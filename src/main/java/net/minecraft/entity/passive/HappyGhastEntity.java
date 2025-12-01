@@ -569,6 +569,11 @@ public class HappyGhastEntity extends AnimalEntity {
         return !this.isBaby();
     }
 
+    @Override
+    public Vec3d updatePassengerForDismount(LivingEntity passenger) {
+        return new Vec3d(this.getX(), this.getBoundingBox().maxY, this.getZ());
+    }
+
     static class GhastlingNavigation extends BirdNavigation {
         public GhastlingNavigation(HappyGhastEntity entity, World world) {
             super(entity, world);

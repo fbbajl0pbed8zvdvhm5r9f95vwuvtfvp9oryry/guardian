@@ -128,7 +128,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             return true;
         }
 
-        if (!this.getEntityWorld().isSpaceEmpty(this, this.method_74963())) {
+        if (this.method_76790(this.method_74963())) {
             return false;
         }
 

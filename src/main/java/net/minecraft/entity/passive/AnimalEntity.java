@@ -3,10 +3,13 @@ package net.minecraft.entity.passive;
 import java.util.Optional;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Dismounting;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.LazyEntityReference;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -25,6 +28,9 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.World;
@@ -237,6 +243,36 @@ public abstract class AnimalEntity extends PassiveEntity {
         } else {
             super.handleStatus(status);
         }
+    }
+
+    @Override
+    public Vec3d updatePassengerForDismount(LivingEntity passenger) {
+        Direction direction = this.getMovementDirection();
+        if (direction.getAxis() == Direction.Axis.Y) {
+            return super.updatePassengerForDismount(passenger);
+        }
+
+        int[][] is = Dismounting.getDismountOffsets(direction);
+        BlockPos blockPos = this.getBlockPos();
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
+
+        for (EntityPose entityPose : passenger.getPoses()) {
+            Box box = passenger.getBoundingBox(entityPose);
+
+            for (int[] js : is) {
+                mutable.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
+                double d = this.getEntityWorld().getDismountHeight(mutable);
+                if (Dismounting.canDismountInBlock(d)) {
+                    Vec3d vec3d = Vec3d.ofCenter(mutable, d);
+                    if (Dismounting.canPlaceEntityAt(this.getEntityWorld(), passenger, box.offset(vec3d))) {
+                        passenger.setPose(entityPose);
+                        return vec3d;
+                    }
+                }
+            }
+        }
+
+        return super.updatePassengerForDismount(passenger);
     }
 }
 

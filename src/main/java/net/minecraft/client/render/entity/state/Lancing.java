@@ -9,6 +9,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.KineticWeaponComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.Easing;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -29,7 +30,7 @@ public class Lancing {
 
         arm.yaw = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * arm.yaw, -60.0F, 60.0F);
         arm.pitch = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * arm.pitch, -120.0F, 30.0F);
-        if (!(state.itemUseTime <= 0.0F)) {
+        if (!(state.itemUseTime <= 0.0F) && (!state.isUsingItem || state.activeHand == (right ? Hand.MAIN_HAND : Hand.OFF_HAND))) {
             KineticWeaponComponent kineticWeaponComponent = itemStack.get(DataComponentTypes.KINETIC_WEAPON);
             if (kineticWeaponComponent != null) {
                 Lancing.class_12153 record = Lancing.class_12153.method_75397(kineticWeaponComponent, state.itemUseTime);

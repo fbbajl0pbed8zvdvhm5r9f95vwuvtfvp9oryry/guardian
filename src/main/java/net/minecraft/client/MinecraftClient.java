@@ -2196,7 +2196,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public void joinWorld(ClientWorld world) {
         this.world = world;
-        this.setWorld(world);
+        this.method_76796(world);
     }
 
     public void disconnect(Text reasonText) {
@@ -2223,14 +2223,22 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public void disconnectWithSavingScreen() {
-        this.disconnect(new MessageScreen(SAVING_LEVEL_TEXT), false);
+        this.method_76795(new MessageScreen(SAVING_LEVEL_TEXT), false);
     }
 
     public void disconnectWithProgressScreen() {
-        this.disconnect(new ProgressScreen(true), false);
+        this.method_76797(true);
     }
 
-    public void disconnect(Screen disconnectionScreen, boolean transferring) {
+    public void method_76797(boolean bl) {
+        this.disconnect(new ProgressScreen(true), false, bl);
+    }
+
+    public void method_76795(Screen screen, boolean bl) {
+        this.disconnect(screen, bl, true);
+    }
+
+    public void disconnect(Screen disconnectionScreen, boolean transferring, boolean bl) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
         if (clientPlayNetworkHandler != null) {
             this.cancelTasks();
@@ -2272,7 +2280,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.setScreenAndRender(disconnectionScreen);
             this.integratedServerRunning = false;
             this.world = null;
-            this.setWorld(null);
+            this.setWorld(null, bl);
             this.player = null;
         } finally {
             this.disconnecting = false;
@@ -2303,7 +2311,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.setScreenAndRender(reconfigurationScreen);
             this.inGameHud.clear();
             this.world = null;
-            this.setWorld(null);
+            this.method_76796(null);
             this.player = null;
         } finally {
             this.disconnecting = false;
@@ -2317,8 +2325,15 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    private void setWorld(@Nullable ClientWorld world) {
-        this.soundManager.stopAll();
+    private void method_76796(@Nullable ClientWorld clientWorld) {
+        this.setWorld(clientWorld, true);
+    }
+
+    private void setWorld(@Nullable ClientWorld world, boolean bl) {
+        if (bl) {
+            this.soundManager.stopAll();
+        }
+
         this.setCameraEntity(null);
         this.integratedServerConnection = null;
         this.worldRenderer.setWorld(world);
