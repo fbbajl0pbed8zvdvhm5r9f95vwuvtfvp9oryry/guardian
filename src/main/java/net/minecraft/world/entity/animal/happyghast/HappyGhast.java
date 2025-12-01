@@ -567,6 +567,11 @@ public class HappyGhast extends Animal {
         return !this.isBaby();
     }
 
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
+        return new Vec3(this.getX(), this.getBoundingBox().maxY, this.getZ());
+    }
+
     static class BabyFlyingPathNavigation extends FlyingPathNavigation {
         public BabyFlyingPathNavigation(HappyGhast happyGhast, Level level) {
             super(happyGhast, level);

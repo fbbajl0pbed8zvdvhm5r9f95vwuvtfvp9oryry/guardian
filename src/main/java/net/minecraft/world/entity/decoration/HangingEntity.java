@@ -80,7 +80,7 @@ public abstract class HangingEntity extends BlockAttachedEntity {
 
     @Override
     public boolean survives() {
-        if (!this.level().noCollision(this, this.getPopBox())) {
+        if (this.hasLevelCollision(this.getPopBox())) {
             return false;
         }
 
@@ -102,6 +102,11 @@ public abstract class HangingEntity extends BlockAttachedEntity {
             return hangingEntity != this && (bl2 || bl3);
         };
         return !this.level().hasEntities(EntityTypeTest.forClass(HangingEntity.class), this.getPopBox(), predicate);
+    }
+
+    protected boolean hasLevelCollision(AABB aABB) {
+        Level level = this.level();
+        return !level.noBlockCollision(this, aABB) || !level.noBorderCollision(this, aABB);
     }
 
     protected AABB getPopBox() {

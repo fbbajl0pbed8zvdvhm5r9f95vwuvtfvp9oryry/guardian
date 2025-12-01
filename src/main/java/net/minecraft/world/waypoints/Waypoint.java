@@ -76,6 +76,11 @@ public interface Waypoint {
             return resourceKey == this.style && optional.isEmpty() ? this : new Waypoint.Icon(resourceKey, optional);
         }
 
+        public void copyFrom(Waypoint.Icon icon) {
+            this.color = icon.color;
+            this.style = icon.style;
+        }
+
         private ResourceKey<WaypointStyleAsset> getOverrideStyle() {
             return this.style != WaypointStyleAssets.DEFAULT ? this.style : WaypointStyleAssets.DEFAULT;
         }

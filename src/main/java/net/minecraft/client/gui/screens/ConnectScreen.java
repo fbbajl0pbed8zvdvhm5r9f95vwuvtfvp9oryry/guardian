@@ -75,7 +75,7 @@ public class ConnectScreen extends Screen {
                 connectScreen.updateStatus(Component.translatable("connect.transferring"));
             }
 
-            minecraft.disconnectWithProgressScreen();
+            minecraft.disconnectWithProgressScreen(false);
             minecraft.prepareForMultiplayer();
             minecraft.updateReportEnvironment(ReportEnvironment.thirdParty(serverData.ip));
             minecraft.quickPlayLog().setWorldData(QuickPlayLog.Type.MULTIPLAYER, serverData.ip, serverData.name);

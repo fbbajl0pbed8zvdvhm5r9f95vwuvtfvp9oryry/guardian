@@ -1,7 +1,9 @@
 package net.minecraft.world.entity.monster.zombie;
 
 import com.google.common.annotations.VisibleForTesting;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -18,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,6 +31,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.gossip.GossipContainer;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -42,6 +46,7 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,6 +65,14 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final int SPECIAL_BLOCK_RADIUS = 4;
     private static final int NOT_CONVERTING = -1;
     private static final int DEFAULT_XP = 0;
+    private static final Set<EntitySpawnReason> REASONS_NOT_TO_SET_TYPE = EnumSet.of(
+        EntitySpawnReason.LOAD,
+        EntitySpawnReason.DIMENSION_TRAVEL,
+        EntitySpawnReason.CONVERSION,
+        EntitySpawnReason.SPAWN_ITEM_USE,
+        EntitySpawnReason.SPAWNER,
+        EntitySpawnReason.TRIAL_SPAWNER
+    );
     private int villagerConversionTime;
     private @Nullable UUID conversionStarter;
     private @Nullable GossipContainer gossips;
@@ -106,11 +119,25 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         this.villagerXp = valueInput.getIntOr("Xp", 0);
     }
 
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor serverLevelAccessor,
+        DifficultyInstance difficultyInstance,
+        EntitySpawnReason entitySpawnReason,
+        @Nullable SpawnGroupData spawnGroupData
+    ) {
+        if (!REASONS_NOT_TO_SET_TYPE.contains(entitySpawnReason)) {
+            this.setVillagerData(
+                this.getVillagerData().withType(serverLevelAccessor.registryAccess(), VillagerType.byBiome(serverLevelAccessor.getBiome(this.blockPosition())))
+            );
+        }
+
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+    }
+
     private VillagerData initializeVillagerData() {
-        Level level = this.level();
         Optional<Holder.Reference<VillagerProfession>> optional = BuiltInRegistries.VILLAGER_PROFESSION.getRandom(this.random);
-        VillagerData villagerData = Villager.createDefaultVillagerData()
-            .withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(this.blockPosition())));
+        VillagerData villagerData = Villager.createDefaultVillagerData();
         if (optional.isPresent()) {
             villagerData = villagerData.withProfession(optional.get());
         }

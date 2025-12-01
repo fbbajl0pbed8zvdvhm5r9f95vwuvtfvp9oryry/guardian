@@ -161,6 +161,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements HasCusto
     }
 
     @Override
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
+        return equipmentSlot == EquipmentSlot.BODY || equipmentSlot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(equipmentSlot);
+    }
+
+    @Override
     protected boolean canAddPassenger(Entity entity) {
         return !this.isVehicle();
     }

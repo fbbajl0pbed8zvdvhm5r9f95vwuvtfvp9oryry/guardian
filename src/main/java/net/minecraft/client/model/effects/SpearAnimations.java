@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Ease;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.KineticWeapon;
@@ -33,7 +34,8 @@ public class SpearAnimations {
 
         modelPart.yRot = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * modelPart.yRot, -60.0F, 60.0F);
         modelPart.xRot = (float) (Math.PI / 180.0) * Math.clamp((180.0F / (float)Math.PI) * modelPart.xRot, -120.0F, 30.0F);
-        if (!(humanoidRenderState.ticksUsingItem <= 0.0F)) {
+        if (!(humanoidRenderState.ticksUsingItem <= 0.0F)
+            && (!humanoidRenderState.isUsingItem || humanoidRenderState.useItemHand == (bl ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND))) {
             KineticWeapon kineticWeapon = itemStack.get(DataComponents.KINETIC_WEAPON);
             if (kineticWeapon != null) {
                 SpearAnimations.UseParams useParams = SpearAnimations.UseParams.fromKineticWeapon(kineticWeapon, humanoidRenderState.ticksUsingItem);
