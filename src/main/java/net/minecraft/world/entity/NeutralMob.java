@@ -64,8 +64,11 @@ public interface NeutralMob {
             && livingEntity instanceof Mob) {
             this.stopBeingAngry();
         } else {
-            if (livingEntity != null && (entityReference == null || !entityReference.matches(livingEntity))) {
-                this.setPersistentAngerTarget(EntityReference.of(livingEntity));
+            if (livingEntity != null) {
+                if (entityReference == null || !entityReference.matches(livingEntity)) {
+                    this.setPersistentAngerTarget(EntityReference.of(livingEntity));
+                }
+
                 this.startPersistentAngerTimer();
             }
 

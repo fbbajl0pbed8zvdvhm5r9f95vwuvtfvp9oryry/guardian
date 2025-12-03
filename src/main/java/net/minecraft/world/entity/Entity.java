@@ -849,6 +849,10 @@ public abstract class Entity implements SyncedDataHolder, DebugValueSource, Name
         this.movementThisTick.clear();
     }
 
+    public boolean hasMovedHorizontallyRecently() {
+        return Math.abs(this.lastKnownSpeed.horizontalDistance()) > 1.0E-5F;
+    }
+
     public void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
         this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32)));
     }
