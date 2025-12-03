@@ -1,9 +1,7 @@
 package net.minecraft.world.entity.ai.goal;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
@@ -23,17 +21,17 @@ public class FollowBoatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        List<AbstractBoat> list = this.mob.level().getEntitiesOfClass(AbstractBoat.class, this.mob.getBoundingBox().inflate(5.0));
-        boolean bl = false;
+        if (this.following != null && this.following.hasMovedHorizontallyRecently()) {
+            return true;
+        }
 
-        for (AbstractBoat abstractBoat : list) {
-            if (abstractBoat.getControllingPassenger() instanceof Player player && (Mth.abs(player.xxa) > 0.0F || Mth.abs(player.zza) > 0.0F)) {
-                bl = true;
-                break;
+        for (AbstractBoat abstractBoat : this.mob.level().getEntitiesOfClass(AbstractBoat.class, this.mob.getBoundingBox().inflate(5.0))) {
+            if (abstractBoat.getControllingPassenger() instanceof Player player && player.hasMovedHorizontallyRecently()) {
+                return true;
             }
         }
 
-        return this.following != null && (Mth.abs(this.following.xxa) > 0.0F || Mth.abs(this.following.zza) > 0.0F) || bl;
+        return false;
     }
 
     @Override
@@ -43,7 +41,7 @@ public class FollowBoatGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return this.following != null && this.following.isPassenger() && (Mth.abs(this.following.xxa) > 0.0F || Mth.abs(this.following.zza) > 0.0F);
+        return this.following != null && this.following.isPassenger() && this.following.hasMovedHorizontallyRecently();
     }
 
     @Override
@@ -66,8 +64,7 @@ public class FollowBoatGoal extends Goal {
 
     @Override
     public void tick() {
-        boolean bl = Mth.abs(this.following.xxa) > 0.0F || Mth.abs(this.following.zza) > 0.0F;
-        float f = this.currentGoal == BoatGoals.GO_IN_BOAT_DIRECTION ? (bl ? 0.01F : 0.0F) : 0.015F;
+        float f = this.currentGoal == BoatGoals.GO_IN_BOAT_DIRECTION ? 0.01F : 0.015F;
         this.mob.moveRelative(f, new Vec3(this.mob.xxa, this.mob.yya, this.mob.zza));
         this.mob.move(MoverType.SELF, this.mob.getDeltaMovement());
         if (--this.timeToRecalcPath <= 0) {

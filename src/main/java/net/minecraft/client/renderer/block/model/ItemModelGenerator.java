@@ -2,8 +2,11 @@ package net.minecraft.client.renderer.block.model;
 
 import com.mojang.math.Quadrant;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -145,38 +148,31 @@ public class ItemModelGenerator implements UnbakedModel {
         return list;
     }
 
-    private static List<ItemModelGenerator.SideFace> getSideFaces(SpriteContents spriteContents) {
+    private static Collection<ItemModelGenerator.SideFace> getSideFaces(SpriteContents spriteContents) {
         int i = spriteContents.width();
         int j = spriteContents.height();
-        List<ItemModelGenerator.SideFace> list = new ArrayList<>();
+        Set<ItemModelGenerator.SideFace> set = new HashSet<>();
         spriteContents.getUniqueFrames().forEach(k -> {
             for (int l = 0; l < j; l++) {
                 for (int m = 0; m < i; m++) {
                     boolean bl = !isTransparent(spriteContents, k, m, l, i, j);
                     if (bl) {
-                        checkTransition(ItemModelGenerator.SideDirection.UP, list, spriteContents, k, m, l, i, j);
-                        checkTransition(ItemModelGenerator.SideDirection.DOWN, list, spriteContents, k, m, l, i, j);
-                        checkTransition(ItemModelGenerator.SideDirection.LEFT, list, spriteContents, k, m, l, i, j);
-                        checkTransition(ItemModelGenerator.SideDirection.RIGHT, list, spriteContents, k, m, l, i, j);
+                        checkTransition(ItemModelGenerator.SideDirection.UP, set, spriteContents, k, m, l, i, j);
+                        checkTransition(ItemModelGenerator.SideDirection.DOWN, set, spriteContents, k, m, l, i, j);
+                        checkTransition(ItemModelGenerator.SideDirection.LEFT, set, spriteContents, k, m, l, i, j);
+                        checkTransition(ItemModelGenerator.SideDirection.RIGHT, set, spriteContents, k, m, l, i, j);
                     }
                 }
             }
         });
-        return list;
+        return set;
     }
 
     private static void checkTransition(
-        ItemModelGenerator.SideDirection sideDirection,
-        List<ItemModelGenerator.SideFace> list,
-        SpriteContents spriteContents,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m
+        ItemModelGenerator.SideDirection sideDirection, Set<ItemModelGenerator.SideFace> set, SpriteContents spriteContents, int i, int j, int k, int l, int m
     ) {
         if (isTransparent(spriteContents, i, j - sideDirection.direction.getStepX(), k - sideDirection.direction.getStepY(), l, m)) {
-            list.add(new ItemModelGenerator.SideFace(sideDirection, j, k));
+            set.add(new ItemModelGenerator.SideFace(sideDirection, j, k));
         }
     }
 

@@ -93,7 +93,11 @@ public record AttackRange(float minRange, float maxRange, float minCreativeRange
 
     public float effectiveMinRange(Entity entity) {
         if (entity instanceof Player player) {
-            return player.isCreative() ? this.minCreativeRange : this.minRange;
+            if (player.isSpectator()) {
+                return 0.0F;
+            } else {
+                return player.isCreative() ? this.minCreativeRange : this.minRange;
+            }
         } else {
             return this.minRange * this.mobFactor;
         }

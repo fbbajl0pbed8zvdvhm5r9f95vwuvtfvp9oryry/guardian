@@ -3831,8 +3831,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public float getSecondsToDisableBlocking() {
-        Weapon weapon = this.getWeaponItem().get(DataComponents.WEAPON);
-        return weapon != null ? weapon.disableBlockingForSeconds() : 0.0F;
+        ItemStack itemStack = this.getWeaponItem();
+        Weapon weapon = itemStack.get(DataComponents.WEAPON);
+        return weapon != null && itemStack == this.getActiveItem() ? weapon.disableBlockingForSeconds() : 0.0F;
     }
 
     @Override
