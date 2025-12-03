@@ -2,8 +2,11 @@ package net.minecraft.client.renderer.block.model;
 
 import com.mojang.math.Quadrant;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -146,10 +149,10 @@ public class ItemModelGenerator implements UnbakedModel {
         return result;
     }
 
-    private static List<ItemModelGenerator.SideFace> getSideFaces(final SpriteContents sprite) {
+    private static Collection<ItemModelGenerator.SideFace> getSideFaces(final SpriteContents sprite) {
         int width = sprite.width();
         int height = sprite.height();
-        List<ItemModelGenerator.SideFace> sideFaces = new ArrayList<>();
+        Set<ItemModelGenerator.SideFace> sideFaces = new HashSet<>();
         sprite.getUniqueFrames().forEach(frame -> {
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
@@ -168,7 +171,7 @@ public class ItemModelGenerator implements UnbakedModel {
 
     private static void checkTransition(
         final ItemModelGenerator.SideDirection facing,
-        final List<ItemModelGenerator.SideFace> sideFaces,
+        final Set<ItemModelGenerator.SideFace> sideFaces,
         final SpriteContents sprite,
         final int frame,
         final int x,
