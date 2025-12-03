@@ -1769,7 +1769,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     this.player.resetTicksSince();
             }
 
-            this.player.swingHand(Hand.MAIN_HAND);
+            if (!this.player.isSpectator()) {
+                this.player.swingHand(Hand.MAIN_HAND);
+            }
+
             return bl;
         }
     }

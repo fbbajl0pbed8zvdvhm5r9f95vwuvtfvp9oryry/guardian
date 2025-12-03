@@ -1,13 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
-import java.util.List;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jspecify.annotations.Nullable;
 
@@ -23,18 +21,19 @@ public class ChaseBoatGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        List<AbstractBoatEntity> list = this.mob.getEntityWorld().getNonSpectatingEntities(AbstractBoatEntity.class, this.mob.getBoundingBox().expand(5.0));
-        boolean bl = false;
+        if (this.passenger != null && this.passenger.method_76798()) {
+            return true;
+        }
 
-        for (AbstractBoatEntity abstractBoatEntity : list) {
-            if (abstractBoatEntity.getControllingPassenger() instanceof PlayerEntity playerEntity
-                && (MathHelper.abs(playerEntity.sidewaysSpeed) > 0.0F || MathHelper.abs(playerEntity.forwardSpeed) > 0.0F)) {
-                bl = true;
-                break;
+        for (AbstractBoatEntity abstractBoatEntity : this.mob
+            .getEntityWorld()
+            .getNonSpectatingEntities(AbstractBoatEntity.class, this.mob.getBoundingBox().expand(5.0))) {
+            if (abstractBoatEntity.getControllingPassenger() instanceof PlayerEntity playerEntity && playerEntity.method_76798()) {
+                return true;
             }
         }
 
-        return this.passenger != null && (MathHelper.abs(this.passenger.sidewaysSpeed) > 0.0F || MathHelper.abs(this.passenger.forwardSpeed) > 0.0F) || bl;
+        return false;
     }
 
     @Override
@@ -44,9 +43,7 @@ public class ChaseBoatGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.passenger != null
-            && this.passenger.hasVehicle()
-            && (MathHelper.abs(this.passenger.sidewaysSpeed) > 0.0F || MathHelper.abs(this.passenger.forwardSpeed) > 0.0F);
+        return this.passenger != null && this.passenger.hasVehicle() && this.passenger.method_76798();
     }
 
     @Override
@@ -71,8 +68,7 @@ public class ChaseBoatGoal extends Goal {
 
     @Override
     public void tick() {
-        boolean bl = MathHelper.abs(this.passenger.sidewaysSpeed) > 0.0F || MathHelper.abs(this.passenger.forwardSpeed) > 0.0F;
-        float f = this.state == ChaseBoatState.GO_IN_BOAT_DIRECTION ? (bl ? 0.01F : 0.0F) : 0.015F;
+        float f = this.state == ChaseBoatState.GO_IN_BOAT_DIRECTION ? 0.01F : 0.015F;
         this.mob.updateVelocity(f, new Vec3d(this.mob.sidewaysSpeed, this.mob.upwardSpeed, this.mob.forwardSpeed));
         this.mob.move(MovementType.SELF, this.mob.getVelocity());
         if (--this.updateCountdownTicks <= 0) {

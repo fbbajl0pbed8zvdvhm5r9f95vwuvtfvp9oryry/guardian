@@ -1,8 +1,11 @@
 package net.minecraft.client.render.model.json;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.BakedGeometry;
@@ -147,31 +150,31 @@ public class GeneratedItemModel implements UnbakedModel {
         return list;
     }
 
-    private static List<GeneratedItemModel.class_12295> getFrames(SpriteContents spriteContents) {
+    private static Collection<GeneratedItemModel.class_12295> getFrames(SpriteContents spriteContents) {
         int i = spriteContents.getWidth();
         int j = spriteContents.getHeight();
-        List<GeneratedItemModel.class_12295> list = new ArrayList<>();
+        Set<GeneratedItemModel.class_12295> set = new HashSet<>();
         spriteContents.getDistinctFrameCount().forEach(k -> {
             for (int l = 0; l < j; l++) {
                 for (int m = 0; m < i; m++) {
                     boolean bl = !isPixelTransparent(spriteContents, k, m, l, i, j);
                     if (bl) {
-                        buildCube(GeneratedItemModel.Side.UP, list, spriteContents, k, m, l, i, j);
-                        buildCube(GeneratedItemModel.Side.DOWN, list, spriteContents, k, m, l, i, j);
-                        buildCube(GeneratedItemModel.Side.LEFT, list, spriteContents, k, m, l, i, j);
-                        buildCube(GeneratedItemModel.Side.RIGHT, list, spriteContents, k, m, l, i, j);
+                        buildCube(GeneratedItemModel.Side.UP, set, spriteContents, k, m, l, i, j);
+                        buildCube(GeneratedItemModel.Side.DOWN, set, spriteContents, k, m, l, i, j);
+                        buildCube(GeneratedItemModel.Side.LEFT, set, spriteContents, k, m, l, i, j);
+                        buildCube(GeneratedItemModel.Side.RIGHT, set, spriteContents, k, m, l, i, j);
                     }
                 }
             }
         });
-        return list;
+        return set;
     }
 
     private static void buildCube(
-        GeneratedItemModel.Side side, List<GeneratedItemModel.class_12295> list, SpriteContents spriteContents, int i, int j, int k, int l, int m
+        GeneratedItemModel.Side side, Set<GeneratedItemModel.class_12295> set, SpriteContents spriteContents, int i, int j, int k, int l, int m
     ) {
         if (isPixelTransparent(spriteContents, i, j - side.direction.getOffsetX(), k - side.direction.getOffsetY(), l, m)) {
-            list.add(new GeneratedItemModel.class_12295(side, j, k));
+            set.add(new GeneratedItemModel.class_12295(side, j, k));
         }
     }
 

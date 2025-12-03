@@ -4022,8 +4022,9 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     public float getWeaponDisableBlockingForSeconds() {
-        WeaponComponent weaponComponent = this.getWeaponStack().get(DataComponentTypes.WEAPON);
-        return weaponComponent != null ? weaponComponent.disableBlockingForSeconds() : 0.0F;
+        ItemStack itemStack = this.getWeaponStack();
+        WeaponComponent weaponComponent = itemStack.get(DataComponentTypes.WEAPON);
+        return weaponComponent != null && itemStack == this.getActiveOrMainHandStack() ? weaponComponent.disableBlockingForSeconds() : 0.0F;
     }
 
     @Override

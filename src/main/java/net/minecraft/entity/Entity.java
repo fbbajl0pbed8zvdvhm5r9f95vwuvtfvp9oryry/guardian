@@ -1154,6 +1154,10 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         this.queuedCollisionChecks.clear();
     }
 
+    public boolean method_76798() {
+        return Math.abs(this.movement.horizontalLength()) > 1.0E-5F;
+    }
+
     public void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
         this.tickBlockCollisions(List.of(new Entity.QueuedCollisionCheck(lastRenderPos, pos)));
     }
