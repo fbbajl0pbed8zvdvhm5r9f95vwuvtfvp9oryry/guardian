@@ -853,6 +853,10 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
         this.movementThisTick.clear();
     }
 
+    public boolean hasMovedHorizontallyRecently() {
+        return Math.abs(this.lastKnownSpeed.horizontalDistance()) > 1.0E-5F;
+    }
+
     public void applyEffectsFromBlocks(final Vec3 from, final Vec3 to) {
         this.applyEffectsFromBlocks(List.of(new Entity.Movement(from, to)));
     }

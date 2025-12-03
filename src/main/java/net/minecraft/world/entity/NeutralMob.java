@@ -60,8 +60,11 @@ public interface NeutralMob {
         if (target != null && target.isDeadOrDying() && persistentAngerTarget != null && persistentAngerTarget.matches(target) && target instanceof Mob) {
             this.stopBeingAngry();
         } else {
-            if (target != null && (persistentAngerTarget == null || !persistentAngerTarget.matches(target))) {
-                this.setPersistentAngerTarget(EntityReference.of(target));
+            if (target != null) {
+                if (persistentAngerTarget == null || !persistentAngerTarget.matches(target)) {
+                    this.setPersistentAngerTarget(EntityReference.of(target));
+                }
+
                 this.startPersistentAngerTimer();
             }
 
