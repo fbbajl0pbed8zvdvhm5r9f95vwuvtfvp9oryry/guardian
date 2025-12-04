@@ -162,19 +162,21 @@ public class Lancing {
         public static Lancing.class_12153 method_75397(KineticWeaponComponent kineticWeaponComponent, float f) {
             int i = kineticWeaponComponent.delayTicks();
             int j = kineticWeaponComponent.dismountConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
-            int k = kineticWeaponComponent.knockbackConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
-            int l = kineticWeaponComponent.damageConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
+            int k = j - 20;
+            int l = kineticWeaponComponent.knockbackConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
+            int m = l - 40;
+            int n = kineticWeaponComponent.damageConditions().map(KineticWeaponComponent.Condition::maxDurationTicks).orElse(0) + i;
             float g = Lancing.method_75390(f, 0.0F, i);
             float h = Lancing.method_75390(g, 0.0F, 0.5F);
-            float m = Lancing.method_75390(g, 0.5F, 0.8F);
-            float n = Lancing.method_75390(g, 0.8F, 1.0F);
-            float o = Lancing.method_75390(f, j, k);
-            float p = Easing.outCubic(Easing.inOutElastic(Lancing.method_75390(f, k, l - 5)));
-            float q = Lancing.method_75390(f, l - 5, l);
-            float r = 2.0F * Easing.outCirc(o) - 2.0F * Easing.inCirc(q);
-            float s = MathHelper.sin(f * 19.0F * (float) (Math.PI / 180.0)) * r;
-            float t = MathHelper.sin(f * 30.0F * (float) (Math.PI / 180.0)) * r;
-            return new Lancing.class_12153(g, h, m, n, o, p, q, r, s, t);
+            float o = Lancing.method_75390(g, 0.5F, 0.8F);
+            float p = Lancing.method_75390(g, 0.8F, 1.0F);
+            float q = Lancing.method_75390(f, k, m);
+            float r = Easing.outCubic(Easing.inOutElastic(Lancing.method_75390(f - 20.0F, m, l)));
+            float s = Lancing.method_75390(f, n - 5, n);
+            float t = 2.0F * Easing.outCirc(q) - 2.0F * Easing.inCirc(s);
+            float u = MathHelper.sin(f * 19.0F * (float) (Math.PI / 180.0)) * t;
+            float v = MathHelper.sin(f * 30.0F * (float) (Math.PI / 180.0)) * t;
+            return new Lancing.class_12153(g, h, o, p, q, r, s, t, u, v);
         }
     }
 }

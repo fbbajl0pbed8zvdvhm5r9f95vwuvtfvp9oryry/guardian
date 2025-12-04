@@ -31,6 +31,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
+    implementation("at.yawk.lz4:lz4-java:1.8.1")
     implementation("com.azure:azure-json:1.4.0")
     implementation("com.github.oshi:oshi-core:6.9.0")
     implementation("com.google.code.gson:gson:2.13.2")
@@ -79,7 +80,6 @@ dependencies {
     implementation("org.lwjgl:lwjgl-stb:3.3.3")
     implementation("org.lwjgl:lwjgl-tinyfd:3.3.3")
     implementation("org.lwjgl:lwjgl:3.3.3")
-    implementation("org.lz4:lz4-java:1.8.0")
     implementation("org.slf4j:slf4j-api:2.0.17")
 
     if (os_name == "osx") {
