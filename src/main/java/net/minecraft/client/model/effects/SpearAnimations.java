@@ -170,19 +170,21 @@ public class SpearAnimations {
         public static SpearAnimations.UseParams fromKineticWeapon(KineticWeapon kineticWeapon, float f) {
             int i = kineticWeapon.delayTicks();
             int j = kineticWeapon.dismountConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + i;
-            int k = kineticWeapon.knockbackConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + i;
-            int l = kineticWeapon.damageConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + i;
+            int k = j - 20;
+            int l = kineticWeapon.knockbackConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + i;
+            int m = l - 40;
+            int n = kineticWeapon.damageConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + i;
             float g = SpearAnimations.progress(f, 0.0F, i);
             float h = SpearAnimations.progress(g, 0.0F, 0.5F);
-            float m = SpearAnimations.progress(g, 0.5F, 0.8F);
-            float n = SpearAnimations.progress(g, 0.8F, 1.0F);
-            float o = SpearAnimations.progress(f, j, k);
-            float p = Ease.outCubic(Ease.inOutElastic(SpearAnimations.progress(f, k, l - 5)));
-            float q = SpearAnimations.progress(f, l - 5, l);
-            float r = 2.0F * Ease.outCirc(o) - 2.0F * Ease.inCirc(q);
-            float s = Mth.sin(f * 19.0F * (float) (Math.PI / 180.0)) * r;
-            float t = Mth.sin(f * 30.0F * (float) (Math.PI / 180.0)) * r;
-            return new SpearAnimations.UseParams(g, h, m, n, o, p, q, r, s, t);
+            float o = SpearAnimations.progress(g, 0.5F, 0.8F);
+            float p = SpearAnimations.progress(g, 0.8F, 1.0F);
+            float q = SpearAnimations.progress(f, k, m);
+            float r = Ease.outCubic(Ease.inOutElastic(SpearAnimations.progress(f - 20.0F, m, l)));
+            float s = SpearAnimations.progress(f, n - 5, n);
+            float t = 2.0F * Ease.outCirc(q) - 2.0F * Ease.inCirc(s);
+            float u = Mth.sin(f * 19.0F * (float) (Math.PI / 180.0)) * t;
+            float v = Mth.sin(f * 30.0F * (float) (Math.PI / 180.0)) * t;
+            return new SpearAnimations.UseParams(g, h, o, p, q, r, s, t, u, v);
         }
     }
 }

@@ -30,30 +30,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 }
 
 dependencies {
-    if (os_name == "osx") {
-        implementation("ca.weblite:java-objc-bridge:1.1")
-        implementation("com.mojang:jtracy:1.0.37:natives-macos")
-        implementation("com.mojang:jtracy:1.0.37:natives-macos-arm64")
-        implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-aarch_64")
-        implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-x86_64")
-        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
-        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
-        implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos")
-        implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos-arm64")
-        implementation("org.lwjgl:lwjgl-jemalloc:3.3.3:natives-macos")
-        implementation("org.lwjgl:lwjgl-jemalloc:3.3.3:natives-macos-arm64")
-        implementation("org.lwjgl:lwjgl-openal:3.3.3:natives-macos")
-        implementation("org.lwjgl:lwjgl-openal:3.3.3:natives-macos-arm64")
-        implementation("org.lwjgl:lwjgl-opengl:3.3.3:natives-macos")
-        implementation("org.lwjgl:lwjgl-opengl:3.3.3:natives-macos-arm64")
-        implementation("org.lwjgl:lwjgl-stb:3.3.3:natives-macos")
-        implementation("org.lwjgl:lwjgl-stb:3.3.3:natives-macos-arm64")
-        implementation("org.lwjgl:lwjgl-tinyfd:3.3.3:natives-macos")
-        implementation("org.lwjgl:lwjgl-tinyfd:3.3.3:natives-macos-arm64")
-        implementation("org.lwjgl:lwjgl:3.3.3:natives-macos")
-        implementation("org.lwjgl:lwjgl:3.3.3:natives-macos-arm64")
-    }
-
+    implementation("at.yawk.lz4:lz4-java:1.8.1")
     implementation("com.azure:azure-json:1.4.0")
     implementation("com.github.oshi:oshi-core:6.9.0")
     implementation("com.google.code.gson:gson:2.13.2")
@@ -102,8 +79,31 @@ dependencies {
     implementation("org.lwjgl:lwjgl-stb:3.3.3")
     implementation("org.lwjgl:lwjgl-tinyfd:3.3.3")
     implementation("org.lwjgl:lwjgl:3.3.3")
-    implementation("org.lz4:lz4-java:1.8.0")
     implementation("org.slf4j:slf4j-api:2.0.17")
+
+    if (os_name == "osx") {
+        implementation("ca.weblite:java-objc-bridge:1.1")
+        implementation("com.mojang:jtracy:1.0.37:natives-macos")
+        implementation("com.mojang:jtracy:1.0.37:natives-macos-arm64")
+        implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-aarch_64")
+        implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-x86_64")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-freetype:3.3.3:natives-macos-patch")
+        implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl-glfw:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl-jemalloc:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-openal:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl-openal:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl-opengl:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-stb:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl-stb:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl-tinyfd:3.3.3:natives-macos-arm64")
+        implementation("org.lwjgl:lwjgl:3.3.3:natives-macos")
+        implementation("org.lwjgl:lwjgl:3.3.3:natives-macos-arm64")
+    }
 
     if (os_name == "linux") {
         implementation("com.mojang:jtracy:1.0.37:natives-linux")
