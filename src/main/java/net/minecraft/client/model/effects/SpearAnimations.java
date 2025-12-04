@@ -168,16 +168,18 @@ public class SpearAnimations {
     ) {
         public static SpearAnimations.UseParams fromKineticWeapon(final KineticWeapon kineticWeapon, final float time) {
             int finishRaisingTick = kineticWeapon.delayTicks();
-            int startSwayingTick = kineticWeapon.dismountConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + finishRaisingTick;
-            int startLoweringTick = kineticWeapon.knockbackConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + finishRaisingTick;
-            int finishLoweringTick = kineticWeapon.damageConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + finishRaisingTick;
+            int finishSwayingTick = kineticWeapon.dismountConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + finishRaisingTick;
+            int startSwayingTick = finishSwayingTick - 20;
+            int finishLoweringTick = kineticWeapon.knockbackConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + finishRaisingTick;
+            int startLoweringTick = finishLoweringTick - 40;
+            int finishRaisingBackTick = kineticWeapon.damageConditions().map(KineticWeapon.Condition::maxDurationTicks).orElse(0) + finishRaisingTick;
             float raiseProgress = SpearAnimations.progress(time, 0.0F, finishRaisingTick);
             float raiseProgressStart = SpearAnimations.progress(raiseProgress, 0.0F, 0.5F);
             float raiseProgressMiddle = SpearAnimations.progress(raiseProgress, 0.5F, 0.8F);
             float raiseProgressEnd = SpearAnimations.progress(raiseProgress, 0.8F, 1.0F);
             float swayProgress = SpearAnimations.progress(time, startSwayingTick, startLoweringTick);
-            float lowerProgress = Ease.outCubic(Ease.inOutElastic(SpearAnimations.progress(time, startLoweringTick, finishLoweringTick - 5)));
-            float raiseBackProgress = SpearAnimations.progress(time, finishLoweringTick - 5, finishLoweringTick);
+            float lowerProgress = Ease.outCubic(Ease.inOutElastic(SpearAnimations.progress(time - 20.0F, startLoweringTick, finishLoweringTick)));
+            float raiseBackProgress = SpearAnimations.progress(time, finishRaisingBackTick - 5, finishRaisingBackTick);
             float swayIntensity = 2.0F * Ease.outCirc(swayProgress) - 2.0F * Ease.inCirc(raiseBackProgress);
             float swayScaleSlow = Mth.sin(time * 19.0F * (float) (Math.PI / 180.0)) * swayIntensity;
             float swayScaleFast = Mth.sin(time * 30.0F * (float) (Math.PI / 180.0)) * swayIntensity;
