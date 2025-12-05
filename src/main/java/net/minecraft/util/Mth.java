@@ -129,8 +129,20 @@ public class Mth {
         }
     }
 
+    public static int absMax(int i, int j) {
+        return Math.max(Math.abs(i), Math.abs(j));
+    }
+
+    public static float absMax(float f, float g) {
+        return Math.max(Math.abs(f), Math.abs(g));
+    }
+
     public static double absMax(double d, double e) {
         return Math.max(Math.abs(d), Math.abs(e));
+    }
+
+    public static int chessboardDistance(int i, int j, int k, int l) {
+        return absMax(k - i, l - j);
     }
 
     public static int floorDiv(int i, int j) {
