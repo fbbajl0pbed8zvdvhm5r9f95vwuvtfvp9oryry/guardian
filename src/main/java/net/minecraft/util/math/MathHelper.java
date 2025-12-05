@@ -174,8 +174,20 @@ public class MathHelper {
         }
     }
 
+    public static int method_76800(int i, int j) {
+        return Math.max(Math.abs(i), Math.abs(j));
+    }
+
+    public static float method_76799(float f, float g) {
+        return Math.max(Math.abs(f), Math.abs(g));
+    }
+
     public static double absMax(double a, double b) {
         return Math.max(Math.abs(a), Math.abs(b));
+    }
+
+    public static int method_76801(int i, int j, int k, int l) {
+        return method_76800(k - i, l - j);
     }
 
     public static int floorDiv(int dividend, int divisor) {

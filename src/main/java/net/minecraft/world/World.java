@@ -177,6 +177,10 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return !this.isOutOfHeightLimit(pos) && isValidHorizontally(pos);
     }
 
+    public boolean method_76805(BlockPos blockPos) {
+        return !this.isOutOfHeightLimit(blockPos) && method_76804(blockPos);
+    }
+
     /**
      * {@return whether the position is valid}
      * 
@@ -199,6 +203,12 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     private static boolean isValidHorizontally(BlockPos pos) {
         return pos.getX() >= -30000000 && pos.getZ() >= -30000000 && pos.getX() < 30000000 && pos.getZ() < 30000000;
+    }
+
+    private static boolean method_76804(BlockPos blockPos) {
+        int i = ChunkSectionPos.getSectionCoord(blockPos.getX());
+        int j = ChunkSectionPos.getSectionCoord(blockPos.getZ());
+        return ChunkPos.method_76803(i, j);
     }
 
     private static boolean isInvalidVertically(int y) {
@@ -233,7 +243,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public boolean setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
-        if (this.isOutOfHeightLimit(pos)) {
+        if (!this.method_76805(pos)) {
             return false;
         }
 
@@ -385,7 +395,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (this.isOutOfHeightLimit(pos)) {
+        if (!this.method_76805(pos)) {
             return Blocks.VOID_AIR.getDefaultState();
         }
 
@@ -395,7 +405,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        if (this.isOutOfHeightLimit(pos)) {
+        if (!this.method_76805(pos)) {
             return Fluids.EMPTY.getDefaultState();
         }
 
@@ -712,7 +722,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
-        if (this.isOutOfHeightLimit(pos)) {
+        if (!this.method_76805(pos)) {
             return null;
         } else {
             return !this.isClient() && Thread.currentThread() != this.thread
@@ -723,25 +733,25 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     public void addBlockEntity(BlockEntity blockEntity) {
         BlockPos blockPos = blockEntity.getPos();
-        if (!this.isOutOfHeightLimit(blockPos)) {
+        if (this.method_76805(blockPos)) {
             this.getWorldChunk(blockPos).addBlockEntity(blockEntity);
         }
     }
 
     public void removeBlockEntity(BlockPos pos) {
-        if (!this.isOutOfHeightLimit(pos)) {
+        if (this.method_76805(pos)) {
             this.getWorldChunk(pos).removeBlockEntity(pos);
         }
     }
 
     public boolean isPosLoaded(BlockPos pos) {
-        return this.isOutOfHeightLimit(pos)
+        return !this.method_76805(pos)
             ? false
             : this.getChunkManager().isChunkLoaded(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()));
     }
 
     public boolean isDirectionSolid(BlockPos pos, Entity entity, Direction direction) {
-        if (this.isOutOfHeightLimit(pos)) {
+        if (!this.method_76805(pos)) {
             return false;
         }
 

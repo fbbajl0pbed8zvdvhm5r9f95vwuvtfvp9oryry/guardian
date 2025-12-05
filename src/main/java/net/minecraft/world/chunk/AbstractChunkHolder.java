@@ -36,7 +36,7 @@ public abstract class AbstractChunkHolder {
 
     public AbstractChunkHolder(ChunkPos pos) {
         this.pos = pos;
-        if (pos.getChebyshevDistance(ChunkPos.ORIGIN) > ChunkPos.MAX_COORDINATE) {
+        if (!pos.method_76802()) {
             throw new IllegalStateException("Trying to create chunk out of reasonable bounds: " + pos);
         }
     }
