@@ -36,7 +36,7 @@ public abstract class GenerationChunkHolder {
 
     public GenerationChunkHolder(ChunkPos chunkPos) {
         this.pos = chunkPos;
-        if (chunkPos.getChessboardDistance(ChunkPos.ZERO) > ChunkPos.MAX_COORDINATE_VALUE) {
+        if (!chunkPos.isValid()) {
             throw new IllegalStateException("Trying to create chunk out of reasonable bounds: " + chunkPos);
         }
     }

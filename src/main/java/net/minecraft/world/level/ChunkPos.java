@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -69,6 +70,14 @@ public class ChunkPos {
 
     public static ChunkPos maxFromRegion(int i, int j) {
         return new ChunkPos((i << 5) + 31, (j << 5) + 31);
+    }
+
+    public boolean isValid() {
+        return isValid(this.x, this.z);
+    }
+
+    public static boolean isValid(int i, int j) {
+        return Mth.absMax(i, j) <= MAX_COORDINATE_VALUE;
     }
 
     public long toLong() {
@@ -188,7 +197,7 @@ public class ChunkPos {
     }
 
     public int getChessboardDistance(int i, int j) {
-        return Math.max(Math.abs(this.x - i), Math.abs(this.z - j));
+        return Mth.chessboardDistance(i, j, this.x, this.z);
     }
 
     public int distanceSquared(ChunkPos chunkPos) {

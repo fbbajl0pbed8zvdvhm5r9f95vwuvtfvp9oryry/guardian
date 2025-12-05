@@ -163,12 +163,22 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return !this.isOutsideBuildHeight(blockPos) && isInWorldBoundsHorizontal(blockPos);
     }
 
+    public boolean isInValidBounds(BlockPos blockPos) {
+        return !this.isOutsideBuildHeight(blockPos) && isInValidBoundsHorizontal(blockPos);
+    }
+
     public static boolean isInSpawnableBounds(BlockPos blockPos) {
         return !isOutsideSpawnableHeight(blockPos.getY()) && isInWorldBoundsHorizontal(blockPos);
     }
 
     private static boolean isInWorldBoundsHorizontal(BlockPos blockPos) {
         return blockPos.getX() >= -30000000 && blockPos.getZ() >= -30000000 && blockPos.getX() < 30000000 && blockPos.getZ() < 30000000;
+    }
+
+    private static boolean isInValidBoundsHorizontal(BlockPos blockPos) {
+        int i = SectionPos.blockToSectionCoord(blockPos.getX());
+        int j = SectionPos.blockToSectionCoord(blockPos.getZ());
+        return ChunkPos.isValid(i, j);
     }
 
     private static boolean isOutsideSpawnableHeight(int i) {
@@ -200,7 +210,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i, int j) {
-        if (this.isOutsideBuildHeight(blockPos)) {
+        if (!this.isInValidBounds(blockPos)) {
             return false;
         }
 
@@ -333,7 +343,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        if (this.isOutsideBuildHeight(blockPos)) {
+        if (!this.isInValidBounds(blockPos)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
 
@@ -343,7 +353,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        if (this.isOutsideBuildHeight(blockPos)) {
+        if (!this.isInValidBounds(blockPos)) {
             return Fluids.EMPTY.defaultFluidState();
         }
 
@@ -575,7 +585,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
-        if (this.isOutsideBuildHeight(blockPos)) {
+        if (!this.isInValidBounds(blockPos)) {
             return null;
         } else {
             return !this.isClientSide() && Thread.currentThread() != this.thread
@@ -586,25 +596,25 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public void setBlockEntity(BlockEntity blockEntity) {
         BlockPos blockPos = blockEntity.getBlockPos();
-        if (!this.isOutsideBuildHeight(blockPos)) {
+        if (this.isInValidBounds(blockPos)) {
             this.getChunkAt(blockPos).addAndRegisterBlockEntity(blockEntity);
         }
     }
 
     public void removeBlockEntity(BlockPos blockPos) {
-        if (!this.isOutsideBuildHeight(blockPos)) {
+        if (this.isInValidBounds(blockPos)) {
             this.getChunkAt(blockPos).removeBlockEntity(blockPos);
         }
     }
 
     public boolean isLoaded(BlockPos blockPos) {
-        return this.isOutsideBuildHeight(blockPos)
+        return !this.isInValidBounds(blockPos)
             ? false
             : this.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
     }
 
     public boolean loadedAndEntityCanStandOnFace(BlockPos blockPos, Entity entity, Direction direction) {
-        if (this.isOutsideBuildHeight(blockPos)) {
+        if (!this.isInValidBounds(blockPos)) {
             return false;
         }
 
