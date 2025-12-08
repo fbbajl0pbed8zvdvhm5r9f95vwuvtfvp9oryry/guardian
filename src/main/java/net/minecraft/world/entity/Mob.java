@@ -488,7 +488,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
         if (!this.level().isClientSide() && this.level().environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, this.position())) {
             float br = this.getLightLevelDependentMagicValue();
             BlockPos roundedPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
-            boolean isInNonBurnableBlock = this.isInWater() || this.isInPowderSnow || this.wasInPowderSnow;
+            boolean isInNonBurnableBlock = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;
             if (br > 0.5F && this.random.nextFloat() * 30.0F < (br - 0.4F) * 2.0F && !isInNonBurnableBlock && this.level().canSeeSky(roundedPos)) {
                 return true;
             }

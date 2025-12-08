@@ -41,12 +41,12 @@ public class BlockModelWrapper implements ItemModel {
     private static final Function<ItemStack, RenderType> BLOCK_RENDER_TYPE_GETTER = stack -> {
         if (stack.getItem() instanceof BlockItem blockItem) {
             ChunkSectionLayer blockLayer = ItemBlockRenderTypes.getChunkRenderType(blockItem.getBlock().defaultBlockState());
-            if (blockLayer == ChunkSectionLayer.TRANSLUCENT) {
-                return Sheets.translucentBlockItemSheet();
+            if (blockLayer != ChunkSectionLayer.TRANSLUCENT) {
+                return Sheets.cutoutBlockSheet();
             }
         }
 
-        return Sheets.cutoutBlockSheet();
+        return Sheets.translucentBlockItemSheet();
     };
     private final List<ItemTintSource> tints;
     private final List<BakedQuad> quads;
