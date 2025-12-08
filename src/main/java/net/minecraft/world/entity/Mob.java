@@ -491,7 +491,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         if (!this.level().isClientSide() && this.level().environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, this.position())) {
             float f = this.getLightLevelDependentMagicValue();
             BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
-            boolean bl = this.isInWater() || this.isInPowderSnow || this.wasInPowderSnow;
+            boolean bl = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level().canSeeSky(blockPos)) {
                 return true;
             }
