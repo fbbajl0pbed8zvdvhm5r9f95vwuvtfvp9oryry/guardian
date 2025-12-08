@@ -539,7 +539,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
             && this.getEntityWorld().getEnvironmentAttributes().getAttributeValue(EnvironmentAttributes.MONSTERS_BURN_GAMEPLAY, this.getEntityPos())) {
             float f = this.getBrightnessAtEyes();
             BlockPos blockPos = BlockPos.ofFloored(this.getX(), this.getEyeY(), this.getZ());
-            boolean bl = this.isTouchingWater() || this.inPowderSnow || this.wasInPowderSnow;
+            boolean bl = this.isTouchingWaterOrRain() || this.inPowderSnow || this.wasInPowderSnow;
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.getEntityWorld().isSkyVisible(blockPos)) {
                 return true;
             }

@@ -17,7 +17,6 @@ public class WeatherAttributes {
         .with(EnvironmentAttributes.STAR_BRIGHTNESS_VISUAL, 0.0F)
         .with(EnvironmentAttributes.SUNRISE_SUNSET_COLOR_VISUAL, ColorModifier.MULTIPLY_ARGB, ColorHelper.fromFloats(1.0F, 0.5F, 0.5F, 0.6F))
         .with(EnvironmentAttributes.BEES_STAY_IN_HIVE_GAMEPLAY, true)
-        .with(EnvironmentAttributes.MONSTERS_BURN_GAMEPLAY, false)
         .build();
     public static final EnvironmentAttributeMap THUNDER_EFFECTS = EnvironmentAttributeMap.builder()
         .with(EnvironmentAttributes.SKY_COLOR_VISUAL, ColorModifier.BLEND_TO_GRAY, new ColorModifier.BlendToGrayArg(0.24F, 0.94F))
@@ -29,7 +28,6 @@ public class WeatherAttributes {
         .with(EnvironmentAttributes.STAR_BRIGHTNESS_VISUAL, 0.0F)
         .with(EnvironmentAttributes.SUNRISE_SUNSET_COLOR_VISUAL, ColorModifier.MULTIPLY_ARGB, ColorHelper.fromFloats(1.0F, 0.25F, 0.25F, 0.3F))
         .with(EnvironmentAttributes.BEES_STAY_IN_HIVE_GAMEPLAY, true)
-        .with(EnvironmentAttributes.MONSTERS_BURN_GAMEPLAY, false)
         .build();
     private static final Set<EnvironmentAttribute<?>> ATTRIBUTES = Sets.union(RAIN_EFFECTS.keySet(), THUNDER_EFFECTS.keySet());
 

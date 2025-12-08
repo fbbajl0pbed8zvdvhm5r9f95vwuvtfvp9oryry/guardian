@@ -44,12 +44,12 @@ public class BasicItemModel implements ItemModel {
     private static final Function<ItemStack, RenderLayer> field_64460 = itemStack -> {
         if (itemStack.getItem() instanceof BlockItem blockItem) {
             BlockRenderLayer blockRenderLayer = BlockRenderLayers.getBlockLayer(blockItem.getBlock().getDefaultState());
-            if (blockRenderLayer == BlockRenderLayer.TRANSLUCENT) {
-                return TexturedRenderLayers.getBlockTranslucentCull();
+            if (blockRenderLayer != BlockRenderLayer.TRANSLUCENT) {
+                return TexturedRenderLayers.getEntityCutout();
             }
         }
 
-        return TexturedRenderLayers.getEntityCutout();
+        return TexturedRenderLayers.getBlockTranslucentCull();
     };
     private final List<TintSource> tints;
     private final List<BakedQuad> quads;

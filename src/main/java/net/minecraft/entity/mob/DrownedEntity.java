@@ -108,6 +108,10 @@ public class DrownedEntity extends ZombieEntity implements RangedAttackMob {
             && !world.getBiome(this.getBlockPos()).isIn(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)) {
             ZombieNautilusEntity zombieNautilusEntity = EntityType.ZOMBIE_NAUTILUS.create(this.getEntityWorld(), SpawnReason.JOCKEY);
             if (zombieNautilusEntity != null) {
+                if (spawnReason == SpawnReason.STRUCTURE) {
+                    zombieNautilusEntity.setPersistent();
+                }
+
                 zombieNautilusEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), 0.0F);
                 zombieNautilusEntity.initialize(world, difficulty, spawnReason, null);
                 this.startRiding(zombieNautilusEntity, false, false);
