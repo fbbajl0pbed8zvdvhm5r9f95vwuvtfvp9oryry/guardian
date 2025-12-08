@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.function.LongSupplier;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -69,10 +68,6 @@ public class EnvironmentAttributeSystem implements EnvironmentAttributeReader {
         level.dimensionType().timelines().forEach(timeline -> builder.addTimelineLayer((Holder<Timeline>)timeline, dayTimeGetter));
         if (level.canHaveWeather()) {
             WeatherAttributes.addBuiltinLayers(builder, WeatherAttributes.WeatherAccess.from(level));
-            builder.addPositionalLayer(EnvironmentAttributes.MONSTERS_BURN, (baseValue, pos, biomeWeights) -> {
-                Holder<Biome> biome = biomeManager.getNoiseBiomeAtPosition(pos.x, pos.y, pos.z);
-                return baseValue || biome.value().getPrecipitationAt(BlockPos.containing(pos.x, pos.y, pos.z), level.getSeaLevel()) != Biome.Precipitation.RAIN;
-            });
         }
     }
 
