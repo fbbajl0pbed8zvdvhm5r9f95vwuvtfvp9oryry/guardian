@@ -2,28 +2,29 @@ package net.minecraft.client.gui.screens;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LevelLoadingScreen extends Screen {
@@ -35,8 +36,7 @@ public class LevelLoadingScreen extends Screen {
     private float smoothedProgress;
     private long lastNarration = -1L;
     private LevelLoadingScreen.Reason reason;
-    @Nullable
-    private TextureAtlasSprite cachedNetherPortalSprite;
+    private @Nullable TextureAtlasSprite cachedNetherPortalSprite;
     private static final Object2IntMap<ChunkStatus> COLORS = Util.make(new Object2IntOpenHashMap<>(), map -> {
         map.defaultReturnValue(0);
         map.put(ChunkStatus.EMPTY, 5526612);
@@ -130,7 +130,7 @@ public class LevelLoadingScreen extends Screen {
         int k = j * i - spacing;
         int l = x - k / 2;
         int m = y - k / 2;
-        if (SharedConstants.DEBUG_CHUNKS) {
+        if (Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
             int n = i / 2 + 1;
             guiGraphics.fill(x - n, y - n, x + n, y + n, -65536);
         }
@@ -155,9 +155,10 @@ public class LevelLoadingScreen extends Screen {
                 break;
             case END_PORTAL:
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+                AbstractTexture abstractTexture = textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION);
+                AbstractTexture abstractTexture2 = textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION);
                 TextureSetup textureSetup = TextureSetup.doubleTexture(
-                    textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
-                    textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
+                    abstractTexture.getTextureView(), abstractTexture.getSampler(), abstractTexture2.getTextureView(), abstractTexture2.getSampler()
                 );
                 guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
                 break;

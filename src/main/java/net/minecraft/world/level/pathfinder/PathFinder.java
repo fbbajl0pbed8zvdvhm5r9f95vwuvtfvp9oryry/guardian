@@ -11,13 +11,13 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.PathNavigationRegion;
+import org.jspecify.annotations.Nullable;
 
 public class PathFinder {
     private static final float FUDGING = 1.5F;
@@ -43,8 +43,9 @@ public class PathFinder {
     /**
      * Finds a path to one of the specified positions and post-processes it or returns null if no path could be found within given accuracy
      */
-    @Nullable
-    public Path findPath(PathNavigationRegion region, Mob mob, Set<BlockPos> targetPositions, float maxRange, int accuracy, float searchDepthMultiplier) {
+    public @Nullable Path findPath(
+        PathNavigationRegion region, Mob mob, Set<BlockPos> targetPositions, float maxRange, int accuracy, float searchDepthMultiplier
+    ) {
         this.openSet.clear();
         this.nodeEvaluator.prepare(region, mob);
         Node node = this.nodeEvaluator.getStart();
@@ -62,8 +63,7 @@ public class PathFinder {
     /**
      * Finds a path to one of the specified positions and post-processes it or returns null if no path could be found within given accuracy
      */
-    @Nullable
-    private Path findPath(Node node, Map<Target, BlockPos> targetPositions, float maxRange, int accuracy, float searchDepthMultiplier) {
+    private @Nullable Path findPath(Node node, Map<Target, BlockPos> targetPositions, float maxRange, int accuracy, float searchDepthMultiplier) {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("find_path");
         profilerFiller.markForCharting(MetricCategory.PATH_FINDING);

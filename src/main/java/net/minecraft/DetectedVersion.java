@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.UUID;
@@ -24,7 +25,7 @@ public class DetectedVersion {
 
     public static WorldVersion createBuiltIn(String id, String name, boolean stable) {
         return new WorldVersion.Simple(
-            id, name, new DataVersion(4556, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(69, 0), PackFormat.of(88, 0), new Date(), stable
+            id, name, new DataVersion(4671, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(75, 0), PackFormat.of(94, 1), new Date(), stable
         );
     }
 
@@ -54,7 +55,7 @@ public class DetectedVersion {
                 return BUILT_IN;
             }
 
-            try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream)) {
+            try (InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
                 return createFromJson(GsonHelper.parse(inputStreamReader));
             }
         } catch (IOException | JsonParseException exception) {

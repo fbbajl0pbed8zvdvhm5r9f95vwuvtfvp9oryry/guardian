@@ -1,11 +1,9 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GuiMessageTag;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.CommandSuggestions;
@@ -14,6 +12,8 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.multiplayer.chat.ChatListener;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -21,12 +21,12 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
     public static final double MOUSE_SCROLL_SPEED = 7.0;
     private static final Component USAGE_TEXT = Component.translatable("chat_screen.usage");
-    private static final int TOOLTIP_MAX_WIDTH = 210;
     private String historyBuffer = "";
     /**
      * keeps position of which chat message you will select when you press up, (does not increase for duplicated messages sent immediately after each other)
@@ -78,9 +78,9 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         this.initial = this.input.getValue();
-        this.init(minecraft, width, height);
+        this.init(width, height);
     }
 
     @Override
@@ -176,19 +176,46 @@ public class ChatScreen extends Screen {
         }
 
         if (event.button() == 0) {
-            ChatComponent chatComponent = this.minecraft.gui.getChat();
-            if (chatComponent.handleChatQueueClicked(event.x(), event.y())) {
-                return true;
-            }
-
-            Style style = this.getComponentStyleAt(event.x(), event.y());
-            if (style != null && this.handleComponentClicked(style)) {
+            int i = this.minecraft.getWindow().getGuiScaledHeight();
+            ActiveTextCollector.ClickableStyleFinder clickableStyleFinder = new ActiveTextCollector.ClickableStyleFinder(
+                    this.getFont(), (int)event.x(), (int)event.y()
+                )
+                .includeInsertions(this.insertionClickMode());
+            this.minecraft.gui.getChat().captureClickableText(clickableStyleFinder, i, this.minecraft.gui.getGuiTicks(), true);
+            Style style = clickableStyleFinder.result();
+            if (style != null && this.handleComponentClicked(style, this.insertionClickMode())) {
                 this.initial = this.input.getValue();
                 return true;
             }
         }
 
         return super.mouseClicked(event, isDoubleClick);
+    }
+
+    private boolean insertionClickMode() {
+        return this.minecraft.hasShiftDown();
+    }
+
+    private boolean handleComponentClicked(Style style, boolean insert) {
+        ClickEvent clickEvent = style.getClickEvent();
+        if (insert) {
+            if (style.getInsertion() != null) {
+                this.insertText(style.getInsertion(), false);
+            }
+        } else if (clickEvent != null) {
+            if (clickEvent instanceof ClickEvent.Custom custom && custom.id().equals(ChatComponent.QUEUE_EXPAND_ID)) {
+                ChatListener chatListener = this.minecraft.getChatListener();
+                if (chatListener.queueSize() != 0L) {
+                    chatListener.acceptNextDelayedMessage();
+                }
+            } else {
+                defaultHandleGameClickEvent(clickEvent, this.minecraft, this);
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     @Override
@@ -223,24 +250,16 @@ public class ChatScreen extends Screen {
         }
     }
 
-    @Nullable
-    private FormattedCharSequence formatChat(String text, int displayPos) {
+    private @Nullable FormattedCharSequence formatChat(String text, int displayPos) {
         return this.isDraft ? FormattedCharSequence.forward(text, Style.EMPTY.withColor(ChatFormatting.GRAY).withItalic(true)) : null;
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
-        this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), mouseX, mouseY, true);
+        this.minecraft.gui.getChat().render(guiGraphics, this.font, this.minecraft.gui.getGuiTicks(), mouseX, mouseY, true, this.insertionClickMode());
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.commandSuggestions.render(guiGraphics, mouseX, mouseY);
-        GuiMessageTag guiMessageTag = this.minecraft.gui.getChat().getMessageTagAt(mouseX, mouseY);
-        if (guiMessageTag != null && guiMessageTag.text() != null) {
-            guiGraphics.setTooltipForNextFrame(this.font, this.font.split(guiMessageTag.text(), 210), mouseX, mouseY);
-        } else {
-            Style style = this.getComponentStyleAt(mouseX, mouseY);
-            guiGraphics.renderComponentHoverEffect(this.font, style, mouseX, mouseY);
-        }
     }
 
     @Override
@@ -265,11 +284,6 @@ public class ChatScreen extends Screen {
         if (!string.isEmpty()) {
             output.nest().add(NarratedElementType.TITLE, Component.translatable("chat_screen.message", string));
         }
-    }
-
-    @Nullable
-    private Style getComponentStyleAt(double mouseX, double mouseY) {
-        return this.minecraft.gui.getChat().getClickedComponentStyleAt(mouseX, mouseY);
     }
 
     public void handleChatInput(String message, boolean addToRecentChat) {

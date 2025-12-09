@@ -76,6 +76,7 @@ public class FuelValues {
             .add(ItemTags.HANGING_SIGNS, smeltingTime * 4)
             .add(Items.WOODEN_SHOVEL, smeltingTime)
             .add(Items.WOODEN_SWORD, smeltingTime)
+            .add(Items.WOODEN_SPEAR, smeltingTime)
             .add(Items.WOODEN_HOE, smeltingTime)
             .add(Items.WOODEN_AXE, smeltingTime)
             .add(Items.WOODEN_PICKAXE, smeltingTime)

@@ -3,7 +3,6 @@ package net.minecraft.client.multiplayer.chat.report;
 import com.mojang.authlib.minecraft.UserApiService;
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.chat.ChatLog;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class ReportingContext {
@@ -18,8 +18,7 @@ public final class ReportingContext {
     private final AbuseReportSender sender;
     private final ReportEnvironment environment;
     private final ChatLog chatLog;
-    @Nullable
-    private Report draftReport;
+    private @Nullable Report draftReport;
 
     public ReportingContext(AbuseReportSender sender, ReportEnvironment environment, ChatLog chatLog) {
         this.sender = sender;

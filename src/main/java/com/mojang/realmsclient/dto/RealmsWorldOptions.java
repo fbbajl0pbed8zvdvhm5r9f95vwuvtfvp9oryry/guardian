@@ -1,7 +1,6 @@
 package com.mojang.realmsclient.dto;
 
 import com.google.gson.annotations.SerializedName;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.language.I18n;
@@ -9,6 +8,7 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSerialization {
@@ -28,9 +28,9 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
     public RealmsServer.Compatibility compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
     @SerializedName("worldTemplateId")
     public long templateId = -1L;
-    @Nullable
     @SerializedName("worldTemplateImage")
-    public String templateImage = null;
+    public @Nullable String templateImage = null;
+    @Exclude
     public boolean empty;
 
     private RealmsWorldOptions() {
@@ -111,7 +111,7 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
         return I18n.get("mco.configure.world.slot", slotIndex);
     }
 
-    public RealmsWorldOptions clone() {
+    public RealmsWorldOptions copy() {
         return new RealmsWorldOptions(this.spawnProtection, this.difficulty, this.gameMode, this.forceGameMode, this.slotName, this.version, this.compatibility);
     }
 }

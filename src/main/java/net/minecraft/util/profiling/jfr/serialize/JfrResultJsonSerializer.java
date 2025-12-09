@@ -10,21 +10,25 @@ import com.google.gson.LongSerializationPolicy;
 import com.mojang.datafixers.util.Pair;
 import java.time.Duration;
 import java.util.DoubleSummaryStatistics;
+import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.Collectors;
 import java.util.stream.DoubleStream;
-import net.minecraft.Util;
+import java.util.stream.IntStream;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.jfr.Percentiles;
 import net.minecraft.util.profiling.jfr.parse.JfrStatsResult;
 import net.minecraft.util.profiling.jfr.stats.ChunkGenStat;
 import net.minecraft.util.profiling.jfr.stats.ChunkIdentification;
 import net.minecraft.util.profiling.jfr.stats.CpuLoadStat;
 import net.minecraft.util.profiling.jfr.stats.FileIOStat;
+import net.minecraft.util.profiling.jfr.stats.FpsStat;
 import net.minecraft.util.profiling.jfr.stats.GcHeapStat;
 import net.minecraft.util.profiling.jfr.stats.IoSummary;
 import net.minecraft.util.profiling.jfr.stats.PacketIdentification;
@@ -68,7 +72,8 @@ public class JfrResultJsonSerializer {
         jsonObject.add("cpuPercent", this.cpu(result.cpuLoadStats()));
         jsonObject.add("network", this.network(result));
         jsonObject.add("fileIO", this.fileIO(result));
-        jsonObject.add("serverTick", this.serverTicks(result.tickTimes()));
+        jsonObject.add("fps", this.fps(result.fps()));
+        jsonObject.add("serverTick", this.serverTicks(result.serverTickTimes()));
         jsonObject.add("threadAllocation", this.threadAllocations(result.threadAllocationSummary()));
         jsonObject.add("chunkGen", this.chunkGen(result.chunkGenSummary()));
         jsonObject.add("structureGen", this.structureGen(result.structureGenStats()));
@@ -86,38 +91,56 @@ public class JfrResultJsonSerializer {
 
     private JsonElement structureGen(List<StructureGenStat> stats) {
         JsonObject jsonObject = new JsonObject();
-        TimedStatSummary<StructureGenStat> timedStatSummary = TimedStatSummary.summary(stats);
+        Optional<TimedStatSummary<StructureGenStat>> optional = TimedStatSummary.summary(stats);
+        if (optional.isEmpty()) {
+            return jsonObject;
+        }
+
+        TimedStatSummary<StructureGenStat> timedStatSummary = optional.get();
         JsonArray jsonArray = new JsonArray();
         jsonObject.add("structure", jsonArray);
-        stats.stream().collect(Collectors.groupingBy(StructureGenStat::structureName)).forEach((string, list) -> {
-            JsonObject jsonObject2 = new JsonObject();
-            jsonArray.add(jsonObject2);
-            jsonObject2.addProperty("name", string);
-            TimedStatSummary<StructureGenStat> timedStatSummary2 = TimedStatSummary.summary((List<StructureGenStat>)list);
-            jsonObject2.addProperty("count", timedStatSummary2.count());
-            jsonObject2.addProperty("durationNanosTotal", timedStatSummary2.totalDuration().toNanos());
-            jsonObject2.addProperty("durationNanosAvg", timedStatSummary2.totalDuration().toNanos() / timedStatSummary2.count());
-            JsonObject jsonObject3 = Util.make(new JsonObject(), jsonObject2x -> jsonObject2.add("durationNanosPercentiles", jsonObject2x));
-            timedStatSummary2.percentilesNanos().forEach((integer, double_) -> jsonObject3.addProperty("p" + integer, double_));
-            Function<StructureGenStat, JsonElement> function = structureGenStat -> {
-                JsonObject jsonObjectxx = new JsonObject();
-                jsonObjectxx.addProperty("durationNanos", structureGenStat.duration().toNanos());
-                jsonObjectxx.addProperty("chunkPosX", structureGenStat.chunkPos().x);
-                jsonObjectxx.addProperty("chunkPosZ", structureGenStat.chunkPos().z);
-                jsonObjectxx.addProperty("structureName", structureGenStat.structureName());
-                jsonObjectxx.addProperty("level", structureGenStat.level());
-                jsonObjectxx.addProperty("success", structureGenStat.success());
-                return jsonObjectxx;
-            };
-            jsonObject.add("fastest", function.apply(timedStatSummary.fastest()));
-            jsonObject.add("slowest", function.apply(timedStatSummary.slowest()));
-            jsonObject.add("secondSlowest", timedStatSummary.secondSlowest() != null ? function.apply(timedStatSummary.secondSlowest()) : JsonNull.INSTANCE);
-        });
+        stats.stream()
+            .collect(Collectors.groupingBy(StructureGenStat::structureName))
+            .forEach(
+                (string, list) -> {
+                    Optional<TimedStatSummary<StructureGenStat>> optionalx = TimedStatSummary.summary((List<StructureGenStat>)list);
+                    if (!optionalx.isEmpty()) {
+                        TimedStatSummary<StructureGenStat> timedStatSummary2 = optionalx.get();
+                        JsonObject jsonObject2 = new JsonObject();
+                        jsonArray.add(jsonObject2);
+                        jsonObject2.addProperty("name", string);
+                        jsonObject2.addProperty("count", timedStatSummary2.count());
+                        jsonObject2.addProperty("durationNanosTotal", timedStatSummary2.totalDuration().toNanos());
+                        jsonObject2.addProperty("durationNanosAvg", timedStatSummary2.totalDuration().toNanos() / timedStatSummary2.count());
+                        JsonObject jsonObject3 = Util.make(new JsonObject(), jsonObject2x -> jsonObject2.add("durationNanosPercentiles", jsonObject2x));
+                        timedStatSummary2.percentilesNanos().forEach((integer, double_) -> jsonObject3.addProperty("p" + integer, double_));
+                        Function<StructureGenStat, JsonElement> function = structureGenStat -> {
+                            JsonObject jsonObjectxx = new JsonObject();
+                            jsonObjectxx.addProperty("durationNanos", structureGenStat.duration().toNanos());
+                            jsonObjectxx.addProperty("chunkPosX", structureGenStat.chunkPos().x);
+                            jsonObjectxx.addProperty("chunkPosZ", structureGenStat.chunkPos().z);
+                            jsonObjectxx.addProperty("structureName", structureGenStat.structureName());
+                            jsonObjectxx.addProperty("level", structureGenStat.level());
+                            jsonObjectxx.addProperty("success", structureGenStat.success());
+                            return jsonObjectxx;
+                        };
+                        jsonObject.add("fastest", function.apply(timedStatSummary.fastest()));
+                        jsonObject.add("slowest", function.apply(timedStatSummary.slowest()));
+                        jsonObject.add(
+                            "secondSlowest", timedStatSummary.secondSlowest() != null ? function.apply(timedStatSummary.secondSlowest()) : JsonNull.INSTANCE
+                        );
+                    }
+                }
+            );
         return jsonObject;
     }
 
     private JsonElement chunkGen(List<Pair<ChunkStatus, TimedStatSummary<ChunkGenStat>>> summary) {
         JsonObject jsonObject = new JsonObject();
+        if (summary.isEmpty()) {
+            return jsonObject;
+        }
+
         jsonObject.addProperty(
             "durationNanosTotal", summary.stream().mapToDouble(pairx -> ((TimedStatSummary)pairx.getSecond()).totalDuration().toNanos()).sum()
         );
@@ -171,6 +194,22 @@ public class JfrResultJsonSerializer {
         jsonObject.addProperty("averageMs", doubleSummaryStatistics.getAverage());
         jsonObject.addProperty("maxMs", doubleSummaryStatistics.getMax());
         Map<Integer, Double> map = Percentiles.evaluate(ds);
+        map.forEach((integer, double_) -> jsonObject.addProperty("p" + integer, double_));
+        return jsonObject;
+    }
+
+    private JsonElement fps(List<FpsStat> stats) {
+        if (stats.isEmpty()) {
+            return JsonNull.INSTANCE;
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        int[] is = stats.stream().mapToInt(FpsStat::fps).toArray();
+        IntSummaryStatistics intSummaryStatistics = IntStream.of(is).summaryStatistics();
+        jsonObject.addProperty("minFPS", intSummaryStatistics.getMin());
+        jsonObject.addProperty("averageFPS", intSummaryStatistics.getAverage());
+        jsonObject.addProperty("maxFPS", intSummaryStatistics.getMax());
+        Map<Integer, Double> map = Percentiles.evaluate(is);
         map.forEach((integer, double_) -> jsonObject.addProperty("p" + integer, double_));
         return jsonObject;
     }

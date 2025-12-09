@@ -11,9 +11,9 @@ import java.nio.ByteBuffer;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
@@ -48,14 +48,18 @@ public interface CommandEncoder {
 
     void writeToTexture(GpuTexture texture, ByteBuffer buffer, NativeImage.Format format, int mipLevel, int depthOrLayer, int x, int y, int width, int height);
 
-    void copyTextureToBuffer(GpuTexture texture, GpuBuffer buffer, int offset, Runnable task, int mipLevel);
+    void copyTextureToBuffer(GpuTexture texture, GpuBuffer buffer, long offset, Runnable task, int mipLevel);
 
-    void copyTextureToBuffer(GpuTexture texture, GpuBuffer buffer, int offset, Runnable task, int mipLevel, int x, int y, int width, int height);
+    void copyTextureToBuffer(GpuTexture texture, GpuBuffer buffer, long offset, Runnable task, int mipLevel, int x, int y, int width, int height);
 
     void copyTextureToTexture(GpuTexture source, GpuTexture destination, int mipLevel, int x, int y, int sourceX, int sourceY, int width, int height);
 
     void presentTexture(GpuTextureView texture);
 
     GpuFence createFence();
+
+    GpuQuery timerQueryBegin();
+
+    void timerQueryEnd(GpuQuery query);
 }
 

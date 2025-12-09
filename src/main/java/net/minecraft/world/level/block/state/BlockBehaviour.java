@@ -15,8 +15,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -30,6 +28,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -83,6 +82,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BlockBehaviour implements FeatureElement {
     protected static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
@@ -146,7 +146,7 @@ public abstract class BlockBehaviour implements FeatureElement {
      * Currently the only implementation of this method is {@link net.minecraft.world.level.block.RedStoneWireBlock#updateIndirectNeighbourShapes}
      * where it is used to validate diagonal connections of redstone wire blocks.
      */
-    protected void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
+    protected void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, @Block.UpdateFlags int flags, int recursionLeft) {
     }
 
     protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
@@ -332,8 +332,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
     }
 
-    @Nullable
-    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+    protected @Nullable MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return null;
     }
 
@@ -488,13 +487,11 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final BlockBehaviour.StatePredicate isViewBlocking;
         private final BlockBehaviour.StatePredicate hasPostProcess;
         private final BlockBehaviour.StatePredicate emissiveRendering;
-        @Nullable
-        private final BlockBehaviour.OffsetFunction offsetFunction;
+        private final BlockBehaviour.@Nullable OffsetFunction offsetFunction;
         private final boolean spawnTerrainParticles;
         private final NoteBlockInstrument instrument;
         private final boolean replaceable;
-        @Nullable
-        private BlockBehaviour.BlockStateBase.Cache cache;
+        private BlockBehaviour.BlockStateBase.@Nullable Cache cache;
         private FluidState fluidState = Fluids.EMPTY.defaultFluidState();
         private boolean isRandomlyTicking;
         private boolean solidRender;
@@ -777,11 +774,11 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().neighborChanged(this.asState(), level, pos, neighborBlock, orientation, movedByPiston);
         }
 
-        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flags) {
+        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, @Block.UpdateFlags int flags) {
             this.updateNeighbourShapes(level, pos, flags, 512);
         }
 
-        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
+        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, @Block.UpdateFlags int flags, int recursionLeft) {
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
             for (Direction direction : BlockBehaviour.UPDATE_SHAPE_ORDER) {
@@ -790,11 +787,11 @@ public abstract class BlockBehaviour implements FeatureElement {
             }
         }
 
-        public final void updateIndirectNeighbourShapes(LevelAccessor level, BlockPos pos, int flags) {
+        public final void updateIndirectNeighbourShapes(LevelAccessor level, BlockPos pos, @Block.UpdateFlags int flags) {
             this.updateIndirectNeighbourShapes(level, pos, flags, 512);
         }
 
-        public void updateIndirectNeighbourShapes(LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
+        public void updateIndirectNeighbourShapes(LevelAccessor level, BlockPos pos, @Block.UpdateFlags int flags, int recursionLeft) {
             this.getBlock().updateIndirectNeighbourShapes(this.asState(), level, pos, flags, recursionLeft);
         }
 
@@ -886,8 +883,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.hasPostProcess.test(this.asState(), level, pos);
         }
 
-        @Nullable
-        public MenuProvider getMenuProvider(Level level, BlockPos pos) {
+        public @Nullable MenuProvider getMenuProvider(Level level, BlockPos pos) {
             return this.getBlock().getMenuProvider(this.asState(), level, pos);
         }
 
@@ -919,8 +915,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().shouldChangedStateKeepBlockEntity(state);
         }
 
-        @Nullable
-        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockEntityType<T> blockEntityType) {
+        public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockEntityType<T> blockEntityType) {
             return this.getBlock() instanceof EntityBlock ? ((EntityBlock)this.getBlock()).getTicker(level, this.asState(), blockEntityType) : null;
         }
 
@@ -1040,7 +1035,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     public static class Properties {
-        public static final Codec<BlockBehaviour.Properties> CODEC = Codec.unit(() -> of());
+        public static final Codec<BlockBehaviour.Properties> CODEC = MapCodec.unitCodec(() -> of());
         Function<BlockState, MapColor> mapColor = state -> MapColor.NONE;
         boolean hasCollision = true;
         SoundType soundType = SoundType.STONE;
@@ -1052,15 +1047,14 @@ public abstract class BlockBehaviour implements FeatureElement {
         float friction = 0.6F;
         float speedFactor = 1.0F;
         float jumpFactor = 1.0F;
-        @Nullable
-        private ResourceKey<Block> id;
+        private @Nullable ResourceKey<Block> id;
         /**
          * Sets loot table information
          */
         private DependantName<Block, Optional<ResourceKey<LootTable>>> drops = key -> Optional.of(
-            ResourceKey.create(Registries.LOOT_TABLE, key.location().withPrefix("blocks/"))
+            ResourceKey.create(Registries.LOOT_TABLE, key.identifier().withPrefix("blocks/"))
         );
-        private DependantName<Block, String> descriptionId = key -> Util.makeDescriptionId("block", key.location());
+        private DependantName<Block, String> descriptionId = key -> Util.makeDescriptionId("block", key.identifier());
         boolean canOcclude = true;
         boolean isAir;
         boolean ignitedByLava;
@@ -1085,8 +1079,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
         boolean dynamicShape;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
-        @Nullable
-        BlockBehaviour.OffsetFunction offsetFunction;
+        BlockBehaviour.@Nullable OffsetFunction offsetFunction;
 
         private Properties() {
         }

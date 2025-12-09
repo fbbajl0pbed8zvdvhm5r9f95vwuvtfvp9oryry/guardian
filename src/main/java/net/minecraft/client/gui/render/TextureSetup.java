@@ -1,27 +1,44 @@
 package net.minecraft.client.gui.render;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public record TextureSetup(@Nullable GpuTextureView texure0, @Nullable GpuTextureView texure1, @Nullable GpuTextureView texure2) {
-    private static final TextureSetup NO_TEXTURE_SETUP = new TextureSetup(null, null, null);
+public record TextureSetup(
+    @Nullable GpuTextureView texure0,
+    @Nullable GpuTextureView texure1,
+    @Nullable GpuTextureView texure2,
+    @Nullable GpuSampler sampler0,
+    @Nullable GpuSampler sampler1,
+    @Nullable GpuSampler sampler2
+) {
+    private static final TextureSetup NO_TEXTURE_SETUP = new TextureSetup(null, null, null, null, null, null);
     private static int sortKeySeed;
 
-    public static TextureSetup singleTexture(GpuTextureView texture) {
-        return new TextureSetup(texture, null, null);
+    public static TextureSetup singleTexture(GpuTextureView texture, GpuSampler sampler) {
+        return new TextureSetup(texture, null, null, sampler, null, null);
     }
 
-    public static TextureSetup singleTextureWithLightmap(GpuTextureView texture) {
-        return new TextureSetup(texture, null, Minecraft.getInstance().gameRenderer.lightTexture().getTextureView());
+    public static TextureSetup singleTextureWithLightmap(GpuTextureView texture, GpuSampler sampler) {
+        return new TextureSetup(
+            texture,
+            null,
+            Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(),
+            sampler,
+            null,
+            RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+        );
     }
 
-    public static TextureSetup doubleTexture(GpuTextureView texture1, GpuTextureView texture2) {
-        return new TextureSetup(texture1, texture2, null);
+    public static TextureSetup doubleTexture(GpuTextureView texture1, GpuSampler sampler1, GpuTextureView texture2, GpuSampler sampler2) {
+        return new TextureSetup(texture1, texture2, null, sampler1, sampler2, null);
     }
 
     public static TextureSetup noTexture() {

@@ -3,8 +3,8 @@ package net.minecraft.world.entity.ai.goal;
 import java.util.function.Predicate;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class BreakDoorGoal extends DoorInteractGoal {
     private static final int DEFAULT_DOOR_BREAK_TIME = 240;
@@ -35,7 +35,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
         if (!super.canUse()) {
             return false;
         } else {
-            return !getServerLevel(this.mob).getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+            return !getServerLevel(this.mob).getGameRules().get(GameRules.MOB_GRIEFING)
                 ? false
                 : this.isValidDifficulty(this.mob.level().getDifficulty()) && !this.isOpen();
         }

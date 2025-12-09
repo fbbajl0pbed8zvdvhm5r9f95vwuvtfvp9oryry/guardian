@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -37,7 +37,7 @@ public final class JigsawStructure extends Structure {
             instance -> instance.group(
                     settingsCodec(instance),
                     StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(structure -> structure.startPool),
-                    ResourceLocation.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(structure -> structure.startJigsawName),
+                    Identifier.CODEC.optionalFieldOf("start_jigsaw_name").forGetter(structure -> structure.startJigsawName),
                     Codec.intRange(0, 20).fieldOf("size").forGetter(structure -> structure.maxDepth),
                     HeightProvider.CODEC.fieldOf("start_height").forGetter(structure -> structure.startHeight),
                     Codec.BOOL.fieldOf("use_expansion_hack").forGetter(structure -> structure.useExpansionHack),
@@ -51,7 +51,7 @@ public final class JigsawStructure extends Structure {
         )
         .validate(JigsawStructure::verifyRange);
     private final Holder<StructureTemplatePool> startPool;
-    private final Optional<ResourceLocation> startJigsawName;
+    private final Optional<Identifier> startJigsawName;
     private final int maxDepth;
     private final HeightProvider startHeight;
     private final boolean useExpansionHack;
@@ -74,7 +74,7 @@ public final class JigsawStructure extends Structure {
     public JigsawStructure(
         Structure.StructureSettings settings,
         Holder<StructureTemplatePool> startPool,
-        Optional<ResourceLocation> startJigsawName,
+        Optional<Identifier> startJigsawName,
         int maxDepth,
         HeightProvider startHeight,
         boolean useExpansionHack,

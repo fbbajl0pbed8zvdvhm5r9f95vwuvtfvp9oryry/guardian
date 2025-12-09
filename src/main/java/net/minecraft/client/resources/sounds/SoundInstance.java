@@ -1,23 +1,21 @@
 package net.minecraft.client.resources.sounds;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SoundInstance {
-    ResourceLocation getLocation();
+    Identifier getIdentifier();
 
-    @Nullable
-    WeighedSoundEvents resolve(SoundManager manager);
+    @Nullable WeighedSoundEvents resolve(SoundManager manager);
 
-    @Nullable
-    Sound getSound();
+    @Nullable Sound getSound();
 
     SoundSource getSource();
 

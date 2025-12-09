@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -19,11 +18,12 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundTestInstanceBlockActionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TestInstanceBlockEditScreen extends Screen {
@@ -34,24 +34,15 @@ public class TestInstanceBlockEditScreen extends Screen {
     private static final int BUTTON_PADDING = 8;
     private static final int WIDTH = 316;
     private final TestInstanceBlockEntity blockEntity;
-    @Nullable
-    private EditBox idEdit;
-    @Nullable
-    private EditBox sizeXEdit;
-    @Nullable
-    private EditBox sizeYEdit;
-    @Nullable
-    private EditBox sizeZEdit;
-    @Nullable
-    private FittingMultiLineTextWidget infoWidget;
-    @Nullable
-    private Button saveButton;
-    @Nullable
-    private Button exportButton;
-    @Nullable
-    private CycleButton<Boolean> includeEntitiesButton;
-    @Nullable
-    private CycleButton<Rotation> rotationButton;
+    private @Nullable EditBox idEdit;
+    private @Nullable EditBox sizeXEdit;
+    private @Nullable EditBox sizeYEdit;
+    private @Nullable EditBox sizeZEdit;
+    private @Nullable FittingMultiLineTextWidget infoWidget;
+    private @Nullable Button saveButton;
+    private @Nullable Button exportButton;
+    private @Nullable CycleButton<Boolean> includeEntitiesButton;
+    private @Nullable CycleButton<Rotation> rotationButton;
 
     public TestInstanceBlockEditScreen(TestInstanceBlockEntity blockEntity) {
         super(blockEntity.getBlockState().getBlock().getName());
@@ -68,7 +59,7 @@ public class TestInstanceBlockEditScreen extends Screen {
         this.idEdit.setMaxLength(128);
         Optional<ResourceKey<GameTestInstance>> optional = this.blockEntity.test();
         if (optional.isPresent()) {
-            this.idEdit.setValue(optional.get().location().toString());
+            this.idEdit.setValue(optional.get().identifier().toString());
         }
 
         this.idEdit.setResponder(string -> this.updateTestInfo(false));
@@ -88,9 +79,8 @@ public class TestInstanceBlockEditScreen extends Screen {
         this.addRenderableWidget(this.sizeZEdit);
         this.setSize(vec3i);
         this.rotationButton = this.addRenderableWidget(
-            CycleButton.builder(TestInstanceBlockEditScreen::rotationDisplay)
+            CycleButton.builder(TestInstanceBlockEditScreen::rotationDisplay, this.blockEntity.getRotation())
                 .withValues(Rotation.values())
-                .withInitialValue(this.blockEntity.getRotation())
                 .displayOnlyValue()
                 .create(this.widgetX(l++, 5), 160, widgetSize(5), 20, ROTATION_LABEL, (cycleButton, rotation) -> this.updateSaveState())
         );
@@ -127,7 +117,7 @@ public class TestInstanceBlockEditScreen extends Screen {
     }
 
     private void updateSaveState() {
-        boolean bl = this.rotationButton.getValue() == Rotation.NONE && ResourceLocation.tryParse(this.idEdit.getValue()) != null;
+        boolean bl = this.rotationButton.getValue() == Rotation.NONE && Identifier.tryParse(this.idEdit.getValue()) != null;
         this.saveButton.active = bl;
         if (this.exportButton != null) {
             this.exportButton.active = bl;
@@ -189,8 +179,8 @@ public class TestInstanceBlockEditScreen extends Screen {
     }
 
     private boolean sendToServer(ServerboundTestInstanceBlockActionPacket.Action action) {
-        Optional<ResourceLocation> optional = Optional.ofNullable(ResourceLocation.tryParse(this.idEdit.getValue()));
-        Optional<ResourceKey<GameTestInstance>> optional2 = optional.map(resourceLocation -> ResourceKey.create(Registries.TEST_INSTANCE, resourceLocation));
+        Optional<Identifier> optional = Optional.ofNullable(Identifier.tryParse(this.idEdit.getValue()));
+        Optional<ResourceKey<GameTestInstance>> optional2 = optional.map(identifier -> ResourceKey.create(Registries.TEST_INSTANCE, identifier));
         Vec3i vec3i = new Vec3i(parseSize(this.sizeXEdit.getValue()), parseSize(this.sizeYEdit.getValue()), parseSize(this.sizeZEdit.getValue()));
         boolean bl = !this.includeEntitiesButton.getValue();
         this.minecraft

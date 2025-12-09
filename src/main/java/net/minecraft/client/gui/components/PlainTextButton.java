@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -20,16 +19,13 @@ public class PlainTextButton extends Button {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
         this.font = font;
         this.message = message;
-        this.underlinedMessage = ComponentUtils.mergeStyles(message.copy(), Style.EMPTY.withUnderlined(true));
+        this.underlinedMessage = ComponentUtils.mergeStyles(message, Style.EMPTY.withUnderlined(true));
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         Component component = this.isHoveredOrFocused() ? this.underlinedMessage : this.message;
         guiGraphics.drawString(this.font, component, this.getX(), this.getY(), 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
-        if (this.isHovered()) {
-            guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
-        }
     }
 }
 

@@ -40,7 +40,7 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     private static final Component DESCRIBE_PLACEHOLDER = Component.translatable("gui.abuseReport.describe");
     protected static final Component MORE_COMMENTS_LABEL = Component.translatable("gui.abuseReport.more_comments");
     private static final Component MORE_COMMENTS_NARRATION = Component.translatable("gui.abuseReport.comments");
-    private static final Component ATTESTATION_CHECKBOX = Component.translatable("gui.abuseReport.attestation");
+    private static final Component ATTESTATION_CHECKBOX = Component.translatable("gui.abuseReport.attestation").withColor(-2039584);
     protected static final int BUTTON_WIDTH = 120;
     protected static final int MARGIN = 20;
     protected static final int SCREEN_WIDTH = 280;

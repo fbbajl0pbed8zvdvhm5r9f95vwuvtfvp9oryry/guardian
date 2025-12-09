@@ -87,7 +87,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
         ChunkPos chunkPos = entities.getPos();
         if (entities.isEmpty()) {
             if (this.emptyChunks.add(chunkPos.toLong())) {
-                this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(chunkPos, null), chunkPos);
+                this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(chunkPos, IOWorker.STORE_EMPTY), chunkPos);
             }
         } else {
             try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(ChunkAccess.problemPath(chunkPos), LOGGER)) {

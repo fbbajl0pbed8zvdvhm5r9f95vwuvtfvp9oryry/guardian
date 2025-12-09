@@ -8,10 +8,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.state.pip.GuiBookModelRenderState;
-import net.minecraft.client.model.BookModel;
+import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -38,8 +38,8 @@ public class GuiBookModelRenderer extends PictureInPictureRenderer<GuiBookModelR
         float i = Mth.clamp(Mth.frac(g + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
         BookModel bookModel = guiBookModelRenderState.bookModel();
         bookModel.setupAnim(new BookModel.State(0.0F, h, i, f));
-        ResourceLocation resourceLocation = guiBookModelRenderState.texture();
-        VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bookModel.renderType(resourceLocation));
+        Identifier identifier = guiBookModelRenderState.texture();
+        VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bookModel.renderType(identifier));
         bookModel.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
     }
 

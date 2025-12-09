@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Gui;
@@ -19,7 +18,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundSetBeaconPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -28,23 +27,22 @@ import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
-    private static final ResourceLocation BEACON_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/beacon.png");
-    static final ResourceLocation BUTTON_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/beacon/button_disabled");
-    static final ResourceLocation BUTTON_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("container/beacon/button_selected");
-    static final ResourceLocation BUTTON_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("container/beacon/button_highlighted");
-    static final ResourceLocation BUTTON_SPRITE = ResourceLocation.withDefaultNamespace("container/beacon/button");
-    static final ResourceLocation CONFIRM_SPRITE = ResourceLocation.withDefaultNamespace("container/beacon/confirm");
-    static final ResourceLocation CANCEL_SPRITE = ResourceLocation.withDefaultNamespace("container/beacon/cancel");
+    private static final Identifier BEACON_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/beacon.png");
+    static final Identifier BUTTON_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/beacon/button_disabled");
+    static final Identifier BUTTON_SELECTED_SPRITE = Identifier.withDefaultNamespace("container/beacon/button_selected");
+    static final Identifier BUTTON_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("container/beacon/button_highlighted");
+    static final Identifier BUTTON_SPRITE = Identifier.withDefaultNamespace("container/beacon/button");
+    static final Identifier CONFIRM_SPRITE = Identifier.withDefaultNamespace("container/beacon/confirm");
+    static final Identifier CANCEL_SPRITE = Identifier.withDefaultNamespace("container/beacon/cancel");
     private static final Component PRIMARY_EFFECT_LABEL = Component.translatable("block.minecraft.beacon.primary");
     private static final Component SECONDARY_EFFECT_LABEL = Component.translatable("block.minecraft.beacon.secondary");
     private final List<BeaconScreen.BeaconButton> beaconButtons = Lists.newArrayList();
-    @Nullable
-    Holder<MobEffect> primary;
-    @Nullable
-    Holder<MobEffect> secondary;
+    @Nullable Holder<MobEffect> primary;
+    @Nullable Holder<MobEffect> secondary;
 
     public BeaconScreen(final BeaconMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -191,7 +189,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         private final boolean isPrimary;
         protected final int tier;
         private Holder<MobEffect> effect;
-        private ResourceLocation sprite;
+        private Identifier sprite;
 
         public BeaconPowerButton(final int x, final int y, final Holder<MobEffect> effect, final boolean isPrimary, final int tier) {
             super(x, y);
@@ -253,19 +251,19 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            ResourceLocation resourceLocation;
+        public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            Identifier identifier;
             if (!this.active) {
-                resourceLocation = BeaconScreen.BUTTON_DISABLED_SPRITE;
+                identifier = BeaconScreen.BUTTON_DISABLED_SPRITE;
             } else if (this.selected) {
-                resourceLocation = BeaconScreen.BUTTON_SELECTED_SPRITE;
+                identifier = BeaconScreen.BUTTON_SELECTED_SPRITE;
             } else if (this.isHoveredOrFocused()) {
-                resourceLocation = BeaconScreen.BUTTON_HIGHLIGHTED_SPRITE;
+                identifier = BeaconScreen.BUTTON_HIGHLIGHTED_SPRITE;
             } else {
-                resourceLocation = BeaconScreen.BUTTON_SPRITE;
+                identifier = BeaconScreen.BUTTON_SPRITE;
             }
 
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
             this.renderIcon(guiGraphics);
         }
 
@@ -287,9 +285,9 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
     @Environment(EnvType.CLIENT)
     abstract static class BeaconSpriteScreenButton extends BeaconScreen.BeaconScreenButton {
-        private final ResourceLocation sprite;
+        private final Identifier sprite;
 
-        protected BeaconSpriteScreenButton(int x, int y, ResourceLocation sprite, Component message) {
+        protected BeaconSpriteScreenButton(int x, int y, Identifier sprite, Component message) {
             super(x, y, message);
             this.setTooltip(Tooltip.create(message));
             this.sprite = sprite;

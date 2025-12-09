@@ -13,10 +13,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
+import org.jspecify.annotations.Nullable;
 
 /**
  * This class generates multiple octaves of perlin noise. Each individual octave is an instance of {@link net.minecraft.world.level.levelgen.synth.ImprovedNoise}.
@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.PositionalRandomFactory;
  */
 public class PerlinNoise {
     private static final int ROUND_OFF = 33554432;
-    private final ImprovedNoise[] noiseLevels;
+    private final @Nullable ImprovedNoise[] noiseLevels;
     private final int firstOctave;
     private final DoubleList amplitudes;
     private final double lowestFreqValueFactor;
@@ -188,8 +188,7 @@ public class PerlinNoise {
     /**
      * @return A single octave of Perlin noise.
      */
-    @Nullable
-    public ImprovedNoise getOctaveNoise(int octave) {
+    public @Nullable ImprovedNoise getOctaveNoise(int octave) {
         return this.noiseLevels[this.noiseLevels.length - 1 - octave];
     }
 

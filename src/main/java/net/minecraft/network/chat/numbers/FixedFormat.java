@@ -7,11 +7,11 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.StreamCodec;
 
-public class FixedFormat implements NumberFormat {
+public record FixedFormat(Component value) implements NumberFormat {
     public static final NumberFormatType<FixedFormat> TYPE = new NumberFormatType<FixedFormat>() {
-        private static final MapCodec<FixedFormat> CODEC = ComponentSerialization.CODEC.fieldOf("value").xmap(FixedFormat::new, format -> format.value);
+        private static final MapCodec<FixedFormat> CODEC = ComponentSerialization.CODEC.fieldOf("value").xmap(FixedFormat::new, FixedFormat::value);
         private static final StreamCodec<RegistryFriendlyByteBuf, FixedFormat> STREAM_CODEC = StreamCodec.composite(
-            ComponentSerialization.TRUSTED_STREAM_CODEC, fixedFormat -> fixedFormat.value, FixedFormat::new
+            ComponentSerialization.TRUSTED_STREAM_CODEC, FixedFormat::value, FixedFormat::new
         );
 
         @Override
@@ -24,11 +24,6 @@ public class FixedFormat implements NumberFormat {
             return STREAM_CODEC;
         }
     };
-    final Component value;
-
-    public FixedFormat(Component value) {
-        this.value = value;
-    }
 
     @Override
     public MutableComponent format(int number) {

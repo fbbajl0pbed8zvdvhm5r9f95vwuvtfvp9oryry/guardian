@@ -1,9 +1,7 @@
 package net.minecraft.client.gui.components.spectator;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.spectator.SpectatorMenu;
@@ -12,20 +10,21 @@ import net.minecraft.client.gui.spectator.SpectatorMenuListener;
 import net.minecraft.client.gui.spectator.categories.SpectatorPage;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorGui implements SpectatorMenuListener {
-    private static final ResourceLocation HOTBAR_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar");
-    private static final ResourceLocation HOTBAR_SELECTION_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
+    private static final Identifier HOTBAR_SPRITE = Identifier.withDefaultNamespace("hud/hotbar");
+    private static final Identifier HOTBAR_SELECTION_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_selection");
     private static final long FADE_OUT_DELAY = 5000L;
     private static final long FADE_OUT_TIME = 2000L;
     private final Minecraft minecraft;
     private long lastSelectionTime;
-    @Nullable
-    private SpectatorMenu menu;
+    private @Nullable SpectatorMenu menu;
 
     public SpectatorGui(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -80,7 +79,7 @@ public class SpectatorGui implements SpectatorMenuListener {
             guiGraphics.pose().popMatrix();
             if (alpha > 0.0F && spectatorMenuItem.isEnabled()) {
                 Component component = this.minecraft.options.keyHotbarSlots[slot].getTranslatedKeyMessage();
-                guiGraphics.drawString(this.minecraft.font, component, x + 19 - 2 - this.minecraft.font.width(component), (int)y + 6 + 3, ARGB.color(alpha, -1));
+                guiGraphics.drawString(this.minecraft.font, component, x + 19 - 2 - this.minecraft.font.width(component), (int)y + 6 + 3, ARGB.white(alpha));
             }
         }
     }
@@ -93,7 +92,7 @@ public class SpectatorGui implements SpectatorMenuListener {
             int i = this.minecraft.font.width(component);
             int j = (guiGraphics.guiWidth() - i) / 2;
             int k = guiGraphics.guiHeight() - 35;
-            guiGraphics.drawStringWithBackdrop(this.minecraft.font, component, j, k, i, ARGB.color(f, -1));
+            guiGraphics.drawStringWithBackdrop(this.minecraft.font, component, j, k, i, ARGB.white(f));
         }
     }
 

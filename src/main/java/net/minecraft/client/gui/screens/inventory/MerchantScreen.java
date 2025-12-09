@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -9,9 +10,9 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.npc.VillagerData;
+import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.item.ItemStack;
@@ -20,21 +21,19 @@ import net.minecraft.world.item.trading.MerchantOffers;
 
 @Environment(EnvType.CLIENT)
 public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
-    private static final ResourceLocation OUT_OF_STOCK_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/out_of_stock");
-    private static final ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace(
-        "container/villager/experience_bar_background"
-    );
-    private static final ResourceLocation EXPERIENCE_BAR_CURRENT_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/experience_bar_current");
-    private static final ResourceLocation EXPERIENCE_BAR_RESULT_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/experience_bar_result");
-    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/scroller");
-    private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/scroller_disabled");
-    private static final ResourceLocation TRADE_ARROW_OUT_OF_STOCK_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/trade_arrow_out_of_stock");
-    private static final ResourceLocation TRADE_ARROW_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/trade_arrow");
-    private static final ResourceLocation DISCOUNT_STRIKETHRUOGH_SPRITE = ResourceLocation.withDefaultNamespace("container/villager/discount_strikethrough");
+    private static final Identifier OUT_OF_STOCK_SPRITE = Identifier.withDefaultNamespace("container/villager/out_of_stock");
+    private static final Identifier EXPERIENCE_BAR_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("container/villager/experience_bar_background");
+    private static final Identifier EXPERIENCE_BAR_CURRENT_SPRITE = Identifier.withDefaultNamespace("container/villager/experience_bar_current");
+    private static final Identifier EXPERIENCE_BAR_RESULT_SPRITE = Identifier.withDefaultNamespace("container/villager/experience_bar_result");
+    private static final Identifier SCROLLER_SPRITE = Identifier.withDefaultNamespace("container/villager/scroller");
+    private static final Identifier SCROLLER_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/villager/scroller_disabled");
+    private static final Identifier TRADE_ARROW_OUT_OF_STOCK_SPRITE = Identifier.withDefaultNamespace("container/villager/trade_arrow_out_of_stock");
+    private static final Identifier TRADE_ARROW_SPRITE = Identifier.withDefaultNamespace("container/villager/trade_arrow");
+    private static final Identifier DISCOUNT_STRIKETHRUOGH_SPRITE = Identifier.withDefaultNamespace("container/villager/discount_strikethrough");
     /**
      * The GUI texture for the villager merchant GUI.
      */
-    private static final ResourceLocation VILLAGER_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/villager.png");
+    private static final Identifier VILLAGER_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/villager.png");
     private static final int TEXTURE_WIDTH = 512;
     private static final int TEXTURE_HEIGHT = 256;
     private static final int MERCHANT_MENU_PART_X = 99;
@@ -149,8 +148,8 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         }
     }
 
-    private void renderScroller(GuiGraphics guiGraphics, int posX, int posY, MerchantOffers merchantOffers) {
-        int i = merchantOffers.size() + 1 - 7;
+    private void renderScroller(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, MerchantOffers offers) {
+        int i = offers.size() + 1 - 7;
         if (i > 1) {
             int j = 139 - (27 + (i - 1) * 139 / i);
             int k = 1 + j / i + 139 / i;
@@ -160,9 +159,14 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                 m = 113;
             }
 
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, posX + 94, posY + 18 + m, 6, 27);
+            int n = x + 94;
+            int o = y + 18 + m;
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, n, o, 6, 27);
+            if (mouseX >= n && mouseX < x + 94 + 6 && mouseY >= o && mouseY <= o + 27) {
+                guiGraphics.requestCursor(this.isDragging ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+            }
         } else {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_DISABLED_SPRITE, posX + 94, posY + 18, 6, 27);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_DISABLED_SPRITE, x + 94, y + 18, 6, 27);
         }
     }
 
@@ -175,7 +179,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int j = (this.height - this.imageHeight) / 2;
             int k = j + 16 + 1;
             int l = i + 5 + 5;
-            this.renderScroller(guiGraphics, i, j, merchantOffers);
+            this.renderScroller(guiGraphics, i, j, mouseX, mouseY, merchantOffers);
             int m = 0;
 
             for (MerchantOffer merchantOffer : merchantOffers) {
@@ -279,7 +283,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        this.isDragging = false;
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
         if (this.canScroll(this.menu.getOffers().size()) && event.x() > i + 94 && event.x() < i + 94 + 6 && event.y() > j + 18 && event.y() <= j + 18 + 139 + 1
@@ -291,8 +294,14 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         return super.mouseClicked(event, isDoubleClick);
     }
 
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        this.isDragging = false;
+        return super.mouseReleased(event);
+    }
+
     @Environment(EnvType.CLIENT)
-    class TradeOfferButton extends Button {
+    class TradeOfferButton extends Button.Plain {
         final int index;
 
         public TradeOfferButton(final int x, final int y, final int index, final Button.OnPress onPress) {

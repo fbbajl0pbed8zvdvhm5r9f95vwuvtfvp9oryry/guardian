@@ -32,7 +32,6 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
-import java.util.Date;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +40,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -54,8 +52,8 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.StreamDecoder;
 import net.minecraft.network.codec.StreamEncoder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
 import net.minecraft.util.LenientJsonParser;
@@ -65,10 +63,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public class FriendlyByteBuf extends ByteBuf {
-    public static final int DEFAULT_NBT_QUOTA = 2097152;
     private final ByteBuf source;
     public static final short MAX_STRING_LENGTH = 32767;
     public static final int MAX_COMPONENT_STRING_LENGTH = 262144;
@@ -261,13 +261,11 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.readBoolean() ? Either.left(leftReader.decode(this)) : Either.right(rightReader.decode(this));
     }
 
-    @Nullable
-    public <T> T readNullable(StreamDecoder<? super FriendlyByteBuf, T> reader) {
+    public <T> @Nullable T readNullable(StreamDecoder<? super FriendlyByteBuf, T> reader) {
         return readNullable(this, reader);
     }
 
-    @Nullable
-    public static <T, B extends ByteBuf> T readNullable(B buffer, StreamDecoder<? super B, T> reader) {
+    public static <T, B extends ByteBuf> @Nullable T readNullable(B buffer, StreamDecoder<? super B, T> reader) {
         return buffer.readBoolean() ? reader.decode(buffer) : null;
     }
 
@@ -493,7 +491,7 @@ public class FriendlyByteBuf extends ByteBuf {
         writeVector3f(this, vector3f);
     }
 
-    public static void writeVector3f(ByteBuf buffer, Vector3f vector3f) {
+    public static void writeVector3f(ByteBuf buffer, Vector3fc vector3f) {
         buffer.writeFloat(vector3f.x());
         buffer.writeFloat(vector3f.y());
         buffer.writeFloat(vector3f.z());
@@ -511,11 +509,11 @@ public class FriendlyByteBuf extends ByteBuf {
         writeQuaternion(this, quaternion);
     }
 
-    public static void writeQuaternion(ByteBuf buffer, Quaternionf quaternion) {
-        buffer.writeFloat(quaternion.x);
-        buffer.writeFloat(quaternion.y);
-        buffer.writeFloat(quaternion.z);
-        buffer.writeFloat(quaternion.w);
+    public static void writeQuaternion(ByteBuf buffer, Quaternionfc quaternion) {
+        buffer.writeFloat(quaternion.x());
+        buffer.writeFloat(quaternion.y());
+        buffer.writeFloat(quaternion.z());
+        buffer.writeFloat(quaternion.w());
     }
 
     public static Vec3 readVec3(ByteBuf buffer) {
@@ -661,14 +659,12 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #readAnySizeNbt
      * @see #readNbt(NbtAccounter)
      */
-    @Nullable
-    public CompoundTag readNbt() {
+    public @Nullable CompoundTag readNbt() {
         return readNbt(this);
     }
 
-    @Nullable
-    public static CompoundTag readNbt(ByteBuf buffer) {
-        Tag tag = readNbt(buffer, NbtAccounter.create(2097152L));
+    public static @Nullable CompoundTag readNbt(ByteBuf buffer) {
+        Tag tag = readNbt(buffer, NbtAccounter.defaultQuota());
         if (tag != null && !(tag instanceof CompoundTag)) {
             throw new DecoderException("Not a compound tag: " + tag);
         } else {
@@ -676,8 +672,7 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    @Nullable
-    public static Tag readNbt(ByteBuf buffer, NbtAccounter nbtAccounter) {
+    public static @Nullable Tag readNbt(ByteBuf buffer, NbtAccounter nbtAccounter) {
         try {
             Tag tag = NbtIo.readAnyTag(new ByteBufInputStream(buffer), nbtAccounter);
             return tag.getId() == 0 ? null : tag;
@@ -686,8 +681,7 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    @Nullable
-    public Tag readNbt(NbtAccounter nbtAccounter) {
+    public @Nullable Tag readNbt(NbtAccounter nbtAccounter) {
         return readNbt(this, nbtAccounter);
     }
 
@@ -729,56 +723,27 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
-    /**
-     * Read a ResourceLocation using its String representation.
-     * 
-     * @see #writeResourceLocation
-     */
-    public ResourceLocation readResourceLocation() {
-        return ResourceLocation.parse(this.readUtf(32767));
+    public Identifier readIdentifier() {
+        return Identifier.parse(this.readUtf(32767));
     }
 
-    /**
-     * Write a ResourceLocation using its String representation.
-     * 
-     * @see #readResourceLocation
-     */
-    public FriendlyByteBuf writeResourceLocation(ResourceLocation resourceLocation) {
-        this.writeUtf(resourceLocation.toString());
+    public FriendlyByteBuf writeIdentifier(Identifier id) {
+        this.writeUtf(id.toString());
         return this;
     }
 
     public <T> ResourceKey<T> readResourceKey(ResourceKey<? extends Registry<T>> registryKey) {
-        ResourceLocation resourceLocation = this.readResourceLocation();
-        return ResourceKey.create(registryKey, resourceLocation);
+        Identifier identifier = this.readIdentifier();
+        return ResourceKey.create(registryKey, identifier);
     }
 
     public void writeResourceKey(ResourceKey<?> resourceKey) {
-        this.writeResourceLocation(resourceKey.location());
+        this.writeIdentifier(resourceKey.identifier());
     }
 
     public <T> ResourceKey<? extends Registry<T>> readRegistryKey() {
-        ResourceLocation resourceLocation = this.readResourceLocation();
-        return ResourceKey.createRegistryKey(resourceLocation);
-    }
-
-    /**
-     * Read a timestamp as milliseconds since the unix epoch.
-     * 
-     * @see #writeDate
-     */
-    public Date readDate() {
-        return new Date(this.readLong());
-    }
-
-    /**
-     * Write a timestamp as milliseconds since the unix epoch.
-     * 
-     * @see #readDate
-     */
-    public FriendlyByteBuf writeDate(Date time) {
-        this.writeLong(time.getTime());
-        return this;
+        Identifier identifier = this.readIdentifier();
+        return ResourceKey.createRegistryKey(identifier);
     }
 
     public Instant readInstant() {
@@ -1477,6 +1442,11 @@ public class FriendlyByteBuf extends ByteBuf {
     @Override
     public CharSequence readCharSequence(int length, Charset charset) {
         return this.source.readCharSequence(length, charset);
+    }
+
+    @Override
+    public String readString(int length, Charset charset) {
+        return this.source.readString(length, charset);
     }
 
     @Override

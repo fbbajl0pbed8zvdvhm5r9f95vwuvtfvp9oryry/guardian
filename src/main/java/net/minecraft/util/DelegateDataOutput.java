@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import java.io.DataOutput;
 import java.io.IOException;
+import net.minecraft.SuppressForbidden;
 
 public class DelegateDataOutput implements DataOutput {
     private final DataOutput parent;
@@ -65,6 +66,7 @@ public class DelegateDataOutput implements DataOutput {
         this.parent.writeDouble(value);
     }
 
+    @SuppressForbidden(a = "Delegation is not use")
     @Override
     public void writeBytes(String value) throws IOException {
         this.parent.writeBytes(value);

@@ -11,9 +11,9 @@ import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FrameGraphBuilder {
@@ -38,7 +38,7 @@ public class FrameGraphBuilder {
     }
 
     <T> FrameGraphBuilder.InternalVirtualResource<T> createInternalResource(
-        String name, ResourceDescriptor<T> descriptor, @Nullable FrameGraphBuilder.Pass createdBy
+        String name, ResourceDescriptor<T> descriptor, FrameGraphBuilder.@Nullable Pass createdBy
     ) {
         int i = this.internalResources.size();
         FrameGraphBuilder.InternalVirtualResource<T> internalVirtualResource = new FrameGraphBuilder.InternalVirtualResource<>(i, name, createdBy, descriptor);
@@ -164,7 +164,7 @@ public class FrameGraphBuilder {
     static class ExternalResource<T> extends FrameGraphBuilder.VirtualResource<T> {
         private final T resource;
 
-        public ExternalResource(String name, @Nullable FrameGraphBuilder.Pass createdBy, T resource) {
+        public ExternalResource(String name, FrameGraphBuilder.@Nullable Pass createdBy, T resource) {
             super(name, createdBy);
             this.resource = resource;
         }
@@ -179,13 +179,11 @@ public class FrameGraphBuilder {
     static class Handle<T> implements ResourceHandle<T> {
         final FrameGraphBuilder.VirtualResource<T> holder;
         private final int version;
-        @Nullable
-        final FrameGraphBuilder.Pass createdBy;
+        final FrameGraphBuilder.@Nullable Pass createdBy;
         final BitSet readBy = new BitSet();
-        @Nullable
-        private FrameGraphBuilder.Handle<T> aliasedBy;
+        private FrameGraphBuilder.@Nullable Handle<T> aliasedBy;
 
-        Handle(FrameGraphBuilder.VirtualResource<T> holder, int version, @Nullable FrameGraphBuilder.Pass createdBy) {
+        Handle(FrameGraphBuilder.VirtualResource<T> holder, int version, FrameGraphBuilder.@Nullable Pass createdBy) {
             this.holder = holder;
             this.version = version;
             this.createdBy = createdBy;
@@ -234,10 +232,9 @@ public class FrameGraphBuilder {
     static class InternalVirtualResource<T> extends FrameGraphBuilder.VirtualResource<T> {
         final int id;
         private final ResourceDescriptor<T> descriptor;
-        @Nullable
-        private T physicalResource;
+        private @Nullable T physicalResource;
 
-        public InternalVirtualResource(int id, String name, @Nullable FrameGraphBuilder.Pass createdBy, ResourceDescriptor<T> descriptor) {
+        public InternalVirtualResource(int id, String name, FrameGraphBuilder.@Nullable Pass createdBy, ResourceDescriptor<T> descriptor) {
             super(name, createdBy);
             this.id = id;
             this.descriptor = descriptor;
@@ -351,7 +348,7 @@ public class FrameGraphBuilder {
         public final String name;
         public FrameGraphBuilder.Handle<T> handle;
 
-        public VirtualResource(String name, @Nullable FrameGraphBuilder.Pass createdBy) {
+        public VirtualResource(String name, FrameGraphBuilder.@Nullable Pass createdBy) {
             this.name = name;
             this.handle = new FrameGraphBuilder.Handle<>(this, 0, createdBy);
         }

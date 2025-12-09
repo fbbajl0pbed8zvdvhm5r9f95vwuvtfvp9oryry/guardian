@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -12,6 +11,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureConfiguration;
+import org.jspecify.annotations.Nullable;
 
 public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
     private static final ImmutableList<Block> CANNOT_PLACE_ON = ImmutableList.of(
@@ -97,8 +97,7 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         return bl;
     }
 
-    @Nullable
-    private static BlockPos findSurface(LevelAccessor level, int seaLevel, BlockPos.MutableBlockPos pos, int distance) {
+    private static @Nullable BlockPos findSurface(LevelAccessor level, int seaLevel, BlockPos.MutableBlockPos pos, int distance) {
         while (pos.getY() > level.getMinY() + 1 && distance > 0) {
             distance--;
             if (canPlaceAt(level, seaLevel, pos)) {
@@ -121,8 +120,7 @@ public class BasaltColumnsFeature extends Feature<ColumnFeatureConfiguration> {
         return !blockState.isAir() && !CANNOT_PLACE_ON.contains(blockState.getBlock());
     }
 
-    @Nullable
-    private static BlockPos findAir(LevelAccessor level, BlockPos.MutableBlockPos pos, int distance) {
+    private static @Nullable BlockPos findAir(LevelAccessor level, BlockPos.MutableBlockPos pos, int distance) {
         while (pos.getY() <= level.getMaxY() && distance > 0) {
             distance--;
             BlockState blockState = level.getBlockState(pos);

@@ -23,8 +23,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -63,7 +63,7 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
         if (resourceKey.isFor(registryKey)) {
             return reference;
         } else {
-            throw ERROR_INVALID_RESOURCE_TYPE.create(resourceKey.location(), resourceKey.registry(), registryKey.location());
+            throw ERROR_INVALID_RESOURCE_TYPE.create(resourceKey.identifier(), resourceKey.registry(), registryKey.identifier());
         }
     }
 
@@ -86,7 +86,7 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     public static Holder.Reference<EntityType<?>> getSummonableEntityType(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
         Holder.Reference<EntityType<?>> reference = getResource(context, argument, Registries.ENTITY_TYPE);
         if (!reference.value().canSummon()) {
-            throw ERROR_NOT_SUMMONABLE_ENTITY.create(reference.key().location().toString());
+            throw ERROR_NOT_SUMMONABLE_ENTITY.create(reference.key().identifier().toString());
         } else {
             return reference;
         }
@@ -101,11 +101,11 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     }
 
     public Holder.Reference<T> parse(StringReader builder) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocation.read(builder);
-        ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, resourceLocation);
+        Identifier identifier = Identifier.read(builder);
+        ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, identifier);
         return this.registryLookup
             .get(resourceKey)
-            .orElseThrow(() -> ERROR_UNKNOWN_RESOURCE.createWithContext(builder, resourceLocation, this.registryKey.location()));
+            .orElseThrow(() -> ERROR_UNKNOWN_RESOURCE.createWithContext(builder, identifier, this.registryKey.identifier()));
     }
 
     @Override
@@ -128,7 +128,7 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
         }
 
         public void serializeToJson(ResourceArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+            jsonObject.addProperty("registry", template.registryKey.identifier().toString());
         }
 
         public ResourceArgument.Info<T>.Template unpack(ResourceArgument<T> resourceArgument) {

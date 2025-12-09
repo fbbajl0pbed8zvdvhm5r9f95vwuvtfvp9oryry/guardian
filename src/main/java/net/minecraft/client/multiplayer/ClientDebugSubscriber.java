@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -23,6 +22,7 @@ import net.minecraft.util.debugchart.RemoteDebugSampleType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ClientDebugSubscriber {
@@ -87,27 +87,26 @@ public class ClientDebugSubscriber {
 
     private void onSubscriptionsChanged(Set<DebugSubscription<?>> subscriptions) {
         this.valuesBySubscription.keySet().retainAll(subscriptions);
-
-        for (DebugSubscription<?> debugSubscription : subscriptions) {
-            this.valuesBySubscription.computeIfAbsent(debugSubscription, debugSubscriptionx -> new ClientDebugSubscriber.ValueMaps());
-        }
-
+        this.initializeSubscriptions(subscriptions);
         this.connection.send(new ServerboundDebugSubscriptionRequestPacket(subscriptions));
     }
 
-    @Nullable
-    <V> ClientDebugSubscriber.ValueMaps<V> getValueMaps(DebugSubscription<V> subscription) {
+    private void initializeSubscriptions(Set<DebugSubscription<?>> subscriptions) {
+        for (DebugSubscription<?> debugSubscription : subscriptions) {
+            this.valuesBySubscription.computeIfAbsent(debugSubscription, debugSubscriptionx -> new ClientDebugSubscriber.ValueMaps());
+        }
+    }
+
+    <V> ClientDebugSubscriber.@Nullable ValueMaps<V> getValueMaps(DebugSubscription<V> subscription) {
         return (ClientDebugSubscriber.ValueMaps<V>)this.valuesBySubscription.get(subscription);
     }
 
-    @Nullable
-    private <K, V> ClientDebugSubscriber.ValueMap<K, V> getValueMap(DebugSubscription<V> subscription, ClientDebugSubscriber.ValueMapType<K, V> type) {
+    private <K, V> ClientDebugSubscriber.@Nullable ValueMap<K, V> getValueMap(DebugSubscription<V> subscription, ClientDebugSubscriber.ValueMapType<K, V> type) {
         ClientDebugSubscriber.ValueMaps<V> valueMaps = this.getValueMaps(subscription);
         return valueMaps != null ? type.get(valueMaps) : null;
     }
 
-    @Nullable
-    <K, V> V getValue(DebugSubscription<V> subscription, K key, ClientDebugSubscriber.ValueMapType<K, V> type) {
+    <K, V> @Nullable V getValue(DebugSubscription<V> subscription, K key, ClientDebugSubscriber.ValueMapType<K, V> type) {
         ClientDebugSubscriber.ValueMap<K, V> valueMap = this.getValueMap(subscription, type);
         return valueMap != null ? valueMap.getValue(key) : null;
     }
@@ -119,9 +118,8 @@ public class ClientDebugSubscriber {
                 ClientDebugSubscriber.this.forEachValue(subscription, ClientDebugSubscriber.chunks(), action);
             }
 
-            @Nullable
             @Override
-            public <T> T getChunkValue(DebugSubscription<T> subscription, ChunkPos chunkPos) {
+            public <T> @Nullable T getChunkValue(DebugSubscription<T> subscription, ChunkPos chunkPos) {
                 return ClientDebugSubscriber.this.getValue(subscription, chunkPos, ClientDebugSubscriber.chunks());
             }
 
@@ -130,9 +128,8 @@ public class ClientDebugSubscriber {
                 ClientDebugSubscriber.this.forEachValue(subscription, ClientDebugSubscriber.blocks(), action);
             }
 
-            @Nullable
             @Override
-            public <T> T getBlockValue(DebugSubscription<T> subscription, BlockPos pos) {
+            public <T> @Nullable T getBlockValue(DebugSubscription<T> subscription, BlockPos pos) {
                 return ClientDebugSubscriber.this.getValue(subscription, pos, ClientDebugSubscriber.blocks());
             }
 
@@ -146,9 +143,8 @@ public class ClientDebugSubscriber {
                 });
             }
 
-            @Nullable
             @Override
-            public <T> T getEntityValue(DebugSubscription<T> subscription, Entity entity) {
+            public <T> @Nullable T getEntityValue(DebugSubscription<T> subscription, Entity entity) {
                 return ClientDebugSubscriber.this.getValue(subscription, entity.getUUID(), ClientDebugSubscriber.entities());
             }
 
@@ -203,6 +199,7 @@ public class ClientDebugSubscriber {
 
     public void dropLevel() {
         this.valuesBySubscription.clear();
+        this.initializeSubscriptions(this.remoteSubscriptions);
     }
 
     public void dropChunk(ChunkPos chunkPos) {
@@ -249,8 +246,7 @@ public class ClientDebugSubscriber {
             this.values.keySet().removeIf(predicate);
         }
 
-        @Nullable
-        public V getValue(K key) {
+        public @Nullable V getValue(K key) {
             ClientDebugSubscriber.ValueWrapper<V> valueWrapper = this.values.get(key);
             return valueWrapper != null ? valueWrapper.value() : null;
         }

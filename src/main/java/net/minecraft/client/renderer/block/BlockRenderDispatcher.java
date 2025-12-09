@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -13,7 +13,6 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.SpecialBlockModelRenderer;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -26,27 +25,23 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     private final BlockModelShaper blockModelShaper;
     private final MaterialSet materials;
     private final ModelBlockRenderer modelRenderer;
-    private final Supplier<SpecialBlockModelRenderer> specialBlockModelRenderer;
-    private final LiquidBlockRenderer liquidBlockRenderer;
+    private @Nullable LiquidBlockRenderer liquidBlockRenderer;
     private final RandomSource singleThreadRandom = RandomSource.create();
     private final List<BlockModelPart> singleThreadPartList = new ArrayList<>();
     private final BlockColors blockColors;
 
-    public BlockRenderDispatcher(
-        BlockModelShaper blockModelShaper, MaterialSet materials, Supplier<SpecialBlockModelRenderer> specialBlockModelRenderer, BlockColors blockColors
-    ) {
+    public BlockRenderDispatcher(BlockModelShaper blockModelShaper, MaterialSet materials, BlockColors blockColors) {
         this.blockModelShaper = blockModelShaper;
         this.materials = materials;
-        this.specialBlockModelRenderer = specialBlockModelRenderer;
         this.blockColors = blockColors;
         this.modelRenderer = new ModelBlockRenderer(this.blockColors);
-        this.liquidBlockRenderer = new LiquidBlockRenderer();
     }
 
     public BlockModelShaper getBlockModelShaper() {
@@ -78,7 +73,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
 
     public void renderLiquid(BlockPos pos, BlockAndTintGetter level, VertexConsumer consumer, BlockState blockState, FluidState fluidState) {
         try {
-            this.liquidBlockRenderer.tesselate(level, pos, consumer, blockState, fluidState);
+            Objects.requireNonNull(this.liquidBlockRenderer).tesselate(level, pos, consumer, blockState, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
@@ -111,7 +106,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
 
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {
-        this.liquidBlockRenderer.setupSprites(this.blockModelShaper, this.materials);
+        this.liquidBlockRenderer = new LiquidBlockRenderer(this.materials);
     }
 }
 

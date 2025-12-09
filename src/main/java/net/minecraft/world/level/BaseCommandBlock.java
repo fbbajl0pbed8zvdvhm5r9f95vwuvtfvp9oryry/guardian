@@ -4,7 +4,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -13,15 +12,13 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BaseCommandBlock {
     private static final Component DEFAULT_NAME = Component.literal("@");
@@ -36,14 +33,12 @@ public abstract class BaseCommandBlock {
     /**
      * The previously run command.
      */
-    @Nullable
-    Component lastOutput;
+    @Nullable Component lastOutput;
     /**
      * The command stored in the command block.
      */
     private String command = "";
-    @Nullable
-    private Component customName;
+    private @Nullable Component customName;
 
     /**
      * Returns the {@code successCount} int.
@@ -112,8 +107,8 @@ public abstract class BaseCommandBlock {
         return this.command;
     }
 
-    public boolean performCommand(Level level) {
-        if (level.isClientSide() || level.getGameTime() == this.lastExecution) {
+    public boolean performCommand(ServerLevel level) {
+        if (level.getGameTime() == this.lastExecution) {
             return false;
         }
 
@@ -124,19 +119,18 @@ public abstract class BaseCommandBlock {
         }
 
         this.successCount = 0;
-        MinecraftServer minecraftServer = this.getLevel().getServer();
-        if (minecraftServer.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
+        if (level.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
             try {
                 this.lastOutput = null;
 
-                try (BaseCommandBlock.CloseableCommandBlockSource closeableCommandBlockSource = this.createSource()) {
+                try (BaseCommandBlock.CloseableCommandBlockSource closeableCommandBlockSource = this.createSource(level)) {
                     CommandSource commandSource = Objects.requireNonNullElse(closeableCommandBlockSource, CommandSource.NULL);
-                    CommandSourceStack commandSourceStack = this.createCommandSourceStack(commandSource).withCallback((bl, i) -> {
+                    CommandSourceStack commandSourceStack = this.createCommandSourceStack(level, commandSource).withCallback((bl, i) -> {
                         if (bl) {
                             this.successCount++;
                         }
                     });
-                    minecraftServer.getCommands().performPrefixedCommand(commandSourceStack, this.command);
+                    level.getServer().getCommands().performPrefixedCommand(commandSourceStack, this.command);
                 }
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Executing command block");
@@ -156,17 +150,15 @@ public abstract class BaseCommandBlock {
         return true;
     }
 
-    @Nullable
-    private BaseCommandBlock.CloseableCommandBlockSource createSource() {
-        return this.trackOutput ? new BaseCommandBlock.CloseableCommandBlockSource() : null;
+    private BaseCommandBlock.@Nullable CloseableCommandBlockSource createSource(ServerLevel level) {
+        return this.trackOutput ? new BaseCommandBlock.CloseableCommandBlockSource(level) : null;
     }
 
     public Component getName() {
         return this.customName != null ? this.customName : DEFAULT_NAME;
     }
 
-    @Nullable
-    public Component getCustomName() {
+    public @Nullable Component getCustomName() {
         return this.customName;
     }
 
@@ -174,9 +166,7 @@ public abstract class BaseCommandBlock {
         this.customName = customName;
     }
 
-    public abstract ServerLevel getLevel();
-
-    public abstract void onUpdated();
+    public abstract void onUpdated(ServerLevel level);
 
     public void setLastOutput(@Nullable Component lastOutputMessage) {
         this.lastOutput = lastOutputMessage;
@@ -190,31 +180,22 @@ public abstract class BaseCommandBlock {
         return this.trackOutput;
     }
 
-    public InteractionResult usedBy(Player player) {
-        if (!player.canUseGameMasterBlocks()) {
-            return InteractionResult.PASS;
-        }
-
-        if (player.level().isClientSide()) {
-            player.openMinecartCommandBlock(this);
-        }
-
-        return InteractionResult.SUCCESS;
-    }
-
-    public abstract Vec3 getPosition();
-
-    public abstract CommandSourceStack createCommandSourceStack(CommandSource commandSource);
+    public abstract CommandSourceStack createCommandSourceStack(ServerLevel level, CommandSource commandSource);
 
     public abstract boolean isValid();
 
     protected class CloseableCommandBlockSource implements CommandSource, AutoCloseable {
+        private final ServerLevel level;
         private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT);
         private boolean closed;
 
+        protected CloseableCommandBlockSource(final ServerLevel level) {
+            this.level = level;
+        }
+
         @Override
         public boolean acceptsSuccess() {
-            return !this.closed && BaseCommandBlock.this.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK);
+            return !this.closed && this.level.getGameRules().get(GameRules.SEND_COMMAND_FEEDBACK);
         }
 
         @Override
@@ -224,14 +205,14 @@ public abstract class BaseCommandBlock {
 
         @Override
         public boolean shouldInformAdmins() {
-            return !this.closed && BaseCommandBlock.this.getLevel().getGameRules().getBoolean(GameRules.RULE_COMMANDBLOCKOUTPUT);
+            return !this.closed && this.level.getGameRules().get(GameRules.COMMAND_BLOCK_OUTPUT);
         }
 
         @Override
         public void sendSystemMessage(Component component) {
             if (!this.closed) {
                 BaseCommandBlock.this.lastOutput = Component.literal("[" + TIME_FORMAT.format(ZonedDateTime.now()) + "] ").append(component);
-                BaseCommandBlock.this.onUpdated();
+                BaseCommandBlock.this.onUpdated(this.level);
             }
         }
 

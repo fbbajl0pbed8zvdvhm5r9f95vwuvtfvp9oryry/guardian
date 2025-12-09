@@ -2,11 +2,11 @@ package net.minecraft.client.renderer.chunk;
 
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SectionMesh extends AutoCloseable {
@@ -32,8 +32,7 @@ public interface SectionMesh extends AutoCloseable {
 
     boolean facesCanSeeEachother(Direction face1, Direction face2);
 
-    @Nullable
-    default SectionBuffers getBuffers(ChunkSectionLayer layer) {
+    default @Nullable SectionBuffers getBuffers(ChunkSectionLayer layer) {
         return null;
     }
 

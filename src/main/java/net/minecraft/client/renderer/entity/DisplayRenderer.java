@@ -12,13 +12,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.ItemDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -129,8 +129,8 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         displayEntityRenderState.entityYRot = entityYRot(display, f);
         displayEntityRenderState.entityXRot = entityXRot(display, f);
         Camera camera = this.entityRenderDispatcher.camera;
-        displayEntityRenderState.cameraXRot = camera.getXRot();
-        displayEntityRenderState.cameraYRot = camera.getYRot();
+        displayEntityRenderState.cameraXRot = camera.xRot();
+        displayEntityRenderState.cameraYRot = camera.yRot();
     }
 
     @Environment(EnvType.CLIENT)
@@ -260,7 +260,7 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             matrix4f.translate(1.0F - n / 2.0F, -o, 0.0F);
             if (j != 0) {
                 submitNodeCollector.submitCustomGeometry(
-                    poseStack, bl ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground(), (pose, vertexConsumer) -> {
+                    poseStack, bl ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground(), (pose, vertexConsumer) -> {
                         vertexConsumer.addVertex(pose, -1.0F, -1.0F, 0.0F).setColor(j).setLight(i);
                         vertexConsumer.addVertex(pose, -1.0F, o, 0.0F).setColor(j).setLight(i);
                         vertexConsumer.addVertex(pose, n, o, 0.0F).setColor(j).setLight(i);

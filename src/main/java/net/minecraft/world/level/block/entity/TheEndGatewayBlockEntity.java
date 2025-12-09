@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -24,6 +23,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfi
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
@@ -37,8 +37,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private static final boolean DEFAULT_EXACT_TELEPORT = false;
     private long age = 0L;
     private int teleportCooldown;
-    @Nullable
-    private BlockPos exitPortal;
+    private @Nullable BlockPos exitPortal;
     private boolean exactTeleport = false;
 
     public TheEndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
@@ -128,8 +127,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         }
     }
 
-    @Nullable
-    public Vec3 getPortalPosition(ServerLevel level, BlockPos pos) {
+    public @Nullable Vec3 getPortalPosition(ServerLevel level, BlockPos pos) {
         if (this.exitPortal == null && level.dimension() == Level.END) {
             BlockPos blockPos = findOrCreateValidTeleportPos(level, pos);
             blockPos = blockPos.above(10);
@@ -219,8 +217,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         return level.getChunk(Mth.floor(pos.x / 16.0), Mth.floor(pos.z / 16.0));
     }
 
-    @Nullable
-    private static BlockPos findValidSpawnInChunk(LevelChunk chunk) {
+    private static @Nullable BlockPos findValidSpawnInChunk(LevelChunk chunk) {
         ChunkPos chunkPos = chunk.getPos();
         BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 30, chunkPos.getMinBlockZ());
         int i = chunk.getHighestSectionPosition() + 16 - 1;

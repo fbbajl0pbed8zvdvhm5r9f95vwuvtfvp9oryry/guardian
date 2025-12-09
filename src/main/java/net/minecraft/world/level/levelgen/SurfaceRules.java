@@ -12,14 +12,13 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import org.jspecify.annotations.Nullable;
 
 public class SurfaceRules {
     public static final SurfaceRules.ConditionSource ON_FLOOR = stoneDepthCheck(0, false, CaveSurface.FLOOR);
@@ -84,7 +84,7 @@ public class SurfaceRules {
     }
 
     public static SurfaceRules.ConditionSource verticalGradient(String randomName, VerticalAnchor trueAtAndBelow, VerticalAnchor falseAtAndAbove) {
-        return new SurfaceRules.VerticalGradientConditionSource(ResourceLocation.parse(randomName), trueAtAndBelow, falseAtAndAbove);
+        return new SurfaceRules.VerticalGradientConditionSource(Identifier.parse(randomName), trueAtAndBelow, falseAtAndAbove);
     }
 
     public static SurfaceRules.ConditionSource steep() {
@@ -450,8 +450,7 @@ public class SurfaceRules {
     abstract static class LazyCondition implements SurfaceRules.Condition {
         protected final SurfaceRules.Context context;
         private long lastUpdate;
-        @Nullable
-        Boolean result;
+        @Nullable Boolean result;
 
         protected LazyCondition(SurfaceRules.Context context) {
             this.context = context;
@@ -576,9 +575,8 @@ public class SurfaceRules {
     }
 
     record SequenceRule(List<SurfaceRules.SurfaceRule> rules) implements SurfaceRules.SurfaceRule {
-        @Nullable
         @Override
-        public BlockState tryApply(int x, int y, int z) {
+        public @Nullable BlockState tryApply(int x, int y, int z) {
             for (SurfaceRules.SurfaceRule surfaceRule : this.rules) {
                 BlockState blockState = surfaceRule.tryApply(x, y, z);
                 if (blockState != null) {
@@ -679,8 +677,7 @@ public class SurfaceRules {
     }
 
     protected interface SurfaceRule {
-        @Nullable
-        BlockState tryApply(int x, int y, int z);
+        @Nullable BlockState tryApply(int x, int y, int z);
     }
 
     enum Temperature implements SurfaceRules.ConditionSource {
@@ -699,9 +696,8 @@ public class SurfaceRules {
     }
 
     record TestRule(SurfaceRules.Condition condition, SurfaceRules.SurfaceRule followup) implements SurfaceRules.SurfaceRule {
-        @Nullable
         @Override
-        public BlockState tryApply(int x, int y, int z) {
+        public @Nullable BlockState tryApply(int x, int y, int z) {
             return !this.condition.test() ? null : this.followup.tryApply(x, y, z);
         }
     }
@@ -727,12 +723,12 @@ public class SurfaceRules {
         }
     }
 
-    record VerticalGradientConditionSource(ResourceLocation randomName, VerticalAnchor trueAtAndBelow, VerticalAnchor falseAtAndAbove)
+    record VerticalGradientConditionSource(Identifier randomName, VerticalAnchor trueAtAndBelow, VerticalAnchor falseAtAndAbove)
         implements SurfaceRules.ConditionSource {
         static final KeyDispatchDataCodec<SurfaceRules.VerticalGradientConditionSource> CODEC = KeyDispatchDataCodec.of(
             RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                        ResourceLocation.CODEC.fieldOf("random_name").forGetter(SurfaceRules.VerticalGradientConditionSource::randomName),
+                        Identifier.CODEC.fieldOf("random_name").forGetter(SurfaceRules.VerticalGradientConditionSource::randomName),
                         VerticalAnchor.CODEC.fieldOf("true_at_and_below").forGetter(SurfaceRules.VerticalGradientConditionSource::trueAtAndBelow),
                         VerticalAnchor.CODEC.fieldOf("false_at_and_above").forGetter(SurfaceRules.VerticalGradientConditionSource::falseAtAndAbove)
                     )

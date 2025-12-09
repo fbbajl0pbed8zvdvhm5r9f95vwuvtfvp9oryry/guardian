@@ -1,9 +1,9 @@
 package net.minecraft.world.level.pathfinder;
 
 import it.unimi.dsi.fastutil.HashCommon;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import org.jspecify.annotations.Nullable;
 
 public class PathTypeCache {
     private static final int SIZE = 4096;
@@ -18,8 +18,7 @@ public class PathTypeCache {
         return pathType != null ? pathType : this.compute(level, pos, i, l);
     }
 
-    @Nullable
-    private PathType get(int index, long pos) {
+    private @Nullable PathType get(int index, long pos) {
         return this.positions[index] == pos ? this.pathTypes[index] : null;
     }
 

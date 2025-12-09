@@ -16,8 +16,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -26,6 +24,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.SectionTracker;
 import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.debug.DebugPoiInfo;
@@ -39,6 +38,7 @@ import net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SectionStorage;
 import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
+import org.jspecify.annotations.Nullable;
 
 public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
     public static final int MAX_VILLAGE_DISTANCE = 6;
@@ -68,8 +68,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
         this.distanceTracker = new PoiManager.DistanceTracker();
     }
 
-    @Nullable
-    public PoiRecord add(BlockPos pos, Holder<PoiType> type) {
+    public @Nullable PoiRecord add(BlockPos pos, Holder<PoiType> type) {
         return this.getOrCreate(SectionPos.asLong(pos)).add(pos, type);
     }
 
@@ -195,9 +194,8 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
         return this.getOrLoad(SectionPos.asLong(pos)).flatMap(poiSection -> poiSection.getType(pos));
     }
 
-    @Nullable
     @VisibleForDebug
-    public DebugPoiInfo getDebugPoiInfo(BlockPos pos) {
+    public @Nullable DebugPoiInfo getDebugPoiInfo(BlockPos pos) {
         return this.getOrLoad(SectionPos.asLong(pos)).flatMap(poiSection -> poiSection.getDebugPoiInfo(pos)).orElse(null);
     }
 
@@ -217,8 +215,8 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
     }
 
     @Override
-    public void tick(BooleanSupplier aheadOfTime) {
-        super.tick(aheadOfTime);
+    public void tick(BooleanSupplier hasTimeLeft) {
+        super.tick(hasTimeLeft);
         this.distanceTracker.runAllUpdates();
     }
 

@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ARGB;
@@ -24,22 +24,17 @@ public class OverlayTexture implements AutoCloseable {
                     nativeImage.setPixel(j, i, -1291911168);
                 } else {
                     int k = (int)((1.0F - j / 15.0F * 0.75F) * 255.0F);
-                    nativeImage.setPixel(j, i, ARGB.color(k, -1));
+                    nativeImage.setPixel(j, i, ARGB.white(k));
                 }
             }
         }
 
-        this.texture.setClamp(true);
         this.texture.upload();
     }
 
     @Override
     public void close() {
         this.texture.close();
-    }
-
-    public void setupOverlayColor() {
-        RenderSystem.setupOverlayColor(this.texture.getTextureView());
     }
 
     public static int u(float u) {
@@ -58,8 +53,8 @@ public class OverlayTexture implements AutoCloseable {
         return pack(u(u), v(hurt));
     }
 
-    public void teardownOverlayColor() {
-        RenderSystem.teardownOverlayColor();
+    public GpuTextureView getTextureView() {
+        return this.texture.getTextureView();
     }
 }
 

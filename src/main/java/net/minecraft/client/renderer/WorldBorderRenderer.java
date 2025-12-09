@@ -18,14 +18,14 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.state.WorldBorderRenderState;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -34,7 +34,7 @@ import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class WorldBorderRenderer {
-    public static final ResourceLocation FORCEFIELD_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/forcefield.png");
+    public static final Identifier FORCEFIELD_LOCATION = Identifier.withDefaultNamespace("textures/misc/forcefield.png");
     private boolean needsRebuild = true;
     private double lastMinX;
     private double lastMinZ;
@@ -43,7 +43,7 @@ public class WorldBorderRenderer {
     private double lastBorderMinZ;
     private double lastBorderMaxZ;
     private final GpuBuffer worldBorderBuffer = RenderSystem.getDevice()
-        .createBuffer(() -> "World border vertex buffer", 40, 16 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
+        .createBuffer(() -> "World border vertex buffer", 40, 16L * DefaultVertexFormat.POSITION_TEX.getVertexSize());
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 
     private void rebuildWorldBorderBuffer(
@@ -94,27 +94,27 @@ public class WorldBorderRenderer {
         }
     }
 
-    public void extract(WorldBorder worldBorder, Vec3 cameraPosition, double renderDistance, WorldBorderRenderState renderState) {
-        renderState.minX = worldBorder.getMinX();
-        renderState.maxX = worldBorder.getMaxX();
-        renderState.minZ = worldBorder.getMinZ();
-        renderState.maxZ = worldBorder.getMaxZ();
+    public void extract(WorldBorder worldBorder, float partialTick, Vec3 cameraPosition, double renderDistance, WorldBorderRenderState reusedState) {
+        reusedState.minX = worldBorder.getMinX(partialTick);
+        reusedState.maxX = worldBorder.getMaxX(partialTick);
+        reusedState.minZ = worldBorder.getMinZ(partialTick);
+        reusedState.maxZ = worldBorder.getMaxZ(partialTick);
         if ((
-                !(cameraPosition.x < renderState.maxX - renderDistance)
-                    || !(cameraPosition.x > renderState.minX + renderDistance)
-                    || !(cameraPosition.z < renderState.maxZ - renderDistance)
-                    || !(cameraPosition.z > renderState.minZ + renderDistance)
+                !(cameraPosition.x < reusedState.maxX - renderDistance)
+                    || !(cameraPosition.x > reusedState.minX + renderDistance)
+                    || !(cameraPosition.z < reusedState.maxZ - renderDistance)
+                    || !(cameraPosition.z > reusedState.minZ + renderDistance)
             )
-            && !(cameraPosition.x < renderState.minX - renderDistance)
-            && !(cameraPosition.x > renderState.maxX + renderDistance)
-            && !(cameraPosition.z < renderState.minZ - renderDistance)
-            && !(cameraPosition.z > renderState.maxZ + renderDistance)) {
-            renderState.alpha = 1.0 - worldBorder.getDistanceToBorder(cameraPosition.x, cameraPosition.z) / renderDistance;
-            renderState.alpha = Math.pow(renderState.alpha, 4.0);
-            renderState.alpha = Mth.clamp(renderState.alpha, 0.0, 1.0);
-            renderState.tint = worldBorder.getStatus().getColor();
+            && !(cameraPosition.x < reusedState.minX - renderDistance)
+            && !(cameraPosition.x > reusedState.maxX + renderDistance)
+            && !(cameraPosition.z < reusedState.minZ - renderDistance)
+            && !(cameraPosition.z > reusedState.maxZ + renderDistance)) {
+            reusedState.alpha = 1.0 - worldBorder.getDistanceToBorder(cameraPosition.x, cameraPosition.z) / renderDistance;
+            reusedState.alpha = Math.pow(reusedState.alpha, 4.0);
+            reusedState.alpha = Mth.clamp(reusedState.alpha, 0.0, 1.0);
+            reusedState.tint = worldBorder.getStatus().getColor();
         } else {
-            renderState.alpha = 0.0;
+            reusedState.alpha = 0.0;
         }
     }
 
@@ -135,7 +135,6 @@ public class WorldBorderRenderer {
 
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD_LOCATION);
-            abstractTexture.setUseMipmaps(false);
             RenderPipeline renderPipeline = RenderPipelines.WORLD_BORDER;
             RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
             RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getWeatherTarget();
@@ -155,8 +154,7 @@ public class WorldBorderRenderer {
                     RenderSystem.getModelViewMatrix(),
                     new Vector4f(g, h, i, (float)renderState.alpha),
                     new Vector3f((float)(this.lastMinX - d), (float)(-cameraPostion.y), (float)(this.lastMinZ - e)),
-                    new Matrix4f().translation(j, j, 0.0F),
-                    0.0F
+                    new Matrix4f().translation(j, j, 0.0F)
                 );
 
             try (RenderPass renderPass = RenderSystem.getDevice()
@@ -166,7 +164,7 @@ public class WorldBorderRenderer {
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                 renderPass.setIndexBuffer(gpuBuffer, this.indices.type());
-                renderPass.bindSampler("Sampler0", abstractTexture.getTextureView());
+                renderPass.bindTexture("Sampler0", abstractTexture.getTextureView(), abstractTexture.getSampler());
                 renderPass.setVertexBuffer(0, this.worldBorderBuffer);
                 ArrayList<RenderPass.Draw<WorldBorderRenderer>> arrayList = new ArrayList<>();
 

@@ -9,8 +9,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Rotation;
 
 public abstract class GameTestInstance {
@@ -27,7 +27,7 @@ public abstract class GameTestInstance {
     private static MapCodec<? extends GameTestInstance> register(
         Registry<MapCodec<? extends GameTestInstance>> registry, String name, MapCodec<? extends GameTestInstance> codec
     ) {
-        return Registry.register(registry, ResourceKey.create(Registries.TEST_INSTANCE_TYPE, ResourceLocation.withDefaultNamespace(name)), codec);
+        return Registry.register(registry, ResourceKey.create(Registries.TEST_INSTANCE_TYPE, Identifier.withDefaultNamespace(name)), codec);
     }
 
     protected GameTestInstance(TestData<Holder<TestEnvironmentDefinition>> info) {
@@ -42,7 +42,7 @@ public abstract class GameTestInstance {
         return this.info.environment();
     }
 
-    public ResourceLocation structure() {
+    public Identifier structure() {
         return this.info.structure();
     }
 

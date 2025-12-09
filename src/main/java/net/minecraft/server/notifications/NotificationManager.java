@@ -7,7 +7,7 @@ import net.minecraft.server.players.IpBanListEntry;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.server.players.UserBanListEntry;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
 
 public class NotificationManager implements NotificationService {
     private final List<NotificationService> notificationServices = Lists.newArrayList();
@@ -44,6 +44,11 @@ public class NotificationManager implements NotificationService {
     @Override
     public void serverSaveCompleted() {
         this.notificationServices.forEach(NotificationService::serverSaveCompleted);
+    }
+
+    @Override
+    public void serverActivityOccured() {
+        this.notificationServices.forEach(NotificationService::serverActivityOccured);
     }
 
     @Override
@@ -87,8 +92,8 @@ public class NotificationManager implements NotificationService {
     }
 
     @Override
-    public void onGameRuleChanged(String gamerule, GameRules.Value<?> value) {
-        this.notificationServices.forEach(notificationService -> notificationService.onGameRuleChanged(gamerule, value));
+    public <T> void onGameRuleChanged(GameRule<T> gameRule, T value) {
+        this.notificationServices.forEach(notificationService -> notificationService.onGameRuleChanged(gameRule, value));
     }
 
     @Override

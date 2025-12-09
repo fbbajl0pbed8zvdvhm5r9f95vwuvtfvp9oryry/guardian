@@ -37,7 +37,7 @@ public interface HolderLookup<T> extends HolderGetter<T> {
         <T> Optional<? extends HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey);
 
         default <T> HolderLookup.RegistryLookup<T> lookupOrThrow(ResourceKey<? extends Registry<? extends T>> registryKey) {
-            return this.lookup(registryKey).orElseThrow(() -> new IllegalStateException("Registry " + registryKey.location() + " not found"));
+            return this.lookup(registryKey).orElseThrow(() -> new IllegalStateException("Registry " + registryKey.identifier() + " not found"));
         }
 
         default <V> RegistryOps<V> createSerializationContext(DynamicOps<V> ops) {

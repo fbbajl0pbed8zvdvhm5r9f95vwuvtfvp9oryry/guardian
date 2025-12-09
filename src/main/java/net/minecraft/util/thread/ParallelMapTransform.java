@@ -6,14 +6,16 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class ParallelMapTransform {
     private static final int DEFAULT_TASKS_PER_THREAD = 16;
 
-    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(Map<K, U> inputs, BiFunction<K, U, V> operation, int maxTasksPerBatch, Executor executor) {
+    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(
+        Map<K, U> inputs, BiFunction<K, U, @Nullable V> operation, int maxTasksPerBatch, Executor executor
+    ) {
         int i = inputs.size();
         if (i == 0) {
             return CompletableFuture.completedFuture(Map.of());
@@ -33,7 +35,7 @@ public class ParallelMapTransform {
         }
     }
 
-    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(Map<K, U> inputs, BiFunction<K, U, V> operation, Executor executor) {
+    public static <K, U, V> CompletableFuture<Map<K, V>> schedule(Map<K, U> inputs, BiFunction<K, U, @Nullable V> operation, Executor executor) {
         int i = Util.maxAllowedExecutorThreads() * 16;
         return schedule(inputs, operation, i, executor);
     }
@@ -90,7 +92,7 @@ public class ParallelMapTransform {
         }
     }
 
-    record Container<K, U, V>(BiFunction<K, U, V> operation, Object[] keys, Object[] values) {
+    record Container<K, U, V>(BiFunction<K, U, V> operation, @Nullable Object[] keys, @Nullable Object[] values) {
         public Container(BiFunction<K, U, V> operation, int size) {
             this(operation, new Object[size], new Object[size]);
         }
@@ -100,18 +102,15 @@ public class ParallelMapTransform {
             this.values[index] = value;
         }
 
-        @Nullable
-        private K key(int index) {
+        private @Nullable K key(int index) {
             return (K)this.keys[index];
         }
 
-        @Nullable
-        private V output(int index) {
+        private @Nullable V output(int index) {
             return (V)this.values[index];
         }
 
-        @Nullable
-        private U input(int index) {
+        private @Nullable U input(int index) {
             return (U)this.values[index];
         }
 

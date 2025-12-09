@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -14,14 +13,15 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class MultiLineEditBox extends AbstractTextAreaWidget {
     private static final int CURSOR_INSERT_WIDTH = 1;
     private static final int CURSOR_COLOR = -3092272;
     private static final String CURSOR_APPEND_CHARACTER = "_";
-    private static final int TEXT_COLOR = -2039584;
-    private static final int PLACEHOLDER_TEXT_COLOR = -857677600;
+    private static final int PLACEHOLDER_TEXT_COLOR = ARGB.color(204, -2039584);
     private static final int CURSOR_BLINK_INTERVAL_MS = 300;
     private final Font font;
     private final Component placeholder;
@@ -120,7 +120,9 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     protected void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         String string = this.textField.value();
         if (string.isEmpty() && !this.isFocused()) {
-            guiGraphics.drawWordWrap(this.font, this.placeholder, this.getInnerLeft(), this.getInnerTop(), this.width - this.totalInnerPadding(), -857677600);
+            guiGraphics.drawWordWrap(
+                this.font, this.placeholder, this.getInnerLeft(), this.getInnerTop(), this.width - this.totalInnerPadding(), PLACEHOLDER_TEXT_COLOR
+            );
         } else {
             int i = this.textField.cursor();
             boolean bl = this.isFocused() && (Util.getMillis() - this.focusedTime) / 300L % 2L == 0L;
@@ -184,7 +186,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                                 p = this.font.width(string.substring(stringView3.beginIndex(), stringView2.endIndex()));
                             }
 
-                            guiGraphics.textHighlight(n + o, l, n + p, l + 9);
+                            guiGraphics.textHighlight(n + o, l, n + p, l + 9, true);
                         }
 
                         l += 9;

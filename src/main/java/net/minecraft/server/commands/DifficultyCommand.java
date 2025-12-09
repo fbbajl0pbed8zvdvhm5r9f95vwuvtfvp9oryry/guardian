@@ -22,7 +22,7 @@ public class DifficultyCommand {
             literalArgumentBuilder.then(Commands.literal(difficulty.getKey()).executes(context -> setDifficulty(context.getSource(), difficulty)));
         }
 
-        dispatcher.register(literalArgumentBuilder.requires(Commands.hasPermission(2)).executes(commandContext -> {
+        dispatcher.register(literalArgumentBuilder.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(commandContext -> {
             Difficulty difficultyx = commandContext.getSource().getLevel().getDifficulty();
             commandContext.getSource().sendSuccess(() -> Component.translatable("commands.difficulty.query", difficultyx.getDisplayName()), false);
             return difficultyx.getId();

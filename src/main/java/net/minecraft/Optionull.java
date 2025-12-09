@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class Optionull {
     @Deprecated
@@ -13,8 +13,7 @@ public class Optionull {
         return Objects.requireNonNullElse(value, defaultValue);
     }
 
-    @Nullable
-    public static <T, R> R map(@Nullable T value, Function<T, R> mapper) {
+    public static <T, R> @Nullable R map(@Nullable T value, Function<T, R> mapper) {
         return value == null ? null : mapper.apply(value);
     }
 
@@ -26,8 +25,7 @@ public class Optionull {
         return value == null ? supplier.get() : mapper.apply(value);
     }
 
-    @Nullable
-    public static <T> T first(Collection<T> collection) {
+    public static <T> @Nullable T first(Collection<T> collection) {
         Iterator<T> iterator = collection.iterator();
         return iterator.hasNext() ? iterator.next() : null;
     }
@@ -42,39 +40,39 @@ public class Optionull {
         return iterator.hasNext() ? iterator.next() : supplier.get();
     }
 
-    public static <T> boolean isNullOrEmpty(@Nullable T[] array) {
+    public static <T> boolean isNullOrEmpty(T @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable boolean[] array) {
+    public static boolean isNullOrEmpty(boolean @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable byte[] array) {
+    public static boolean isNullOrEmpty(byte @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable char[] array) {
+    public static boolean isNullOrEmpty(char @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable short[] array) {
+    public static boolean isNullOrEmpty(short @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable int[] array) {
+    public static boolean isNullOrEmpty(int @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable long[] array) {
+    public static boolean isNullOrEmpty(long @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable float[] array) {
+    public static boolean isNullOrEmpty(float @Nullable [] array) {
         return array == null || array.length == 0;
     }
 
-    public static boolean isNullOrEmpty(@Nullable double[] array) {
+    public static boolean isNullOrEmpty(double @Nullable [] array) {
         return array == null || array.length == 0;
     }
 }

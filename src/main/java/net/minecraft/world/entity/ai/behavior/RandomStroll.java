@@ -3,7 +3,6 @@ package net.minecraft.world.entity.ai.behavior;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -11,8 +10,10 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
+import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class RandomStroll {
     private static final int MAX_XZ_DIST = 10;
@@ -53,8 +54,7 @@ public class RandomStroll {
         );
     }
 
-    @Nullable
-    private static Vec3 getTargetSwimPos(PathfinderMob mob) {
+    private static @Nullable Vec3 getTargetSwimPos(PathfinderMob mob) {
         Vec3 vec3 = null;
         Vec3 vec32 = null;
 
@@ -65,7 +65,8 @@ public class RandomStroll {
                 vec32 = mob.position().add(mob.position().vectorTo(vec3).normalize().multiply(is[0], is[1], is[0]));
             }
 
-            if (vec32 == null || mob.level().getFluidState(BlockPos.containing(vec32)).isEmpty()) {
+            boolean bl = GoalUtils.mobRestricted(mob, is[0]);
+            if (vec32 == null || mob.level().getFluidState(BlockPos.containing(vec32)).isEmpty() || GoalUtils.isRestricted(bl, mob, vec32)) {
                 return vec3;
             }
 
@@ -75,8 +76,7 @@ public class RandomStroll {
         return vec32;
     }
 
-    @Nullable
-    private static Vec3 getTargetFlyPos(PathfinderMob mob, int maxDistance, int yRange) {
+    private static @Nullable Vec3 getTargetFlyPos(PathfinderMob mob, int maxDistance, int yRange) {
         Vec3 vec3 = mob.getViewVector(0.0F);
         return AirAndWaterRandomPos.getPos(mob, maxDistance, yRange, -2, vec3.x, vec3.z, (float) (Math.PI / 2));
     }

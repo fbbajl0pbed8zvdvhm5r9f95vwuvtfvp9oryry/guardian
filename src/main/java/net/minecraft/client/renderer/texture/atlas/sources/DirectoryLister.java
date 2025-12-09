@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -23,8 +23,8 @@ public record DirectoryLister(String sourcePath, String idPrefix) implements Spr
     public void run(ResourceManager resourceManager, SpriteSource.Output output) {
         FileToIdConverter fileToIdConverter = new FileToIdConverter("textures/" + this.sourcePath, ".png");
         fileToIdConverter.listMatchingResources(resourceManager).forEach((location, resource) -> {
-            ResourceLocation resourceLocation = fileToIdConverter.fileToId(location).withPrefix(this.idPrefix);
-            output.add(resourceLocation, resource);
+            Identifier identifier = fileToIdConverter.fileToId(location).withPrefix(this.idPrefix);
+            output.add(identifier, resource);
         });
     }
 

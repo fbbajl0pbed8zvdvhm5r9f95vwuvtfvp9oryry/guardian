@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 
 public class GoToPotentialJobSite extends Behavior<Villager> {
@@ -20,36 +20,38 @@ public class GoToPotentialJobSite extends Behavior<Villager> {
         this.speedModifier = speedModifier;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
-        return owner.getBrain()
+    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
+        return villager.getBrain()
             .getActiveNonCoreActivity()
             .map(activity -> activity == Activity.IDLE || activity == Activity.WORK || activity == Activity.PLAY)
             .orElse(true);
     }
 
-    protected boolean canStillUse(ServerLevel level, Villager entity, long gameTime) {
-        return entity.getBrain().hasMemoryValue(MemoryModuleType.POTENTIAL_JOB_SITE);
+    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
+        return villager.getBrain().hasMemoryValue(MemoryModuleType.POTENTIAL_JOB_SITE);
     }
 
-    protected void tick(ServerLevel level, Villager owner, long gameTime) {
-        BehaviorUtils.setWalkAndLookTargetMemories(owner, owner.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).get().pos(), this.speedModifier, 1);
+    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
+        BehaviorUtils.setWalkAndLookTargetMemories(
+            villager, villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).get().pos(), this.speedModifier, 1
+        );
     }
 
-    protected void stop(ServerLevel level, Villager entity, long gameTime) {
-        Optional<GlobalPos> optional = entity.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
+    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
+        Optional<GlobalPos> optional = villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
         optional.ifPresent(globalPos -> {
             BlockPos blockPos = globalPos.pos();
-            ServerLevel serverLevel2 = level.getServer().getLevel(globalPos.dimension());
+            ServerLevel serverLevel2 = serverLevel.getServer().getLevel(globalPos.dimension());
             if (serverLevel2 != null) {
                 PoiManager poiManager = serverLevel2.getPoiManager();
                 if (poiManager.exists(blockPos, holder -> true)) {
                     poiManager.release(blockPos);
                 }
 
-                level.debugSynchronizers().updatePoi(blockPos);
+                serverLevel.debugSynchronizers().updatePoi(blockPos);
             }
         });
-        entity.getBrain().eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
+        villager.getBrain().eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
     }
 }
 

@@ -3,21 +3,20 @@ package net.minecraft.world.level.pathfinder;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public final class Path {
     public static final StreamCodec<FriendlyByteBuf, Path> STREAM_CODEC = StreamCodec.of(
         (friendlyByteBuf, path) -> path.writeToStream(friendlyByteBuf), Path::createFromStream
     );
     private final List<Node> nodes;
-    @Nullable
-    private Path.DebugData debugData;
+    private Path.@Nullable DebugData debugData;
     private int nextNodeIndex;
     private final BlockPos target;
     private final float distToTarget;
@@ -51,8 +50,7 @@ public final class Path {
     /**
      * Returns the last {@link net.minecraft.world.level.pathfinder.Node} of the Array.
      */
-    @Nullable
-    public Node getEndNode() {
+    public @Nullable Node getEndNode() {
         return !this.nodes.isEmpty() ? this.nodes.get(this.nodes.size() - 1) : null;
     }
 
@@ -115,8 +113,7 @@ public final class Path {
         return this.nodes.get(this.nextNodeIndex);
     }
 
-    @Nullable
-    public Node getPreviousNode() {
+    public @Nullable Node getPreviousNode() {
         return this.nextNodeIndex > 0 ? this.nodes.get(this.nextNodeIndex - 1) : null;
     }
 
@@ -152,8 +149,7 @@ public final class Path {
         this.debugData = new Path.DebugData(openSet, closedSet, targetNodes);
     }
 
-    @Nullable
-    public Path.DebugData debugData() {
+    public Path.@Nullable DebugData debugData() {
         return this.debugData;
     }
 

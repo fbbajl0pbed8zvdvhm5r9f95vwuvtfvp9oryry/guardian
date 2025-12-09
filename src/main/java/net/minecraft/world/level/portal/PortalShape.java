@@ -2,12 +2,11 @@ package net.minecraft.world.level.portal;
 
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -22,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.mutable.MutableInt;
+import org.jspecify.annotations.Nullable;
 
 public class PortalShape {
     private static final int MIN_WIDTH = 2;
@@ -75,11 +75,10 @@ public class PortalShape {
 
         MutableInt mutableInt = new MutableInt();
         int j = calculateHeight(level, blockPos, direction, i, mutableInt);
-        return new PortalShape(axis, mutableInt.getValue(), direction, blockPos, i, j);
+        return new PortalShape(axis, mutableInt.intValue(), direction, blockPos, i, j);
     }
 
-    @Nullable
-    private static BlockPos calculateBottomLeft(BlockGetter level, Direction direction, BlockPos pos) {
+    private static @Nullable BlockPos calculateBottomLeft(BlockGetter level, Direction direction, BlockPos pos) {
         int i = Math.max(level.getMinY(), pos.getY() - 21);
 
         while (pos.getY() > i && isEmpty(level.getBlockState(pos.below()))) {

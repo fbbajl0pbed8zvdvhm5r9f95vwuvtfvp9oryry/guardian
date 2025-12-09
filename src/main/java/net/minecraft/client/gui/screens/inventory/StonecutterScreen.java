@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -8,7 +9,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
@@ -21,12 +22,12 @@ import net.minecraft.world.item.crafting.display.SlotDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> {
-    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("container/stonecutter/scroller");
-    private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/stonecutter/scroller_disabled");
-    private static final ResourceLocation RECIPE_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("container/stonecutter/recipe_selected");
-    private static final ResourceLocation RECIPE_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("container/stonecutter/recipe_highlighted");
-    private static final ResourceLocation RECIPE_SPRITE = ResourceLocation.withDefaultNamespace("container/stonecutter/recipe");
-    private static final ResourceLocation BG_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/stonecutter.png");
+    private static final Identifier SCROLLER_SPRITE = Identifier.withDefaultNamespace("container/stonecutter/scroller");
+    private static final Identifier SCROLLER_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/stonecutter/scroller_disabled");
+    private static final Identifier RECIPE_SELECTED_SPRITE = Identifier.withDefaultNamespace("container/stonecutter/recipe_selected");
+    private static final Identifier RECIPE_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("container/stonecutter/recipe_highlighted");
+    private static final Identifier RECIPE_SPRITE = Identifier.withDefaultNamespace("container/stonecutter/recipe");
+    private static final Identifier BG_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/stonecutter.png");
     private static final int SCROLLER_WIDTH = 12;
     private static final int SCROLLER_HEIGHT = 15;
     private static final int RECIPES_COLUMNS = 4;
@@ -66,13 +67,19 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
         int j = this.topPos;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         int k = (int)(41.0F * this.scrollOffs);
-        ResourceLocation resourceLocation = this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + 119, j + 15 + k, 12, 15);
-        int l = this.leftPos + 52;
-        int m = this.topPos + 14;
-        int n = this.startIndex + 12;
-        this.renderButtons(guiGraphics, mouseX, mouseY, l, m, n);
-        this.renderRecipes(guiGraphics, l, m, n);
+        Identifier identifier = this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
+        int l = i + 119;
+        int m = j + 15 + k;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, l, m, 12, 15);
+        if (mouseX >= l && mouseX < l + 12 && mouseY >= m && mouseY < m + 15) {
+            guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        }
+
+        int n = this.leftPos + 52;
+        int o = this.topPos + 14;
+        int p = this.startIndex + 12;
+        this.renderButtons(guiGraphics, mouseX, mouseY, n, o, p);
+        this.renderRecipes(guiGraphics, n, o, p);
     }
 
     @Override
@@ -103,16 +110,20 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
             int k = x + j % 4 * 16;
             int l = j / 4;
             int m = y + l * 18 + 2;
-            ResourceLocation resourceLocation;
+            Identifier identifier;
             if (i == this.menu.getSelectedRecipeIndex()) {
-                resourceLocation = RECIPE_SELECTED_SPRITE;
+                identifier = RECIPE_SELECTED_SPRITE;
             } else if (mouseX >= k && mouseY >= m && mouseX < k + 16 && mouseY < m + 18) {
-                resourceLocation = RECIPE_HIGHLIGHTED_SPRITE;
+                identifier = RECIPE_HIGHLIGHTED_SPRITE;
             } else {
-                resourceLocation = RECIPE_SPRITE;
+                identifier = RECIPE_SPRITE;
             }
 
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, m - 1, 16, 18);
+            int n = m - 1;
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, k, n, 16, 18);
+            if (mouseX >= k && mouseY >= n && mouseX < k + 16 && mouseY < n + 18) {
+                guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+            }
         }
     }
 
@@ -132,7 +143,6 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        this.scrolling = false;
         if (this.displayRecipes) {
             int i = this.leftPos + 52;
             int j = this.topPos + 14;
@@ -171,6 +181,12 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
         } else {
             return super.mouseDragged(event, mouseX, mouseY);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        this.scrolling = false;
+        return super.mouseReleased(event);
     }
 
     @Override

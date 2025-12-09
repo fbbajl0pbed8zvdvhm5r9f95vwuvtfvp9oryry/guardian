@@ -19,14 +19,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
-import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.eventlog.JsonEventLog;
 import net.minecraft.util.thread.ConsecutiveExecutor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DownloadQueue implements AutoCloseable {

@@ -17,13 +17,13 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntUnaryOperator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.providers.FreeTypeUtil;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.PngInfo;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
 import org.lwjgl.stb.STBImageResize;
@@ -102,12 +102,11 @@ public final class NativeImage implements AutoCloseable {
         return read(NativeImage.Format.RGBA, textureStream);
     }
 
-    public static NativeImage read(@Nullable NativeImage.Format format, InputStream textureStream) throws IOException {
+    public static NativeImage read(NativeImage.@Nullable Format format, InputStream textureStream) throws IOException {
         ByteBuffer byteBuffer = null;
 
         try {
             byteBuffer = TextureUtil.readResource(textureStream);
-            byteBuffer.rewind();
             return read(format, byteBuffer);
         } finally {
             MemoryUtil.memFree(byteBuffer);
@@ -144,7 +143,7 @@ public final class NativeImage implements AutoCloseable {
         return read(buffer);
     }
 
-    public static NativeImage read(@Nullable NativeImage.Format format, ByteBuffer textureData) throws IOException {
+    public static NativeImage read(NativeImage.@Nullable Format format, ByteBuffer textureData) throws IOException {
         if (format != null && !format.supportedByStb()) {
             throw new UnsupportedOperationException("Don't know how to read format " + format);
         }
@@ -590,8 +589,7 @@ public final class NativeImage implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     static class WriteCallback extends STBIWriteCallback {
         private final WritableByteChannel output;
-        @Nullable
-        private IOException exception;
+        private @Nullable IOException exception;
 
         WriteCallback(WritableByteChannel output) {
             this.output = output;

@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.HashCommon;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, ShelfRenderState> {
@@ -41,7 +41,7 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity, Shel
         ShelfRenderState shelfRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(shelfBlockEntity, shelfRenderState, f, vec3, crumblingOverlay);
         shelfRenderState.alignToBottom = shelfBlockEntity.getAlignItemsToBottom();

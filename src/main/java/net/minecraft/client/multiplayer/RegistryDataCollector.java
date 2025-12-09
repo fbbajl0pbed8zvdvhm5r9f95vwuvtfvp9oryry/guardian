@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -24,13 +23,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.tags.TagNetworkSerialization;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RegistryDataCollector {
-    @Nullable
-    private RegistryDataCollector.ContentsCollector contentsCollector;
-    @Nullable
-    private RegistryDataCollector.TagCollector tagCollector;
+    private RegistryDataCollector.@Nullable ContentsCollector contentsCollector;
+    private RegistryDataCollector.@Nullable TagCollector tagCollector;
 
     public void appendContents(ResourceKey<? extends Registry<?>> registryKey, List<RegistrySynchronization.PackedRegistryEntry> registryEntries) {
         if (this.contentsCollector == null) {
@@ -118,12 +116,12 @@ public class RegistryDataCollector {
             "Dynamic Registries",
             () -> dynamicRegistries.entrySet()
                 .stream()
-                .sorted(Comparator.comparing(entry -> entry.getKey().location()))
+                .sorted(Comparator.comparing(entry -> entry.getKey().identifier()))
                 .map(
                     entry -> String.format(
                         Locale.ROOT,
                         "\n\t\t%s: elements=%d tags=%d",
-                        entry.getKey().location(),
+                        entry.getKey().identifier(),
                         entry.getValue().elements().size(),
                         entry.getValue().tags().size()
                     )
@@ -133,8 +131,8 @@ public class RegistryDataCollector {
         crashReportCategory.setDetail(
             "Static Registries",
             () -> staticRegistries.stream()
-                .sorted(Comparator.comparing(pendingTags -> pendingTags.key().location()))
-                .map(pendingTags -> String.format(Locale.ROOT, "\n\t\t%s: tags=%d", pendingTags.key().location(), pendingTags.size()))
+                .sorted(Comparator.comparing(pendingTags -> pendingTags.key().identifier()))
+                .map(pendingTags -> String.format(Locale.ROOT, "\n\t\t%s: tags=%d", pendingTags.key().identifier(), pendingTags.size()))
                 .collect(Collectors.joining())
         );
     }

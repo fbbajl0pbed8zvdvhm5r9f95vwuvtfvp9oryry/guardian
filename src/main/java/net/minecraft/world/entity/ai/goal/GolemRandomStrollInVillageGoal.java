@@ -2,7 +2,6 @@ package net.minecraft.world.entity.ai.goal;
 
 import java.util.List;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -11,8 +10,9 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
     private static final int POI_SECTION_SCAN_RADIUS = 2;
@@ -24,9 +24,8 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
         super(pathfinderMob, d, 240, false);
     }
 
-    @Nullable
     @Override
-    protected Vec3 getPosition() {
+    protected @Nullable Vec3 getPosition() {
         float f = this.mob.level().random.nextFloat();
         if (this.mob.level().random.nextFloat() < 0.3F) {
             return this.getPositionTowardsAnywhere();
@@ -48,13 +47,11 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
         return vec3 == null ? this.getPositionTowardsAnywhere() : vec3;
     }
 
-    @Nullable
-    private Vec3 getPositionTowardsAnywhere() {
+    private @Nullable Vec3 getPositionTowardsAnywhere() {
         return LandRandomPos.getPos(this.mob, 10, 7);
     }
 
-    @Nullable
-    private Vec3 getPositionTowardsVillagerWhoWantsGolem() {
+    private @Nullable Vec3 getPositionTowardsVillagerWhoWantsGolem() {
         ServerLevel serverLevel = (ServerLevel)this.mob.level();
         List<Villager> list = serverLevel.getEntities(EntityType.VILLAGER, this.mob.getBoundingBox().inflate(32.0), this::doesVillagerWantGolem);
         if (list.isEmpty()) {
@@ -66,8 +63,7 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
         return LandRandomPos.getPosTowards(this.mob, 10, 7, vec3);
     }
 
-    @Nullable
-    private Vec3 getPositionTowardsPoi() {
+    private @Nullable Vec3 getPositionTowardsPoi() {
         SectionPos sectionPos = this.getRandomVillageSection();
         if (sectionPos == null) {
             return null;
@@ -77,15 +73,13 @@ public class GolemRandomStrollInVillageGoal extends RandomStrollGoal {
         return blockPos == null ? null : LandRandomPos.getPosTowards(this.mob, 10, 7, Vec3.atBottomCenterOf(blockPos));
     }
 
-    @Nullable
-    private SectionPos getRandomVillageSection() {
+    private @Nullable SectionPos getRandomVillageSection() {
         ServerLevel serverLevel = (ServerLevel)this.mob.level();
         List<SectionPos> list = SectionPos.cube(SectionPos.of(this.mob), 2).filter(pos -> serverLevel.sectionsToVillage(pos) == 0).collect(Collectors.toList());
         return list.isEmpty() ? null : list.get(serverLevel.random.nextInt(list.size()));
     }
 
-    @Nullable
-    private BlockPos getRandomPoiWithinSection(SectionPos sectionPos) {
+    private @Nullable BlockPos getRandomPoiWithinSection(SectionPos sectionPos) {
         ServerLevel serverLevel = (ServerLevel)this.mob.level();
         PoiManager poiManager = serverLevel.getPoiManager();
         List<BlockPos> list = poiManager.getInRange(holder -> true, sectionPos.center(), 8, PoiManager.Occupancy.IS_OCCUPIED)

@@ -3,23 +3,23 @@ package net.minecraft.world.item.enchantment;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntityTypePredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.MovementPredicate;
-import net.minecraft.advancements.critereon.TagPredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.EntityTypePredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.MovementPredicate;
+import net.minecraft.advancements.criterion.TagPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
@@ -41,6 +41,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.effects.AddValue;
 import net.minecraft.world.item.enchantment.effects.AllOf;
+import net.minecraft.world.item.enchantment.effects.ApplyEntityImpulse;
+import net.minecraft.world.item.enchantment.effects.ApplyExhaustion;
 import net.minecraft.world.item.enchantment.effects.ApplyMobEffect;
 import net.minecraft.world.item.enchantment.effects.ChangeItemDamage;
 import net.minecraft.world.item.enchantment.effects.DamageEntity;
@@ -117,6 +119,7 @@ public class Enchantments {
     public static final ResourceKey<Enchantment> DENSITY = key("density");
     public static final ResourceKey<Enchantment> BREACH = key("breach");
     public static final ResourceKey<Enchantment> WIND_BURST = key("wind_burst");
+    public static final ResourceKey<Enchantment> LUNGE = key("lunge");
     public static final ResourceKey<Enchantment> MENDING = key("mending");
     public static final ResourceKey<Enchantment> VANISHING_CURSE = key("vanishing_curse");
 
@@ -178,7 +181,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.fire_protection"),
+                        Identifier.withDefaultNamespace("enchantment.fire_protection"),
                         Attributes.BURNING_TIME,
                         LevelBasedValue.perLevel(-0.15F),
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE
@@ -236,7 +239,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.blast_protection"),
+                        Identifier.withDefaultNamespace("enchantment.blast_protection"),
                         Attributes.EXPLOSION_KNOCKBACK_RESISTANCE,
                         LevelBasedValue.perLevel(0.15F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -285,7 +288,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.respiration"),
+                        Identifier.withDefaultNamespace("enchantment.respiration"),
                         Attributes.OXYGEN_BONUS,
                         LevelBasedValue.perLevel(1.0F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -309,7 +312,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.aqua_affinity"),
+                        Identifier.withDefaultNamespace("enchantment.aqua_affinity"),
                         Attributes.SUBMERGED_MINING_SPEED,
                         LevelBasedValue.perLevel(4.0F),
                         AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
@@ -360,7 +363,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.depth_strider"),
+                        Identifier.withDefaultNamespace("enchantment.depth_strider"),
                         Attributes.WATER_MOVEMENT_EFFICIENCY,
                         LevelBasedValue.perLevel(0.33333334F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -442,7 +445,7 @@ public class Enchantments {
             .moving(MovementPredicate.horizontalSpeed(MinMaxBounds.Doubles.atLeast(1.0E-5F)))
             .movementAffectedBy(
                 LocationPredicate.Builder.location()
-                    .setBlock(net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS))
+                    .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS))
             );
         AllOfCondition.Builder builder2 = AllOfCondition.allOf(
             InvertedLootItemCondition.invert(
@@ -463,7 +466,7 @@ public class Enchantments {
                                 .movementAffectedBy(
                                     LocationPredicate.Builder.location()
                                         .setBlock(
-                                            net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
+                                            net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
                                         )
                                 )
                         ),
@@ -481,7 +484,7 @@ public class Enchantments {
                             .movementAffectedBy(
                                 LocationPredicate.Builder.location()
                                     .setBlock(
-                                        net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
+                                        net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
                                     )
                             )
                             .flags(EntityFlagsPredicate.Builder.flags().setIsFlying(false))
@@ -507,13 +510,13 @@ public class Enchantments {
                     EnchantmentEffectComponents.LOCATION_CHANGED,
                     AllOf.locationBasedEffects(
                         new EnchantmentAttributeEffect(
-                            ResourceLocation.withDefaultNamespace("enchantment.soul_speed"),
+                            Identifier.withDefaultNamespace("enchantment.soul_speed"),
                             Attributes.MOVEMENT_SPEED,
                             LevelBasedValue.perLevel(0.0405F, 0.0105F),
                             AttributeModifier.Operation.ADD_VALUE
                         ),
                         new EnchantmentAttributeEffect(
-                            ResourceLocation.withDefaultNamespace("enchantment.soul_speed"),
+                            Identifier.withDefaultNamespace("enchantment.soul_speed"),
                             Attributes.MOVEMENT_EFFICIENCY,
                             LevelBasedValue.constant(1.0F),
                             AttributeModifier.Operation.ADD_VALUE
@@ -533,7 +536,7 @@ public class Enchantments {
                                 .movementAffectedBy(
                                     LocationPredicate.Builder.location()
                                         .setBlock(
-                                            net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
+                                            net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
                                         )
                                 )
                         )
@@ -553,7 +556,7 @@ public class Enchantments {
                 )
                 .withEffect(
                     EnchantmentEffectComponents.TICK,
-                    new PlaySoundEffect(SoundEvents.SOUL_ESCAPE, ConstantFloat.of(0.6F), UniformFloat.of(0.6F, 1.0F)),
+                    new PlaySoundEffect(List.of(SoundEvents.SOUL_ESCAPE), ConstantFloat.of(0.6F), UniformFloat.of(0.6F, 1.0F)),
                     AllOfCondition.allOf(
                         LootItemRandomChanceCondition.randomChance(0.35F),
                         LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, builder)
@@ -577,7 +580,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.swift_sneak"),
+                        Identifier.withDefaultNamespace("enchantment.swift_sneak"),
                         Attributes.SNEAKING_SPEED,
                         LevelBasedValue.perLevel(0.15F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -590,7 +593,7 @@ public class Enchantments {
             Enchantment.enchantment(
                     Enchantment.definition(
                         holderGetter3.getOrThrow(ItemTags.SHARP_WEAPON_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         10,
                         5,
                         Enchantment.dynamicCost(1, 11),
@@ -608,7 +611,7 @@ public class Enchantments {
             Enchantment.enchantment(
                     Enchantment.definition(
                         holderGetter3.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         5,
                         Enchantment.dynamicCost(5, 8),
@@ -633,7 +636,7 @@ public class Enchantments {
             Enchantment.enchantment(
                     Enchantment.definition(
                         holderGetter3.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         5,
                         Enchantment.dynamicCost(5, 8),
@@ -674,7 +677,7 @@ public class Enchantments {
             KNOCKBACK,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         2,
                         Enchantment.dynamicCost(5, 20),
@@ -691,7 +694,7 @@ public class Enchantments {
             Enchantment.enchantment(
                     Enchantment.definition(
                         holderGetter3.getOrThrow(ItemTags.FIRE_ASPECT_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         2,
                         2,
                         Enchantment.dynamicCost(10, 20),
@@ -713,7 +716,7 @@ public class Enchantments {
             LOOTING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(15, 9),
@@ -738,7 +741,7 @@ public class Enchantments {
             SWEEPING_EDGE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                        holderGetter3.getOrThrow(ItemTags.SWEEPING_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(5, 9),
@@ -750,7 +753,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.sweeping_edge"),
+                        Identifier.withDefaultNamespace("enchantment.sweeping_edge"),
                         Attributes.SWEEPING_DAMAGE_RATIO,
                         new LevelBasedValue.Fraction(LevelBasedValue.perLevel(1.0F), LevelBasedValue.perLevel(2.0F, 1.0F)),
                         AttributeModifier.Operation.ADD_VALUE
@@ -774,7 +777,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.efficiency"),
+                        Identifier.withDefaultNamespace("enchantment.efficiency"),
                         Attributes.MINING_EFFICIENCY,
                         new LevelBasedValue.LevelsSquared(1.0F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -1015,6 +1018,45 @@ public class Enchantments {
         );
         register(
             context,
+            LUNGE,
+            Enchantment.enchantment(
+                    Enchantment.definition(
+                        holderGetter3.getOrThrow(ItemTags.LUNGE_ENCHANTABLE),
+                        5,
+                        3,
+                        Enchantment.dynamicCost(5, 8),
+                        Enchantment.dynamicCost(25, 8),
+                        2,
+                        EquipmentSlotGroup.HAND
+                    )
+                )
+                .withEffect(
+                    EnchantmentEffectComponents.POST_PIERCING_ATTACK,
+                    AllOf.entityEffects(
+                        new ChangeItemDamage(new LevelBasedValue.Constant(1.0F)),
+                        new ApplyExhaustion(LevelBasedValue.perLevel(4.0F)),
+                        new ApplyEntityImpulse(new Vec3(0.0, 0.0, 1.0), new Vec3(1.0, 0.0, 1.0), LevelBasedValue.perLevel(0.458F)),
+                        new PlaySoundEffect(
+                            List.of(SoundEvents.LUNGE_1, SoundEvents.LUNGE_2, SoundEvents.LUNGE_3), ConstantFloat.of(1.0F), ConstantFloat.of(1.0F)
+                        )
+                    ),
+                    AllOfCondition.allOf(
+                        InvertedLootItemCondition.invert(
+                            LootItemEntityPropertyCondition.hasProperties(
+                                LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().vehicle(EntityPredicate.Builder.entity())
+                            )
+                        ),
+                        LootItemEntityPropertyCondition.hasProperties(
+                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setIsFallFlying(false))
+                        ),
+                        LootItemEntityPropertyCondition.hasProperties(
+                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setIsInWater(false))
+                        )
+                    )
+                )
+        );
+        register(
+            context,
             CHANNELING,
             Enchantment.enchantment(
                     Enchantment.definition(
@@ -1033,7 +1075,7 @@ public class Enchantments {
                     EnchantmentTarget.VICTIM,
                     AllOf.entityEffects(
                         new SummonEntityEffect(HolderSet.direct(EntityType.LIGHTNING_BOLT.builtInRegistryHolder()), false),
-                        new PlaySoundEffect(SoundEvents.TRIDENT_THUNDER, ConstantFloat.of(5.0F), ConstantFloat.of(1.0F))
+                        new PlaySoundEffect(List.of(SoundEvents.TRIDENT_THUNDER), ConstantFloat.of(5.0F), ConstantFloat.of(1.0F))
                     ),
                     AllOfCondition.allOf(
                         WeatherCheck.weather().setThundering(true),
@@ -1049,7 +1091,7 @@ public class Enchantments {
                     EnchantmentEffectComponents.HIT_BLOCK,
                     AllOf.entityEffects(
                         new SummonEntityEffect(HolderSet.direct(EntityType.LIGHTNING_BOLT.builtInRegistryHolder()), false),
-                        new PlaySoundEffect(SoundEvents.TRIDENT_THUNDER, ConstantFloat.of(5.0F), ConstantFloat.of(1.0F))
+                        new PlaySoundEffect(List.of(SoundEvents.TRIDENT_THUNDER), ConstantFloat.of(5.0F), ConstantFloat.of(1.0F))
                     ),
                     AllOfCondition.allOf(
                         WeatherCheck.weather().setThundering(true),
@@ -1059,7 +1101,7 @@ public class Enchantments {
                         LocationCheck.checkLocation(
                             LocationPredicate.Builder.location()
                                 .setCanSeeSky(true)
-                                .setBlock(net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.LIGHTNING_RODS))
+                                .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.LIGHTNING_RODS))
                         )
                     )
                 )
@@ -1239,11 +1281,11 @@ public class Enchantments {
     }
 
     private static void register(BootstrapContext<Enchantment> context, ResourceKey<Enchantment> key, Enchantment.Builder builder) {
-        context.register(key, builder.build(key.location()));
+        context.register(key, builder.build(key.identifier()));
     }
 
     private static ResourceKey<Enchantment> key(String name) {
-        return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(name));
     }
 }
 

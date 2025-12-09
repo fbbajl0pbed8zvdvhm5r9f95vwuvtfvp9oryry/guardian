@@ -4,12 +4,12 @@ import com.mojang.blaze3d.platform.DisplayData;
 import java.io.File;
 import java.net.Proxy;
 import java.nio.file.Path;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.User;
 import net.minecraft.client.resources.IndexedAssetSource;
 import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GameConfig {
@@ -34,8 +34,7 @@ public class GameConfig {
         public final File gameDirectory;
         public final File resourcePackDirectory;
         public final File assetDirectory;
-        @Nullable
-        public final String assetIndex;
+        public final @Nullable String assetIndex;
 
         public FolderData(File gameDirectory, File resourcePackDirectory, File assetDirectory, @Nullable String assetIndex) {
             this.gameDirectory = gameDirectory;

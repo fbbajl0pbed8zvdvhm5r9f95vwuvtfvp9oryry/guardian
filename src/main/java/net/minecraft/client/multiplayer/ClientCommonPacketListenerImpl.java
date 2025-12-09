@@ -18,14 +18,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportType;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -71,9 +69,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.DiscardedPayload;
 import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.dialog.Dialog;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -82,16 +82,13 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final Minecraft minecraft;
     protected final Connection connection;
-    @Nullable
-    protected final ServerData serverData;
-    @Nullable
-    protected String serverBrand;
+    protected final @Nullable ServerData serverData;
+    protected @Nullable String serverBrand;
     protected final WorldSessionTelemetryManager telemetryManager;
-    @Nullable
-    protected final Screen postDisconnectScreen;
+    protected final @Nullable Screen postDisconnectScreen;
     protected boolean isTransferring;
     private final List<ClientCommonPacketListenerImpl.DeferredPacket> deferredPackets = new ArrayList<>();
-    protected final Map<ResourceLocation, byte[]> serverCookies;
+    protected final Map<Identifier, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
     private ServerLinks serverLinks;
     protected final Map<UUID, PlayerInfo> seenPlayers;
@@ -205,8 +202,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         return line2 == null ? line1 : Component.translatable("multiplayer.texturePrompt.serverPrompt", line1, line2);
     }
 
-    @Nullable
-    private static URL parseResourcePackUrl(String url) {
+    private static @Nullable URL parseResourcePackUrl(String url) {
         try {
             URL uRL = new URL(url);
             String string = uRL.getProtocol();
@@ -381,8 +377,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, details);
     }
 
-    @Nullable
-    public String serverBrand() {
+    public @Nullable String serverBrand() {
         return this.serverBrand;
     }
 
@@ -417,7 +412,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         }
 
         @Override
-        public void sendCustomAction(ResourceLocation id, Optional<Tag> payload) {
+        public void sendCustomAction(Identifier id, Optional<Tag> payload) {
             ClientCommonPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(id, payload));
         }
 
@@ -434,15 +429,14 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Environment(EnvType.CLIENT)
     class PackConfirmScreen extends ConfirmScreen {
         private final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests;
-        @Nullable
-        private final Screen parentScreen;
+        private final @Nullable Screen parentScreen;
 
         PackConfirmScreen(
             final Minecraft minecraft,
-            @Nullable final Screen parentScreen,
+            final @Nullable Screen parentScreen,
             final List<ClientCommonPacketListenerImpl.PackConfirmScreen.PendingRequest> requests,
             final boolean required,
-            @Nullable final Component prompt
+            final @Nullable Component prompt
         ) {
             super(
                 bl2 -> {

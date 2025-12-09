@@ -2,19 +2,24 @@ package net.minecraft.world.item.enchantment.effects;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.FloatProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.phys.Vec3;
 
-public record PlaySoundEffect(Holder<SoundEvent> soundEvent, FloatProvider volume, FloatProvider pitch) implements EnchantmentEntityEffect {
+public record PlaySoundEffect(List<Holder<SoundEvent>> soundEvents, FloatProvider volume, FloatProvider pitch) implements EnchantmentEntityEffect {
     public static final MapCodec<PlaySoundEffect> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                SoundEvent.CODEC.fieldOf("sound").forGetter(PlaySoundEffect::soundEvent),
+                ExtraCodecs.compactListCodec(SoundEvent.CODEC, SoundEvent.CODEC.sizeLimitedListOf(255))
+                    .fieldOf("sound")
+                    .forGetter(PlaySoundEffect::soundEvents),
                 FloatProvider.codec(1.0E-5F, 10.0F).fieldOf("volume").forGetter(PlaySoundEffect::volume),
                 FloatProvider.codec(1.0E-5F, 2.0F).fieldOf("pitch").forGetter(PlaySoundEffect::pitch)
             )
@@ -23,14 +28,15 @@ public record PlaySoundEffect(Holder<SoundEvent> soundEvent, FloatProvider volum
 
     @Override
     public void apply(ServerLevel level, int enchantmentLevel, EnchantedItemInUse item, Entity entity, Vec3 origin) {
-        RandomSource randomSource = entity.getRandom();
         if (!entity.isSilent()) {
+            RandomSource randomSource = entity.getRandom();
+            int i = Mth.clamp(enchantmentLevel - 1, 0, this.soundEvents.size() - 1);
             level.playSound(
                 null,
                 origin.x(),
                 origin.y(),
                 origin.z(),
-                this.soundEvent,
+                this.soundEvents.get(i),
                 entity.getSoundSource(),
                 this.volume.sample(randomSource),
                 this.pitch.sample(randomSource)

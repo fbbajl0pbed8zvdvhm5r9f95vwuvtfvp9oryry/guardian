@@ -19,7 +19,7 @@ public class LavaParticle extends SingleQuadParticle {
         this.zd *= 0.8F;
         this.yd = this.random.nextFloat() * 0.4F + 0.05F;
         this.quadSize = this.quadSize * (this.random.nextFloat() * 2.0F + 0.2F);
-        this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+        this.lifetime = (int)(16.0 / (this.random.nextFloat() * 0.8 + 0.2));
     }
 
     @Override

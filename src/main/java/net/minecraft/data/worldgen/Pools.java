@@ -4,23 +4,23 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class Pools {
     public static final ResourceKey<StructureTemplatePool> EMPTY = createKey("empty");
 
-    public static ResourceKey<StructureTemplatePool> createKey(ResourceLocation location) {
+    public static ResourceKey<StructureTemplatePool> createKey(Identifier location) {
         return ResourceKey.create(Registries.TEMPLATE_POOL, location);
     }
 
     public static ResourceKey<StructureTemplatePool> createKey(String name) {
-        return createKey(ResourceLocation.withDefaultNamespace(name));
+        return createKey(Identifier.withDefaultNamespace(name));
     }
 
     public static ResourceKey<StructureTemplatePool> parseKey(String key) {
-        return createKey(ResourceLocation.parse(key));
+        return createKey(Identifier.parse(key));
     }
 
     public static void register(BootstrapContext<StructureTemplatePool> context, String name, StructureTemplatePool pool) {

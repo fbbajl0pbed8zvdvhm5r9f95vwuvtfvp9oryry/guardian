@@ -3,7 +3,6 @@ package net.minecraft.client.gui.render.pip;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -16,12 +15,12 @@ import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OversizedItemRenderer extends PictureInPictureRenderer<OversizedItemRenderState> {
     private boolean usedOnThisFrame;
-    @Nullable
-    private Object modelOnTextureIdentity;
+    private @Nullable Object modelOnTextureIdentity;
 
     public OversizedItemRenderer(MultiBufferSource.BufferSource bufferSource) {
         super(bufferSource);

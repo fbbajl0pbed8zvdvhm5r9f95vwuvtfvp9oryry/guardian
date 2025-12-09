@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -69,8 +69,7 @@ public class ClientChunkCache extends ChunkSource {
         }
     }
 
-    @Nullable
-    public LevelChunk getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
+    public @Nullable LevelChunk getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
         if (this.storage.inRange(i, j)) {
             LevelChunk levelChunk = this.storage.getChunk(this.storage.getIndex(i, j));
             if (isValidChunk(levelChunk, i, j)) {
@@ -100,8 +99,7 @@ public class ClientChunkCache extends ChunkSource {
         }
     }
 
-    @Nullable
-    public LevelChunk replaceWithPacketData(
+    public @Nullable LevelChunk replaceWithPacketData(
         int x,
         int z,
         FriendlyByteBuf readBuffer,
@@ -193,7 +191,7 @@ public class ClientChunkCache extends ChunkSource {
 
     @Environment(EnvType.CLIENT)
     final class Storage {
-        final AtomicReferenceArray<LevelChunk> chunks;
+        final AtomicReferenceArray<@Nullable LevelChunk> chunks;
         final LongOpenHashSet loadedEmptySections = new LongOpenHashSet();
         final int chunkRadius;
         private final int viewRange;
@@ -285,8 +283,7 @@ public class ClientChunkCache extends ChunkSource {
             return Math.abs(x - this.viewCenterX) <= this.chunkRadius && Math.abs(z - this.viewCenterZ) <= this.chunkRadius;
         }
 
-        @Nullable
-        protected LevelChunk getChunk(int chunkIndex) {
+        protected @Nullable LevelChunk getChunk(int chunkIndex) {
             return this.chunks.get(chunkIndex);
         }
 

@@ -11,7 +11,7 @@ import java.util.concurrent.Executor;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.util.Unit;
@@ -47,7 +47,7 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
     }
 
     @Override
-    public Optional<Resource> getResource(ResourceLocation location) {
+    public Optional<Resource> getResource(Identifier location) {
         return this.resources.getResource(location);
     }
 
@@ -57,17 +57,17 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
     }
 
     @Override
-    public List<Resource> getResourceStack(ResourceLocation location) {
+    public List<Resource> getResourceStack(Identifier location) {
         return this.resources.getResourceStack(location);
     }
 
     @Override
-    public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
+    public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
         return this.resources.listResources(path, filter);
     }
 
     @Override
-    public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
+    public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
         return this.resources.listResourceStacks(path, filter);
     }
 

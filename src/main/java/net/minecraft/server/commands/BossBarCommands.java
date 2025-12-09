@@ -16,10 +16,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.bossevents.CustomBossEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,17 +64,17 @@ public class BossBarCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("bossbar")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("add")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .then(
                                     Commands.argument("name", ComponentArgument.textComponent(context))
                                         .executes(
                                             commandContext -> createBar(
                                                 commandContext.getSource(),
-                                                ResourceLocationArgument.getId(commandContext, "id"),
+                                                IdentifierArgument.getId(commandContext, "id"),
                                                 ComponentArgument.getResolvedComponent(commandContext, "name")
                                             )
                                         )
@@ -84,7 +84,7 @@ public class BossBarCommands {
                 .then(
                     Commands.literal("remove")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_BOSS_BAR)
                                 .executes(contextx -> removeBar((CommandSourceStack)contextx.getSource(), getBossBar(contextx)))
                         )
@@ -93,7 +93,7 @@ public class BossBarCommands {
                 .then(
                     Commands.literal("set")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_BOSS_BAR)
                                 .then(
                                     Commands.literal("name")
@@ -270,7 +270,7 @@ public class BossBarCommands {
                 .then(
                     Commands.literal("get")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_BOSS_BAR)
                                 .then(Commands.literal("value").executes(contextx -> getValue((CommandSourceStack)contextx.getSource(), getBossBar(contextx))))
                                 .then(Commands.literal("max").executes(contextx -> getMax((CommandSourceStack)contextx.getSource(), getBossBar(contextx))))
@@ -434,7 +434,7 @@ public class BossBarCommands {
         return collection.size();
     }
 
-    private static int createBar(CommandSourceStack source, ResourceLocation id, Component displayName) throws CommandSyntaxException {
+    private static int createBar(CommandSourceStack source, Identifier id, Component displayName) throws CommandSyntaxException {
         CustomBossEvents customBossEvents = source.getServer().getCustomBossEvents();
         if (customBossEvents.get(id) != null) {
             throw ERROR_ALREADY_EXISTS.create(id.toString());
@@ -454,10 +454,10 @@ public class BossBarCommands {
     }
 
     public static CustomBossEvent getBossBar(CommandContext<CommandSourceStack> source) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocationArgument.getId(source, "id");
-        CustomBossEvent customBossEvent = source.getSource().getServer().getCustomBossEvents().get(resourceLocation);
+        Identifier identifier = IdentifierArgument.getId(source, "id");
+        CustomBossEvent customBossEvent = source.getSource().getServer().getCustomBossEvents().get(identifier);
         if (customBossEvent == null) {
-            throw ERROR_DOESNT_EXIST.create(resourceLocation.toString());
+            throw ERROR_DOESNT_EXIST.create(identifier.toString());
         } else {
             return customBossEvent;
         }

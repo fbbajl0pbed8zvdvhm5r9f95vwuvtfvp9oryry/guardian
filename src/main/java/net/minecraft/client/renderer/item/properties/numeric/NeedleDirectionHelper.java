@@ -1,12 +1,12 @@
 package net.minecraft.client.renderer.item.properties.numeric;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class NeedleDirectionHelper {
@@ -25,14 +25,14 @@ public abstract class NeedleDirectionHelper {
             return 0.0F;
         }
 
-        if (level == null && owner != null && owner.level() instanceof ClientLevel clientLevel) {
+        if (level == null && owner.level() instanceof ClientLevel clientLevel) {
             level = clientLevel;
         }
 
         return level == null ? 0.0F : this.calculate(stack, level, seed, owner);
     }
 
-    protected abstract float calculate(ItemStack stack, ClientLevel level, int seed, @Nullable ItemOwner owner);
+    protected abstract float calculate(ItemStack stack, ClientLevel level, int seed, ItemOwner owner);
 
     protected boolean wobble() {
         return this.wobble;

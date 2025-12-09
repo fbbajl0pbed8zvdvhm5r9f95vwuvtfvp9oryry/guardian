@@ -2,7 +2,9 @@ package net.minecraft.client.gui.screens;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -48,8 +50,9 @@ public class AlertScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 70, -1);
-        this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 90, 9, true, -1);
+        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 90, 9, activeTextCollector);
     }
 
     @Override

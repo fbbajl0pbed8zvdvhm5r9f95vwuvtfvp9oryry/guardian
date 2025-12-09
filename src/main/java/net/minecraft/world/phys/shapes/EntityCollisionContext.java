@@ -1,6 +1,5 @@
 package net.minecraft.world.phys.shapes;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -10,6 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.jspecify.annotations.Nullable;
 
 public class EntityCollisionContext implements CollisionContext {
     private final boolean descending;
@@ -17,8 +17,7 @@ public class EntityCollisionContext implements CollisionContext {
     private final boolean placement;
     private final ItemStack heldItem;
     private final boolean alwaysCollideWithFluid;
-    @Nullable
-    private final Entity entity;
+    private final @Nullable Entity entity;
 
     protected EntityCollisionContext(
         boolean descending, boolean placement, double entityBottom, ItemStack heldItem, boolean alwaysCollideWithFluid, @Nullable Entity entity
@@ -32,13 +31,13 @@ public class EntityCollisionContext implements CollisionContext {
     }
 
     @Deprecated
-    protected EntityCollisionContext(Entity entity, boolean canStandOnFluid, boolean placement) {
+    protected EntityCollisionContext(Entity entity, boolean alwaysCollideWithFluid, boolean placement) {
         this(
             entity.isDescending(),
             placement,
             entity.getY(),
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
-            canStandOnFluid,
+            alwaysCollideWithFluid,
             entity
         );
     }
@@ -73,8 +72,7 @@ public class EntityCollisionContext implements CollisionContext {
         return this.entityBottom > pos.getY() + shape.max(Direction.Axis.Y) - 1.0E-5F;
     }
 
-    @Nullable
-    public Entity getEntity() {
+    public @Nullable Entity getEntity() {
         return this.entity;
     }
 

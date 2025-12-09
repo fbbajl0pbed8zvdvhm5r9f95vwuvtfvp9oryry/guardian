@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -37,7 +37,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         StructurePieceType type,
         int genDepth,
         StructureTemplateManager structureTemplateManager,
-        ResourceLocation location,
+        Identifier location,
         String templateName,
         StructurePlaceSettings placeSettings,
         BlockPos templatePosition
@@ -54,20 +54,20 @@ public abstract class TemplateStructurePiece extends StructurePiece {
         StructurePieceType type,
         CompoundTag tag,
         StructureTemplateManager structureTemplateManager,
-        Function<ResourceLocation, StructurePlaceSettings> placeSettingsFactory
+        Function<Identifier, StructurePlaceSettings> placeSettingsFactory
     ) {
         super(type, tag);
         this.setOrientation(Direction.NORTH);
         this.templateName = tag.getStringOr("Template", "");
         this.templatePosition = new BlockPos(tag.getIntOr("TPX", 0), tag.getIntOr("TPY", 0), tag.getIntOr("TPZ", 0));
-        ResourceLocation resourceLocation = this.makeTemplateLocation();
-        this.template = structureTemplateManager.getOrCreate(resourceLocation);
-        this.placeSettings = placeSettingsFactory.apply(resourceLocation);
+        Identifier identifier = this.makeTemplateLocation();
+        this.template = structureTemplateManager.getOrCreate(identifier);
+        this.placeSettings = placeSettingsFactory.apply(identifier);
         this.boundingBox = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
     }
 
-    protected ResourceLocation makeTemplateLocation() {
-        return ResourceLocation.parse(this.templateName);
+    protected Identifier makeTemplateLocation() {
+        return Identifier.parse(this.templateName);
     }
 
     @Override

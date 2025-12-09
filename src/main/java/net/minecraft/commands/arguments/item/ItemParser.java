@@ -27,9 +27,9 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -89,7 +89,7 @@ public class ItemParser {
                 builder.remove(componentType);
             }
         });
-        Holder<Item> holder = Objects.requireNonNull(mutableObject.getValue(), "Parser gave no item");
+        Holder<Item> holder = Objects.requireNonNull(mutableObject.get(), "Parser gave no item");
         DataComponentPatch dataComponentPatch = builder.build();
         validateComponents(reader, holder, dataComponentPatch);
         return new ItemParser.ItemResult(holder, dataComponentPatch);
@@ -150,10 +150,10 @@ public class ItemParser {
 
         private void readItem() throws CommandSyntaxException {
             int i = this.reader.getCursor();
-            ResourceLocation resourceLocation = ResourceLocation.read(this.reader);
-            this.visitor.visitItem(ItemParser.this.items.get(ResourceKey.create(Registries.ITEM, resourceLocation)).orElseThrow(() -> {
+            Identifier identifier = Identifier.read(this.reader);
+            this.visitor.visitItem(ItemParser.this.items.get(ResourceKey.create(Registries.ITEM, identifier)).orElseThrow(() -> {
                 this.reader.setCursor(i);
-                return ItemParser.ERROR_UNKNOWN_ITEM.createWithContext(this.reader, resourceLocation);
+                return ItemParser.ERROR_UNKNOWN_ITEM.createWithContext(this.reader, identifier);
             }));
         }
 
@@ -213,14 +213,14 @@ public class ItemParser {
             }
 
             int i = reader.getCursor();
-            ResourceLocation resourceLocation = ResourceLocation.read(reader);
-            DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(resourceLocation);
+            Identifier identifier = Identifier.read(reader);
+            DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(identifier);
             if (dataComponentType != null && !dataComponentType.isTransient()) {
                 return dataComponentType;
             }
 
             reader.setCursor(i);
-            throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(reader, resourceLocation);
+            throw ItemParser.ERROR_UNKNOWN_COMPONENT.createWithContext(reader, identifier);
         }
 
         private <T, O> void readComponent(TagParser<O> tagParser, RegistryOps<O> ops, DataComponentType<T> componentType) throws CommandSyntaxException {
@@ -259,7 +259,7 @@ public class ItemParser {
         }
 
         private CompletableFuture<Suggestions> suggestItem(SuggestionsBuilder builder) {
-            return SharedSuggestionProvider.suggestResource(ItemParser.this.items.listElementIds().map(ResourceKey::location), builder);
+            return SharedSuggestionProvider.suggestResource(ItemParser.this.items.listElementIds().map(ResourceKey::identifier), builder);
         }
 
         private CompletableFuture<Suggestions> suggestComponentAssignmentOrRemoval(SuggestionsBuilder builder) {
@@ -273,11 +273,11 @@ public class ItemParser {
 
         private CompletableFuture<Suggestions> suggestComponent(SuggestionsBuilder builder, String suffix) {
             String string = builder.getRemaining().toLowerCase(Locale.ROOT);
-            SharedSuggestionProvider.filterResources(BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet(), string, entry -> entry.getKey().location(), entry -> {
+            SharedSuggestionProvider.filterResources(BuiltInRegistries.DATA_COMPONENT_TYPE.entrySet(), string, entry -> entry.getKey().identifier(), entry -> {
                 DataComponentType<?> dataComponentType = entry.getValue();
                 if (dataComponentType.codec() != null) {
-                    ResourceLocation resourceLocation = entry.getKey().location();
-                    builder.suggest(resourceLocation + suffix);
+                    Identifier identifier = entry.getKey().identifier();
+                    builder.suggest(identifier + suffix);
                 }
             });
             return builder.buildFuture();

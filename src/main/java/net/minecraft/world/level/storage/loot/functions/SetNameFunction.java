@@ -9,19 +9,20 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -63,18 +64,19 @@ public class SetNameFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return this.resolutionContext.<Set<ContextKey<?>>>map(entityTarget -> Set.of(entityTarget.getParam())).orElse(Set.of());
+        return this.resolutionContext.<Set<ContextKey<?>>>map(entityTarget -> Set.of(entityTarget.contextParam())).orElse(Set.of());
     }
 
     /**
      * Create a UnaryOperator that resolves Components based on the given LootContext and EntityTarget.
      * This will replace for example score components.
      */
-    public static UnaryOperator<Component> createResolver(LootContext lootContext, @Nullable LootContext.EntityTarget resolutionContext) {
+    public static UnaryOperator<Component> createResolver(LootContext lootContext, LootContext.@Nullable EntityTarget resolutionContext) {
         if (resolutionContext != null) {
-            Entity entity = lootContext.getOptionalParameter(resolutionContext.getParam());
+            Entity entity = lootContext.getOptionalParameter(resolutionContext.contextParam());
             if (entity != null) {
-                CommandSourceStack commandSourceStack = entity.createCommandSourceStackForNameResolution(lootContext.getLevel()).withPermission(2);
+                CommandSourceStack commandSourceStack = entity.createCommandSourceStackForNameResolution(lootContext.getLevel())
+                    .withPermission(LevelBasedPermissionSet.GAMEMASTER);
                 return component -> {
                     try {
                         return ComponentUtils.updateForEntity(commandSourceStack, component, entity, 0);

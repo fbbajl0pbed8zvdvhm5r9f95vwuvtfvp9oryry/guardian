@@ -10,7 +10,6 @@ import net.minecraft.util.debugchart.SampleStorage;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractDebugChart {
-    protected static final int COLOR_GREY = -2039584;
     protected static final int CHART_HEIGHT = 60;
     protected static final int LINE_WIDTH = 1;
     protected final Font font;
@@ -100,8 +99,8 @@ public abstract class AbstractDebugChart {
     protected int getSampleColor(double value, double minPosition, int minColor, double midPosition, int midColor, double maxPosition, int guiGraphics) {
         value = Mth.clamp(value, minPosition, maxPosition);
         return value < midPosition
-            ? ARGB.lerp((float)((value - minPosition) / (midPosition - minPosition)), minColor, midColor)
-            : ARGB.lerp((float)((value - midPosition) / (maxPosition - midPosition)), midColor, guiGraphics);
+            ? ARGB.srgbLerp((float)((value - minPosition) / (midPosition - minPosition)), minColor, midColor)
+            : ARGB.srgbLerp((float)((value - midPosition) / (maxPosition - midPosition)), midColor, guiGraphics);
     }
 }
 

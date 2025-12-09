@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,21 +10,23 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.network.protocol.game.DebugEntityNameGenerator;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugBeeInfo;
 import net.minecraft.util.debug.DebugGoalInfo;
 import net.minecraft.util.debug.DebugHiveInfo;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -44,48 +45,45 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int MAX_RENDER_DIST_FOR_HIVE_OVERLAY = 30;
     private static final int MAX_RENDER_DIST_FOR_BEE_OVERLAY = 30;
     private static final int MAX_TARGETING_DIST = 8;
-    private static final float TEXT_SCALE = 0.02F;
+    private static final float TEXT_SCALE = 0.32F;
     private static final int ORANGE = -23296;
     private static final int GRAY = -3355444;
     private static final int PINK = -98404;
     private final Minecraft minecraft;
-    @Nullable
-    private UUID lastLookedAtUuid;
+    private @Nullable UUID lastLookedAtUuid;
 
     public BeeDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        this.doRender(poseStack, bufferSource, debugValueAccess);
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
+        this.doRender(debugValueAccess);
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }
     }
 
-    private void doRender(PoseStack poseStack, MultiBufferSource bufferSource, DebugValueAccess debugValueAccess) {
-        BlockPos blockPos = this.getCamera().getBlockPosition();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (key, value) -> {
-            if (this.minecraft.player.closerThan(key, 30.0)) {
-                DebugGoalInfo debugGoalInfo = debugValueAccess.getEntityValue(DebugSubscriptions.GOAL_SELECTORS, key);
-                this.renderBeeInfo(poseStack, bufferSource, key, value, debugGoalInfo);
+    private void doRender(DebugValueAccess debugValueAccess) {
+        BlockPos blockPos = this.getCamera().blockPosition();
+        debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (entity, debugBeeInfo) -> {
+            if (this.minecraft.player.closerThan(entity, 30.0)) {
+                DebugGoalInfo debugGoalInfo = debugValueAccess.getEntityValue(DebugSubscriptions.GOAL_SELECTORS, entity);
+                this.renderBeeInfo(entity, debugBeeInfo, debugGoalInfo);
             }
         });
-        this.renderFlowerInfos(poseStack, bufferSource, debugValueAccess);
+        this.renderFlowerInfos(debugValueAccess);
         Map<BlockPos, Set<UUID>> map = this.createHiveBlacklistMap(debugValueAccess);
         debugValueAccess.forEachBlock(DebugSubscriptions.BEE_HIVES, (blockPos2, debugHiveInfo) -> {
             if (blockPos.closerThan(blockPos2, 30.0)) {
-                highlightHive(poseStack, bufferSource, blockPos2);
+                highlightHive(blockPos2);
                 Set<UUID> set = map.getOrDefault(blockPos2, Set.of());
-                this.renderHiveInfo(poseStack, bufferSource, blockPos2, debugHiveInfo, set, debugValueAccess);
+                this.renderHiveInfo(blockPos2, debugHiveInfo, set, debugValueAccess);
             }
         });
         this.getGhostHives(debugValueAccess).forEach((blockPos2, list) -> {
             if (blockPos.closerThan(blockPos2, 30.0)) {
-                this.renderGhostHive(poseStack, bufferSource, blockPos2, (List<String>)list);
+                this.renderGhostHive(blockPos2, (List<String>)list);
             }
         });
     }
@@ -100,7 +98,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         return map;
     }
 
-    private void renderFlowerInfos(PoseStack poseStack, MultiBufferSource bufferSource, DebugValueAccess debugValueAccess) {
+    private void renderFlowerInfos(DebugValueAccess debugValueAccess) {
         Map<BlockPos, Set<UUID>> map = new HashMap<>();
         debugValueAccess.forEachEntity(DebugSubscriptions.BEES, (entity, debugBeeInfo) -> {
             if (debugBeeInfo.flowerPos().isPresent()) {
@@ -110,10 +108,9 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         map.forEach((blockPos, set) -> {
             Set<String> set2 = set.stream().map(DebugEntityNameGenerator::getEntityName).collect(Collectors.toSet());
             int i = 1;
-            DebugRenderer.renderTextOverBlock(poseStack, bufferSource, set2.toString(), blockPos, i++, -256, 0.02F);
-            DebugRenderer.renderTextOverBlock(poseStack, bufferSource, "Flower", blockPos, i++, -1, 0.02F);
-            float f = 0.05F;
-            DebugRenderer.renderFilledBox(poseStack, bufferSource, blockPos, 0.05F, 0.8F, 0.8F, 0.0F, 0.3F);
+            Gizmos.billboardTextOverBlock(set2.toString(), blockPos, i++, -256, 0.32F);
+            Gizmos.billboardTextOverBlock("Flower", blockPos, i++, -1, 0.32F);
+            Gizmos.cuboid(blockPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.8F, 0.8F, 0.0F)));
         });
     }
 
@@ -127,78 +124,69 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    private static void highlightHive(PoseStack poseStack, MultiBufferSource buffer, BlockPos hivePos) {
+    private static void highlightHive(BlockPos pos) {
         float f = 0.05F;
-        DebugRenderer.renderFilledBox(poseStack, buffer, hivePos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
+        Gizmos.cuboid(pos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
     }
 
-    private void renderGhostHive(PoseStack poseStack, MultiBufferSource buffer, BlockPos hivePos, List<String> ghostHives) {
+    private void renderGhostHive(BlockPos pos, List<String> ghostHives) {
         float f = 0.05F;
-        DebugRenderer.renderFilledBox(poseStack, buffer, hivePos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
-        DebugRenderer.renderTextOverBlock(poseStack, buffer, ghostHives.toString(), hivePos, 0, -256, 0.02F);
-        DebugRenderer.renderTextOverBlock(poseStack, buffer, "Ghost Hive", hivePos, 1, -65536, 0.02F);
+        Gizmos.cuboid(pos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
+        Gizmos.billboardTextOverBlock(ghostHives.toString(), pos, 0, -256, 0.32F);
+        Gizmos.billboardTextOverBlock("Ghost Hive", pos, 1, -65536, 0.32F);
     }
 
-    private void renderHiveInfo(
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        BlockPos pos,
-        DebugHiveInfo hiveInfo,
-        Collection<UUID> blacklistedBees,
-        DebugValueAccess debugValueAccess
-    ) {
+    private void renderHiveInfo(BlockPos pos, DebugHiveInfo hiveInfo, Collection<UUID> blacklistedBees, DebugValueAccess debugValueAccess) {
         int i = 0;
         if (!blacklistedBees.isEmpty()) {
-            renderTextOverHive(poseStack, bufferSource, "Blacklisted by " + getBeeUuidsAsString(blacklistedBees), pos, hiveInfo, i++, -65536);
+            renderTextOverHive("Blacklisted by " + getBeeUuidsAsString(blacklistedBees), pos, i++, -65536);
         }
 
-        renderTextOverHive(poseStack, bufferSource, "Out: " + getBeeUuidsAsString(this.getHiveMembers(pos, debugValueAccess)), pos, hiveInfo, i++, -3355444);
+        renderTextOverHive("Out: " + getBeeUuidsAsString(this.getHiveMembers(pos, debugValueAccess)), pos, i++, -3355444);
         if (hiveInfo.occupantCount() == 0) {
-            renderTextOverHive(poseStack, bufferSource, "In: -", pos, hiveInfo, i++, -256);
+            renderTextOverHive("In: -", pos, i++, -256);
         } else if (hiveInfo.occupantCount() == 1) {
-            renderTextOverHive(poseStack, bufferSource, "In: 1 bee", pos, hiveInfo, i++, -256);
+            renderTextOverHive("In: 1 bee", pos, i++, -256);
         } else {
-            renderTextOverHive(poseStack, bufferSource, "In: " + hiveInfo.occupantCount() + " bees", pos, hiveInfo, i++, -256);
+            renderTextOverHive("In: " + hiveInfo.occupantCount() + " bees", pos, i++, -256);
         }
 
-        renderTextOverHive(poseStack, bufferSource, "Honey: " + hiveInfo.honeyLevel(), pos, hiveInfo, i++, -23296);
-        renderTextOverHive(poseStack, bufferSource, hiveInfo.type().getName().getString() + (hiveInfo.sedated() ? " (sedated)" : ""), pos, hiveInfo, i++, -1);
+        renderTextOverHive("Honey: " + hiveInfo.honeyLevel(), pos, i++, -23296);
+        renderTextOverHive(hiveInfo.type().getName().getString() + (hiveInfo.sedated() ? " (sedated)" : ""), pos, i++, -1);
     }
 
-    private void renderBeeInfo(PoseStack poseStack, MultiBufferSource bufferSource, Entity bee, DebugBeeInfo beeInfo, @Nullable DebugGoalInfo goalInfo) {
+    private void renderBeeInfo(Entity bee, DebugBeeInfo beeInfo, @Nullable DebugGoalInfo goalInfo) {
         boolean bl = this.isBeeSelected(bee);
         int i = 0;
-        DebugRenderer.renderTextOverMob(poseStack, bufferSource, bee, i++, beeInfo.toString(), -1, 0.03F);
+        Gizmos.billboardTextOverMob(bee, i++, beeInfo.toString(), -1, 0.48F);
         if (beeInfo.hivePos().isEmpty()) {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, bee, i++, "No hive", -98404, 0.02F);
+            Gizmos.billboardTextOverMob(bee, i++, "No hive", -98404, 0.32F);
         } else {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, bee, i++, "Hive: " + this.getPosDescription(bee, beeInfo.hivePos().get()), -256, 0.02F);
+            Gizmos.billboardTextOverMob(bee, i++, "Hive: " + this.getPosDescription(bee, beeInfo.hivePos().get()), -256, 0.32F);
         }
 
         if (beeInfo.flowerPos().isEmpty()) {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, bee, i++, "No flower", -98404, 0.02F);
+            Gizmos.billboardTextOverMob(bee, i++, "No flower", -98404, 0.32F);
         } else {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, bee, i++, "Flower: " + this.getPosDescription(bee, beeInfo.flowerPos().get()), -256, 0.02F);
+            Gizmos.billboardTextOverMob(bee, i++, "Flower: " + this.getPosDescription(bee, beeInfo.flowerPos().get()), -256, 0.32F);
         }
 
         if (goalInfo != null) {
             for (DebugGoalInfo.DebugGoal debugGoal : goalInfo.goals()) {
                 if (debugGoal.isRunning()) {
-                    DebugRenderer.renderTextOverMob(poseStack, bufferSource, bee, i++, debugGoal.name(), -16711936, 0.02F);
+                    Gizmos.billboardTextOverMob(bee, i++, debugGoal.name(), -16711936, 0.32F);
                 }
             }
         }
 
         if (beeInfo.travelTicks() > 0) {
             int j = beeInfo.travelTicks() < 2400 ? -3355444 : -23296;
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, bee, i++, "Travelling: " + beeInfo.travelTicks() + " ticks", j, 0.02F);
+            Gizmos.billboardTextOverMob(bee, i++, "Travelling: " + beeInfo.travelTicks() + " ticks", j, 0.32F);
         }
     }
 
-    private static void renderTextOverHive(
-        PoseStack poseStack, MultiBufferSource bufferSource, String text, BlockPos pos, DebugHiveInfo hiveInfo, int line, int color
-    ) {
-        DebugRenderer.renderTextOverBlock(poseStack, bufferSource, text, pos, line, color, 0.02F);
+    private static void renderTextOverHive(String text, BlockPos pos, int line, int color) {
+        Gizmos.billboardTextOverBlock(text, pos, line, color, 0.32F);
     }
 
     private Camera getCamera() {

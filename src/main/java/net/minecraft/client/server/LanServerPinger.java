@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.DefaultUncaughtExceptionHandler;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -75,7 +76,7 @@ public class LanServerPinger extends Thread {
         return j < i ? "missing no" : pingResponse.substring(i + "[MOTD]".length(), j);
     }
 
-    public static String parseAddress(String pingResponse) {
+    public static @Nullable String parseAddress(String pingResponse) {
         int i = pingResponse.indexOf("[/MOTD]");
         if (i < 0) {
             return null;

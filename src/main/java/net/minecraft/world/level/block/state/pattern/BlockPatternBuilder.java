@@ -1,22 +1,23 @@
 package net.minecraft.world.level.block.state.pattern;
 
-import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import it.unimi.dsi.fastutil.chars.CharOpenHashSet;
+import it.unimi.dsi.fastutil.chars.CharSet;
 import java.lang.reflect.Array;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.function.Predicate;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPatternBuilder {
-    private static final Joiner COMMA_JOINED = Joiner.on(",");
     private final List<String[]> pattern = Lists.newArrayList();
-    private final Map<Character, Predicate<BlockInWorld>> lookup = Maps.newHashMap();
+    private final Map<Character, Predicate<@Nullable BlockInWorld>> lookup = Maps.newHashMap();
     private int height;
     private int width;
+    private final CharSet unknownCharacters = new CharOpenHashSet();
 
     private BlockPatternBuilder() {
         this.lookup.put(' ', blockInWorld -> true);
@@ -47,7 +48,7 @@ public class BlockPatternBuilder {
 
                 for (char c : string.toCharArray()) {
                     if (!this.lookup.containsKey(c)) {
-                        this.lookup.put(c, null);
+                        this.unknownCharacters.add(c);
                     }
                 }
             }
@@ -63,8 +64,9 @@ public class BlockPatternBuilder {
         return new BlockPatternBuilder();
     }
 
-    public BlockPatternBuilder where(char symbol, Predicate<BlockInWorld> blockMatcher) {
+    public BlockPatternBuilder where(char symbol, Predicate<@Nullable BlockInWorld> blockMatcher) {
         this.lookup.put(symbol, blockMatcher);
+        this.unknownCharacters.remove(symbol);
         return this;
     }
 
@@ -73,7 +75,10 @@ public class BlockPatternBuilder {
     }
 
     private Predicate<BlockInWorld>[][][] createPattern() {
-        this.ensureAllCharactersMatched();
+        if (!this.unknownCharacters.isEmpty()) {
+            throw new IllegalStateException("Predicates for character(s) " + this.unknownCharacters + " are missing");
+        }
+
         Predicate<BlockInWorld>[][][] predicates = (Predicate<BlockInWorld>[][][])Array.newInstance(
             Predicate.class, this.pattern.size(), this.height, this.width
         );
@@ -87,20 +92,6 @@ public class BlockPatternBuilder {
         }
 
         return predicates;
-    }
-
-    private void ensureAllCharactersMatched() {
-        List<Character> list = Lists.newArrayList();
-
-        for (Entry<Character, Predicate<BlockInWorld>> entry : this.lookup.entrySet()) {
-            if (entry.getValue() == null) {
-                list.add(entry.getKey());
-            }
-        }
-
-        if (!list.isEmpty()) {
-            throw new IllegalStateException("Predicates for character(s) " + COMMA_JOINED.join(list) + " are missing");
-        }
     }
 }
 

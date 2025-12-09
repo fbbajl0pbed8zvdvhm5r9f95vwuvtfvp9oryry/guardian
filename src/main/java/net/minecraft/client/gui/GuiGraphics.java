@@ -4,22 +4,22 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.BlitRenderState;
@@ -39,15 +39,16 @@ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-import net.minecraft.client.model.BannerFlagModel;
-import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.object.banner.BannerFlagModel;
+import net.minecraft.client.model.object.book.BookModel;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.state.MapRenderState;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -63,10 +64,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ResultField;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -81,32 +83,37 @@ import org.joml.Matrix3x2fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector2ic;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuiGraphics {
     private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
-    private final Minecraft minecraft;
+    final Minecraft minecraft;
     private final Matrix3x2fStack pose;
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
     private final MaterialSet materials;
     private final TextureAtlas guiSprites;
-    private final GuiRenderState guiRenderState;
+    final GuiRenderState guiRenderState;
     private CursorType pendingCursor = CursorType.DEFAULT;
-    @Nullable
-    private Runnable deferredTooltip;
-    private final List<GuiGraphics.OutlineBox> deferredOutlines = new ArrayList<>();
+    final int mouseX;
+    final int mouseY;
+    private @Nullable Runnable deferredTooltip;
+    @Nullable Style hoveredTextStyle;
+    @Nullable Style clickableTextStyle;
 
-    private GuiGraphics(Minecraft minecraft, Matrix3x2fStack pose, GuiRenderState guiRenderState) {
+    private GuiGraphics(Minecraft minecraft, Matrix3x2fStack pose, GuiRenderState guiRenderState, int mouseX, int mouseY) {
         this.minecraft = minecraft;
         this.pose = pose;
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
         AtlasManager atlasManager = minecraft.getAtlasManager();
         this.materials = atlasManager;
         this.guiSprites = atlasManager.getAtlasOrThrow(AtlasIds.GUI);
         this.guiRenderState = guiRenderState;
     }
 
-    public GuiGraphics(Minecraft minecraft, GuiRenderState guiRenderState) {
-        this(minecraft, new Matrix3x2fStack(16), guiRenderState);
+    public GuiGraphics(Minecraft minecraft, GuiRenderState guiRenderState, int mouseX, int mouseY) {
+        this(minecraft, new Matrix3x2fStack(16), guiRenderState, mouseX, mouseY);
     }
 
     public void requestCursor(CursorType cursor) {
@@ -270,8 +277,11 @@ public class GuiGraphics {
             );
     }
 
-    public void textHighlight(int minX, int minY, int maxX, int maxY) {
-        this.fill(RenderPipelines.GUI_INVERT, minX, minY, maxX, maxY, -1);
+    public void textHighlight(int minX, int minY, int maxX, int maxY, boolean invert) {
+        if (invert) {
+            this.fill(RenderPipelines.GUI_INVERT, minX, minY, maxX, maxY, -1);
+        }
+
         this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, minX, minY, maxX, maxY, -16776961);
     }
 
@@ -331,7 +341,8 @@ public class GuiGraphics {
 
     public void drawString(Font font, FormattedCharSequence text, int x, int y, int color, boolean drawShadow) {
         if (ARGB.alpha(color) != 0) {
-            this.guiRenderState.submitText(new GuiTextRenderState(font, text, new Matrix3x2f(this.pose), x, y, color, 0, drawShadow, this.scissorStack.peek()));
+            this.guiRenderState
+                .submitText(new GuiTextRenderState(font, text, new Matrix3x2f(this.pose), x, y, color, 0, drawShadow, false, this.scissorStack.peek()));
         }
     }
 
@@ -374,23 +385,26 @@ public class GuiGraphics {
         this.drawString(font, text, x, y, color, true);
     }
 
-    public void submitOutline(int x, int y, int width, int height, int color) {
-        this.deferredOutlines.add(new GuiGraphics.OutlineBox(x, y, width, height, color));
+    public void renderOutline(int x, int y, int width, int height, int color) {
+        this.fill(x, y, x + width, y + 1, color);
+        this.fill(x, y + height - 1, x + width, y + height, color);
+        this.fill(x, y + 1, x + 1, y + height - 1, color);
+        this.fill(x + width - 1, y + 1, x + width, y + height - 1, color);
     }
 
-    public void blitSprite(RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int width, int height) {
+    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
         this.blitSprite(pipeline, sprite, x, y, width, height, -1);
     }
 
-    public void blitSprite(RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int width, int height, float fade) {
-        this.blitSprite(pipeline, sprite, x, y, width, height, ARGB.color(fade, -1));
+    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, float fade) {
+        this.blitSprite(pipeline, sprite, x, y, width, height, ARGB.white(fade));
     }
 
     private static GuiSpriteScaling getSpriteScaling(TextureAtlasSprite sprite) {
         return sprite.contents().getAdditionalMetadata(GuiMetadataSection.TYPE).orElse(GuiMetadataSection.DEFAULT).scaling();
     }
 
-    public void blitSprite(RenderPipeline pipeline, ResourceLocation sprite, int x, int y, int width, int height, int color) {
+    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color) {
         TextureAtlasSprite textureAtlasSprite = this.guiSprites.getSprite(sprite);
         GuiSpriteScaling guiSpriteScaling = getSpriteScaling(textureAtlasSprite);
         switch (guiSpriteScaling) {
@@ -407,14 +421,12 @@ public class GuiGraphics {
         }
     }
 
-    public void blitSprite(
-        RenderPipeline pipeline, ResourceLocation sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height
-    ) {
+    public void blitSprite(RenderPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height) {
         this.blitSprite(pipeline, sprite, textureWidth, textureHeight, u, v, x, y, width, height, -1);
     }
 
     public void blitSprite(
-        RenderPipeline pipeline, ResourceLocation sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height, int color
+        RenderPipeline pipeline, Identifier sprite, int textureWidth, int textureHeight, int u, int v, int x, int y, int width, int height, int color
     ) {
         TextureAtlasSprite textureAtlasSprite = this.guiSprites.getSprite(sprite);
         GuiSpriteScaling guiSpriteScaling = getSpriteScaling(textureAtlasSprite);
@@ -635,10 +647,12 @@ public class GuiGraphics {
     ) {
         if (width > 0 && height > 0) {
             if (spriteWidth > 0 && spriteHeight > 0) {
-                GpuTextureView gpuTextureView = this.minecraft.getTextureManager().getTexture(sprite.atlasLocation()).getTextureView();
+                AbstractTexture abstractTexture = this.minecraft.getTextureManager().getTexture(sprite.atlasLocation());
+                GpuTextureView gpuTextureView = abstractTexture.getTextureView();
                 this.submitTiledBlit(
                     pipeline,
                     gpuTextureView,
+                    abstractTexture.getSampler(),
                     spriteWidth,
                     spriteHeight,
                     x,
@@ -658,20 +672,18 @@ public class GuiGraphics {
     }
 
     public void blit(
-        RenderPipeline pipeline, ResourceLocation atlas, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int color
+        RenderPipeline pipeline, Identifier atlas, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int color
     ) {
         this.blit(pipeline, atlas, x, y, u, v, width, height, width, height, textureWidth, textureHeight, color);
     }
 
-    public void blit(
-        RenderPipeline pipeline, ResourceLocation atlas, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight
-    ) {
+    public void blit(RenderPipeline pipeline, Identifier atlas, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
         this.blit(pipeline, atlas, x, y, u, v, width, height, width, height, textureWidth, textureHeight);
     }
 
     public void blit(
         RenderPipeline pipeline,
-        ResourceLocation atlas,
+        Identifier atlas,
         int x,
         int y,
         float u,
@@ -688,7 +700,7 @@ public class GuiGraphics {
 
     public void blit(
         RenderPipeline pipeline,
-        ResourceLocation atlas,
+        Identifier atlas,
         int x,
         int y,
         float u,
@@ -716,23 +728,34 @@ public class GuiGraphics {
         );
     }
 
-    public void blit(ResourceLocation atlas, int x0, int y0, int x1, int y1, float u0, float u1, float v0, float v1) {
+    public void blit(Identifier atlas, int x0, int y0, int x1, int y1, float u0, float u1, float v0, float v1) {
         this.innerBlit(RenderPipelines.GUI_TEXTURED, atlas, x0, x1, y0, y1, u0, u1, v0, v1, -1);
     }
 
-    private void innerBlit(RenderPipeline pipeline, ResourceLocation atlas, int x0, int x1, int y0, int y1, float u0, float u1, float v0, float v1, int color) {
-        GpuTextureView gpuTextureView = this.minecraft.getTextureManager().getTexture(atlas).getTextureView();
-        this.submitBlit(pipeline, gpuTextureView, x0, y0, x1, y1, u0, u1, v0, v1, color);
+    private void innerBlit(RenderPipeline pipeline, Identifier atlas, int x0, int x1, int y0, int y1, float u0, float u1, float v0, float v1, int color) {
+        AbstractTexture abstractTexture = this.minecraft.getTextureManager().getTexture(atlas);
+        this.submitBlit(pipeline, abstractTexture.getTextureView(), abstractTexture.getSampler(), x0, y0, x1, y1, u0, u1, v0, v1, color);
     }
 
     private void submitBlit(
-        RenderPipeline pipeline, GpuTextureView atlasTexture, int x0, int y0, int x1, int y1, float u0, float u1, float v0, float v1, int color
+        RenderPipeline pipeline,
+        GpuTextureView atlasTexture,
+        GpuSampler sampler,
+        int x0,
+        int y0,
+        int x1,
+        int y1,
+        float u0,
+        float u1,
+        float v0,
+        float v1,
+        int color
     ) {
         this.guiRenderState
             .submitGuiElement(
                 new BlitRenderState(
                     pipeline,
-                    TextureSetup.singleTexture(atlasTexture),
+                    TextureSetup.singleTexture(atlasTexture, sampler),
                     new Matrix3x2f(this.pose),
                     x0,
                     y0,
@@ -751,11 +774,12 @@ public class GuiGraphics {
     private void submitTiledBlit(
         RenderPipeline pipeline,
         GpuTextureView atlasTexture,
+        GpuSampler sampler,
         int tileWidth,
         int tileHeight,
         int x0,
-        int x1,
         int y0,
+        int x1,
         int y1,
         float u0,
         float u1,
@@ -767,13 +791,13 @@ public class GuiGraphics {
             .submitGuiElement(
                 new TiledBlitRenderState(
                     pipeline,
-                    TextureSetup.singleTexture(atlasTexture),
+                    TextureSetup.singleTexture(atlasTexture, sampler),
                     new Matrix3x2f(this.pose),
                     tileWidth,
                     tileHeight,
                     x0,
-                    x1,
                     y0,
+                    x1,
                     y1,
                     u0,
                     u1,
@@ -918,9 +942,7 @@ public class GuiGraphics {
         this.setTooltipForNextFrame(font, lines, tooltipImage, x, y, null);
     }
 
-    public void setTooltipForNextFrame(
-        Font font, List<Component> lines, Optional<TooltipComponent> tooltipImage, int x, int y, @Nullable ResourceLocation background
-    ) {
+    public void setTooltipForNextFrame(Font font, List<Component> lines, Optional<TooltipComponent> tooltipImage, int x, int y, @Nullable Identifier background) {
         List<ClientTooltipComponent> list = lines.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).collect(Util.toMutableList());
         tooltipImage.ifPresent(tooltipComponent -> list.add(list.isEmpty() ? 0 : 1, ClientTooltipComponent.create(tooltipComponent)));
         this.setTooltipForNextFrameInternal(font, list, x, y, DefaultTooltipPositioner.INSTANCE, background, false);
@@ -930,7 +952,7 @@ public class GuiGraphics {
         this.setTooltipForNextFrame(font, text, x, y, null);
     }
 
-    public void setTooltipForNextFrame(Font font, Component text, int x, int y, @Nullable ResourceLocation background) {
+    public void setTooltipForNextFrame(Font font, Component text, int x, int y, @Nullable Identifier background) {
         this.setTooltipForNextFrame(font, List.of(text.getVisualOrderText()), x, y, background);
     }
 
@@ -938,7 +960,7 @@ public class GuiGraphics {
         this.setComponentTooltipForNextFrame(font, lines, x, y, null);
     }
 
-    public void setComponentTooltipForNextFrame(Font font, List<Component> lines, int x, int y, @Nullable ResourceLocation background) {
+    public void setComponentTooltipForNextFrame(Font font, List<Component> lines, int x, int y, @Nullable Identifier background) {
         this.setTooltipForNextFrameInternal(
             font,
             lines.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList(),
@@ -954,7 +976,7 @@ public class GuiGraphics {
         this.setTooltipForNextFrame(font, lines, x, y, null);
     }
 
-    public void setTooltipForNextFrame(Font font, List<? extends FormattedCharSequence> lines, int x, int y, @Nullable ResourceLocation background) {
+    public void setTooltipForNextFrame(Font font, List<? extends FormattedCharSequence> lines, int x, int y, @Nullable Identifier background) {
         this.setTooltipForNextFrameInternal(
             font, lines.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), x, y, DefaultTooltipPositioner.INSTANCE, background, false
         );
@@ -967,13 +989,7 @@ public class GuiGraphics {
     }
 
     private void setTooltipForNextFrameInternal(
-        Font font,
-        List<ClientTooltipComponent> components,
-        int x,
-        int y,
-        ClientTooltipPositioner positioner,
-        @Nullable ResourceLocation background,
-        boolean focused
+        Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier background, boolean focused
     ) {
         if (!components.isEmpty()) {
             if (this.deferredTooltip == null || focused) {
@@ -983,7 +999,7 @@ public class GuiGraphics {
     }
 
     public void renderTooltip(
-        Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, @Nullable ResourceLocation background
+        Font font, List<ClientTooltipComponent> components, int x, int y, ClientTooltipPositioner positioner, @Nullable Identifier background
     ) {
         int i = 0;
         int j = components.size() == 1 ? -2 : 0;
@@ -1024,14 +1040,12 @@ public class GuiGraphics {
     }
 
     public void renderDeferredElements() {
-        if (!this.deferredOutlines.isEmpty()) {
-            this.nextStratum();
+        if (this.hoveredTextStyle != null) {
+            this.renderComponentHoverEffect(this.minecraft.font, this.hoveredTextStyle, this.mouseX, this.mouseY);
+        }
 
-            for (GuiGraphics.OutlineBox outlineBox : this.deferredOutlines) {
-                outlineBox.render(this);
-            }
-
-            this.deferredOutlines.clear();
+        if (this.clickableTextStyle != null && this.clickableTextStyle.getClickEvent() != null) {
+            this.requestCursor(CursorTypes.POINTING_HAND);
         }
 
         if (this.deferredTooltip != null) {
@@ -1079,10 +1093,6 @@ public class GuiGraphics {
      */
     public void renderComponentHoverEffect(Font font, @Nullable Style style, int mouseX, int mouseY) {
         if (style != null) {
-            if (style.getClickEvent() != null) {
-                this.requestCursor(CursorTypes.POINTING_HAND);
-            }
-
             if (style.getHoverEvent() != null) {
                 switch (style.getHoverEvent()) {
                     case HoverEvent.ShowItem(ItemStack itemStack):
@@ -1105,8 +1115,10 @@ public class GuiGraphics {
     public void submitMapRenderState(MapRenderState renderState) {
         Minecraft minecraft = Minecraft.getInstance();
         TextureManager textureManager = minecraft.getTextureManager();
-        GpuTextureView gpuTextureView = textureManager.getTexture(renderState.texture).getTextureView();
-        this.submitBlit(RenderPipelines.GUI_TEXTURED, gpuTextureView, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
+        AbstractTexture abstractTexture = textureManager.getTexture(renderState.texture);
+        this.submitBlit(
+            RenderPipelines.GUI_TEXTURED, abstractTexture.getTextureView(), abstractTexture.getSampler(), 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1
+        );
 
         for (MapRenderState.MapDecorationRenderState mapDecorationRenderState : renderState.decorations) {
             if (mapDecorationRenderState.renderOnFrame) {
@@ -1117,10 +1129,11 @@ public class GuiGraphics {
                 this.pose.translate(-0.125F, 0.125F);
                 TextureAtlasSprite textureAtlasSprite = mapDecorationRenderState.atlasSprite;
                 if (textureAtlasSprite != null) {
-                    GpuTextureView gpuTextureView2 = textureManager.getTexture(textureAtlasSprite.atlasLocation()).getTextureView();
+                    AbstractTexture abstractTexture2 = textureManager.getTexture(textureAtlasSprite.atlasLocation());
                     this.submitBlit(
                         RenderPipelines.GUI_TEXTURED,
-                        gpuTextureView2,
+                        abstractTexture2.getTextureView(),
+                        abstractTexture2.getSampler(),
                         -1,
                         -1,
                         1,
@@ -1152,6 +1165,7 @@ public class GuiGraphics {
                                 -1,
                                 Integer.MIN_VALUE,
                                 false,
+                                false,
                                 this.scissorStack.peek()
                             )
                         );
@@ -1179,17 +1193,17 @@ public class GuiGraphics {
     }
 
     public void submitSkinRenderState(
-        PlayerModel playerModel, ResourceLocation texture, float scale, float rotationX, float rotationY, float pivotY, int x0, int y0, int x1, int y1
+        PlayerModel playerModel, Identifier texture, float rotationX, float rotationY, float pivotY, float x0, int y0, int x1, int y1, int scale
     ) {
         this.guiRenderState
             .submitPicturesInPictureState(
-                new GuiSkinRenderState(playerModel, texture, rotationX, rotationY, pivotY, x0, y0, x1, y1, scale, this.scissorStack.peek())
+                new GuiSkinRenderState(playerModel, texture, rotationY, pivotY, x0, y0, x1, y1, scale, rotationX, this.scissorStack.peek())
             );
     }
 
-    public void submitBookModelRenderState(BookModel bookModel, ResourceLocation texture, float scale, float open, float flip, int x0, int y0, int x1, int y1) {
+    public void submitBookModelRenderState(BookModel bookModel, Identifier texture, float open, float flip, float x0, int y0, int x1, int y1, int scale) {
         this.guiRenderState
-            .submitPicturesInPictureState(new GuiBookModelRenderState(bookModel, texture, open, flip, x0, y0, x1, y1, scale, this.scissorStack.peek()));
+            .submitPicturesInPictureState(new GuiBookModelRenderState(bookModel, texture, flip, x0, y0, x1, y1, scale, open, this.scissorStack.peek()));
     }
 
     public void submitBannerPatternRenderState(
@@ -1211,13 +1225,106 @@ public class GuiGraphics {
         return this.materials.get(material);
     }
 
+    public ActiveTextCollector textRendererForWidget(AbstractWidget widget, GuiGraphics.HoveredTextEffects hoveredTextEffects) {
+        return new GuiGraphics.RenderingTextCollector(this.createDefaultTextParameters(widget.getAlpha()), hoveredTextEffects, null);
+    }
+
+    public ActiveTextCollector textRenderer() {
+        return this.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_ONLY);
+    }
+
+    public ActiveTextCollector textRenderer(GuiGraphics.HoveredTextEffects hoveredTextEffects) {
+        return this.textRenderer(hoveredTextEffects, null);
+    }
+
+    public ActiveTextCollector textRenderer(GuiGraphics.HoveredTextEffects hoveredTextEffects, @Nullable Consumer<Style> additionalConsumer) {
+        return new GuiGraphics.RenderingTextCollector(this.createDefaultTextParameters(1.0F), hoveredTextEffects, additionalConsumer);
+    }
+
+    private ActiveTextCollector.Parameters createDefaultTextParameters(float opacity) {
+        return new ActiveTextCollector.Parameters(new Matrix3x2f(this.pose), opacity, this.scissorStack.peek());
+    }
+
     @Environment(EnvType.CLIENT)
-    record OutlineBox(int x, int y, int width, int height, int color) {
-        public void render(GuiGraphics guiGraphics) {
-            guiGraphics.fill(this.x, this.y, this.x + this.width, this.y + 1, this.color);
-            guiGraphics.fill(this.x, this.y + this.height - 1, this.x + this.width, this.y + this.height, this.color);
-            guiGraphics.fill(this.x, this.y + 1, this.x + 1, this.y + this.height - 1, this.color);
-            guiGraphics.fill(this.x + this.width - 1, this.y + 1, this.x + this.width, this.y + this.height - 1, this.color);
+    public enum HoveredTextEffects {
+        NONE(false, false),
+        TOOLTIP_ONLY(true, false),
+        TOOLTIP_AND_CURSOR(true, true);
+
+        public final boolean allowTooltip;
+        public final boolean allowCursorChanges;
+
+        HoveredTextEffects(final boolean allowTooltip, final boolean allowCursorChanges) {
+            this.allowTooltip = allowTooltip;
+            this.allowCursorChanges = allowCursorChanges;
+        }
+
+        public static GuiGraphics.HoveredTextEffects notClickable(boolean tooltip) {
+            return tooltip ? TOOLTIP_ONLY : NONE;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class RenderingTextCollector implements ActiveTextCollector, Consumer<Style> {
+        private ActiveTextCollector.Parameters defaultParameters;
+        private final GuiGraphics.HoveredTextEffects hoveredTextEffects;
+        private final @Nullable Consumer<Style> additionalConsumer;
+
+        RenderingTextCollector(
+            final ActiveTextCollector.Parameters defaultParameters,
+            final GuiGraphics.HoveredTextEffects hoveredTextEffects,
+            final @Nullable Consumer<Style> additionalConsumer
+        ) {
+            this.defaultParameters = defaultParameters;
+            this.hoveredTextEffects = hoveredTextEffects;
+            this.additionalConsumer = additionalConsumer;
+        }
+
+        @Override
+        public ActiveTextCollector.Parameters defaultParameters() {
+            return this.defaultParameters;
+        }
+
+        @Override
+        public void defaultParameters(ActiveTextCollector.Parameters defaultParameters) {
+            this.defaultParameters = defaultParameters;
+        }
+
+        public void accept(Style style) {
+            if (this.hoveredTextEffects.allowTooltip && style.getHoverEvent() != null) {
+                GuiGraphics.this.hoveredTextStyle = style;
+            }
+
+            if (this.hoveredTextEffects.allowCursorChanges && style.getClickEvent() != null) {
+                GuiGraphics.this.clickableTextStyle = style;
+            }
+
+            if (this.additionalConsumer != null) {
+                this.additionalConsumer.accept(style);
+            }
+        }
+
+        @Override
+        public void accept(TextAlignment textAlignment, int x, int y, ActiveTextCollector.Parameters parameters, FormattedCharSequence text) {
+            boolean bl = this.hoveredTextEffects.allowCursorChanges || this.hoveredTextEffects.allowTooltip || this.additionalConsumer != null;
+            int i = textAlignment.calculateLeft(x, GuiGraphics.this.minecraft.font, text);
+            GuiTextRenderState guiTextRenderState = new GuiTextRenderState(
+                GuiGraphics.this.minecraft.font, text, parameters.pose(), i, y, ARGB.white(parameters.opacity()), 0, true, bl, parameters.scissor()
+            );
+            if (ARGB.as8BitChannel(parameters.opacity()) != 0) {
+                GuiGraphics.this.guiRenderState.submitText(guiTextRenderState);
+            }
+
+            if (bl) {
+                ActiveTextCollector.findElementUnderCursor(guiTextRenderState, GuiGraphics.this.mouseX, GuiGraphics.this.mouseY, this);
+            }
+        }
+
+        @Override
+        public void acceptScrolling(Component text, int center, int minX, int maxX, int minY, int maxY, ActiveTextCollector.Parameters parameters) {
+            int i = GuiGraphics.this.minecraft.font.width(text);
+            int j = 9;
+            this.defaultScrollingHelper(text, center, minX, maxX, minY, maxY, i, j, parameters);
         }
     }
 
@@ -1253,8 +1360,7 @@ public class GuiGraphics {
          * @return The new top screen rectangle after the pop operation, or null if the stack is empty.
          * @throws IllegalStateException if the stack is empty.
          */
-        @Nullable
-        public ScreenRectangle pop() {
+        public @Nullable ScreenRectangle pop() {
             if (this.stack.isEmpty()) {
                 throw new IllegalStateException("Scissor stack underflow");
             }
@@ -1263,8 +1369,7 @@ public class GuiGraphics {
             return this.stack.peekLast();
         }
 
-        @Nullable
-        public ScreenRectangle peek() {
+        public @Nullable ScreenRectangle peek() {
             return this.stack.peekLast();
         }
 

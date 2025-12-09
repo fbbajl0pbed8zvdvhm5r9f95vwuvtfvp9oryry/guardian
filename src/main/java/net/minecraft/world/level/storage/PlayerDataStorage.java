@@ -6,16 +6,15 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.ZonedDateTime;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
@@ -24,7 +23,6 @@ public class PlayerDataStorage {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final File playerDir;
     protected final DataFixer fixerUpper;
-    private static final DateTimeFormatter FORMATTER = FileNameDateFormatter.create();
 
     public PlayerDataStorage(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer fixerUpper) {
         this.fixerUpper = fixerUpper;
@@ -52,7 +50,7 @@ public class PlayerDataStorage {
         Path path = this.playerDir.toPath();
         String string = nameAndId.id().toString();
         Path path2 = path.resolve(string + suffix);
-        Path path3 = path.resolve(string + "_corrupted_" + LocalDateTime.now().format(FORMATTER) + suffix);
+        Path path3 = path.resolve(string + "_corrupted_" + ZonedDateTime.now().format(FileNameDateFormatter.FORMATTER) + suffix);
         if (Files.isRegularFile(path2)) {
             try {
                 Files.copy(path2, path3, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
@@ -63,7 +61,7 @@ public class PlayerDataStorage {
     }
 
     private Optional<CompoundTag> load(NameAndId nameAndId, String suffix) {
-        File file = new File(this.playerDir, nameAndId.id().toString() + suffix);
+        File file = new File(this.playerDir, nameAndId.id() + suffix);
         if (file.exists() && file.isFile()) {
             try {
                 return Optional.of(NbtIo.readCompressed(file.toPath(), NbtAccounter.unlimitedHeap()));
@@ -82,7 +80,7 @@ public class PlayerDataStorage {
         }
 
         return optional.or(() -> this.load(nameAndId, ".dat_old")).map(compoundTag -> {
-            int i = NbtUtils.getDataVersion(compoundTag, -1);
+            int i = NbtUtils.getDataVersion(compoundTag);
             return DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, compoundTag, i);
         });
     }

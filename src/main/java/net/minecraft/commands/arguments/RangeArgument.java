@@ -6,7 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.Collection;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 
 public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T> {
@@ -28,8 +28,8 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
             return context.getArgument(name, MinMaxBounds.Doubles.class);
         }
 
-        public MinMaxBounds.Doubles parse(StringReader reader) throws CommandSyntaxException {
-            return MinMaxBounds.Doubles.fromReader(reader);
+        public MinMaxBounds.Doubles parse(StringReader stringReader) throws CommandSyntaxException {
+            return MinMaxBounds.Doubles.fromReader(stringReader);
         }
 
         @Override
@@ -45,8 +45,8 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
             return context.getArgument(name, MinMaxBounds.Ints.class);
         }
 
-        public MinMaxBounds.Ints parse(StringReader reader) throws CommandSyntaxException {
-            return MinMaxBounds.Ints.fromReader(reader);
+        public MinMaxBounds.Ints parse(StringReader stringReader) throws CommandSyntaxException {
+            return MinMaxBounds.Ints.fromReader(stringReader);
         }
 
         @Override

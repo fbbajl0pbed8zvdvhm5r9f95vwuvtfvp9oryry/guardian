@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -8,8 +9,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +18,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -28,31 +29,29 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 @Environment(EnvType.CLIENT)
 public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> {
-    private static final ResourceLocation[] ENABLED_LEVEL_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_1"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_2"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_3")
+    private static final Identifier[] ENABLED_LEVEL_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("container/enchanting_table/level_1"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_2"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_3")
     };
-    private static final ResourceLocation[] DISABLED_LEVEL_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_1_disabled"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_2_disabled"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_3_disabled")
+    private static final Identifier[] DISABLED_LEVEL_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("container/enchanting_table/level_1_disabled"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_2_disabled"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_3_disabled")
     };
-    private static final ResourceLocation ENCHANTMENT_SLOT_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace(
-        "container/enchanting_table/enchantment_slot_disabled"
-    );
-    private static final ResourceLocation ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace(
+    private static final Identifier ENCHANTMENT_SLOT_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot_disabled");
+    private static final Identifier ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace(
         "container/enchanting_table/enchantment_slot_highlighted"
     );
-    private static final ResourceLocation ENCHANTMENT_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/enchanting_table/enchantment_slot");
+    private static final Identifier ENCHANTMENT_SLOT_SPRITE = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot");
     /**
      * The ResourceLocation containing the Enchantment GUI texture location
      */
-    private static final ResourceLocation ENCHANTING_TABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/enchanting_table.png");
+    private static final Identifier ENCHANTING_TABLE_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/enchanting_table.png");
     /**
      * The ResourceLocation containing the texture for the Book rendered above the enchantment table
      */
-    private static final ResourceLocation ENCHANTING_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enchanting_table_book.png");
+    private static final Identifier ENCHANTING_BOOK_LOCATION = Identifier.withDefaultNamespace("textures/entity/enchanting_table_book.png");
     /**
      * A Random instance for use with the enchantment gui
      */
@@ -130,6 +129,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                     int s = mouseY - (j + 14 + 19 * l);
                     if (r >= 0 && s >= 0 && r < 108 && s < 19) {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, m, j + 14 + 19 * l, 108, 19);
+                        guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
                         q = -128;
                     } else {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_SPRITE, m, j + 14 + 19 * l, 108, 19);
@@ -174,7 +174,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             if (!optional.isEmpty()) {
                 int l = this.menu.levelClue[j];
                 int m = j + 1;
-                if (this.isHovering(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0 && optional != null) {
+                if (this.isHovering(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0) {
                     List<Component> list = Lists.newArrayList();
                     list.add(Component.translatable("container.enchant.clue", Enchantment.getFullname(optional.get(), l)).withStyle(ChatFormatting.WHITE));
                     if (!bl) {
@@ -225,6 +225,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         for (int i = 0; i < 3; i++) {
             if (this.menu.costs[i] != 0) {
                 bl = true;
+                break;
             }
         }
 

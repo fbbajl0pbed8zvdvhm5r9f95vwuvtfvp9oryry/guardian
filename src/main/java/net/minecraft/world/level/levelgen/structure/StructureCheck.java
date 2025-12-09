@@ -12,16 +12,17 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.visitors.CollectFields;
 import net.minecraft.nbt.visitors.FieldSelector;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -29,10 +30,11 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.storage.ChunkScanAccess;
-import net.minecraft.world.level.chunk.storage.ChunkStorage;
+import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructureCheck {
@@ -114,8 +116,7 @@ public class StructureCheck {
             .isPresent();
     }
 
-    @Nullable
-    private StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, Structure structure, boolean skipKnownStructures, long packedChunkPos) {
+    private @Nullable StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, Structure structure, boolean skipKnownStructures, long packedChunkPos) {
         CollectFields collectFields = new CollectFields(
             new FieldSelector(IntTag.TYPE, "DataVersion"),
             new FieldSelector("Level", "Structures", CompoundTag.TYPE, "Starts"),
@@ -132,12 +133,14 @@ public class StructureCheck {
         if (!(collectFields.getResult() instanceof CompoundTag compoundTag)) {
             return null;
         } else {
-            int i = ChunkStorage.getVersion(compoundTag);
+            int i = NbtUtils.getDataVersion(compoundTag);
             if (i <= 1493) {
                 return StructureCheckResult.CHUNK_LOAD_NEEDED;
             }
 
-            ChunkStorage.injectDatafixingContext(compoundTag, this.dimension, this.chunkGenerator.getTypeNameForDataFixer());
+            SimpleRegionStorage.injectDatafixingContext(
+                compoundTag, ChunkMap.getChunkDataFixContextTag(this.dimension, this.chunkGenerator.getTypeNameForDataFixer())
+            );
 
             CompoundTag compoundTag2;
             try {
@@ -157,8 +160,7 @@ public class StructureCheck {
         }
     }
 
-    @Nullable
-    private Object2IntMap<Structure> loadStructures(CompoundTag tag) {
+    private @Nullable Object2IntMap<Structure> loadStructures(CompoundTag tag) {
         Optional<CompoundTag> optional = tag.getCompound("structures").flatMap(compoundTagx -> compoundTagx.getCompound("starts"));
         if (optional.isEmpty()) {
             return null;
@@ -172,9 +174,9 @@ public class StructureCheck {
         Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
         Registry<Structure> registry = this.registryAccess.lookupOrThrow(Registries.STRUCTURE);
         compoundTag.forEach((string, tagx) -> {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            if (resourceLocation != null) {
-                Structure structure = registry.getValue(resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            if (identifier != null) {
+                Structure structure = registry.getValue(identifier);
                 if (structure != null) {
                     tagx.asCompound().ifPresent(compoundTagx -> {
                         String stringx = compoundTagx.getStringOr("id", "");

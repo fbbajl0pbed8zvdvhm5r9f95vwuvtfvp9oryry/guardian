@@ -37,7 +37,7 @@ public class LinearPosTest extends PosRuleTest {
     public boolean test(BlockPos localPos, BlockPos relativePos, BlockPos structurePos, RandomSource random) {
         int i = relativePos.distManhattan(structurePos);
         float f = random.nextFloat();
-        return f <= Mth.clampedLerp(this.minChance, this.maxChance, Mth.inverseLerp(i, this.minDist, this.maxDist));
+        return f <= Mth.clampedLerp(Mth.inverseLerp(i, this.minDist, this.maxDist), this.minChance, this.maxChance);
     }
 
     @Override

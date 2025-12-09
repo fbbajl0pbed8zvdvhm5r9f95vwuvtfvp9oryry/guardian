@@ -1,21 +1,17 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.Shapes;
 
 @Environment(EnvType.CLIENT)
 public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -33,66 +29,31 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
+        this.forEachListener(debugValueAccess, (vec3, i) -> {
+            double d = i * 2.0;
+            Gizmos.cuboid(AABB.ofSize(vec3, d, d, d), GizmoStyle.fill(ARGB.colorFromFloat(0.35F, 1.0F, 1.0F, 0.0F)));
+        });
         this.forEachListener(
             debugValueAccess,
-            (vec3, i) -> {
-                double g = i * 2.0;
-                DebugRenderer.renderVoxelShape(
-                    poseStack, vertexConsumer, Shapes.create(AABB.ofSize(vec3, g, g, g)), -camX, -camY, -camZ, 1.0F, 1.0F, 0.0F, 0.35F, true
-                );
-            }
+            (vec3, i) -> Gizmos.cuboid(AABB.ofSize(vec3, 0.5, 1.0, 0.5).move(0.0, 0.5, 0.0), GizmoStyle.fill(ARGB.colorFromFloat(0.35F, 1.0F, 1.0F, 0.0F)))
         );
-        VertexConsumer vertexConsumer2 = bufferSource.getBuffer(RenderType.debugFilledBox());
-        this.forEachListener(
-            debugValueAccess,
-            (vec3, i) -> ShapeRenderer.addChainedFilledBoxVertices(
-                poseStack,
-                vertexConsumer2,
-                vec3.x() - 0.25 - camX,
-                vec3.y() - camY,
-                vec3.z() - 0.25 - camZ,
-                vec3.x() + 0.25 - camX,
-                vec3.y() - camY + 1.0,
-                vec3.z() + 0.25 - camZ,
-                1.0F,
-                1.0F,
-                0.0F,
-                0.35F
-            )
-        );
-        this.forEachListener(
-            debugValueAccess,
-            (vec3, i) -> {
-                DebugRenderer.renderFloatingText(poseStack, bufferSource, "Listener Origin", vec3.x(), vec3.y() + 1.8F, vec3.z(), -1, 0.025F);
-                DebugRenderer.renderFloatingText(
-                    poseStack, bufferSource, BlockPos.containing(vec3).toString(), vec3.x(), vec3.y() + 1.5, vec3.z(), -6959665, 0.025F
-                );
-            }
-        );
+        this.forEachListener(debugValueAccess, (vec3, i) -> {
+            Gizmos.billboardText("Listener Origin", vec3.add(0.0, 1.8, 0.0), TextGizmo.Style.whiteAndCentered().withScale(0.4F));
+            Gizmos.billboardText(BlockPos.containing(vec3).toString(), vec3.add(0.0, 1.5, 0.0), TextGizmo.Style.forColorAndCentered(-6959665).withScale(0.4F));
+        });
         debugValueAccess.forEachEvent(
             DebugSubscriptions.GAME_EVENTS,
             (debugGameEventInfo, i, j) -> {
                 Vec3 vec3 = debugGameEventInfo.pos();
                 double d = 0.4;
                 AABB aABB = AABB.ofSize(vec3.add(0.0, 0.5, 0.0), 0.4, 0.9, 0.4);
-                renderFilledBox(poseStack, bufferSource, aABB, 1.0F, 1.0F, 1.0F, 0.2F);
-                DebugRenderer.renderFloatingText(
-                    poseStack, bufferSource, debugGameEventInfo.event().getRegisteredName(), vec3.x, vec3.y + 0.85F, vec3.z, -7564911, 0.0075F
+                Gizmos.cuboid(aABB, GizmoStyle.fill(ARGB.colorFromFloat(0.2F, 1.0F, 1.0F, 1.0F)));
+                Gizmos.billboardText(
+                    debugGameEventInfo.event().getRegisteredName(), vec3.add(0.0, 0.85, 0.0), TextGizmo.Style.forColorAndCentered(-7564911).withScale(0.12F)
                 );
             }
         );
-    }
-
-    private static void renderFilledBox(PoseStack poseStack, MultiBufferSource buffer, AABB boundingBox, float red, float green, float blue, float alpha) {
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        if (camera.isInitialized()) {
-            Vec3 vec3 = camera.getPosition().reverse();
-            DebugRenderer.renderFilledBox(poseStack, buffer, boundingBox.move(vec3), red, green, blue, alpha);
-        }
     }
 
     @FunctionalInterface

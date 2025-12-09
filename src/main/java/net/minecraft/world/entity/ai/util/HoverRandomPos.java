@@ -1,21 +1,20 @@
 package net.minecraft.world.entity.ai.util;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class HoverRandomPos {
     /**
      * Tries to generate a random position a couple different ways, and if failing, sees if swimming vertically is an option.
      */
-    @Nullable
-    public static Vec3 getPos(PathfinderMob mob, int radius, int yRange, double x, double z, float amplifier, int maxSwimUp, int minSwimUp) {
+    public static @Nullable Vec3 getPos(PathfinderMob mob, int radius, int yRange, double x, double z, float amplifier, int maxSwimUp, int minSwimUp) {
         boolean bl = GoalUtils.mobRestricted(mob, radius);
         return RandomPos.generateRandomPos(
             mob,
             () -> {
-                BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(mob.getRandom(), radius, yRange, 0, x, z, amplifier);
+                BlockPos blockPos = RandomPos.generateRandomDirectionWithinRadians(mob.getRandom(), 0.0, radius, yRange, 0, x, z, amplifier);
                 if (blockPos == null) {
                     return null;
                 }

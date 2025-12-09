@@ -11,7 +11,6 @@ import com.mojang.logging.LogUtils;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -24,14 +23,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CloneCommands {
@@ -46,7 +46,7 @@ public class CloneCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("clone")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(beginEndDestinationAndModeSuffix(context, commandContext -> commandContext.getSource().getLevel()))
                 .then(
                     Commands.literal("from")
@@ -225,7 +225,7 @@ public class CloneCommands {
         }
 
         int i = boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
-        int j = source.getLevel().getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = source.getLevel().getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
         if (i > j) {
             throw ERROR_AREA_TOO_LARGE.create(j, i);
         }
@@ -355,7 +355,7 @@ public class CloneCommands {
     record CloneBlockEntityInfo(CompoundTag tag, DataComponentMap components) {
     }
 
-    record CloneBlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommands.CloneBlockEntityInfo blockEntityInfo, BlockState previousStateAtDestination) {
+    record CloneBlockInfo(BlockPos pos, BlockState state, CloneCommands.@Nullable CloneBlockEntityInfo blockEntityInfo, BlockState previousStateAtDestination) {
     }
 
     record DimensionAndPosition(ServerLevel dimension, BlockPos position) {

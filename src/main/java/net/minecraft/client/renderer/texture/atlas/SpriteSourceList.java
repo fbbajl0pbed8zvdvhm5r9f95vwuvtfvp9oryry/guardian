@@ -13,14 +13,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.StrictJsonParser;
@@ -36,23 +34,23 @@ public class SpriteSourceList {
         this.sources = sources;
     }
 
-    public List<Function<SpriteResourceLoader, SpriteContents>> list(ResourceManager resourceManager) {
-        final Map<ResourceLocation, SpriteSource.SpriteSupplier> map = new HashMap<>();
+    public List<SpriteSource.Loader> list(ResourceManager resourceManager) {
+        final Map<Identifier, SpriteSource.DiscardableLoader> map = new HashMap<>();
         SpriteSource.Output output = new SpriteSource.Output() {
             @Override
-            public void add(ResourceLocation location, SpriteSource.SpriteSupplier sprite) {
-                SpriteSource.SpriteSupplier spriteSupplier = map.put(location, sprite);
-                if (spriteSupplier != null) {
-                    spriteSupplier.discard();
+            public void add(Identifier location, SpriteSource.DiscardableLoader loader) {
+                SpriteSource.DiscardableLoader discardableLoader = map.put(location, loader);
+                if (discardableLoader != null) {
+                    discardableLoader.discard();
                 }
             }
 
             @Override
-            public void removeAll(Predicate<ResourceLocation> predicate) {
-                Iterator<Entry<ResourceLocation, SpriteSource.SpriteSupplier>> iterator = map.entrySet().iterator();
+            public void removeAll(Predicate<Identifier> predicate) {
+                Iterator<Entry<Identifier, SpriteSource.DiscardableLoader>> iterator = map.entrySet().iterator();
 
                 while (iterator.hasNext()) {
-                    Entry<ResourceLocation, SpriteSource.SpriteSupplier> entry = iterator.next();
+                    Entry<Identifier, SpriteSource.DiscardableLoader> entry = iterator.next();
                     if (predicate.test(entry.getKey())) {
                         entry.getValue().discard();
                         iterator.remove();
@@ -61,22 +59,22 @@ public class SpriteSourceList {
             }
         };
         this.sources.forEach(spriteSource -> spriteSource.run(resourceManager, output));
-        Builder<Function<SpriteResourceLoader, SpriteContents>> builder = ImmutableList.builder();
+        Builder<SpriteSource.Loader> builder = ImmutableList.builder();
         builder.add(spriteResourceLoader -> MissingTextureAtlasSprite.create());
         builder.addAll(map.values());
         return builder.build();
     }
 
-    public static SpriteSourceList load(ResourceManager resourceManager, ResourceLocation sprite) {
-        ResourceLocation resourceLocation = ATLAS_INFO_CONVERTER.idToFile(sprite);
+    public static SpriteSourceList load(ResourceManager resourceManager, Identifier sprite) {
+        Identifier identifier = ATLAS_INFO_CONVERTER.idToFile(sprite);
         List<SpriteSource> list = new ArrayList<>();
 
-        for (Resource resource : resourceManager.getResourceStack(resourceLocation)) {
+        for (Resource resource : resourceManager.getResourceStack(identifier)) {
             try (BufferedReader bufferedReader = resource.openAsReader()) {
                 Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, StrictJsonParser.parse(bufferedReader));
                 list.addAll(SpriteSources.FILE_CODEC.parse(dynamic).getOrThrow());
             } catch (Exception exception) {
-                LOGGER.error("Failed to parse atlas definition {} in pack {}", resourceLocation, resource.sourcePackId(), exception);
+                LOGGER.error("Failed to parse atlas definition {} in pack {}", identifier, resource.sourcePackId(), exception);
             }
         }
 

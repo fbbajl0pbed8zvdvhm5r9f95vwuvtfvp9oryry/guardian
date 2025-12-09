@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -28,6 +27,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TabNavigationBar extends AbstractContainerEventHandler implements Renderable, NarratableEntry {
@@ -99,9 +99,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
      * <p>
      * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
      */
-    @Nullable
     @Override
-    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent event) {
         if (!this.isFocused()) {
             TabButton tabButton = this.currentTabButton();
             if (tabButton != null) {
@@ -245,7 +244,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     @Override
     public boolean keyPressed(KeyEvent event) {
-        if (event.hasControlDown()) {
+        if (event.hasControlDownWithQuirk()) {
             int i = this.getNextTabIndex(event);
             if (i != -1) {
                 this.selectTab(Mth.clamp(i, 0, this.tabs.size() - 1), true);
@@ -289,8 +288,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
      * <p>
      * @return the current tab button, or null if no current tab is set.
      */
-    @Nullable
-    private TabButton currentTabButton() {
+    private @Nullable TabButton currentTabButton() {
         int i = this.currentTabIndex();
         return i != -1 ? this.tabButtons.get(i) : null;
     }

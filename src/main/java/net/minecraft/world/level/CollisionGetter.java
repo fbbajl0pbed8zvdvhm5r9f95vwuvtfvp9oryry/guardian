@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -17,12 +16,12 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public interface CollisionGetter extends BlockGetter {
     WorldBorder getWorldBorder();
 
-    @Nullable
-    BlockGetter getChunkForCollisions(int chunkX, int chunkZ);
+    @Nullable BlockGetter getChunkForCollisions(int chunkX, int chunkZ);
 
     default boolean isUnobstructed(@Nullable Entity entity, VoxelShape shape) {
         return true;
@@ -50,32 +49,36 @@ public interface CollisionGetter extends BlockGetter {
     }
 
     default boolean noCollision(@Nullable Entity entity, AABB collisionBox, boolean checkLiquid) {
-        for (VoxelShape voxelShape : checkLiquid ? this.getBlockAndLiquidCollisions(entity, collisionBox) : this.getBlockCollisions(entity, collisionBox)) {
-            if (!voxelShape.isEmpty()) {
-                return false;
-            }
-        }
-
-        if (!this.getEntityCollisions(entity, collisionBox).isEmpty()) {
-            return false;
-        }
-
-        if (entity == null) {
-            return true;
-        }
-
-        VoxelShape voxelShape2 = this.borderCollision(entity, collisionBox);
-        return voxelShape2 == null || !Shapes.joinIsNotEmpty(voxelShape2, Shapes.create(collisionBox), BooleanOp.AND);
+        return this.noBlockCollision(entity, collisionBox, checkLiquid)
+            && this.noEntityCollision(entity, collisionBox)
+            && this.noBorderCollision(entity, collisionBox);
     }
 
     default boolean noBlockCollision(@Nullable Entity entity, AABB boundingBox) {
-        for (VoxelShape voxelShape : this.getBlockCollisions(entity, boundingBox)) {
+        return this.noBlockCollision(entity, boundingBox, false);
+    }
+
+    default boolean noBlockCollision(@Nullable Entity entity, AABB boundingBox, boolean checkLiquid) {
+        for (VoxelShape voxelShape : checkLiquid ? this.getBlockAndLiquidCollisions(entity, boundingBox) : this.getBlockCollisions(entity, boundingBox)) {
             if (!voxelShape.isEmpty()) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    default boolean noEntityCollision(@Nullable Entity entity, AABB boundIngBox) {
+        return this.getEntityCollisions(entity, boundIngBox).isEmpty();
+    }
+
+    default boolean noBorderCollision(@Nullable Entity entity, AABB boundingBox) {
+        if (entity == null) {
+            return true;
+        }
+
+        VoxelShape voxelShape = this.borderCollision(entity, boundingBox);
+        return voxelShape == null || !Shapes.joinIsNotEmpty(voxelShape, Shapes.create(boundingBox), BooleanOp.AND);
     }
 
     List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB collisionBox);
@@ -106,8 +109,7 @@ public interface CollisionGetter extends BlockGetter {
         return () -> new BlockCollisions<>(this, context, collisionBox, false, (mutableBlockPos, voxelShape) -> voxelShape);
     }
 
-    @Nullable
-    private VoxelShape borderCollision(Entity entity, AABB box) {
+    private @Nullable VoxelShape borderCollision(Entity entity, AABB box) {
         WorldBorder worldBorder = this.getWorldBorder();
         return worldBorder.isInsideCloseToBorder(entity, box) ? worldBorder.getCollisionShape() : null;
     }

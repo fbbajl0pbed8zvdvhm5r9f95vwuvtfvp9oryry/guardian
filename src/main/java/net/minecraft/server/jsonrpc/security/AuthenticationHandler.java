@@ -1,31 +1,40 @@
 package net.minecraft.server.jsonrpc.security;
 
+import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import io.netty.buffer.Unpooled;
+import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
-import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.channel.ChannelPromise;
 import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.handler.codec.http.DefaultFullHttpResponse;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpRequest;
+import io.netty.handler.codec.http.HttpResponse;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpVersion;
 import io.netty.util.AttributeKey;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Sharable
-public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
+public class AuthenticationHandler extends ChannelDuplexHandler {
     private final Logger LOGGER = LogUtils.getLogger();
     private static final AttributeKey<Boolean> AUTHENTICATED_KEY = AttributeKey.valueOf("authenticated");
-    public static final String AUTH_HEADER = "Authorization";
+    private static final AttributeKey<Boolean> ATTR_WEBSOCKET_ALLOWED = AttributeKey.valueOf("websocket_auth_allowed");
+    private static final String SUBPROTOCOL_VALUE = "minecraft-v1";
+    private static final String SUBPROTOCOL_HEADER_PREFIX = "minecraft-v1,";
     public static final String BEARER_PREFIX = "Bearer ";
     private final SecurityConfig securityConfig;
+    private final Set<String> allowedOrigins;
 
-    public AuthenticationHandler(SecurityConfig securityConfig) {
+    public AuthenticationHandler(SecurityConfig securityConfig, String allowedOrigins) {
         this.securityConfig = securityConfig;
+        this.allowedOrigins = Sets.newHashSet(allowedOrigins.split(","));
     }
 
     @Override
@@ -41,6 +50,9 @@ public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
             }
 
             context.channel().attr(AUTHENTICATED_KEY).set(true);
+            if (securityCheckResult.isTokenSentInSecWebsocketProtocol()) {
+                context.channel().attr(ATTR_WEBSOCKET_ALLOWED).set(Boolean.TRUE);
+            }
         }
 
         Boolean boolean_ = context.channel().attr(AUTHENTICATED_KEY).get();
@@ -52,32 +64,63 @@ public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
         }
     }
 
-    private AuthenticationHandler.SecurityCheckResult performSecurityChecks(HttpRequest request) {
-        return !this.validateAuthentication(request)
-            ? AuthenticationHandler.SecurityCheckResult.denied("Invalid or missing API key")
-            : AuthenticationHandler.SecurityCheckResult.allowed();
+    @Override
+    public void write(ChannelHandlerContext context, Object message, ChannelPromise promise) throws Exception {
+        if (message instanceof HttpResponse httpResponse
+            && httpResponse.status().code() == HttpResponseStatus.SWITCHING_PROTOCOLS.code()
+            && context.channel().attr(ATTR_WEBSOCKET_ALLOWED).get() != null
+            && context.channel().attr(ATTR_WEBSOCKET_ALLOWED).get().equals(Boolean.TRUE)) {
+            httpResponse.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, "minecraft-v1");
+        }
+
+        super.write(context, message, promise);
     }
 
-    private boolean validateAuthentication(HttpRequest request) {
-        String string = request.headers().get("Authorization");
-        if (string == null || string.trim().isEmpty()) {
-            return false;
-        } else if (string.startsWith("Bearer ")) {
-            String string2 = string.substring("Bearer ".length()).trim();
-            return this.isValidApiKey(string2);
-        } else {
-            return false;
+    private AuthenticationHandler.SecurityCheckResult performSecurityChecks(HttpRequest request) {
+        String string = this.parseTokenInAuthorizationHeader(request);
+        if (string != null) {
+            return this.isValidApiKey(string)
+                ? AuthenticationHandler.SecurityCheckResult.allowed()
+                : AuthenticationHandler.SecurityCheckResult.denied("Invalid API key");
         }
+
+        String string2 = this.parseTokenInSecWebsocketProtocolHeader(request);
+        if (string2 != null) {
+            if (!this.isAllowedOriginHeader(request)) {
+                return AuthenticationHandler.SecurityCheckResult.denied("Origin Not Allowed");
+            } else {
+                return this.isValidApiKey(string2)
+                    ? AuthenticationHandler.SecurityCheckResult.allowed(true)
+                    : AuthenticationHandler.SecurityCheckResult.denied("Invalid API key");
+            }
+        } else {
+            return AuthenticationHandler.SecurityCheckResult.denied("Missing API key");
+        }
+    }
+
+    private boolean isAllowedOriginHeader(HttpRequest request) {
+        String string = request.headers().get(HttpHeaderNames.ORIGIN);
+        return string != null && !string.isEmpty() ? this.allowedOrigins.contains(string) : false;
+    }
+
+    private @Nullable String parseTokenInAuthorizationHeader(HttpRequest request) {
+        String string = request.headers().get(HttpHeaderNames.AUTHORIZATION);
+        return string != null && string.startsWith("Bearer ") ? string.substring("Bearer ".length()).trim() : null;
+    }
+
+    private @Nullable String parseTokenInSecWebsocketProtocolHeader(HttpRequest request) {
+        String string = request.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
+        return string != null && string.startsWith("minecraft-v1,") ? string.substring("minecraft-v1,".length()).trim() : null;
     }
 
     public boolean isValidApiKey(String apiKey) {
-        if (apiKey != null && !apiKey.isEmpty()) {
-            byte[] bs = apiKey.getBytes(StandardCharsets.UTF_8);
-            byte[] cs = this.securityConfig.secretKey().getBytes(StandardCharsets.UTF_8);
-            return MessageDigest.isEqual(bs, cs);
-        } else {
+        if (apiKey.isEmpty()) {
             return false;
         }
+
+        byte[] bs = apiKey.getBytes(StandardCharsets.UTF_8);
+        byte[] cs = this.securityConfig.secretKey().getBytes(StandardCharsets.UTF_8);
+        return MessageDigest.isEqual(bs, cs);
     }
 
     private String getClientIp(ChannelHandlerContext context) {
@@ -100,18 +143,24 @@ public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
     static class SecurityCheckResult {
         private final boolean allowed;
         private final String reason;
+        private final boolean tokenSentInSecWebsocketProtocol;
 
-        private SecurityCheckResult(boolean allowed, String reason) {
+        private SecurityCheckResult(boolean allowed, String reason, boolean tokenSentInSecWebsocketProtocol) {
             this.allowed = allowed;
             this.reason = reason;
+            this.tokenSentInSecWebsocketProtocol = tokenSentInSecWebsocketProtocol;
         }
 
         public static AuthenticationHandler.SecurityCheckResult allowed() {
-            return new AuthenticationHandler.SecurityCheckResult(true, null);
+            return new AuthenticationHandler.SecurityCheckResult(true, null, false);
+        }
+
+        public static AuthenticationHandler.SecurityCheckResult allowed(boolean tokenSentInSecWebsocketProtocol) {
+            return new AuthenticationHandler.SecurityCheckResult(true, null, tokenSentInSecWebsocketProtocol);
         }
 
         public static AuthenticationHandler.SecurityCheckResult denied(String reason) {
-            return new AuthenticationHandler.SecurityCheckResult(false, reason);
+            return new AuthenticationHandler.SecurityCheckResult(false, reason, false);
         }
 
         public boolean isAllowed() {
@@ -120,6 +169,10 @@ public class AuthenticationHandler extends ChannelInboundHandlerAdapter {
 
         public String getReason() {
             return this.reason;
+        }
+
+        public boolean isTokenSentInSecWebsocketProtocol() {
+            return this.tokenSentInSecWebsocketProtocol;
         }
     }
 }

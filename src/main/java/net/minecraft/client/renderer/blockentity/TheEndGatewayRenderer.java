@@ -1,24 +1,25 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.EndGatewayRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.TheEndGatewayBlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatewayBlockEntity, EndGatewayRenderState> {
-    private static final ResourceLocation BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/end_gateway_beam.png");
+    private static final Identifier BEAM_LOCATION = Identifier.withDefaultNamespace("textures/entity/end_gateway_beam.png");
 
     public EndGatewayRenderState createRenderState() {
         return new EndGatewayRenderState();
@@ -29,7 +30,7 @@ public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatew
         EndGatewayRenderState endGatewayRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         super.extractRenderState(theEndGatewayBlockEntity, endGatewayRenderState, f, vec3, crumblingOverlay);
         Level level = theEndGatewayBlockEntity.getLevel();
@@ -84,7 +85,7 @@ public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatew
 
     @Override
     protected RenderType renderType() {
-        return RenderType.endGateway();
+        return RenderTypes.endGateway();
     }
 
     @Override

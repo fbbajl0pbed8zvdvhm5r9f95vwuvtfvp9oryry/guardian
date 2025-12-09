@@ -24,10 +24,11 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
@@ -37,8 +38,9 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.entity.schedule.Schedule;
+import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Brain<E extends LivingEntity> {
@@ -48,7 +50,7 @@ public class Brain<E extends LivingEntity> {
     private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
     private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
     private final Map<Integer, Map<Activity, Set<BehaviorControl<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
-    private Schedule schedule = Schedule.EMPTY;
+    private @Nullable EnvironmentAttribute<Activity> schedule;
     private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements = Maps.newHashMap();
     private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped = Maps.newHashMap();
     private Set<Activity> coreActivities = Sets.newHashSet();
@@ -76,7 +78,7 @@ public class Brain<E extends LivingEntity> {
                                     .map(codec -> BuiltInRegistries.MEMORY_MODULE_TYPE.getKey((MemoryModuleType<?>)memoryModuleType))
                                     .stream()
                             )
-                            .map(resourceLocation -> ops.createString(resourceLocation.toString()));
+                            .map(identifier -> ops.createString(identifier.toString()));
                     }
 
                     @Override
@@ -91,14 +93,14 @@ public class Brain<E extends LivingEntity> {
                                     DataResult<? extends Brain.MemoryValue<?>> dataResult2 = dataResult.flatMap(
                                         memoryModuleType -> this.captureRead((MemoryModuleType<T>)memoryModuleType, ops, (T)pair.getSecond())
                                     );
-                                    mutableObject.setValue(mutableObject.getValue().apply2(Builder::add, dataResult2));
+                                    mutableObject.setValue(mutableObject.get().apply2(Builder::add, dataResult2));
                                 }
                             );
-                        ImmutableList<Brain.MemoryValue<?>> immutableList = mutableObjectx.getValue()
+                        ImmutableList<Brain.MemoryValue<?>> immutableList = mutableObjectx.get()
                             .resultOrPartial(Brain.LOGGER::error)
                             .map(Builder::build)
                             .orElseGet(ImmutableList::of);
-                        return DataResult.success(new Brain<>(memoryTypes, sensorTypes, immutableList, mutableObject::getValue));
+                        return DataResult.success(new Brain<>(memoryTypes, sensorTypes, immutableList, mutableObject));
                     }
 
                     private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(MemoryModuleType<U> memoryModuleType, DynamicOps<T> dynamicOps, T object) {
@@ -117,7 +119,7 @@ public class Brain<E extends LivingEntity> {
                 .fieldOf("memories")
                 .codec()
         );
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public Brain(
@@ -198,8 +200,7 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    @Nullable
-    public <U> Optional<U> getMemoryInternal(MemoryModuleType<U> type) {
+    public <U> @Nullable Optional<U> getMemoryInternal(MemoryModuleType<U> type) {
         Optional<? extends ExpirableValue<?>> optional = this.memories.get(type);
         return optional == null ? null : optional.map(ExpirableValue::getValue);
     }
@@ -228,12 +229,8 @@ public class Brain<E extends LivingEntity> {
                 || memoryStatus == MemoryStatus.VALUE_ABSENT && optional.isEmpty();
     }
 
-    public Schedule getSchedule() {
-        return this.schedule;
-    }
-
-    public void setSchedule(Schedule newSchedule) {
-        this.schedule = newSchedule;
+    public void setSchedule(EnvironmentAttribute<Activity> schedule) {
+        this.schedule = schedule;
     }
 
     public void setCoreActivities(Set<Activity> newActivities) {
@@ -308,10 +305,10 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    public void updateActivityFromSchedule(long dayTime, long gameTime) {
-        if (gameTime - this.lastScheduleUpdate > 20L) {
-            this.lastScheduleUpdate = gameTime;
-            Activity activity = this.getSchedule().getActivityAt((int)(dayTime % 24000L));
+    public void updateActivityFromSchedule(EnvironmentAttributeSystem attributes, long time, Vec3 pos) {
+        if (time - this.lastScheduleUpdate > 20L) {
+            this.lastScheduleUpdate = time;
+            Activity activity = this.schedule != null ? attributes.getValue(this.schedule, pos) : Activity.IDLE;
             if (!this.activeActivities.contains(activity)) {
                 this.setActiveActivityIfPossible(activity);
             }

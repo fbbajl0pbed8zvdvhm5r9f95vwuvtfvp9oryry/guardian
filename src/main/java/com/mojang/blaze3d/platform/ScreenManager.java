@@ -4,9 +4,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWMonitorCallback;
@@ -41,13 +41,11 @@ public class ScreenManager {
         }
     }
 
-    @Nullable
-    public Monitor getMonitor(long monitorID) {
+    public @Nullable Monitor getMonitor(long monitorID) {
         return this.monitors.get(monitorID);
     }
 
-    @Nullable
-    public Monitor findBestMonitor(Window window) {
+    public @Nullable Monitor findBestMonitor(Window window) {
         long l = GLFW.glfwGetWindowMonitor(window.handle());
         if (l != 0L) {
             return this.getMonitor(l);

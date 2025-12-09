@@ -8,10 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PopupScreen;
@@ -19,8 +17,10 @@ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.LenientJsonParser;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -97,12 +97,11 @@ public class RealmsNotification {
         private static final String URL_BUTTON = "urlButton";
         private final RealmsText title;
         private final RealmsText message;
-        private final ResourceLocation image;
-        @Nullable
-        private final RealmsNotification.UrlButton urlButton;
+        private final Identifier image;
+        private final RealmsNotification.@Nullable UrlButton urlButton;
 
         private InfoPopup(
-            RealmsNotification notification, RealmsText title, RealmsText message, ResourceLocation image, @Nullable RealmsNotification.UrlButton urlButton
+            RealmsNotification notification, RealmsText title, RealmsText message, Identifier image, RealmsNotification.@Nullable UrlButton urlButton
         ) {
             super(notification.uuid, notification.dismissable, notification.seen, notification.type);
             this.title = title;
@@ -114,13 +113,12 @@ public class RealmsNotification {
         public static RealmsNotification.InfoPopup parse(RealmsNotification notification, JsonObject json) {
             RealmsText realmsText = JsonUtils.getRequired("title", json, RealmsText::parse);
             RealmsText realmsText2 = JsonUtils.getRequired("message", json, RealmsText::parse);
-            ResourceLocation resourceLocation = ResourceLocation.parse(JsonUtils.getRequiredString("image", json));
+            Identifier identifier = Identifier.parse(JsonUtils.getRequiredString("image", json));
             RealmsNotification.UrlButton urlButton = JsonUtils.getOptional("urlButton", json, RealmsNotification.UrlButton::parse);
-            return new RealmsNotification.InfoPopup(notification, realmsText, realmsText2, resourceLocation, urlButton);
+            return new RealmsNotification.InfoPopup(notification, realmsText, realmsText2, identifier, urlButton);
         }
 
-        @Nullable
-        public PopupScreen buildScreen(Screen backgroundScreen, Consumer<UUID> uuidOutput) {
+        public @Nullable PopupScreen buildScreen(Screen backgroundScreen, Consumer<UUID> uuidOutput) {
             Component component = this.title.createComponent();
             if (component == null) {
                 RealmsNotification.LOGGER.warn("Realms info popup had title with no available translation: {}", this.title);

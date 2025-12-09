@@ -4,16 +4,15 @@ import com.mojang.logging.LogUtils;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.Signer;
 import net.minecraft.world.entity.player.ProfilePublicKey;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SignedMessageChain {
     static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    SignedMessageLink nextLink;
+    @Nullable SignedMessageLink nextLink;
     Instant lastTimeStamp = Instant.EPOCH;
 
     public SignedMessageChain(UUID sender, UUID sessionId) {
@@ -111,8 +110,7 @@ public class SignedMessageChain {
     public interface Encoder {
         SignedMessageChain.Encoder UNSIGNED = body -> null;
 
-        @Nullable
-        MessageSignature pack(SignedMessageBody body);
+        @Nullable MessageSignature pack(SignedMessageBody body);
     }
 }
 

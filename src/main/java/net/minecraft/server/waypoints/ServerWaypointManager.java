@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.waypoints.WaypointManager;
 import net.minecraft.world.waypoints.WaypointTransmitter;
 
@@ -99,7 +99,7 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
     }
 
     private static boolean isLocatorBarEnabledFor(ServerPlayer player) {
-        return player.level().getServer().getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
+        return player.level().getGameRules().get(GameRules.LOCATOR_BAR);
     }
 
     private void createConnection(ServerPlayer player, WaypointTransmitter waypoint) {

@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +23,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class CocoaBlock extends HorizontalDirectionalBlock implements BonemealableBlock {
     public static final MapCodec<CocoaBlock> CODEC = simpleCodec(CocoaBlock::new);
@@ -69,9 +69,8 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
         return SHAPES.get(state.getValue(AGE)).get(state.getValue(FACING));
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState blockState = this.defaultBlockState();
         LevelReader levelReader = context.getLevel();
         BlockPos blockPos = context.getClickedPos();

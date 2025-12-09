@@ -7,8 +7,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DialogTags;
 
 public class Dialogs {
@@ -19,7 +19,7 @@ public class Dialogs {
     private static final ActionButton DEFAULT_BACK_BUTTON = new ActionButton(new CommonButtonData(CommonComponents.GUI_BACK, 200), Optional.empty());
 
     private static ResourceKey<Dialog> create(String name) {
-        return ResourceKey.create(Registries.DIALOG, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.DIALOG, Identifier.withDefaultNamespace(name));
     }
 
     public static void bootstrap(BootstrapContext<Dialog> context) {

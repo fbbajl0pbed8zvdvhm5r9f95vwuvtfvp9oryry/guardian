@@ -7,8 +7,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ProjectileWeaponItem;
 
 public class MeleeAttack {
     public static <T extends Mob> OneShot<T> create(int attackCooldown) {
@@ -28,7 +26,7 @@ public class MeleeAttack {
                     (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, mob, l) -> {
                         LivingEntity livingEntity = instance.get(memoryAccessor2);
                         if (canAttack.test(mob)
-                            && !isHoldingUsableProjectileWeapon(mob)
+                            && !isHoldingUsableNonMeleeWeapon(mob)
                             && mob.isWithinMeleeAttackRange(livingEntity)
                             && instance.<NearestVisibleLivingEntities>get(memoryAccessor4).contains(livingEntity)) {
                             memoryAccessor.set(new EntityTracker(livingEntity, true));
@@ -44,11 +42,8 @@ public class MeleeAttack {
         );
     }
 
-    private static boolean isHoldingUsableProjectileWeapon(Mob mob) {
-        return mob.isHolding(itemStack -> {
-            Item item = itemStack.getItem();
-            return item instanceof ProjectileWeaponItem && mob.canFireProjectileWeapon((ProjectileWeaponItem)item);
-        });
+    private static boolean isHoldingUsableNonMeleeWeapon(Mob mob) {
+        return mob.isHolding(mob::canUseNonMeleeWeapon);
     }
 }
 

@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -22,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import org.jspecify.annotations.Nullable;
 
 public class BoneMealItem extends Item {
     public static final int GRASS_SPREAD_WIDTH = 3;
@@ -40,9 +40,10 @@ public class BoneMealItem extends Item {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         BlockPos blockPos2 = blockPos.relative(context.getClickedFace());
-        if (growCrop(context.getItemInHand(), level, blockPos)) {
+        ItemStack itemStack = context.getItemInHand();
+        if (growCrop(itemStack, level, blockPos)) {
             if (!level.isClientSide()) {
-                context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                itemStack.causeUseVibration(context.getPlayer(), GameEvent.ITEM_INTERACT_FINISH);
                 level.levelEvent(1505, blockPos, 15);
             }
 
@@ -50,9 +51,9 @@ public class BoneMealItem extends Item {
         } else {
             BlockState blockState = level.getBlockState(blockPos);
             boolean bl = blockState.isFaceSturdy(level, blockPos, context.getClickedFace());
-            if (bl && growWaterPlant(context.getItemInHand(), level, blockPos2, context.getClickedFace())) {
+            if (bl && growWaterPlant(itemStack, level, blockPos2, context.getClickedFace())) {
                 if (!level.isClientSide()) {
-                    context.getPlayer().gameEvent(GameEvent.ITEM_INTERACT_FINISH);
+                    itemStack.causeUseVibration(context.getPlayer(), GameEvent.ITEM_INTERACT_FINISH);
                     level.levelEvent(1505, blockPos2, 15);
                 }
 

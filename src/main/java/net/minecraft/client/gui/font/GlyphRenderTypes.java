@@ -5,19 +5,23 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public record GlyphRenderTypes(RenderType normal, RenderType seeThrough, RenderType polygonOffset, RenderPipeline guiPipeline) {
-    public static GlyphRenderTypes createForIntensityTexture(ResourceLocation id) {
+    public static GlyphRenderTypes createForIntensityTexture(Identifier id) {
         return new GlyphRenderTypes(
-            RenderType.textIntensity(id), RenderType.textIntensitySeeThrough(id), RenderType.textIntensityPolygonOffset(id), RenderPipelines.GUI_TEXT_INTENSITY
+            RenderTypes.textIntensity(id),
+            RenderTypes.textIntensitySeeThrough(id),
+            RenderTypes.textIntensityPolygonOffset(id),
+            RenderPipelines.GUI_TEXT_INTENSITY
         );
     }
 
-    public static GlyphRenderTypes createForColorTexture(ResourceLocation id) {
-        return new GlyphRenderTypes(RenderType.text(id), RenderType.textSeeThrough(id), RenderType.textPolygonOffset(id), RenderPipelines.GUI_TEXT);
+    public static GlyphRenderTypes createForColorTexture(Identifier id) {
+        return new GlyphRenderTypes(RenderTypes.text(id), RenderTypes.textSeeThrough(id), RenderTypes.textPolygonOffset(id), RenderPipelines.GUI_TEXT);
     }
 
     public RenderType select(Font.DisplayMode displayMode) {

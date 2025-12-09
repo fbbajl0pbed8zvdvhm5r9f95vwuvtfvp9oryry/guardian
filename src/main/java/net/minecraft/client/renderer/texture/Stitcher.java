@@ -4,11 +4,11 @@ import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Stitcher<T extends Stitcher.Entry> {
@@ -22,11 +22,13 @@ public class Stitcher<T extends Stitcher.Entry> {
     private int storageY;
     private final int maxWidth;
     private final int maxHeight;
+    private final int padding;
 
-    public Stitcher(int maxWidth, int maxHeight, int mipLevel) {
+    public Stitcher(int maxWidth, int maxHeight, int mipLevel, int padding) {
         this.mipLevel = mipLevel;
         this.maxWidth = maxWidth;
         this.maxHeight = maxHeight;
+        this.padding = 1 << mipLevel << Mth.clamp(padding - 1, 0, 4);
     }
 
     public int getWidth() {
@@ -38,7 +40,11 @@ public class Stitcher<T extends Stitcher.Entry> {
     }
 
     public void registerSprite(T stitcherEntry) {
-        Stitcher.Holder<T> holder = new Stitcher.Holder<>(stitcherEntry, this.mipLevel);
+        Stitcher.Holder<T> holder = new Stitcher.Holder<>(
+            stitcherEntry,
+            smallestFittingMinTexel(stitcherEntry.width() + this.padding * 2, this.mipLevel),
+            smallestFittingMinTexel(stitcherEntry.height() + this.padding * 2, this.mipLevel)
+        );
         this.texturesToBeStitched.add(holder);
     }
 
@@ -55,11 +61,11 @@ public class Stitcher<T extends Stitcher.Entry> {
 
     public void gatherSprites(Stitcher.SpriteLoader<T> loader) {
         for (Stitcher.Region<T> region : this.storage) {
-            region.walk(loader);
+            region.walk(loader, this.padding);
         }
     }
 
-    static int smallestFittingMinTexel(int dimension, int mipLevel) {
+    private static int smallestFittingMinTexel(int dimension, int mipLevel) {
         return (dimension >> mipLevel) + ((dimension & (1 << mipLevel) - 1) == 0 ? 0 : 1) << mipLevel;
     }
 
@@ -127,14 +133,11 @@ public class Stitcher<T extends Stitcher.Entry> {
 
         int height();
 
-        ResourceLocation name();
+        Identifier name();
     }
 
     @Environment(EnvType.CLIENT)
     record Holder<T extends Stitcher.Entry>(T entry, int width, int height) {
-        public Holder(T entry, int mipLevel) {
-            this(entry, Stitcher.smallestFittingMinTexel(entry.width(), mipLevel), Stitcher.smallestFittingMinTexel(entry.height(), mipLevel));
-        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -143,10 +146,8 @@ public class Stitcher<T extends Stitcher.Entry> {
         private final int originY;
         private final int width;
         private final int height;
-        @Nullable
-        private List<Stitcher.Region<T>> subSlots;
-        @Nullable
-        private Stitcher.Holder<T> holder;
+        private @Nullable List<Stitcher.Region<T>> subSlots;
+        private Stitcher.@Nullable Holder<T> holder;
 
         public Region(int originX, int originY, int width, int height) {
             this.originX = originX;
@@ -210,12 +211,12 @@ public class Stitcher<T extends Stitcher.Entry> {
             }
         }
 
-        public void walk(Stitcher.SpriteLoader<T> spriteLoader) {
+        public void walk(Stitcher.SpriteLoader<T> loader, int padding) {
             if (this.holder != null) {
-                spriteLoader.load(this.holder.entry, this.getX(), this.getY());
+                loader.load(this.holder.entry, this.getX(), this.getY(), padding);
             } else if (this.subSlots != null) {
                 for (Stitcher.Region<T> region : this.subSlots) {
-                    region.walk(spriteLoader);
+                    region.walk(loader, padding);
                 }
             }
         }
@@ -240,7 +241,7 @@ public class Stitcher<T extends Stitcher.Entry> {
 
     @Environment(EnvType.CLIENT)
     public interface SpriteLoader<T extends Stitcher.Entry> {
-        void load(T entry, int x, int y);
+        void load(T entry, int x, int y, int padding);
     }
 }
 

@@ -13,14 +13,13 @@ import java.util.List;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Contract;
@@ -28,6 +27,7 @@ import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public enum Direction implements StringRepresentable {
     DOWN(0, 1, -1, "down", Direction.AxisDirection.NEGATIVE, Direction.Axis.Y, new Vec3i(0, -1, 0)),
@@ -324,8 +324,7 @@ public enum Direction implements StringRepresentable {
     /**
      * @return the Direction specified by the given name or null if no such Direction exists
      */
-    @Nullable
-    public static Direction byName(@Nullable String name) {
+    public static @Nullable Direction byName(String name) {
         return CODEC.byName(name);
     }
 
@@ -395,9 +394,8 @@ public enum Direction implements StringRepresentable {
         return getApproximateNearest(vector.x, vector.y, vector.z);
     }
 
-    @Nullable
     @Contract("_,_,_,!null->!null;_,_,_,_->_")
-    public static Direction getNearest(int x, int y, int z, @Nullable Direction defaultValue) {
+    public static @Nullable Direction getNearest(int x, int y, int z, @Nullable Direction defaultValue) {
         int i = Math.abs(x);
         int j = Math.abs(y);
         int k = Math.abs(z);
@@ -412,9 +410,8 @@ public enum Direction implements StringRepresentable {
         }
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,_->_")
-    public static Direction getNearest(Vec3i vector, @Nullable Direction defaultValue) {
+    public static @Nullable Direction getNearest(Vec3i vector, @Nullable Direction defaultValue) {
         return getNearest(vector.getX(), vector.getY(), vector.getZ(), defaultValue);
     }
 
@@ -556,8 +553,7 @@ public enum Direction implements StringRepresentable {
         /**
          * @return the Axis specified by the given name or {@code null} if no such Axis exists
          */
-        @Nullable
-        public static Direction.Axis byName(String name) {
+        public static Direction.@Nullable Axis byName(String name) {
             return CODEC.byName(name);
         }
 

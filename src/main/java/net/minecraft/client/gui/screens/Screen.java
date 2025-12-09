@@ -10,13 +10,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.gui.ComponentPath;
@@ -41,36 +39,36 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public abstract class Screen extends AbstractContainerEventHandler implements Renderable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component USAGE_NARRATION = Component.translatable("narrator.screen.usage");
-    public static final ResourceLocation MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_background.png");
-    public static final ResourceLocation HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/header_separator.png");
-    public static final ResourceLocation FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/footer_separator.png");
-    private static final ResourceLocation INWORLD_MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_background.png");
-    public static final ResourceLocation INWORLD_HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_header_separator.png");
-    public static final ResourceLocation INWORLD_FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
+    public static final Identifier MENU_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_background.png");
+    public static final Identifier HEADER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/header_separator.png");
+    public static final Identifier FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/footer_separator.png");
+    private static final Identifier INWORLD_MENU_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/inworld_menu_background.png");
+    public static final Identifier INWORLD_HEADER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png");
+    public static final Identifier INWORLD_FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
     protected static final float FADE_IN_TIME = 2000.0F;
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
-    @Nullable
-    protected Minecraft minecraft;
+    protected final Minecraft minecraft;
     private boolean initialized;
     public int width;
     public int height;
     private final List<Renderable> renderables = Lists.newArrayList();
-    protected Font font;
+    protected final Font font;
     private static final long NARRATE_SUPPRESS_AFTER_INIT_TIME = TimeUnit.SECONDS.toMillis(2L);
     private static final long NARRATE_DELAY_NARRATOR_ENABLED = NARRATE_SUPPRESS_AFTER_INIT_TIME;
     private static final long NARRATE_DELAY_MOUSE_MOVE = 750L;
@@ -79,18 +77,23 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private final ScreenNarrationCollector narrationState = new ScreenNarrationCollector();
     private long narrationSuppressTime = Long.MIN_VALUE;
     private long nextNarrationTime = Long.MAX_VALUE;
-    @Nullable
-    protected CycleButton<NarratorStatus> narratorButton;
-    @Nullable
-    private NarratableEntry lastNarratable;
-    protected final Executor screenExecutor = runnable -> this.minecraft.execute(() -> {
-        if (this.minecraft.screen == this) {
-            runnable.run();
-        }
-    });
+    protected @Nullable CycleButton<NarratorStatus> narratorButton;
+    private @Nullable NarratableEntry lastNarratable;
+    protected final Executor screenExecutor;
 
     protected Screen(Component title) {
+        this(Minecraft.getInstance(), Minecraft.getInstance().font, title);
+    }
+
+    protected Screen(Minecraft minecraft, Font font, Component title) {
+        this.minecraft = minecraft;
+        this.font = font;
         this.title = title;
+        this.screenExecutor = runnable -> minecraft.execute(() -> {
+            if (minecraft.screen == this) {
+                runnable.run();
+            }
+        });
     }
 
     public Component getTitle() {
@@ -245,24 +248,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     protected void insertText(String text, boolean overwrite) {
     }
 
-    public boolean handleComponentClicked(Style style) {
-        ClickEvent clickEvent = style.getClickEvent();
-        if (this.minecraft.hasShiftDown()) {
-            if (style.getInsertion() != null) {
-                this.insertText(style.getInsertion(), false);
-            }
-        } else if (clickEvent != null) {
-            this.handleClickEvent(this.minecraft, clickEvent);
-            return true;
-        }
-
-        return false;
-    }
-
-    protected void handleClickEvent(Minecraft minecraft, ClickEvent clickEvent) {
-        defaultHandleGameClickEvent(clickEvent, minecraft, this);
-    }
-
     protected static void defaultHandleGameClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
         LocalPlayer localPlayer = Objects.requireNonNull(minecraft.player, "Player not available");
         switch (clickEvent) {
@@ -338,9 +323,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         player.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(command), screen);
     }
 
-    public final void init(Minecraft minecraft, int width, int height) {
-        this.minecraft = minecraft;
-        this.font = minecraft.font;
+    public final void init(int width, int height) {
         this.width = width;
         this.height = height;
         if (!this.initialized) {
@@ -352,7 +335,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
         this.initialized = true;
         this.triggerImmediateNarration(false);
-        if (minecraft.getLastInputType().isKeyboard()) {
+        if (this.minecraft.getLastInputType().isKeyboard()) {
             this.setNarrationSuppressTime(Long.MAX_VALUE);
         } else {
             this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
@@ -426,7 +409,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public static void renderMenuBackgroundTexture(
-        GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float uOffset, float vOffset, int width, int height
+        GuiGraphics guiGraphics, Identifier texture, int x, int y, float uOffset, float vOffset, int width, int height
     ) {
         int i = 32;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, uOffset, vOffset, width, height, 32, 32);
@@ -456,7 +439,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.rebuildWidgets();
     }
 
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         this.width = width;
         this.height = height;
         this.repositionElements();
@@ -585,8 +568,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return Component.translatable("narration.component_list.usage");
     }
 
-    @Nullable
-    public static Screen.NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> entries, @Nullable NarratableEntry target) {
+    public static Screen.@Nullable NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> entries, @Nullable NarratableEntry target) {
         Screen.NarratableSearchResult narratableSearchResult = null;
         Screen.NarratableSearchResult narratableSearchResult2 = null;
         int i = 0;
@@ -636,8 +618,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return new ScreenRectangle(0, 0, this.width, this.height);
     }
 
-    @Nullable
-    public Music getBackgroundMusic() {
+    public @Nullable Music getBackgroundMusic() {
         return null;
     }
 

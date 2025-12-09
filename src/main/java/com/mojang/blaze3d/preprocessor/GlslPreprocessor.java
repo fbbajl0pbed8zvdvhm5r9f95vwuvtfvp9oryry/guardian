@@ -6,12 +6,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.FileUtil;
 import net.minecraft.client.renderer.ShaderDefines;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class GlslPreprocessor {
@@ -127,8 +127,7 @@ public abstract class GlslPreprocessor {
         return j == matcher.start();
     }
 
-    @Nullable
-    public abstract String applyImport(boolean useFullPath, String directory);
+    public abstract @Nullable String applyImport(boolean useFullPath, String directory);
 
     public static String injectDefines(String shaderSource, ShaderDefines defines) {
         if (defines.isEmpty()) {

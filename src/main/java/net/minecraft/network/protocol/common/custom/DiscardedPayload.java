@@ -2,10 +2,10 @@ package net.minecraft.network.protocol.common.custom;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record DiscardedPayload(ResourceLocation id) implements CustomPacketPayload {
-    public static <T extends FriendlyByteBuf> StreamCodec<T, DiscardedPayload> codec(ResourceLocation id, int maxSize) {
+public record DiscardedPayload(Identifier id) implements CustomPacketPayload {
+    public static <T extends FriendlyByteBuf> StreamCodec<T, DiscardedPayload> codec(Identifier id, int maxSize) {
         return CustomPacketPayload.codec((discardedPayload, friendlyByteBuf) -> {}, friendlyByteBuf -> {
             int j = friendlyByteBuf.readableBytes();
             if (j >= 0 && j <= maxSize) {

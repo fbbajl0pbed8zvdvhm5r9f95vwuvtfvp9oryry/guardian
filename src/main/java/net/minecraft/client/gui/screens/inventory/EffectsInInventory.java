@@ -4,30 +4,32 @@ import com.google.common.collect.Ordering;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.effect.MobEffect;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 
 @Environment(EnvType.CLIENT)
 public class EffectsInInventory {
-    private static final ResourceLocation EFFECT_BACKGROUND_LARGE_SPRITE = ResourceLocation.withDefaultNamespace("container/inventory/effect_background_large");
-    private static final ResourceLocation EFFECT_BACKGROUND_SMALL_SPRITE = ResourceLocation.withDefaultNamespace("container/inventory/effect_background_small");
+    private static final Identifier EFFECT_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("container/inventory/effect_background");
+    private static final Identifier EFFECT_BACKGROUND_AMBIENT_SPRITE = Identifier.withDefaultNamespace("container/inventory/effect_background_ambient");
+    private static final int ICON_SIZE = 18;
+    public static final int SPACING = 7;
+    private static final int TEXT_X_OFFSET = 32;
+    public static final int SPRITE_SQUARE_SIZE = 32;
     private final AbstractContainerScreen<?> screen;
     private final Minecraft minecraft;
-    @Nullable
-    private MobEffectInstance hoveredEffect;
 
     public EffectsInInventory(AbstractContainerScreen<?> screen) {
         this.screen = screen;
@@ -40,81 +42,62 @@ public class EffectsInInventory {
         return j >= 32;
     }
 
-    public void renderEffects(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        this.hoveredEffect = null;
+    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         int i = this.screen.leftPos + this.screen.imageWidth + 2;
         int j = this.screen.width - i;
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
         if (!collection.isEmpty() && j >= 32) {
-            boolean bl = j >= 120;
-            int k = 33;
+            int k = j >= 120 ? j - 7 : 32;
+            int l = 33;
             if (collection.size() > 5) {
-                k = 132 / (collection.size() - 1);
+                l = 132 / (collection.size() - 1);
             }
 
-            Iterable<MobEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
-            this.renderBackgrounds(guiGraphics, i, k, iterable, bl);
-            this.renderIcons(guiGraphics, i, k, iterable, bl);
-            if (bl) {
-                this.renderLabels(guiGraphics, i, k, iterable);
-            } else if (mouseX >= i && mouseX <= i + 33) {
-                int l = this.screen.topPos;
-
-                for (MobEffectInstance mobEffectInstance : iterable) {
-                    if (mouseY >= l && mouseY <= l + k) {
-                        this.hoveredEffect = mobEffectInstance;
-                    }
-
-                    l += k;
-                }
-            }
+            this.renderEffects(guiGraphics, collection, i, l, mouseX, mouseY, k);
         }
     }
 
-    public void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
-        if (this.hoveredEffect != null) {
-            List<Component> list = List.of(
-                this.getEffectName(this.hoveredEffect),
-                MobEffectUtil.formatDuration(this.hoveredEffect, 1.0F, this.minecraft.level.tickRateManager().tickrate())
-            );
-            guiGraphics.setTooltipForNextFrame(this.screen.getFont(), list, Optional.empty(), mouseX, mouseY);
-        }
-    }
-
-    private void renderBackgrounds(GuiGraphics guiGraphics, int x, int y, Iterable<MobEffectInstance> activeEffects, boolean large) {
+    private void renderEffects(GuiGraphics guiGraphics, Collection<MobEffectInstance> effects, int x, int y, int mouseX, int mouseY, int minWidth) {
+        Iterable<MobEffectInstance> iterable = Ordering.natural().sortedCopy(effects);
         int i = this.screen.topPos;
+        Font font = this.screen.getFont();
 
-        for (MobEffectInstance mobEffectInstance : activeEffects) {
-            if (large) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EFFECT_BACKGROUND_LARGE_SPRITE, x, i, 120, 32);
-            } else {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EFFECT_BACKGROUND_SMALL_SPRITE, x, i, 32, 32);
-            }
-
-            i += y;
-        }
-    }
-
-    private void renderIcons(GuiGraphics guiGraphics, int x, int y, Iterable<MobEffectInstance> activeEffects, boolean large) {
-        int i = this.screen.topPos;
-
-        for (MobEffectInstance mobEffectInstance : activeEffects) {
-            Holder<MobEffect> holder = mobEffectInstance.getEffect();
-            ResourceLocation resourceLocation = Gui.getMobEffectSprite(holder);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, x + (large ? 6 : 7), i + 7, 18, 18);
-            i += y;
-        }
-    }
-
-    private void renderLabels(GuiGraphics guiGraphics, int x, int y, Iterable<MobEffectInstance> activeEffects) {
-        int i = this.screen.topPos;
-
-        for (MobEffectInstance mobEffectInstance : activeEffects) {
+        for (MobEffectInstance mobEffectInstance : iterable) {
+            boolean bl = mobEffectInstance.isAmbient();
             Component component = this.getEffectName(mobEffectInstance);
-            guiGraphics.drawString(this.screen.getFont(), component, x + 10 + 18, i + 6, -1);
             Component component2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F, this.minecraft.level.tickRateManager().tickrate());
-            guiGraphics.drawString(this.screen.getFont(), component2, x + 10 + 18, i + 6 + 10, -8421505);
+            int j = this.renderBackground(guiGraphics, font, component, component2, x, i, bl, minWidth);
+            this.renderText(guiGraphics, component, component2, font, x, i, j, y, mouseX, mouseY);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, Gui.getMobEffectSprite(mobEffectInstance.getEffect()), x + 7, i + 7, 18, 18);
             i += y;
+        }
+    }
+
+    private int renderBackground(GuiGraphics guiGraphics, Font font, Component text, Component duration, int x, int y, boolean ambient, int minWidth) {
+        int i = 32 + font.width(text) + 7;
+        int j = 32 + font.width(duration) + 7;
+        int k = Math.min(minWidth, Math.max(i, j));
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ambient ? EFFECT_BACKGROUND_AMBIENT_SPRITE : EFFECT_BACKGROUND_SPRITE, x, y, k, 32);
+        return k;
+    }
+
+    private void renderText(GuiGraphics guiGraphics, Component effect, Component name, Font font, int x, int y, int width, int height, int mouseX, int mouseY) {
+        int i = x + 32;
+        int j = y + 7;
+        int k = width - 32 - 7;
+        boolean bl2;
+        if (k > 0) {
+            boolean bl = font.width(effect) > k;
+            FormattedCharSequence formattedCharSequence = bl ? StringWidget.clipText(effect, font, k) : effect.getVisualOrderText();
+            guiGraphics.drawString(font, formattedCharSequence, i, j, -1);
+            guiGraphics.drawString(font, name, i, j + 9, -8355712);
+            bl2 = bl;
+        } else {
+            bl2 = true;
+        }
+
+        if (bl2 && mouseX >= x && mouseX <= x + width && mouseY >= y && mouseY <= y + height) {
+            guiGraphics.setTooltipForNextFrame(this.screen.getFont(), List.of(effect, name), Optional.empty(), mouseX, mouseY);
         }
     }
 

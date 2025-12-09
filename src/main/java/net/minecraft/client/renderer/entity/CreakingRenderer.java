@@ -2,18 +2,18 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.CreakingModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.monster.creaking.CreakingModel;
 import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.CreakingRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.creaking.Creaking;
 
 @Environment(EnvType.CLIENT)
 public class CreakingRenderer<T extends Creaking> extends MobRenderer<T, CreakingRenderState, CreakingModel> {
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/creaking/creaking.png");
-    private static final ResourceLocation EYES_TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/creaking/creaking_eyes.png");
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/creaking/creaking.png");
+    private static final Identifier EYES_TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/creaking/creaking_eyes.png");
 
     public CreakingRenderer(EntityRendererProvider.Context context) {
         super(context, new CreakingModel(context.bakeLayer(ModelLayers.CREAKING)), 0.6F);
@@ -23,13 +23,13 @@ public class CreakingRenderer<T extends Creaking> extends MobRenderer<T, Creakin
                 creakingRenderState -> EYES_TEXTURE_LOCATION,
                 (creakingRenderState, f) -> creakingRenderState.eyesGlowing ? 1.0F : 0.0F,
                 new CreakingModel(context.bakeLayer(ModelLayers.CREAKING_EYES)),
-                RenderType::eyes,
+                RenderTypes::eyes,
                 true
             )
         );
     }
 
-    public ResourceLocation getTextureLocation(CreakingRenderState creakingRenderState) {
+    public Identifier getTextureLocation(CreakingRenderState creakingRenderState) {
         return TEXTURE_LOCATION;
     }
 

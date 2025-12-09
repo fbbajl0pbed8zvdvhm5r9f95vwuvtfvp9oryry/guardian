@@ -4,8 +4,8 @@ import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.variant.BiomeCheck;
@@ -26,7 +26,7 @@ public class WolfVariants {
     public static final ResourceKey<WolfVariant> DEFAULT = PALE;
 
     private static ResourceKey<WolfVariant> createKey(String name) {
-        return ResourceKey.create(Registries.WOLF_VARIANT, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.WOLF_VARIANT, Identifier.withDefaultNamespace(name));
     }
 
     private static void register(BootstrapContext<WolfVariant> context, ResourceKey<WolfVariant> key, String name, ResourceKey<Biome> biome) {
@@ -42,16 +42,14 @@ public class WolfVariants {
     }
 
     private static void register(BootstrapContext<WolfVariant> context, ResourceKey<WolfVariant> key, String name, SpawnPrioritySelectors spawnConditions) {
-        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("entity/wolf/" + name);
-        ResourceLocation resourceLocation2 = ResourceLocation.withDefaultNamespace("entity/wolf/" + name + "_tame");
-        ResourceLocation resourceLocation3 = ResourceLocation.withDefaultNamespace("entity/wolf/" + name + "_angry");
+        Identifier identifier = Identifier.withDefaultNamespace("entity/wolf/" + name);
+        Identifier identifier2 = Identifier.withDefaultNamespace("entity/wolf/" + name + "_tame");
+        Identifier identifier3 = Identifier.withDefaultNamespace("entity/wolf/" + name + "_angry");
         context.register(
             key,
             new WolfVariant(
                 new WolfVariant.AssetInfo(
-                    new ClientAsset.ResourceTexture(resourceLocation),
-                    new ClientAsset.ResourceTexture(resourceLocation2),
-                    new ClientAsset.ResourceTexture(resourceLocation3)
+                    new ClientAsset.ResourceTexture(identifier), new ClientAsset.ResourceTexture(identifier2), new ClientAsset.ResourceTexture(identifier3)
                 ),
                 spawnConditions
             )

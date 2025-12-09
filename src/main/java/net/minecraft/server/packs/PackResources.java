@@ -5,28 +5,25 @@ import java.io.InputStream;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.resources.IoSupplier;
+import org.jspecify.annotations.Nullable;
 
 public interface PackResources extends AutoCloseable {
     String METADATA_EXTENSION = ".mcmeta";
     String PACK_META = "pack.mcmeta";
 
-    @Nullable
-    IoSupplier<InputStream> getRootResource(String... elements);
+    @Nullable IoSupplier<InputStream> getRootResource(String... elements);
 
-    @Nullable
-    IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location);
+    @Nullable IoSupplier<InputStream> getResource(PackType packType, Identifier location);
 
     void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput);
 
     Set<String> getNamespaces(PackType type);
 
-    @Nullable
-    <T> T getMetadataSection(MetadataSectionType<T> type) throws IOException;
+    <T> @Nullable T getMetadataSection(MetadataSectionType<T> type) throws IOException;
 
     PackLocationInfo location();
 
@@ -42,7 +39,7 @@ public interface PackResources extends AutoCloseable {
     void close();
 
     @FunctionalInterface
-    interface ResourceOutput extends BiConsumer<ResourceLocation, IoSupplier<InputStream>> {
+    interface ResourceOutput extends BiConsumer<Identifier, IoSupplier<InputStream>> {
     }
 }
 

@@ -1,11 +1,15 @@
 package net.minecraft.client.gui.screens.options;
 
+import java.util.List;
+import java.util.Locale;
+import java.util.SortedMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -17,18 +21,46 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
     private static final Component WARNING_LABEL = Component.translatable("options.languageAccuracyWarning").withColor(-4539718);
     private static final int FOOTER_HEIGHT = 53;
-    private LanguageSelectScreen.LanguageSelectionList languageSelectionList;
+    private static final Component SEARCH_HINT = Component.translatable("gui.language.search").withStyle(EditBox.SEARCH_HINT_STYLE);
+    private static final int SEARCH_BOX_HEIGHT = 15;
     final LanguageManager languageManager;
+    private LanguageSelectScreen.@Nullable LanguageSelectionList languageSelectionList;
+    private @Nullable EditBox search;
 
     public LanguageSelectScreen(Screen lastScreen, Options options, LanguageManager languageManager) {
         super(lastScreen, options, Component.translatable("options.language.title"));
         this.languageManager = languageManager;
         this.layout.setFooterHeight(53);
+    }
+
+    @Override
+    protected void addTitle() {
+        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
+        linearLayout.defaultCellSetting().alignHorizontallyCenter();
+        linearLayout.addChild(new StringWidget(this.title, this.font));
+        this.search = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
+        this.search.setHint(SEARCH_HINT);
+        this.search.setResponder(query -> {
+            if (this.languageSelectionList != null) {
+                this.languageSelectionList.filterEntries(query);
+            }
+        });
+        this.layout.setHeaderHeight((int)(12.0 + 9.0 + 15.0));
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.search != null) {
+            this.setInitialFocus(this.search);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     @Override
@@ -55,12 +87,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     @Override
     protected void repositionElements() {
         super.repositionElements();
-        this.languageSelectionList.updateSize(this.width, this.layout);
+        if (this.languageSelectionList != null) {
+            this.languageSelectionList.updateSize(this.width, this.layout);
+        }
     }
 
     void onDone() {
-        LanguageSelectScreen.LanguageSelectionList.Entry entry = this.languageSelectionList.getSelected();
-        if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
+        if (this.languageSelectionList != null
+            && this.languageSelectionList.getSelected() instanceof LanguageSelectScreen.LanguageSelectionList.Entry entry
+            && !entry.code.equals(this.languageManager.getSelected())) {
             this.languageManager.setSelected(entry.code);
             this.options.languageCode = entry.code;
             this.minecraft.reloadResourcePacks();
@@ -89,6 +124,21 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             if (this.getSelected() != null) {
                 this.centerScrollOn(this.getSelected());
             }
+        }
+
+        void filterEntries(String query) {
+            SortedMap<String, LanguageInfo> sortedMap = LanguageSelectScreen.this.languageManager.getLanguages();
+            List<LanguageSelectScreen.LanguageSelectionList.Entry> list = sortedMap.entrySet()
+                .stream()
+                .filter(
+                    entry -> query.isEmpty()
+                        || entry.getValue().name().toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))
+                        || entry.getValue().region().toLowerCase(Locale.ROOT).contains(query.toLowerCase(Locale.ROOT))
+                )
+                .map(entry -> new LanguageSelectScreen.LanguageSelectionList.Entry(entry.getKey(), entry.getValue()))
+                .toList();
+            this.replaceEntries(list);
+            this.refreshScrollAmount();
         }
 
         @Override

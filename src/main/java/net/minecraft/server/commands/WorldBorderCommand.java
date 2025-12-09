@@ -9,8 +9,10 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.TimeArgument;
 import net.minecraft.commands.arguments.coordinates.Vec2Argument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec2;
@@ -47,27 +49,25 @@ public class WorldBorderCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("worldborder")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(
-                                    commandContext -> setSize(
-                                        commandContext.getSource(),
-                                        commandContext.getSource().getLevel().getWorldBorder().getSize()
-                                            + DoubleArgumentType.getDouble(commandContext, "distance"),
+                                    context -> setSize(
+                                        context.getSource(),
+                                        context.getSource().getLevel().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
                                         0L
                                     )
                                 )
                                 .then(
-                                    Commands.argument("time", IntegerArgumentType.integer(0))
+                                    Commands.argument("time", TimeArgument.time(0))
                                         .executes(
                                             context -> setSize(
                                                 context.getSource(),
                                                 context.getSource().getLevel().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
-                                                context.getSource().getLevel().getWorldBorder().getLerpTime()
-                                                    + IntegerArgumentType.getInteger(context, "time") * 1000L
+                                                context.getSource().getLevel().getWorldBorder().getLerpTime() + IntegerArgumentType.getInteger(context, "time")
                                             )
                                         )
                                 )
@@ -79,12 +79,12 @@ public class WorldBorderCommand {
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(context -> setSize(context.getSource(), DoubleArgumentType.getDouble(context, "distance"), 0L))
                                 .then(
-                                    Commands.argument("time", IntegerArgumentType.integer(0))
+                                    Commands.argument("time", TimeArgument.time(0))
                                         .executes(
                                             context -> setSize(
                                                 context.getSource(),
                                                 DoubleArgumentType.getDouble(context, "distance"),
-                                                IntegerArgumentType.getInteger(context, "time") * 1000L
+                                                IntegerArgumentType.getInteger(context, "time")
                                             )
                                         )
                                 )
@@ -127,7 +127,7 @@ public class WorldBorderCommand {
                         .then(
                             Commands.literal("time")
                                 .then(
-                                    Commands.argument("time", IntegerArgumentType.integer(0))
+                                    Commands.argument("time", TimeArgument.time(0))
                                         .executes(context -> setWarningTime(context.getSource(), IntegerArgumentType.getInteger(context, "time")))
                                 )
                         )
@@ -164,7 +164,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setWarningTime(time);
-        source.sendSuccess(() -> Component.translatable("commands.worldborder.warning.time.success", time), true);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.warning.time.success", formatTicksToSeconds(time)), true);
         return time;
     }
 
@@ -204,7 +204,8 @@ public class WorldBorderCommand {
     }
 
     private static int setSize(CommandSourceStack source, double newSize, long time) throws CommandSyntaxException {
-        WorldBorder worldBorder = source.getLevel().getWorldBorder();
+        ServerLevel serverLevel = source.getLevel();
+        WorldBorder worldBorder = serverLevel.getWorldBorder();
         double d = worldBorder.getSize();
         if (d == newSize) {
             throw ERROR_SAME_SIZE.create();
@@ -218,25 +219,24 @@ public class WorldBorderCommand {
             throw ERROR_TOO_BIG.create();
         }
 
+        String string = String.format(Locale.ROOT, "%.1f", newSize);
         if (time > 0L) {
-            worldBorder.lerpSizeBetween(d, newSize, time);
+            worldBorder.lerpSizeBetween(d, newSize, time, serverLevel.getGameTime());
             if (newSize > d) {
-                source.sendSuccess(
-                    () -> Component.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)),
-                    true
-                );
+                source.sendSuccess(() -> Component.translatable("commands.worldborder.set.grow", string, formatTicksToSeconds(time)), true);
             } else {
-                source.sendSuccess(
-                    () -> Component.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)),
-                    true
-                );
+                source.sendSuccess(() -> Component.translatable("commands.worldborder.set.shrink", string, formatTicksToSeconds(time)), true);
             }
         } else {
             worldBorder.setSize(newSize);
-            source.sendSuccess(() -> Component.translatable("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", newSize)), true);
+            source.sendSuccess(() -> Component.translatable("commands.worldborder.set.immediate", string), true);
         }
 
         return (int)(newSize - d);
+    }
+
+    private static String formatTicksToSeconds(long ticks) {
+        return String.format(Locale.ROOT, "%.2f", ticks / 20.0);
     }
 }
 

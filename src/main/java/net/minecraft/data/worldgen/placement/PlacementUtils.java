@@ -5,8 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -53,7 +53,7 @@ public class PlacementUtils {
     }
 
     public static ResourceKey<PlacedFeature> createKey(String key) {
-        return ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.withDefaultNamespace(key));
+        return ResourceKey.create(Registries.PLACED_FEATURE, Identifier.withDefaultNamespace(key));
     }
 
     public static void register(

@@ -9,13 +9,13 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.file.Path;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FontTexture extends AbstractTexture implements Dumpable {
@@ -29,13 +29,12 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         this.root = new FontTexture.Node(0, 0, 256, 256);
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.texture = gpuDevice.createTexture(label, 7, colored ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1, 1);
-        this.texture.setTextureFilter(FilterMode.NEAREST, false);
+        this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
         this.textureView = gpuDevice.createTextureView(this.texture);
         this.renderTypes = renderTypes;
     }
 
-    @Nullable
-    public BakedSheetGlyph add(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
+    public @Nullable BakedSheetGlyph add(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
         if (glyphBitmap.isColored() != this.colored) {
             return null;
         } else {
@@ -65,7 +64,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) {
+    public void dumpContents(Identifier resourceLocation, Path path) {
         if (this.texture != null) {
             String string = resourceLocation.toDebugFileName();
             TextureUtil.writeAsPNG(path, string, this.texture, 0, i -> (i & 0xFF000000) == 0 ? -16777216 : i);
@@ -78,10 +77,8 @@ public class FontTexture extends AbstractTexture implements Dumpable {
         final int y;
         private final int width;
         private final int height;
-        @Nullable
-        private FontTexture.Node left;
-        @Nullable
-        private FontTexture.Node right;
+        private FontTexture.@Nullable Node left;
+        private FontTexture.@Nullable Node right;
         private boolean occupied;
 
         Node(int x, int y, int width, int height) {
@@ -91,8 +88,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
             this.height = height;
         }
 
-        @Nullable
-        FontTexture.Node insert(GlyphBitmap glyphBitmap) {
+        FontTexture.@Nullable Node insert(GlyphBitmap glyphBitmap) {
             if (this.left != null && this.right != null) {
                 FontTexture.Node node = this.left.insert(glyphBitmap);
                 if (node == null) {

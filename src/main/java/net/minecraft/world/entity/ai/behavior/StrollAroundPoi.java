@@ -25,7 +25,7 @@ public class StrollAroundPoi {
                         return false;
                     }
 
-                    if (gameTime <= mutableLong.getValue()) {
+                    if (gameTime <= mutableLong.longValue()) {
                         return true;
                     }
 

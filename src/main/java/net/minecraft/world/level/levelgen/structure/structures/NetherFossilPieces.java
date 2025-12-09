@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
@@ -23,21 +23,21 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class NetherFossilPieces {
-    private static final ResourceLocation[] FOSSILS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_1"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_2"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_3"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_4"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_5"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_6"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_7"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_8"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_9"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_10"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_11"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_12"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_13"),
-        ResourceLocation.withDefaultNamespace("nether_fossils/fossil_14")
+    private static final Identifier[] FOSSILS = new Identifier[]{
+        Identifier.withDefaultNamespace("nether_fossils/fossil_1"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_2"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_3"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_4"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_5"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_6"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_7"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_8"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_9"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_10"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_11"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_12"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_13"),
+        Identifier.withDefaultNamespace("nether_fossils/fossil_14")
     };
 
     public static void addPieces(StructureTemplateManager structureManager, StructurePieceAccessor pieces, RandomSource random, BlockPos pos) {
@@ -46,14 +46,12 @@ public class NetherFossilPieces {
     }
 
     public static class NetherFossilPiece extends TemplateStructurePiece {
-        public NetherFossilPiece(StructureTemplateManager structureManager, ResourceLocation location, BlockPos pos, Rotation rotation) {
+        public NetherFossilPiece(StructureTemplateManager structureManager, Identifier location, BlockPos pos, Rotation rotation) {
             super(StructurePieceType.NETHER_FOSSIL, 0, structureManager, location, location.toString(), makeSettings(rotation), pos);
         }
 
         public NetherFossilPiece(StructureTemplateManager structureManager, CompoundTag tag) {
-            super(
-                StructurePieceType.NETHER_FOSSIL, tag, structureManager, resourceLocation -> makeSettings(tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
-            );
+            super(StructurePieceType.NETHER_FOSSIL, tag, structureManager, identifier -> makeSettings(tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow()));
         }
 
         private static StructurePlaceSettings makeSettings(Rotation rotation) {

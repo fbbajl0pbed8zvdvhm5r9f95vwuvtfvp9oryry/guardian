@@ -2,23 +2,21 @@ package net.minecraft.network.chat;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.locale.Language;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Component which can have its Style and siblings modified.
  */
-public class MutableComponent implements Component {
+public final class MutableComponent implements Component {
     private final ComponentContents contents;
     private final List<Component> siblings;
     private Style style;
     private FormattedCharSequence visualOrderText = FormattedCharSequence.EMPTY;
-    @Nullable
-    private Language decomposedWith;
+    private @Nullable Language decomposedWith;
 
     MutableComponent(ComponentContents contents, List<Component> siblings, Style style) {
         this.contents = contents;
@@ -97,6 +95,11 @@ public class MutableComponent implements Component {
         return this;
     }
 
+    public MutableComponent withoutShadow() {
+        this.setStyle(this.getStyle().withoutShadow());
+        return this;
+    }
+
     @Override
     public FormattedCharSequence getVisualOrderText() {
         Language language = Language.getInstance();
@@ -110,20 +113,20 @@ public class MutableComponent implements Component {
 
     @Override
     public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else {
-            return !(other instanceof MutableComponent mutableComponent)
-                ? false
-                : this.contents.equals(mutableComponent.contents)
-                    && this.style.equals(mutableComponent.style)
-                    && this.siblings.equals(mutableComponent.siblings);
-        }
+        return this == other
+            ? true
+            : other instanceof MutableComponent mutableComponent
+                && this.contents.equals(mutableComponent.contents)
+                && this.style.equals(mutableComponent.style)
+                && this.siblings.equals(mutableComponent.siblings);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.contents, this.style, this.siblings);
+        int i = 1;
+        i = 31 * i + this.contents.hashCode();
+        i = 31 * i + this.style.hashCode();
+        return 31 * i + this.siblings.hashCode();
     }
 
     @Override

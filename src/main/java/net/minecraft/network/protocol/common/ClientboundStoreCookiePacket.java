@@ -6,9 +6,9 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record ClientboundStoreCookiePacket(ResourceLocation key, byte[] payload) implements Packet<ClientCommonPacketListener> {
+public record ClientboundStoreCookiePacket(Identifier key, byte[] payload) implements Packet<ClientCommonPacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundStoreCookiePacket> STREAM_CODEC = Packet.codec(
         ClientboundStoreCookiePacket::write, ClientboundStoreCookiePacket::new
     );
@@ -16,11 +16,11 @@ public record ClientboundStoreCookiePacket(ResourceLocation key, byte[] payload)
     public static final StreamCodec<ByteBuf, byte[]> PAYLOAD_STREAM_CODEC = ByteBufCodecs.byteArray(5120);
 
     private ClientboundStoreCookiePacket(FriendlyByteBuf buffer) {
-        this(buffer.readResourceLocation(), PAYLOAD_STREAM_CODEC.decode(buffer));
+        this(buffer.readIdentifier(), PAYLOAD_STREAM_CODEC.decode(buffer));
     }
 
     private void write(FriendlyByteBuf buffer) {
-        buffer.writeResourceLocation(this.key);
+        buffer.writeIdentifier(this.key);
         PAYLOAD_STREAM_CODEC.encode(buffer, this.payload);
     }
 

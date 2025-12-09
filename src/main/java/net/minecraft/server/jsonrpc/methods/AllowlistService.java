@@ -5,12 +5,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.StoredUserEntry;
 import net.minecraft.server.players.UserWhiteListEntry;
+import net.minecraft.util.Util;
 
 public class AllowlistService {
     public static List<PlayerDto> get(MinecraftApi api) {
@@ -51,7 +51,7 @@ public class AllowlistService {
         List<CompletableFuture<Optional<NameAndId>>> list = players.stream()
             .map(playerDto -> api.playerListService().getUser(playerDto.id(), playerDto.name()))
             .toList();
-        Set<NameAndId> set = Util.sequence(list).join().stream().filter(Optional::isPresent).map(Optional::get).collect(Collectors.toSet());
+        Set<NameAndId> set = Util.sequence(list).join().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         Set<NameAndId> set2 = api.allowListService().getEntries().stream().map(StoredUserEntry::getUser).collect(Collectors.toSet());
         set2.stream().filter(nameAndId -> !set.contains(nameAndId)).forEach(nameAndId -> api.allowListService().remove(nameAndId, clientInfo));
         set.stream()

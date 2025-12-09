@@ -1,8 +1,6 @@
 package net.minecraft.network;
 
-import com.google.common.base.Suppliers;
 import com.google.common.collect.Queues;
-import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.logging.LogUtils;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -17,17 +15,9 @@ import io.netty.channel.ChannelOutboundHandler;
 import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelPromise;
-import io.netty.channel.DefaultEventLoopGroup;
-import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
-import io.netty.channel.epoll.Epoll;
-import io.netty.channel.epoll.EpollEventLoopGroup;
-import io.netty.channel.epoll.EpollSocketChannel;
 import io.netty.channel.local.LocalChannel;
 import io.netty.channel.local.LocalServerChannel;
-import io.netty.channel.nio.NioEventLoopGroup;
-import io.netty.channel.socket.SocketChannel;
-import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.flow.FlowControlHandler;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.TimeoutException;
@@ -38,11 +28,8 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.BundlerInfo;
 import net.minecraft.network.protocol.Packet;
@@ -58,8 +45,11 @@ import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.network.protocol.status.ClientStatusPacketListener;
 import net.minecraft.network.protocol.status.StatusProtocols;
 import net.minecraft.server.RunningOnDifferentThreadException;
+import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.debugchart.LocalSampleLogger;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -71,15 +61,6 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     public static final Marker PACKET_MARKER = Util.make(MarkerFactory.getMarker("NETWORK_PACKETS"), marker -> marker.add(ROOT_MARKER));
     public static final Marker PACKET_RECEIVED_MARKER = Util.make(MarkerFactory.getMarker("PACKET_RECEIVED"), marker -> marker.add(PACKET_MARKER));
     public static final Marker PACKET_SENT_MARKER = Util.make(MarkerFactory.getMarker("PACKET_SENT"), marker -> marker.add(PACKET_MARKER));
-    public static final Supplier<NioEventLoopGroup> NETWORK_WORKER_GROUP = Suppliers.memoize(
-        () -> new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build())
-    );
-    public static final Supplier<EpollEventLoopGroup> NETWORK_EPOLL_WORKER_GROUP = Suppliers.memoize(
-        () -> new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Client IO #%d").setDaemon(true).build())
-    );
-    public static final Supplier<DefaultEventLoopGroup> LOCAL_WORKER_GROUP = Suppliers.memoize(
-        () -> new DefaultEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Local Client IO #%d").setDaemon(true).build())
-    );
     private static final ProtocolInfo<ServerHandshakePacketListener> INITIAL_PROTOCOL = HandshakeProtocols.SERVERBOUND;
     private final PacketFlow receiving;
     private volatile boolean sendLoginDisconnect = true;
@@ -92,15 +73,12 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      * The address of the remote party
      */
     private SocketAddress address;
-    @Nullable
-    private volatile PacketListener disconnectListener;
+    private volatile @Nullable PacketListener disconnectListener;
     /**
      * The PacketListener instance responsible for processing received packets
      */
-    @Nullable
-    private volatile PacketListener packetListener;
-    @Nullable
-    private DisconnectionDetails disconnectionDetails;
+    private volatile @Nullable PacketListener packetListener;
+    private @Nullable DisconnectionDetails disconnectionDetails;
     private boolean encrypted;
     private boolean disconnectionHandled;
     private int receivedPackets;
@@ -109,10 +87,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private float averageSentPackets;
     private int tickCount;
     private boolean handlingFault;
-    @Nullable
-    private volatile DisconnectionDetails delayedDisconnect;
-    @Nullable
-    BandwidthDebugMonitor bandwidthDebugMonitor;
+    private volatile @Nullable DisconnectionDetails delayedDisconnect;
+    @Nullable BandwidthDebugMonitor bandwidthDebugMonitor;
 
     public Connection(PacketFlow receiving) {
         this.receiving = receiving;
@@ -475,29 +451,19 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         return this.receiving.getOpposite();
     }
 
-    public static Connection connectToServer(InetSocketAddress address, boolean useEpollIfAvailable, @Nullable LocalSampleLogger sampleLogger) {
+    public static Connection connectToServer(InetSocketAddress address, EventLoopGroupHolder group, @Nullable LocalSampleLogger bandwidthLogger) {
         Connection connection = new Connection(PacketFlow.CLIENTBOUND);
-        if (sampleLogger != null) {
-            connection.setBandwidthLogger(sampleLogger);
+        if (bandwidthLogger != null) {
+            connection.setBandwidthLogger(bandwidthLogger);
         }
 
-        ChannelFuture channelFuture = connect(address, useEpollIfAvailable, connection);
+        ChannelFuture channelFuture = connect(address, group, connection);
         channelFuture.syncUninterruptibly();
         return connection;
     }
 
-    public static ChannelFuture connect(InetSocketAddress address, boolean useEpollIfAvailable, final Connection connection) {
-        Class<? extends SocketChannel> class_;
-        EventLoopGroup eventLoopGroup;
-        if (Epoll.isAvailable() && useEpollIfAvailable) {
-            class_ = EpollSocketChannel.class;
-            eventLoopGroup = NETWORK_EPOLL_WORKER_GROUP.get();
-        } else {
-            class_ = NioSocketChannel.class;
-            eventLoopGroup = NETWORK_WORKER_GROUP.get();
-        }
-
-        return new Bootstrap().group(eventLoopGroup).handler(new ChannelInitializer<Channel>() {
+    public static ChannelFuture connect(InetSocketAddress address, EventLoopGroupHolder group, final Connection connection) {
+        return new Bootstrap().group(group.eventLoopGroup()).handler(new ChannelInitializer<Channel>() {
             @Override
             protected void initChannel(Channel channel) {
                 try {
@@ -509,7 +475,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 Connection.configureSerialization(channelPipeline, PacketFlow.CLIENTBOUND, false, connection.bandwidthDebugMonitor);
                 connection.configurePacketHandler(channelPipeline);
             }
-        }).channel(class_).connect(address.getAddress(), address.getPort());
+        }).channel(group.channelCls()).connect(address.getAddress(), address.getPort());
     }
 
     private static String outboundHandlerName(boolean clientbound) {
@@ -565,14 +531,14 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      */
     public static Connection connectToLocalServer(SocketAddress address) {
         final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
-        new Bootstrap().group(LOCAL_WORKER_GROUP.get()).handler(new ChannelInitializer<Channel>() {
+        new Bootstrap().group(EventLoopGroupHolder.local().eventLoopGroup()).handler(new ChannelInitializer<Channel>() {
             @Override
             protected void initChannel(Channel channel) {
                 ChannelPipeline channelPipeline = channel.pipeline();
                 Connection.configureInMemoryPipeline(channelPipeline, PacketFlow.CLIENTBOUND);
                 connection.configurePacketHandler(channelPipeline);
             }
-        }).channel(LocalChannel.class).connect(address).syncUninterruptibly();
+        }).channel(EventLoopGroupHolder.local().channelCls()).connect(address).syncUninterruptibly();
         return connection;
     }
 
@@ -611,13 +577,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     /**
      * Gets the current handler for processing packets
      */
-    @Nullable
-    public PacketListener getPacketListener() {
+    public @Nullable PacketListener getPacketListener() {
         return this.packetListener;
     }
 
-    @Nullable
-    public DisconnectionDetails getDisconnectionDetails() {
+    public @Nullable DisconnectionDetails getDisconnectionDetails() {
         return this.disconnectionDetails;
     }
 

@@ -19,7 +19,7 @@ import net.minecraft.commands.arguments.item.FunctionArgument;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.MacroFunction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.timers.FunctionCallback;
 import net.minecraft.world.level.timers.FunctionTagCallback;
@@ -38,7 +38,7 @@ public class ScheduleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("schedule")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("function")
                         .then(
@@ -92,7 +92,7 @@ public class ScheduleCommand {
 
     private static int schedule(
         CommandSourceStack source,
-        Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> function,
+        Pair<Identifier, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> function,
         int time,
         boolean append
     ) throws CommandSyntaxException {
@@ -101,7 +101,7 @@ public class ScheduleCommand {
         }
 
         long l = source.getLevel().getGameTime() + time;
-        ResourceLocation resourceLocation = function.getFirst();
+        Identifier identifier = function.getFirst();
         TimerQueue<MinecraftServer> timerQueue = source.getServer().getWorldData().overworldData().getScheduledEvents();
         Optional<CommandFunction<CommandSourceStack>> optional = function.getSecond().left();
         if (optional.isPresent()) {
@@ -109,21 +109,21 @@ public class ScheduleCommand {
                 throw ERROR_MACRO.create();
             }
 
-            String string = resourceLocation.toString();
+            String string = identifier.toString();
             if (append) {
                 timerQueue.remove(string);
             }
 
-            timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
-            source.sendSuccess(() -> Component.translatable("commands.schedule.created.function", Component.translationArg(resourceLocation), time, l), true);
+            timerQueue.schedule(string, l, new FunctionCallback(identifier));
+            source.sendSuccess(() -> Component.translatable("commands.schedule.created.function", Component.translationArg(identifier), time, l), true);
         } else {
-            String string2 = "#" + resourceLocation;
+            String string2 = "#" + identifier;
             if (append) {
                 timerQueue.remove(string2);
             }
 
-            timerQueue.schedule(string2, l, new FunctionTagCallback(resourceLocation));
-            source.sendSuccess(() -> Component.translatable("commands.schedule.created.tag", Component.translationArg(resourceLocation), time, l), true);
+            timerQueue.schedule(string2, l, new FunctionTagCallback(identifier));
+            source.sendSuccess(() -> Component.translatable("commands.schedule.created.tag", Component.translationArg(identifier), time, l), true);
         }
 
         return Math.floorMod(l, Integer.MAX_VALUE);

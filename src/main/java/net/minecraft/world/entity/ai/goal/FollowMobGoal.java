@@ -3,13 +3,13 @@ package net.minecraft.world.entity.ai.goal;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.PathType;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A goal allowing a mob to follow others. The mob must have Ground or Flying navigation.
@@ -17,8 +17,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 public class FollowMobGoal extends Goal {
     private final Mob mob;
     private final Predicate<Mob> followPredicate;
-    @Nullable
-    private Mob followingMob;
+    private @Nullable Mob followingMob;
     private final double speedModifier;
     private final PathNavigation navigation;
     private int timeToRecalcPath;
@@ -31,7 +30,7 @@ public class FollowMobGoal extends Goal {
      */
     public FollowMobGoal(Mob mob, double speedModifier, float stopDistance, float areaSize) {
         this.mob = mob;
-        this.followPredicate = followingMob -> followingMob != null && mob.getClass() != followingMob.getClass();
+        this.followPredicate = followingMob -> mob.getClass() != followingMob.getClass();
         this.speedModifier = speedModifier;
         this.navigation = mob.getNavigation();
         this.stopDistance = stopDistance;

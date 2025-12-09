@@ -7,12 +7,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.BuiltInMetadata;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
@@ -26,6 +25,7 @@ import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.level.validation.DirectoryValidator;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ClientPackSource extends BuiltInPackSource {
@@ -45,9 +45,8 @@ public class ClientPackSource extends BuiltInPackSource {
     );
     private static final PackSelectionConfig VANILLA_SELECTION_CONFIG = new PackSelectionConfig(true, Pack.Position.BOTTOM, false);
     private static final PackSelectionConfig BUILT_IN_SELECTION_CONFIG = new PackSelectionConfig(false, Pack.Position.TOP, false);
-    private static final ResourceLocation PACKS_DIR = ResourceLocation.withDefaultNamespace("resourcepacks");
-    @Nullable
-    private final Path externalAssetDir;
+    private static final Identifier PACKS_DIR = Identifier.withDefaultNamespace("resourcepacks");
+    private final @Nullable Path externalAssetDir;
 
     public ClientPackSource(Path assetIndex, DirectoryValidator validator) {
         super(PackType.CLIENT_RESOURCES, createVanillaPackSource(assetIndex), PACKS_DIR, validator);
@@ -58,8 +57,7 @@ public class ClientPackSource extends BuiltInPackSource {
         return new PackLocationInfo(id, title, PackSource.BUILT_IN, Optional.of(KnownPack.vanilla(id)));
     }
 
-    @Nullable
-    private Path findExplodedAssetPacks(Path assetIndex) {
+    private @Nullable Path findExplodedAssetPacks(Path assetIndex) {
         if (SharedConstants.IS_RUNNING_IN_IDE && assetIndex.getFileSystem() == FileSystems.getDefault()) {
             Path path = assetIndex.getParent().resolve("resourcepacks");
             if (Files.isDirectory(path)) {
@@ -86,15 +84,13 @@ public class ClientPackSource extends BuiltInPackSource {
         return component != null ? component : Component.literal(id);
     }
 
-    @Nullable
     @Override
-    protected Pack createVanillaPack(PackResources resources) {
+    protected @Nullable Pack createVanillaPack(PackResources resources) {
         return Pack.readMetaAndCreate(VANILLA_PACK_INFO, fixedResources(resources), PackType.CLIENT_RESOURCES, VANILLA_SELECTION_CONFIG);
     }
 
-    @Nullable
     @Override
-    protected Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title) {
+    protected @Nullable Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title) {
         return Pack.readMetaAndCreate(createBuiltInPackLocation(id, title), resources, PackType.CLIENT_RESOURCES, BUILT_IN_SELECTION_CONFIG);
     }
 

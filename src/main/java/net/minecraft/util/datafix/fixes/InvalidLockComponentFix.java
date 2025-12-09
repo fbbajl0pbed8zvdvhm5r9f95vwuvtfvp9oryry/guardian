@@ -5,7 +5,7 @@ import com.mojang.serialization.Dynamic;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class InvalidLockComponentFix extends DataComponentRemainderFix {
     private static final Optional<String> INVALID_LOCK_CUSTOM_NAME = Optional.of("\"\"");
@@ -14,14 +14,12 @@ public class InvalidLockComponentFix extends DataComponentRemainderFix {
         super(outputSchema, "InvalidLockComponentPredicateFix", "minecraft:lock");
     }
 
-    @Nullable
     @Override
-    protected <T> Dynamic<T> fixComponent(Dynamic<T> component) {
+    protected <T> @Nullable Dynamic<T> fixComponent(Dynamic<T> component) {
         return fixLock(component);
     }
 
-    @Nullable
-    public static <T> Dynamic<T> fixLock(Dynamic<T> tag) {
+    public static <T> @Nullable Dynamic<T> fixLock(Dynamic<T> tag) {
         return isBrokenLock(tag) ? null : tag;
     }
 

@@ -4,7 +4,7 @@ import com.google.common.hash.HashCode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.minecraft.FileUtil;
+import net.minecraft.util.FileUtil;
 
 public interface CachedOutput {
     CachedOutput NO_CACHE = (filePath, data, hashCode) -> {

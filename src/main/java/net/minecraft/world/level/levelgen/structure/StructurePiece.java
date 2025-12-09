@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,12 +32,12 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
 
 public abstract class StructurePiece {
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
     protected BoundingBox boundingBox;
-    @Nullable
-    private Direction orientation;
+    private @Nullable Direction orientation;
     private Mirror mirror;
     private Rotation rotation;
     protected int genDepth;
@@ -462,8 +461,7 @@ public abstract class StructurePiece {
             .orElseThrow(() -> new IllegalStateException("Unable to calculate boundingbox without pieces"));
     }
 
-    @Nullable
-    public static StructurePiece findCollisionPiece(List<StructurePiece> pieces, BoundingBox boundingBox) {
+    public static @Nullable StructurePiece findCollisionPiece(List<StructurePiece> pieces, BoundingBox boundingBox) {
         for (StructurePiece structurePiece : pieces) {
             if (structurePiece.getBoundingBox().intersects(boundingBox)) {
                 return structurePiece;
@@ -473,8 +471,7 @@ public abstract class StructurePiece {
         return null;
     }
 
-    @Nullable
-    public Direction getOrientation() {
+    public @Nullable Direction getOrientation() {
         return this.orientation;
     }
 

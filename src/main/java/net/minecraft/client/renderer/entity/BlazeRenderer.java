@@ -2,16 +2,16 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.BlazeModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.blaze.BlazeModel;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Blaze;
 
 @Environment(EnvType.CLIENT)
 public class BlazeRenderer extends MobRenderer<Blaze, LivingEntityRenderState, BlazeModel> {
-    private static final ResourceLocation BLAZE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/blaze.png");
+    private static final Identifier BLAZE_LOCATION = Identifier.withDefaultNamespace("textures/entity/blaze.png");
 
     public BlazeRenderer(EntityRendererProvider.Context context) {
         super(context, new BlazeModel(context.bakeLayer(ModelLayers.BLAZE)), 0.5F);
@@ -22,7 +22,7 @@ public class BlazeRenderer extends MobRenderer<Blaze, LivingEntityRenderState, B
     }
 
     @Override
-    public ResourceLocation getTextureLocation(LivingEntityRenderState renderState) {
+    public Identifier getTextureLocation(LivingEntityRenderState renderState) {
         return BLAZE_LOCATION;
     }
 

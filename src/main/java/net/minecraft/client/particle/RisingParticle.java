@@ -16,7 +16,7 @@ public abstract class RisingParticle extends SingleQuadParticle {
         this.x = this.x + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.y = this.y + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.z = this.z + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
-        this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2)) + 4;
+        this.lifetime = (int)(8.0 / (this.random.nextFloat() * 0.8 + 0.2)) + 4;
     }
 }
 

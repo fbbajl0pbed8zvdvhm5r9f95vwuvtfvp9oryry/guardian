@@ -2,19 +2,16 @@ package net.minecraft.advancements;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class TreeNodePosition {
     private final AdvancementNode node;
-    @Nullable
-    private final TreeNodePosition parent;
-    @Nullable
-    private final TreeNodePosition previousSibling;
+    private final @Nullable TreeNodePosition parent;
+    private final @Nullable TreeNodePosition previousSibling;
     private final int childIndex;
     private final List<TreeNodePosition> children = Lists.newArrayList();
     private TreeNodePosition ancestor;
-    @Nullable
-    private TreeNodePosition thread;
+    private @Nullable TreeNodePosition thread;
     private int x;
     private float y;
     private float mod;
@@ -40,8 +37,7 @@ public class TreeNodePosition {
         }
     }
 
-    @Nullable
-    private TreeNodePosition addChild(AdvancementNode child, @Nullable TreeNodePosition previousSibling) {
+    private @Nullable TreeNodePosition addChild(AdvancementNode child, @Nullable TreeNodePosition previousSibling) {
         if (child.advancement().display().isPresent()) {
             previousSibling = new TreeNodePosition(child, this, previousSibling, this.children.size() + 1, this.x + 1);
             this.children.add(previousSibling);
@@ -115,8 +111,7 @@ public class TreeNodePosition {
         }
     }
 
-    @Nullable
-    private TreeNodePosition previousOrThread() {
+    private @Nullable TreeNodePosition previousOrThread() {
         if (this.thread != null) {
             return this.thread;
         } else {
@@ -124,8 +119,7 @@ public class TreeNodePosition {
         }
     }
 
-    @Nullable
-    private TreeNodePosition nextOrThread() {
+    private @Nullable TreeNodePosition nextOrThread() {
         if (this.thread != null) {
             return this.thread;
         } else {

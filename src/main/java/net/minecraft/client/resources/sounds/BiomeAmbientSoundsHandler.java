@@ -1,23 +1,24 @@
 package net.minecraft.client.resources.sounds;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
-import java.util.Optional;
-import javax.annotation.Nullable;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.AmbientAdditionsSettings;
+import net.minecraft.world.attribute.AmbientSounds;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.biome.AmbientAdditionsSettings;
-import net.minecraft.world.level.biome.AmbientMoodSettings;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
@@ -25,20 +26,15 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     private static final float SKY_MOOD_RECOVERY_RATE = 0.001F;
     private final LocalPlayer player;
     private final SoundManager soundManager;
-    private final BiomeManager biomeManager;
     private final RandomSource random;
-    private final Object2ObjectArrayMap<Biome, BiomeAmbientSoundsHandler.LoopSoundInstance> loopSounds = new Object2ObjectArrayMap<>();
-    private Optional<AmbientMoodSettings> moodSettings = Optional.empty();
-    private Optional<AmbientAdditionsSettings> additionsSettings = Optional.empty();
+    private final Object2ObjectArrayMap<Holder<SoundEvent>, BiomeAmbientSoundsHandler.LoopSoundInstance> loopSounds = new Object2ObjectArrayMap<>();
     private float moodiness;
-    @Nullable
-    private Biome previousBiome;
+    private @Nullable Holder<SoundEvent> previousLoopSound;
 
-    public BiomeAmbientSoundsHandler(LocalPlayer player, SoundManager soundManager, BiomeManager biomeManager) {
+    public BiomeAmbientSoundsHandler(LocalPlayer player, SoundManager soundManager) {
         this.random = player.level().getRandom();
         this.player = player;
         this.soundManager = soundManager;
-        this.biomeManager = biomeManager;
     }
 
     public float getMoodiness() {
@@ -48,43 +44,46 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     @Override
     public void tick() {
         this.loopSounds.values().removeIf(AbstractTickableSoundInstance::isStopped);
-        Biome biome = this.biomeManager.getNoiseBiomeAtPosition(this.player.getX(), this.player.getY(), this.player.getZ()).value();
-        if (biome != this.previousBiome) {
-            this.previousBiome = biome;
-            this.moodSettings = biome.getAmbientMood();
-            this.additionsSettings = biome.getAmbientAdditions();
+        Level level = this.player.level();
+        EnvironmentAttributeSystem environmentAttributeSystem = level.environmentAttributes();
+        AmbientSounds ambientSounds = environmentAttributeSystem.getValue(EnvironmentAttributes.AMBIENT_SOUNDS, this.player.position());
+        Holder<SoundEvent> holder = ambientSounds.loop().orElse(null);
+        if (!Objects.equals(holder, this.previousLoopSound)) {
+            this.previousLoopSound = holder;
             this.loopSounds.values().forEach(BiomeAmbientSoundsHandler.LoopSoundInstance::fadeOut);
-            biome.getAmbientLoop().ifPresent(holder -> this.loopSounds.compute(biome, (biomexx, loopSoundInstance) -> {
-                if (loopSoundInstance == null) {
-                    loopSoundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance((SoundEvent)holder.value());
-                    this.soundManager.play(loopSoundInstance);
-                }
+            if (holder != null) {
+                this.loopSounds.compute(holder, (holder2, loopSoundInstance) -> {
+                    if (loopSoundInstance == null) {
+                        loopSoundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance(holder.value());
+                        this.soundManager.play(loopSoundInstance);
+                    }
 
-                loopSoundInstance.fadeIn();
-                return (BiomeAmbientSoundsHandler.LoopSoundInstance)loopSoundInstance;
-            }));
+                    loopSoundInstance.fadeIn();
+                    return (BiomeAmbientSoundsHandler.LoopSoundInstance)loopSoundInstance;
+                });
+            }
         }
 
-        this.additionsSettings.ifPresent(settings -> {
-            if (this.random.nextDouble() < settings.getTickChance()) {
-                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(settings.getSoundEvent().value()));
+        for (AmbientAdditionsSettings ambientAdditionsSettings : ambientSounds.additions()) {
+            if (this.random.nextDouble() < ambientAdditionsSettings.tickChance()) {
+                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(ambientAdditionsSettings.soundEvent().value()));
             }
-        });
-        this.moodSettings
+        }
+
+        ambientSounds.mood()
             .ifPresent(
-                settings -> {
-                    Level level = this.player.level();
-                    int i = settings.getBlockSearchExtent() * 2 + 1;
+                ambientMoodSettings -> {
+                    int i = ambientMoodSettings.blockSearchExtent() * 2 + 1;
                     BlockPos blockPos = BlockPos.containing(
-                        this.player.getX() + this.random.nextInt(i) - settings.getBlockSearchExtent(),
-                        this.player.getEyeY() + this.random.nextInt(i) - settings.getBlockSearchExtent(),
-                        this.player.getZ() + this.random.nextInt(i) - settings.getBlockSearchExtent()
+                        this.player.getX() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent(),
+                        this.player.getEyeY() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent(),
+                        this.player.getZ() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent()
                     );
                     int j = level.getBrightness(LightLayer.SKY, blockPos);
                     if (j > 0) {
                         this.moodiness -= j / 15.0F * 0.001F;
                     } else {
-                        this.moodiness = this.moodiness - (float)(level.getBrightness(LightLayer.BLOCK, blockPos) - 1) / settings.getTickDelay();
+                        this.moodiness = this.moodiness - (float)(level.getBrightness(LightLayer.BLOCK, blockPos) - 1) / ambientMoodSettings.tickDelay();
                     }
 
                     if (this.moodiness >= 1.0F) {
@@ -95,9 +94,9 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
                         double h = e - this.player.getEyeY();
                         double k = f - this.player.getZ();
                         double l = Math.sqrt(g * g + h * h + k * k);
-                        double m = l + settings.getSoundPositionOffset();
+                        double m = l + ambientMoodSettings.soundPositionOffset();
                         SimpleSoundInstance simpleSoundInstance = SimpleSoundInstance.forAmbientMood(
-                            settings.getSoundEvent().value(),
+                            ambientMoodSettings.soundEvent().value(),
                             this.random,
                             this.player.getX() + g / l * m,
                             this.player.getEyeY() + h / l * m,

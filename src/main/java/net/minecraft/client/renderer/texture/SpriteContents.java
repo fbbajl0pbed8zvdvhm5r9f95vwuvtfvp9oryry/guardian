@@ -1,58 +1,68 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.SharedConstants;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    final ResourceLocation name;
+    public static final int UBO_SIZE = new Std140SizeCalculator().putMat4f().putMat4f().putFloat().putFloat().putInt().get();
+    final Identifier name;
     final int width;
     final int height;
     private final NativeImage originalImage;
     NativeImage[] byMipLevel;
-    @Nullable
-    private final SpriteContents.AnimatedTexture animatedTexture;
+    private final SpriteContents.@Nullable AnimatedTexture animatedTexture;
     private final List<MetadataSectionType.WithValue<?>> additionalMetadata;
+    private final MipmapStrategy mipmapStrategy;
+    private final float alphaCutoffBias;
 
-    public SpriteContents(ResourceLocation name, FrameSize size, NativeImage originalImage) {
-        this(name, size, originalImage, Optional.empty(), List.of());
+    public SpriteContents(Identifier name, FrameSize size, NativeImage originalImage) {
+        this(name, size, originalImage, Optional.empty(), List.of(), Optional.empty());
     }
 
     public SpriteContents(
-        ResourceLocation name,
+        Identifier name,
         FrameSize size,
         NativeImage originalImage,
         Optional<AnimationMetadataSection> animationMetadata,
-        List<MetadataSectionType.WithValue<?>> additionalMetadata
+        List<MetadataSectionType.WithValue<?>> additionalMetadata,
+        Optional<TextureMetadataSection> textureMetadata
     ) {
         this.name = name;
         this.width = size.width();
@@ -64,11 +74,13 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             .orElse(null);
         this.originalImage = originalImage;
         this.byMipLevel = new NativeImage[]{this.originalImage};
+        this.mipmapStrategy = textureMetadata.map(TextureMetadataSection::mipmapStrategy).orElse(MipmapStrategy.AUTO);
+        this.alphaCutoffBias = textureMetadata.map(TextureMetadataSection::alphaCutoffBias).orElse(0.0F);
     }
 
     public void increaseMipLevel(int mipLevel) {
         try {
-            this.byMipLevel = MipmapGenerator.generateMipLevels(this.byMipLevel, mipLevel);
+            this.byMipLevel = MipmapGenerator.generateMipLevels(this.name, this.byMipLevel, mipLevel, this.mipmapStrategy, this.alphaCutoffBias);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Generating mipmaps for frame");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Frame being iterated");
@@ -89,8 +101,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return this.getFrameCount() > 1;
     }
 
-    @Nullable
-    private SpriteContents.AnimatedTexture createAnimatedTexture(FrameSize frameSize, int width, int height, AnimationMetadataSection metadata) {
+    private SpriteContents.@Nullable AnimatedTexture createAnimatedTexture(FrameSize frameSize, int width, int height, AnimationMetadataSection metadata) {
         int i = width / frameSize.width();
         int j = height / frameSize.height();
         int k = i * j;
@@ -142,14 +153,6 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return list.size() <= 1 ? null : new SpriteContents.AnimatedTexture(List.copyOf(list), i, metadata.interpolatedFrames());
     }
 
-    void upload(int x, int y, int sourceX, int sourceY, NativeImage[] images, GpuTexture texture) {
-        for (int i = 0; i < this.byMipLevel.length; i++) {
-            RenderSystem.getDevice()
-                .createCommandEncoder()
-                .writeToTexture(texture, images[i], i, 0, x >> i, y >> i, this.width >> i, this.height >> i, sourceX >> i, sourceY >> i);
-        }
-    }
-
     @Override
     public int width() {
         return this.width;
@@ -161,7 +164,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     }
 
     @Override
-    public ResourceLocation name() {
+    public Identifier name() {
         return this.name;
     }
 
@@ -169,9 +172,8 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return this.animatedTexture != null ? this.animatedTexture.getUniqueFrames() : IntStream.of(1);
     }
 
-    @Nullable
-    public SpriteTicker createTicker() {
-        return this.animatedTexture != null ? this.animatedTexture.createTicker() : null;
+    public SpriteContents.@Nullable AnimationState createAnimationState(GpuBufferSlice buffer, int size) {
+        return this.animatedTexture != null ? this.animatedTexture.createAnimationState(buffer, size) : null;
     }
 
     public <T> Optional<T> getAdditionalMetadata(MetadataSectionType<T> sectionType) {
@@ -208,19 +210,17 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return ARGB.alpha(this.originalImage.getPixel(i, j)) == 0;
     }
 
-    public void uploadFirstFrame(int x, int y, GpuTexture texture) {
-        if (this.animatedTexture != null) {
-            this.animatedTexture.uploadFirstFrame(x, y, texture);
-        } else {
-            this.upload(x, y, 0, 0, this.byMipLevel, texture);
-        }
+    public void uploadFirstFrame(GpuTexture texture, int mipLevel) {
+        RenderSystem.getDevice()
+            .createCommandEncoder()
+            .writeToTexture(texture, this.byMipLevel[mipLevel], mipLevel, 0, 0, 0, this.width >> mipLevel, this.height >> mipLevel, 0, 0);
     }
 
     @Environment(EnvType.CLIENT)
     class AnimatedTexture {
         final List<SpriteContents.FrameInfo> frames;
         private final int frameRowSize;
-        private final boolean interpolateFrames;
+        final boolean interpolateFrames;
 
         AnimatedTexture(final List<SpriteContents.FrameInfo> frames, final int frameRowSize, final boolean interpolateFrames) {
             this.frames = frames;
@@ -236,110 +236,78 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             return frameIndex / this.frameRowSize;
         }
 
-        void uploadFrame(int x, int y, int frameIndex, GpuTexture texture) {
-            int i = this.getFrameX(frameIndex) * SpriteContents.this.width;
-            int j = this.getFrameY(frameIndex) * SpriteContents.this.height;
-            SpriteContents.this.upload(x, y, i, j, SpriteContents.this.byMipLevel, texture);
-        }
+        public SpriteContents.AnimationState createAnimationState(GpuBufferSlice buffer, int size) {
+            GpuDevice gpuDevice = RenderSystem.getDevice();
+            Int2ObjectMap<GpuTextureView> int2ObjectMap = new Int2ObjectOpenHashMap<>();
+            GpuBufferSlice[] gpuBufferSlices = new GpuBufferSlice[SpriteContents.this.byMipLevel.length];
 
-        public SpriteTicker createTicker() {
-            return SpriteContents.this.new Ticker(this, this.interpolateFrames ? SpriteContents.this.new InterpolationData() : null);
-        }
+            for (int i : this.getUniqueFrames().toArray()) {
+                GpuTexture gpuTexture = gpuDevice.createTexture(
+                    () -> SpriteContents.this.name + " animation frame " + i,
+                    5,
+                    TextureFormat.RGBA8,
+                    SpriteContents.this.width,
+                    SpriteContents.this.height,
+                    1,
+                    SpriteContents.this.byMipLevel.length + 1
+                );
+                int j = this.getFrameX(i) * SpriteContents.this.width;
+                int k = this.getFrameY(i) * SpriteContents.this.height;
 
-        public void uploadFirstFrame(int x, int y, GpuTexture texture) {
-            this.uploadFrame(x, y, this.frames.get(0).index, texture);
+                for (int l = 0; l < SpriteContents.this.byMipLevel.length; l++) {
+                    RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .writeToTexture(
+                            gpuTexture,
+                            SpriteContents.this.byMipLevel[l],
+                            l,
+                            0,
+                            0,
+                            0,
+                            SpriteContents.this.width >> l,
+                            SpriteContents.this.height >> l,
+                            j >> l,
+                            k >> l
+                        );
+                }
+
+                int2ObjectMap.put(i, RenderSystem.getDevice().createTextureView(gpuTexture));
+            }
+
+            for (int m = 0; m < SpriteContents.this.byMipLevel.length; m++) {
+                gpuBufferSlices[m] = buffer.slice(m * size, size);
+            }
+
+            return SpriteContents.this.new AnimationState(this, int2ObjectMap, gpuBufferSlices);
         }
 
         public IntStream getUniqueFrames() {
-            return this.frames.stream().mapToInt(frame -> frame.index).distinct();
+            return this.frames.stream().mapToInt(frameInfo -> frameInfo.index).distinct();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record FrameInfo(int index, int time) {
-    }
+    public class AnimationState implements AutoCloseable {
+        private int frame;
+        private int subFrame;
+        private final SpriteContents.AnimatedTexture animationInfo;
+        private final Int2ObjectMap<GpuTextureView> frameTexturesByIndex;
+        private final GpuBufferSlice[] spriteUbosByMip;
+        private boolean isDirty = true;
 
-    @Environment(EnvType.CLIENT)
-    final class InterpolationData implements AutoCloseable {
-        private final NativeImage[] activeFrame = new NativeImage[SpriteContents.this.byMipLevel.length];
-
-        InterpolationData() {
-            for (int i = 0; i < this.activeFrame.length; i++) {
-                int j = SpriteContents.this.width >> i;
-                int k = SpriteContents.this.height >> i;
-                this.activeFrame[i] = new NativeImage(j, k, false);
-            }
-        }
-
-        void uploadInterpolatedFrame(int x, int y, SpriteContents.Ticker ticker, GpuTexture texture) {
-            SpriteContents.AnimatedTexture animatedTexture = ticker.animationInfo;
-            List<SpriteContents.FrameInfo> list = animatedTexture.frames;
-            SpriteContents.FrameInfo frameInfo = list.get(ticker.frame);
-            float f = (float)ticker.subFrame / frameInfo.time;
-            int i = frameInfo.index;
-            int j = list.get((ticker.frame + 1) % list.size()).index;
-            if (i != j) {
-                for (int k = 0; k < this.activeFrame.length; k++) {
-                    int l = SpriteContents.this.width >> k;
-                    int m = SpriteContents.this.height >> k;
-
-                    for (int n = 0; n < m; n++) {
-                        for (int o = 0; o < l; o++) {
-                            int p = this.getPixel(animatedTexture, i, k, o, n);
-                            int q = this.getPixel(animatedTexture, j, k, o, n);
-                            this.activeFrame[k].setPixel(o, n, ARGB.lerp(f, p, q));
-                        }
-                    }
-                }
-
-                SpriteContents.this.upload(x, y, 0, 0, this.activeFrame, texture);
-                if (SharedConstants.DEBUG_DUMP_INTERPOLATED_TEXTURE_FRAMES) {
-                    try {
-                        Path path = TextureUtil.getDebugTexturePath();
-                        Path path2 = path.resolve(SpriteContents.this.name.toDebugFileName());
-                        Files.createDirectories(path2);
-
-                        for (int r = 0; r < this.activeFrame.length; r++) {
-                            this.activeFrame[r].writeToFile(path2.resolve(SpriteContents.this.name.toDebugFileName() + "_" + r + "_" + i + "_" + j + ".png"));
-                        }
-                    } catch (IOException var18) {
-                    }
-                }
-            }
-        }
-
-        private int getPixel(SpriteContents.AnimatedTexture animatedTexture, int frameIndex, int mipLevel, int x, int y) {
-            return SpriteContents.this.byMipLevel[mipLevel]
-                .getPixel(
-                    x + (animatedTexture.getFrameX(frameIndex) * SpriteContents.this.width >> mipLevel),
-                    y + (animatedTexture.getFrameY(frameIndex) * SpriteContents.this.height >> mipLevel)
-                );
-        }
-
-        @Override
-        public void close() {
-            for (NativeImage nativeImage : this.activeFrame) {
-                nativeImage.close();
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class Ticker implements SpriteTicker {
-        int frame;
-        int subFrame;
-        final SpriteContents.AnimatedTexture animationInfo;
-        @Nullable
-        private final SpriteContents.InterpolationData interpolationData;
-
-        Ticker(final SpriteContents.AnimatedTexture animationInfo, @Nullable final SpriteContents.InterpolationData interpolationData) {
+        AnimationState(
+            final SpriteContents.AnimatedTexture animationInfo,
+            final Int2ObjectMap<GpuTextureView> frameTexturesByIndex,
+            final GpuBufferSlice[] spriteUbosByMip
+        ) {
             this.animationInfo = animationInfo;
-            this.interpolationData = interpolationData;
+            this.frameTexturesByIndex = frameTexturesByIndex;
+            this.spriteUbosByMip = spriteUbosByMip;
         }
 
-        @Override
-        public void tickAndUpload(int x, int y, GpuTexture texture) {
+        public void tick() {
             this.subFrame++;
+            this.isDirty = false;
             SpriteContents.FrameInfo frameInfo = this.animationInfo.frames.get(this.frame);
             if (this.subFrame >= frameInfo.time) {
                 int i = frameInfo.index;
@@ -347,19 +315,50 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
                 this.subFrame = 0;
                 int j = this.animationInfo.frames.get(this.frame).index;
                 if (i != j) {
-                    this.animationInfo.uploadFrame(x, y, j, texture);
+                    this.isDirty = true;
                 }
-            } else if (this.interpolationData != null) {
-                this.interpolationData.uploadInterpolatedFrame(x, y, this, texture);
             }
+        }
+
+        public GpuBufferSlice getDrawUbo(int mipLevel) {
+            return this.spriteUbosByMip[mipLevel];
+        }
+
+        public boolean needsToDraw() {
+            return this.animationInfo.interpolateFrames || this.isDirty;
+        }
+
+        public void drawToAtlas(RenderPass renderPass, GpuBufferSlice ubo) {
+            GpuSampler gpuSampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST, true);
+            List<SpriteContents.FrameInfo> list = this.animationInfo.frames;
+            int i = list.get(this.frame).index;
+            float f = (float)this.subFrame / this.animationInfo.frames.get(this.frame).time;
+            int j = (int)(f * 1000.0F);
+            if (this.animationInfo.interpolateFrames) {
+                int k = list.get((this.frame + 1) % list.size()).index;
+                renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_INTERPOLATE);
+                renderPass.bindTexture("CurrentSprite", this.frameTexturesByIndex.get(i), gpuSampler);
+                renderPass.bindTexture("NextSprite", this.frameTexturesByIndex.get(k), gpuSampler);
+            } else if (this.isDirty) {
+                renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT);
+                renderPass.bindTexture("Sprite", this.frameTexturesByIndex.get(i), gpuSampler);
+            }
+
+            renderPass.setUniform("SpriteAnimationInfo", ubo);
+            renderPass.draw(j << 3, 6);
         }
 
         @Override
         public void close() {
-            if (this.interpolationData != null) {
-                this.interpolationData.close();
+            for (GpuTextureView gpuTextureView : this.frameTexturesByIndex.values()) {
+                gpuTextureView.texture().close();
+                gpuTextureView.close();
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record FrameInfo(int index, int time) {
     }
 }
 

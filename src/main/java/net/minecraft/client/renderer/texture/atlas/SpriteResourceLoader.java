@@ -7,17 +7,18 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @FunctionalInterface
@@ -26,15 +27,17 @@ public interface SpriteResourceLoader {
     Logger LOGGER = LogUtils.getLogger();
 
     static SpriteResourceLoader create(Set<MetadataSectionType<?>> sectionTypes) {
-        return (resourceLocation, resource) -> {
+        return (identifier, resource) -> {
             Optional<AnimationMetadataSection> optional;
+            Optional<TextureMetadataSection> optional2;
             List<MetadataSectionType.WithValue<?>> list;
             try {
                 ResourceMetadata resourceMetadata = resource.metadata();
                 optional = resourceMetadata.getSection(AnimationMetadataSection.TYPE);
+                optional2 = resourceMetadata.getSection(TextureMetadataSection.TYPE);
                 list = resourceMetadata.getTypedSections(sectionTypes);
             } catch (Exception exception) {
-                LOGGER.error("Unable to parse metadata from {}", resourceLocation, exception);
+                LOGGER.error("Unable to parse metadata from {}", identifier, exception);
                 return null;
             }
 
@@ -42,7 +45,7 @@ public interface SpriteResourceLoader {
             try (InputStream inputStream = resource.open()) {
                 nativeImage = NativeImage.read(inputStream);
             } catch (IOException iOException) {
-                LOGGER.error("Using missing texture, unable to load {}", resourceLocation, iOException);
+                LOGGER.error("Using missing texture, unable to load {}", identifier, iOException);
                 return null;
             }
 
@@ -52,7 +55,7 @@ public interface SpriteResourceLoader {
                 if (!Mth.isMultipleOf(nativeImage.getWidth(), frameSize.width()) || !Mth.isMultipleOf(nativeImage.getHeight(), frameSize.height())) {
                     LOGGER.error(
                         "Image {} size {},{} is not multiple of frame size {},{}",
-                        resourceLocation,
+                        identifier,
                         nativeImage.getWidth(),
                         nativeImage.getHeight(),
                         frameSize.width(),
@@ -65,11 +68,10 @@ public interface SpriteResourceLoader {
                 frameSize = new FrameSize(nativeImage.getWidth(), nativeImage.getHeight());
             }
 
-            return new SpriteContents(resourceLocation, frameSize, nativeImage, optional, list);
+            return new SpriteContents(identifier, frameSize, nativeImage, optional, list, optional2);
         };
     }
 
-    @Nullable
-    SpriteContents loadSprite(ResourceLocation location, Resource resource);
+    @Nullable SpriteContents loadSprite(Identifier location, Resource resource);
 }
 

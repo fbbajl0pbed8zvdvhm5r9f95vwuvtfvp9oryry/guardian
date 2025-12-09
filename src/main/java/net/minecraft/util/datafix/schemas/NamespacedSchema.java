@@ -7,7 +7,7 @@ import com.mojang.datafixers.types.templates.Const.PrimitiveType;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.PrimitiveCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class NamespacedSchema extends Schema {
     public static final PrimitiveCodec<String> NAMESPACED_STRING_CODEC = new PrimitiveCodec<String>() {
@@ -32,8 +32,8 @@ public class NamespacedSchema extends Schema {
     }
 
     public static String ensureNamespaced(String string) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-        return resourceLocation != null ? resourceLocation.toString() : string;
+        Identifier identifier = Identifier.tryParse(string);
+        return identifier != null ? identifier.toString() : string;
     }
 
     public static Type<String> namespacedString() {

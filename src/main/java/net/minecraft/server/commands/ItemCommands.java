@@ -29,8 +29,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.SlotProvider;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
@@ -60,7 +60,7 @@ public class ItemCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("item")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("replace")
                         .then(
@@ -331,12 +331,12 @@ public class ItemCommands {
 
         for (Entity entity : targets) {
             SlotAccess slotAccess = entity.getSlot(sourceSlot);
-            if (slotAccess != SlotAccess.NULL) {
+            if (slotAccess != null) {
                 ItemStack itemStack = applyModifier(source, modifier, slotAccess.get().copy());
                 if (slotAccess.set(itemStack)) {
                     map.put(entity, itemStack);
-                    if (entity instanceof ServerPlayer) {
-                        ((ServerPlayer)entity).containerMenu.broadcastChanges();
+                    if (entity instanceof ServerPlayer serverPlayer) {
+                        serverPlayer.containerMenu.broadcastChanges();
                     }
                 }
             }
@@ -371,11 +371,10 @@ public class ItemCommands {
     }
 
     static Container getContainer(CommandSourceStack source, BlockPos pos, Dynamic3CommandExceptionType exception) throws CommandSyntaxException {
-        BlockEntity blockEntity = source.getLevel().getBlockEntity(pos);
-        if (!(blockEntity instanceof Container)) {
-            throw exception.create(pos.getX(), pos.getY(), pos.getZ());
+        if (source.getLevel().getBlockEntity(pos) instanceof Container container) {
+            return container;
         } else {
-            return (Container)blockEntity;
+            throw exception.create(pos.getX(), pos.getY(), pos.getZ());
         }
     }
 
@@ -384,10 +383,10 @@ public class ItemCommands {
 
         for (Entity entity : targets) {
             SlotAccess slotAccess = entity.getSlot(slot);
-            if (slotAccess != SlotAccess.NULL && slotAccess.set(item.copy())) {
+            if (slotAccess != null && slotAccess.set(item.copy())) {
                 list.add(entity);
-                if (entity instanceof ServerPlayer) {
-                    ((ServerPlayer)entity).containerMenu.broadcastChanges();
+                if (entity instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.containerMenu.broadcastChanges();
                 }
             }
         }
@@ -398,7 +397,7 @@ public class ItemCommands {
 
         if (list.size() == 1) {
             source.sendSuccess(
-                () -> Component.translatable("commands.item.entity.set.success.single", list.iterator().next().getDisplayName(), item.getDisplayName()), true
+                () -> Component.translatable("commands.item.entity.set.success.single", list.getFirst().getDisplayName(), item.getDisplayName()), true
             );
         } else {
             source.sendSuccess(() -> Component.translatable("commands.item.entity.set.success.multiple", list.size(), item.getDisplayName()), true);
@@ -426,21 +425,21 @@ public class ItemCommands {
     }
 
     private static int entityToBlock(CommandSourceStack source, Entity sourceEntity, int sourceSlot, BlockPos pos, int slot) throws CommandSyntaxException {
-        return setBlockItem(source, pos, slot, getEntityItem(sourceEntity, sourceSlot));
+        return setBlockItem(source, pos, slot, getItemInSlot(sourceEntity, sourceSlot));
     }
 
     private static int entityToBlock(CommandSourceStack source, Entity sourceEntity, int sourceSlot, BlockPos pos, int slot, Holder<LootItemFunction> modifier) throws CommandSyntaxException {
-        return setBlockItem(source, pos, slot, applyModifier(source, modifier, getEntityItem(sourceEntity, sourceSlot)));
+        return setBlockItem(source, pos, slot, applyModifier(source, modifier, getItemInSlot(sourceEntity, sourceSlot)));
     }
 
     private static int entityToEntities(CommandSourceStack source, Entity sourceEntity, int sourceSlot, Collection<? extends Entity> targets, int slot) throws CommandSyntaxException {
-        return setEntityItem(source, targets, slot, getEntityItem(sourceEntity, sourceSlot));
+        return setEntityItem(source, targets, slot, getItemInSlot(sourceEntity, sourceSlot));
     }
 
     private static int entityToEntities(
         CommandSourceStack source, Entity sourceEntity, int sourceSlot, Collection<? extends Entity> targets, int slot, Holder<LootItemFunction> modifier
     ) throws CommandSyntaxException {
-        return setEntityItem(source, targets, slot, applyModifier(source, modifier, getEntityItem(sourceEntity, sourceSlot)));
+        return setEntityItem(source, targets, slot, applyModifier(source, modifier, getItemInSlot(sourceEntity, sourceSlot)));
     }
 
     private static ItemStack applyModifier(CommandSourceStack source, Holder<LootItemFunction> modifier, ItemStack stack) {
@@ -456,10 +455,10 @@ public class ItemCommands {
         return itemStack;
     }
 
-    private static ItemStack getEntityItem(Entity entity, int slot) throws CommandSyntaxException {
-        SlotAccess slotAccess = entity.getSlot(slot);
-        if (slotAccess == SlotAccess.NULL) {
-            throw ERROR_SOURCE_INAPPLICABLE_SLOT.create(slot);
+    private static ItemStack getItemInSlot(SlotProvider slot, int index) throws CommandSyntaxException {
+        SlotAccess slotAccess = slot.getSlot(index);
+        if (slotAccess == null) {
+            throw ERROR_SOURCE_INAPPLICABLE_SLOT.create(index);
         } else {
             return slotAccess.get().copy();
         }
@@ -467,11 +466,7 @@ public class ItemCommands {
 
     private static ItemStack getBlockItem(CommandSourceStack source, BlockPos pos, int slot) throws CommandSyntaxException {
         Container container = getContainer(source, pos, ERROR_SOURCE_NOT_A_CONTAINER);
-        if (slot >= 0 && slot < container.getContainerSize()) {
-            return container.getItem(slot).copy();
-        } else {
-            throw ERROR_SOURCE_INAPPLICABLE_SLOT.create(slot);
-        }
+        return getItemInSlot(container, slot);
     }
 }
 

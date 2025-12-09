@@ -10,18 +10,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer {
-    public static final ResourceLocation ENCHANTED_GLINT_ARMOR = ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_armor.png");
-    public static final ResourceLocation ENCHANTED_GLINT_ITEM = ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
+    public static final Identifier ENCHANTED_GLINT_ARMOR = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_armor.png");
+    public static final Identifier ENCHANTED_GLINT_ITEM = Identifier.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
     public static final float SPECIAL_FOIL_UI_SCALE = 0.5F;
     public static final float SPECIAL_FOIL_FIRST_PERSON_SCALE = 0.75F;
     public static final float SPECIAL_FOIL_TEXTURE_SCALE = 0.0078125F;
@@ -58,7 +59,7 @@ public class ItemRenderer {
     private static VertexConsumer getSpecialFoilBuffer(MultiBufferSource bufferSource, RenderType renderType, PoseStack.Pose pose) {
         return VertexMultiConsumer.create(
             new SheetedDecalTextureGenerator(
-                bufferSource.getBuffer(useTransparentGlint(renderType) ? RenderType.glintTranslucent() : RenderType.glint()), pose, 0.0078125F
+                bufferSource.getBuffer(useTransparentGlint(renderType) ? RenderTypes.glintTranslucent() : RenderTypes.glint()), pose, 0.0078125F
             ),
             bufferSource.getBuffer(renderType)
         );
@@ -67,8 +68,10 @@ public class ItemRenderer {
     public static VertexConsumer getFoilBuffer(MultiBufferSource bufferSource, RenderType renderType, boolean isItem, boolean glint) {
         if (glint) {
             return useTransparentGlint(renderType)
-                ? VertexMultiConsumer.create(bufferSource.getBuffer(RenderType.glintTranslucent()), bufferSource.getBuffer(renderType))
-                : VertexMultiConsumer.create(bufferSource.getBuffer(isItem ? RenderType.glint() : RenderType.entityGlint()), bufferSource.getBuffer(renderType));
+                ? VertexMultiConsumer.create(bufferSource.getBuffer(RenderTypes.glintTranslucent()), bufferSource.getBuffer(renderType))
+                : VertexMultiConsumer.create(
+                    bufferSource.getBuffer(isItem ? RenderTypes.glint() : RenderTypes.entityGlint()), bufferSource.getBuffer(renderType)
+                );
         } else {
             return bufferSource.getBuffer(renderType);
         }
@@ -77,22 +80,24 @@ public class ItemRenderer {
     public static List<RenderType> getFoilRenderTypes(RenderType renderType, boolean isItem, boolean glint) {
         if (glint) {
             return useTransparentGlint(renderType)
-                ? List.of(renderType, RenderType.glintTranslucent())
-                : List.of(renderType, isItem ? RenderType.glint() : RenderType.entityGlint());
+                ? List.of(renderType, RenderTypes.glintTranslucent())
+                : List.of(renderType, isItem ? RenderTypes.glint() : RenderTypes.entityGlint());
         } else {
             return List.of(renderType);
         }
     }
 
     private static boolean useTransparentGlint(RenderType renderType) {
-        return Minecraft.useShaderTransparency() && renderType == Sheets.translucentItemSheet();
+        return Minecraft.useShaderTransparency() && (renderType == Sheets.translucentItemSheet() || renderType == Sheets.translucentBlockItemSheet());
     }
 
     private static int getLayerColorSafe(int[] tintLayers, int index) {
         return index >= 0 && index < tintLayers.length ? tintLayers[index] : -1;
     }
 
-    private static void renderQuadList(PoseStack poseStack, VertexConsumer buffer, List<BakedQuad> quads, int[] tintLayers, int packedLight, int packedOverlay) {
+    private static void renderQuadList(
+        PoseStack poseStack, VertexConsumer consumer, List<BakedQuad> quads, int[] tintLayers, int packedLight, int packedOverlay
+    ) {
         PoseStack.Pose pose = poseStack.last();
 
         for (BakedQuad bakedQuad : quads) {
@@ -113,7 +118,7 @@ public class ItemRenderer {
                 j = 1.0F;
             }
 
-            buffer.putBulkData(pose, bakedQuad, g, h, j, f, packedLight, packedOverlay);
+            consumer.putBulkData(pose, bakedQuad, g, h, j, f, packedLight, packedOverlay);
         }
     }
 }

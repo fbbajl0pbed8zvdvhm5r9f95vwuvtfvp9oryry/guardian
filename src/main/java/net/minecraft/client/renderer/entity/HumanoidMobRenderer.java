@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.entity.layers.WingsLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
@@ -17,6 +19,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SwingAnimationType;
+import net.minecraft.world.item.component.SwingAnimation;
 
 @Environment(EnvType.CLIENT)
 public abstract class HumanoidMobRenderer<T extends Mob, S extends HumanoidRenderState, M extends HumanoidModel<S>> extends AgeableMobRenderer<T, S, M> {
@@ -36,7 +40,13 @@ public abstract class HumanoidMobRenderer<T extends Mob, S extends HumanoidRende
     }
 
     protected HumanoidModel.ArmPose getArmPose(T mob, HumanoidArm arm) {
-        return HumanoidModel.ArmPose.EMPTY;
+        ItemStack itemStack = mob.getItemHeldByArm(arm);
+        SwingAnimation swingAnimation = itemStack.get(DataComponents.SWING_ANIMATION);
+        if (swingAnimation != null && swingAnimation.type() == SwingAnimationType.STAB && mob.swinging) {
+            return HumanoidModel.ArmPose.SPEAR;
+        } else {
+            return itemStack.is(ItemTags.SPEARS) ? HumanoidModel.ArmPose.SPEAR : HumanoidModel.ArmPose.EMPTY;
+        }
     }
 
     public void extractRenderState(T mob, S humanoidRenderState, float f) {
@@ -47,7 +57,7 @@ public abstract class HumanoidMobRenderer<T extends Mob, S extends HumanoidRende
     }
 
     public static void extractHumanoidRenderState(LivingEntity entity, HumanoidRenderState reusedState, float partialTick, ItemModelResolver itemModelResolver) {
-        ArmedEntityRenderState.extractArmedEntityRenderState(entity, reusedState, itemModelResolver);
+        ArmedEntityRenderState.extractArmedEntityRenderState(entity, reusedState, itemModelResolver, partialTick);
         reusedState.isCrouching = entity.isCrouching();
         reusedState.isFallFlying = entity.isFallFlying();
         reusedState.isVisuallySwimming = entity.isVisuallySwimming();
@@ -63,12 +73,11 @@ public abstract class HumanoidMobRenderer<T extends Mob, S extends HumanoidRende
             reusedState.speedValue = 1.0F;
         }
 
-        reusedState.attackTime = entity.getAttackAnim(partialTick);
         reusedState.swimAmount = entity.getSwimAmount(partialTick);
         reusedState.attackArm = getAttackArm(entity);
         reusedState.useItemHand = entity.getUsedItemHand();
         reusedState.maxCrossbowChargeDuration = CrossbowItem.getChargeDuration(entity.getUseItem(), entity);
-        reusedState.ticksUsingItem = entity.getTicksUsingItem();
+        reusedState.ticksUsingItem = entity.getTicksUsingItem(partialTick);
         reusedState.isUsingItem = entity.isUsingItem();
         reusedState.elytraRotX = entity.elytraAnimationState.getRotX(partialTick);
         reusedState.elytraRotY = entity.elytraAnimationState.getRotY(partialTick);

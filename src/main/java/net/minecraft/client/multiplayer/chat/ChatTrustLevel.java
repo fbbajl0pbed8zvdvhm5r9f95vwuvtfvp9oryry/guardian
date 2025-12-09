@@ -3,7 +3,6 @@ package net.minecraft.client.multiplayer.chat;
 import com.mojang.serialization.Codec;
 import java.time.Instant;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GuiMessageTag;
@@ -12,6 +11,7 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.StringRepresentable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public enum ChatTrustLevel implements StringRepresentable {
@@ -55,8 +55,7 @@ public enum ChatTrustLevel implements StringRepresentable {
         return this == NOT_SECURE;
     }
 
-    @Nullable
-    public GuiMessageTag createTag(PlayerChatMessage chatMessage) {
+    public @Nullable GuiMessageTag createTag(PlayerChatMessage chatMessage) {
         return switch (this) {
             case MODIFIED -> GuiMessageTag.chatModified(chatMessage.signedContent());
             case NOT_SECURE -> GuiMessageTag.chatNotSecure();

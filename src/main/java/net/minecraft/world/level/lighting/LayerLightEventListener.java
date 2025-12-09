@@ -1,23 +1,21 @@
 package net.minecraft.world.level.lighting;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.DataLayer;
+import org.jspecify.annotations.Nullable;
 
 public interface LayerLightEventListener extends LightEventListener {
-    @Nullable
-    DataLayer getDataLayerData(SectionPos sectionPos);
+    @Nullable DataLayer getDataLayerData(SectionPos sectionPos);
 
     int getLightValue(BlockPos levelPos);
 
     enum DummyLightLayerEventListener implements LayerLightEventListener {
         INSTANCE;
 
-        @Nullable
         @Override
-        public DataLayer getDataLayerData(SectionPos sectionPos) {
+        public @Nullable DataLayer getDataLayerData(SectionPos sectionPos) {
             return null;
         }
 

@@ -3,9 +3,9 @@ package net.minecraft.world.entity.ai.attributes;
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class AttributeSupplier {
     private final Map<Holder<Attribute>, AttributeInstance> instances;
@@ -31,7 +31,7 @@ public class AttributeSupplier {
         return this.getAttributeInstance(attribute).getBaseValue();
     }
 
-    public double getModifierValue(Holder<Attribute> attribute, ResourceLocation id) {
+    public double getModifierValue(Holder<Attribute> attribute, Identifier id) {
         AttributeModifier attributeModifier = this.getAttributeInstance(attribute).getModifier(id);
         if (attributeModifier == null) {
             throw new IllegalArgumentException("Can't find modifier " + id + " on attribute " + attribute.getRegisteredName());
@@ -40,8 +40,7 @@ public class AttributeSupplier {
         }
     }
 
-    @Nullable
-    public AttributeInstance createInstance(Consumer<AttributeInstance> onDirty, Holder<Attribute> attribute) {
+    public @Nullable AttributeInstance createInstance(Consumer<AttributeInstance> onDirty, Holder<Attribute> attribute) {
         AttributeInstance attributeInstance = this.instances.get(attribute);
         if (attributeInstance == null) {
             return null;
@@ -60,7 +59,7 @@ public class AttributeSupplier {
         return this.instances.containsKey(attribute);
     }
 
-    public boolean hasModifier(Holder<Attribute> attribute, ResourceLocation id) {
+    public boolean hasModifier(Holder<Attribute> attribute, Identifier id) {
         AttributeInstance attributeInstance = this.instances.get(attribute);
         return attributeInstance != null && attributeInstance.getModifier(id) != null;
     }

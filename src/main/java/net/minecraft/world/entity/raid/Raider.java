@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -31,8 +30,8 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.AbstractIllager;
 import net.minecraft.world.entity.monster.PatrollingMonster;
+import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -40,6 +39,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
@@ -48,8 +48,7 @@ public abstract class Raider extends PatrollingMonster {
         && ItemStack.matches(item.getItem(), Raid.getOminousBannerInstance(item.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
     private static final int DEFAULT_WAVE = 0;
     private static final boolean DEFAULT_CAN_JOIN_RAID = false;
-    @Nullable
-    protected Raid raid;
+    protected @Nullable Raid raid;
     private int wave = 0;
     private boolean canJoinRaid = false;
     private int ticksOutsideRaid;
@@ -145,8 +144,7 @@ public abstract class Raider extends PatrollingMonster {
         this.raid = raid;
     }
 
-    @Nullable
-    public Raid getCurrentRaid() {
+    public @Nullable Raid getCurrentRaid() {
         return this.raid;
     }
 
@@ -264,9 +262,8 @@ public abstract class Raider extends PatrollingMonster {
         return super.hurtServer(level, damageSource, amount);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setCanJoinRaid(this.getType() != EntityType.WITCH || spawnReason != EntitySpawnReason.NATURAL);
@@ -280,9 +277,9 @@ public abstract class Raider extends PatrollingMonster {
         private final float hostileRadiusSqr;
         public final TargetingConditions shoutTargeting = TargetingConditions.forNonCombat().range(8.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public HoldGroundAttackGoal(AbstractIllager mob, float radius) {
+        public HoldGroundAttackGoal(AbstractIllager mob, float hostileRadius) {
             this.mob = mob;
-            this.hostileRadiusSqr = radius * radius;
+            this.hostileRadiusSqr = hostileRadius * hostileRadius;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -360,10 +357,8 @@ public abstract class Raider extends PatrollingMonster {
     public class ObtainRaidLeaderBannerGoal<T extends Raider> extends Goal {
         private final T mob;
         private Int2LongOpenHashMap unreachableBannerCache = new Int2LongOpenHashMap();
-        @Nullable
-        private Path pathToBanner;
-        @Nullable
-        private ItemEntity pursuedBannerItemEntity;
+        private @Nullable Path pathToBanner;
+        private @Nullable ItemEntity pursuedBannerItemEntity;
 
         public ObtainRaidLeaderBannerGoal(final T mob) {
             this.mob = mob;

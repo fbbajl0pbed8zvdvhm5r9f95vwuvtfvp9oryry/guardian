@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.PacketListener;
+import org.jspecify.annotations.Nullable;
 
 public interface BundlerInfo {
     int BUNDLE_SIZE_LIMIT = 4096;
@@ -26,15 +26,13 @@ public interface BundlerInfo {
                 }
             }
 
-            @Nullable
             @Override
-            public BundlerInfo.Bundler startPacketBundling(Packet<?> packetx) {
+            public BundlerInfo.@Nullable Bundler startPacketBundling(Packet<?> packetx) {
                 return packet == packet ? new BundlerInfo.Bundler() {
                     private final List<Packet<? super T>> bundlePackets = new ArrayList<>();
 
-                    @Nullable
                     @Override
-                    public Packet<?> addPacket(Packet<?> packetx) {
+                    public @Nullable Packet<?> addPacket(Packet<?> packetx) {
                         if (packet == packet) {
                             return bundler.apply(this.bundlePackets);
                         }
@@ -54,12 +52,10 @@ public interface BundlerInfo {
 
     void unbundlePacket(Packet<?> packet, Consumer<Packet<?>> consumer);
 
-    @Nullable
-    BundlerInfo.Bundler startPacketBundling(Packet<?> packet);
+    BundlerInfo.@Nullable Bundler startPacketBundling(Packet<?> packet);
 
     interface Bundler {
-        @Nullable
-        Packet<?> addPacket(Packet<?> packet);
+        @Nullable Packet<?> addPacket(Packet<?> packet);
     }
 }
 

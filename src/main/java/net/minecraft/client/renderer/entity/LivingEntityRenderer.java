@@ -1,29 +1,27 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -36,6 +34,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.scores.Team;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity, S extends LivingEntityRenderState, M extends EntityModel<? super S>>
@@ -136,17 +135,16 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         return -1;
     }
 
-    public abstract ResourceLocation getTextureLocation(S renderState);
+    public abstract Identifier getTextureLocation(S renderState);
 
-    @Nullable
-    protected RenderType getRenderType(S renderState, boolean isVisible, boolean renderTranslucent, boolean appearsGlowing) {
-        ResourceLocation resourceLocation = this.getTextureLocation(renderState);
-        if (renderTranslucent) {
-            return RenderType.itemEntityTranslucentCull(resourceLocation);
-        } else if (isVisible) {
-            return this.model.renderType(resourceLocation);
+    protected @Nullable RenderType getRenderType(S renderState, boolean visible, boolean translucent, boolean glowing) {
+        Identifier identifier = this.getTextureLocation(renderState);
+        if (translucent) {
+            return RenderTypes.itemEntityTranslucentCull(identifier);
+        } else if (visible) {
+            return this.model.renderType(identifier);
         } else {
-            return appearsGlowing ? RenderType.outline(resourceLocation) : null;
+            return glowing ? RenderTypes.outline(identifier) : null;
         }
     }
 
@@ -305,6 +303,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.isBaby = livingEntity.isBaby();
         livingEntityRenderState.isInWater = livingEntity.isInWater();
         livingEntityRenderState.isAutoSpinAttack = livingEntity.isAutoSpinAttack();
+        livingEntityRenderState.ticksSinceKineticHitFeedback = livingEntity.getTicksSinceLastKineticHitFeedback(f);
         livingEntityRenderState.hasRedOverlay = livingEntity.hurtTime > 0 || livingEntity.deathTime > 0;
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.HEAD);
         if (itemStack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock abstractSkullBlock) {
@@ -324,23 +323,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.deathTime = livingEntity.deathTime > 0 ? livingEntity.deathTime + f : 0.0F;
         Minecraft minecraft = Minecraft.getInstance();
         livingEntityRenderState.isInvisibleToPlayer = livingEntityRenderState.isInvisible && livingEntity.isInvisibleTo(minecraft.player);
-    }
-
-    protected void extractAdditionalHitboxes(T livingEntity, Builder<HitboxRenderState> builder, float f) {
-        AABB aABB = livingEntity.getBoundingBox();
-        float g = 0.01F;
-        HitboxRenderState hitboxRenderState = new HitboxRenderState(
-            aABB.minX - livingEntity.getX(),
-            livingEntity.getEyeHeight() - 0.01F,
-            aABB.minZ - livingEntity.getZ(),
-            aABB.maxX - livingEntity.getX(),
-            livingEntity.getEyeHeight() + 0.01F,
-            aABB.maxZ - livingEntity.getZ(),
-            1.0F,
-            0.0F,
-            0.0F
-        );
-        builder.add(hitboxRenderState);
     }
 
     private static float solveBodyRot(LivingEntity entity, float yHeadRot, float partialTick) {

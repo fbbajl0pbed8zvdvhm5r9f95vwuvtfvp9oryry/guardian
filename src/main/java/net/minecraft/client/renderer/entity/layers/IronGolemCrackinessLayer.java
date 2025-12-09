@@ -5,22 +5,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.IronGolemModel;
+import net.minecraft.client.model.animal.golem.IronGolemModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Crackiness;
 
 @Environment(EnvType.CLIENT)
 public class IronGolemCrackinessLayer extends RenderLayer<IronGolemRenderState, IronGolemModel> {
-    private static final Map<Crackiness.Level, ResourceLocation> resourceLocations = ImmutableMap.of(
+    private static final Map<Crackiness.Level, Identifier> identifiers = ImmutableMap.of(
         Crackiness.Level.LOW,
-        ResourceLocation.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_low.png"),
+        Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_low.png"),
         Crackiness.Level.MEDIUM,
-        ResourceLocation.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_medium.png"),
+        Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_medium.png"),
         Crackiness.Level.HIGH,
-        ResourceLocation.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_high.png")
+        Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem_crackiness_high.png")
     );
 
     public IronGolemCrackinessLayer(RenderLayerParent<IronGolemRenderState, IronGolemModel> renderLayerParent) {
@@ -31,8 +31,8 @@ public class IronGolemCrackinessLayer extends RenderLayer<IronGolemRenderState, 
         if (!ironGolemRenderState.isInvisible) {
             Crackiness.Level level = ironGolemRenderState.crackiness;
             if (level != Crackiness.Level.NONE) {
-                ResourceLocation resourceLocation = resourceLocations.get(level);
-                renderColoredCutoutModel(this.getParentModel(), resourceLocation, poseStack, submitNodeCollector, i, ironGolemRenderState, -1, 1);
+                Identifier identifier = identifiers.get(level);
+                renderColoredCutoutModel(this.getParentModel(), identifier, poseStack, submitNodeCollector, i, ironGolemRenderState, -1, 1);
             }
         }
     }

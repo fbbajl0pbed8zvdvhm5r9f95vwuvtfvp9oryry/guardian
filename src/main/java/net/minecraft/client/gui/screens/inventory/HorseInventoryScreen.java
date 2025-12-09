@@ -2,72 +2,48 @@ package net.minecraft.client.gui.screens.inventory;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.animal.horse.AbstractHorse;
-import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.HorseInventoryMenu;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventoryMenu> {
-    private static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    private static final ResourceLocation CHEST_SLOTS_SPRITE = ResourceLocation.withDefaultNamespace("container/horse/chest_slots");
-    private static final ResourceLocation HORSE_INVENTORY_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/horse.png");
-    /**
-     * The EntityHorse whose inventory is currently being accessed.
-     */
-    private final AbstractHorse horse;
-    private final int inventoryColumns;
-    /**
-     * The mouse x-position recorded during the last rendered frame.
-     */
-    private float xMouse;
-    /**
-     * The mouse y-position recorded during the last rendered frame.
-     */
-    private float yMouse;
+public class HorseInventoryScreen extends AbstractMountInventoryScreen<HorseInventoryMenu> {
+    private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
+    private static final Identifier CHEST_SLOTS_SPRITE = Identifier.withDefaultNamespace("container/horse/chest_slots");
+    private static final Identifier HORSE_INVENTORY_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/horse.png");
 
-    public HorseInventoryScreen(HorseInventoryMenu menu, Inventory inventory, AbstractHorse horse, int inventoryColumns) {
-        super(menu, inventory, horse.getDisplayName());
-        this.horse = horse;
-        this.inventoryColumns = inventoryColumns;
+    public HorseInventoryScreen(HorseInventoryMenu menu, Inventory playerInventory, AbstractHorse mount, int inventoryColumns) {
+        super(menu, playerInventory, mount.getDisplayName(), inventoryColumns, mount);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        int i = (this.width - this.imageWidth) / 2;
-        int j = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, HORSE_INVENTORY_LOCATION, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        if (this.inventoryColumns > 0) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, CHEST_SLOTS_SPRITE, 90, 54, 0, 0, i + 79, j + 17, this.inventoryColumns * 18, 54);
-        }
-
-        if (this.horse.canUseSlot(EquipmentSlot.SADDLE) && this.horse.getType().is(EntityTypeTags.CAN_EQUIP_SADDLE)) {
-            this.drawSlot(guiGraphics, i + 7, j + 35 - 18);
-        }
-
-        boolean bl = this.horse instanceof Llama;
-        if (this.horse.canUseSlot(EquipmentSlot.BODY) && (this.horse.getType().is(EntityTypeTags.CAN_WEAR_HORSE_ARMOR) || bl)) {
-            this.drawSlot(guiGraphics, i + 7, j + 35);
-        }
-
-        InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, i + 26, j + 18, i + 78, j + 70, 17, 0.25F, this.xMouse, this.yMouse, this.horse);
-    }
-
-    private void drawSlot(GuiGraphics guiGraphics, int x, int y) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, x, y, 18, 18);
+    protected Identifier getBackgroundTextureLocation() {
+        return HORSE_INVENTORY_LOCATION;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.xMouse = mouseX;
-        this.yMouse = mouseY;
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.renderTooltip(guiGraphics, mouseX, mouseY);
+    protected Identifier getSlotSpriteLocation() {
+        return SLOT_SPRITE;
+    }
+
+    @Override
+    protected @Nullable Identifier getChestSlotsSpriteLocation() {
+        return CHEST_SLOTS_SPRITE;
+    }
+
+    @Override
+    protected boolean shouldRenderSaddleSlot() {
+        return this.mount.canUseSlot(EquipmentSlot.SADDLE) && this.mount.getType().is(EntityTypeTags.CAN_EQUIP_SADDLE);
+    }
+
+    @Override
+    protected boolean shouldRenderArmorSlot() {
+        return this.mount.canUseSlot(EquipmentSlot.BODY) && (this.mount.getType().is(EntityTypeTags.CAN_WEAR_HORSE_ARMOR) || this.mount instanceof Llama);
     }
 }
 

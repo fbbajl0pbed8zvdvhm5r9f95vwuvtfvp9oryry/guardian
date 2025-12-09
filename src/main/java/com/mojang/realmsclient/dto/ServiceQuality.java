@@ -5,10 +5,10 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -20,15 +20,14 @@ public enum ServiceQuality {
     UNKNOWN(5, "icon/ping_unknown");
 
     final int value;
-    private final ResourceLocation icon;
+    private final Identifier icon;
 
     ServiceQuality(final int value, final String icon) {
         this.value = value;
-        this.icon = ResourceLocation.withDefaultNamespace(icon);
+        this.icon = Identifier.withDefaultNamespace(icon);
     }
 
-    @Nullable
-    public static ServiceQuality byValue(int value) {
+    public static @Nullable ServiceQuality byValue(int value) {
         for (ServiceQuality serviceQuality : values()) {
             if (serviceQuality.getValue() == value) {
                 return serviceQuality;
@@ -42,7 +41,7 @@ public enum ServiceQuality {
         return this.value;
     }
 
-    public ResourceLocation getIcon() {
+    public Identifier getIcon() {
         return this.icon;
     }
 

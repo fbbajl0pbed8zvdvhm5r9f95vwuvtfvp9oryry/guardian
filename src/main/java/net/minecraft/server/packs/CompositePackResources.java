@@ -9,10 +9,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
+import org.jspecify.annotations.Nullable;
 
 public class CompositePackResources implements PackResources {
     private final PackResources primaryPackResources;
@@ -26,15 +26,13 @@ public class CompositePackResources implements PackResources {
         this.packResourcesStack = List.copyOf(list);
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... elements) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... elements) {
         return this.primaryPackResources.getRootResource(elements);
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, Identifier location) {
         for (PackResources packResources : this.packResourcesStack) {
             IoSupplier<InputStream> ioSupplier = packResources.getResource(packType, location);
             if (ioSupplier != null) {
@@ -47,7 +45,7 @@ public class CompositePackResources implements PackResources {
 
     @Override
     public void listResources(PackType packType, String namespace, String path, PackResources.ResourceOutput resourceOutput) {
-        Map<ResourceLocation, IoSupplier<InputStream>> map = new HashMap<>();
+        Map<Identifier, IoSupplier<InputStream>> map = new HashMap<>();
 
         for (PackResources packResources : this.packResourcesStack) {
             packResources.listResources(packType, namespace, path, map::putIfAbsent);
@@ -67,9 +65,8 @@ public class CompositePackResources implements PackResources {
         return set;
     }
 
-    @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionType<T> type) throws IOException {
+    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> type) throws IOException {
         return this.primaryPackResources.getMetadataSection(type);
     }
 

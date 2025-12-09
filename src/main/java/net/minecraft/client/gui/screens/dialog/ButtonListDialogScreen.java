@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.dialog;
 
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.ButtonListDialog;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ButtonListDialogScreen<T extends ButtonListDialog> extends DialogScreen<T> {

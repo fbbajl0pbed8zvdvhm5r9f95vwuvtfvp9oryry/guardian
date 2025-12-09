@@ -8,33 +8,33 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class CubeMapTexture extends ReloadableTexture {
     private static final String[] SUFFIXES = new String[]{"_1.png", "_3.png", "_5.png", "_4.png", "_0.png", "_2.png"};
 
-    public CubeMapTexture(ResourceLocation resourceLocation) {
-        super(resourceLocation);
+    public CubeMapTexture(Identifier identifier) {
+        super(identifier);
     }
 
     @Override
     public TextureContents loadContents(ResourceManager resourceManager) throws IOException {
-        ResourceLocation resourceLocation = this.resourceId();
+        Identifier identifier = this.resourceId();
 
-        try (TextureContents textureContents = TextureContents.load(resourceManager, resourceLocation.withSuffix(SUFFIXES[0]))) {
+        try (TextureContents textureContents = TextureContents.load(resourceManager, identifier.withSuffix(SUFFIXES[0]))) {
             int i = textureContents.image().getWidth();
             int j = textureContents.image().getHeight();
             NativeImage nativeImage = new NativeImage(i, j * 6, false);
             textureContents.image().copyRect(nativeImage, 0, 0, 0, 0, i, j, false, true);
 
             for (int k = 1; k < 6; k++) {
-                try (TextureContents textureContents2 = TextureContents.load(resourceManager, resourceLocation.withSuffix(SUFFIXES[k]))) {
+                try (TextureContents textureContents2 = TextureContents.load(resourceManager, identifier.withSuffix(SUFFIXES[k]))) {
                     if (textureContents2.image().getWidth() != i || textureContents2.image().getHeight() != j) {
                         throw new IOException(
                             "Image dimensions of cubemap '"
-                                + resourceLocation
+                                + identifier
                                 + "' sides do not match: part 0 is "
                                 + i
                                 + "x"
@@ -52,20 +52,18 @@ public class CubeMapTexture extends ReloadableTexture {
                 }
             }
 
-            return new TextureContents(nativeImage, new TextureMetadataSection(true, false));
+            return new TextureContents(nativeImage, new TextureMetadataSection(true, false, MipmapStrategy.MEAN, 0.0F));
         }
     }
 
     @Override
-    protected void doLoad(NativeImage image, boolean blur, boolean clamp) {
+    protected void doLoad(NativeImage image) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         int i = image.getWidth();
         int j = image.getHeight() / 6;
         this.close();
         this.texture = gpuDevice.createTexture(this.resourceId()::toString, 21, TextureFormat.RGBA8, i, j, 6, 1);
         this.textureView = gpuDevice.createTextureView(this.texture);
-        this.setFilter(blur, false);
-        this.setClamp(clamp);
 
         for (int k = 0; k < 6; k++) {
             gpuDevice.createCommandEncoder().writeToTexture(this.texture, image, 0, k, 0, 0, i, j, 0, j * k);

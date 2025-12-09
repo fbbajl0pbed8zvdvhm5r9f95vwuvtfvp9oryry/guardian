@@ -1,14 +1,14 @@
 package net.minecraft.stats;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An immutable statistic to be counted for a particular entry in the {@linkplain #type}'s registry. This is used as a key in a {@link net.minecraft.stats.StatsCounter} for a corresponding count.
@@ -49,7 +49,7 @@ public class Stat<T> extends ObjectiveCriteria {
     /**
      * @return the specified {@code location} as a string with {@code .} as the separator character
      */
-    private static <T> String locationToKey(@Nullable ResourceLocation location) {
+    private static String locationToKey(@Nullable Identifier location) {
         return location.toString().replace(':', '.');
     }
 

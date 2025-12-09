@@ -3,12 +3,13 @@ package net.minecraft.world.entity.ai.attributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Contains all entity attributes defined and registered by the vanilla game.
  */
 public class Attributes {
+    public static final double DEFAULT_ATTACK_SPEED = 4.0;
     /**
      * Handles the armor points for an entity. Each point represents half a chestplate of armor on the armor bar.
      */
@@ -144,7 +145,7 @@ public class Attributes {
     );
 
     private static Holder<Attribute> register(String name, Attribute attribute) {
-        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, ResourceLocation.withDefaultNamespace(name), attribute);
+        return Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, Identifier.withDefaultNamespace(name), attribute);
     }
 
     public static Holder<Attribute> bootstrap(Registry<Attribute> registry) {

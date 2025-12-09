@@ -19,10 +19,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.client.renderer.chunk.SectionMesh;
@@ -33,11 +31,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,12 +48,10 @@ public class SectionOcclusionGraph {
     private static final int MINIMUM_ADVANCED_CULLING_SECTION_DISTANCE = SectionPos.blockToSectionCoord(60);
     private static final double CEILED_SECTION_DIAGONAL = Math.ceil(Math.sqrt(3.0) * 16.0);
     private boolean needsFullUpdate = true;
-    @Nullable
-    private Future<?> fullUpdateTask;
-    @Nullable
-    private ViewArea viewArea;
-    private final AtomicReference<SectionOcclusionGraph.GraphState> currentGraph = new AtomicReference<>();
-    private final AtomicReference<SectionOcclusionGraph.GraphEvents> nextGraphEvents = new AtomicReference<>();
+    private @Nullable Future<?> fullUpdateTask;
+    private @Nullable ViewArea viewArea;
+    private final AtomicReference<SectionOcclusionGraph.@Nullable GraphState> currentGraph = new AtomicReference<>();
+    private final AtomicReference<SectionOcclusionGraph.@Nullable GraphEvents> nextGraphEvents = new AtomicReference<>();
     private final AtomicBoolean needsFrustumUpdate = new AtomicBoolean(false);
 
     public void waitAndReset(@Nullable ViewArea viewArea) {
@@ -124,7 +122,7 @@ public class SectionOcclusionGraph {
     public void update(
         boolean smartCull, Camera camera, Frustum frustum, List<SectionRenderDispatcher.RenderSection> visibleSections, LongOpenHashSet loadedEmptySections
     ) {
-        Vec3 vec3 = camera.getPosition();
+        Vec3 vec3 = camera.position();
         if (this.needsFullUpdate && (this.fullUpdateTask == null || this.fullUpdateTask.isDone())) {
             this.scheduleFullUpdate(smartCull, camera, vec3, loadedEmptySections);
         }
@@ -205,7 +203,7 @@ public class SectionOcclusionGraph {
     }
 
     private void initializeQueueForFullUpdate(Camera camera, Queue<SectionOcclusionGraph.Node> nodeQueue) {
-        BlockPos blockPos = camera.getBlockPosition();
+        BlockPos blockPos = camera.blockPosition();
         long l = SectionPos.asLong(blockPos);
         int i = SectionPos.y(l);
         SectionRenderDispatcher.RenderSection renderSection = this.viewArea.getRenderSection(l);
@@ -356,8 +354,7 @@ public class SectionOcclusionGraph {
         );
     }
 
-    @Nullable
-    private SectionRenderDispatcher.RenderSection getRelativeFrom(long sectionPos, SectionRenderDispatcher.RenderSection section, Direction direction) {
+    private SectionRenderDispatcher.@Nullable RenderSection getRelativeFrom(long sectionPos, SectionRenderDispatcher.RenderSection section, Direction direction) {
         long l = section.getNeighborSectionNode(direction);
         if (!this.isInViewDistance(sectionPos, l)) {
             return null;
@@ -366,9 +363,8 @@ public class SectionOcclusionGraph {
         }
     }
 
-    @Nullable
     @VisibleForDebug
-    public SectionOcclusionGraph.Node getNode(SectionRenderDispatcher.RenderSection section) {
+    public SectionOcclusionGraph.@Nullable Node getNode(SectionRenderDispatcher.RenderSection section) {
         return this.currentGraph.get().storage.sectionToNodeMap.get(section);
     }
 
@@ -466,8 +462,7 @@ public class SectionOcclusionGraph {
             this.nodes[section.index] = node;
         }
 
-        @Nullable
-        public SectionOcclusionGraph.Node get(SectionRenderDispatcher.RenderSection section) {
+        public SectionOcclusionGraph.@Nullable Node get(SectionRenderDispatcher.RenderSection section) {
             int i = section.index;
             return i >= 0 && i < this.nodes.length ? this.nodes[i] : null;
         }

@@ -9,17 +9,16 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class DynamicTexture extends AbstractTexture implements Dumpable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    private NativeImage pixels;
+    private @Nullable NativeImage pixels;
 
     public DynamicTexture(Supplier<String> label, NativeImage pixels) {
         this.pixels = pixels;
@@ -40,14 +39,14 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     private void createTexture(Supplier<String> label) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.texture = gpuDevice.createTexture(label, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
-        this.texture.setTextureFilter(FilterMode.NEAREST, false);
+        this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
         this.textureView = gpuDevice.createTextureView(this.texture);
     }
 
     private void createTexture(String label) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.texture = gpuDevice.createTexture(label, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
-        this.texture.setTextureFilter(FilterMode.NEAREST, false);
+        this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
         this.textureView = gpuDevice.createTextureView(this.texture);
     }
 
@@ -59,8 +58,7 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
         }
     }
 
-    @Nullable
-    public NativeImage getPixels() {
+    public @Nullable NativeImage getPixels() {
         return this.pixels;
     }
 
@@ -83,7 +81,7 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException {
+    public void dumpContents(Identifier resourceLocation, Path path) throws IOException {
         if (this.pixels != null) {
             String string = resourceLocation.toDebugFileName() + ".png";
             Path path2 = path.resolve(string);

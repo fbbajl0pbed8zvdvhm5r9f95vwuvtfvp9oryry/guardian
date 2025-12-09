@@ -6,17 +6,15 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.Vec3;
 
 public class GoalUtils {
     public static boolean hasGroundPathNavigation(Mob mob) {
         return mob.getNavigation().canNavigateGround();
     }
 
-    /**
-     * @return if a mob is stuck, within a certain radius beyond it's restriction radius
-     */
-    public static boolean mobRestricted(PathfinderMob mob, int radius) {
-        return mob.hasHome() && mob.getHomePosition().closerToCenterThan(mob.position(), mob.getHomeRadius() + radius + 1);
+    public static boolean mobRestricted(PathfinderMob mob, double radius) {
+        return mob.hasHome() && mob.getHomePosition().closerToCenterThan(mob.position(), mob.getHomeRadius() + radius + 1.0);
     }
 
     /**
@@ -30,6 +28,10 @@ public class GoalUtils {
      * @return if a mob is restricted. The first parameter short circuits the operation.
      */
     public static boolean isRestricted(boolean shortCircuit, PathfinderMob mob, BlockPos pos) {
+        return shortCircuit && !mob.isWithinHome(pos);
+    }
+
+    public static boolean isRestricted(boolean shortCircuit, PathfinderMob mob, Vec3 pos) {
         return shortCircuit && !mob.isWithinHome(pos);
     }
 

@@ -1,17 +1,16 @@
 package net.minecraft.world.entity.boss.enderdragon.phases;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int CHARGE_RECOVERY_TIME = 10;
-    @Nullable
-    private Vec3 targetLocation;
+    private @Nullable Vec3 targetLocation;
     private int timeSinceCharge;
 
     public DragonChargePlayerPhase(EnderDragon enderDragon) {
@@ -57,9 +56,8 @@ public class DragonChargePlayerPhase extends AbstractDragonPhaseInstance {
     /**
      * Returns the location the dragon is flying toward
      */
-    @Nullable
     @Override
-    public Vec3 getFlyTargetLocation() {
+    public @Nullable Vec3 getFlyTargetLocation() {
         return this.targetLocation;
     }
 

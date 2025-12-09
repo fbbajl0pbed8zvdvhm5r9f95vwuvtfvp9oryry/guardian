@@ -1,9 +1,9 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,27 +18,32 @@ import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Animal extends AgeableMob {
     protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
     private static final int DEFAULT_IN_LOVE_TIME = 0;
     private int inLove = 0;
-    @Nullable
-    private EntityReference<ServerPlayer> loveCause;
+    private @Nullable EntityReference<ServerPlayer> loveCause;
 
     protected Animal(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
@@ -187,8 +192,7 @@ public abstract class Animal extends AgeableMob {
         return this.inLove;
     }
 
-    @Nullable
-    public ServerPlayer getLoveCause() {
+    public @Nullable ServerPlayer getLoveCause() {
         return EntityReference.get(this.loveCause, this.level(), ServerPlayer.class);
     }
 
@@ -234,7 +238,7 @@ public abstract class Animal extends AgeableMob {
         this.resetLove();
         animal.resetLove();
         level.broadcastEntityEvent(this, (byte)18);
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+        if (level.getGameRules().get(GameRules.MOB_DROPS)) {
             level.addFreshEntity(new ExperienceOrb(level, this.getX(), this.getY(), this.getZ(), this.getRandom().nextInt(7) + 1));
         }
     }
@@ -251,6 +255,36 @@ public abstract class Animal extends AgeableMob {
         } else {
             super.handleEntityEvent(id);
         }
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        Direction direction = this.getMotionDirection();
+        if (direction.getAxis() == Direction.Axis.Y) {
+            return super.getDismountLocationForPassenger(passenger);
+        }
+
+        int[][] is = DismountHelper.offsetsForDirection(direction);
+        BlockPos blockPos = this.blockPosition();
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+        for (Pose pose : passenger.getDismountPoses()) {
+            AABB aABB = passenger.getLocalBoundsForPose(pose);
+
+            for (int[] js : is) {
+                mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
+                double d = this.level().getBlockFloorHeight(mutableBlockPos);
+                if (DismountHelper.isBlockFloorValid(d)) {
+                    Vec3 vec3 = Vec3.upFromBottomCenterOf(mutableBlockPos, d);
+                    if (DismountHelper.canDismountTo(this.level(), passenger, aABB.move(vec3))) {
+                        passenger.setPose(pose);
+                        return vec3;
+                    }
+                }
+            }
+        }
+
+        return super.getDismountLocationForPassenger(passenger);
     }
 }
 

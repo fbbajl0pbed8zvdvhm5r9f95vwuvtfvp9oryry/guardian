@@ -3,45 +3,43 @@ package com.mojang.realmsclient.dto;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldTemplate extends ValueObject {
+public record WorldTemplate(
+    String id,
+    String name,
+    String version,
+    String author,
+    String link,
+    @Nullable String image,
+    String trailer,
+    String recommendedPlayers,
+    WorldTemplate.WorldTemplateType type
+) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public String id = "";
-    public String name = "";
-    public String version = "";
-    public String author = "";
-    public String link = "";
-    @Nullable
-    public String image;
-    public String trailer = "";
-    public String recommendedPlayers = "";
-    public WorldTemplate.WorldTemplateType type = WorldTemplate.WorldTemplateType.WORLD_TEMPLATE;
 
-    public static WorldTemplate parse(JsonObject json) {
-        WorldTemplate worldTemplate = new WorldTemplate();
-
+    public static @Nullable WorldTemplate parse(JsonObject json) {
         try {
-            worldTemplate.id = JsonUtils.getStringOr("id", json, "");
-            worldTemplate.name = JsonUtils.getStringOr("name", json, "");
-            worldTemplate.version = JsonUtils.getStringOr("version", json, "");
-            worldTemplate.author = JsonUtils.getStringOr("author", json, "");
-            worldTemplate.link = JsonUtils.getStringOr("link", json, "");
-            worldTemplate.image = JsonUtils.getStringOr("image", json, null);
-            worldTemplate.trailer = JsonUtils.getStringOr("trailer", json, "");
-            worldTemplate.recommendedPlayers = JsonUtils.getStringOr("recommendedPlayers", json, "");
-            worldTemplate.type = WorldTemplate.WorldTemplateType.valueOf(
-                JsonUtils.getStringOr("type", json, WorldTemplate.WorldTemplateType.WORLD_TEMPLATE.name())
+            String string = JsonUtils.getStringOr("type", json, null);
+            return new WorldTemplate(
+                JsonUtils.getStringOr("id", json, ""),
+                JsonUtils.getStringOr("name", json, ""),
+                JsonUtils.getStringOr("version", json, ""),
+                JsonUtils.getStringOr("author", json, ""),
+                JsonUtils.getStringOr("link", json, ""),
+                JsonUtils.getStringOr("image", json, null),
+                JsonUtils.getStringOr("trailer", json, ""),
+                JsonUtils.getStringOr("recommendedPlayers", json, ""),
+                string == null ? WorldTemplate.WorldTemplateType.WORLD_TEMPLATE : WorldTemplate.WorldTemplateType.valueOf(string)
             );
         } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldTemplate: {}", exception.getMessage());
+            LOGGER.error("Could not parse WorldTemplate", exception);
+            return null;
         }
-
-        return worldTemplate;
     }
 
     @Environment(EnvType.CLIENT)

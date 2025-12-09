@@ -18,13 +18,13 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.notifications.EmptyNotificationService;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.storage.LevelResource;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class OldUsersConverter {
@@ -39,7 +39,7 @@ public class OldUsersConverter {
 
         for (String string : list) {
             string = string.trim();
-            if (!string.startsWith("#") && string.length() >= 1) {
+            if (!string.startsWith("#") && !string.isEmpty()) {
                 String[] strings = string.split("\\|");
                 read.put(strings[0].toLowerCase(Locale.ROOT), strings);
             }
@@ -169,7 +169,7 @@ public class OldUsersConverter {
                     public void onProfileLookupSucceeded(String string, UUID uUID) {
                         NameAndId nameAndId = new NameAndId(uUID, string);
                         server.services().nameToIdCache().add(nameAndId);
-                        serverOpList.add(new ServerOpListEntry(nameAndId, server.operatorUserPermissionLevel(), false));
+                        serverOpList.add(new ServerOpListEntry(nameAndId, server.operatorUserPermissions(), false));
                     }
 
                     @Override
@@ -241,8 +241,7 @@ public class OldUsersConverter {
         }
     }
 
-    @Nullable
-    public static UUID convertMobOwnerIfNecessary(final MinecraftServer server, String username) {
+    public static @Nullable UUID convertMobOwnerIfNecessary(final MinecraftServer server, String username) {
         if (!StringUtil.isNullOrEmpty(username) && username.length() <= 16) {
             Optional<UUID> optional = server.services().nameToIdCache().get(username).map(NameAndId::id);
             if (optional.isPresent()) {

@@ -7,6 +7,10 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +21,6 @@ import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,7 +50,6 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -60,6 +62,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -68,6 +71,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Block extends BlockBehaviour implements ItemLike {
@@ -93,17 +97,20 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static final int UPDATE_SKIP_SHAPE_UPDATE_ON_WIRE = 128;
     public static final int UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS = 256;
     public static final int UPDATE_SKIP_ON_PLACE = 512;
+    @Block.UpdateFlags
     public static final int UPDATE_NONE = 260;
+    @Block.UpdateFlags
     public static final int UPDATE_ALL = 3;
+    @Block.UpdateFlags
     public static final int UPDATE_ALL_IMMEDIATE = 11;
+    @Block.UpdateFlags
     public static final int UPDATE_SKIP_ALL_SIDEEFFECTS = 816;
     public static final float INDESTRUCTIBLE = -1.0F;
     public static final float INSTANT = 0.0F;
     public static final int UPDATE_LIMIT = 512;
     protected final StateDefinition<Block, BlockState> stateDefinition;
     private BlockState defaultBlockState;
-    @Nullable
-    private Item item;
+    private @Nullable Item item;
     private static final int CACHE_SIZE = 256;
     private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.ShapePairKey>> OCCLUSION_CACHE = ThreadLocal.withInitial(() -> {
         Object2ByteLinkedOpenHashMap<Block.ShapePairKey> object2ByteLinkedOpenHashMap = new Object2ByteLinkedOpenHashMap<Block.ShapePairKey>(256, 0.25F) {
@@ -212,11 +219,13 @@ public class Block extends BlockBehaviour implements ItemLike {
     /**
      * Replaces oldState with newState, possibly playing effects and creating drops. Flags are as in {@link net.minecraft.world.level.Level#setBlock(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, int)}.
      */
-    public static void updateOrDestroy(BlockState oldState, BlockState newState, LevelAccessor level, BlockPos pos, int flags) {
+    public static void updateOrDestroy(BlockState oldState, BlockState newState, LevelAccessor level, BlockPos pos, @Block.UpdateFlags int flags) {
         updateOrDestroy(oldState, newState, level, pos, flags, 512);
     }
 
-    public static void updateOrDestroy(BlockState oldState, BlockState newState, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
+    public static void updateOrDestroy(
+        BlockState oldState, BlockState newState, LevelAccessor level, BlockPos pos, @Block.UpdateFlags int flags, int recursionLeft
+    ) {
         if (newState != oldState) {
             if (newState.isAir()) {
                 if (!level.isClientSide()) {
@@ -430,7 +439,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     private static void popResource(Level level, Supplier<ItemEntity> itemEntitySupplier, ItemStack stack) {
-        if (level instanceof ServerLevel serverLevel && !stack.isEmpty() && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+        if (level instanceof ServerLevel serverLevel && !stack.isEmpty() && serverLevel.getGameRules().get(GameRules.BLOCK_DROPS)) {
             ItemEntity itemEntity = itemEntitySupplier.get();
             itemEntity.setDefaultPickUpDelay();
             level.addFreshEntity(itemEntity);
@@ -441,7 +450,7 @@ public class Block extends BlockBehaviour implements ItemLike {
      * Spawns the given amount of experience into the Level as experience orb entities.
      */
     protected void popExperience(ServerLevel level, BlockPos pos, int amount) {
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)) {
+        if (level.getGameRules().get(GameRules.BLOCK_DROPS)) {
             ExperienceOrb.award(level, Vec3.atCenterOf(pos), amount);
         }
     }
@@ -459,8 +468,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
     }
 
-    @Nullable
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         return this.defaultBlockState();
     }
 
@@ -635,6 +643,11 @@ public class Block extends BlockBehaviour implements ItemLike {
         public int hashCode() {
             return System.identityHashCode(this.first) * 31 + System.identityHashCode(this.second);
         }
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    public @interface UpdateFlags {
     }
 }
 

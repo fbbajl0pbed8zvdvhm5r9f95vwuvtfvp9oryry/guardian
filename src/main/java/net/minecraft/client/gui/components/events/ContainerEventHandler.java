@@ -9,7 +9,6 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -22,6 +21,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ContainerEventHandler extends GuiEventListener {
@@ -113,8 +113,7 @@ public interface ContainerEventHandler extends GuiEventListener {
     /**
      * Gets the focused GUI element.
      */
-    @Nullable
-    GuiEventListener getFocused();
+    @Nullable GuiEventListener getFocused();
 
     /**
      * Sets the focus state of the GUI element.
@@ -141,9 +140,8 @@ public interface ContainerEventHandler extends GuiEventListener {
     /**
      * {@return the current focus path as a ComponentPath, or {@code null}}
      */
-    @Nullable
     @Override
-    default ComponentPath getCurrentFocusPath() {
+    default @Nullable ComponentPath getCurrentFocusPath() {
         GuiEventListener guiEventListener = this.getFocused();
         return guiEventListener != null ? ComponentPath.path(this, guiEventListener.getCurrentFocusPath()) : null;
     }
@@ -153,9 +151,8 @@ public interface ContainerEventHandler extends GuiEventListener {
      * <p>
      * @return The next focus path as a ComponentPath, or {@code null} if there is no next focus path.
      */
-    @Nullable
     @Override
-    default ComponentPath nextFocusPath(FocusNavigationEvent event) {
+    default @Nullable ComponentPath nextFocusPath(FocusNavigationEvent event) {
         GuiEventListener guiEventListener = this.getFocused();
         if (guiEventListener != null) {
             ComponentPath componentPath = guiEventListener.nextFocusPath(event);
@@ -178,8 +175,7 @@ public interface ContainerEventHandler extends GuiEventListener {
      * 
      * @param tabNavigation The tab navigation event.
      */
-    @Nullable
-    private ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation tabNavigation) {
+    private @Nullable ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation tabNavigation) {
         boolean bl = tabNavigation.forward();
         GuiEventListener guiEventListener = this.getFocused();
         List<? extends GuiEventListener> list = new ArrayList<>(this.children());
@@ -216,8 +212,7 @@ public interface ContainerEventHandler extends GuiEventListener {
      * 
      * @param arrowNavigation The arrow navigation event.
      */
-    @Nullable
-    private ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation arrowNavigation) {
+    private @Nullable ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation arrowNavigation) {
         GuiEventListener guiEventListener = this.getFocused();
         if (guiEventListener == null) {
             ScreenDirection screenDirection = arrowNavigation.direction();
@@ -239,8 +234,7 @@ public interface ContainerEventHandler extends GuiEventListener {
      * @param listener The currently focused GUI event listener.
      * @param event The focus navigation event.
      */
-    @Nullable
-    private ComponentPath nextFocusPathInDirection(
+    private @Nullable ComponentPath nextFocusPathInDirection(
         ScreenRectangle rectangle, ScreenDirection direction, @Nullable GuiEventListener listener, FocusNavigationEvent event
     ) {
         ScreenAxis screenAxis = direction.getAxis();
@@ -291,8 +285,7 @@ public interface ContainerEventHandler extends GuiEventListener {
      * @param listener The currently focused GUI event listener.
      * @param event The focus navigation event.
      */
-    @Nullable
-    private ComponentPath nextFocusPathVaguelyInDirection(
+    private @Nullable ComponentPath nextFocusPathVaguelyInDirection(
         ScreenRectangle rectangle, ScreenDirection direction, @Nullable GuiEventListener listener, FocusNavigationEvent event
     ) {
         ScreenAxis screenAxis = direction.getAxis();

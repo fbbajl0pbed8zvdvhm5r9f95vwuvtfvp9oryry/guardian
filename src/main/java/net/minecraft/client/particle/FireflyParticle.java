@@ -45,8 +45,8 @@ public class FireflyParticle extends SingleQuadParticle {
             this.remove();
         } else {
             this.setAlpha(getFadeAmount(this.getLifetimeProgress(this.age), 0.3F, 0.5F));
-            if (Math.random() > 0.95 || this.age == 1) {
-                this.setParticleSpeed(-0.05F + 0.1F * Math.random(), -0.05F + 0.1F * Math.random(), -0.05F + 0.1F * Math.random());
+            if (this.random.nextFloat() > 0.95F || this.age == 1) {
+                this.setParticleSpeed(-0.05F + 0.1F * this.random.nextFloat(), -0.05F + 0.1F * this.random.nextFloat(), -0.05F + 0.1F * this.random.nextFloat());
             }
         }
     }

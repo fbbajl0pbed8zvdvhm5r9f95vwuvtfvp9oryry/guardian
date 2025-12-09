@@ -3,36 +3,31 @@ package com.mojang.realmsclient.dto;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
-import java.util.Date;
+import java.time.Instant;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class PendingInvite extends ValueObject {
+public record PendingInvite(String invitationId, String realmName, String realmOwnerName, UUID realmOwnerUuid, Instant date) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public String invitationId;
-    public String realmName;
-    public String realmOwnerName;
-    public UUID realmOwnerUuid;
-    public Date date;
 
-    public static PendingInvite parse(JsonObject json) {
-        PendingInvite pendingInvite = new PendingInvite();
-
+    public static @Nullable PendingInvite parse(JsonObject json) {
         try {
-            pendingInvite.invitationId = JsonUtils.getStringOr("invitationId", json, "");
-            pendingInvite.realmName = JsonUtils.getStringOr("worldName", json, "");
-            pendingInvite.realmOwnerName = JsonUtils.getStringOr("worldOwnerName", json, "");
-            pendingInvite.realmOwnerUuid = JsonUtils.getUuidOr("worldOwnerUuid", json, Util.NIL_UUID);
-            pendingInvite.date = JsonUtils.getDateOr("date", json);
+            return new PendingInvite(
+                JsonUtils.getStringOr("invitationId", json, ""),
+                JsonUtils.getStringOr("worldName", json, ""),
+                JsonUtils.getStringOr("worldOwnerName", json, ""),
+                JsonUtils.getUuidOr("worldOwnerUuid", json, Util.NIL_UUID),
+                JsonUtils.getDateOr("date", json)
+            );
         } catch (Exception exception) {
-            LOGGER.error("Could not parse PendingInvite: {}", exception.getMessage());
+            LOGGER.error("Could not parse PendingInvite", exception);
+            return null;
         }
-
-        return pendingInvite;
     }
 }
 

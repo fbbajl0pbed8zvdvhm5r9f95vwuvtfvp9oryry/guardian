@@ -3,9 +3,9 @@ package net.minecraft.server.level;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
 
 public class Ticket {
     public static final MapCodec<Ticket> CODEC = RecordCodecBuilder.mapCodec(

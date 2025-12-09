@@ -23,6 +23,9 @@ public class BlankFormat implements NumberFormat {
         }
     };
 
+    private BlankFormat() {
+    }
+
     @Override
     public MutableComponent format(int number) {
         return Component.empty();

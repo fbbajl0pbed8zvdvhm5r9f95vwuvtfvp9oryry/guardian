@@ -10,13 +10,13 @@ import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.DownloadTask;
 import com.mojang.realmsclient.util.task.RestoreTask;
-import java.text.DateFormat;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -30,7 +30,10 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.realms.RealmsScreen;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -43,14 +46,13 @@ public class RealmsBackupScreen extends RealmsScreen {
     private static final Component DOWNLOAD_LATEST = Component.translatable("mco.backup.button.download");
     private static final String UPLOADED_KEY = "uploaded";
     private static final int PADDING = 8;
+    public static final DateTimeFormatter SHORT_DATE_FORMAT = Util.localizedDateFormatter(FormatStyle.SHORT);
     final RealmsConfigureWorldScreen lastScreen;
     List<Backup> backups = Collections.emptyList();
-    @Nullable
-    RealmsBackupScreen.BackupObjectSelectionList backupList;
+    RealmsBackupScreen.@Nullable BackupObjectSelectionList backupList;
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final int slotId;
-    @Nullable
-    Button downloadButton;
+    @Nullable Button downloadButton;
     final RealmsServer serverData;
     boolean noBackups = false;
 
@@ -69,8 +71,8 @@ public class RealmsBackupScreen extends RealmsScreen {
         this.downloadButton = linearLayout.addChild(Button.builder(DOWNLOAD_LATEST, button -> this.downloadClicked()).build());
         this.downloadButton.active = false;
         linearLayout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(listener -> {
+            AbstractWidget var10000 = this.addRenderableWidget(listener);
         });
         this.repositionElements();
         this.fetchRealmsBackups();
@@ -105,7 +107,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                     RealmsClient realmsClient = RealmsClient.getOrCreate();
 
                     try {
-                        List<Backup> list = realmsClient.backupsFor(RealmsBackupScreen.this.serverData.id).backups;
+                        List<Backup> list = realmsClient.backupsFor(RealmsBackupScreen.this.serverData.id).backups();
                         RealmsBackupScreen.this.minecraft
                             .execute(
                                 () -> {
@@ -142,7 +144,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                 RealmsPopups.infoPopupScreen(
                     this,
                     Component.translatable("mco.configure.world.restore.download.question.line1"),
-                    popupScreen -> this.minecraft
+                    screen -> this.minecraft
                         .setScreen(
                             new RealmsLongRunningMcoTaskScreen(
                                 this.lastScreen.getNewScreen(),
@@ -185,10 +187,8 @@ public class RealmsBackupScreen extends RealmsScreen {
     class Entry extends ContainerObjectSelectionList.Entry<RealmsBackupScreen.Entry> {
         private static final int Y_PADDING = 2;
         private final Backup backup;
-        @Nullable
-        private Button restoreButton;
-        @Nullable
-        private Button changesButton;
+        private @Nullable Button restoreButton;
+        private @Nullable Button changesButton;
         private final List<AbstractWidget> children = new ArrayList<>();
 
         public Entry(final Backup backup) {
@@ -200,9 +200,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                         button -> RealmsBackupScreen.this.minecraft.setScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, this.backup))
                     )
                     .width(8 + RealmsBackupScreen.this.font.width(RealmsBackupScreen.HAS_CHANGES_TOOLTIP))
-                    .createNarration(
-                        supplier -> CommonComponents.joinForNarration(Component.translatable("mco.backup.narration", this.getShortBackupDate()), supplier.get())
-                    )
+                    .createNarration(this::narrationForBackupEntry)
                     .build();
                 this.children.add(this.changesButton);
             }
@@ -210,12 +208,17 @@ public class RealmsBackupScreen extends RealmsScreen {
             if (!RealmsBackupScreen.this.serverData.expired) {
                 this.restoreButton = Button.builder(RealmsBackupScreen.RESTORE_TOOLTIP, button -> this.restoreClicked())
                     .width(8 + RealmsBackupScreen.this.font.width(RealmsBackupScreen.HAS_CHANGES_TOOLTIP))
-                    .createNarration(
-                        supplier -> CommonComponents.joinForNarration(Component.translatable("mco.backup.narration", this.getShortBackupDate()), supplier.get())
-                    )
+                    .createNarration(this::narrationForBackupEntry)
                     .build();
                 this.children.add(this.restoreButton);
             }
+        }
+
+        private MutableComponent narrationForBackupEntry(Supplier<MutableComponent> messageSupplier) {
+            return CommonComponents.joinForNarration(
+                Component.translatable("mco.backup.narration", RealmsBackupScreen.SHORT_DATE_FORMAT.format(this.backup.lastModifiedDate())),
+                messageSupplier.get()
+            );
         }
 
         private void populateChangeList(Backup backup) {
@@ -237,27 +240,24 @@ public class RealmsBackupScreen extends RealmsScreen {
 
         private void addToChangeList(String key) {
             if (key.contains("uploaded")) {
-                String string = DateFormat.getDateTimeInstance(3, 3).format(this.backup.lastModifiedDate);
+                String string = RealmsBackupScreen.SHORT_DATE_FORMAT.format(this.backup.lastModifiedDate());
                 this.backup.changeList.put(key, string);
-                this.backup.setUploadedVersion(true);
+                this.backup.uploadedVersion = true;
             } else {
                 this.backup.changeList.put(key, this.backup.metadata.get(key));
             }
         }
 
-        private String getShortBackupDate() {
-            return DateFormat.getDateTimeInstance(3, 3).format(this.backup.lastModifiedDate);
-        }
-
         private void restoreClicked() {
-            Component component = RealmsUtil.convertToAgePresentationFromInstant(this.backup.lastModifiedDate);
-            Component component2 = Component.translatable("mco.configure.world.restore.question.line1", this.getShortBackupDate(), component);
+            Component component = RealmsUtil.convertToAgePresentationFromInstant(this.backup.lastModified);
+            String string = RealmsBackupScreen.SHORT_DATE_FORMAT.format(this.backup.lastModifiedDate());
+            Component component2 = Component.translatable("mco.configure.world.restore.question.line1", string, component);
             RealmsBackupScreen.this.minecraft
                 .setScreen(
                     RealmsPopups.warningPopupScreen(
                         RealmsBackupScreen.this,
                         component2,
-                        popupScreen -> {
+                        screen -> {
                             RealmsConfigureWorldScreen realmsConfigureWorldScreen = RealmsBackupScreen.this.lastScreen.getNewScreen();
                             RealmsBackupScreen.this.minecraft
                                 .setScreen(
@@ -286,15 +286,17 @@ public class RealmsBackupScreen extends RealmsScreen {
             int i = this.getContentYMiddle();
             int j = i - 9 - 2;
             int k = i + 2;
-            int l = this.backup.isUploadedVersion() ? -8388737 : -1;
+            int l = this.backup.uploadedVersion ? -8388737 : -1;
             guiGraphics.drawString(
                 RealmsBackupScreen.this.font,
-                Component.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentationFromInstant(this.backup.lastModifiedDate)),
+                Component.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentationFromInstant(this.backup.lastModified)),
                 this.getContentX(),
                 j,
                 l
             );
-            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), this.getContentX(), k, -11776948);
+            guiGraphics.drawString(
+                RealmsBackupScreen.this.font, RealmsBackupScreen.SHORT_DATE_FORMAT.format(this.backup.lastModifiedDate()), this.getContentX(), k, -11776948
+            );
             int m = 0;
             int n = this.getContentYMiddle() - 10;
             if (this.restoreButton != null) {
@@ -310,10 +312,6 @@ public class RealmsBackupScreen extends RealmsScreen {
                 this.changesButton.setY(n);
                 this.changesButton.render(guiGraphics, mouseX, mouseY, partialTick);
             }
-        }
-
-        private String getMediumDatePresentation(Date date) {
-            return DateFormat.getDateTimeInstance(3, 3).format(date);
         }
     }
 }

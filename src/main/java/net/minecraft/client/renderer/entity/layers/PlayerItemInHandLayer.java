@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class PlayerItemInHandLayer<S extends AvatarRenderState, M extends EntityModel<S> & ArmedModel & HeadedModel> extends ItemInHandLayer<S, M> {
@@ -28,6 +29,7 @@ public class PlayerItemInHandLayer<S extends AvatarRenderState, M extends Entity
     protected void submitArmWithItem(
         S avatarRenderState,
         ItemStackRenderState itemStackRenderState,
+        ItemStack itemStack,
         HumanoidArm humanoidArm,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
@@ -41,7 +43,7 @@ public class PlayerItemInHandLayer<S extends AvatarRenderState, M extends Entity
                 && !avatarRenderState.heldOnHead.isEmpty()) {
                 this.renderItemHeldToEye(avatarRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             } else {
-                super.submitArmWithItem(avatarRenderState, itemStackRenderState, humanoidArm, poseStack, submitNodeCollector, i);
+                super.submitArmWithItem(avatarRenderState, itemStackRenderState, itemStack, humanoidArm, poseStack, submitNodeCollector, i);
             }
         }
     }

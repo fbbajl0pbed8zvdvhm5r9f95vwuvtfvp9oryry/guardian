@@ -12,7 +12,6 @@ import java.net.SocketAddress;
 import java.security.PrivateKey;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.minecraft.CrashReport;
@@ -36,6 +35,7 @@ import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.notifications.ServerActivityMonitor;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Crypt;
@@ -43,6 +43,7 @@ import net.minecraft.util.CryptException;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
 import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener, TickablePacketListener {
@@ -52,21 +53,21 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     private final byte[] challenge;
     final MinecraftServer server;
     final Connection connection;
+    final ServerActivityMonitor serverActivityMonitor;
     private volatile ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
     /**
      * How long has player been trying to login into the server.
      */
     private int tick;
-    @Nullable
-    String requestedUsername;
-    @Nullable
-    private GameProfile authenticatedProfile;
+    @Nullable String requestedUsername;
+    private @Nullable GameProfile authenticatedProfile;
     private final String serverId = "";
     private final boolean transferred;
 
     public ServerLoginPacketListenerImpl(MinecraftServer server, Connection connection, boolean transferred) {
         this.server = server;
         this.connection = connection;
+        this.serverActivityMonitor = this.server.getServerActivityMonitor();
         this.challenge = Ints.toByteArray(RandomSource.create().nextInt());
         this.transferred = transferred;
     }
@@ -201,6 +202,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                     if (profileResult != null) {
                         GameProfile gameProfile = profileResult.profile();
                         ServerLoginPacketListenerImpl.LOGGER.info("UUID of player {} is {}", gameProfile.name(), gameProfile.id());
+                        ServerLoginPacketListenerImpl.this.serverActivityMonitor.reportLoginActivity();
                         ServerLoginPacketListenerImpl.this.startClientVerification(gameProfile);
                     } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");
@@ -220,8 +222,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                 }
             }
 
-            @Nullable
-            private InetAddress getAddress() {
+            private @Nullable InetAddress getAddress() {
                 SocketAddress socketAddress = ServerLoginPacketListenerImpl.this.connection.getRemoteAddress();
                 return ServerLoginPacketListenerImpl.this.server.getPreventProxyConnections() && socketAddress instanceof InetSocketAddress
                     ? ((InetSocketAddress)socketAddress).getAddress()

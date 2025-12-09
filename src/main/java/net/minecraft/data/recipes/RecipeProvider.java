@@ -2,6 +2,7 @@ package net.minecraft.data.recipes;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
+import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -10,16 +11,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.EnterBlockTrigger;
-import net.minecraft.advancements.critereon.ImpossibleTrigger;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.EnterBlockTrigger;
+import net.minecraft.advancements.criterion.ImpossibleTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -32,8 +32,8 @@ import net.minecraft.data.BlockFamily;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -52,6 +52,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
+import org.jspecify.annotations.Nullable;
 
 public abstract class RecipeProvider {
     protected final HolderLookup.Provider registries;
@@ -529,7 +530,7 @@ public abstract class RecipeProvider {
             .requires(packed)
             .group(unpackedGroup)
             .unlockedBy(getHasName(packed), this.has(packed))
-            .save(this.output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(unpackedName)));
+            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(unpackedName)));
         this.shaped(packedCategory, packed)
             .define('#', unpacked)
             .pattern("###")
@@ -537,7 +538,7 @@ public abstract class RecipeProvider {
             .pattern("###")
             .group(packedGroup)
             .unlockedBy(getHasName(unpacked), this.has(unpacked))
-            .save(this.output, ResourceKey.create(Registries.RECIPE, ResourceLocation.parse(packedName)));
+            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(packedName)));
     }
 
     protected void copySmithingTemplate(ItemLike template, ItemLike baseItem) {
@@ -598,10 +599,14 @@ public abstract class RecipeProvider {
             .forEach(
                 (block, block2) -> {
                     if (block2.requiredFeatures().isSubsetOf(requiredFeatures)) {
-                        this.shapeless(RecipeCategory.BUILDING_BLOCKS, block2)
+                        Pair<RecipeCategory, String> pair = HoneycombItem.WAXED_RECIPES
+                            .getOrDefault(block2, Pair.of(RecipeCategory.BUILDING_BLOCKS, getItemName(block2)));
+                        RecipeCategory recipeCategory = pair.getFirst();
+                        String string = pair.getSecond();
+                        this.shapeless(recipeCategory, block2)
                             .requires(block)
                             .requires(Items.HONEYCOMB)
-                            .group(getItemName(block2))
+                            .group(string)
                             .unlockedBy(getHasName(block), this.has(block))
                             .save(this.output, getConversionRecipeName(block2, Items.HONEYCOMB));
                     }
@@ -615,6 +620,7 @@ public abstract class RecipeProvider {
             .pattern(" M ")
             .pattern("M M")
             .pattern(" M ")
+            .group(getItemName(grateBlock))
             .unlockedBy(getHasName(material), this.has(material))
             .save(this.output);
     }
@@ -628,6 +634,17 @@ public abstract class RecipeProvider {
             .pattern("CBC")
             .pattern(" R ")
             .unlockedBy(getHasName(material), this.has(material))
+            .group(getItemName(bulbBlock))
+            .save(this.output);
+    }
+
+    protected void waxedChiseled(Block chiseledBlock, Block cutBlock) {
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, chiseledBlock)
+            .define('M', cutBlock)
+            .pattern(" M ")
+            .pattern(" M ")
+            .group(getItemName(chiseledBlock))
+            .unlockedBy(getHasName(cutBlock), this.has(cutBlock))
             .save(this.output);
     }
 
@@ -703,11 +720,9 @@ public abstract class RecipeProvider {
         return inventoryTrigger(Arrays.stream(items).map(ItemPredicate.Builder::build).toArray(ItemPredicate[]::new));
     }
 
-    private static Criterion<InventoryChangeTrigger.TriggerInstance> inventoryTrigger(ItemPredicate... predicates) {
+    private static Criterion<InventoryChangeTrigger.TriggerInstance> inventoryTrigger(ItemPredicate... items) {
         return CriteriaTriggers.INVENTORY_CHANGED
-            .createCriterion(
-                new InventoryChangeTrigger.TriggerInstance(Optional.empty(), InventoryChangeTrigger.TriggerInstance.Slots.ANY, List.of(predicates))
-            );
+            .createCriterion(new InventoryChangeTrigger.TriggerInstance(Optional.empty(), InventoryChangeTrigger.TriggerInstance.Slots.ANY, List.of(items)));
     }
 
     protected static String getHasName(ItemLike itemLike) {
@@ -785,7 +800,7 @@ public abstract class RecipeProvider {
                             @Override
                             public void accept(ResourceKey<Recipe<?>> key, Recipe<?> recipe, @Nullable AdvancementHolder advancement) {
                                 if (!set.add(key)) {
-                                    throw new IllegalStateException("Duplicate recipe " + key.location());
+                                    throw new IllegalStateException("Duplicate recipe " + key.identifier());
                                 }
 
                                 this.saveRecipe(key, recipe);
@@ -808,7 +823,7 @@ public abstract class RecipeProvider {
                             }
 
                             private void saveRecipe(ResourceKey<Recipe<?>> resourceKey, Recipe<?> recipe) {
-                                list.add(DataProvider.saveStable(output, provider, Recipe.CODEC, recipe, pathProvider.json(resourceKey.location())));
+                                list.add(DataProvider.saveStable(output, provider, Recipe.CODEC, recipe, pathProvider.json(resourceKey.identifier())));
                             }
 
                             private void saveAdvancement(AdvancementHolder advancementHolder) {

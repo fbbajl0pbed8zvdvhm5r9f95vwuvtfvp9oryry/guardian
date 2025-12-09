@@ -4,11 +4,9 @@ import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.ItemSlotMouseAction;
@@ -16,26 +14,29 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> extends Screen implements MenuAccess<T> {
     /**
      * The location of the inventory background texture
      */
-    public static final ResourceLocation INVENTORY_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/inventory.png");
-    private static final ResourceLocation SLOT_HIGHLIGHT_BACK_SPRITE = ResourceLocation.withDefaultNamespace("container/slot_highlight_back");
-    private static final ResourceLocation SLOT_HIGHLIGHT_FRONT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot_highlight_front");
+    public static final Identifier INVENTORY_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
+    private static final Identifier SLOT_HIGHLIGHT_BACK_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_back");
+    private static final Identifier SLOT_HIGHLIGHT_FRONT_SPRITE = Identifier.withDefaultNamespace("container/slot_highlight_front");
     protected static final int BACKGROUND_TEXTURE_WIDTH = 256;
     protected static final int BACKGROUND_TEXTURE_HEIGHT = 256;
     private static final float SNAPBACK_SPEED = 100.0F;
@@ -61,19 +62,14 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     /**
      * Holds the slot currently hovered
      */
-    @Nullable
-    protected Slot hoveredSlot;
+    protected @Nullable Slot hoveredSlot;
     /**
      * Used when touchscreen is enabled
      */
-    @Nullable
-    private Slot clickedSlot;
-    @Nullable
-    private Slot quickdropSlot;
-    @Nullable
-    private Slot lastClickSlot;
-    @Nullable
-    private AbstractContainerScreen.SnapbackData snapbackData;
+    private @Nullable Slot clickedSlot;
+    private @Nullable Slot quickdropSlot;
+    private @Nullable Slot lastClickSlot;
+    private AbstractContainerScreen.@Nullable SnapbackData snapbackData;
     /**
      * Starting X position for the Gui. Inconsistent use for Gui backgrounds.
      */
@@ -94,6 +90,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     protected final Set<Slot> quickCraftSlots = Sets.newHashSet();
     protected boolean isQuickCrafting;
     private int quickCraftingType;
+    @MouseButtonInfo.MouseButton
     private int quickCraftingButton;
     private boolean skipNextRelease;
     private int quickCraftingRemainder;
@@ -141,7 +138,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         Slot slot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(mouseX, mouseY);
         this.renderSlotHighlightBack(guiGraphics);
-        this.renderSlots(guiGraphics);
+        this.renderSlots(guiGraphics, mouseX, mouseY);
         this.renderSlotHighlightFront(guiGraphics);
         if (slot != null && slot != this.hoveredSlot) {
             this.onStopHovering(slot);
@@ -185,10 +182,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
-    protected void renderSlots(GuiGraphics guiGraphics) {
+    protected void renderSlots(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         for (Slot slot : this.menu.slots) {
             if (slot.isActive()) {
-                this.renderSlot(guiGraphics, slot);
+                this.renderSlot(guiGraphics, slot, mouseX, mouseY);
             }
         }
     }
@@ -256,7 +253,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     protected abstract void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY);
 
-    protected void renderSlot(GuiGraphics guiGraphics, Slot slot) {
+    protected void renderSlot(GuiGraphics guiGraphics, Slot slot, int mouseX, int mouseY) {
         int i = slot.x;
         int j = slot.y;
         ItemStack itemStack = slot.getItem();
@@ -289,9 +286,9 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
 
         if (itemStack.isEmpty() && slot.isActive()) {
-            ResourceLocation resourceLocation = slot.getNoItemIcon();
-            if (resourceLocation != null) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 16, 16);
+            Identifier identifier = slot.getNoItemIcon();
+            if (identifier != null) {
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i, j, 16, 16);
                 bl2 = true;
             }
         }
@@ -331,8 +328,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
-    @Nullable
-    private Slot getHoveredSlot(double mouseX, double mouseY) {
+    private @Nullable Slot getHoveredSlot(double mouseX, double mouseY) {
         for (Slot slot : this.menu.slots) {
             if (slot.isActive() && this.isHovering(slot, mouseX, mouseY)) {
                 return slot;
@@ -658,7 +654,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
         }
 
-        return true;
+        return false;
     }
 
     protected boolean checkHotbarKeyPressed(KeyEvent event) {

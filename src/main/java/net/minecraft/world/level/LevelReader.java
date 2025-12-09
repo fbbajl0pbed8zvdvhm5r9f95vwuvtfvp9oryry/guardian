@@ -1,7 +1,6 @@
 package net.minecraft.world.level;
 
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -12,6 +11,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributeReader;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -21,10 +21,10 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public interface LevelReader extends BlockAndTintGetter, CollisionGetter, SignalGetter, BiomeManager.NoiseBiomeSource {
-    @Nullable
-    ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk);
+    @Nullable ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk);
 
     @Deprecated
     boolean hasChunk(int chunkX, int chunkZ);
@@ -136,9 +136,8 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         return this.getChunk(chunkX, chunkZ, chunkStatus, true);
     }
 
-    @Nullable
     @Override
-    default BlockGetter getChunkForCollisions(int chunkX, int chunkZ) {
+    default @Nullable BlockGetter getChunkForCollisions(int chunkX, int chunkZ) {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.EMPTY, false);
     }
 
@@ -226,5 +225,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
         Registry<T> registry = this.registryAccess().lookupOrThrow(registryKey);
         return registry.filterFeatures(this.enabledFeatures());
     }
+
+    EnvironmentAttributeReader environmentAttributes();
 }
 

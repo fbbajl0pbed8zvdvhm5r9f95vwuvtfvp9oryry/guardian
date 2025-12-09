@@ -16,35 +16,35 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelDiscovery {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Object2ObjectMap<ResourceLocation, ModelDiscovery.ModelWrapper> modelWrappers = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<Identifier, ModelDiscovery.ModelWrapper> modelWrappers = new Object2ObjectOpenHashMap<>();
     private final ModelDiscovery.ModelWrapper missingModel;
-    private final Object2ObjectFunction<ResourceLocation, ModelDiscovery.ModelWrapper> uncachedResolver;
+    private final Object2ObjectFunction<Identifier, ModelDiscovery.ModelWrapper> uncachedResolver;
     private final ResolvableModel.Resolver resolver;
     private final Queue<ModelDiscovery.ModelWrapper> parentDiscoveryQueue = new ArrayDeque<>();
 
-    public ModelDiscovery(Map<ResourceLocation, UnbakedModel> inputModels, UnbakedModel missingModel) {
+    public ModelDiscovery(Map<Identifier, UnbakedModel> inputModels, UnbakedModel missingModel) {
         this.missingModel = new ModelDiscovery.ModelWrapper(MissingBlockModel.LOCATION, missingModel, true);
         this.modelWrappers.put(MissingBlockModel.LOCATION, this.missingModel);
         this.uncachedResolver = object -> {
-            ResourceLocation resourceLocation = (ResourceLocation)object;
-            UnbakedModel unbakedModel = inputModels.get(resourceLocation);
+            Identifier identifier = (Identifier)object;
+            UnbakedModel unbakedModel = inputModels.get(identifier);
             if (unbakedModel == null) {
-                LOGGER.warn("Missing block model: {}", resourceLocation);
+                LOGGER.warn("Missing block model: {}", identifier);
                 return this.missingModel;
             } else {
-                return this.createAndQueueWrapper(resourceLocation, unbakedModel);
+                return this.createAndQueueWrapper(identifier, unbakedModel);
             }
         };
         this.resolver = this::getOrCreateModel;
@@ -54,11 +54,11 @@ public class ModelDiscovery {
         return model.parent() == null;
     }
 
-    private ModelDiscovery.ModelWrapper getOrCreateModel(ResourceLocation location) {
+    private ModelDiscovery.ModelWrapper getOrCreateModel(Identifier location) {
         return this.modelWrappers.computeIfAbsent(location, this.uncachedResolver);
     }
 
-    private ModelDiscovery.ModelWrapper createAndQueueWrapper(ResourceLocation id, UnbakedModel model) {
+    private ModelDiscovery.ModelWrapper createAndQueueWrapper(Identifier id, UnbakedModel model) {
         boolean bl = isRoot(model);
         ModelDiscovery.ModelWrapper modelWrapper = new ModelDiscovery.ModelWrapper(id, model, bl);
         if (!bl) {
@@ -72,7 +72,7 @@ public class ModelDiscovery {
         model.resolveDependencies(this.resolver);
     }
 
-    public void addSpecialModel(ResourceLocation id, UnbakedModel model) {
+    public void addSpecialModel(Identifier id, UnbakedModel model) {
         if (!isRoot(model)) {
             LOGGER.warn("Trying to add non-root special model {}, ignoring", id);
         } else {
@@ -87,11 +87,11 @@ public class ModelDiscovery {
         return this.missingModel;
     }
 
-    public Map<ResourceLocation, ResolvedModel> resolve() {
+    public Map<Identifier, ResolvedModel> resolve() {
         List<ModelDiscovery.ModelWrapper> list = new ArrayList<>();
         this.discoverDependencies(list);
         propagateValidity(list);
-        Builder<ResourceLocation, ResolvedModel> builder = ImmutableMap.builder();
+        Builder<Identifier, ResolvedModel> builder = ImmutableMap.builder();
         this.modelWrappers.forEach((id, wrapper) -> {
             if (wrapper.valid) {
                 builder.put(id, wrapper);
@@ -105,8 +105,8 @@ public class ModelDiscovery {
     private void discoverDependencies(List<ModelDiscovery.ModelWrapper> wrappers) {
         ModelDiscovery.ModelWrapper modelWrapper;
         while ((modelWrapper = this.parentDiscoveryQueue.poll()) != null) {
-            ResourceLocation resourceLocation = Objects.requireNonNull(modelWrapper.wrapped.parent());
-            ModelDiscovery.ModelWrapper modelWrapper2 = this.getOrCreateModel(resourceLocation);
+            Identifier identifier = Objects.requireNonNull(modelWrapper.wrapped.parent());
+            ModelDiscovery.ModelWrapper modelWrapper2 = this.getOrCreateModel(identifier);
             modelWrapper.parent = modelWrapper2;
             if (modelWrapper2.valid) {
                 modelWrapper.valid = true;
@@ -144,12 +144,11 @@ public class ModelDiscovery {
         private static final ModelDiscovery.Slot<TextureAtlasSprite> KEY_PARTICLE_SPRITE = slot(5);
         private static final ModelDiscovery.Slot<QuadCollection> KEY_DEFAULT_GEOMETRY = slot(6);
         private static final int SLOT_COUNT = 7;
-        private final ResourceLocation id;
+        private final Identifier id;
         boolean valid;
-        @Nullable
-        ModelDiscovery.ModelWrapper parent;
+        ModelDiscovery.@Nullable ModelWrapper parent;
         final UnbakedModel wrapped;
-        private final AtomicReferenceArray<Object> fixedSlots = new AtomicReferenceArray<>(7);
+        private final AtomicReferenceArray<@Nullable Object> fixedSlots = new AtomicReferenceArray<>(7);
         private final Map<ModelState, QuadCollection> modelBakeCache = new ConcurrentHashMap<>();
 
         private static <T> ModelDiscovery.Slot<T> slot(int index) {
@@ -157,7 +156,7 @@ public class ModelDiscovery {
             return new ModelDiscovery.Slot<>(index);
         }
 
-        ModelWrapper(ResourceLocation id, UnbakedModel wrapped, boolean valid) {
+        ModelWrapper(Identifier id, UnbakedModel wrapped, boolean valid) {
             this.id = id;
             this.wrapped = wrapped;
             this.valid = valid;
@@ -168,9 +167,8 @@ public class ModelDiscovery {
             return this.wrapped;
         }
 
-        @Nullable
         @Override
-        public ResolvedModel parent() {
+        public @Nullable ResolvedModel parent() {
             return this.parent;
         }
 
@@ -179,8 +177,7 @@ public class ModelDiscovery {
             return this.id.toString();
         }
 
-        @Nullable
-        private <T> T getSlot(ModelDiscovery.Slot<T> slot) {
+        private <T> @Nullable T getSlot(ModelDiscovery.Slot<T> slot) {
             return (T)this.fixedSlots.get(slot.index);
         }
 
@@ -236,7 +233,7 @@ public class ModelDiscovery {
 
         @Override
         public QuadCollection bakeTopGeometry(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState) {
-            return modelState == BlockModelRotation.X0_Y0
+            return modelState == BlockModelRotation.IDENTITY
                 ? this.bakeDefaultState(textureSlots, modelBaker, modelState)
                 : this.modelBakeCache.computeIfAbsent(modelState, state -> {
                     UnbakedGeometry unbakedGeometry = this.getTopGeometry();

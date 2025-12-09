@@ -24,10 +24,12 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 
 @SuppressForbidden(a = "System.out setup")
@@ -80,11 +82,11 @@ public class Bootstrap {
     private static void checkGameruleTranslations(final Set<String> translations) {
         final Language language = Language.getInstance();
         GameRules gameRules = new GameRules(FeatureFlags.REGISTRY.allFlags());
-        gameRules.visitGameRuleTypes(new GameRules.GameRuleTypeVisitor() {
+        gameRules.visitGameRuleTypes(new GameRuleTypeVisitor() {
             @Override
-            public <T extends GameRules.Value<T>> void visit(GameRules.Key<T> key, GameRules.Type<T> type) {
-                if (!language.has(key.getDescriptionId())) {
-                    translations.add(key.getId());
+            public <T> void visit(GameRule<T> gameRule) {
+                if (!language.has(gameRule.getDescriptionId())) {
+                    translations.add(gameRule.id());
                 }
             }
         });
@@ -97,7 +99,7 @@ public class Bootstrap {
         checkTranslations(BuiltInRegistries.MOB_EFFECT, MobEffect::getDescriptionId, set);
         checkTranslations(BuiltInRegistries.ITEM, Item::getDescriptionId, set);
         checkTranslations(BuiltInRegistries.BLOCK, BlockBehaviour::getDescriptionId, set);
-        checkTranslations(BuiltInRegistries.CUSTOM_STAT, resourceLocation -> "stat." + resourceLocation.toString().replace(':', '.'), set);
+        checkTranslations(BuiltInRegistries.CUSTOM_STAT, identifier -> "stat." + identifier.toString().replace(':', '.'), set);
         checkGameruleTranslations(set);
         return set;
     }

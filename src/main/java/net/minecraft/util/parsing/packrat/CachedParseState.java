@@ -1,13 +1,13 @@
 package net.minecraft.util.parsing.packrat;
 
-import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public abstract class CachedParseState<S> implements ParseState<S> {
-    private CachedParseState.PositionCache[] positionCache = new CachedParseState.PositionCache[256];
+    private CachedParseState.@Nullable PositionCache[] positionCache = new CachedParseState.PositionCache[256];
     private final ErrorCollector<S> errorCollector;
     private final Scope scope = new Scope();
-    private CachedParseState.SimpleControl[] controlCache = new CachedParseState.SimpleControl[16];
+    private CachedParseState.@Nullable SimpleControl[] controlCache = new CachedParseState.SimpleControl[16];
     private int nextControlToReturn;
     private final CachedParseState<S>.Silent silent = new CachedParseState.Silent();
 
@@ -25,9 +25,8 @@ public abstract class CachedParseState<S> implements ParseState<S> {
         return this.errorCollector;
     }
 
-    @Nullable
     @Override
-    public <T> T parse(NamedRule<S, T> rule) {
+    public <T> @Nullable T parse(NamedRule<S, T> rule) {
         int i = this.mark();
         CachedParseState.PositionCache positionCache = this.getCacheForPosition(i);
         int j = positionCache.findKeyIndex(rule.name());
@@ -148,8 +147,7 @@ public abstract class CachedParseState<S> implements ParseState<S> {
             return i;
         }
 
-        @Nullable
-        public <T> CachedParseState.CacheEntry<T> getValue(int index) {
+        public <T> CachedParseState.@Nullable CacheEntry<T> getValue(int index) {
             return (CachedParseState.CacheEntry<T>)this.atomCache[index + 1];
         }
 
@@ -171,9 +169,8 @@ public abstract class CachedParseState<S> implements ParseState<S> {
             return CachedParseState.this.scope();
         }
 
-        @Nullable
         @Override
-        public <T> T parse(NamedRule<S, T> rule) {
+        public <T> @Nullable T parse(NamedRule<S, T> rule) {
             return CachedParseState.this.parse(rule);
         }
 

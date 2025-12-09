@@ -1,7 +1,6 @@
 package net.minecraft.core;
 
 import com.google.common.collect.AbstractIterator;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -18,18 +17,17 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.concurrent.Immutable;
-import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
 
 @Immutable
 public class BlockPos extends Vec3i {
@@ -48,7 +46,6 @@ public class BlockPos extends Vec3i {
             FriendlyByteBuf.writeBlockPos(byteBuf, blockPos);
         }
     };
-    private static final Logger LOGGER = LogUtils.getLogger();
     /**
      * An immutable BlockPos with zero as all coordinates.
      */
@@ -224,17 +221,12 @@ public class BlockPos extends Vec3i {
     }
 
     public BlockPos rotate(Rotation rotation) {
-        switch (rotation) {
-            case NONE:
-            default:
-                return this;
-            case CLOCKWISE_90:
-                return new BlockPos(-this.getZ(), this.getY(), this.getX());
-            case CLOCKWISE_180:
-                return new BlockPos(-this.getX(), this.getY(), -this.getZ());
-            case COUNTERCLOCKWISE_90:
-                return new BlockPos(this.getZ(), this.getY(), -this.getX());
-        }
+        return switch (rotation) {
+            case CLOCKWISE_90 -> new BlockPos(-this.getZ(), this.getY(), this.getX());
+            case CLOCKWISE_180 -> new BlockPos(-this.getX(), this.getY(), -this.getZ());
+            case COUNTERCLOCKWISE_90 -> new BlockPos(this.getZ(), this.getY(), -this.getX());
+            case NONE -> this;
+        };
     }
 
     public BlockPos cross(Vec3i vector) {
@@ -701,16 +693,11 @@ public class BlockPos extends Vec3i {
         }
 
         public BlockPos.MutableBlockPos clamp(Direction.Axis axis, int min, int max) {
-            switch (axis) {
-                case X:
-                    return this.set(Mth.clamp(this.getX(), min, max), this.getY(), this.getZ());
-                case Y:
-                    return this.set(this.getX(), Mth.clamp(this.getY(), min, max), this.getZ());
-                case Z:
-                    return this.set(this.getX(), this.getY(), Mth.clamp(this.getZ(), min, max));
-                default:
-                    throw new IllegalStateException("Unable to clamp axis " + axis);
-            }
+            return switch (axis) {
+                case X -> this.set(Mth.clamp(this.getX(), min, max), this.getY(), this.getZ());
+                case Y -> this.set(this.getX(), Mth.clamp(this.getY(), min, max), this.getZ());
+                case Z -> this.set(this.getX(), this.getY(), Mth.clamp(this.getZ(), min, max));
+            };
         }
 
         public BlockPos.MutableBlockPos setX(int i) {

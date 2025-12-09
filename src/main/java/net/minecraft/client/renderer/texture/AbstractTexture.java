@@ -1,46 +1,21 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
-    @Nullable
-    protected GpuTexture texture;
-    @Nullable
-    protected GpuTextureView textureView;
-
-    public void setClamp(boolean clamp) {
-        if (this.texture == null) {
-            throw new IllegalStateException("Texture does not exist, can't change its clamp before something initializes it");
-        }
-
-        this.texture.setAddressMode(clamp ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT);
-    }
-
-    /**
-     * @param mipmap {@code true} if a mipmap is being used (mip level is greater than 0)
-     */
-    public void setFilter(boolean blur, boolean mipmap) {
-        if (this.texture == null) {
-            throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
-        }
-
-        this.texture.setTextureFilter(blur ? FilterMode.LINEAR : FilterMode.NEAREST, mipmap);
-    }
-
-    public void setUseMipmaps(boolean useMipmaps) {
-        if (this.texture == null) {
-            throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
-        }
-
-        this.texture.setUseMipmaps(useMipmaps);
-    }
+    protected @Nullable GpuTexture texture;
+    protected @Nullable GpuTextureView textureView;
+    protected GpuSampler sampler = RenderSystem.getSamplerCache()
+        .getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR, false);
 
     @Override
     public void close() {
@@ -69,6 +44,10 @@ public abstract class AbstractTexture implements AutoCloseable {
         } else {
             return this.textureView;
         }
+    }
+
+    public GpuSampler getSampler() {
+        return this.sampler;
     }
 }
 

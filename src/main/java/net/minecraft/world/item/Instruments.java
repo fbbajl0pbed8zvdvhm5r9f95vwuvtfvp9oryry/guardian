@@ -1,15 +1,15 @@
 package net.minecraft.world.item;
 
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 
 public interface Instruments {
     int GOAT_HORN_RANGE_BLOCKS = 256;
@@ -24,7 +24,7 @@ public interface Instruments {
     ResourceKey<Instrument> DREAM_GOAT_HORN = create("dream_goat_horn");
 
     private static ResourceKey<Instrument> create(String name) {
-        return ResourceKey.create(Registries.INSTRUMENT, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.INSTRUMENT, Identifier.withDefaultNamespace(name));
     }
 
     static void bootstrap(BootstrapContext<Instrument> context) {
@@ -39,7 +39,7 @@ public interface Instruments {
     }
 
     static void register(BootstrapContext<Instrument> context, ResourceKey<Instrument> key, Holder<SoundEvent> soundEvent, float useDuration, float range) {
-        MutableComponent mutableComponent = Component.translatable(Util.makeDescriptionId("instrument", key.location()));
+        MutableComponent mutableComponent = Component.translatable(Util.makeDescriptionId("instrument", key.identifier()));
         context.register(key, new Instrument(soundEvent, useDuration, range, mutableComponent));
     }
 }

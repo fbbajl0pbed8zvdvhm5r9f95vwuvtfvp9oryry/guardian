@@ -24,11 +24,11 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.apache.commons.lang3.mutable.MutableInt;
 
@@ -41,7 +41,7 @@ public class FillBiomeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("fillbiome")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("from", BlockPosArgument.blockPos())
                         .then(
@@ -67,7 +67,7 @@ public class FillBiomeCommand {
                                                                 BlockPosArgument.getLoadedBlockPos(contextx, "from"),
                                                                 BlockPosArgument.getLoadedBlockPos(contextx, "to"),
                                                                 ResourceArgument.getResource(contextx, "biome", Registries.BIOME),
-                                                                ResourceOrTagArgument.getResourceOrTag(contextx, "filter", Registries.BIOME)::test
+                                                                ResourceOrTagArgument.getResourceOrTag(contextx, "filter", Registries.BIOME)
                                                             )
                                                         )
                                                 )
@@ -114,7 +114,7 @@ public class FillBiomeCommand {
         BlockPos blockPos2 = quantize(to);
         BoundingBox boundingBox = BoundingBox.fromCorners(blockPos, blockPos2);
         int i = boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
-        int j = level.getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = level.getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
         if (i > j) {
             return Either.right(ERROR_VOLUME_TOO_LARGE.create(j, i));
         }
@@ -143,7 +143,7 @@ public class FillBiomeCommand {
         messageOutput.accept(
             () -> Component.translatable(
                 "commands.fillbiome.success.count",
-                mutableInt.getValue(),
+                mutableInt.intValue(),
                 boundingBox.minX(),
                 boundingBox.minY(),
                 boundingBox.minZ(),
@@ -152,7 +152,7 @@ public class FillBiomeCommand {
                 boundingBox.maxZ()
             )
         );
-        return Either.left(mutableInt.getValue());
+        return Either.left(mutableInt.intValue());
     }
 
     private static int fill(CommandSourceStack source, BlockPos from, BlockPos to, Holder.Reference<Biome> biome, Predicate<Holder<Biome>> filter) throws CommandSyntaxException {

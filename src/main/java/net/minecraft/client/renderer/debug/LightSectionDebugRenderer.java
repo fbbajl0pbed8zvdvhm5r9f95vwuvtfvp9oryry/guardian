@@ -1,39 +1,35 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.time.Duration;
 import java.time.Instant;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.lighting.LayerLightSectionStorage;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
-import org.joml.Matrix4f;
-import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final Duration REFRESH_INTERVAL = Duration.ofMillis(500L);
     private static final int RADIUS = 10;
-    private static final Vector4f LIGHT_AND_BLOCKS_COLOR = new Vector4f(1.0F, 1.0F, 0.0F, 0.25F);
-    private static final Vector4f LIGHT_ONLY_COLOR = new Vector4f(0.25F, 0.125F, 0.0F, 0.125F);
+    private static final int LIGHT_AND_BLOCKS_COLOR = ARGB.colorFromFloat(0.25F, 1.0F, 1.0F, 0.0F);
+    private static final int LIGHT_ONLY_COLOR = ARGB.colorFromFloat(0.125F, 0.25F, 0.125F, 0.0F);
     private final Minecraft minecraft;
     private final LightLayer lightLayer;
     private Instant lastUpdateTime = Instant.now();
-    @Nullable
-    private LightSectionDebugRenderer.SectionData data;
+    private LightSectionDebugRenderer.@Nullable SectionData data;
 
     public LightSectionDebugRenderer(Minecraft minecraft, LightLayer lightLayer) {
         this.minecraft = minecraft;
@@ -41,9 +37,7 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         Instant instant = Instant.now();
         if (this.data == null || Duration.between(this.lastUpdateTime, instant).compareTo(REFRESH_INTERVAL) > 0) {
             this.lastUpdateTime = instant;
@@ -52,60 +46,48 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
             );
         }
 
-        renderEdges(poseStack, this.data.lightAndBlocksShape, this.data.minPos, bufferSource, camX, camY, camZ, LIGHT_AND_BLOCKS_COLOR);
-        renderEdges(poseStack, this.data.lightShape, this.data.minPos, bufferSource, camX, camY, camZ, LIGHT_ONLY_COLOR);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.debugSectionQuads());
-        renderFaces(poseStack, this.data.lightAndBlocksShape, this.data.minPos, vertexConsumer, camX, camY, camZ, LIGHT_AND_BLOCKS_COLOR);
-        renderFaces(poseStack, this.data.lightShape, this.data.minPos, vertexConsumer, camX, camY, camZ, LIGHT_ONLY_COLOR);
+        renderEdges(this.data.lightAndBlocksShape, this.data.minPos, LIGHT_AND_BLOCKS_COLOR);
+        renderEdges(this.data.lightShape, this.data.minPos, LIGHT_ONLY_COLOR);
+        renderFaces(this.data.lightAndBlocksShape, this.data.minPos, LIGHT_AND_BLOCKS_COLOR);
+        renderFaces(this.data.lightShape, this.data.minPos, LIGHT_ONLY_COLOR);
     }
 
-    private static void renderFaces(
-        PoseStack poseStack, DiscreteVoxelShape shape, SectionPos pos, VertexConsumer buffer, double camX, double camY, double camZ, Vector4f color
-    ) {
-        shape.forAllFaces((direction, x, y, z) -> {
-            int i = x + pos.getX();
-            int j = y + pos.getY();
-            int k = z + pos.getZ();
-            renderFace(poseStack, buffer, direction, camX, camY, camZ, i, j, k, color);
+    private static void renderFaces(DiscreteVoxelShape shape, SectionPos pos, int color) {
+        shape.forAllFaces((direction, j, k, l) -> {
+            int m = j + pos.getX();
+            int n = k + pos.getY();
+            int o = l + pos.getZ();
+            renderFace(direction, m, n, o, color);
         });
     }
 
-    private static void renderEdges(
-        PoseStack poseStack, DiscreteVoxelShape shape, SectionPos pos, MultiBufferSource bufferSource, double camX, double camY, double camZ, Vector4f color
-    ) {
-        shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
-            int i = x1 + pos.getX();
-            int j = y1 + pos.getY();
-            int k = z1 + pos.getZ();
-            int l = x2 + pos.getX();
-            int m = y2 + pos.getY();
-            int n = z2 + pos.getZ();
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.debugLineStrip(1.0));
-            renderEdge(poseStack, vertexConsumer, camX, camY, camZ, i, j, k, l, m, n, color);
+    private static void renderEdges(DiscreteVoxelShape shape, SectionPos pos, int color) {
+        shape.forAllEdges((j, k, l, m, n, o) -> {
+            int p = j + pos.getX();
+            int q = k + pos.getY();
+            int r = l + pos.getZ();
+            int s = m + pos.getX();
+            int t = n + pos.getY();
+            int u = o + pos.getZ();
+            renderEdge(p, q, r, s, t, u, color);
         }, true);
     }
 
-    private static void renderFace(
-        PoseStack poseStack, VertexConsumer buffer, Direction face, double camX, double camY, double camZ, int blockX, int blockY, int blockZ, Vector4f color
-    ) {
-        float f = (float)(SectionPos.sectionToBlockCoord(blockX) - camX);
-        float g = (float)(SectionPos.sectionToBlockCoord(blockY) - camY);
-        float h = (float)(SectionPos.sectionToBlockCoord(blockZ) - camZ);
-        ShapeRenderer.renderFace(poseStack.last().pose(), buffer, face, f, g, h, f + 16.0F, g + 16.0F, h + 16.0F, color.x(), color.y(), color.z(), color.w());
+    private static void renderFace(Direction direction, int x, int y, int z, int color) {
+        Vec3 vec3 = new Vec3(SectionPos.sectionToBlockCoord(x), SectionPos.sectionToBlockCoord(y), SectionPos.sectionToBlockCoord(z));
+        Vec3 vec32 = vec3.add(16.0, 16.0, 16.0);
+        Gizmos.rect(vec3, vec32, direction, GizmoStyle.fill(color));
     }
 
-    private static void renderEdge(
-        PoseStack poseStack, VertexConsumer buffer, double camX, double camY, double camZ, int x1, int y1, int z1, int x2, int y2, int z2, Vector4f color
-    ) {
-        float f = (float)(SectionPos.sectionToBlockCoord(x1) - camX);
-        float g = (float)(SectionPos.sectionToBlockCoord(y1) - camY);
-        float h = (float)(SectionPos.sectionToBlockCoord(z1) - camZ);
-        float i = (float)(SectionPos.sectionToBlockCoord(x2) - camX);
-        float j = (float)(SectionPos.sectionToBlockCoord(y2) - camY);
-        float k = (float)(SectionPos.sectionToBlockCoord(z2) - camZ);
-        Matrix4f matrix4f = poseStack.last().pose();
-        buffer.addVertex(matrix4f, f, g, h).setColor(color.x(), color.y(), color.z(), 1.0F);
-        buffer.addVertex(matrix4f, i, j, k).setColor(color.x(), color.y(), color.z(), 1.0F);
+    private static void renderEdge(int x1, int y1, int z1, int x2, int y2, int z2, int color) {
+        double d = SectionPos.sectionToBlockCoord(x1);
+        double e = SectionPos.sectionToBlockCoord(y1);
+        double f = SectionPos.sectionToBlockCoord(z1);
+        double g = SectionPos.sectionToBlockCoord(x2);
+        double h = SectionPos.sectionToBlockCoord(y2);
+        double i = SectionPos.sectionToBlockCoord(z2);
+        int j = ARGB.opaque(color);
+        Gizmos.line(new Vec3(d, e, f), new Vec3(g, h, i), j);
     }
 
     @Environment(EnvType.CLIENT)

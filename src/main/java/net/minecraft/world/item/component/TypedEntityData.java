@@ -40,13 +40,18 @@ public final class TypedEntityData<IdType> implements TooltipProvider {
         return new Codec<TypedEntityData<T>>() {
             @Override
             public <V> DataResult<Pair<TypedEntityData<T>, V>> decode(DynamicOps<V> dynamicOps, V object) {
-                DataResult<T> dataResult = dynamicOps.get(object, "id")
-                    .flatMap(objectx -> idCodec.parse(dynamicOps, (V)objectx).mapError(string -> "Failed to parse 'id': " + string));
-                DataResult<Pair<CompoundTag, V>> dataResult2 = CustomData.COMPOUND_TAG_CODEC.decode(dynamicOps, dynamicOps.remove(object, "id"));
-                return dataResult.apply2stable(
-                    (objectx, pair) -> new Pair<>((TypedEntityData<T>)(new TypedEntityData<>(objectx, (CompoundTag)pair.getFirst())), (V)pair.getSecond()),
-                    dataResult2
-                );
+                return CustomData.COMPOUND_TAG_CODEC
+                    .decode(dynamicOps, object)
+                    .flatMap(
+                        pair -> {
+                            CompoundTag compoundTag = pair.getFirst().copy();
+                            Tag tag = compoundTag.remove("id");
+                            return tag == null
+                                ? DataResult.error(() -> "Expected 'id' field in " + object)
+                                : idCodec.parse(asNbtOps((DynamicOps<T>)dynamicOps), tag)
+                                    .map(objectxx -> Pair.of((TypedEntityData<T>)(new TypedEntityData<>(objectxx, compoundTag)), (V)pair.getSecond()));
+                        }
+                    );
             }
 
             public <V> DataResult<V> encode(TypedEntityData<T> typedEntityData, DynamicOps<V> dynamicOps, V object) {

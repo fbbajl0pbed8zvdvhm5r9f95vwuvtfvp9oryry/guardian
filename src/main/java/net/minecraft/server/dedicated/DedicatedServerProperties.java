@@ -17,18 +17,19 @@ import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.jsonrpc.security.SecurityConfig;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StrictJsonParser;
@@ -42,6 +43,7 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
@@ -75,8 +77,8 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean managementServerTlsEnabled = this.get("management-server-tls-enabled", true);
     public final String managementServerTlsKeystore = this.get("management-server-tls-keystore", "");
     public final String managementServerTlsKeystorePassword = this.get("management-server-tls-keystore-password", "");
-    @Nullable
-    public final Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
+    public final String managementServerAllowedOrigins = this.get("management-server-allowed-origins", "");
+    public final @Nullable Boolean announcePlayerAchievements = this.getLegacyBoolean("announce-player-achievements");
     public final boolean enableQuery = this.get("enable-query", false);
     public final int queryPort = this.get("query.port", 25565);
     public final boolean enableRcon = this.get("enable-rcon", false);
@@ -85,8 +87,15 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final boolean hardcore = this.get("hardcore", false);
     public final boolean useNativeTransport = this.get("use-native-transport", true);
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> spawnProtection = this.getMutable("spawn-protection", 16);
-    public final Settings<DedicatedServerProperties>.MutableValue<Integer> opPermissionLevel = this.getMutable("op-permission-level", 4);
-    public final int functionPermissionLevel = this.get("function-permission-level", 2);
+    public final Settings<DedicatedServerProperties>.MutableValue<LevelBasedPermissionSet> opPermissions = this.getMutable(
+        "op-permission-level", DedicatedServerProperties::deserializePermission, DedicatedServerProperties::serializePermission, LevelBasedPermissionSet.OWNER
+    );
+    public final LevelBasedPermissionSet functionPermissions = this.get(
+        "function-permission-level",
+        DedicatedServerProperties::deserializePermission,
+        DedicatedServerProperties::serializePermission,
+        LevelBasedPermissionSet.GAMEMASTER
+    );
     public final long maxTickTime = this.get("max-tick-time", (long)TimeUnit.MINUTES.toMillis(1L));
     public final int maxChainedNeighborUpdates = this.get("max-chained-neighbor-updates", 1000000);
     public final int rateLimitPacketsPerSecond = this.get("rate-limit", 0);
@@ -127,7 +136,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.worldOptions = new WorldOptions(l, bl, false);
         this.worldDimensionData = new DedicatedServerProperties.WorldDimensionData(
             this.get("generator-settings", property -> GsonHelper.parse(!property.isEmpty() ? property : "{}"), new JsonObject()),
-            this.get("level-type", property -> property.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.location().toString())
+            this.get("level-type", property -> property.toLowerCase(Locale.ROOT), WorldPresets.NORMAL.identifier().toString())
         );
         this.serverResourcePackInfo = getServerPackInfo(
             this.get("resource-pack-id", ""),
@@ -151,8 +160,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         return new DedicatedServerProperties(properties);
     }
 
-    @Nullable
-    private static Component parseResourcePackPrompt(String json) {
+    private static @Nullable Component parseResourcePackPrompt(String json) {
         if (!Strings.isNullOrEmpty(json)) {
             try {
                 JsonElement jsonElement = StrictJsonParser.parse(json);
@@ -219,6 +227,19 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         return new DataPackConfig(list, list2);
     }
 
+    public static @Nullable LevelBasedPermissionSet deserializePermission(String permission) {
+        try {
+            PermissionLevel permissionLevel = PermissionLevel.byId(Integer.parseInt(permission));
+            return LevelBasedPermissionSet.forLevel(permissionLevel);
+        } catch (NumberFormatException numberFormatException) {
+            return null;
+        }
+    }
+
+    public static String serializePermission(LevelBasedPermissionSet permission) {
+        return Integer.toString(permission.level().id());
+    }
+
     public WorldDimensions createDimensions(HolderLookup.Provider registries) {
         return this.worldDimensionData.create(registries);
     }
@@ -233,12 +254,12 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
             Holder.Reference<WorldPreset> reference = holderLookup.get(WorldPresets.NORMAL)
                 .or(() -> holderLookup.listElements().findAny())
                 .orElseThrow(() -> new IllegalStateException("Invalid datapack contents: can't find default preset"));
-            Holder<WorldPreset> holder = Optional.ofNullable(ResourceLocation.tryParse(this.levelType))
+            Holder<WorldPreset> holder = Optional.ofNullable(Identifier.tryParse(this.levelType))
                 .map(presetPath -> ResourceKey.create(Registries.WORLD_PRESET, presetPath))
                 .or(() -> Optional.ofNullable(LEGACY_PRESET_NAMES.get(this.levelType)))
                 .flatMap(holderLookup::get)
                 .orElseGet(() -> {
-                    DedicatedServerProperties.LOGGER.warn("Failed to parse level-type {}, defaulting to {}", this.levelType, reference.key().location());
+                    DedicatedServerProperties.LOGGER.warn("Failed to parse level-type {}, defaulting to {}", this.levelType, reference.key().identifier());
                     return reference;
                 });
             WorldDimensions worldDimensions = holder.value().createWorldDimensions();

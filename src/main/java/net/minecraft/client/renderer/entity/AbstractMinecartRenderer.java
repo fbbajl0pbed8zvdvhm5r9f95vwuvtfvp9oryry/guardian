@@ -5,17 +5,17 @@ import com.mojang.math.Axis;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.object.cart.MinecartModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.MinecartRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
-import net.minecraft.world.entity.vehicle.OldMinecartBehavior;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
+import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S extends MinecartRenderState> extends EntityRenderer<T, S> {
-    private static final ResourceLocation MINECART_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/minecart.png");
+    private static final Identifier MINECART_LOCATION = Identifier.withDefaultNamespace("textures/entity/minecart.png");
     private static final float DISPLAY_BLOCK_SCALE = 0.75F;
     protected final MinecartModel model;
 
@@ -125,39 +125,39 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
     }
 
     private static <T extends AbstractMinecart, S extends MinecartRenderState> void newExtractState(
-        T minecart, NewMinecartBehavior behavior, S renderState, float partialTick
+        T minecart, NewMinecartBehavior behavior, S reusedState, float partialTick
     ) {
         if (behavior.cartHasPosRotLerp()) {
-            renderState.renderPos = behavior.getCartLerpPosition(partialTick);
-            renderState.xRot = behavior.getCartLerpXRot(partialTick);
-            renderState.yRot = behavior.getCartLerpYRot(partialTick);
+            reusedState.renderPos = behavior.getCartLerpPosition(partialTick);
+            reusedState.xRot = behavior.getCartLerpXRot(partialTick);
+            reusedState.yRot = behavior.getCartLerpYRot(partialTick);
         } else {
-            renderState.renderPos = null;
-            renderState.xRot = minecart.getXRot();
-            renderState.yRot = minecart.getYRot();
+            reusedState.renderPos = null;
+            reusedState.xRot = minecart.getXRot();
+            reusedState.yRot = minecart.getYRot();
         }
     }
 
     private static <T extends AbstractMinecart, S extends MinecartRenderState> void oldExtractState(
-        T minecart, OldMinecartBehavior behavior, S renderState, float partialTick
+        T minecart, OldMinecartBehavior behavior, S reusedState, float partialTick
     ) {
         float f = 0.3F;
-        renderState.xRot = minecart.getXRot(partialTick);
-        renderState.yRot = minecart.getYRot(partialTick);
-        double d = renderState.x;
-        double e = renderState.y;
-        double g = renderState.z;
+        reusedState.xRot = minecart.getXRot(partialTick);
+        reusedState.yRot = minecart.getYRot(partialTick);
+        double d = reusedState.x;
+        double e = reusedState.y;
+        double g = reusedState.z;
         Vec3 vec3 = behavior.getPos(d, e, g);
         if (vec3 != null) {
-            renderState.posOnRail = vec3;
+            reusedState.posOnRail = vec3;
             Vec3 vec32 = behavior.getPosOffs(d, e, g, 0.3F);
             Vec3 vec33 = behavior.getPosOffs(d, e, g, -0.3F);
-            renderState.frontPos = Objects.requireNonNullElse(vec32, vec3);
-            renderState.backPos = Objects.requireNonNullElse(vec33, vec3);
+            reusedState.frontPos = Objects.requireNonNullElse(vec32, vec3);
+            reusedState.backPos = Objects.requireNonNullElse(vec33, vec3);
         } else {
-            renderState.posOnRail = null;
-            renderState.frontPos = null;
-            renderState.backPos = null;
+            reusedState.posOnRail = null;
+            reusedState.frontPos = null;
+            reusedState.backPos = null;
         }
     }
 

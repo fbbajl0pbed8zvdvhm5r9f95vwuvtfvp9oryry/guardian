@@ -4,16 +4,16 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 /**
  * An NbtProvider that provides NBT data from a named {@link CommandStorage}.
  */
-public record StorageNbtProvider(ResourceLocation id) implements NbtProvider {
+public record StorageNbtProvider(Identifier id) implements NbtProvider {
     public static final MapCodec<StorageNbtProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ResourceLocation.CODEC.fieldOf("source").forGetter(StorageNbtProvider::id)).apply(instance, StorageNbtProvider::new)
+        instance -> instance.group(Identifier.CODEC.fieldOf("source").forGetter(StorageNbtProvider::id)).apply(instance, StorageNbtProvider::new)
     );
 
     @Override

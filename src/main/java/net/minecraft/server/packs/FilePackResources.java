@@ -14,11 +14,11 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
-import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.io.IOUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FilePackResources extends AbstractPackResources {
@@ -32,18 +32,17 @@ public class FilePackResources extends AbstractPackResources {
         this.prefix = prefix;
     }
 
-    private static String getPathFromLocation(PackType packType, ResourceLocation location) {
+    private static String getPathFromLocation(PackType packType, Identifier location) {
         return String.format(Locale.ROOT, "%s/%s/%s", packType.getDirectory(), location.getNamespace(), location.getPath());
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... elements) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... elements) {
         return this.getResource(String.join("/", elements));
     }
 
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
+    public IoSupplier<InputStream> getResource(PackType packType, Identifier location) {
         return this.getResource(getPathFromLocation(packType, location));
     }
 
@@ -51,8 +50,7 @@ public class FilePackResources extends AbstractPackResources {
         return this.prefix.isEmpty() ? resourcePath : this.prefix + "/" + resourcePath;
     }
 
-    @Nullable
-    private IoSupplier<InputStream> getResource(String resourcePath) {
+    private @Nullable IoSupplier<InputStream> getResource(String resourcePath) {
         ZipFile zipFile = this.zipFileAccess.getOrCreateZipFile();
         if (zipFile == null) {
             return null;
@@ -78,7 +76,7 @@ public class FilePackResources extends AbstractPackResources {
             String string2 = zipEntry.getName();
             String string3 = extractNamespace(string, string2);
             if (!string3.isEmpty()) {
-                if (ResourceLocation.isValidNamespace(string3)) {
+                if (Identifier.isValidNamespace(string3)) {
                     set.add(string3);
                 } else {
                     LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string3, this.zipFileAccess.file);
@@ -119,9 +117,9 @@ public class FilePackResources extends AbstractPackResources {
                     String string3 = zipEntry.getName();
                     if (string3.startsWith(string2)) {
                         String string4 = string3.substring(string.length());
-                        ResourceLocation resourceLocation = ResourceLocation.tryBuild(namespace, string4);
-                        if (resourceLocation != null) {
-                            resourceOutput.accept(resourceLocation, IoSupplier.create(zipFile, zipEntry));
+                        Identifier identifier = Identifier.tryBuild(namespace, string4);
+                        if (identifier != null) {
+                            resourceOutput.accept(identifier, IoSupplier.create(zipFile, zipEntry));
                         } else {
                             LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, string4);
                         }
@@ -169,16 +167,14 @@ public class FilePackResources extends AbstractPackResources {
 
     static class SharedZipFileAccess implements AutoCloseable {
         final File file;
-        @Nullable
-        private ZipFile zipFile;
+        private @Nullable ZipFile zipFile;
         private boolean failedToLoad;
 
         SharedZipFileAccess(File file) {
             this.file = file;
         }
 
-        @Nullable
-        ZipFile getOrCreateZipFile() {
+        @Nullable ZipFile getOrCreateZipFile() {
             if (this.failedToLoad) {
                 return null;
             }

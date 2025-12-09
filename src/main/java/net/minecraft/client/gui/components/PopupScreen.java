@@ -3,7 +3,6 @@ package net.minecraft.client.gui.components;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -14,11 +13,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PopupScreen extends Screen {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("popup/background");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("popup/background");
     private static final int SPACING = 12;
     private static final int BG_BORDER_WITH_SPACING = 18;
     private static final int BUTTON_SPACING = 6;
@@ -26,19 +26,17 @@ public class PopupScreen extends Screen {
     private static final int IMAGE_SIZE_Y = 64;
     private static final int POPUP_DEFAULT_WIDTH = 250;
     private final Screen backgroundScreen;
-    @Nullable
-    private final ResourceLocation image;
+    private final @Nullable Identifier image;
     private final Component message;
     private final List<PopupScreen.ButtonOption> buttons;
-    @Nullable
-    private final Runnable onClose;
+    private final @Nullable Runnable onClose;
     private final int contentWidth;
     private final LinearLayout layout = LinearLayout.vertical();
 
     PopupScreen(
         Screen backgroundScreen,
         int width,
-        @Nullable ResourceLocation image,
+        @Nullable Identifier image,
         Component title,
         Component message,
         List<PopupScreen.ButtonOption> buttons,
@@ -61,7 +59,7 @@ public class PopupScreen extends Screen {
 
     @Override
     protected void init() {
-        this.backgroundScreen.init(this.minecraft, this.width, this.height);
+        this.backgroundScreen.init(this.width, this.height);
         this.layout.spacing(12).defaultCellSetting().alignHorizontallyCenter();
         this.layout
             .addChild(new MultiLineTextWidget(this.title.copy().withStyle(ChatFormatting.BOLD), this.font).setMaxWidth(this.contentWidth).setCentered(true));
@@ -92,7 +90,7 @@ public class PopupScreen extends Screen {
 
     @Override
     protected void repositionElements() {
-        this.backgroundScreen.resize(this.minecraft, this.width, this.height);
+        this.backgroundScreen.resize(this.width, this.height);
         this.layout.arrangeElements();
         FrameLayout.centerInRectangle(this.layout, this.getRectangle());
     }
@@ -134,11 +132,9 @@ public class PopupScreen extends Screen {
         private final Component title;
         private Component message = CommonComponents.EMPTY;
         private int width = 250;
-        @Nullable
-        private ResourceLocation image;
+        private @Nullable Identifier image;
         private final List<PopupScreen.ButtonOption> buttons = new ArrayList<>();
-        @Nullable
-        private Runnable onClose = null;
+        private @Nullable Runnable onClose = null;
 
         public Builder(Screen backgroundScreen, Component title) {
             this.backgroundScreen = backgroundScreen;
@@ -150,7 +146,7 @@ public class PopupScreen extends Screen {
             return this;
         }
 
-        public PopupScreen.Builder setImage(ResourceLocation image) {
+        public PopupScreen.Builder setImage(Identifier image) {
             this.image = image;
             return this;
         }

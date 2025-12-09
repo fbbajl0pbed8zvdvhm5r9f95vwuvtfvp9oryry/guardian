@@ -1,6 +1,10 @@
 package com.mojang.blaze3d.textures;
 
 import com.mojang.blaze3d.DontObfuscate;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -17,15 +21,11 @@ public abstract class GpuTexture implements AutoCloseable {
     private final int height;
     private final int depthOrLayers;
     private final int mipLevels;
+    @GpuTexture.Usage
     private final int usage;
     private final String label;
-    protected AddressMode addressModeU = AddressMode.REPEAT;
-    protected AddressMode addressModeV = AddressMode.REPEAT;
-    protected FilterMode minFilter = FilterMode.NEAREST;
-    protected FilterMode magFilter = FilterMode.LINEAR;
-    protected boolean useMipmaps = true;
 
-    public GpuTexture(int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
+    public GpuTexture(@GpuTexture.Usage int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
         this.usage = usage;
         this.label = label;
         this.format = format;
@@ -55,31 +55,9 @@ public abstract class GpuTexture implements AutoCloseable {
         return this.format;
     }
 
+    @GpuTexture.Usage
     public int usage() {
         return this.usage;
-    }
-
-    public void setAddressMode(AddressMode addressMode) {
-        this.setAddressMode(addressMode, addressMode);
-    }
-
-    public void setAddressMode(AddressMode addressModeU, AddressMode addressModeV) {
-        this.addressModeU = addressModeU;
-        this.addressModeV = addressModeV;
-    }
-
-    public void setTextureFilter(FilterMode filter, boolean useMipmaps) {
-        this.setTextureFilter(filter, filter, useMipmaps);
-    }
-
-    public void setTextureFilter(FilterMode minFilter, FilterMode magFilter, boolean useMipmaps) {
-        this.minFilter = minFilter;
-        this.magFilter = magFilter;
-        this.setUseMipmaps(useMipmaps);
-    }
-
-    public void setUseMipmaps(boolean useMipmaps) {
-        this.useMipmaps = useMipmaps;
     }
 
     public String getLabel() {
@@ -90,5 +68,11 @@ public abstract class GpuTexture implements AutoCloseable {
     public abstract void close();
 
     public abstract boolean isClosed();
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Environment(EnvType.CLIENT)
+    public @interface Usage {
+    }
 }
 

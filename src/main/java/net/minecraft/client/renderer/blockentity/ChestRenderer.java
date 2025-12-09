@@ -2,23 +2,23 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.Calendar;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ChestModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.object.chest.ChestModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
+import net.minecraft.util.SpecialDates;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperChestBlock;
@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements BlockEntityRenderer<T, ChestRenderState> {
@@ -49,8 +50,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     public static boolean xmasTextures() {
-        Calendar calendar = Calendar.getInstance();
-        return calendar.get(2) + 1 == 12 && calendar.get(5) >= 24 && calendar.get(5) <= 26;
+        return SpecialDates.isExtendedChristmas();
     }
 
     public ChestRenderState createRenderState() {
@@ -58,7 +58,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     public void extractRenderState(
-        T blockEntity, ChestRenderState chestRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        T blockEntity, ChestRenderState chestRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, chestRenderState, f, vec3, crumblingOverlay);
         boolean bl = blockEntity.getLevel() != null;
@@ -88,7 +88,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
         f = 1.0F - f;
         f = 1.0F - f * f * f;
         Material material = Sheets.chooseMaterial(chestRenderState.material, chestRenderState.type);
-        RenderType renderType = material.renderType(RenderType::entityCutout);
+        RenderType renderType = material.renderType(RenderTypes::entityCutout);
         TextureAtlasSprite textureAtlasSprite = this.materials.get(material);
         if (chestRenderState.type != ChestType.SINGLE) {
             if (chestRenderState.type == ChestType.LEFT) {

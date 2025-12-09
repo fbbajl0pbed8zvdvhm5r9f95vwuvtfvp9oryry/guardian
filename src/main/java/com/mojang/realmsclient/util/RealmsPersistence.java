@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -60,7 +61,7 @@ public class RealmsPersistence {
     @Environment(EnvType.CLIENT)
     public static class RealmsPersistenceData implements ReflectionBasedSerialization {
         @SerializedName("newsLink")
-        public String newsLink;
+        public @Nullable String newsLink;
         @SerializedName("hasUnreadNews")
         public boolean hasUnreadNews;
     }

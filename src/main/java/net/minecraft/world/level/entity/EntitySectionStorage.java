@@ -14,12 +14,12 @@ import java.util.PrimitiveIterator.OfLong;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class EntitySectionStorage<T extends EntityAccess> {
     public static final int CHONKY_ENTITY_SEARCH_GRACE = 2;
@@ -94,8 +94,7 @@ public class EntitySectionStorage<T extends EntityAccess> {
         return this.sections.computeIfAbsent(sectionPos, this::createSection);
     }
 
-    @Nullable
-    public EntitySection<T> getSection(long sectionPos) {
+    public @Nullable EntitySection<T> getSection(long sectionPos) {
         return this.sections.get(sectionPos);
     }
 

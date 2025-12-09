@@ -8,11 +8,11 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.StreamCodec;
 
-public class StyledFormat implements NumberFormat {
+public record StyledFormat(Style style) implements NumberFormat {
     public static final NumberFormatType<StyledFormat> TYPE = new NumberFormatType<StyledFormat>() {
-        private static final MapCodec<StyledFormat> CODEC = Style.Serializer.MAP_CODEC.xmap(StyledFormat::new, format -> format.style);
+        private static final MapCodec<StyledFormat> CODEC = Style.Serializer.MAP_CODEC.xmap(StyledFormat::new, StyledFormat::style);
         private static final StreamCodec<RegistryFriendlyByteBuf, StyledFormat> STREAM_CODEC = StreamCodec.composite(
-            Style.Serializer.TRUSTED_STREAM_CODEC, styledFormat -> styledFormat.style, StyledFormat::new
+            Style.Serializer.TRUSTED_STREAM_CODEC, StyledFormat::style, StyledFormat::new
         );
 
         @Override
@@ -28,11 +28,6 @@ public class StyledFormat implements NumberFormat {
     public static final StyledFormat NO_STYLE = new StyledFormat(Style.EMPTY);
     public static final StyledFormat SIDEBAR_DEFAULT = new StyledFormat(Style.EMPTY.withColor(ChatFormatting.RED));
     public static final StyledFormat PLAYER_LIST_DEFAULT = new StyledFormat(Style.EMPTY.withColor(ChatFormatting.YELLOW));
-    final Style style;
-
-    public StyledFormat(Style style) {
-        this.style = style;
-    }
 
     @Override
     public MutableComponent format(int number) {

@@ -1,22 +1,12 @@
 package com.mojang.realmsclient.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class UploadResult {
-    public final int statusCode;
-    @Nullable
-    public final String errorMessage;
-
-    UploadResult(int statusCode, String errorMessage) {
-        this.statusCode = statusCode;
-        this.errorMessage = errorMessage;
-    }
-
-    @Nullable
-    public String getSimplifiedErrorMessage() {
+public record UploadResult(int statusCode, @Nullable String errorMessage) {
+    public @Nullable String getSimplifiedErrorMessage() {
         if (this.statusCode >= 200 && this.statusCode < 300) {
             return null;
         } else {
@@ -27,7 +17,7 @@ public class UploadResult {
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private int statusCode = -1;
-        private String errorMessage;
+        private @Nullable String errorMessage;
 
         public UploadResult.Builder withStatusCode(int statusCode) {
             this.statusCode = statusCode;

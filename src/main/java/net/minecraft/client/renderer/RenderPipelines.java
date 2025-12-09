@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class RenderPipelines {
-    private static final Map<ResourceLocation, RenderPipeline> PIPELINES_BY_LOCATION = new HashMap<>();
+    private static final Map<Identifier, RenderPipeline> PIPELINES_BY_LOCATION = new HashMap<>();
     private static final RenderPipeline.Snippet MATRICES_PROJECTION_SNIPPET = RenderPipeline.builder()
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -30,12 +30,20 @@ public class RenderPipelines {
     private static final RenderPipeline.Snippet MATRICES_FOG_LIGHT_DIR_SNIPPET = RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET, FOG_SNIPPET)
         .withUniform("Lighting", UniformType.UNIFORM_BUFFER)
         .buildSnippet();
-    private static final RenderPipeline.Snippet TERRAIN_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
-        .withVertexShader("core/terrain")
-        .withFragmentShader("core/terrain")
+    private static final RenderPipeline.Snippet GENERIC_BLOCKS_SNIPPET = RenderPipeline.builder(FOG_SNIPPET)
         .withSampler("Sampler0")
         .withSampler("Sampler2")
         .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
+        .buildSnippet();
+    private static final RenderPipeline.Snippet TERRAIN_SNIPPET = RenderPipeline.builder(GENERIC_BLOCKS_SNIPPET)
+        .withUniform("Projection", UniformType.UNIFORM_BUFFER)
+        .withUniform("ChunkSection", UniformType.UNIFORM_BUFFER)
+        .withVertexShader("core/terrain")
+        .withFragmentShader("core/terrain")
+        .buildSnippet();
+    private static final RenderPipeline.Snippet BLOCK_SNIPPET = RenderPipeline.builder(GENERIC_BLOCKS_SNIPPET, MATRICES_PROJECTION_SNIPPET)
+        .withVertexShader("core/block")
+        .withFragmentShader("core/block")
         .buildSnippet();
     private static final RenderPipeline.Snippet ENTITY_SNIPPET = RenderPipeline.builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
         .withVertexShader("core/entity")
@@ -81,12 +89,13 @@ public class RenderPipelines {
         .withFragmentShader("core/rendertype_lines")
         .withBlend(BlendFunction.TRANSLUCENT)
         .withCull(false)
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES)
+        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, VertexFormat.Mode.LINES)
         .buildSnippet();
     private static final RenderPipeline.Snippet DEBUG_FILLED_SNIPPET = RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")
         .withBlend(BlendFunction.TRANSLUCENT)
+        .withDepthWrite(false)
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet PARTICLE_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
@@ -131,22 +140,34 @@ public class RenderPipelines {
         .withDepthWrite(false)
         .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
         .buildSnippet();
-    public static final RenderPipeline SOLID = register(RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/solid").build());
+    public static final RenderPipeline SOLID_BLOCK = register(RenderPipeline.builder(BLOCK_SNIPPET).withLocation("pipeline/solid_block").build());
+    public static final RenderPipeline SOLID_TERRAIN = register(RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/solid_terrain").build());
     public static final RenderPipeline WIREFRAME = register(
         RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/wireframe").withPolygonMode(PolygonMode.WIREFRAME).build()
     );
-    public static final RenderPipeline CUTOUT_MIPPED = register(
-        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/cutout_mipped").withShaderDefine("ALPHA_CUTOUT", 0.5F).build()
+    public static final RenderPipeline CUTOUT_BLOCK = register(
+        RenderPipeline.builder(BLOCK_SNIPPET).withLocation("pipeline/cutout_block").withShaderDefine("ALPHA_CUTOUT", 0.5F).build()
     );
-    public static final RenderPipeline CUTOUT = register(
-        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/cutout").withShaderDefine("ALPHA_CUTOUT", 0.1F).build()
+    public static final RenderPipeline CUTOUT_TERRAIN = register(
+        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/cutout_terrain").withShaderDefine("ALPHA_CUTOUT", 0.5F).build()
     );
-    public static final RenderPipeline TRANSLUCENT = register(
-        RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/translucent").withBlend(BlendFunction.TRANSLUCENT).build()
-    );
-    public static final RenderPipeline TRIPWIRE = register(
+    public static final RenderPipeline TRANSLUCENT_TERRAIN = register(
         RenderPipeline.builder(TERRAIN_SNIPPET)
-            .withLocation("pipeline/tripwire")
+            .withLocation("pipeline/translucent_terrain")
+            .withBlend(BlendFunction.TRANSLUCENT)
+            .withShaderDefine("ALPHA_CUTOUT", 0.01F)
+            .build()
+    );
+    public static final RenderPipeline TRIPWIRE_BLOCK = register(
+        RenderPipeline.builder(BLOCK_SNIPPET)
+            .withLocation("pipeline/tripwire_block")
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withBlend(BlendFunction.TRANSLUCENT)
+            .build()
+    );
+    public static final RenderPipeline TRIPWIRE_TERRAIN = register(
+        RenderPipeline.builder(TERRAIN_SNIPPET)
+            .withLocation("pipeline/tripwire_terrain")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withBlend(BlendFunction.TRANSLUCENT)
             .build()
@@ -523,29 +544,27 @@ public class RenderPipelines {
     );
     public static final RenderPipeline CLOUDS = register(RenderPipeline.builder(CLOUDS_SNIPPET).withLocation("pipeline/clouds").build());
     public static final RenderPipeline LINES = register(RenderPipeline.builder(LINES_SNIPPET).withLocation("pipeline/lines").build());
-    public static final RenderPipeline SECONDARY_BLOCK_OUTLINE = register(
-        RenderPipeline.builder(LINES_SNIPPET).withLocation("pipeline/secondary_block_outline").withDepthWrite(false).build()
+    public static final RenderPipeline LINES_TRANSLUCENT = register(
+        RenderPipeline.builder(LINES_SNIPPET).withDepthWrite(false).withLocation("pipeline/lines_translucent").build()
     );
-    public static final RenderPipeline LINE_STRIP = register(
+    public static final RenderPipeline SECONDARY_BLOCK_OUTLINE = register(
         RenderPipeline.builder(LINES_SNIPPET)
-            .withLocation("pipeline/line_strip")
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINE_STRIP)
+            .withLocation("pipeline/secondary_block_outline")
+            .withBlend(BlendFunction.TRANSLUCENT)
+            .withDepthWrite(false)
             .build()
     );
-    public static final RenderPipeline DEBUG_LINE_STRIP = register(
+    public static final RenderPipeline DEBUG_POINTS = register(
         RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
-            .withLocation("pipeline/debug_line_strip")
-            .withVertexShader("core/position_color")
+            .withLocation("pipeline/debug_points")
+            .withVertexShader("core/debug_point")
             .withFragmentShader("core/position_color")
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.DEBUG_LINE_STRIP)
+            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LINE_WIDTH, VertexFormat.Mode.POINTS)
             .build()
     );
     public static final RenderPipeline DEBUG_FILLED_BOX = register(
-        RenderPipeline.builder(DEBUG_FILLED_SNIPPET)
-            .withLocation("pipeline/debug_filled_box")
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_STRIP)
-            .build()
+        RenderPipeline.builder(DEBUG_FILLED_SNIPPET).withLocation("pipeline/debug_filled_box").build()
     );
     public static final RenderPipeline DEBUG_QUADS = register(
         RenderPipeline.builder(DEBUG_FILLED_SNIPPET).withLocation("pipeline/debug_quads").withCull(false).build()
@@ -556,12 +575,6 @@ public class RenderPipelines {
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_FAN)
             .build()
-    );
-    public static final RenderPipeline DEBUG_STRUCTURE_QUADS = register(
-        RenderPipeline.builder(DEBUG_FILLED_SNIPPET).withLocation("pipeline/debug_structure_quads").withCull(false).withDepthWrite(false).build()
-    );
-    public static final RenderPipeline DEBUG_SECTION_QUADS = register(
-        RenderPipeline.builder(DEBUG_FILLED_SNIPPET).withLocation("pipeline/debug_section_quads").build()
     );
     public static final RenderPipeline WORLD_BORDER = register(
         RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
@@ -733,6 +746,28 @@ public class RenderPipelines {
             .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
             .withDepthWrite(false)
             .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .build()
+    );
+    public static final RenderPipeline.Snippet ANIMATE_SPRITE_SNIPPET = RenderPipeline.builder()
+        .withVertexShader("core/animate_sprite")
+        .withUniform("SpriteAnimationInfo", UniformType.UNIFORM_BUFFER)
+        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        .withDepthWrite(false)
+        .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+        .buildSnippet();
+    public static final RenderPipeline ANIMATE_SPRITE_BLIT = register(
+        RenderPipeline.builder(ANIMATE_SPRITE_SNIPPET)
+            .withFragmentShader("core/animate_sprite_blit")
+            .withLocation("pipeline/animate_sprite_blit")
+            .withSampler("Sprite")
+            .build()
+    );
+    public static final RenderPipeline ANIMATE_SPRITE_INTERPOLATE = register(
+        RenderPipeline.builder(ANIMATE_SPRITE_SNIPPET)
+            .withFragmentShader("core/animate_sprite_interpolate")
+            .withLocation("pipeline/animate_sprite_interpolate")
+            .withSampler("CurrentSprite")
+            .withSampler("NextSprite")
             .build()
     );
 

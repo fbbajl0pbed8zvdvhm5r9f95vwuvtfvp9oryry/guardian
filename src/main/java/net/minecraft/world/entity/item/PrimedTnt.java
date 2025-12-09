@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.item;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -19,14 +18,15 @@ import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class PrimedTnt extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
@@ -48,8 +48,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
             return state.is(Blocks.NETHER_PORTAL) ? Optional.empty() : super.getBlockExplosionResistance(explosion, reader, pos, state, fluid);
         }
     };
-    @Nullable
-    private EntityReference<LivingEntity> owner;
+    private @Nullable EntityReference<LivingEntity> owner;
     private boolean usedPortal;
     private float explosionPower = 4.0F;
 
@@ -124,7 +123,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     private void explode() {
-        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+        if (this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().get(GameRules.TNT_EXPLODES)) {
             this.level()
                 .explode(
                     this,
@@ -162,8 +161,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     /**
      * Returns null or the entityliving it was ignited by
      */
-    @Nullable
-    public LivingEntity getOwner() {
+    public @Nullable LivingEntity getOwner() {
         return EntityReference.getLivingEntity(this.owner, this.level());
     }
 
@@ -198,9 +196,8 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.usedPortal = usedPortal;
     }
 
-    @Nullable
     @Override
-    public Entity teleport(TeleportTransition teleportTransition) {
+    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
         Entity entity = super.teleport(teleportTransition);
         if (entity instanceof PrimedTnt primedTnt) {
             primedTnt.setUsedPortal(true);

@@ -3,11 +3,11 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 public class GravityProcessor extends StructureProcessor {
     public static final MapCodec<GravityProcessor> CODEC = RecordCodecBuilder.mapCodec(
@@ -25,9 +25,8 @@ public class GravityProcessor extends StructureProcessor {
         this.offset = offset;
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos offset,
         BlockPos pos,

@@ -21,7 +21,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -127,7 +127,7 @@ public class Blaze extends Monster {
         if (livingEntity != null && livingEntity.getEyeY() > this.getEyeY() + this.allowedHeightOffset && this.canAttack(livingEntity)) {
             Vec3 vec3 = this.getDeltaMovement();
             this.setDeltaMovement(this.getDeltaMovement().add(0.0, (0.3F - vec3.y) * 0.3F, 0.0));
-            this.hasImpulse = true;
+            this.needsSync = true;
         }
 
         super.customServerAiStep(level);

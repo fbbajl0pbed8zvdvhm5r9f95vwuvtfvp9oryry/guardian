@@ -8,12 +8,13 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import javax.annotation.Nullable;
+import javax.annotation.CheckReturnValue;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 public class ComponentUtils {
     public static final String DEFAULT_SEPARATOR_TEXT = ", ";
@@ -23,6 +24,7 @@ public class ComponentUtils {
     /**
      * Merge the component's styles with the given Style.
      */
+    @CheckReturnValue
     public static MutableComponent mergeStyles(MutableComponent component, Style style) {
         if (style.isEmpty()) {
             return component;
@@ -32,6 +34,20 @@ public class ComponentUtils {
                 return component.setStyle(style);
             } else {
                 return style2.equals(style) ? component : component.setStyle(style2.applyTo(style));
+            }
+        }
+    }
+
+    @CheckReturnValue
+    public static Component mergeStyles(Component component, Style style) {
+        if (style.isEmpty()) {
+            return component;
+        } else {
+            Style style2 = component.getStyle();
+            if (style2.isEmpty()) {
+                return component.copy().setStyle(style);
+            } else {
+                return style2.equals(style) ? component : component.copy().setStyle(style2.applyTo(style));
             }
         }
     }

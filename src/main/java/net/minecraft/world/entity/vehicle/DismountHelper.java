@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -16,6 +15,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class DismountHelper {
     public static int[][] offsetsForDirection(Direction direction) {
@@ -76,8 +76,7 @@ public class DismountHelper {
         return Double.POSITIVE_INFINITY;
     }
 
-    @Nullable
-    public static Vec3 findSafeDismountLocation(EntityType<?> entityType, CollisionGetter level, BlockPos pos, boolean onlySafePositions) {
+    public static @Nullable Vec3 findSafeDismountLocation(EntityType<?> entityType, CollisionGetter level, BlockPos pos, boolean onlySafePositions) {
         if (onlySafePositions && entityType.isBlockDangerous(level.getBlockState(pos))) {
             return null;
         }

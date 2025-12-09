@@ -4,7 +4,6 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
-import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -25,13 +24,16 @@ public class Mth {
     public static final float RAD_TO_DEG = 180.0F / (float)Math.PI;
     public static final float EPSILON = 1.0E-5F;
     public static final float SQRT_OF_TWO = sqrt(2.0F);
-    private static final float SIN_SCALE = 10430.378F;
     public static final Vector3f Y_AXIS = new Vector3f(0.0F, 1.0F, 0.0F);
     public static final Vector3f X_AXIS = new Vector3f(1.0F, 0.0F, 0.0F);
     public static final Vector3f Z_AXIS = new Vector3f(0.0F, 0.0F, 1.0F);
+    private static final int SIN_QUANTIZATION = 65536;
+    private static final int SIN_MASK = 65535;
+    private static final int COS_OFFSET = 16384;
+    private static final double SIN_SCALE = 10430.378350470453;
     private static final float[] SIN = Util.make(new float[65536], fs -> {
         for (int ix = 0; ix < fs.length; ix++) {
-            fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
+            fs[ix] = (float)Math.sin(ix / 10430.378350470453);
         }
     });
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
@@ -48,18 +50,12 @@ public class Mth {
     private static final double[] ASIN_TAB = new double[257];
     private static final double[] COS_TAB = new double[257];
 
-    /**
-     * sin looked up in a table
-     */
-    public static float sin(float value) {
-        return SIN[(int)(value * 10430.378F) & 65535];
+    public static float sin(double value) {
+        return SIN[(int)((long)(value * 10430.378350470453) & 65535L)];
     }
 
-    /**
-     * cos looked up in the sin table with the appropriate offset
-     */
-    public static float cos(float value) {
-        return SIN[(int)(value * 10430.378F + 16384.0F) & 65535];
+    public static float cos(double value) {
+        return SIN[(int)((long)(value * 10430.378350470453 + 16384.0) & 65535L)];
     }
 
     public static float sqrt(float value) {
@@ -161,10 +157,10 @@ public class Mth {
      * @param delta A value between 0 and 1 that indicates the percentage of the lerp. (0 will give the start value and 1 will give the end value) If the value is not between 0 and 1, it is clamped.
      */
     public static double clampedLerp(double start, double end, double delta) {
-        if (delta < 0.0) {
-            return start;
+        if (start < 0.0) {
+            return end;
         } else {
-            return delta > 1.0 ? end : lerp(delta, start, end);
+            return start > 1.0 ? delta : lerp(start, end, delta);
         }
     }
 
@@ -176,11 +172,19 @@ public class Mth {
      * @param delta A value between 0 and 1 that indicates the percentage of the lerp. (0 will give the start value and 1 will give the end value) If the value is not between 0 and 1, it is clamped.
      */
     public static float clampedLerp(float start, float end, float delta) {
-        if (delta < 0.0F) {
-            return start;
+        if (start < 0.0F) {
+            return end;
         } else {
-            return delta > 1.0F ? end : lerp(delta, start, end);
+            return start > 1.0F ? delta : lerp(start, end, delta);
         }
+    }
+
+    public static int absMax(int value1, int value2) {
+        return Math.max(Math.abs(value1), Math.abs(value2));
+    }
+
+    public static float absMax(float value1, float value2) {
+        return Math.max(Math.abs(value1), Math.abs(value2));
     }
 
     /**
@@ -188,6 +192,10 @@ public class Mth {
      */
     public static double absMax(double x, double y) {
         return Math.max(Math.abs(x), Math.abs(y));
+    }
+
+    public static int chessboardDistance(int x1, int y1, int x2, int y2) {
+        return absMax(x2 - x1, y2 - y1);
     }
 
     public static int floorDiv(int dividend, int divisor) {
@@ -746,6 +754,10 @@ public class Mth {
         return value * value;
     }
 
+    public static float cube(float value) {
+        return value * value * value;
+    }
+
     public static double square(double value) {
         return value * value;
     }
@@ -759,11 +771,11 @@ public class Mth {
     }
 
     public static double clampedMap(double input, double inputMin, double inputMax, double outputMin, double outputMax) {
-        return clampedLerp(outputMin, outputMax, inverseLerp(input, inputMin, inputMax));
+        return clampedLerp(inverseLerp(input, inputMin, inputMax), outputMin, outputMax);
     }
 
     public static float clampedMap(float input, float inputMin, float inputMax, float outputMin, float outputMax) {
-        return clampedLerp(outputMin, outputMax, inverseLerp(input, inputMin, inputMax));
+        return clampedLerp(inverseLerp(input, inputMin, inputMax), outputMin, outputMax);
     }
 
     public static double map(double input, double inputMin, double inputMax, double outputMin, double outputMax) {
@@ -879,10 +891,6 @@ public class Mth {
 
     public static int mulAndTruncate(Fraction fraction, int factor) {
         return fraction.getNumerator() * factor / fraction.getDenominator();
-    }
-
-    public static float easeInOutSine(float value) {
-        return -(cos((float) Math.PI * value) - 1.0F) / 2.0F;
     }
 
     static {

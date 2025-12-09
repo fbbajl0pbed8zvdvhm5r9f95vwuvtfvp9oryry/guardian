@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -15,13 +14,14 @@ import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class MissingBlockModel {
     private static final String TEXTURE_SLOT = "missingno";
-    public static final ResourceLocation LOCATION = ResourceLocation.withDefaultNamespace("builtin/missing");
+    public static final Identifier LOCATION = Identifier.withDefaultNamespace("builtin/missing");
 
     public static UnbakedModel missingModel() {
         BlockElementFace.UVs uVs = new BlockElementFace.UVs(0.0F, 0.0F, 16.0F, 16.0F);

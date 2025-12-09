@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -10,6 +9,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceSphereConfiguration;
+import org.jspecify.annotations.Nullable;
 
 public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
     public ReplaceBlobsFeature(Codec<ReplaceSphereConfiguration> codec) {
@@ -50,8 +50,7 @@ public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
         return bl;
     }
 
-    @Nullable
-    private static BlockPos findTarget(LevelAccessor level, BlockPos.MutableBlockPos topPos, Block block) {
+    private static @Nullable BlockPos findTarget(LevelAccessor level, BlockPos.MutableBlockPos topPos, Block block) {
         while (topPos.getY() > level.getMinY() + 1) {
             BlockState blockState = level.getBlockState(topPos);
             if (blockState.is(block)) {

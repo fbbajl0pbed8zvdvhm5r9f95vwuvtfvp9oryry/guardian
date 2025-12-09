@@ -3,23 +3,22 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.debug.DebugBrainDump;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -44,98 +43,91 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final boolean SHOW_ANGER_LEVEL_FOR_SELECTED = true;
     private static final int MAX_RENDER_DIST_FOR_BRAIN_INFO = 30;
     private static final int MAX_TARGETING_DIST = 8;
-    private static final float TEXT_SCALE = 0.02F;
+    private static final float TEXT_SCALE = 0.32F;
     private static final int CYAN = -16711681;
     private static final int GRAY = -3355444;
     private static final int PINK = -98404;
     private static final int ORANGE = -23296;
     private final Minecraft minecraft;
-    @Nullable
-    private UUID lastLookedAtUuid;
+    private @Nullable UUID lastLookedAtUuid;
 
     public BrainDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        this.doRender(poseStack, bufferSource, camX, camY, camZ, debugValueAccess);
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
+        this.doRender(debugValueAccess);
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }
     }
 
-    private void doRender(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess) {
+    private void doRender(DebugValueAccess debugValueAccess) {
         debugValueAccess.forEachEntity(DebugSubscriptions.BRAINS, (entity, debugBrainDump) -> {
             if (this.minecraft.player.closerThan(entity, 30.0)) {
-                this.renderBrainInfo(poseStack, bufferSource, entity, debugBrainDump, camX, camY, camZ);
+                this.renderBrainInfo(entity, debugBrainDump);
             }
         });
     }
 
-    private void renderBrainInfo(
-        PoseStack poseStack, MultiBufferSource bufferSource, Entity entity, DebugBrainDump brainDump, double camX, double camY, double camZ
-    ) {
+    private void renderBrainInfo(Entity entity, DebugBrainDump brainDump) {
         boolean bl = this.isMobSelected(entity);
         int i = 0;
-        DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, brainDump.name(), -1, 0.03F);
+        Gizmos.billboardTextOverMob(entity, i, brainDump.name(), -1, 0.48F);
         i++;
         if (bl) {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, brainDump.profession() + " " + brainDump.xp() + " xp", -1, 0.02F);
+            Gizmos.billboardTextOverMob(entity, i, brainDump.profession() + " " + brainDump.xp() + " xp", -1, 0.32F);
             i++;
         }
 
         if (bl) {
             int j = brainDump.health() < brainDump.maxHealth() ? -23296 : -1;
-            DebugRenderer.renderTextOverMob(
-                poseStack,
-                bufferSource,
+            Gizmos.billboardTextOverMob(
                 entity,
                 i,
                 "health: " + String.format(Locale.ROOT, "%.1f", brainDump.health()) + " / " + String.format(Locale.ROOT, "%.1f", brainDump.maxHealth()),
                 j,
-                0.02F
+                0.32F
             );
             i++;
         }
 
         if (bl && !brainDump.inventory().equals("")) {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, brainDump.inventory(), -98404, 0.02F);
+            Gizmos.billboardTextOverMob(entity, i, brainDump.inventory(), -98404, 0.32F);
             i++;
         }
 
         if (bl) {
             for (String string : brainDump.behaviors()) {
-                DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, string, -16711681, 0.02F);
+                Gizmos.billboardTextOverMob(entity, i, string, -16711681, 0.32F);
                 i++;
             }
         }
 
         if (bl) {
             for (String string2 : brainDump.activities()) {
-                DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, string2, -16711936, 0.02F);
+                Gizmos.billboardTextOverMob(entity, i, string2, -16711936, 0.32F);
                 i++;
             }
         }
 
         if (brainDump.wantsGolem()) {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, "Wants Golem", -23296, 0.02F);
+            Gizmos.billboardTextOverMob(entity, i, "Wants Golem", -23296, 0.32F);
             i++;
         }
 
         if (bl && brainDump.angerLevel() != -1) {
-            DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, "Anger Level: " + brainDump.angerLevel(), -98404, 0.02F);
+            Gizmos.billboardTextOverMob(entity, i, "Anger Level: " + brainDump.angerLevel(), -98404, 0.32F);
             i++;
         }
 
         if (bl) {
             for (String string3 : brainDump.gossips()) {
                 if (string3.startsWith(brainDump.name())) {
-                    DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, string3, -1, 0.02F);
+                    Gizmos.billboardTextOverMob(entity, i, string3, -1, 0.32F);
                 } else {
-                    DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, string3, -23296, 0.02F);
+                    Gizmos.billboardTextOverMob(entity, i, string3, -23296, 0.32F);
                 }
 
                 i++;
@@ -144,7 +136,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         if (bl) {
             for (String string4 : Lists.reverse(brainDump.memories())) {
-                DebugRenderer.renderTextOverMob(poseStack, bufferSource, entity, i, string4, -3355444, 0.02F);
+                Gizmos.billboardTextOverMob(entity, i, string4, -3355444, 0.32F);
                 i++;
             }
         }

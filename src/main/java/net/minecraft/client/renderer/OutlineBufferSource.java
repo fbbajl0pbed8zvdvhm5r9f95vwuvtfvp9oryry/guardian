@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.rendertype.RenderType;
 
 @Environment(EnvType.CLIENT)
 public class OutlineBufferSource implements MultiBufferSource {
@@ -49,6 +50,11 @@ public class OutlineBufferSource implements MultiBufferSource {
         }
 
         @Override
+        public VertexConsumer setColor(int color) {
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float u, float v) {
             this.delegate.setUv(u, v);
             return this;
@@ -66,6 +72,11 @@ public class OutlineBufferSource implements MultiBufferSource {
 
         @Override
         public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float lineWidth) {
             return this;
         }
     }

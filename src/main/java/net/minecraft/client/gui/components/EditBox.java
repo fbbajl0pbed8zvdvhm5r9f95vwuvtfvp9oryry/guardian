@@ -6,11 +6,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,15 +22,17 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EditBox extends AbstractWidget {
     private static final WidgetSprites SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("widget/text_field"), ResourceLocation.withDefaultNamespace("widget/text_field_highlighted")
+        Identifier.withDefaultNamespace("widget/text_field"), Identifier.withDefaultNamespace("widget/text_field_highlighted")
     );
     public static final int BACKWARDS = -1;
     public static final int FORWARDS = 1;
@@ -59,6 +59,7 @@ public class EditBox extends AbstractWidget {
     private boolean isEditable = true;
     private boolean centered = false;
     private boolean textShadow = true;
+    private boolean invertHighlightedTextColor = true;
     /**
      * The current character index that should be used as start of the rendered text.
      */
@@ -70,17 +71,14 @@ public class EditBox extends AbstractWidget {
     private int highlightPos;
     private int textColor = -2039584;
     private int textColorUneditable = -9408400;
-    @Nullable
-    private String suggestion;
-    @Nullable
-    private Consumer<String> responder;
+    private @Nullable String suggestion;
+    private @Nullable Consumer<String> responder;
     /**
      * Called to check if the text is valid
      */
     private Predicate<String> filter = Objects::nonNull;
     private final List<EditBox.TextFormatter> formatters = new ArrayList<>();
-    @Nullable
-    private Component hint;
+    private @Nullable Component hint;
     private long focusedTime = Util.getMillis();
     private int textX;
     private int textY;
@@ -332,7 +330,7 @@ public class EditBox extends AbstractWidget {
             switch (event.key()) {
                 case 259:
                     if (this.isEditable) {
-                        this.deleteText(-1, event.hasControlDown());
+                        this.deleteText(-1, event.hasControlDownWithQuirk());
                     }
 
                     return true;
@@ -369,12 +367,12 @@ public class EditBox extends AbstractWidget {
                     }
                 case 261:
                     if (this.isEditable) {
-                        this.deleteText(1, event.hasControlDown());
+                        this.deleteText(1, event.hasControlDownWithQuirk());
                     }
 
                     return true;
                 case 262:
-                    if (event.hasControlDown()) {
+                    if (event.hasControlDownWithQuirk()) {
                         this.moveCursorTo(this.getWordPosition(1), event.hasShiftDown());
                     } else {
                         this.moveCursor(1, event.hasShiftDown());
@@ -382,7 +380,7 @@ public class EditBox extends AbstractWidget {
 
                     return true;
                 case 263:
-                    if (event.hasControlDown()) {
+                    if (event.hasControlDownWithQuirk()) {
                         this.moveCursorTo(this.getWordPosition(-1), event.hasShiftDown());
                     } else {
                         this.moveCursor(-1, event.hasShiftDown());
@@ -458,8 +456,8 @@ public class EditBox extends AbstractWidget {
     public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
             if (this.isBordered()) {
-                ResourceLocation resourceLocation = SPRITES.get(this.isActive(), this.isFocused());
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+                Identifier identifier = SPRITES.get(this.isActive(), this.isFocused());
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.getWidth(), this.getHeight());
             }
 
             int i = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -499,7 +497,13 @@ public class EditBox extends AbstractWidget {
 
             if (l != j) {
                 int n = this.textX + this.font.width(string.substring(0, l));
-                guiGraphics.textHighlight(Math.min(m, this.getX() + this.width), this.textY - 1, Math.min(n - 1, this.getX() + this.width), this.textY + 1 + 9);
+                guiGraphics.textHighlight(
+                    Math.min(m, this.getX() + this.width),
+                    this.textY - 1,
+                    Math.min(n - 1, this.getX() + this.width),
+                    this.textY + 1 + 9,
+                    this.invertHighlightedTextColor
+                );
             }
 
             if (bl2) {
@@ -623,6 +627,10 @@ public class EditBox extends AbstractWidget {
         this.textShadow = textShadow;
     }
 
+    public void setInvertHighlightedTextColor(boolean invertHighlightedTextColor) {
+        this.invertHighlightedTextColor = invertHighlightedTextColor;
+    }
+
     /**
      * Returns the width of the textbox depending on if background drawing is enabled.
      */
@@ -700,8 +708,7 @@ public class EditBox extends AbstractWidget {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface TextFormatter {
-        @Nullable
-        FormattedCharSequence format(String text, int displayPos);
+        @Nullable FormattedCharSequence format(String text, int displayPos);
     }
 }
 

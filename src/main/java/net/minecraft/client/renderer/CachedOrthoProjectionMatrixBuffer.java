@@ -27,7 +27,7 @@ public class CachedOrthoProjectionMatrixBuffer implements AutoCloseable {
         this.invertY = invertY;
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + label, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
-        this.bufferSlice = this.buffer.slice(0, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+        this.bufferSlice = this.buffer.slice(0L, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
     }
 
     public GpuBufferSlice getBuffer(float width, float height) {

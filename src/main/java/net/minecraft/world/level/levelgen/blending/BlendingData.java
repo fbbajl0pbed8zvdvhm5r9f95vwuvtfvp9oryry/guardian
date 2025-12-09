@@ -11,8 +11,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
@@ -22,6 +20,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
 
 public class BlendingData {
     private static final double BLENDING_DENSITY_FACTOR = 0.1;
@@ -63,7 +63,7 @@ public class BlendingData {
     protected static final double NO_VALUE = Double.MAX_VALUE;
     private boolean hasCalculatedData;
     private final double[] heights;
-    private final List<List<Holder<Biome>>> biomes;
+    private final List<@Nullable List<@Nullable Holder<Biome>>> biomes;
     private final transient double[][] densities;
 
     private BlendingData(int sectionX, int sectionZ, Optional<double[]> heights) {
@@ -77,8 +77,7 @@ public class BlendingData {
         this.areaWithOldGeneration = LevelHeightAccessor.create(i, j);
     }
 
-    @Nullable
-    public static BlendingData unpack(@Nullable BlendingData.Packed packed) {
+    public static @Nullable BlendingData unpack(BlendingData.@Nullable Packed packed) {
         return packed == null ? null : new BlendingData(packed.minSection(), packed.maxSection(), packed.heights());
     }
 
@@ -99,8 +98,7 @@ public class BlendingData {
         );
     }
 
-    @Nullable
-    public static BlendingData getOrUpdateBlendingData(WorldGenRegion region, int chunkX, int chunkZ) {
+    public static @Nullable BlendingData getOrUpdateBlendingData(WorldGenRegion region, int chunkX, int chunkZ) {
         ChunkAccess chunkAccess = region.getChunk(chunkX, chunkZ);
         BlendingData blendingData = chunkAccess.getBlendingData();
         if (blendingData != null && !chunkAccess.getHighestGeneratedStatus().isBefore(ChunkStatus.BIOMES)) {
@@ -272,7 +270,7 @@ public class BlendingData {
         }
     }
 
-    private double getDensity(@Nullable double[] heights, int y) {
+    private double getDensity(double @Nullable [] heights, int y) {
         if (heights == null) {
             return Double.MAX_VALUE;
         }
@@ -296,8 +294,9 @@ public class BlendingData {
             int i = y - QuartPos.fromBlock(this.areaWithOldGeneration.getMinY());
 
             for (int j = 0; j < this.biomes.size(); j++) {
-                if (this.biomes.get(j) != null) {
-                    Holder<Biome> holder = this.biomes.get(j).get(i);
+                List<Holder<Biome>> list = this.biomes.get(j);
+                if (list != null) {
+                    Holder<Biome> holder = list.get(i);
                     if (holder != null) {
                         consumer.consume(x + getX(j), z + getZ(j), holder);
                     }

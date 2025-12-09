@@ -1,25 +1,22 @@
 package net.minecraft.commands;
 
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.PlayerChatMessage;
+import org.jspecify.annotations.Nullable;
 
 public interface CommandSigningContext {
     CommandSigningContext ANONYMOUS = new CommandSigningContext() {
-        @Nullable
         @Override
-        public PlayerChatMessage getArgument(String name) {
+        public @Nullable PlayerChatMessage getArgument(String name) {
             return null;
         }
     };
 
-    @Nullable
-    PlayerChatMessage getArgument(String name);
+    @Nullable PlayerChatMessage getArgument(String name);
 
     record SignedArguments(Map<String, PlayerChatMessage> arguments) implements CommandSigningContext {
-        @Nullable
         @Override
-        public PlayerChatMessage getArgument(String name) {
+        public @Nullable PlayerChatMessage getArgument(String name) {
             return this.arguments.get(name);
         }
     }

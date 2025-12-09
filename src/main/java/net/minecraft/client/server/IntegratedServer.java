@@ -6,9 +6,11 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -18,6 +20,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.SimpleGizmoCollector;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
@@ -25,6 +29,8 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.ModCheck;
@@ -38,6 +44,7 @@ import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,13 +55,12 @@ public class IntegratedServer extends MinecraftServer {
     private final Minecraft minecraft;
     private boolean paused = true;
     private int publishedPort = -1;
-    @Nullable
-    private GameType publishedGameType;
-    @Nullable
-    private LanServerPinger lanPinger;
-    @Nullable
-    private UUID uuid;
+    private @Nullable GameType publishedGameType;
+    private @Nullable LanServerPinger lanPinger;
+    private @Nullable UUID uuid;
     private int previousSimulationDistance = 0;
+    private volatile List<SimpleGizmoCollector.GizmoInstance> latestTicksGizmos = new ArrayList<>();
+    private final SimpleGizmoCollector gizmoCollector = new SimpleGizmoCollector();
 
     public IntegratedServer(
         Thread serverThread,
@@ -90,6 +96,17 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public boolean isPaused() {
         return this.paused;
+    }
+
+    @Override
+    public void processPacketsAndTick(boolean skipPendingWrites) {
+        try (Gizmos.TemporaryCollection temporaryCollection = Gizmos.withCollector(this.gizmoCollector)) {
+            super.processPacketsAndTick(skipPendingWrites);
+        }
+
+        if (this.tickRateManager().runsNormally()) {
+            this.latestTicksGizmos = this.gizmoCollector.drainGizmos();
+        }
     }
 
     /**
@@ -172,12 +189,9 @@ public class IntegratedServer extends MinecraftServer {
         return 0;
     }
 
-    /**
-     * Get if native transport should be used. Native transport means linux server performance improvements and optimized packet sending/receiving on linux
-     */
     @Override
-    public boolean isEpollEnabled() {
-        return false;
+    public boolean useNativeTransport() {
+        return this.minecraft.options.useNativeTransport();
     }
 
     /**
@@ -213,8 +227,8 @@ public class IntegratedServer extends MinecraftServer {
             this.lanPinger.start();
             this.publishedGameType = gameMode;
             this.getPlayerList().setAllowCommandsForAllPlayers(cheats);
-            int i = this.getProfilePermissions(this.minecraft.player.nameAndId());
-            this.minecraft.player.setPermissionLevel(i);
+            PermissionSet permissionSet = this.getProfilePermissions(this.minecraft.player.nameAndId());
+            this.minecraft.player.setPermissions(permissionSet);
 
             for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
                 this.getCommands().sendCommands(serverPlayer);
@@ -283,13 +297,12 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public int operatorUserPermissionLevel() {
-        return 2;
+    public LevelBasedPermissionSet operatorUserPermissions() {
+        return LevelBasedPermissionSet.GAMEMASTER;
     }
 
-    @Override
-    public int getFunctionCompilationLevel() {
-        return 2;
+    public LevelBasedPermissionSet getFunctionCompilationPermissions() {
+        return LevelBasedPermissionSet.GAMEMASTER;
     }
 
     public void setUUID(UUID uuid) {
@@ -311,9 +324,8 @@ public class IntegratedServer extends MinecraftServer {
         return this.minecraft.options.syncWrites;
     }
 
-    @Nullable
     @Override
-    public GameType getForcedGameType() {
+    public @Nullable GameType getForcedGameType() {
         return this.isPublished() && !this.isHardcore() ? MoreObjects.firstNonNull(this.publishedGameType, this.worldData.getGameType()) : null;
     }
 
@@ -365,6 +377,10 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public int getMaxPlayers() {
         return 8;
+    }
+
+    public Collection<SimpleGizmoCollector.GizmoInstance> getPerTickGizmos() {
+        return this.latestTicksGizmos;
     }
 }
 

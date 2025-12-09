@@ -2,8 +2,8 @@ package net.minecraft.world.level.block.entity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public class BannerPatterns {
     public static final ResourceKey<BannerPattern> BASE = create("base");
@@ -51,7 +51,7 @@ public class BannerPatterns {
     public static final ResourceKey<BannerPattern> GUSTER = create("guster");
 
     private static ResourceKey<BannerPattern> create(String name) {
-        return ResourceKey.create(Registries.BANNER_PATTERN, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.BANNER_PATTERN, Identifier.withDefaultNamespace(name));
     }
 
     public static void bootstrap(BootstrapContext<BannerPattern> context) {
@@ -101,7 +101,7 @@ public class BannerPatterns {
     }
 
     public static void register(BootstrapContext<BannerPattern> context, ResourceKey<BannerPattern> resourceKey) {
-        context.register(resourceKey, new BannerPattern(resourceKey.location(), "block.minecraft.banner." + resourceKey.location().toShortLanguageKey()));
+        context.register(resourceKey, new BannerPattern(resourceKey.identifier(), "block.minecraft.banner." + resourceKey.identifier().toShortLanguageKey()));
     }
 }
 

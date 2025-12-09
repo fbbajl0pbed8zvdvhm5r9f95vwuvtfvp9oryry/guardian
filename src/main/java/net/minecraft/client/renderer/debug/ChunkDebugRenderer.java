@@ -2,45 +2,43 @@ package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.SectionPos;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Util;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     final Minecraft minecraft;
     private double lastUpdateTime = Double.MIN_VALUE;
     private final int radius = 12;
-    @Nullable
-    private ChunkDebugRenderer.ChunkData data;
+    private ChunkDebugRenderer.@Nullable ChunkData data;
 
     public ChunkDebugRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         double d = Util.getNanos();
         if (d - this.lastUpdateTime > 3.0E9) {
             this.lastUpdateTime = d;
@@ -54,7 +52,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         if (this.data != null) {
             Map<ChunkPos, String> map = this.data.serverData.getNow(null);
-            double e = this.minecraft.gameRenderer.getMainCamera().getPosition().y * 0.85;
+            double e = this.minecraft.gameRenderer.getMainCamera().position().y * 0.85;
 
             for (Entry<ChunkPos, String> entry : this.data.clientData.entrySet()) {
                 ChunkPos chunkPos = entry.getKey();
@@ -67,19 +65,12 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
                 int i = 0;
 
                 for (String string2 : strings) {
-                    DebugRenderer.renderFloatingText(
-                        poseStack,
-                        bufferSource,
-                        string2,
-                        SectionPos.sectionToBlockCoord(chunkPos.x, 8),
-                        e + i,
-                        SectionPos.sectionToBlockCoord(chunkPos.z, 8),
-                        -1,
-                        0.15F,
-                        true,
-                        0.0F,
-                        true
-                    );
+                    Gizmos.billboardText(
+                            string2,
+                            new Vec3(SectionPos.sectionToBlockCoord(chunkPos.x, 8), e + i, SectionPos.sectionToBlockCoord(chunkPos.z, 8)),
+                            TextGizmo.Style.whiteAndCentered().withScale(2.4F)
+                        )
+                        .setAlwaysOnTop();
                     i -= 2;
                 }
             }

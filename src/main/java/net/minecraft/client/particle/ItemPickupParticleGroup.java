@@ -42,7 +42,7 @@ public class ItemPickupParticleGroup extends ParticleGroup<ItemPickupParticle> {
             double h = Mth.lerp(f, particle.itemRenderState.x, d);
             double i = Mth.lerp(f, particle.itemRenderState.y, e);
             double j = Mth.lerp(f, particle.itemRenderState.z, g);
-            Vec3 vec3 = camera.getPosition();
+            Vec3 vec3 = camera.position();
             return new ItemPickupParticleGroup.ParticleInstance(particle.itemRenderState, h - vec3.x(), i - vec3.y(), j - vec3.z());
         }
     }

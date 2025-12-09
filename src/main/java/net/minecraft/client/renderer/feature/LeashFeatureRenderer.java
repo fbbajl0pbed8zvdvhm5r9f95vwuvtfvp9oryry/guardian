@@ -5,10 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
@@ -31,7 +31,7 @@ public class LeashFeatureRenderer {
         float j = h * i;
         float k = f * i;
         pose.translate((float)leashState.offset.x, (float)leashState.offset.y, (float)leashState.offset.z);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.leash());
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderTypes.leash());
 
         for (int l = 0; l <= 24; l++) {
             addVertexPair(vertexConsumer, pose, f, g, h, 0.05F, j, k, l, false, leashState);

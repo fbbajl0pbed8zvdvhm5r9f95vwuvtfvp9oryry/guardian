@@ -4,50 +4,41 @@ import com.mojang.realmsclient.client.RealmsError;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.GameNarrator;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.Style;
 import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsGenericErrorScreen extends RealmsScreen {
+    private static final Component GENERIC_TITLE = Component.translatable("mco.errorMessage.generic");
     private final Screen nextScreen;
-    private final RealmsGenericErrorScreen.ErrorMessage lines;
-    private MultiLineLabel line2Split = MultiLineLabel.EMPTY;
+    private final Component detail;
+    private MultiLineLabel splitDetail = MultiLineLabel.EMPTY;
 
     public RealmsGenericErrorScreen(RealmsServiceException serviceException, Screen nextScreen) {
-        super(GameNarrator.NO_TITLE);
+        this(RealmsGenericErrorScreen.ErrorMessage.forServiceError(serviceException), nextScreen);
+    }
+
+    public RealmsGenericErrorScreen(Component detail, Screen nextScreen) {
+        this(new RealmsGenericErrorScreen.ErrorMessage(GENERIC_TITLE, detail), nextScreen);
+    }
+
+    public RealmsGenericErrorScreen(Component title, Component detail, Screen message) {
+        this(new RealmsGenericErrorScreen.ErrorMessage(title, detail), message);
+    }
+
+    private RealmsGenericErrorScreen(RealmsGenericErrorScreen.ErrorMessage error, Screen nextScreen) {
+        super(error.title);
         this.nextScreen = nextScreen;
-        this.lines = errorMessage(serviceException);
-    }
-
-    public RealmsGenericErrorScreen(Component message, Screen nextScreen) {
-        super(GameNarrator.NO_TITLE);
-        this.nextScreen = nextScreen;
-        this.lines = errorMessage(message);
-    }
-
-    public RealmsGenericErrorScreen(Component title, Component line2, Screen message) {
-        super(GameNarrator.NO_TITLE);
-        this.nextScreen = message;
-        this.lines = errorMessage(title, line2);
-    }
-
-    private static RealmsGenericErrorScreen.ErrorMessage errorMessage(RealmsServiceException exception) {
-        RealmsError realmsError = exception.realmsError;
-        return errorMessage(Component.translatable("mco.errorMessage.realmsService.realmsError", realmsError.errorCode()), realmsError.errorMessage());
-    }
-
-    private static RealmsGenericErrorScreen.ErrorMessage errorMessage(Component message) {
-        return errorMessage(Component.translatable("mco.errorMessage.generic"), message);
-    }
-
-    private static RealmsGenericErrorScreen.ErrorMessage errorMessage(Component title, Component message) {
-        return new RealmsGenericErrorScreen.ErrorMessage(title, message);
+        this.detail = ComponentUtils.mergeStyles(error.detail, Style.EMPTY.withColor(-2142128));
     }
 
     @Override
@@ -55,7 +46,7 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_OK, button -> this.onClose()).bounds(this.width / 2 - 100, this.height - 52, 200, 20).build()
         );
-        this.line2Split = MultiLineLabel.create(this.font, this.lines.detail, this.width * 3 / 4);
+        this.splitDetail = MultiLineLabel.create(this.font, this.detail, this.width * 3 / 4);
     }
 
     @Override
@@ -65,18 +56,25 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
 
     @Override
     public Component getNarrationMessage() {
-        return Component.empty().append(this.lines.title).append(": ").append(this.lines.detail);
+        return CommonComponents.joinForNarration(super.getNarrationMessage(), this.detail);
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.drawCenteredString(this.font, this.lines.title, this.width / 2, 80, -1);
-        this.line2Split.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 100, 9, true, -2142128);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 80, -1);
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
+        this.splitDetail.visitLines(TextAlignment.CENTER, this.width / 2, 100, 9, activeTextCollector);
     }
 
     @Environment(EnvType.CLIENT)
     record ErrorMessage(Component title, Component detail) {
+        static RealmsGenericErrorScreen.ErrorMessage forServiceError(RealmsServiceException exception) {
+            RealmsError realmsError = exception.realmsError;
+            return new RealmsGenericErrorScreen.ErrorMessage(
+                Component.translatable("mco.errorMessage.realmsService.realmsError", realmsError.errorCode()), realmsError.errorMessage()
+            );
+        }
     }
 }
 

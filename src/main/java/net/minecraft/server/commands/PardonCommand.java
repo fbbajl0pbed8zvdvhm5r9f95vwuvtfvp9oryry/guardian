@@ -18,7 +18,7 @@ public class PardonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("pardon")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(

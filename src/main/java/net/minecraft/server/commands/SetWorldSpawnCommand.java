@@ -17,7 +17,7 @@ public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("setworldspawn")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(context -> setSpawn(context.getSource(), BlockPos.containing(context.getSource().getPosition()), WorldCoordinates.ZERO_ROTATION))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
@@ -41,10 +41,17 @@ public class SetWorldSpawnCommand {
         Vec2 vec2 = rotation.getRotation(source);
         float f = vec2.y;
         float g = vec2.x;
-        serverLevel.setRespawnData(LevelData.RespawnData.of(serverLevel.dimension(), pos, f, g));
+        LevelData.RespawnData respawnData = LevelData.RespawnData.of(serverLevel.dimension(), pos, f, g);
+        serverLevel.setRespawnData(respawnData);
         source.sendSuccess(
             () -> Component.translatable(
-                "commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), f, g, serverLevel.dimension().location().toString()
+                "commands.setworldspawn.success",
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
+                respawnData.yaw(),
+                respawnData.pitch(),
+                serverLevel.dimension().identifier().toString()
             ),
             true
         );

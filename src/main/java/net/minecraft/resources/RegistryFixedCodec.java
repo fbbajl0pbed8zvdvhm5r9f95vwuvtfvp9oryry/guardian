@@ -32,7 +32,7 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
 
                 return holder.unwrap()
                     .map(
-                        resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), ops, value),
+                        resourceKey -> Identifier.CODEC.encode(resourceKey.identifier(), ops, value),
                         object -> DataResult.error(() -> "Elements from registry " + this.registryKey + " can't be serialized to a value")
                     );
             }
@@ -46,15 +46,15 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
         if (ops instanceof RegistryOps<?> registryOps) {
             Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
             if (optional.isPresent()) {
-                return ResourceLocation.CODEC
+                return Identifier.CODEC
                     .decode(ops, value)
                     .flatMap(
                         pair -> {
-                            ResourceLocation resourceLocation = pair.getFirst();
+                            Identifier identifier = pair.getFirst();
                             return optional.get()
-                                .get(ResourceKey.create(this.registryKey, resourceLocation))
+                                .get(ResourceKey.create(this.registryKey, identifier))
                                 .map(DataResult::success)
-                                .orElseGet(() -> DataResult.error(() -> "Failed to get element " + resourceLocation))
+                                .orElseGet(() -> DataResult.error(() -> "Failed to get element " + identifier))
                                 .<Pair<Holder<E>, T>>map(reference -> Pair.of(reference, (T)pair.getSecond()))
                                 .setLifecycle(Lifecycle.stable());
                         }

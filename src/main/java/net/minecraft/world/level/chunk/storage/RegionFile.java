@@ -15,11 +15,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -115,8 +115,7 @@ public class RegionFile implements AutoCloseable {
         return this.externalFileDir.resolve(string);
     }
 
-    @Nullable
-    public synchronized DataInputStream getChunkDataInputStream(ChunkPos chunkPos) throws IOException {
+    public synchronized @Nullable DataInputStream getChunkDataInputStream(ChunkPos chunkPos) throws IOException {
         int i = this.getOffset(chunkPos);
         if (i == 0) {
             return null;
@@ -174,14 +173,13 @@ public class RegionFile implements AutoCloseable {
         return (byte)(versionByte & -129);
     }
 
-    @Nullable
-    private DataInputStream createChunkInputStream(ChunkPos chunkPos, byte versionByte, InputStream inputStream) throws IOException {
+    private @Nullable DataInputStream createChunkInputStream(ChunkPos chunkPos, byte versionByte, InputStream inputStream) throws IOException {
         RegionFileVersion regionFileVersion = RegionFileVersion.fromId(versionByte);
         if (regionFileVersion == RegionFileVersion.VERSION_CUSTOM) {
             String string = new DataInputStream(inputStream).readUTF();
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            if (resourceLocation != null) {
-                LOGGER.error("Unrecognized custom compression {}", resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            if (identifier != null) {
+                LOGGER.error("Unrecognized custom compression {}", identifier);
                 return null;
             } else {
                 LOGGER.error("Invalid custom compression id {}", string);
@@ -195,8 +193,7 @@ public class RegionFile implements AutoCloseable {
         }
     }
 
-    @Nullable
-    private DataInputStream createExternalChunkInputStream(ChunkPos chunkPos, byte versionByte) throws IOException {
+    private @Nullable DataInputStream createExternalChunkInputStream(ChunkPos chunkPos, byte versionByte) throws IOException {
         Path path = this.getExternalChunkPath(chunkPos);
         if (!Files.isRegularFile(path)) {
             LOGGER.error("External chunk path {} is not file", path);

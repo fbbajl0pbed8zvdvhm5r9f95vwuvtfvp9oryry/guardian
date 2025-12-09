@@ -27,9 +27,7 @@ import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSigningContext;
@@ -138,22 +136,25 @@ import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.FutureChain;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.TickThrottler;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
@@ -167,8 +168,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.entity.player.ProfilePublicKey;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.BeaconMenu;
 import net.minecraft.world.inventory.CrafterMenu;
@@ -179,12 +180,12 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.BaseCommandBlock;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -200,6 +201,7 @@ import net.minecraft.world.level.block.entity.TestBlockEntity;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -208,6 +210,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ServerGamePacketListenerImpl
@@ -220,6 +223,8 @@ public class ServerGamePacketListenerImpl
     private static final int NO_BLOCK_UPDATES_TO_ACK = -1;
     private static final int TRACKED_MESSAGE_DISCONNECT_THRESHOLD = 4096;
     private static final int MAXIMUM_FLYING_TICKS = 80;
+    private static final int ATTACK_INDICATOR_TOLERANCE_TICKS = 5;
+    public static final int CLIENT_LOADED_TIMEOUT_TIME = 60;
     private static final Component CHAT_VALIDATION_FAILED = Component.translatable("multiplayer.disconnect.chat_validation_failed");
     private static final Component INVALID_COMMAND_SIGNATURE = Component.translatable("chat.disabled.invalid_command_signature").withStyle(ChatFormatting.RED);
     private static final int MAX_COMMAND_SUGGESTIONS = 1000;
@@ -235,16 +240,14 @@ public class ServerGamePacketListenerImpl
     private double lastGoodX;
     private double lastGoodY;
     private double lastGoodZ;
-    @Nullable
-    private Entity lastVehicle;
+    private @Nullable Entity lastVehicle;
     private double vehicleFirstGoodX;
     private double vehicleFirstGoodY;
     private double vehicleFirstGoodZ;
     private double vehicleLastGoodX;
     private double vehicleLastGoodY;
     private double vehicleLastGoodZ;
-    @Nullable
-    private Vec3 awaitingPositionFromClient;
+    private @Nullable Vec3 awaitingPositionFromClient;
     private int awaitingTeleport;
     private int awaitingTeleportTime;
     private boolean clientIsFloating;
@@ -257,17 +260,19 @@ public class ServerGamePacketListenerImpl
     private int receivedMovePacketCount;
     private int knownMovePacketCount;
     private boolean receivedMovementThisTick;
-    @Nullable
-    private RemoteChatSession chatSession;
+    private @Nullable RemoteChatSession chatSession;
     private SignedMessageChain.Decoder signedMessageDecoder;
     private final LastSeenMessagesValidator lastSeenMessages = new LastSeenMessagesValidator(20);
     private int nextChatIndex;
     private final MessageSignatureCache messageSignatureCache = MessageSignatureCache.createDefault();
     private final FutureChain chatMessageChain;
     private boolean waitingForSwitchToConfig;
+    private boolean waitingForRespawn;
+    private int clientLoadedTimeoutTimer;
 
     public ServerGamePacketListenerImpl(MinecraftServer server, Connection connection, ServerPlayer player, CommonListenerCookie cookie) {
         super(server, connection, cookie);
+        this.restartClientLoadTimerAfterRespawn();
         this.chunkSender = new PlayerChunkSender(connection.isMemoryConnection());
         this.player = player;
         player.connection = this;
@@ -353,6 +358,11 @@ public class ServerGamePacketListenerImpl
         return Mth.ceil(80.0 * Math.max(e, 1.0));
     }
 
+    public void resetFlyingTicks() {
+        this.aboveGroundTickCount = 0;
+        this.aboveGroundVehicleTickCount = 0;
+    }
+
     public void resetPosition() {
         this.firstGoodX = this.player.getX();
         this.firstGoodY = this.player.getY();
@@ -405,7 +415,7 @@ public class ServerGamePacketListenerImpl
     public void handlePlayerInput(ServerboundPlayerInputPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
         this.player.setLastClientInput(packet.input());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.player.resetLastActionTime();
             this.player.setShiftKeyDown(packet.input().shift());
         }
@@ -428,7 +438,7 @@ public class ServerGamePacketListenerImpl
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
         if (containsInvalidValues(packet.position().x(), packet.position().y(), packet.position().z(), packet.yRot(), packet.xRot())) {
             this.disconnect(Component.translatable("multiplayer.disconnect.invalid_vehicle_movement"));
-        } else if (!this.updateAwaitingTeleport() && this.player.hasClientLoaded()) {
+        } else if (!this.updateAwaitingTeleport() && this.hasClientLoaded()) {
             Entity entity = this.player.getRootVehicle();
             if (entity != this.player && entity.getControllingPassenger() == this.player && entity == this.lastVehicle) {
                 ServerLevel serverLevel = this.player.level();
@@ -537,7 +547,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        this.player.setClientLoaded(true);
+        this.markClientLoaded();
     }
 
     @Override
@@ -565,8 +575,8 @@ public class ServerGamePacketListenerImpl
     public void handleSeenAdvancements(ServerboundSeenAdvancementsPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
         if (packet.getAction() == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            ResourceLocation resourceLocation = Objects.requireNonNull(packet.getTab());
-            AdvancementHolder advancementHolder = this.server.getAdvancements().get(resourceLocation);
+            Identifier identifier = Objects.requireNonNull(packet.getTab());
+            AdvancementHolder advancementHolder = this.server.getAdvancements().get(identifier);
             if (advancementHolder != null) {
                 this.player.getAdvancements().setSelectedTab(advancementHolder);
             }
@@ -602,17 +612,15 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleSetCommandBlock(ServerboundSetCommandBlockPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (!this.server.isCommandBlockEnabled()) {
-            this.player.sendSystemMessage(Component.translatable("advMode.notEnabled"));
-        } else if (!this.player.canUseGameMasterBlocks()) {
+        if (!this.player.canUseGameMasterBlocks()) {
             this.player.sendSystemMessage(Component.translatable("advMode.notAllowed"));
         } else {
             BaseCommandBlock baseCommandBlock = null;
             CommandBlockEntity commandBlockEntity = null;
             BlockPos blockPos = packet.getPos();
             BlockEntity blockEntity = this.player.level().getBlockEntity(blockPos);
-            if (blockEntity instanceof CommandBlockEntity) {
-                commandBlockEntity = (CommandBlockEntity)blockEntity;
+            if (blockEntity instanceof CommandBlockEntity commandBlockEntity2) {
+                commandBlockEntity = commandBlockEntity2;
                 baseCommandBlock = commandBlockEntity.getCommandBlock();
             }
 
@@ -646,9 +654,17 @@ public class ServerGamePacketListenerImpl
                     commandBlockEntity.onModeSwitch();
                 }
 
-                baseCommandBlock.onUpdated();
+                if (this.player.level().isCommandBlockEnabled()) {
+                    baseCommandBlock.onUpdated(this.player.level());
+                }
+
                 if (!StringUtil.isNullOrEmpty(string)) {
-                    this.player.sendSystemMessage(Component.translatable("advMode.setCommand.success", string));
+                    this.player
+                        .sendSystemMessage(
+                            Component.translatable(
+                                this.player.level().isCommandBlockEnabled() ? "advMode.setCommand.success" : "advMode.setCommand.disabled", string
+                            )
+                        );
                 }
             }
         }
@@ -657,21 +673,26 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleSetCommandMinecart(ServerboundSetCommandMinecartPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (!this.server.isCommandBlockEnabled()) {
-            this.player.sendSystemMessage(Component.translatable("advMode.notEnabled"));
-        } else if (!this.player.canUseGameMasterBlocks()) {
+        if (!this.player.canUseGameMasterBlocks()) {
             this.player.sendSystemMessage(Component.translatable("advMode.notAllowed"));
         } else {
             BaseCommandBlock baseCommandBlock = packet.getCommandBlock(this.player.level());
             if (baseCommandBlock != null) {
-                baseCommandBlock.setCommand(packet.getCommand());
+                String string = packet.getCommand();
+                baseCommandBlock.setCommand(string);
                 baseCommandBlock.setTrackOutput(packet.isTrackOutput());
                 if (!packet.isTrackOutput()) {
                     baseCommandBlock.setLastOutput(null);
                 }
 
-                baseCommandBlock.onUpdated();
-                this.player.sendSystemMessage(Component.translatable("advMode.setCommand.success", packet.getCommand()));
+                boolean bl = this.player.level().isCommandBlockEnabled();
+                if (bl) {
+                    baseCommandBlock.onUpdated(this.player.level());
+                }
+
+                if (!StringUtil.isNullOrEmpty(string)) {
+                    this.player.sendSystemMessage(Component.translatable(bl ? "advMode.setCommand.success" : "advMode.setCommand.disabled", string));
+                }
             }
         }
     }
@@ -681,7 +702,7 @@ public class ServerGamePacketListenerImpl
         ServerLevel serverLevel = this.player.level();
         PacketUtils.ensureRunningOnSameThread(packet, this, serverLevel);
         BlockPos blockPos = packet.pos();
-        if (this.player.canInteractWithBlock(blockPos, 1.0)) {
+        if (this.player.isWithinBlockInteractionRange(blockPos, 1.0)) {
             if (serverLevel.isLoaded(blockPos)) {
                 BlockState blockState = serverLevel.getBlockState(blockPos);
                 boolean bl = this.player.hasInfiniteMaterials() && packet.includeData();
@@ -715,7 +736,7 @@ public class ServerGamePacketListenerImpl
         ServerLevel serverLevel = this.player.level();
         PacketUtils.ensureRunningOnSameThread(packet, this, serverLevel);
         Entity entity = serverLevel.getEntityOrPart(packet.id());
-        if (entity != null && this.player.canInteractWithEntity(entity, 3.0)) {
+        if (entity != null && this.player.isWithinEntityInteractionRange(entity, 3.0)) {
             ItemStack itemStack = entity.getPickResult();
             if (itemStack != null && !itemStack.isEmpty()) {
                 this.tryPickItem(itemStack);
@@ -969,7 +990,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleEntityTagQuery(ServerboundEntityTagQueryPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasPermissions(2)) {
+        if (this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             Entity entity = this.player.level().getEntity(packet.getEntityId());
             if (entity != null) {
                 try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
@@ -995,7 +1016,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleBlockEntityTagQuery(ServerboundBlockEntityTagQueryPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasPermissions(2)) {
+        if (this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             BlockEntity blockEntity = this.player.level().getBlockEntity(packet.getPos());
             CompoundTag compoundTag = blockEntity != null ? blockEntity.saveWithoutMetadata(this.player.registryAccess()) : null;
             this.send(new ClientboundTagQueryPacket(packet.getTransactionId(), compoundTag));
@@ -1017,7 +1038,7 @@ public class ServerGamePacketListenerImpl
                     this.resetPosition();
                 }
 
-                if (this.player.hasClientLoaded()) {
+                if (this.hasClientLoaded()) {
                     float f = Mth.wrapDegrees(packet.getYRot(this.player.getYRot()));
                     float g = Mth.wrapDegrees(packet.getXRot(this.player.getXRot()));
                     if (this.updateAwaitingTeleport()) {
@@ -1091,7 +1112,8 @@ public class ServerGamePacketListenerImpl
                                     && p > 0.0625
                                     && !this.player.isSleeping()
                                     && !this.player.isCreative()
-                                    && !this.player.isSpectator()) {
+                                    && !this.player.isSpectator()
+                                    && !this.player.isInPostImpulseGraceTime()) {
                                     bl4 = true;
                                     LOGGER.warn("{} moved wrongly!", this.player.getPlainTextName());
                                 }
@@ -1156,9 +1178,7 @@ public class ServerGamePacketListenerImpl
         }
 
         GameRules gameRules = this.player.level().getGameRules();
-        return gameRules.getBoolean(GameRules.RULE_DISABLE_PLAYER_MOVEMENT_CHECK)
-            ? false
-            : !isElytraMovement || !gameRules.getBoolean(GameRules.RULE_DISABLE_ELYTRA_MOVEMENT_CHECK);
+        return !gameRules.get(GameRules.PLAYER_MOVEMENT_CHECK) ? false : !isElytraMovement || gameRules.get(GameRules.ELYTRA_MOVEMENT_CHECK);
     }
 
     private boolean updateAwaitingTeleport() {
@@ -1216,16 +1236,32 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handlePlayerAction(ServerboundPlayerActionPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             BlockPos blockPos = packet.getPos();
             this.player.resetLastActionTime();
             ServerboundPlayerActionPacket.Action action = packet.getAction();
             switch (action) {
+                case STAB:
+                    if (this.player.isSpectator()) {
+                        return;
+                    } else {
+                        ItemStack itemStack = this.player.getItemInHand(InteractionHand.MAIN_HAND);
+                        if (this.player.cannotAttackWithItem(itemStack, 5)) {
+                            return;
+                        }
+
+                        PiercingWeapon piercingWeapon = itemStack.get(DataComponents.PIERCING_WEAPON);
+                        if (piercingWeapon != null) {
+                            piercingWeapon.attack(this.player, EquipmentSlot.MAINHAND);
+                        }
+
+                        return;
+                    }
                 case SWAP_ITEM_WITH_OFFHAND:
                     if (!this.player.isSpectator()) {
-                        ItemStack itemStack = this.player.getItemInHand(InteractionHand.OFF_HAND);
+                        ItemStack itemStack2 = this.player.getItemInHand(InteractionHand.OFF_HAND);
                         this.player.setItemInHand(InteractionHand.OFF_HAND, this.player.getItemInHand(InteractionHand.MAIN_HAND));
-                        this.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
+                        this.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack2);
                         this.player.stopUsingItem();
                     }
 
@@ -1270,7 +1306,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleUseItemOn(ServerboundUseItemOnPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.ackBlockChangesUpTo(packet.getSequence());
             ServerLevel serverLevel = this.player.level();
             InteractionHand interactionHand = packet.getHand();
@@ -1279,7 +1315,7 @@ public class ServerGamePacketListenerImpl
                 BlockHitResult blockHitResult = packet.getHitResult();
                 Vec3 vec3 = blockHitResult.getLocation();
                 BlockPos blockPos = blockHitResult.getBlockPos();
-                if (this.player.canInteractWithBlock(blockPos, 1.0)) {
+                if (this.player.isWithinBlockInteractionRange(blockPos, 1.0)) {
                     Vec3 vec32 = vec3.subtract(Vec3.atCenterOf(blockPos));
                     double d = 1.0000001;
                     if (Math.abs(vec32.x()) < 1.0000001 && Math.abs(vec32.y()) < 1.0000001 && Math.abs(vec32.z()) < 1.0000001) {
@@ -1332,7 +1368,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleUseItem(ServerboundUseItemPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.ackBlockChangesUpTo(packet.getSequence());
             ServerLevel serverLevel = this.player.level();
             InteractionHand interactionHand = packet.getHand();
@@ -1636,7 +1672,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handlePlayerCommand(ServerboundPlayerCommandPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             this.player.resetLastActionTime();
             switch (packet.getAction()) {
                 case START_SPRINTING:
@@ -1734,7 +1770,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleInteract(ServerboundInteractPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasClientLoaded()) {
+        if (this.hasClientLoaded()) {
             final ServerLevel serverLevel = this.player.level();
             final Entity entity = packet.getTarget(serverLevel);
             this.player.resetLastActionTime();
@@ -1745,7 +1781,7 @@ public class ServerGamePacketListenerImpl
                 }
 
                 AABB aABB = entity.getBoundingBox();
-                if (this.player.canInteractWithEntity(aABB, 3.0)) {
+                if (packet.isWithinRange(this.player, aABB, 3.0)) {
                     packet.dispatch(
                         new ServerboundInteractPacket.Handler() {
                             private void performInteraction(InteractionHand hand, ServerGamePacketListenerImpl.EntityInteraction entityInteraction) {
@@ -1784,7 +1820,9 @@ public class ServerGamePacketListenerImpl
                                     && !(entity instanceof AbstractArrow abstractArrow && !abstractArrow.isAttackable())) {
                                     ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(InteractionHand.MAIN_HAND);
                                     if (itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
-                                        ServerGamePacketListenerImpl.this.player.attack(entity);
+                                        if (!ServerGamePacketListenerImpl.this.player.cannotAttackWithItem(itemStack, 5)) {
+                                            ServerGamePacketListenerImpl.this.player.attack(entity);
+                                        }
                                     }
                                 } else {
                                     ServerGamePacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
@@ -1813,6 +1851,7 @@ public class ServerGamePacketListenerImpl
                     this.player.wonGame = false;
                     this.player = this.server.getPlayerList().respawn(this.player, true, Entity.RemovalReason.CHANGED_DIMENSION);
                     this.resetPosition();
+                    this.restartClientLoadTimerAfterRespawn();
                     CriteriaTriggers.CHANGED_DIMENSION.trigger(this.player, Level.END, Level.OVERWORLD);
                 } else {
                     if (this.player.getHealth() > 0.0F) {
@@ -1821,9 +1860,10 @@ public class ServerGamePacketListenerImpl
 
                     this.player = this.server.getPlayerList().respawn(this.player, false, Entity.RemovalReason.KILLED);
                     this.resetPosition();
+                    this.restartClientLoadTimerAfterRespawn();
                     if (this.server.isHardcore()) {
                         this.player.setGameMode(GameType.SPECTATOR);
-                        this.player.level().getGameRules().getRule(GameRules.RULE_SPECTATORSGENERATECHUNKS).set(false, this.server);
+                        this.player.level().getGameRules().set(GameRules.SPECTATORS_GENERATE_CHUNKS, false, this.server);
                     }
                 }
                 break;
@@ -1897,7 +1937,7 @@ public class ServerGamePacketListenerImpl
                     if (this.player.getRecipeBook().contains(recipeHolder.id())) {
                         if (this.player.containerMenu instanceof RecipeBookMenu recipeBookMenu) {
                             if (recipeHolder.value().placementInfo().isImpossibleToPlace()) {
-                                LOGGER.debug("Player {} tried to place impossible recipe {}", this.player, recipeHolder.id().location());
+                                LOGGER.debug("Player {} tried to place impossible recipe {}", this.player, recipeHolder.id().identifier());
                                 return;
                             }
 
@@ -2004,7 +2044,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleChangeDifficulty(ServerboundChangeDifficultyPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (!this.player.hasPermissions(2) && !this.isSingleplayerOwner()) {
+        if (!this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && !this.isSingleplayerOwner()) {
             LOGGER.warn(
                 "Player {} tried to change difficulty to {} without required permissions",
                 this.player.getGameProfile().name(),
@@ -2018,7 +2058,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleChangeGameMode(ServerboundChangeGameModePacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (!this.player.hasPermissions(2)) {
+        if (!GameModeCommand.PERMISSION_CHECK.check(this.player.permissions())) {
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
                 this.player.getGameProfile().name(),
@@ -2032,7 +2072,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleLockDifficulty(ServerboundLockDifficultyPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.player.hasPermissions(2) || this.isSingleplayerOwner()) {
+        if (this.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) || this.isSingleplayerOwner()) {
             this.server.setDifficultyLocked(packet.isLocked());
         }
     }
@@ -2135,6 +2175,29 @@ public class ServerGamePacketListenerImpl
     @Override
     public ServerPlayer getPlayer() {
         return this.player;
+    }
+
+    public boolean hasClientLoaded() {
+        return !this.waitingForRespawn && this.clientLoadedTimeoutTimer <= 0;
+    }
+
+    public void tickClientLoadTimeout() {
+        if (this.clientLoadedTimeoutTimer > 0) {
+            this.clientLoadedTimeoutTimer--;
+        }
+    }
+
+    private void markClientLoaded() {
+        this.clientLoadedTimeoutTimer = 0;
+    }
+
+    public void markClientUnloadedAfterDeath() {
+        this.waitingForRespawn = true;
+    }
+
+    private void restartClientLoadTimerAfterRespawn() {
+        this.waitingForRespawn = false;
+        this.clientLoadedTimeoutTimer = 60;
     }
 
     @FunctionalInterface

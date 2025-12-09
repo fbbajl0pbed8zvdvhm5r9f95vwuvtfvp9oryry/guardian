@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,8 +27,8 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
@@ -37,7 +36,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
@@ -61,6 +60,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class StructureTemplate {
@@ -252,7 +252,9 @@ public class StructureTemplate {
         return transform(pos, decorator.getMirror(), decorator.getRotation(), decorator.getRotationPivot());
     }
 
-    public boolean placeInWorld(ServerLevelAccessor serverLevel, BlockPos offset, BlockPos pos, StructurePlaceSettings settings, RandomSource random, int flags) {
+    public boolean placeInWorld(
+        ServerLevelAccessor serverLevel, BlockPos offset, BlockPos pos, StructurePlaceSettings settings, RandomSource random, @Block.UpdateFlags int flags
+    ) {
         if (this.palettes.isEmpty()) {
             return false;
         }
@@ -408,11 +410,11 @@ public class StructureTemplate {
         }
     }
 
-    public static void updateShapeAtEdge(LevelAccessor level, int flags, DiscreteVoxelShape shape, BlockPos pos) {
+    public static void updateShapeAtEdge(LevelAccessor level, @Block.UpdateFlags int flags, DiscreteVoxelShape shape, BlockPos pos) {
         updateShapeAtEdge(level, flags, shape, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static void updateShapeAtEdge(LevelAccessor level, int flags, DiscreteVoxelShape shape, int x, int y, int z) {
+    public static void updateShapeAtEdge(LevelAccessor level, @Block.UpdateFlags int flags, DiscreteVoxelShape shape, int x, int y, int z) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
         shape.forAllFaces(
@@ -787,9 +789,9 @@ public class StructureTemplate {
     public record JigsawBlockInfo(
         StructureTemplate.StructureBlockInfo info,
         JigsawBlockEntity.JointType jointType,
-        ResourceLocation name,
+        Identifier name,
         ResourceKey<StructureTemplatePool> pool,
-        ResourceLocation target,
+        Identifier target,
         int placementPriority,
         int selectionPriority
     ) {
@@ -798,9 +800,9 @@ public class StructureTemplate {
             return new StructureTemplate.JigsawBlockInfo(
                 structureBlockInfo,
                 StructureTemplate.getJointType(compoundTag, structureBlockInfo.state()),
-                compoundTag.read("name", ResourceLocation.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
+                compoundTag.read("name", Identifier.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
                 compoundTag.read("pool", JigsawBlockEntity.POOL_CODEC).orElse(Pools.EMPTY),
-                compoundTag.read("target", ResourceLocation.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
+                compoundTag.read("target", Identifier.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
                 compoundTag.getIntOr("placement_priority", 0),
                 compoundTag.getIntOr("selection_priority", 0)
             );
@@ -814,7 +816,7 @@ public class StructureTemplate {
                 this.info.pos,
                 this.info.state,
                 this.name,
-                this.pool.location(),
+                this.pool.identifier(),
                 this.target,
                 this.placementPriority,
                 this.selectionPriority,
@@ -832,8 +834,7 @@ public class StructureTemplate {
     public static final class Palette {
         private final List<StructureTemplate.StructureBlockInfo> blocks;
         private final Map<Block, List<StructureTemplate.StructureBlockInfo>> cache = Maps.newHashMap();
-        @Nullable
-        private List<StructureTemplate.JigsawBlockInfo> cachedJigsaws;
+        private @Nullable List<StructureTemplate.JigsawBlockInfo> cachedJigsaws;
 
         Palette(List<StructureTemplate.StructureBlockInfo> blocks) {
             this.blocks = blocks;
@@ -874,8 +875,7 @@ public class StructureTemplate {
             return i;
         }
 
-        @Nullable
-        public BlockState stateFor(int id) {
+        public @Nullable BlockState stateFor(int id) {
             BlockState blockState = this.ids.byId(id);
             return blockState == null ? DEFAULT_BLOCK_STATE : blockState;
         }

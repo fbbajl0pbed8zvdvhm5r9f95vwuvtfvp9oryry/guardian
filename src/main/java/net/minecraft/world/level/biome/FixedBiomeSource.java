@@ -6,12 +6,12 @@ import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
+import org.jspecify.annotations.Nullable;
 
 public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseBiomeSource {
     public static final MapCodec<FixedBiomeSource> CODEC = Biome.CODEC.fieldOf("biome").xmap(FixedBiomeSource::new, fixed -> fixed.biome).stable();
@@ -41,9 +41,8 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
         return this.biome;
     }
 
-    @Nullable
     @Override
-    public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
+    public @Nullable Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
         int x,
         int y,
         int z,
@@ -63,9 +62,8 @@ public class FixedBiomeSource extends BiomeSource implements BiomeManager.NoiseB
         }
     }
 
-    @Nullable
     @Override
-    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
+    public @Nullable Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
         BlockPos pos, int radius, int horizontalStep, int verticalStep, Predicate<Holder<Biome>> biomePredicate, Climate.Sampler sampler, LevelReader level
     ) {
         return biomePredicate.test(this.biome) ? Pair.of(pos.atY(Mth.clamp(pos.getY(), level.getMinY() + 1, level.getMaxY() + 1)), this.biome) : null;

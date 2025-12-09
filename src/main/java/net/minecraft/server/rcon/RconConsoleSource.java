@@ -5,6 +5,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -35,7 +36,15 @@ public class RconConsoleSource implements CommandSource {
     public CommandSourceStack createCommandSourceStack() {
         ServerLevel serverLevel = this.server.overworld();
         return new CommandSourceStack(
-            this, Vec3.atLowerCornerOf(serverLevel.getRespawnData().pos()), Vec2.ZERO, serverLevel, 4, "Rcon", RCON_COMPONENT, this.server, null
+            this,
+            Vec3.atLowerCornerOf(serverLevel.getRespawnData().pos()),
+            Vec2.ZERO,
+            serverLevel,
+            LevelBasedPermissionSet.OWNER,
+            "Rcon",
+            RCON_COMPONENT,
+            this.server,
+            null
         );
     }
 

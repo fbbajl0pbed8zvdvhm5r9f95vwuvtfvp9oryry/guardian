@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.DontObfuscate;
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -27,6 +28,7 @@ public class GlConst {
     public static final int GL_TRIANGLE_STRIP = 5;
     public static final int GL_TRIANGLE_FAN = 6;
     public static final int GL_TRIANGLES = 4;
+    public static final int GL_POINTS = 0;
     public static final int GL_WRITE_ONLY = 35001;
     public static final int GL_READ_ONLY = 35000;
     public static final int GL_READ_WRITE = 35002;
@@ -200,9 +202,9 @@ public class GlConst {
     public static int toGl(VertexFormat.Mode mode) {
         return switch (mode) {
             case LINES -> 4;
-            case LINE_STRIP -> 5;
             case DEBUG_LINES -> 1;
             case DEBUG_LINE_STRIP -> 3;
+            case POINTS -> 0;
             case TRIANGLES -> 4;
             case TRIANGLE_STRIP -> 5;
             case TRIANGLE_FAN -> 6;
@@ -279,7 +281,7 @@ public class GlConst {
         };
     }
 
-    public static int bufferUsageToGlFlag(int bufferUsage) {
+    public static int bufferUsageToGlFlag(@GpuBuffer.Usage int bufferUsage) {
         int i = 0;
         if ((bufferUsage & 1) != 0) {
             i |= 65;
@@ -300,7 +302,7 @@ public class GlConst {
         return i;
     }
 
-    public static int bufferUsageToGlEnum(int bufferUsage) {
+    public static int bufferUsageToGlEnum(@GpuBuffer.Usage int bufferUsage) {
         boolean bl = (bufferUsage & 4) != 0;
         if ((bufferUsage & 2) != 0) {
             return bl ? 35040 : 35044;

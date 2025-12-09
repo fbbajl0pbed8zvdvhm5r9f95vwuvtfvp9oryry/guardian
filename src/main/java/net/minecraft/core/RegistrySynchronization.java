@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.packs.repository.KnownPack;
 
@@ -62,7 +62,7 @@ public class RegistrySynchronization {
                                     optional = Optional.of(tag);
                                 }
 
-                                list.add(new RegistrySynchronization.PackedRegistryEntry(value.key().location(), optional));
+                                list.add(new RegistrySynchronization.PackedRegistryEntry(value.key().identifier(), optional));
                             }
                         );
                     packetSender.accept(registry.key(), list);
@@ -88,9 +88,9 @@ public class RegistrySynchronization {
         return NETWORKABLE_REGISTRIES.contains(registryKey);
     }
 
-    public record PackedRegistryEntry(ResourceLocation id, Optional<Tag> data) {
+    public record PackedRegistryEntry(Identifier id, Optional<Tag> data) {
         public static final StreamCodec<ByteBuf, RegistrySynchronization.PackedRegistryEntry> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             RegistrySynchronization.PackedRegistryEntry::id,
             ByteBufCodecs.TAG.apply(ByteBufCodecs::optional),
             RegistrySynchronization.PackedRegistryEntry::data,

@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -13,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.apache.commons.lang3.mutable.MutableDouble;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Aquifers are responsible for non-sea level fluids found in terrain generation, but also managing that different aquifers don't intersect with each other in ways that would create undesirable fluid placement.
@@ -43,9 +43,8 @@ public interface Aquifer {
      */
     static Aquifer createDisabled(final Aquifer.FluidPicker defaultFluid) {
         return new Aquifer() {
-            @Nullable
             @Override
-            public BlockState computeSubstance(DensityFunction.FunctionContext context, double substance) {
+            public @Nullable BlockState computeSubstance(DensityFunction.FunctionContext context, double substance) {
                 return substance > 0.0 ? null : defaultFluid.computeFluid(context.blockX(), context.blockY(), context.blockZ()).at(context.blockY());
             }
 
@@ -56,8 +55,7 @@ public interface Aquifer {
         };
     }
 
-    @Nullable
-    BlockState computeSubstance(DensityFunction.FunctionContext context, double substance);
+    @Nullable BlockState computeSubstance(DensityFunction.FunctionContext context, double substance);
 
     /**
      * Returns {@code true} if there should be a fluid update scheduled - due to a fluid block being placed in a possibly unsteady position - at the last position passed into {@link #computeState}.
@@ -104,7 +102,7 @@ public interface Aquifer {
         private final DensityFunction fluidLevelSpreadNoise;
         private final DensityFunction lavaNoise;
         private final PositionalRandomFactory positionalRandomFactory;
-        private final Aquifer.FluidStatus[] aquiferCache;
+        private final Aquifer.@Nullable FluidStatus[] aquiferCache;
         private final long[] aquiferLocationCache;
         private final Aquifer.FluidPicker globalFluidPicker;
         private final DensityFunction erosion;
@@ -168,9 +166,8 @@ public interface Aquifer {
             return (j * this.gridSizeZ + k) * this.gridSizeX + i;
         }
 
-        @Nullable
         @Override
-        public BlockState computeSubstance(DensityFunction.FunctionContext context, double substance) {
+        public @Nullable BlockState computeSubstance(DensityFunction.FunctionContext context, double substance) {
             if (substance > 0.0) {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
@@ -371,7 +368,7 @@ public interface Aquifer {
                 double v = 2.0;
                 double z;
                 if (!(q < -2.0) && !(q > 2.0)) {
-                    double x = substance.getValue();
+                    double x = substance.doubleValue();
                     if (Double.isNaN(x)) {
                         double y = this.barrierNoise.compute(context);
                         substance.setValue(y);

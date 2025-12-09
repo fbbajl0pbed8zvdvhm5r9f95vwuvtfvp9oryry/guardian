@@ -22,7 +22,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 class LinkFSPath implements Path {
     private static final BasicFileAttributes DIRECTORY_ATTRIBUTES = new DummyFileAttributes() {
@@ -50,12 +50,9 @@ class LinkFSPath implements Path {
     private static final Comparator<LinkFSPath> PATH_COMPARATOR = Comparator.comparing(LinkFSPath::pathToString);
     private final String name;
     private final LinkFileSystem fileSystem;
-    @Nullable
-    private final LinkFSPath parent;
-    @Nullable
-    private List<String> pathToRoot;
-    @Nullable
-    private String pathString;
+    private final @Nullable LinkFSPath parent;
+    private @Nullable List<String> pathToRoot;
+    private @Nullable String pathString;
     private final PathContents pathContents;
 
     public LinkFSPath(LinkFileSystem fileSystem, String name, @Nullable LinkFSPath parent, PathContents pathContents) {
@@ -87,8 +84,7 @@ class LinkFSPath implements Path {
         }
     }
 
-    @Nullable
-    public LinkFSPath getRoot() {
+    public @Nullable LinkFSPath getRoot() {
         return this.isAbsolute() ? this.fileSystem.rootPath() : null;
     }
 
@@ -96,8 +92,7 @@ class LinkFSPath implements Path {
         return this.createRelativePath(null, this.name);
     }
 
-    @Nullable
-    public LinkFSPath getParent() {
+    public @Nullable LinkFSPath getParent() {
         return this.parent;
     }
 
@@ -360,13 +355,11 @@ class LinkFSPath implements Path {
         return this.hasRealContents();
     }
 
-    @Nullable
-    public Path getTargetPath() {
+    public @Nullable Path getTargetPath() {
         return this.pathContents instanceof PathContents.FileContents fileContents ? fileContents.contents() : null;
     }
 
-    @Nullable
-    public PathContents.DirectoryContents getDirectoryContents() {
+    public PathContents.@Nullable DirectoryContents getDirectoryContents() {
         return this.pathContents instanceof PathContents.DirectoryContents directoryContents ? directoryContents : null;
     }
 

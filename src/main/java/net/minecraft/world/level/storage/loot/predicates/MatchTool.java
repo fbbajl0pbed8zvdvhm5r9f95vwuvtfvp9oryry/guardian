@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -33,8 +33,8 @@ public record MatchTool(Optional<ItemPredicate> predicate) implements LootItemCo
         return itemStack != null && (this.predicate.isEmpty() || this.predicate.get().test(itemStack));
     }
 
-    public static LootItemCondition.Builder toolMatches(ItemPredicate.Builder toolPredicateBuilder) {
-        return () -> new MatchTool(Optional.of(toolPredicateBuilder.build()));
+    public static LootItemCondition.Builder toolMatches(ItemPredicate.Builder predicate) {
+        return () -> new MatchTool(Optional.of(predicate.build()));
     }
 }
 

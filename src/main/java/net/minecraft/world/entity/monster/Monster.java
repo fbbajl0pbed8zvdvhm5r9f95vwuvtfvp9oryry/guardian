@@ -20,13 +20,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public abstract class Monster extends PathfinderMob implements Enemy {
     protected Monster(EntityType<? extends Monster> entityType, Level level) {
@@ -102,7 +102,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     public static boolean checkMonsterSpawnRules(
-        EntityType<? extends Monster> entityType, ServerLevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
+        EntityType<? extends Mob> entityType, ServerLevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
     ) {
         return level.getDifficulty() != Difficulty.PEACEFUL
             && (EntitySpawnReason.ignoresLightRequirements(spawnReason) || isDarkEnoughToSpawn(level, pos, random))
@@ -113,6 +113,12 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         EntityType<? extends Monster> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
     ) {
         return level.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(entityType, level, spawnReason, pos, random);
+    }
+
+    public static boolean checkSurfaceMonstersSpawnRules(
+        EntityType<? extends Mob> entityType, ServerLevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
+    ) {
+        return checkMonsterSpawnRules(entityType, level, spawnReason, pos, random) && (EntitySpawnReason.isSpawner(spawnReason) || level.canSeeSky(pos));
     }
 
     public static AttributeSupplier.Builder createMonsterAttributes() {
@@ -129,7 +135,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
 
     @Override
     protected boolean shouldDropLoot(ServerLevel level) {
-        return level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
+        return level.getGameRules().get(GameRules.MOB_DROPS);
     }
 
     public boolean isPreventingPlayerRest(ServerLevel level, Player player) {

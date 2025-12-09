@@ -1,23 +1,23 @@
 package net.minecraft.client.gui.components.debug;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryBiome implements DebugScreenEntry {
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("biome");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("biome");
 
     @Override
     public void display(DebugScreenDisplayer displayer, @Nullable Level level, @Nullable LevelChunk clientChunk, @Nullable LevelChunk serverChunk) {
@@ -38,7 +38,7 @@ public class DebugEntryBiome implements DebugScreenEntry {
     }
 
     private static String printBiome(Holder<Biome> biome) {
-        return biome.unwrap().map(resourceKey -> resourceKey.location().toString(), biomex -> "[unregistered " + biomex + "]");
+        return biome.unwrap().map(resourceKey -> resourceKey.identifier().toString(), biomex -> "[unregistered " + biomex + "]");
     }
 }
 

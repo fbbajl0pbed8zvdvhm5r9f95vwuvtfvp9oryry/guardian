@@ -20,8 +20,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.io.FilenameUtils;
 
 public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Holder.Reference<T>>> {
@@ -39,9 +39,9 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
 
     public Collection<Holder.Reference<T>> parse(StringReader reader) throws CommandSyntaxException {
         String string = ensureNamespaced(readPattern(reader));
-        List<Holder.Reference<T>> list = this.registryLookup.listElements().filter(reference -> matches(string, reference.key().location())).toList();
+        List<Holder.Reference<T>> list = this.registryLookup.listElements().filter(reference -> matches(string, reference.key().identifier())).toList();
         if (list.isEmpty()) {
-            throw ERROR_NO_MATCHES.createWithContext(reader, string, this.registryKey.location());
+            throw ERROR_NO_MATCHES.createWithContext(reader, string, this.registryKey.identifier());
         } else {
             return list;
         }
@@ -49,7 +49,7 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
 
     public static <T> Collection<Holder.Reference<T>> parse(StringReader parse, HolderLookup<T> lookup) {
         String string = ensureNamespaced(readPattern(parse));
-        return lookup.listElements().filter(reference -> matches(string, reference.key().location())).toList();
+        return lookup.listElements().filter(reference -> matches(string, reference.key().identifier())).toList();
     }
 
     private static String readPattern(StringReader reader) {
@@ -63,14 +63,14 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
     }
 
     private static boolean isAllowedPatternCharacter(char c) {
-        return ResourceLocation.isAllowedInResourceLocation(c) || c == '*' || c == '?';
+        return Identifier.isAllowedInIdentifier(c) || c == '*' || c == '?';
     }
 
     private static String ensureNamespaced(String name) {
         return !name.contains(":") ? "minecraft:" + name : name;
     }
 
-    private static boolean matches(String string, ResourceLocation location) {
+    private static boolean matches(String string, Identifier location) {
         return FilenameUtils.wildcardMatch(location.toString(), string);
     }
 
@@ -102,7 +102,7 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
         }
 
         public void serializeToJson(ResourceSelectorArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+            jsonObject.addProperty("registry", template.registryKey.identifier().toString());
         }
 
         public ResourceSelectorArgument.Info<T>.Template unpack(ResourceSelectorArgument<T> resourceSelectorArgument) {

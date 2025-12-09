@@ -13,9 +13,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.level.CustomSpawner;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
 
 public class PhantomSpawner implements CustomSpawner {
@@ -24,7 +24,7 @@ public class PhantomSpawner implements CustomSpawner {
     @Override
     public void tick(ServerLevel level, boolean spawnEnemies) {
         if (spawnEnemies) {
-            if (level.getGameRules().getBoolean(GameRules.RULE_DOINSOMNIA)) {
+            if (level.getGameRules().get(GameRules.SPAWN_PHANTOMS)) {
                 RandomSource randomSource = level.random;
                 this.nextTick--;
                 if (this.nextTick <= 0) {

@@ -1,19 +1,21 @@
 package net.minecraft.client.particle;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TerrainParticle extends SingleQuadParticle {
+    private final SingleQuadParticle.Layer layer;
     private final BlockPos pos;
     private final float uo;
     private final float vo;
@@ -39,11 +41,12 @@ public class TerrainParticle extends SingleQuadParticle {
         this.quadSize /= 2.0F;
         this.uo = this.random.nextFloat() * 3.0F;
         this.vo = this.random.nextFloat() * 3.0F;
+        this.layer = this.sprite.atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS) ? SingleQuadParticle.Layer.TERRAIN : SingleQuadParticle.Layer.ITEMS;
     }
 
     @Override
     public SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.TERRAIN;
+        return this.layer;
     }
 
     @Override
@@ -72,8 +75,7 @@ public class TerrainParticle extends SingleQuadParticle {
         return i == 0 && this.level.hasChunkAt(this.pos) ? LevelRenderer.getLightColor(this.level, this.pos) : i;
     }
 
-    @Nullable
-    static TerrainParticle createTerrainParticle(
+    static @Nullable TerrainParticle createTerrainParticle(
         BlockParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
     ) {
         BlockState blockState = type.getState();
@@ -84,8 +86,7 @@ public class TerrainParticle extends SingleQuadParticle {
 
     @Environment(EnvType.CLIENT)
     public static class CrumblingProvider implements ParticleProvider<BlockParticleOption> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,
@@ -108,8 +109,7 @@ public class TerrainParticle extends SingleQuadParticle {
 
     @Environment(EnvType.CLIENT)
     public static class DustPillarProvider implements ParticleProvider<BlockParticleOption> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,
@@ -132,8 +132,7 @@ public class TerrainParticle extends SingleQuadParticle {
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<BlockParticleOption> {
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,

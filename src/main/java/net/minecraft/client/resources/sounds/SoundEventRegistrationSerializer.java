@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.FloatProvider;
@@ -38,8 +38,8 @@ public class SoundEventRegistrationSerializer implements JsonDeserializer<SoundE
             for (int i = 0; i < jsonArray.size(); i++) {
                 JsonElement jsonElement = jsonArray.get(i);
                 if (GsonHelper.isStringValue(jsonElement)) {
-                    ResourceLocation resourceLocation = ResourceLocation.parse(GsonHelper.convertToString(jsonElement, "sound"));
-                    list.add(new Sound(resourceLocation, DEFAULT_FLOAT, DEFAULT_FLOAT, 1, Sound.Type.FILE, false, false, 16));
+                    Identifier identifier = Identifier.parse(GsonHelper.convertToString(jsonElement, "sound"));
+                    list.add(new Sound(identifier, DEFAULT_FLOAT, DEFAULT_FLOAT, 1, Sound.Type.FILE, false, false, 16));
                 } else {
                     list.add(this.getSound(GsonHelper.convertToJsonObject(jsonElement, "sound")));
                 }
@@ -50,7 +50,7 @@ public class SoundEventRegistrationSerializer implements JsonDeserializer<SoundE
     }
 
     private Sound getSound(JsonObject object) {
-        ResourceLocation resourceLocation = ResourceLocation.parse(GsonHelper.getAsString(object, "name"));
+        Identifier identifier = Identifier.parse(GsonHelper.getAsString(object, "name"));
         Sound.Type type = this.getType(object, Sound.Type.FILE);
         float f = GsonHelper.getAsFloat(object, "volume", 1.0F);
         Validate.isTrue(f > 0.0F, "Invalid volume");
@@ -61,7 +61,7 @@ public class SoundEventRegistrationSerializer implements JsonDeserializer<SoundE
         boolean bl = GsonHelper.getAsBoolean(object, "preload", false);
         boolean bl2 = GsonHelper.getAsBoolean(object, "stream", false);
         int j = GsonHelper.getAsInt(object, "attenuation_distance", 16);
-        return new Sound(resourceLocation, ConstantFloat.of(f), ConstantFloat.of(g), i, type, bl2, bl, j);
+        return new Sound(identifier, ConstantFloat.of(f), ConstantFloat.of(g), i, type, bl2, bl, j);
     }
 
     private Sound.Type getType(JsonObject object, Sound.Type defaultValue) {

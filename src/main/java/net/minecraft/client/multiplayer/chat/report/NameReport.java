@@ -6,12 +6,12 @@ import com.mojang.authlib.minecraft.report.ReportedEntity;
 import com.mojang.datafixers.util.Either;
 import java.time.Instant;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.reporting.NameReportScreen;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class NameReport extends Report {
@@ -53,9 +53,8 @@ public class NameReport extends Report {
             return StringUtils.isNotEmpty(this.comments());
         }
 
-        @Nullable
         @Override
-        public Report.CannotBuildReason checkBuildable() {
+        public Report.@Nullable CannotBuildReason checkBuildable() {
             return this.report.comments.length() > this.limits.maxOpinionCommentsLength() ? Report.CannotBuildReason.COMMENT_TOO_LONG : super.checkBuildable();
         }
 

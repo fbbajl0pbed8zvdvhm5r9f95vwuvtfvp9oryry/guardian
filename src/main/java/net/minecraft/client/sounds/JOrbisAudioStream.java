@@ -11,10 +11,10 @@ import com.jcraft.jorbis.Info;
 import it.unimi.dsi.fastutil.floats.FloatConsumer;
 import java.io.IOException;
 import java.io.InputStream;
-import javax.annotation.Nullable;
 import javax.sound.sampled.AudioFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class JOrbisAudioStream implements FloatSampleSource {
@@ -87,8 +87,7 @@ public class JOrbisAudioStream implements FloatSampleSource {
         return true;
     }
 
-    @Nullable
-    private Page readPage() throws IOException {
+    private @Nullable Page readPage() throws IOException {
         while (true) {
             int i = this.syncState.pageout(this.page);
             switch (i) {
@@ -126,8 +125,7 @@ public class JOrbisAudioStream implements FloatSampleSource {
         }
     }
 
-    @Nullable
-    private Packet readPacket() throws IOException {
+    private @Nullable Packet readPacket() throws IOException {
         while (true) {
             int i = this.streamState.packetout(this.packet);
             switch (i) {

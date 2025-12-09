@@ -1,10 +1,9 @@
 package net.minecraft.util.parsing.packrat;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface Rule<S, T> {
-    @Nullable
-    T parse(ParseState<S> parseState);
+    @Nullable T parse(ParseState<S> parseState);
 
     static <S, T> Rule<S, T> fromTerm(Term<S> child, Rule.RuleAction<S, T> action) {
         return new Rule.WrappedTerm<>(action, child);
@@ -16,8 +15,7 @@ public interface Rule<S, T> {
 
     @FunctionalInterface
     interface RuleAction<S, T> {
-        @Nullable
-        T run(ParseState<S> parseState);
+        @Nullable T run(ParseState<S> parseState);
     }
 
     @FunctionalInterface
@@ -31,9 +29,8 @@ public interface Rule<S, T> {
     }
 
     record WrappedTerm<S, T>(Rule.RuleAction<S, T> action, Term<S> child) implements Rule<S, T> {
-        @Nullable
         @Override
-        public T parse(ParseState<S> parseState) {
+        public @Nullable T parse(ParseState<S> parseState) {
             Scope scope = parseState.scope();
             scope.pushFrame();
 

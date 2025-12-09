@@ -1,8 +1,8 @@
 package net.minecraft.client.data.models.model;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class TextureSlot {
@@ -52,8 +52,7 @@ public final class TextureSlot {
     public static final TextureSlot TENTACLES = create("tentacles");
     public static final TextureSlot BARS = create("bars");
     private final String id;
-    @Nullable
-    private final TextureSlot parent;
+    private final @Nullable TextureSlot parent;
 
     private static TextureSlot create(String id) {
         return new TextureSlot(id, null);
@@ -72,8 +71,7 @@ public final class TextureSlot {
         return this.id;
     }
 
-    @Nullable
-    public TextureSlot getParent() {
+    public @Nullable TextureSlot getParent() {
         return this.parent;
     }
 

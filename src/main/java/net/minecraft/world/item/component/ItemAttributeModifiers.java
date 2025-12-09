@@ -12,9 +12,7 @@ import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
@@ -22,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -33,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.function.TriConsumer;
+import org.jspecify.annotations.Nullable;
 
 public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifiers) {
     public static final ItemAttributeModifiers EMPTY = new ItemAttributeModifiers(List.of());
@@ -42,9 +41,7 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers> STREAM_CODEC = StreamCodec.composite(
         ItemAttributeModifiers.Entry.STREAM_CODEC.apply(ByteBufCodecs.list()), ItemAttributeModifiers::modifiers, ItemAttributeModifiers::new
     );
-    public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = Util.make(
-        new DecimalFormat("#.##"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
-    );
+    public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
 
     public static ItemAttributeModifiers.Builder builder() {
         return new ItemAttributeModifiers.Builder();
@@ -87,11 +84,11 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
         }
     }
 
-    public double compute(double baseValue, EquipmentSlot equipmentSlot) {
+    public double compute(Holder<Attribute> attribute, double baseValue, EquipmentSlot equipmentSlot) {
         double d = baseValue;
 
         for (ItemAttributeModifiers.Entry entry : this.modifiers) {
-            if (entry.slot.test(equipmentSlot)) {
+            if (entry.slot.test(equipmentSlot) && entry.attribute == attribute) {
                 double e = entry.modifier.amount();
 
                 d += switch (entry.modifier.operation()) {
@@ -326,7 +323,7 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             this(attribute, modifier, slot, ItemAttributeModifiers.Display.attributeModifiers());
         }
 
-        public boolean matches(Holder<Attribute> attribute, ResourceLocation id) {
+        public boolean matches(Holder<Attribute> attribute, Identifier id) {
             return attribute.equals(this.attribute) && this.modifier.is(id);
         }
     }

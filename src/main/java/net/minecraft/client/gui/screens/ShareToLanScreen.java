@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -14,6 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.PublishCommand;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.world.level.GameType;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShareToLanScreen extends Screen {
@@ -25,13 +25,11 @@ public class ShareToLanScreen extends Screen {
     private static final Component PORT_INFO_TEXT = Component.translatable("lanServer.port");
     private static final Component PORT_UNAVAILABLE = Component.translatable("lanServer.port.unavailable", 1024, 65535);
     private static final Component INVALID_PORT = Component.translatable("lanServer.port.invalid", 1024, 65535);
-    private static final int INVALID_PORT_COLOR = -43691;
     private final Screen lastScreen;
     private GameType gameMode = GameType.SURVIVAL;
     private boolean commands;
     private int port = HttpUtil.getAvailablePort();
-    @Nullable
-    private EditBox portEdit;
+    private @Nullable EditBox portEdit;
 
     public ShareToLanScreen(Screen lastScreen) {
         super(Component.translatable("lanServer.title"));
@@ -44,9 +42,8 @@ public class ShareToLanScreen extends Screen {
         this.gameMode = integratedServer.getDefaultGameType();
         this.commands = integratedServer.getWorldData().isAllowCommands();
         this.addRenderableWidget(
-            CycleButton.builder(GameType::getShortDisplayName)
+            CycleButton.builder(GameType::getShortDisplayName, this.gameMode)
                 .withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE)
-                .withInitialValue(this.gameMode)
                 .create(this.width / 2 - 155, 100, 150, 20, GAME_MODE_LABEL, (cycleButton, gameMode) -> this.gameMode = gameMode)
         );
         this.addRenderableWidget(
@@ -75,7 +72,7 @@ public class ShareToLanScreen extends Screen {
                 this.portEdit.setTooltip(null);
                 button.active = true;
             } else {
-                this.portEdit.setTextColor(-43691);
+                this.portEdit.setTextColor(-2142128);
                 this.portEdit.setTooltip(Tooltip.create(component));
                 button.active = false;
             }
@@ -93,8 +90,7 @@ public class ShareToLanScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    @Nullable
-    private Component tryParsePort(String port) {
+    private @Nullable Component tryParsePort(String port) {
         if (port.isBlank()) {
             this.port = HttpUtil.getAvailablePort();
             return null;

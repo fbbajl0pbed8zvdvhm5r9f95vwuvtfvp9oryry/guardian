@@ -3,20 +3,20 @@ package net.minecraft.client.gui.screens.inventory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.protocol.game.ServerboundSetCommandMinecartPacket;
-import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
+import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
 import net.minecraft.world.level.BaseCommandBlock;
 
 @Environment(EnvType.CLIENT)
 public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScreen {
-    private final BaseCommandBlock commandBlock;
+    private final MinecartCommandBlock minecart;
 
-    public MinecartCommandBlockEditScreen(BaseCommandBlock commandBlock) {
-        this.commandBlock = commandBlock;
+    public MinecartCommandBlockEditScreen(MinecartCommandBlock minecart) {
+        this.minecart = minecart;
     }
 
     @Override
     public BaseCommandBlock getCommandBlock() {
-        return this.commandBlock;
+        return this.minecart.getCommandBlock();
     }
 
     @Override
@@ -31,16 +31,10 @@ public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScre
     }
 
     @Override
-    protected void populateAndSendPacket(BaseCommandBlock commandBlock) {
-        if (commandBlock instanceof MinecartCommandBlock.MinecartCommandBase minecartCommandBase) {
-            this.minecraft
-                .getConnection()
-                .send(
-                    new ServerboundSetCommandMinecartPacket(
-                        minecartCommandBase.getMinecart().getId(), this.commandEdit.getValue(), commandBlock.isTrackOutput()
-                    )
-                );
-        }
+    protected void populateAndSendPacket() {
+        this.minecraft
+            .getConnection()
+            .send(new ServerboundSetCommandMinecartPacket(this.minecart.getId(), this.commandEdit.getValue(), this.minecart.getCommandBlock().isTrackOutput()));
     }
 }
 

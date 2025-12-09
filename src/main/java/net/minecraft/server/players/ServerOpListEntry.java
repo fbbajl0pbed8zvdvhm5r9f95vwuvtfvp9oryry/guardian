@@ -1,28 +1,28 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionLevel;
 
 public class ServerOpListEntry extends StoredUserEntry<NameAndId> {
-    private final int level;
+    private final LevelBasedPermissionSet permissions;
     private final boolean bypassesPlayerLimit;
 
-    public ServerOpListEntry(NameAndId user, int level, boolean bypassesPlayerLimit) {
+    public ServerOpListEntry(NameAndId user, LevelBasedPermissionSet permissions, boolean bypassesPlayerLimit) {
         super(user);
-        this.level = level;
+        this.permissions = permissions;
         this.bypassesPlayerLimit = bypassesPlayerLimit;
     }
 
     public ServerOpListEntry(JsonObject entryData) {
         super(NameAndId.fromJson(entryData));
-        this.level = entryData.has("level") ? entryData.get("level").getAsInt() : 0;
+        PermissionLevel permissionLevel = entryData.has("level") ? PermissionLevel.byId(entryData.get("level").getAsInt()) : PermissionLevel.ALL;
+        this.permissions = LevelBasedPermissionSet.forLevel(permissionLevel);
         this.bypassesPlayerLimit = entryData.has("bypassesPlayerLimit") && entryData.get("bypassesPlayerLimit").getAsBoolean();
     }
 
-    /**
-     * Gets the permission level of the user, as defined in the "level" attribute of the ops.json file
-     */
-    public int getLevel() {
-        return this.level;
+    public LevelBasedPermissionSet permissions() {
+        return this.permissions;
     }
 
     public boolean getBypassesPlayerLimit() {
@@ -33,7 +33,7 @@ public class ServerOpListEntry extends StoredUserEntry<NameAndId> {
     protected void serialize(JsonObject data) {
         if (this.getUser() != null) {
             this.getUser().appendTo(data);
-            data.addProperty("level", this.level);
+            data.addProperty("level", this.permissions.level().id());
             data.addProperty("bypassesPlayerLimit", this.bypassesPlayerLimit);
         }
     }

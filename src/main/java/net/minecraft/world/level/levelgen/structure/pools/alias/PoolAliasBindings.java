@@ -22,7 +22,7 @@ public class PoolAliasBindings {
     ) {
         poolAliasBindings.stream()
             .flatMap(PoolAliasBinding::allTargets)
-            .map(resourceKey -> resourceKey.location().getPath())
+            .map(resourceKey -> resourceKey.identifier().getPath())
             .forEach(
                 string -> Pools.register(
                     context,

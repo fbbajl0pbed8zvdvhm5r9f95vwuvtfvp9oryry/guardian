@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.decoration;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,11 +11,12 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class BlockAttachedEntity extends Entity {
@@ -76,7 +76,7 @@ public abstract class BlockAttachedEntity extends Entity {
             return false;
         }
 
-        if (!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && damageSource.getEntity() instanceof Mob) {
+        if (!level.getGameRules().get(GameRules.MOB_GRIEFING) && damageSource.getEntity() instanceof Mob) {
             return false;
         }
 
@@ -141,7 +141,7 @@ public abstract class BlockAttachedEntity extends Entity {
     public void setPos(double x, double y, double z) {
         this.pos = BlockPos.containing(x, y, z);
         this.recalculateBoundingBox();
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     public BlockPos getPos() {

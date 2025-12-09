@@ -1,6 +1,5 @@
 package net.minecraft.client.resources.model;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.ItemTransform;
@@ -8,6 +7,7 @@ import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface ResolvedModel extends ModelDebugName {
@@ -16,8 +16,7 @@ public interface ResolvedModel extends ModelDebugName {
 
     UnbakedModel wrapped();
 
-    @Nullable
-    ResolvedModel parent();
+    @Nullable ResolvedModel parent();
 
     static TextureSlots findTopTextureSlots(ResolvedModel model) {
         ResolvedModel resolvedModel = model;

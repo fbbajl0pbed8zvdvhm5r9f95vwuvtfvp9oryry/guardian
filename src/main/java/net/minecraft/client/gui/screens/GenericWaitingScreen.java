@@ -1,26 +1,26 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GenericWaitingScreen extends Screen {
     private static final int TITLE_Y = 80;
     private static final int MESSAGE_Y = 120;
     private static final int MESSAGE_MAX_WIDTH = 360;
-    @Nullable
-    private final Component messageText;
+    private final @Nullable Component messageText;
     private final Component buttonLabel;
     private final Runnable buttonCallback;
-    @Nullable
-    private MultiLineLabel message;
+    private @Nullable MultiLineLabel message;
     private Button button;
     private int disableButtonTicks;
 
@@ -67,12 +67,13 @@ public class GenericWaitingScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 80, -1);
         if (this.message == null) {
             String string = LoadingDotsText.get(Util.getMillis());
             guiGraphics.drawCenteredString(this.font, string, this.width / 2, 120, -6250336);
         } else {
-            this.message.render(guiGraphics, MultiLineLabel.Align.CENTER, this.width / 2, 120, 9, true, -1);
+            this.message.visitLines(TextAlignment.CENTER, this.width / 2, 120, 9, activeTextCollector);
         }
     }
 

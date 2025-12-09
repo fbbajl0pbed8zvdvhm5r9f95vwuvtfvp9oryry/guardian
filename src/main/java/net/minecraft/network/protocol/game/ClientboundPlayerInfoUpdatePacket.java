@@ -8,7 +8,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.Optionull;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -22,6 +21,7 @@ import net.minecraft.network.protocol.PacketType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.level.GameType;
+import org.jspecify.annotations.Nullable;
 
 public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundPlayerInfoUpdatePacket> STREAM_CODEC = Packet.codec(
@@ -173,7 +173,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         @Nullable Component displayName,
         boolean showHat,
         int listOrder,
-        @Nullable RemoteChatSession.Data chatSession
+        RemoteChatSession.@Nullable Data chatSession
     ) {
         Entry(ServerPlayer player) {
             this(
@@ -192,17 +192,14 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
 
     static class EntryBuilder {
         final UUID profileId;
-        @Nullable
-        GameProfile profile;
+        @Nullable GameProfile profile;
         boolean listed;
         int latency;
         GameType gameMode = GameType.DEFAULT_MODE;
-        @Nullable
-        Component displayName;
+        @Nullable Component displayName;
         boolean showHat;
         int listOrder;
-        @Nullable
-        RemoteChatSession.Data chatSession;
+        RemoteChatSession.@Nullable Data chatSession;
 
         EntryBuilder(UUID profileId) {
             this.profileId = profileId;

@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
@@ -10,6 +9,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Octree {
@@ -78,7 +78,7 @@ public class Octree {
 
     @Environment(EnvType.CLIENT)
     class Branch implements Octree.Node {
-        private final Octree.Node[] nodes = new Octree.Node[8];
+        private final Octree.@Nullable Node[] nodes = new Octree.Node[8];
         private final BoundingBox boundingBox;
         private final int bbCenterX;
         private final int bbCenterY;
@@ -211,9 +211,8 @@ public class Octree {
             }
         }
 
-        @Nullable
         @Override
-        public SectionRenderDispatcher.RenderSection getSection() {
+        public SectionRenderDispatcher.@Nullable RenderSection getSection() {
             return null;
         }
 
@@ -262,8 +261,7 @@ public class Octree {
     public interface Node {
         void visitNodes(Octree.OctreeVisitor visitor, boolean isLeafNode, Frustum frustum, int recursionDepth, int nearbyRadius, boolean isNearby);
 
-        @Nullable
-        SectionRenderDispatcher.RenderSection getSection();
+        SectionRenderDispatcher.@Nullable RenderSection getSection();
 
         AABB getAABB();
     }

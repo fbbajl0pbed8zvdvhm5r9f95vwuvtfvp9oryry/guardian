@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
@@ -15,9 +15,10 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementTab {
@@ -73,8 +74,13 @@ public class AdvancementTab {
         return this.display;
     }
 
-    public void drawTab(GuiGraphics guiGraphics, int offsetX, int offsetY, boolean isSelected) {
-        this.type.draw(guiGraphics, offsetX, offsetY, isSelected, this.index);
+    public void drawTab(GuiGraphics guiGraphics, int x, int y, int mouseX, int mouseY, boolean selected) {
+        int i = x + this.type.getX(this.index);
+        int j = y + this.type.getY(this.index);
+        this.type.draw(guiGraphics, i, j, selected, this.index);
+        if (!selected && mouseX > i && mouseY > j && mouseX < i + this.type.getWidth() && mouseY < j + this.type.getHeight()) {
+            guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+        }
     }
 
     public void drawIcon(GuiGraphics guiGraphics, int offsetX, int offsetY) {
@@ -91,10 +97,7 @@ public class AdvancementTab {
         guiGraphics.enableScissor(x, y, x + 234, y + 113);
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(x, y);
-        ResourceLocation resourceLocation = this.display
-            .getBackground()
-            .map(ClientAsset.ResourceTexture::texturePath)
-            .orElse(TextureManager.INTENTIONAL_MISSING_TEXTURE);
+        Identifier identifier = this.display.getBackground().map(ClientAsset.ResourceTexture::texturePath).orElse(TextureManager.INTENTIONAL_MISSING_TEXTURE);
         int i = Mth.floor(this.scrollX);
         int j = Mth.floor(this.scrollY);
         int k = i % 16;
@@ -102,7 +105,7 @@ public class AdvancementTab {
 
         for (int m = -1; m <= 15; m++) {
             for (int n = -1; n <= 8; n++) {
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16, 16);
+                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, k + 16 * m, l + 16 * n, 0.0F, 0.0F, 16, 16, 16, 16);
             }
         }
 
@@ -139,8 +142,7 @@ public class AdvancementTab {
         return this.type.isMouseOver(offsetX, offsetY, this.index, mouseX, mouseY);
     }
 
-    @Nullable
-    public static AdvancementTab create(Minecraft minecraft, AdvancementsScreen screen, int index, AdvancementNode rootNode) {
+    public static @Nullable AdvancementTab create(Minecraft minecraft, AdvancementsScreen screen, int index, AdvancementNode rootNode) {
         Optional<DisplayInfo> optional = rootNode.advancement().display();
         if (optional.isEmpty()) {
             return null;
@@ -158,13 +160,21 @@ public class AdvancementTab {
     }
 
     public void scroll(double dragX, double dragY) {
-        if (this.maxX - this.minX > 234) {
+        if (this.canScrollHorizontally()) {
             this.scrollX = Mth.clamp(this.scrollX + dragX, -(this.maxX - 234), 0.0);
         }
 
-        if (this.maxY - this.minY > 113) {
+        if (this.canScrollVertically()) {
             this.scrollY = Mth.clamp(this.scrollY + dragY, -(this.maxY - 113), 0.0);
         }
+    }
+
+    public boolean canScrollHorizontally() {
+        return this.maxX - this.minX > 234;
+    }
+
+    public boolean canScrollVertically() {
+        return this.maxY - this.minY > 113;
     }
 
     public void addAdvancement(AdvancementNode node) {
@@ -191,8 +201,7 @@ public class AdvancementTab {
         }
     }
 
-    @Nullable
-    public AdvancementWidget getWidget(AdvancementHolder advancement) {
+    public @Nullable AdvancementWidget getWidget(AdvancementHolder advancement) {
         return this.widgets.get(advancement);
     }
 

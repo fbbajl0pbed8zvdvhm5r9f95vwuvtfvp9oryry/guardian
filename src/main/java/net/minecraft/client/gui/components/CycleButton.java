@@ -5,23 +5,28 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class CycleButton<T> extends AbstractButton {
+public class CycleButton<T> extends AbstractButton implements ResettableOptionWidget {
     public static final BooleanSupplier DEFAULT_ALT_LIST_SELECTOR = () -> Minecraft.getInstance().hasAltDown();
     private static final List<Boolean> BOOLEAN_OPTIONS = ImmutableList.of(Boolean.TRUE, Boolean.FALSE);
+    private final Supplier<T> defaultValueSupplier;
     private final Component name;
     private int index;
     private T value;
@@ -29,8 +34,9 @@ public class CycleButton<T> extends AbstractButton {
     private final Function<T, Component> valueStringifier;
     private final Function<CycleButton<T>, MutableComponent> narrationProvider;
     private final CycleButton.OnValueChange<T> onValueChange;
-    private final boolean displayOnlyValue;
+    private final CycleButton.DisplayState displayState;
     private final OptionInstance.TooltipSupplier<T> tooltipSupplier;
+    private final CycleButton.SpriteSupplier<T> spriteSupplier;
 
     CycleButton(
         int x,
@@ -41,24 +47,42 @@ public class CycleButton<T> extends AbstractButton {
         Component name,
         int index,
         T value,
+        Supplier<T> defaultValueSupplier,
         CycleButton.ValueListSupplier<T> values,
         Function<T, Component> valueStringifier,
         Function<CycleButton<T>, MutableComponent> narrationProvider,
         CycleButton.OnValueChange<T> onValueChange,
         OptionInstance.TooltipSupplier<T> tooltipSupplier,
-        boolean displayOnlyValue
+        CycleButton.DisplayState displayState,
+        CycleButton.SpriteSupplier<T> spriteSupplier
     ) {
         super(x, y, width, height, message);
         this.name = name;
         this.index = index;
+        this.defaultValueSupplier = defaultValueSupplier;
         this.value = value;
         this.values = values;
         this.valueStringifier = valueStringifier;
         this.narrationProvider = narrationProvider;
         this.onValueChange = onValueChange;
-        this.displayOnlyValue = displayOnlyValue;
+        this.displayState = displayState;
         this.tooltipSupplier = tooltipSupplier;
+        this.spriteSupplier = spriteSupplier;
         this.updateTooltip();
+    }
+
+    @Override
+    protected void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        Identifier identifier = this.spriteSupplier.apply(this, this.getValue());
+        if (identifier != null) {
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+        } else {
+            this.renderDefaultSprite(guiGraphics);
+        }
+
+        if (this.displayState != CycleButton.DisplayState.HIDE) {
+            this.renderDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        }
     }
 
     private void updateTooltip() {
@@ -108,6 +132,11 @@ public class CycleButton<T> extends AbstractButton {
         this.updateValue(value);
     }
 
+    @Override
+    public void resetValue() {
+        this.setValue(this.defaultValueSupplier.get());
+    }
+
     private void updateValue(T value) {
         Component component = this.createLabelForValue(value);
         this.setMessage(component);
@@ -116,7 +145,7 @@ public class CycleButton<T> extends AbstractButton {
     }
 
     private Component createLabelForValue(T value) {
-        return this.displayOnlyValue ? this.valueStringifier.apply(value) : this.createFullName(value);
+        return this.displayState == CycleButton.DisplayState.VALUE ? this.valueStringifier.apply(value) : this.createFullName(value);
     }
 
     private MutableComponent createFullName(T value) {
@@ -147,38 +176,39 @@ public class CycleButton<T> extends AbstractButton {
     }
 
     public MutableComponent createDefaultNarrationMessage() {
-        return wrapDefaultNarrationMessage(this.displayOnlyValue ? this.createFullName(this.value) : this.getMessage());
+        return wrapDefaultNarrationMessage(this.displayState == CycleButton.DisplayState.VALUE ? this.createFullName(this.value) : this.getMessage());
     }
 
-    public static <T> CycleButton.Builder<T> builder(Function<T, Component> valueStringifier) {
-        return new CycleButton.Builder<>(valueStringifier);
+    public static <T> CycleButton.Builder<T> builder(Function<T, Component> valueStringifier, Supplier<T> defaultValueSupplier) {
+        return new CycleButton.Builder<>(valueStringifier, defaultValueSupplier);
     }
 
-    public static CycleButton.Builder<Boolean> booleanBuilder(Component componentOn, Component componentOff) {
-        return new CycleButton.Builder<Boolean>(boolean_ -> boolean_ ? componentOn : componentOff).withValues(BOOLEAN_OPTIONS);
+    public static <T> CycleButton.Builder<T> builder(Function<T, Component> valueStringifier, T defaultValue) {
+        return new CycleButton.Builder<>(valueStringifier, () -> defaultValue);
     }
 
-    public static CycleButton.Builder<Boolean> onOffBuilder() {
-        return new CycleButton.Builder<Boolean>(boolean_ -> boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF).withValues(BOOLEAN_OPTIONS);
+    public static CycleButton.Builder<Boolean> booleanBuilder(Component trueText, Component falseText, boolean defaultValue) {
+        return new CycleButton.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? trueText : falseText, () -> defaultValue).withValues(BOOLEAN_OPTIONS);
     }
 
-    public static CycleButton.Builder<Boolean> onOffBuilder(boolean initialValue) {
-        return onOffBuilder().withInitialValue(initialValue);
+    public static CycleButton.Builder<Boolean> onOffBuilder(boolean defaultValue) {
+        return new CycleButton.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF, () -> defaultValue)
+            .withValues(BOOLEAN_OPTIONS);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder<T> {
-        private int initialIndex;
-        @Nullable
-        private T initialValue;
+        private final Supplier<T> defaultValueSupplier;
         private final Function<T, Component> valueStringifier;
         private OptionInstance.TooltipSupplier<T> tooltipSupplier = tooltip -> null;
+        private CycleButton.SpriteSupplier<T> spriteSupplier = (cycleButton, object) -> null;
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
-        private boolean displayOnlyValue;
+        private CycleButton.DisplayState displayState = CycleButton.DisplayState.NAME_AND_VALUE;
 
-        public Builder(Function<T, Component> valueStringifier) {
+        public Builder(Function<T, Component> valueStringifier, Supplier<T> defaultValueSupplier) {
             this.valueStringifier = valueStringifier;
+            this.defaultValueSupplier = defaultValueSupplier;
         }
 
         public CycleButton.Builder<T> withValues(Collection<T> values) {
@@ -208,28 +238,23 @@ public class CycleButton<T> extends AbstractButton {
             return this;
         }
 
-        public CycleButton.Builder<T> withInitialValue(T initialValue) {
-            this.initialValue = initialValue;
-            int i = this.values.getDefaultList().indexOf(initialValue);
-            if (i != -1) {
-                this.initialIndex = i;
-            }
-
-            return this;
-        }
-
         public CycleButton.Builder<T> withCustomNarration(Function<CycleButton<T>, MutableComponent> narrationProvider) {
             this.narrationProvider = narrationProvider;
             return this;
         }
 
-        public CycleButton.Builder<T> displayOnlyValue(boolean displayOnlyValue) {
-            this.displayOnlyValue = displayOnlyValue;
+        public CycleButton.Builder<T> withSprite(CycleButton.SpriteSupplier<T> spriteSupplier) {
+            this.spriteSupplier = spriteSupplier;
+            return this;
+        }
+
+        public CycleButton.Builder<T> displayState(CycleButton.DisplayState displayState) {
+            this.displayState = displayState;
             return this;
         }
 
         public CycleButton.Builder<T> displayOnlyValue() {
-            return this.displayOnlyValue(true);
+            return this.displayState(CycleButton.DisplayState.VALUE);
         }
 
         public CycleButton<T> create(Component message, CycleButton.OnValueChange<T> onValueChange) {
@@ -237,7 +262,7 @@ public class CycleButton<T> extends AbstractButton {
         }
 
         public CycleButton<T> create(int x, int y, int width, int height, Component name) {
-            return this.create(x, y, width, height, name, (cycleButton, value) -> {});
+            return this.create(x, y, width, height, name, (cycleButton, object) -> {});
         }
 
         public CycleButton<T> create(int x, int y, int width, int height, Component name, CycleButton.OnValueChange<T> onValueChange) {
@@ -246,9 +271,10 @@ public class CycleButton<T> extends AbstractButton {
                 throw new IllegalStateException("No values for cycle button");
             }
 
-            T object = this.initialValue != null ? this.initialValue : list.get(this.initialIndex);
+            T object = this.defaultValueSupplier.get();
+            int i = list.indexOf(object);
             Component component = this.valueStringifier.apply(object);
-            Component component2 = this.displayOnlyValue ? component : CommonComponents.optionNameValue(name, component);
+            Component component2 = this.displayState == CycleButton.DisplayState.VALUE ? component : CommonComponents.optionNameValue(name, component);
             return new CycleButton<>(
                 x,
                 y,
@@ -256,22 +282,37 @@ public class CycleButton<T> extends AbstractButton {
                 height,
                 component2,
                 name,
-                this.initialIndex,
+                i,
                 object,
+                this.defaultValueSupplier,
                 this.values,
                 this.valueStringifier,
                 this.narrationProvider,
                 onValueChange,
                 this.tooltipSupplier,
-                this.displayOnlyValue
+                this.displayState,
+                this.spriteSupplier
             );
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum DisplayState {
+        NAME_AND_VALUE,
+        VALUE,
+        HIDE;
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface OnValueChange<T> {
         void onValueChange(CycleButton<T> cycleButton, T value);
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface SpriteSupplier<T> {
+        @Nullable Identifier apply(CycleButton<T> button, T value);
     }
 
     @Environment(EnvType.CLIENT)

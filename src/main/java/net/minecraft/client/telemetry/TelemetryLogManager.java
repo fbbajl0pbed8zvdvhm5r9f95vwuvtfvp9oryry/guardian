@@ -4,14 +4,15 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.eventlog.EventLogDirectory;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -20,8 +21,7 @@ public class TelemetryLogManager implements AutoCloseable {
     private static final String RAW_EXTENSION = ".json";
     private static final int EXPIRY_DAYS = 7;
     private final EventLogDirectory directory;
-    @Nullable
-    private CompletableFuture<Optional<TelemetryEventLog>> sessionLog;
+    private @Nullable CompletableFuture<Optional<TelemetryEventLog>> sessionLog;
 
     private TelemetryLogManager(EventLogDirectory directory) {
         this.directory = directory;
@@ -31,7 +31,7 @@ public class TelemetryLogManager implements AutoCloseable {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 EventLogDirectory eventLogDirectory = EventLogDirectory.open(path, ".json");
-                eventLogDirectory.listFiles().prune(LocalDate.now(), 7).compressAll();
+                eventLogDirectory.listFiles().prune(LocalDate.now(Clock.systemDefaultZone()), 7).compressAll();
                 return Optional.of(new TelemetryLogManager(eventLogDirectory));
             } catch (Exception exception) {
                 LOGGER.error("Failed to create telemetry log manager", exception);
@@ -44,7 +44,7 @@ public class TelemetryLogManager implements AutoCloseable {
         if (this.sessionLog == null) {
             this.sessionLog = CompletableFuture.supplyAsync(() -> {
                 try {
-                    EventLogDirectory.RawFile rawFile = this.directory.createNewFile(LocalDate.now());
+                    EventLogDirectory.RawFile rawFile = this.directory.createNewFile(LocalDate.now(Clock.systemDefaultZone()));
                     FileChannel fileChannel = rawFile.openChannel();
                     return Optional.of(new TelemetryEventLog(fileChannel, Util.backgroundExecutor()));
                 } catch (IOException iOException) {

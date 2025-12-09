@@ -1,21 +1,20 @@
 package net.minecraft.client.resources.sounds;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.sounds.WeighedSoundEvents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
-    @Nullable
-    protected Sound sound;
+    protected @Nullable Sound sound;
     protected final SoundSource source;
-    protected final ResourceLocation location;
+    protected final Identifier identifier;
     protected float volume = 1.0F;
     protected float pitch = 1.0F;
     protected double x;
@@ -34,26 +33,25 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         this(soundEvent.location(), source, random);
     }
 
-    protected AbstractSoundInstance(ResourceLocation location, SoundSource source, RandomSource random) {
-        this.location = location;
+    protected AbstractSoundInstance(Identifier location, SoundSource source, RandomSource random) {
+        this.identifier = location;
         this.source = source;
         this.random = random;
     }
 
     @Override
-    public ResourceLocation getLocation() {
-        return this.location;
+    public Identifier getIdentifier() {
+        return this.identifier;
     }
 
-    @Nullable
     @Override
-    public WeighedSoundEvents resolve(SoundManager handler) {
-        if (this.location.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) {
+    public @Nullable WeighedSoundEvents resolve(SoundManager handler) {
+        if (this.identifier.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) {
             this.sound = SoundManager.INTENTIONALLY_EMPTY_SOUND;
             return SoundManager.INTENTIONALLY_EMPTY_SOUND_EVENT;
         }
 
-        WeighedSoundEvents weighedSoundEvents = handler.getSoundEvent(this.location);
+        WeighedSoundEvents weighedSoundEvents = handler.getSoundEvent(this.identifier);
         if (weighedSoundEvents == null) {
             this.sound = SoundManager.EMPTY_SOUND;
         } else {
@@ -63,9 +61,8 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         return weighedSoundEvents;
     }
 
-    @Nullable
     @Override
-    public Sound getSound() {
+    public @Nullable Sound getSound() {
         return this.sound;
     }
 
@@ -124,7 +121,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
 
     @Override
     public String toString() {
-        return "SoundInstance[" + this.location + "]";
+        return "SoundInstance[" + this.identifier + "]";
     }
 }
 

@@ -1,10 +1,10 @@
 package net.minecraft.client.gui;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a path of components in a user interface hierarchy.
@@ -32,8 +32,7 @@ public interface ComponentPath {
      * @param component the component associated with the path
      * @param childPath the child path associated with the component
      */
-    @Nullable
-    static ComponentPath path(ContainerEventHandler component, @Nullable ComponentPath childPath) {
+    static @Nullable ComponentPath path(ContainerEventHandler component, @Nullable ComponentPath childPath) {
         return childPath == null ? null : new ComponentPath.Path(component, childPath);
     }
 

@@ -19,11 +19,6 @@ public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
         this.multilineWidget = new MultiLineTextWidget(message, font).setMaxWidth(this.getWidth() - this.totalInnerPadding());
     }
 
-    public FittingMultiLineTextWidget setColor(int color) {
-        this.multilineWidget.setColor(color);
-        return this;
-    }
-
     @Override
     public void setWidth(int width) {
         super.setWidth(width);

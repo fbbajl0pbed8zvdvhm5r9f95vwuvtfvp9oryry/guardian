@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
@@ -12,14 +12,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 public class FossilFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<FossilFeatureConfiguration> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ResourceLocation.CODEC
-                    .listOf()
-                    .fieldOf("fossil_structures")
-                    .forGetter(fossilFeatureConfiguration -> fossilFeatureConfiguration.fossilStructures),
-                ResourceLocation.CODEC
-                    .listOf()
-                    .fieldOf("overlay_structures")
-                    .forGetter(fossilFeatureConfiguration -> fossilFeatureConfiguration.overlayStructures),
+                Identifier.CODEC.listOf().fieldOf("fossil_structures").forGetter(fossilFeatureConfiguration -> fossilFeatureConfiguration.fossilStructures),
+                Identifier.CODEC.listOf().fieldOf("overlay_structures").forGetter(fossilFeatureConfiguration -> fossilFeatureConfiguration.overlayStructures),
                 StructureProcessorType.LIST_CODEC
                     .fieldOf("fossil_processors")
                     .forGetter(fossilFeatureConfiguration -> fossilFeatureConfiguration.fossilProcessors),
@@ -32,15 +26,15 @@ public class FossilFeatureConfiguration implements FeatureConfiguration {
             )
             .apply(instance, FossilFeatureConfiguration::new)
     );
-    public final List<ResourceLocation> fossilStructures;
-    public final List<ResourceLocation> overlayStructures;
+    public final List<Identifier> fossilStructures;
+    public final List<Identifier> overlayStructures;
     public final Holder<StructureProcessorList> fossilProcessors;
     public final Holder<StructureProcessorList> overlayProcessors;
     public final int maxEmptyCornersAllowed;
 
     public FossilFeatureConfiguration(
-        List<ResourceLocation> fossilStructures,
-        List<ResourceLocation> overlayStructures,
+        List<Identifier> fossilStructures,
+        List<Identifier> overlayStructures,
         Holder<StructureProcessorList> fossilProcessors,
         Holder<StructureProcessorList> overlayProcessors,
         int maxEmptyCornersAllowed

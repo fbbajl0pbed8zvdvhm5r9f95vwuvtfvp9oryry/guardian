@@ -3,10 +3,10 @@ package net.minecraft.client.renderer.chunk;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.ListIterator;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CompileTaskDynamicQueue {
@@ -18,8 +18,7 @@ public class CompileTaskDynamicQueue {
         this.tasks.add(task);
     }
 
-    @Nullable
-    public synchronized SectionRenderDispatcher.RenderSection.CompileTask poll(Vec3 cameraPosition) {
+    public synchronized SectionRenderDispatcher.RenderSection.@Nullable CompileTask poll(Vec3 cameraPosition) {
         int i = -1;
         int j = -1;
         double d = Double.MAX_VALUE;
@@ -60,8 +59,7 @@ public class CompileTaskDynamicQueue {
         return this.tasks.size();
     }
 
-    @Nullable
-    private SectionRenderDispatcher.RenderSection.CompileTask removeTaskByIndex(int index) {
+    private SectionRenderDispatcher.RenderSection.@Nullable CompileTask removeTaskByIndex(int index) {
         return index >= 0 ? this.tasks.remove(index) : null;
     }
 

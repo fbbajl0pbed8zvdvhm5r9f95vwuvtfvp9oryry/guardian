@@ -26,7 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -78,7 +78,7 @@ public class ModelProvider implements DataProvider {
 
         public void validate() {
             Stream<Holder.Reference<Block>> stream = BuiltInRegistries.BLOCK.listElements().filter(block -> true);
-            List<ResourceLocation> list = stream.filter(block -> !this.generators.containsKey(block.value())).map(block -> block.key().location()).toList();
+            List<Identifier> list = stream.filter(block -> !this.generators.containsKey(block.value())).map(block -> block.key().identifier()).toList();
             if (!list.isEmpty()) {
                 throw new IllegalStateException("Missing blockstate definitions for: " + list);
             }
@@ -86,7 +86,7 @@ public class ModelProvider implements DataProvider {
 
         public CompletableFuture<?> save(CachedOutput output, PackOutput.PathProvider pathProvider) {
             Map<Block, BlockModelDefinition> map = Maps.transformValues(this.generators, BlockModelDefinitionGenerator::create);
-            Function<Block, Path> function = block -> pathProvider.json(block.builtInRegistryHolder().key().location());
+            Function<Block, Path> function = block -> pathProvider.json(block.builtInRegistryHolder().key().identifier());
             return DataProvider.saveAll(output, BlockModelDefinition.CODEC, function, map);
         }
     }
@@ -97,8 +97,8 @@ public class ModelProvider implements DataProvider {
         private final Map<Item, Item> copies = new HashMap<>();
 
         @Override
-        public void accept(Item item, ItemModel.Unbaked model) {
-            this.register(item, new ClientItem(model, ClientItem.Properties.DEFAULT));
+        public void accept(Item item, ItemModel.Unbaked model, ClientItem.Properties properties) {
+            this.register(item, new ClientItem(model, properties));
         }
 
         private void register(Item item, ClientItem clientItem) {
@@ -117,8 +117,8 @@ public class ModelProvider implements DataProvider {
             BuiltInRegistries.ITEM.forEach(item -> {
                 if (!this.copies.containsKey(item)) {
                     if (item instanceof BlockItem blockItem && !this.itemInfos.containsKey(blockItem)) {
-                        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(blockItem.getBlock());
-                        this.accept(blockItem, ItemModelUtils.plainModel(resourceLocation));
+                        Identifier identifier = ModelLocationUtils.getModelLocation(blockItem.getBlock());
+                        this.accept(blockItem, ItemModelUtils.plainModel(identifier));
                     }
                 }
             });
@@ -130,10 +130,10 @@ public class ModelProvider implements DataProvider {
 
                 this.register(item, clientItem);
             });
-            List<ResourceLocation> list = BuiltInRegistries.ITEM
+            List<Identifier> list = BuiltInRegistries.ITEM
                 .listElements()
                 .filter(item -> !this.itemInfos.containsKey(item.value()))
-                .map(item -> item.key().location())
+                .map(item -> item.key().identifier())
                 .toList();
             if (!list.isEmpty()) {
                 throw new IllegalStateException("Missing item model definitions for: " + list);
@@ -141,15 +141,15 @@ public class ModelProvider implements DataProvider {
         }
 
         public CompletableFuture<?> save(CachedOutput output, PackOutput.PathProvider pathProvider) {
-            return DataProvider.saveAll(output, ClientItem.CODEC, item -> pathProvider.json(item.builtInRegistryHolder().key().location()), this.itemInfos);
+            return DataProvider.saveAll(output, ClientItem.CODEC, item -> pathProvider.json(item.builtInRegistryHolder().key().identifier()), this.itemInfos);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class SimpleModelCollector implements BiConsumer<ResourceLocation, ModelInstance> {
-        private final Map<ResourceLocation, ModelInstance> models = new HashMap<>();
+    static class SimpleModelCollector implements BiConsumer<Identifier, ModelInstance> {
+        private final Map<Identifier, ModelInstance> models = new HashMap<>();
 
-        public void accept(ResourceLocation location, ModelInstance model) {
+        public void accept(Identifier location, ModelInstance model) {
             Supplier<JsonElement> supplier = this.models.put(location, model);
             if (supplier != null) {
                 throw new IllegalStateException("Duplicate model definition for " + location);

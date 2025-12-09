@@ -1,6 +1,5 @@
 package com.mojang.realmsclient.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
@@ -15,6 +14,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsParentalConsentScreen extends RealmsScreen {
@@ -22,8 +22,7 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
     private static final int SPACING = 15;
     private final LinearLayout layout = LinearLayout.vertical();
     private final Screen lastScreen;
-    @Nullable
-    private MultiLineTextWidget textWidget;
+    private @Nullable MultiLineTextWidget textWidget;
 
     public RealmsParentalConsentScreen(Screen nextScreen) {
         super(GameNarrator.NO_TITLE);

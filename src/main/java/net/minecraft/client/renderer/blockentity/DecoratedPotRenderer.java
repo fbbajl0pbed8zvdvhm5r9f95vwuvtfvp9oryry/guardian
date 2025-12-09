@@ -4,8 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.EnumSet;
 import java.util.Optional;
-import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -17,11 +16,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.DecoratedPotRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -35,7 +35,8 @@ import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlockEntity, DecoratedPotRenderState> {
@@ -130,7 +131,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         DecoratedPotRenderState decoratedPotRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(decoratedPotBlockEntity, decoratedPotRenderState, f, vec3, crumblingOverlay);
         decoratedPotRenderState.decorations = decoratedPotBlockEntity.getDecorations();
@@ -174,7 +175,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     }
 
     public void submit(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, int packedOverlay, PotDecorations decorations, int outlineColor) {
-        RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderType::entitySolid);
+        RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderTypes::entitySolid);
         TextureAtlasSprite textureAtlasSprite = this.materials.get(Sheets.DECORATED_POT_BASE);
         nodeCollector.submitModelPart(this.neck, poseStack, renderType, packedLight, packedOverlay, textureAtlasSprite, false, false, -1, null, outlineColor);
         nodeCollector.submitModelPart(this.top, poseStack, renderType, packedLight, packedOverlay, textureAtlasSprite, false, false, -1, null, outlineColor);
@@ -183,7 +184,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         nodeCollector.submitModelPart(
             this.frontSide,
             poseStack,
-            material.renderType(RenderType::entitySolid),
+            material.renderType(RenderTypes::entitySolid),
             packedLight,
             packedOverlay,
             this.materials.get(material),
@@ -197,7 +198,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         nodeCollector.submitModelPart(
             this.backSide,
             poseStack,
-            material2.renderType(RenderType::entitySolid),
+            material2.renderType(RenderTypes::entitySolid),
             packedLight,
             packedOverlay,
             this.materials.get(material2),
@@ -211,7 +212,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         nodeCollector.submitModelPart(
             this.leftSide,
             poseStack,
-            material3.renderType(RenderType::entitySolid),
+            material3.renderType(RenderTypes::entitySolid),
             packedLight,
             packedOverlay,
             this.materials.get(material3),
@@ -225,7 +226,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         nodeCollector.submitModelPart(
             this.rightSide,
             poseStack,
-            material4.renderType(RenderType::entitySolid),
+            material4.renderType(RenderTypes::entitySolid),
             packedLight,
             packedOverlay,
             this.materials.get(material4),
@@ -237,7 +238,7 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
         );
     }
 
-    public void getExtents(Set<Vector3f> output) {
+    public void getExtents(Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
         this.neck.getExtentsForGui(poseStack, output);
         this.top.getExtentsForGui(poseStack, output);

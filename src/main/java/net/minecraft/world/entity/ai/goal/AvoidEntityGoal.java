@@ -2,7 +2,6 @@ package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -11,27 +10,26 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     protected final PathfinderMob mob;
     private final double walkSpeedModifier;
     private final double sprintSpeedModifier;
-    @Nullable
-    protected T toAvoid;
+    protected @Nullable T toAvoid;
     protected final float maxDist;
-    @Nullable
-    protected Path path;
+    protected @Nullable Path path;
     protected final PathNavigation pathNav;
     /**
      * Class of entity this behavior seeks to avoid
      */
     protected final Class<T> avoidClass;
-    protected final Predicate<LivingEntity> avoidPredicate;
-    protected final Predicate<LivingEntity> predicateOnAvoidEntity;
+    protected final Predicate<? super LivingEntity> avoidPredicate;
+    protected final Predicate<? super LivingEntity> predicateOnAvoidEntity;
     private final TargetingConditions avoidEntityTargeting;
 
     public AvoidEntityGoal(PathfinderMob mob, Class<T> avoidClass, float maxDistance, double walkSpeedModifier, double sprintSpeedModifier) {
-        this(mob, avoidClass, entity -> true, maxDistance, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+        this(mob, avoidClass, entity -> true, maxDistance, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
     }
 
     /**
@@ -44,7 +42,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
         float maxDistance,
         double walkSpeedModifier,
         double sprintSpeedModifier,
-        Predicate<LivingEntity> predicateOnAvoidEntity
+        Predicate<? super LivingEntity> predicateOnAvoidEntity
     ) {
         this.mob = mob;
         this.avoidClass = avoidClass;
@@ -66,7 +64,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
         float maxDistance,
         double walkSpeedModifier,
         double sprintSpeedModifier,
-        Predicate<LivingEntity> predicateOnAvoidEntity
+        Predicate<? super LivingEntity> predicateOnAvoidEntity
     ) {
         this(mob, avoidClass, livingEntity -> true, maxDistance, walkSpeedModifier, sprintSpeedModifier, predicateOnAvoidEntity);
     }

@@ -6,15 +6,14 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -141,71 +140,69 @@ public class FireBlock extends BaseFireBlock {
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         level.scheduleTick(pos, this, getFireTickDelay(level.random));
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
-            if (level.getGameRules().getBoolean(GameRules.RULE_ALLOWFIRETICKAWAYFROMPLAYERS) || level.anyPlayerCloseEnoughForSpawning(pos)) {
-                if (!state.canSurvive(level, pos)) {
-                    level.removeBlock(pos, false);
+        if (level.canSpreadFireAround(pos)) {
+            if (!state.canSurvive(level, pos)) {
+                level.removeBlock(pos, false);
+            }
+
+            BlockState blockState = level.getBlockState(pos.below());
+            boolean bl = blockState.is(level.dimensionType().infiniburn());
+            int i = state.getValue(AGE);
+            if (!bl && level.isRaining() && this.isNearRain(level, pos) && random.nextFloat() < 0.2F + i * 0.03F) {
+                level.removeBlock(pos, false);
+            } else {
+                int j = Math.min(15, i + random.nextInt(3) / 2);
+                if (i != j) {
+                    state = state.setValue(AGE, j);
+                    level.setBlock(pos, state, 260);
                 }
 
-                BlockState blockState = level.getBlockState(pos.below());
-                boolean bl = blockState.is(level.dimensionType().infiniburn());
-                int i = state.getValue(AGE);
-                if (!bl && level.isRaining() && this.isNearRain(level, pos) && random.nextFloat() < 0.2F + i * 0.03F) {
-                    level.removeBlock(pos, false);
-                } else {
-                    int j = Math.min(15, i + random.nextInt(3) / 2);
-                    if (i != j) {
-                        state = state.setValue(AGE, j);
-                        level.setBlock(pos, state, 260);
-                    }
-
-                    if (!bl) {
-                        if (!this.isValidFireLocation(level, pos)) {
-                            BlockPos blockPos = pos.below();
-                            if (!level.getBlockState(blockPos).isFaceSturdy(level, blockPos, Direction.UP) || i > 3) {
-                                level.removeBlock(pos, false);
-                            }
-
-                            return;
-                        }
-
-                        if (i == 15 && random.nextInt(4) == 0 && !this.canBurn(level.getBlockState(pos.below()))) {
+                if (!bl) {
+                    if (!this.isValidFireLocation(level, pos)) {
+                        BlockPos blockPos = pos.below();
+                        if (!level.getBlockState(blockPos).isFaceSturdy(level, blockPos, Direction.UP) || i > 3) {
                             level.removeBlock(pos, false);
-                            return;
                         }
+
+                        return;
                     }
 
-                    boolean bl2 = level.getBiome(pos).is(BiomeTags.INCREASED_FIRE_BURNOUT);
-                    int k = bl2 ? -50 : 0;
-                    this.checkBurnOut(level, pos.east(), 300 + k, random, i);
-                    this.checkBurnOut(level, pos.west(), 300 + k, random, i);
-                    this.checkBurnOut(level, pos.below(), 250 + k, random, i);
-                    this.checkBurnOut(level, pos.above(), 250 + k, random, i);
-                    this.checkBurnOut(level, pos.north(), 300 + k, random, i);
-                    this.checkBurnOut(level, pos.south(), 300 + k, random, i);
-                    BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+                    if (i == 15 && random.nextInt(4) == 0 && !this.canBurn(level.getBlockState(pos.below()))) {
+                        level.removeBlock(pos, false);
+                        return;
+                    }
+                }
 
-                    for (int l = -1; l <= 1; l++) {
-                        for (int m = -1; m <= 1; m++) {
-                            for (int n = -1; n <= 4; n++) {
-                                if (l != 0 || n != 0 || m != 0) {
-                                    int o = 100;
-                                    if (n > 1) {
-                                        o += (n - 1) * 100;
+                boolean bl2 = level.environmentAttributes().getValue(EnvironmentAttributes.INCREASED_FIRE_BURNOUT, pos);
+                int k = bl2 ? -50 : 0;
+                this.checkBurnOut(level, pos.east(), 300 + k, random, i);
+                this.checkBurnOut(level, pos.west(), 300 + k, random, i);
+                this.checkBurnOut(level, pos.below(), 250 + k, random, i);
+                this.checkBurnOut(level, pos.above(), 250 + k, random, i);
+                this.checkBurnOut(level, pos.north(), 300 + k, random, i);
+                this.checkBurnOut(level, pos.south(), 300 + k, random, i);
+                BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+                for (int l = -1; l <= 1; l++) {
+                    for (int m = -1; m <= 1; m++) {
+                        for (int n = -1; n <= 4; n++) {
+                            if (l != 0 || n != 0 || m != 0) {
+                                int o = 100;
+                                if (n > 1) {
+                                    o += (n - 1) * 100;
+                                }
+
+                                mutableBlockPos.setWithOffset(pos, l, n, m);
+                                int p = this.getIgniteOdds(level, mutableBlockPos);
+                                if (p > 0) {
+                                    int q = (p + 40 + level.getDifficulty().getId() * 7) / (i + 30);
+                                    if (bl2) {
+                                        q /= 2;
                                     }
 
-                                    mutableBlockPos.setWithOffset(pos, l, n, m);
-                                    int p = this.getIgniteOdds(level, mutableBlockPos);
-                                    if (p > 0) {
-                                        int q = (p + 40 + level.getDifficulty().getId() * 7) / (i + 30);
-                                        if (bl2) {
-                                            q /= 2;
-                                        }
-
-                                        if (q > 0 && random.nextInt(o) <= q && (!level.isRaining() || !this.isNearRain(level, mutableBlockPos))) {
-                                            int r = Math.min(15, i + random.nextInt(5) / 4);
-                                            level.setBlock(mutableBlockPos, this.getStateWithAge(level, mutableBlockPos, r), 3);
-                                        }
+                                    if (q > 0 && random.nextInt(o) <= q && (!level.isRaining() || !this.isNearRain(level, mutableBlockPos))) {
+                                        int r = Math.min(15, i + random.nextInt(5) / 4);
+                                        level.setBlock(mutableBlockPos, this.getStateWithAge(level, mutableBlockPos, r), 3);
                                     }
                                 }
                             }

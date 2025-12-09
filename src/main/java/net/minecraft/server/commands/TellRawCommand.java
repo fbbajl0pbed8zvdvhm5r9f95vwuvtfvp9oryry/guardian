@@ -12,7 +12,7 @@ public class TellRawCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("tellraw")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .then(Commands.argument("message", ComponentArgument.textComponent(context)).executes(commandContext -> {

@@ -3,7 +3,6 @@ package net.minecraft.world.level.block.piston;
 import com.mojang.serialization.MapCodec;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -33,6 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class MovingPistonBlock extends BaseEntityBlock {
     public static final MapCodec<MovingPistonBlock> CODEC = simpleCodec(MovingPistonBlock::new);
@@ -49,9 +49,8 @@ public class MovingPistonBlock extends BaseEntityBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TYPE, PistonType.DEFAULT));
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -61,9 +60,8 @@ public class MovingPistonBlock extends BaseEntityBlock {
         return new PistonMovingBlockEntity(pos, blockState, movedState, direction, extending, isSourcePiston);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return createTickerHelper(blockEntityType, BlockEntityType.PISTON, PistonMovingBlockEntity::tick);
     }
 
@@ -105,8 +103,7 @@ public class MovingPistonBlock extends BaseEntityBlock {
         return pistonMovingBlockEntity != null ? pistonMovingBlockEntity.getCollisionShape(level, pos) : Shapes.empty();
     }
 
-    @Nullable
-    private PistonMovingBlockEntity getBlockEntity(BlockGetter blockReader, BlockPos pos) {
+    private @Nullable PistonMovingBlockEntity getBlockEntity(BlockGetter blockReader, BlockPos pos) {
         BlockEntity blockEntity = blockReader.getBlockEntity(pos);
         return blockEntity instanceof PistonMovingBlockEntity ? (PistonMovingBlockEntity)blockEntity : null;
     }

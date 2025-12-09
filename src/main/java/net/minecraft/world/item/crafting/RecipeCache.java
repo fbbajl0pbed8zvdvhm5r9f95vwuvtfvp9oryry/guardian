@@ -3,14 +3,14 @@ package net.minecraft.world.item.crafting;
 import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 public class RecipeCache {
-    private final RecipeCache.Entry[] entries;
-    private WeakReference<RecipeManager> cachedRecipeManager = new WeakReference<>(null);
+    private final RecipeCache.@Nullable Entry[] entries;
+    private WeakReference<@Nullable RecipeManager> cachedRecipeManager = new WeakReference<>(null);
 
     public RecipeCache(int size) {
         this.entries = new RecipeCache.Entry[size];

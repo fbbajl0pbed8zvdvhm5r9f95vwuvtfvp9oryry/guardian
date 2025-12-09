@@ -5,11 +5,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.security.SignatureException;
 import java.util.UUID;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.SignatureUpdater;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public record SignedMessageLink(int index, UUID sender, UUID sessionId) {
     public static final Codec<SignedMessageLink> CODEC = RecordCodecBuilder.create(
@@ -39,8 +39,7 @@ public record SignedMessageLink(int index, UUID sender, UUID sessionId) {
         return this.index > other.index() && this.sender.equals(other.sender()) && this.sessionId.equals(other.sessionId());
     }
 
-    @Nullable
-    public SignedMessageLink advance() {
+    public @Nullable SignedMessageLink advance() {
         return this.index == Integer.MAX_VALUE ? null : new SignedMessageLink(this.index + 1, this.sender, this.sessionId);
     }
 }

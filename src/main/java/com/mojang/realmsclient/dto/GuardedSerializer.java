@@ -5,9 +5,9 @@ import com.google.gson.FieldAttributes;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuardedSerializer {
@@ -32,8 +32,7 @@ public class GuardedSerializer {
         return this.gson.toJson(json);
     }
 
-    @Nullable
-    public <T extends ReflectionBasedSerialization> T fromJson(String json, Class<T> classOfT) {
+    public <T extends ReflectionBasedSerialization> @Nullable T fromJson(String json, Class<T> classOfT) {
         return this.gson.fromJson(json, classOfT);
     }
 }

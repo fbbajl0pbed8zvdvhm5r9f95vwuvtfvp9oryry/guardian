@@ -4,12 +4,11 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.TickContainerAccess;
+import org.jspecify.annotations.Nullable;
 
 /**
  * During world generation, adjacent chunks may be fully generated (and thus be level chunks), but are often needed in proto chunk form. This wraps a completely generated chunk as a proto chunk.
@@ -42,9 +42,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         this.allowWrites = allowWrites;
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         return this.wrapped.getBlockEntity(pos);
     }
 
@@ -63,9 +62,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.allowWrites ? this.wrapped.getSection(index) : super.getSection(index);
     }
 
-    @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, int flags) {
+    public @Nullable BlockState setBlockState(BlockPos pos, BlockState state, @Block.UpdateFlags int flags) {
         return this.allowWrites ? this.wrapped.setBlockState(pos, state, flags) : null;
     }
 
@@ -127,9 +125,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getPos();
     }
 
-    @Nullable
     @Override
-    public StructureStart getStartForStructure(Structure structure) {
+    public @Nullable StructureStart getStartForStructure(Structure structure) {
         return this.wrapped.getStartForStructure(structure);
     }
 
@@ -201,15 +198,13 @@ public class ImposterProtoChunk extends ProtoChunk {
     public void setBlockEntityNbt(CompoundTag tag) {
     }
 
-    @Nullable
     @Override
-    public CompoundTag getBlockEntityNbt(BlockPos pos) {
+    public @Nullable CompoundTag getBlockEntityNbt(BlockPos pos) {
         return this.wrapped.getBlockEntityNbt(pos);
     }
 
-    @Nullable
     @Override
-    public CompoundTag getBlockEntityNbtForSaving(BlockPos pos, HolderLookup.Provider registries) {
+    public @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos pos, HolderLookup.Provider registries) {
         return this.wrapped.getBlockEntityNbtForSaving(pos, registries);
     }
 
@@ -233,9 +228,8 @@ public class ImposterProtoChunk extends ProtoChunk {
         return this.wrapped.getTicksForSerialization(gametime);
     }
 
-    @Nullable
     @Override
-    public BlendingData getBlendingData() {
+    public @Nullable BlendingData getBlendingData() {
         return this.wrapped.getBlendingData();
     }
 

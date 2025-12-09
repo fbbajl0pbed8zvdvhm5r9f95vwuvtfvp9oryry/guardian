@@ -23,8 +23,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -64,7 +64,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     ) throws CommandSyntaxException {
         ResourceKey<?> resourceKey = context.getArgument(argument, ResourceKey.class);
         Optional<ResourceKey<T>> optional = resourceKey.cast(registryKey);
-        return optional.orElseThrow(() -> exception.create(resourceKey.location()));
+        return optional.orElseThrow(() -> exception.create(resourceKey.identifier()));
     }
 
     private static <T> Registry<T> getRegistry(CommandContext<CommandSourceStack> context, ResourceKey<? extends Registry<T>> registryKey) {
@@ -75,7 +75,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         CommandContext<CommandSourceStack> context, String argument, ResourceKey<Registry<T>> registryKey, DynamicCommandExceptionType exception
     ) throws CommandSyntaxException {
         ResourceKey<T> resourceKey = getRegistryKey(context, argument, registryKey, exception);
-        return getRegistry(context, registryKey).get(resourceKey).orElseThrow(() -> exception.create(resourceKey.location()));
+        return getRegistry(context, registryKey).get(resourceKey).orElseThrow(() -> exception.create(resourceKey.identifier()));
     }
 
     public static Holder.Reference<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
@@ -93,22 +93,22 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     public static RecipeHolder<?> getRecipe(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
         RecipeManager recipeManager = context.getSource().getServer().getRecipeManager();
         ResourceKey<Recipe<?>> resourceKey = getRegistryKey(context, argument, Registries.RECIPE, ERROR_INVALID_RECIPE);
-        return recipeManager.byKey(resourceKey).orElseThrow(() -> ERROR_INVALID_RECIPE.create(resourceKey.location()));
+        return recipeManager.byKey(resourceKey).orElseThrow(() -> ERROR_INVALID_RECIPE.create(resourceKey.identifier()));
     }
 
     public static AdvancementHolder getAdvancement(CommandContext<CommandSourceStack> context, String argument) throws CommandSyntaxException {
         ResourceKey<Advancement> resourceKey = getRegistryKey(context, argument, Registries.ADVANCEMENT, ERROR_INVALID_ADVANCEMENT);
-        AdvancementHolder advancementHolder = context.getSource().getServer().getAdvancements().get(resourceKey.location());
+        AdvancementHolder advancementHolder = context.getSource().getServer().getAdvancements().get(resourceKey.identifier());
         if (advancementHolder == null) {
-            throw ERROR_INVALID_ADVANCEMENT.create(resourceKey.location());
+            throw ERROR_INVALID_ADVANCEMENT.create(resourceKey.identifier());
         } else {
             return advancementHolder;
         }
     }
 
     public ResourceKey<T> parse(StringReader reader) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocation.read(reader);
-        return ResourceKey.create(this.registryKey, resourceLocation);
+        Identifier identifier = Identifier.read(reader);
+        return ResourceKey.create(this.registryKey, identifier);
     }
 
     @Override
@@ -131,7 +131,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         }
 
         public void serializeToJson(ResourceKeyArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+            jsonObject.addProperty("registry", template.registryKey.identifier().toString());
         }
 
         public ResourceKeyArgument.Info<T>.Template unpack(ResourceKeyArgument<T> resourceKeyArgument) {

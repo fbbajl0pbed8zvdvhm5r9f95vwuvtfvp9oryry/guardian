@@ -8,33 +8,33 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class IdSearchTree<T> implements SearchTree<T> {
     protected final Comparator<T> additionOrder;
-    protected final ResourceLocationSearchTree<T> resourceLocationSearchTree;
+    protected final IdentifierSearchTree<T> identifierSearchTree;
 
-    public IdSearchTree(Function<T, Stream<ResourceLocation>> idGetter, List<T> contents) {
+    public IdSearchTree(Function<T, Stream<Identifier>> idGetter, List<T> contents) {
         ToIntFunction<T> toIntFunction = Util.createIndexLookup(contents);
         this.additionOrder = Comparator.comparingInt(toIntFunction);
-        this.resourceLocationSearchTree = ResourceLocationSearchTree.create(contents, idGetter);
+        this.identifierSearchTree = IdentifierSearchTree.create(contents, idGetter);
     }
 
     @Override
     public List<T> search(String query) {
         int i = query.indexOf(58);
-        return i == -1 ? this.searchPlainText(query) : this.searchResourceLocation(query.substring(0, i).trim(), query.substring(i + 1).trim());
+        return i == -1 ? this.searchPlainText(query) : this.searchIdentifier(query.substring(0, i).trim(), query.substring(i + 1).trim());
     }
 
     protected List<T> searchPlainText(String query) {
-        return this.resourceLocationSearchTree.searchPath(query);
+        return this.identifierSearchTree.searchPath(query);
     }
 
-    protected List<T> searchResourceLocation(String namespace, String path) {
-        List<T> list = this.resourceLocationSearchTree.searchNamespace(namespace);
-        List<T> list2 = this.resourceLocationSearchTree.searchPath(path);
+    protected List<T> searchIdentifier(String namespace, String path) {
+        List<T> list = this.identifierSearchTree.searchNamespace(namespace);
+        List<T> list2 = this.identifierSearchTree.searchPath(path);
         return ImmutableList.copyOf(new IntersectionIterator<>(list.iterator(), list2.iterator(), this.additionOrder));
     }
 }

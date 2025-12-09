@@ -17,6 +17,7 @@ import net.minecraft.client.data.models.WaypointStyleProvider;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class Main {
@@ -39,6 +40,7 @@ public class Main {
             DataGenerator dataGenerator = new DataGenerator(path, SharedConstants.getCurrentVersion(), true);
             addClientProviders(dataGenerator, bl2);
             dataGenerator.run();
+            Util.shutdownExecutors();
         } else {
             optionParser.printHelpOn(System.out);
         }

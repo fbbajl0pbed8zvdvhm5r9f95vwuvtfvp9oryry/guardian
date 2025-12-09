@@ -4,15 +4,15 @@ import com.mojang.blaze3d.DontObfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public record VertexFormatElement(int id, int index, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int count) {
     public static final int MAX_COUNT = 32;
-    private static final VertexFormatElement[] BY_ID = new VertexFormatElement[32];
+    private static final @Nullable VertexFormatElement[] BY_ID = new VertexFormatElement[32];
     private static final List<VertexFormatElement> ELEMENTS = new ArrayList<>(32);
     public static final VertexFormatElement POSITION = register(0, 0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.POSITION, 3);
     public static final VertexFormatElement COLOR = register(1, 0, VertexFormatElement.Type.UBYTE, VertexFormatElement.Usage.COLOR, 4);
@@ -21,6 +21,7 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
     public static final VertexFormatElement UV1 = register(3, 1, VertexFormatElement.Type.SHORT, VertexFormatElement.Usage.UV, 2);
     public static final VertexFormatElement UV2 = register(4, 2, VertexFormatElement.Type.SHORT, VertexFormatElement.Usage.UV, 2);
     public static final VertexFormatElement NORMAL = register(5, 0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.NORMAL, 3);
+    public static final VertexFormatElement LINE_WIDTH = register(6, 0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.GENERIC, 1);
 
     public VertexFormatElement {
         if (id < 0 || id >= BY_ID.length) {
@@ -60,13 +61,12 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         return this.type.size() * this.count;
     }
 
-    @Nullable
-    public static VertexFormatElement byId(int id) {
+    public static @Nullable VertexFormatElement byId(int id) {
         return BY_ID[id];
     }
 
     public static Stream<VertexFormatElement> elementsFromMask(int mask) {
-        return ELEMENTS.stream().filter(vertexFormatElement -> vertexFormatElement != null && (mask & vertexFormatElement.mask()) != 0);
+        return ELEMENTS.stream().filter(vertexFormatElement -> (mask & vertexFormatElement.mask()) != 0);
     }
 
     @Environment(EnvType.CLIENT)

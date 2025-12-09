@@ -6,15 +6,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.ConsecutiveExecutor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -94,8 +94,7 @@ public class ServerList {
         return this.serverList.get(index);
     }
 
-    @Nullable
-    public ServerData get(String ip) {
+    public @Nullable ServerData get(String ip) {
         for (ServerData serverData : this.serverList) {
             if (serverData.ip.equals(ip)) {
                 return serverData;
@@ -111,8 +110,7 @@ public class ServerList {
         return null;
     }
 
-    @Nullable
-    public ServerData unhide(String ip) {
+    public @Nullable ServerData unhide(String ip) {
         for (int i = 0; i < this.hiddenServerList.size(); i++) {
             ServerData serverData = this.hiddenServerList.get(i);
             if (serverData.ip.equals(ip)) {

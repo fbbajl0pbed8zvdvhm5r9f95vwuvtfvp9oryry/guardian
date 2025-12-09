@@ -13,14 +13,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintCache;
@@ -31,7 +29,6 @@ import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.EndFlashState;
 import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -59,19 +56,23 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
+import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.BlockItem;
@@ -114,6 +115,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.ticks.BlackholeTickAccess;
 import net.minecraft.world.ticks.LevelTickAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -129,33 +131,19 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final LevelRenderer levelRenderer;
     private final LevelEventHandler levelEventHandler;
     private final ClientLevel.ClientLevelData clientLevelData;
-    private final DimensionSpecialEffects effects;
     private final TickRateManager tickRateManager;
-    @Nullable
-    private final EndFlashState endFlashState;
+    private final @Nullable EndFlashState endFlashState;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
     final List<EnderDragonPart> dragonParts = Lists.newArrayList();
     private final Map<MapId, MapItemSavedData> mapData = Maps.newHashMap();
-    private static final int CLOUD_COLOR = -1;
     private int skyFlashTime;
-    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(
-        new Object2ObjectArrayMap<>(3),
-        object2ObjectArrayMap -> {
-            object2ObjectArrayMap.put(
-                BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.GRASS_COLOR_RESOLVER))
-            );
-            object2ObjectArrayMap.put(
-                BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.FOLIAGE_COLOR_RESOLVER))
-            );
-            object2ObjectArrayMap.put(
-                BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER))
-            );
-            object2ObjectArrayMap.put(
-                BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.WATER_COLOR_RESOLVER))
-            );
-        }
-    );
+    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), map -> {
+        map.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.GRASS_COLOR_RESOLVER)));
+        map.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.FOLIAGE_COLOR_RESOLVER)));
+        map.put(BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER)));
+        map.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.WATER_COLOR_RESOLVER)));
+    });
     private final ClientChunkCache chunkSource;
     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
     private int serverSimulationDistance;
@@ -163,6 +151,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final Set<BlockEntity> globallyRenderedBlockEntities = new ReferenceOpenHashSet<>();
     private final ClientExplosionTracker explosionTracker = new ClientExplosionTracker();
     private final WorldBorder worldBorder = new WorldBorder();
+    private final EnvironmentAttributeSystem environmentAttributes;
     private final int seaLevel;
     private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -187,7 +176,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.globallyRenderedBlockEntities;
     }
 
-    public void setServerVerifiedBlockState(BlockPos pos, BlockState state, int flags) {
+    public void setServerVerifiedBlockState(BlockPos pos, BlockState state, @Block.UpdateFlags int flags) {
         if (!this.blockStatePredictionHandler.updateKnownServerState(pos, state)) {
             super.setBlock(pos, state, flags, 512);
         }
@@ -209,7 +198,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public boolean setBlock(BlockPos pos, BlockState state, int flags, int recursionLeft) {
+    public boolean setBlock(BlockPos pos, BlockState state, @Block.UpdateFlags int flags, int recursionLeft) {
         if (this.blockStatePredictionHandler.isPredicting()) {
             BlockState blockState = this.getBlockState(pos);
             boolean bl = super.setBlock(pos, state, flags, recursionLeft);
@@ -243,12 +232,22 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         this.levelRenderer = levelRenderer;
         this.seaLevel = seaLevel;
         this.levelEventHandler = new LevelEventHandler(this.minecraft, this);
-        this.effects = DimensionSpecialEffects.forType(dimensionTypeRegistration.value());
-        this.endFlashState = this.effects.hasEndFlashes() ? new EndFlashState() : null;
+        this.endFlashState = dimensionTypeRegistration.value().hasEndFlashes() ? new EndFlashState() : null;
         this.setRespawnData(LevelData.RespawnData.of(dimension, new BlockPos(8, 64, 8), 0.0F, 0.0F));
         this.serverSimulationDistance = serverSimulationDistance;
+        this.environmentAttributes = this.addEnvironmentAttributeLayers(EnvironmentAttributeSystem.builder()).build();
         this.updateSkyBrightness();
-        this.prepareWeather();
+        if (this.canHaveWeather()) {
+            this.prepareWeather();
+        }
+    }
+
+    private EnvironmentAttributeSystem.Builder addEnvironmentAttributeLayers(EnvironmentAttributeSystem.Builder builder) {
+        builder.addDefaultLayers(this);
+        int i = ARGB.color(204, 204, 255);
+        builder.addTimeBasedLayer(EnvironmentAttributes.SKY_COLOR, (integer, j) -> this.getSkyFlashTime() > 0 ? ARGB.srgbLerp(0.22F, integer, i) : integer);
+        builder.addTimeBasedLayer(EnvironmentAttributes.SKY_LIGHT_FACTOR, (float_, ix) -> this.getSkyFlashTime() > 0 ? 1.0F : float_);
+        return builder;
     }
 
     public void queueLightUpdate(Runnable task) {
@@ -269,12 +268,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
     }
 
-    public DimensionSpecialEffects effects() {
-        return this.effects;
-    }
-
-    @Nullable
-    public EndFlashState endFlashState() {
+    public @Nullable EndFlashState endFlashState() {
         return this.endFlashState;
     }
 
@@ -282,9 +276,9 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
      * Runs a single tick for the world
      */
     public void tick(BooleanSupplier hasTimeLeft) {
-        this.getWorldBorder().tick();
         this.updateSkyBrightness();
         if (this.tickRateManager().runsNormally()) {
+            this.getWorldBorder().tick();
             this.tickTime();
         }
 
@@ -316,6 +310,9 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         try (Zone zone = Profiler.get().zone("blocks")) {
             this.chunkSource.tick(hasTimeLeft, true);
         }
+
+        JvmProfiler.INSTANCE.onClientTick(this.minecraft.getFps());
+        this.environmentAttributes().invalidateTickCache();
     }
 
     private void tickTime() {
@@ -433,9 +430,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     /**
      * Returns the Entity with the given ID, or null if it doesn't exist in this World.
      */
-    @Nullable
     @Override
-    public Entity getEntity(int id) {
+    public @Nullable Entity getEntity(int id) {
         return this.getEntities().get(id);
     }
 
@@ -455,8 +451,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
     }
 
-    @Nullable
-    private Block getMarkerParticleTarget() {
+    private @Nullable Block getMarkerParticleTarget() {
         if (this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE) {
             ItemStack itemStack = this.minecraft.player.getMainHandItem();
             Item item = itemStack.getItem();
@@ -491,24 +486,19 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         if (!blockState.isCollisionShapeFullBlock(this, blockPos)) {
-            this.getBiome(blockPos)
-                .value()
-                .getAmbientParticle()
-                .ifPresent(
-                    particle -> {
-                        if (particle.canSpawn(this.random)) {
-                            this.addParticle(
-                                particle.getOptions(),
-                                blockPos.getX() + this.random.nextDouble(),
-                                blockPos.getY() + this.random.nextDouble(),
-                                blockPos.getZ() + this.random.nextDouble(),
-                                0.0,
-                                0.0,
-                                0.0
-                            );
-                        }
-                    }
-                );
+            for (AmbientParticle ambientParticle : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, blockPos)) {
+                if (ambientParticle.canSpawn(this.random)) {
+                    this.addParticle(
+                        ambientParticle.particle(),
+                        blockPos.getX() + this.random.nextDouble(),
+                        blockPos.getY() + this.random.nextDouble(),
+                        blockPos.getZ() + this.random.nextDouble(),
+                        0.0,
+                        0.0,
+                        0.0
+                    );
+                }
+            }
         }
     }
 
@@ -604,7 +594,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     private void playSound(double x, double y, double z, SoundEvent soundEvent, SoundSource source, float volume, float pitch, boolean distanceDelay, long seed) {
-        double d = this.minecraft.gameRenderer.getMainCamera().getPosition().distanceToSqr(x, y, z);
+        double d = this.minecraft.gameRenderer.getMainCamera().position().distanceToSqr(x, y, z);
         SimpleSoundInstance simpleSoundInstance = new SimpleSoundInstance(soundEvent, source, volume, pitch, RandomSource.create(seed), x, y, z);
         if (distanceDelay && d > 100.0) {
             double e = Math.sqrt(d) / 40.0;
@@ -646,6 +636,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
+    public EnvironmentAttributeSystem environmentAttributes() {
+        return this.environmentAttributes;
+    }
+
+    @Override
     public LevelTickAccess<Block> getBlockTicks() {
         return BlackholeTickAccess.emptyLevelList();
     }
@@ -662,9 +657,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.chunkSource;
     }
 
-    @Nullable
     @Override
-    public MapItemSavedData getMapData(MapId mapId) {
+    public @Nullable MapItemSavedData getMapData(MapId mapId) {
         return this.mapData.get(mapId);
     }
 
@@ -681,7 +675,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
      * Flags are as in setBlockState
      */
     @Override
-    public void sendBlockUpdated(BlockPos pos, BlockState oldState, BlockState newState, int flags) {
+    public void sendBlockUpdated(BlockPos pos, BlockState oldState, BlockState newState, @Block.UpdateFlags int flags) {
         this.levelRenderer.blockChanged(this, pos, oldState, newState, flags);
     }
 
@@ -755,7 +749,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             ParticleStatus particleStatus = this.calculateParticleLevel(alwaysShow);
             if (overrideLimiter) {
                 this.minecraft.particleEngine.createParticle(particle, x, y, z, xSpeed, ySpeed, zSpeed);
-            } else if (!(camera.getPosition().distanceToSqr(x, y, z) > 1024.0)) {
+            } else if (!(camera.position().distanceToSqr(x, y, z) > 1024.0)) {
                 if (particleStatus != ParticleStatus.MINIMAL) {
                     this.minecraft.particleEngine.createParticle(particle, x, y, z, xSpeed, ySpeed, zSpeed);
                 }
@@ -799,81 +793,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
     }
 
-    public float getSkyDarken(float partialTick) {
-        float f = this.getTimeOfDay(partialTick);
-        float g = 1.0F - (Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.2F);
-        g = Mth.clamp(g, 0.0F, 1.0F);
-        g = 1.0F - g;
-        g *= 1.0F - this.getRainLevel(partialTick) * 5.0F / 16.0F;
-        g *= 1.0F - this.getThunderLevel(partialTick) * 5.0F / 16.0F;
-        return g * 0.8F + 0.2F;
-    }
-
-    public int getSkyColor(Vec3 cameraPosition, float partialTick) {
-        float f = this.getTimeOfDay(partialTick);
-        Vec3 vec3 = cameraPosition.subtract(2.0, 2.0, 2.0).scale(0.25);
-        Vec3 vec32 = CubicSampler.gaussianSampleVec3(
-            vec3, (ix, j, k) -> Vec3.fromRGB24(this.getBiomeManager().getNoiseBiomeAtQuart(ix, j, k).value().getSkyColor())
-        );
-        float g = Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        g = Mth.clamp(g, 0.0F, 1.0F);
-        vec32 = vec32.scale(g);
-        int i = ARGB.color(vec32);
-        float h = this.getRainLevel(partialTick);
-        if (h > 0.0F) {
-            float j = 0.6F;
-            float k = h * 0.75F;
-            int l = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.lerp(k, i, l);
-        }
-
-        float m = this.getThunderLevel(partialTick);
-        if (m > 0.0F) {
-            float n = 0.2F;
-            float o = m * 0.75F;
-            int p = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.lerp(o, i, p);
-        }
-
-        int q = this.getSkyFlashTime();
-        if (q > 0) {
-            float r = Math.min(q - partialTick, 1.0F);
-            r *= 0.45F;
-            i = ARGB.lerp(r, i, ARGB.color(204, 204, 255));
-        }
-
-        return i;
-    }
-
-    public int getCloudColor(float partialTick) {
-        int i = -1;
-        float f = this.getRainLevel(partialTick);
-        if (f > 0.0F) {
-            int j = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.lerp(f * 0.95F, i, j);
-        }
-
-        float g = this.getTimeOfDay(partialTick);
-        float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        i = ARGB.multiply(i, ARGB.colorFromFloat(1.0F, h * 0.9F + 0.1F, h * 0.9F + 0.1F, h * 0.85F + 0.15F));
-        float k = this.getThunderLevel(partialTick);
-        if (k > 0.0F) {
-            int l = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.lerp(k * 0.95F, i, l);
-        }
-
-        return i;
-    }
-
-    public float getStarBrightness(float partialTick) {
-        float f = this.getTimeOfDay(partialTick);
-        float g = 1.0F - (Mth.cos(f * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        g = Mth.clamp(g, 0.0F, 1.0F);
-        return g * g * 0.5F;
-    }
-
-    public int getSkyFlashTime() {
+    private int getSkyFlashTime() {
         return this.minecraft.options.hideLightningFlash().get() ? 0 : this.skyFlashTime;
     }
 
@@ -884,25 +804,17 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     @Override
     public float getShade(Direction direction, boolean shade) {
-        boolean bl = this.effects().constantAmbientLight();
+        DimensionType.CardinalLightType cardinalLightType = this.dimensionType().cardinalLightType();
         if (!shade) {
-            return bl ? 0.9F : 1.0F;
+            return cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
         }
 
-        switch (direction) {
-            case DOWN:
-                return bl ? 0.9F : 0.5F;
-            case UP:
-                return bl ? 0.9F : 1.0F;
-            case NORTH:
-            case SOUTH:
-                return 0.8F;
-            case WEST:
-            case EAST:
-                return 0.6F;
-            default:
-                return 1.0F;
-        }
+        return switch (direction) {
+            case DOWN -> cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 0.5F;
+            case UP -> cardinalLightType == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
+            case NORTH, SOUTH -> 0.8F;
+            case WEST, EAST -> 0.6F;
+        };
     }
 
     @Override

@@ -1,19 +1,19 @@
 package net.minecraft.util.context;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ContextKey<T> {
-    private final ResourceLocation name;
+    private final Identifier name;
 
-    public ContextKey(ResourceLocation name) {
+    public ContextKey(Identifier name) {
         this.name = name;
     }
 
     public static <T> ContextKey<T> vanilla(String name) {
-        return new ContextKey<>(ResourceLocation.withDefaultNamespace(name));
+        return new ContextKey<>(Identifier.withDefaultNamespace(name));
     }
 
-    public ResourceLocation name() {
+    public Identifier name() {
         return this.name;
     }
 

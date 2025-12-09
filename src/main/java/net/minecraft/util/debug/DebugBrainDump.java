@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,8 +30,9 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.InventoryCarrier;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
+import org.jspecify.annotations.Nullable;
 
 public record DebugBrainDump(
     String name,
@@ -139,7 +139,7 @@ public record DebugBrainDump(
         List<String> list = new ArrayList<>();
         villager.getGossips().getGossipEntries().forEach((uUID, object2IntMap) -> {
             String string = DebugEntityNameGenerator.getEntityName(uUID);
-            object2IntMap.forEach((gossipType, integer) -> list.add(string + ": " + gossipType + ": " + integer));
+            object2IntMap.forEach((gossipType, i) -> list.add(string + ": " + gossipType + ": " + i));
         });
         return list;
     }

@@ -11,7 +11,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.stats.Stats;
@@ -37,9 +36,8 @@ public record JukeboxPlayable(EitherHolder<JukeboxSong> song) implements Tooltip
         HolderLookup.Provider provider = context.registries();
         if (provider != null) {
             this.song.unwrap(provider).ifPresent(holder -> {
-                MutableComponent mutableComponent = holder.value().description().copy();
-                ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
-                tooltipAdder.accept(mutableComponent);
+                Component component = ComponentUtils.mergeStyles(holder.value().description(), Style.EMPTY.withColor(ChatFormatting.GRAY));
+                tooltipAdder.accept(component);
             });
         }
     }

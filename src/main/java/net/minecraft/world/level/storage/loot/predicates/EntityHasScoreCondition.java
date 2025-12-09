@@ -38,13 +38,13 @@ public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Stream.concat(
-                Stream.of(this.entityTarget.getParam()), this.scores.values().stream().flatMap(intRange -> intRange.getReferencedContextParams().stream())
+                Stream.of(this.entityTarget.contextParam()), this.scores.values().stream().flatMap(intRange -> intRange.getReferencedContextParams().stream())
             )
             .collect(ImmutableSet.toImmutableSet());
     }
 
     public boolean test(LootContext context) {
-        Entity entity = context.getOptionalParameter(this.entityTarget.getParam());
+        Entity entity = context.getOptionalParameter(this.entityTarget.contextParam());
         if (entity == null) {
             return false;
         }

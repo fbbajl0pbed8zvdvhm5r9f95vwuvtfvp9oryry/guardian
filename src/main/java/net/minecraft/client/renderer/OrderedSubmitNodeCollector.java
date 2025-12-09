@@ -2,7 +2,6 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -12,9 +11,9 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -23,11 +22,10 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface OrderedSubmitNodeCollector {
-    void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState);
-
     void submitShadow(PoseStack poseStack, float radius, List<EntityRenderState.ShadowPiece> pieces);
 
     void submitNameTag(
@@ -68,7 +66,7 @@ public interface OrderedSubmitNodeCollector {
         int tintColor,
         @Nullable TextureAtlasSprite sprite,
         int outlineColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     );
 
     default <S> void submitModel(
@@ -79,7 +77,7 @@ public interface OrderedSubmitNodeCollector {
         int packedLight,
         int packedOverlay,
         int outlineColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.submitModel(model, renderState, poseStack, renderType, packedLight, packedOverlay, -1, null, outlineColor, crumblingOverlay);
     }
@@ -98,7 +96,7 @@ public interface OrderedSubmitNodeCollector {
         int packedOverlay,
         @Nullable TextureAtlasSprite sprite,
         int tintColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.submitModelPart(modelPart, poseStack, renderType, packedLight, packedOverlay, sprite, false, false, tintColor, crumblingOverlay, 0);
     }
@@ -126,7 +124,7 @@ public interface OrderedSubmitNodeCollector {
         boolean sheeted,
         boolean hasFoil,
         int tintColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int outlineColor
     );
 

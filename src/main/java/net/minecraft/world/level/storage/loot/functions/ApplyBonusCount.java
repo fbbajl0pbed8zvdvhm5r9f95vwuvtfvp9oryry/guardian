@@ -11,7 +11,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.context.ContextKey;
@@ -26,13 +26,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that modifies the stack's count based on an enchantment level on the {@linkplain LootContextParams#TOOL tool} using various formulas.
  */
 public class ApplyBonusCount extends LootItemConditionalFunction {
-    private static final Map<ResourceLocation, ApplyBonusCount.FormulaType> FORMULAS = Stream.of(
+    private static final Map<Identifier, ApplyBonusCount.FormulaType> FORMULAS = Stream.of(
             ApplyBonusCount.BinomialWithBonusCount.TYPE, ApplyBonusCount.OreDrops.TYPE, ApplyBonusCount.UniformBonusCount.TYPE
         )
         .collect(Collectors.toMap(ApplyBonusCount.FormulaType::id, Function.identity()));
-    private static final Codec<ApplyBonusCount.FormulaType> FORMULA_TYPE_CODEC = ResourceLocation.CODEC.comapFlatMap(resourceLocation -> {
-        ApplyBonusCount.FormulaType formulaType = FORMULAS.get(resourceLocation);
-        return formulaType != null ? DataResult.success(formulaType) : DataResult.error(() -> "No formula type with id: '" + resourceLocation + "'");
+    private static final Codec<ApplyBonusCount.FormulaType> FORMULA_TYPE_CODEC = Identifier.CODEC.comapFlatMap(identifier -> {
+        ApplyBonusCount.FormulaType formulaType = FORMULAS.get(identifier);
+        return formulaType != null ? DataResult.success(formulaType) : DataResult.error(() -> "No formula type with id: '" + identifier + "'");
     }, ApplyBonusCount.FormulaType::id);
     private static final MapCodec<ApplyBonusCount.Formula> FORMULA_CODEC = ExtraCodecs.dispatchOptionalValue(
         "formula", "parameters", FORMULA_TYPE_CODEC, ApplyBonusCount.Formula::getType, ApplyBonusCount.FormulaType::codec
@@ -83,7 +83,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     public static LootItemConditionalFunction.Builder<?> addOreBonusCount(Holder<Enchantment> enchantment) {
-        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment, new ApplyBonusCount.OreDrops()));
+        return simpleBuilder(list -> new ApplyBonusCount(list, enchantment, ApplyBonusCount.OreDrops.INSTANCE));
     }
 
     public static LootItemConditionalFunction.Builder<?> addUniformBonusCount(Holder<Enchantment> enchantment) {
@@ -106,7 +106,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
                 .apply(instance, ApplyBonusCount.BinomialWithBonusCount::new)
         );
         public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(
-            ResourceLocation.withDefaultNamespace("binomial_with_bonus_count"), CODEC
+            Identifier.withDefaultNamespace("binomial_with_bonus_count"), CODEC
         );
 
         @Override
@@ -132,15 +132,16 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         ApplyBonusCount.FormulaType getType();
     }
 
-    record FormulaType(ResourceLocation id, Codec<? extends ApplyBonusCount.Formula> codec) {
+    record FormulaType(Identifier id, Codec<? extends ApplyBonusCount.Formula> codec) {
     }
 
     /**
      * Applies a bonus count with a special formula used for fortune ore drops.
      */
     record OreDrops() implements ApplyBonusCount.Formula {
-        public static final Codec<ApplyBonusCount.OreDrops> CODEC = Codec.unit(ApplyBonusCount.OreDrops::new);
-        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(ResourceLocation.withDefaultNamespace("ore_drops"), CODEC);
+        public static final ApplyBonusCount.OreDrops INSTANCE = new ApplyBonusCount.OreDrops();
+        public static final Codec<ApplyBonusCount.OreDrops> CODEC = MapCodec.unitCodec(INSTANCE);
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(Identifier.withDefaultNamespace("ore_drops"), CODEC);
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
@@ -170,9 +171,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
             instance -> instance.group(Codec.INT.fieldOf("bonusMultiplier").forGetter(ApplyBonusCount.UniformBonusCount::bonusMultiplier))
                 .apply(instance, ApplyBonusCount.UniformBonusCount::new)
         );
-        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(
-            ResourceLocation.withDefaultNamespace("uniform_bonus_count"), CODEC
-        );
+        public static final ApplyBonusCount.FormulaType TYPE = new ApplyBonusCount.FormulaType(Identifier.withDefaultNamespace("uniform_bonus_count"), CODEC);
 
         @Override
         public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,6 +15,7 @@ import net.minecraft.network.protocol.game.ServerboundSetTestBlockPacket;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.TestBlockEntity;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TestBlockEditScreen extends Screen {
@@ -25,8 +25,7 @@ public class TestBlockEditScreen extends Screen {
     private final BlockPos position;
     private TestBlockMode mode;
     private String message;
-    @Nullable
-    private EditBox messageEdit;
+    private @Nullable EditBox messageEdit;
 
     public TestBlockEditScreen(TestBlockEntity blockEntity) {
         super(TITLE);
@@ -41,17 +40,24 @@ public class TestBlockEditScreen extends Screen {
         this.messageEdit.setMaxLength(128);
         this.messageEdit.setValue(this.message);
         this.addRenderableWidget(this.messageEdit);
-        this.setInitialFocus(this.messageEdit);
         this.updateMode(this.mode);
         this.addRenderableWidget(
-            CycleButton.builder(TestBlockMode::getDisplayName)
+            CycleButton.builder(TestBlockMode::getDisplayName, this.mode)
                 .withValues(MODES)
                 .displayOnlyValue()
-                .withInitialValue(this.mode)
                 .create(this.width / 2 - 4 - 150, 185, 50, 20, TITLE, (cycleButton, testBlockMode) -> this.updateMode(testBlockMode))
         );
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 4 - 150, 210, 150, 20).build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onCancel()).bounds(this.width / 2 + 4, 210, 150, 20).build());
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.messageEdit != null) {
+            this.setInitialFocus(this.messageEdit);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     @Override

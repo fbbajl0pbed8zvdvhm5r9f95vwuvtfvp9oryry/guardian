@@ -7,10 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.entity.ClientAvatarState;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -27,9 +26,12 @@ import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.SpinAttackEffectLayer;
 import net.minecraft.client.renderer.entity.layers.WingsLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
@@ -41,6 +43,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SwingAnimationType;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
@@ -108,8 +112,8 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
                 return HumanoidModel.ArmPose.BOW_AND_ARROW;
             }
 
-            if (itemUseAnimation == ItemUseAnimation.SPEAR) {
-                return HumanoidModel.ArmPose.THROW_SPEAR;
+            if (itemUseAnimation == ItemUseAnimation.TRIDENT) {
+                return HumanoidModel.ArmPose.THROW_TRIDENT;
             }
 
             if (itemUseAnimation == ItemUseAnimation.CROSSBOW) {
@@ -127,12 +131,21 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
             if (itemUseAnimation == ItemUseAnimation.BRUSH) {
                 return HumanoidModel.ArmPose.BRUSH;
             }
+
+            if (itemUseAnimation == ItemUseAnimation.SPEAR) {
+                return HumanoidModel.ArmPose.SPEAR;
+            }
         }
 
-        return HumanoidModel.ArmPose.ITEM;
+        SwingAnimation swingAnimation = handItem.get(DataComponents.SWING_ANIMATION);
+        if (swingAnimation != null && swingAnimation.type() == SwingAnimationType.STAB && avatar.swinging) {
+            return HumanoidModel.ArmPose.SPEAR;
+        } else {
+            return handItem.is(ItemTags.SPEARS) ? HumanoidModel.ArmPose.SPEAR : HumanoidModel.ArmPose.ITEM;
+        }
     }
 
-    public ResourceLocation getTextureLocation(AvatarRenderState avatarRenderState) {
+    public Identifier getTextureLocation(AvatarRenderState avatarRenderState) {
         return avatarRenderState.skin.body().texturePath();
     }
 
@@ -257,16 +270,16 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         renderState.capeFlap = renderState.capeFlap + Mth.sin(k * 6.0F) * 32.0F * j;
     }
 
-    public void renderRightHand(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, ResourceLocation skinTexture, boolean renderSleeve) {
+    public void renderRightHand(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Identifier skinTexture, boolean renderSleeve) {
         this.renderHand(poseStack, nodeCollector, packedLight, skinTexture, this.model.rightArm, renderSleeve);
     }
 
-    public void renderLeftHand(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, ResourceLocation skinTexture, boolean renderSleeve) {
+    public void renderLeftHand(PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Identifier skinTexture, boolean renderSleeve) {
         this.renderHand(poseStack, nodeCollector, packedLight, skinTexture, this.model.leftArm, renderSleeve);
     }
 
     private void renderHand(
-        PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, ResourceLocation skinTexture, ModelPart arm, boolean renderSleeve
+        PoseStack poseStack, SubmitNodeCollector nodeCollector, int packedLight, Identifier skinTexture, ModelPart arm, boolean renderSleeve
     ) {
         PlayerModel playerModel = this.getModel();
         arm.resetPose();
@@ -275,7 +288,7 @@ public class AvatarRenderer<AvatarlikeEntity extends Avatar & ClientAvatarEntity
         playerModel.rightSleeve.visible = renderSleeve;
         playerModel.leftArm.zRot = -0.1F;
         playerModel.rightArm.zRot = 0.1F;
-        nodeCollector.submitModelPart(arm, poseStack, RenderType.entityTranslucent(skinTexture), packedLight, OverlayTexture.NO_OVERLAY, null);
+        nodeCollector.submitModelPart(arm, poseStack, RenderTypes.entityTranslucent(skinTexture), packedLight, OverlayTexture.NO_OVERLAY, null);
     }
 
     protected void setupRotations(AvatarRenderState avatarRenderState, PoseStack poseStack, float f, float g) {

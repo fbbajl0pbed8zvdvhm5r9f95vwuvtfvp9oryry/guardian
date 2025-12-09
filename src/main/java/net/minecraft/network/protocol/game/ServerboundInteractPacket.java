@@ -1,15 +1,17 @@
 package net.minecraft.network.protocol.game;
 
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class ServerboundInteractPacket implements Packet<ServerGamePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ServerboundInteractPacket> STREAM_CODEC = Packet.codec(
@@ -83,13 +85,18 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         handler.handleInteract(this);
     }
 
-    @Nullable
-    public Entity getTarget(ServerLevel level) {
+    public @Nullable Entity getTarget(ServerLevel level) {
         return level.getEntityOrPart(this.entityId);
     }
 
     public boolean isUsingSecondaryAction() {
         return this.usingSecondaryAction;
+    }
+
+    public boolean isWithinRange(ServerPlayer player, AABB boundingBox, double range) {
+        return this.action.getType() == ServerboundInteractPacket.ActionType.ATTACK
+            ? player.isWithinAttackRange(boundingBox, range)
+            : player.isWithinEntityInteractionRange(boundingBox, range);
     }
 
     public void dispatch(ServerboundInteractPacket.Handler handler) {

@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec2;
@@ -22,7 +23,7 @@ public class SetSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spawnpoint")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(
                     context -> setSpawn(
                         context.getSource(),
@@ -70,14 +71,14 @@ public class SetSpawnCommand {
     private static int setSpawn(CommandSourceStack source, Collection<ServerPlayer> targets, BlockPos pos, Coordinates rotation) {
         ResourceKey<Level> resourceKey = source.getLevel().dimension();
         Vec2 vec2 = rotation.getRotation(source);
-        float f = vec2.y;
-        float g = vec2.x;
+        float f = Mth.wrapDegrees(vec2.y);
+        float g = Mth.clamp(vec2.x, -90.0F, 90.0F);
 
         for (ServerPlayer serverPlayer : targets) {
             serverPlayer.setRespawnPosition(new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(resourceKey, pos, f, g), true), false);
         }
 
-        String string = resourceKey.location().toString();
+        String string = resourceKey.identifier().toString();
         if (targets.size() == 1) {
             source.sendSuccess(
                 () -> Component.translatable(

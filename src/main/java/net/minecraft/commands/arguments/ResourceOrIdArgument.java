@@ -15,7 +15,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -27,19 +26,20 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.SnbtGrammar;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.util.parsing.packrat.Atom;
 import net.minecraft.util.parsing.packrat.Dictionary;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.Term;
 import net.minecraft.util.parsing.packrat.commands.Grammar;
-import net.minecraft.util.parsing.packrat.commands.ResourceLocationParseRule;
+import net.minecraft.util.parsing.packrat.commands.IdentifierParseRule;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 
 public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
     private static final Collection<String> EXAMPLES = List.of("foo", "foo:bar", "012", "{}", "true");
@@ -68,15 +68,15 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         Grammar<O> grammar = SnbtGrammar.createParser(ops);
         Dictionary<StringReader> dictionary = new Dictionary<>();
         Atom<ResourceOrIdArgument.Result<T, O>> atom = Atom.of("result");
-        Atom<ResourceLocation> atom2 = Atom.of("id");
+        Atom<Identifier> atom2 = Atom.of("id");
         Atom<O> atom3 = Atom.of("value");
-        dictionary.put(atom2, ResourceLocationParseRule.INSTANCE);
+        dictionary.put(atom2, IdentifierParseRule.INSTANCE);
         dictionary.put(atom3, grammar.top().value());
         NamedRule<StringReader, ResourceOrIdArgument.Result<T, O>> namedRule = dictionary.put(
             atom, Term.alternative(dictionary.named(atom2), dictionary.named(atom3)), scope -> {
-                ResourceLocation resourceLocation = scope.get(atom2);
-                if (resourceLocation != null) {
-                    return new ResourceOrIdArgument.ReferenceResult<>(ResourceKey.create(registryKey, resourceLocation));
+                Identifier identifier = scope.get(atom2);
+                if (identifier != null) {
+                    return new ResourceOrIdArgument.ReferenceResult<>(ResourceKey.create(registryKey, identifier));
                 }
 
                 O object = scope.getOrThrow(atom3);
@@ -122,13 +122,11 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         return context.getArgument(name, Holder.class);
     }
 
-    @Nullable
-    public Holder<T> parse(StringReader reader) throws CommandSyntaxException {
+    public @Nullable Holder<T> parse(StringReader reader) throws CommandSyntaxException {
         return this.parse(reader, this.grammar, OPS);
     }
 
-    @Nullable
-    private <O> Holder<T> parse(StringReader reader, Grammar<ResourceOrIdArgument.Result<T, O>> grammar, DynamicOps<O> ops) throws CommandSyntaxException {
+    private <O> @Nullable Holder<T> parse(StringReader reader, Grammar<ResourceOrIdArgument.Result<T, O>> grammar, DynamicOps<O> ops) throws CommandSyntaxException {
         ResourceOrIdArgument.Result<T, O> result = grammar.parseForCommands(reader);
         return this.elementLookup.isEmpty()
             ? null
@@ -187,7 +185,7 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
             ImmutableStringReader reader, HolderLookup.Provider registryLookup, DynamicOps<O> ops, Codec<T> codec, HolderLookup.RegistryLookup<T> elementLookup
         ) throws CommandSyntaxException {
             return elementLookup.get(this.key)
-                .orElseThrow(() -> ResourceOrIdArgument.ERROR_NO_SUCH_ELEMENT.createWithContext(reader, this.key.location(), this.key.registry()));
+                .orElseThrow(() -> ResourceOrIdArgument.ERROR_NO_SUCH_ELEMENT.createWithContext(reader, this.key.identifier(), this.key.registry()));
         }
     }
 

@@ -13,7 +13,6 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BiomeSource implements BiomeResolver {
     public static final Codec<BiomeSource> CODEC = BuiltInRegistries.BIOME_SOURCE.byNameCodec().dispatchStable(BiomeSource::codec, Function.identity());
@@ -67,15 +67,13 @@ public abstract class BiomeSource implements BiomeResolver {
         return set;
     }
 
-    @Nullable
-    public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
+    public @Nullable Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
         int x, int y, int z, int radius, Predicate<Holder<Biome>> biomePredicate, RandomSource random, Climate.Sampler sampler
     ) {
         return this.findBiomeHorizontal(x, y, z, radius, 1, biomePredicate, random, false, sampler);
     }
 
-    @Nullable
-    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
+    public @Nullable Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
         BlockPos pos, int radius, int horizontalStep, int verticalStep, Predicate<Holder<Biome>> biomePredicate, Climate.Sampler sampler, LevelReader level
     ) {
         Set<Holder<Biome>> set = this.possibleBiomes().stream().filter(biomePredicate).collect(Collectors.toUnmodifiableSet());
@@ -104,8 +102,7 @@ public abstract class BiomeSource implements BiomeResolver {
         return null;
     }
 
-    @Nullable
-    public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
+    public @Nullable Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
         int x,
         int y,
         int z,

@@ -6,17 +6,17 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.AdultAndBabyModelPair;
-import net.minecraft.client.model.ChickenModel;
-import net.minecraft.client.model.ColdChickenModel;
+import net.minecraft.client.model.animal.chicken.ChickenModel;
+import net.minecraft.client.model.animal.chicken.ColdChickenModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Chicken;
-import net.minecraft.world.entity.animal.ChickenVariant;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.chicken.ChickenVariant;
 
 @Environment(EnvType.CLIENT)
 public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, ChickenModel> {
@@ -49,7 +49,7 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
         }
     }
 
-    public ResourceLocation getTextureLocation(ChickenRenderState chickenRenderState) {
+    public Identifier getTextureLocation(ChickenRenderState chickenRenderState) {
         return chickenRenderState.variant == null
             ? MissingTextureAtlasSprite.getLocation()
             : chickenRenderState.variant.modelAndTexture().asset().texturePath();

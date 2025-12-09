@@ -6,9 +6,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
+import org.jspecify.annotations.Nullable;
 
 public class TagEntry {
     private static final Codec<TagEntry> FULL_CODEC = RecordCodecBuilder.create(
@@ -23,11 +23,11 @@ public class TagEntry {
             either -> either.map(location -> new TagEntry(location, true), eitherx -> eitherx),
             tagEntry -> tagEntry.required ? Either.left(tagEntry.elementOrTag()) : Either.right(tagEntry)
         );
-    private final ResourceLocation id;
+    private final Identifier id;
     private final boolean tag;
     private final boolean required;
 
-    private TagEntry(ResourceLocation id, boolean tag, boolean required) {
+    private TagEntry(Identifier id, boolean tag, boolean required) {
         this.id = id;
         this.tag = tag;
         this.required = required;
@@ -43,19 +43,19 @@ public class TagEntry {
         return new ExtraCodecs.TagOrElementLocation(this.id, this.tag);
     }
 
-    public static TagEntry element(ResourceLocation elementLocation) {
+    public static TagEntry element(Identifier elementLocation) {
         return new TagEntry(elementLocation, false, true);
     }
 
-    public static TagEntry optionalElement(ResourceLocation elementLocation) {
+    public static TagEntry optionalElement(Identifier elementLocation) {
         return new TagEntry(elementLocation, false, false);
     }
 
-    public static TagEntry tag(ResourceLocation tagLocation) {
+    public static TagEntry tag(Identifier tagLocation) {
         return new TagEntry(tagLocation, true, true);
     }
 
-    public static TagEntry optionalTag(ResourceLocation tagLocation) {
+    public static TagEntry optionalTag(Identifier tagLocation) {
         return new TagEntry(tagLocation, true, false);
     }
 
@@ -79,19 +79,19 @@ public class TagEntry {
         return true;
     }
 
-    public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
+    public void visitRequiredDependencies(Consumer<Identifier> visitor) {
         if (this.tag && this.required) {
             visitor.accept(this.id);
         }
     }
 
-    public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
+    public void visitOptionalDependencies(Consumer<Identifier> visitor) {
         if (this.tag && !this.required) {
             visitor.accept(this.id);
         }
     }
 
-    public boolean verifyIfPresent(Predicate<ResourceLocation> elementPredicate, Predicate<ResourceLocation> tagPredicate) {
+    public boolean verifyIfPresent(Predicate<Identifier> elementPredicate, Predicate<Identifier> tagPredicate) {
         return !this.required || (this.tag ? tagPredicate : elementPredicate).test(this.id);
     }
 
@@ -111,11 +111,9 @@ public class TagEntry {
     }
 
     public interface Lookup<T> {
-        @Nullable
-        T element(ResourceLocation id, boolean required);
+        @Nullable T element(Identifier id, boolean required);
 
-        @Nullable
-        Collection<T> tag(ResourceLocation id);
+        @Nullable Collection<T> tag(Identifier id);
     }
 }
 

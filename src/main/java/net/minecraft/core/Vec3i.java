@@ -6,10 +6,11 @@ import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import java.util.stream.IntStream;
 import javax.annotation.concurrent.Immutable;
-import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
+import org.joml.Vector3i;
 
 @Immutable
 public class Vec3i implements Comparable<Vec3i> {
@@ -47,12 +48,8 @@ public class Vec3i implements Comparable<Vec3i> {
     public boolean equals(Object other) {
         if (this == other) {
             return true;
-        } else if (!(other instanceof Vec3i vec3i)) {
-            return false;
-        } else if (this.getX() != vec3i.getX()) {
-            return false;
         } else {
-            return this.getY() != vec3i.getY() ? false : this.getZ() == vec3i.getZ();
+            return !(other instanceof Vec3i vec3i) ? false : this.getX() == vec3i.getX() && this.getY() == vec3i.getY() && this.getZ() == vec3i.getZ();
         }
     }
 
@@ -114,6 +111,10 @@ public class Vec3i implements Comparable<Vec3i> {
         } else {
             return scalar == 0 ? ZERO : new Vec3i(this.getX() * scalar, this.getY() * scalar, this.getZ() * scalar);
         }
+    }
+
+    public Vec3i multiply(int x, int y, int z) {
+        return new Vec3i(this.getX() * x, this.getY() * y, this.getZ() * z);
     }
 
     /**
@@ -262,6 +263,10 @@ public class Vec3i implements Comparable<Vec3i> {
 
     public int get(Direction.Axis axis) {
         return axis.choose(this.x, this.y, this.z);
+    }
+
+    public Vector3i toMutable() {
+        return new Vector3i(this.x, this.y, this.z);
     }
 
     @Override

@@ -14,22 +14,22 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractSliderButton extends AbstractWidget {
-    private static final ResourceLocation SLIDER_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider");
-    private static final ResourceLocation HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_highlighted");
-    private static final ResourceLocation SLIDER_HANDLE_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_handle");
-    private static final ResourceLocation SLIDER_HANDLE_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_handle_highlighted");
+public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMessage {
+    private static final Identifier SLIDER_SPRITE = Identifier.withDefaultNamespace("widget/slider");
+    private static final Identifier HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/slider_highlighted");
+    private static final Identifier SLIDER_HANDLE_SPRITE = Identifier.withDefaultNamespace("widget/slider_handle");
+    private static final Identifier SLIDER_HANDLE_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/slider_handle_highlighted");
     protected static final int TEXT_MARGIN = 2;
     public static final int DEFAULT_HEIGHT = 20;
-    private static final int HANDLE_WIDTH = 8;
+    protected static final int HANDLE_WIDTH = 8;
     private static final int HANDLE_HALF_WIDTH = 4;
     protected double value;
-    private boolean canChangeValue;
+    protected boolean canChangeValue;
     private boolean dragging;
 
     public AbstractSliderButton(int x, int y, int width, int height, Component message, double value) {
@@ -37,11 +37,11 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         this.value = value;
     }
 
-    private ResourceLocation getSprite() {
+    private Identifier getSprite() {
         return this.isActive() && this.isFocused() && !this.canChangeValue ? HIGHLIGHTED_SPRITE : SLIDER_SPRITE;
     }
 
-    private ResourceLocation getHandleSprite() {
+    private Identifier getHandleSprite() {
         return !this.isActive() || !this.isHovered && !this.canChangeValue ? SLIDER_HANDLE_SPRITE : SLIDER_HANDLE_HIGHLIGHTED_SPRITE;
     }
 
@@ -68,7 +68,6 @@ public abstract class AbstractSliderButton extends AbstractWidget {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED, this.getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha)
         );
@@ -81,8 +80,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
             this.getHeight(),
             ARGB.white(this.alpha)
         );
-        int i = ARGB.color(this.alpha, this.active ? -1 : -6250336);
-        this.renderScrollingString(guiGraphics, minecraft.font, 2, i);
+        this.renderScrollingStringOverContents(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE), this.getMessage(), 2);
         if (this.isHovered()) {
             guiGraphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
         }
@@ -131,7 +129,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         this.setValue((event.x() - (this.getX() + 4)) / (this.width - 8));
     }
 
-    private void setValue(double value) {
+    protected void setValue(double value) {
         double d = this.value;
         this.value = Mth.clamp(value, 0.0, 1.0);
         if (d != this.value) {

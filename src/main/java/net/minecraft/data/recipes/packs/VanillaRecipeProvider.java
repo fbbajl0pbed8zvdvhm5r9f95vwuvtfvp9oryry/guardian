@@ -7,9 +7,9 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -21,8 +21,8 @@ import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
 import net.minecraft.data.recipes.SpecialRecipeBuilder;
 import net.minecraft.data.recipes.TransmuteRecipeBuilder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -848,6 +848,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_diamond", this.has(ItemTags.DIAMOND_TOOL_MATERIALS))
             .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.DIAMOND_SPEAR)
+            .define('#', Items.STICK)
+            .define('X', ItemTags.DIAMOND_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .unlockedBy("has_diamond", this.has(ItemTags.DIAMOND_TOOL_MATERIALS))
+            .save(this.output);
         this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.DIORITE, 2)
             .define('Q', Items.QUARTZ)
             .define('C', Blocks.COBBLESTONE)
@@ -1077,6 +1085,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_gold_ingot", this.has(ItemTags.GOLD_TOOL_MATERIALS))
             .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.GOLDEN_SPEAR)
+            .define('#', Items.STICK)
+            .define('X', ItemTags.GOLD_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .unlockedBy("has_gold_ingot", this.has(ItemTags.GOLD_TOOL_MATERIALS))
+            .save(this.output);
         this.nineBlockStorageRecipesRecipesWithCustomUnpacking(
             RecipeCategory.MISC, Items.GOLD_INGOT, RecipeCategory.BUILDING_BLOCKS, Items.GOLD_BLOCK, "gold_ingot_from_gold_block", "gold_ingot"
         );
@@ -1204,6 +1220,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_iron_ingot", this.has(ItemTags.IRON_TOOL_MATERIALS))
             .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.IRON_SPEAR)
+            .define('#', Items.STICK)
+            .define('X', ItemTags.IRON_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .unlockedBy("has_iron_ingot", this.has(ItemTags.IRON_TOOL_MATERIALS))
+            .save(this.output);
         this.twoByTwoPacker(RecipeCategory.REDSTONE, Blocks.IRON_TRAPDOOR, Items.IRON_INGOT);
         this.shaped(RecipeCategory.DECORATIONS, Items.ITEM_FRAME)
             .define('#', Items.STICK)
@@ -1318,6 +1342,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("X")
             .pattern("X")
             .pattern("#")
+            .unlockedBy("has_copper_ingot", this.has(ItemTags.COPPER_TOOL_MATERIALS))
+            .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.COPPER_SPEAR)
+            .define('#', Items.STICK)
+            .define('X', ItemTags.COPPER_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
             .unlockedBy("has_copper_ingot", this.has(ItemTags.COPPER_TOOL_MATERIALS))
             .save(this.output);
         this.shaped(RecipeCategory.COMBAT, Items.COPPER_BOOTS)
@@ -1873,6 +1905,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_cobblestone", this.has(ItemTags.STONE_TOOL_MATERIALS))
             .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.STONE_SPEAR)
+            .define('#', Items.STICK)
+            .define('X', ItemTags.STONE_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
+            .unlockedBy("has_cobblestone", this.has(ItemTags.STONE_TOOL_MATERIALS))
+            .save(this.output);
         this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.WHITE_WOOL)
             .define('#', Items.STRING)
             .pattern("##")
@@ -2032,6 +2072,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("X")
             .pattern("X")
             .pattern("#")
+            .unlockedBy("has_stick", this.has(Items.STICK))
+            .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.WOODEN_SPEAR)
+            .define('#', Items.STICK)
+            .define('X', ItemTags.WOODEN_TOOL_MATERIALS)
+            .pattern("  X")
+            .pattern(" # ")
+            .pattern("#  ")
             .unlockedBy("has_stick", this.has(Items.STICK))
             .save(this.output);
         this.shapeless(RecipeCategory.MISC, Items.WRITABLE_BOOK)
@@ -2298,11 +2346,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.GOLDEN_AXE,
                     Items.GOLDEN_HOE,
                     Items.GOLDEN_SWORD,
+                    Items.GOLDEN_SPEAR,
                     Items.GOLDEN_HELMET,
                     Items.GOLDEN_CHESTPLATE,
                     Items.GOLDEN_LEGGINGS,
                     Items.GOLDEN_BOOTS,
-                    Items.GOLDEN_HORSE_ARMOR
+                    Items.GOLDEN_HORSE_ARMOR,
+                    Items.GOLDEN_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.GOLD_NUGGET,
@@ -2314,11 +2364,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_golden_axe", this.has(Items.GOLDEN_AXE))
             .unlockedBy("has_golden_hoe", this.has(Items.GOLDEN_HOE))
             .unlockedBy("has_golden_sword", this.has(Items.GOLDEN_SWORD))
+            .unlockedBy("has_golden_spear", this.has(Items.GOLDEN_SPEAR))
             .unlockedBy("has_golden_helmet", this.has(Items.GOLDEN_HELMET))
             .unlockedBy("has_golden_chestplate", this.has(Items.GOLDEN_CHESTPLATE))
             .unlockedBy("has_golden_leggings", this.has(Items.GOLDEN_LEGGINGS))
             .unlockedBy("has_golden_boots", this.has(Items.GOLDEN_BOOTS))
             .unlockedBy("has_golden_horse_armor", this.has(Items.GOLDEN_HORSE_ARMOR))
+            .unlockedBy("has_golden_nautilus_armor", this.has(Items.GOLDEN_NAUTILUS_ARMOR))
             .save(this.output, getSmeltingRecipeName(Items.GOLD_NUGGET));
         SimpleCookingRecipeBuilder.smelting(
                 Ingredient.of(
@@ -2327,11 +2379,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.COPPER_AXE,
                     Items.COPPER_HOE,
                     Items.COPPER_SWORD,
+                    Items.COPPER_SPEAR,
                     Items.COPPER_HELMET,
                     Items.COPPER_CHESTPLATE,
                     Items.COPPER_LEGGINGS,
                     Items.COPPER_BOOTS,
-                    Items.COPPER_HORSE_ARMOR
+                    Items.COPPER_HORSE_ARMOR,
+                    Items.COPPER_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.COPPER_NUGGET,
@@ -2343,11 +2397,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_copper_axe", this.has(Items.COPPER_AXE))
             .unlockedBy("has_copper_hoe", this.has(Items.COPPER_HOE))
             .unlockedBy("has_copper_sword", this.has(Items.COPPER_SWORD))
+            .unlockedBy("has_copper_spear", this.has(Items.COPPER_SPEAR))
             .unlockedBy("has_copper_helmet", this.has(Items.COPPER_HELMET))
             .unlockedBy("has_copper_chestplate", this.has(Items.COPPER_CHESTPLATE))
             .unlockedBy("has_copper_leggings", this.has(Items.COPPER_LEGGINGS))
             .unlockedBy("has_copper_boots", this.has(Items.COPPER_BOOTS))
             .unlockedBy("has_copper_horse_armor", this.has(Items.COPPER_HORSE_ARMOR))
+            .unlockedBy("has_copper_nautilus_armor", this.has(Items.COPPER_NAUTILUS_ARMOR))
             .save(this.output, getSmeltingRecipeName(Items.COPPER_NUGGET));
         SimpleCookingRecipeBuilder.smelting(
                 Ingredient.of(
@@ -2356,6 +2412,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.IRON_AXE,
                     Items.IRON_HOE,
                     Items.IRON_SWORD,
+                    Items.IRON_SPEAR,
                     Items.IRON_HELMET,
                     Items.IRON_CHESTPLATE,
                     Items.IRON_LEGGINGS,
@@ -2364,7 +2421,8 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.CHAINMAIL_HELMET,
                     Items.CHAINMAIL_CHESTPLATE,
                     Items.CHAINMAIL_LEGGINGS,
-                    Items.CHAINMAIL_BOOTS
+                    Items.CHAINMAIL_BOOTS,
+                    Items.IRON_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.IRON_NUGGET,
@@ -2376,6 +2434,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_iron_axe", this.has(Items.IRON_AXE))
             .unlockedBy("has_iron_hoe", this.has(Items.IRON_HOE))
             .unlockedBy("has_iron_sword", this.has(Items.IRON_SWORD))
+            .unlockedBy("has_iron_spear", this.has(Items.IRON_SPEAR))
             .unlockedBy("has_iron_helmet", this.has(Items.IRON_HELMET))
             .unlockedBy("has_iron_chestplate", this.has(Items.IRON_CHESTPLATE))
             .unlockedBy("has_iron_leggings", this.has(Items.IRON_LEGGINGS))
@@ -2385,6 +2444,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_chainmail_chestplate", this.has(Items.CHAINMAIL_CHESTPLATE))
             .unlockedBy("has_chainmail_leggings", this.has(Items.CHAINMAIL_LEGGINGS))
             .unlockedBy("has_chainmail_boots", this.has(Items.CHAINMAIL_BOOTS))
+            .unlockedBy("has_iron_nautilus_armor", this.has(Items.IRON_NAUTILUS_ARMOR))
             .save(this.output, getSmeltingRecipeName(Items.IRON_NUGGET));
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.CLAY), RecipeCategory.BUILDING_BLOCKS, Blocks.TERRACOTTA.asItem(), 0.35F, 200)
             .unlockedBy("has_clay_block", this.has(Blocks.CLAY))
@@ -2529,11 +2589,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.GOLDEN_AXE,
                     Items.GOLDEN_HOE,
                     Items.GOLDEN_SWORD,
+                    Items.GOLDEN_SPEAR,
                     Items.GOLDEN_HELMET,
                     Items.GOLDEN_CHESTPLATE,
                     Items.GOLDEN_LEGGINGS,
                     Items.GOLDEN_BOOTS,
-                    Items.GOLDEN_HORSE_ARMOR
+                    Items.GOLDEN_HORSE_ARMOR,
+                    Items.GOLDEN_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.GOLD_NUGGET,
@@ -2545,11 +2607,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_golden_axe", this.has(Items.GOLDEN_AXE))
             .unlockedBy("has_golden_hoe", this.has(Items.GOLDEN_HOE))
             .unlockedBy("has_golden_sword", this.has(Items.GOLDEN_SWORD))
+            .unlockedBy("has_golden_spear", this.has(Items.GOLDEN_SPEAR))
             .unlockedBy("has_golden_helmet", this.has(Items.GOLDEN_HELMET))
             .unlockedBy("has_golden_chestplate", this.has(Items.GOLDEN_CHESTPLATE))
             .unlockedBy("has_golden_leggings", this.has(Items.GOLDEN_LEGGINGS))
             .unlockedBy("has_golden_boots", this.has(Items.GOLDEN_BOOTS))
             .unlockedBy("has_golden_horse_armor", this.has(Items.GOLDEN_HORSE_ARMOR))
+            .unlockedBy("has_golden_nautilus_armor", this.has(Items.GOLDEN_NAUTILUS_ARMOR))
             .save(this.output, getBlastingRecipeName(Items.GOLD_NUGGET));
         SimpleCookingRecipeBuilder.blasting(
                 Ingredient.of(
@@ -2558,11 +2622,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.COPPER_AXE,
                     Items.COPPER_HOE,
                     Items.COPPER_SWORD,
+                    Items.COPPER_SPEAR,
                     Items.COPPER_HELMET,
                     Items.COPPER_CHESTPLATE,
                     Items.COPPER_LEGGINGS,
                     Items.COPPER_BOOTS,
-                    Items.COPPER_HORSE_ARMOR
+                    Items.COPPER_HORSE_ARMOR,
+                    Items.COPPER_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
                 Items.COPPER_NUGGET,
@@ -2574,11 +2640,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_copper_axe", this.has(Items.COPPER_AXE))
             .unlockedBy("has_copper_hoe", this.has(Items.COPPER_HOE))
             .unlockedBy("has_copper_sword", this.has(Items.COPPER_SWORD))
+            .unlockedBy("has_copper_spear", this.has(Items.COPPER_SPEAR))
             .unlockedBy("has_copper_helmet", this.has(Items.COPPER_HELMET))
             .unlockedBy("has_copper_chestplate", this.has(Items.COPPER_CHESTPLATE))
             .unlockedBy("has_copper_leggings", this.has(Items.COPPER_LEGGINGS))
             .unlockedBy("has_copper_boots", this.has(Items.COPPER_BOOTS))
             .unlockedBy("has_copper_horse_armor", this.has(Items.COPPER_HORSE_ARMOR))
+            .unlockedBy("has_copper_nautilus_armor", this.has(Items.COPPER_NAUTILUS_ARMOR))
             .save(this.output, getBlastingRecipeName(Items.COPPER_NUGGET));
         SimpleCookingRecipeBuilder.blasting(
                 Ingredient.of(
@@ -2587,11 +2655,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.IRON_AXE,
                     Items.IRON_HOE,
                     Items.IRON_SWORD,
+                    Items.IRON_SPEAR,
                     Items.IRON_HELMET,
                     Items.IRON_CHESTPLATE,
                     Items.IRON_LEGGINGS,
                     Items.IRON_BOOTS,
                     Items.IRON_HORSE_ARMOR,
+                    Items.IRON_NAUTILUS_ARMOR,
                     Items.CHAINMAIL_HELMET,
                     Items.CHAINMAIL_CHESTPLATE,
                     Items.CHAINMAIL_LEGGINGS,
@@ -2607,6 +2677,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_iron_axe", this.has(Items.IRON_AXE))
             .unlockedBy("has_iron_hoe", this.has(Items.IRON_HOE))
             .unlockedBy("has_iron_sword", this.has(Items.IRON_SWORD))
+            .unlockedBy("has_iron_spear", this.has(Items.IRON_SPEAR))
             .unlockedBy("has_iron_helmet", this.has(Items.IRON_HELMET))
             .unlockedBy("has_iron_chestplate", this.has(Items.IRON_CHESTPLATE))
             .unlockedBy("has_iron_leggings", this.has(Items.IRON_LEGGINGS))
@@ -2616,6 +2687,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_chainmail_chestplate", this.has(Items.CHAINMAIL_CHESTPLATE))
             .unlockedBy("has_chainmail_leggings", this.has(Items.CHAINMAIL_LEGGINGS))
             .unlockedBy("has_chainmail_boots", this.has(Items.CHAINMAIL_BOOTS))
+            .unlockedBy("has_iron_nautilus_armor", this.has(Items.IRON_NAUTILUS_ARMOR))
             .save(this.output, getBlastingRecipeName(Items.IRON_NUGGET));
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 100)
             .unlockedBy("has_ancient_debris", this.has(Blocks.ANCIENT_DEBRIS))
@@ -2856,7 +2928,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.netheriteSmithing(Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
         this.netheriteSmithing(Items.DIAMOND_HELMET, RecipeCategory.COMBAT, Items.NETHERITE_HELMET);
         this.netheriteSmithing(Items.DIAMOND_BOOTS, RecipeCategory.COMBAT, Items.NETHERITE_BOOTS);
+        this.netheriteSmithing(Items.DIAMOND_NAUTILUS_ARMOR, RecipeCategory.COMBAT, Items.NETHERITE_NAUTILUS_ARMOR);
+        this.netheriteSmithing(Items.DIAMOND_HORSE_ARMOR, RecipeCategory.COMBAT, Items.NETHERITE_HORSE_ARMOR);
         this.netheriteSmithing(Items.DIAMOND_SWORD, RecipeCategory.COMBAT, Items.NETHERITE_SWORD);
+        this.netheriteSmithing(Items.DIAMOND_SPEAR, RecipeCategory.COMBAT, Items.NETHERITE_SPEAR);
         this.netheriteSmithing(Items.DIAMOND_AXE, RecipeCategory.TOOLS, Items.NETHERITE_AXE);
         this.netheriteSmithing(Items.DIAMOND_PICKAXE, RecipeCategory.TOOLS, Items.NETHERITE_PICKAXE);
         this.netheriteSmithing(Items.DIAMOND_HOE, RecipeCategory.TOOLS, Items.NETHERITE_HOE);
@@ -2997,6 +3072,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.copperBulb(Blocks.WAXED_EXPOSED_COPPER_BULB, Blocks.WAXED_EXPOSED_COPPER);
         this.copperBulb(Blocks.WAXED_WEATHERED_COPPER_BULB, Blocks.WAXED_WEATHERED_COPPER);
         this.copperBulb(Blocks.WAXED_OXIDIZED_COPPER_BULB, Blocks.WAXED_OXIDIZED_COPPER);
+        this.waxedChiseled(Blocks.WAXED_CHISELED_COPPER, Blocks.WAXED_CUT_COPPER_SLAB);
+        this.waxedChiseled(Blocks.WAXED_EXPOSED_CHISELED_COPPER, Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB);
+        this.waxedChiseled(Blocks.WAXED_WEATHERED_CHISELED_COPPER, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB);
+        this.waxedChiseled(Blocks.WAXED_OXIDIZED_CHISELED_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK, 4);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.EXPOSED_COPPER_GRATE, Blocks.EXPOSED_COPPER, 4);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WEATHERED_COPPER_GRATE, Blocks.WEATHERED_COPPER, 4);
@@ -3052,16 +3131,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
                 Pair.of(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.WAYFINDER),
                 Pair.of(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.WILD)
             )
-            .map(
-                pair -> {
-                    Item item = (Item)pair.getFirst();
-                    ResourceKey<TrimPattern> resourceKey = (ResourceKey<TrimPattern>)pair.getSecond();
-                    ResourceKey<Recipe<?>> resourceKey2 = ResourceKey.create(
-                        Registries.RECIPE, ResourceLocation.withDefaultNamespace(getItemName(item) + "_smithing_trim")
-                    );
-                    return new VanillaRecipeProvider.TrimTemplate(item, resourceKey, resourceKey2);
-                }
-            );
+            .map(pair -> {
+                Item item = (Item)pair.getFirst();
+                ResourceKey<TrimPattern> resourceKey = (ResourceKey<TrimPattern>)pair.getSecond();
+                ResourceKey<Recipe<?>> resourceKey2 = ResourceKey.create(
+                    Registries.RECIPE, Identifier.withDefaultNamespace(getItemName(item) + "_smithing_trim")
+                );
+                return new VanillaRecipeProvider.TrimTemplate(item, resourceKey, resourceKey2);
+            });
     }
 
     private void shulkerBoxRecipes() {

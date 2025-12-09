@@ -4,9 +4,8 @@ import com.google.common.collect.Sets;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import org.jspecify.annotations.Nullable;
 
 /**
  * LootContext stores various context information for loot generation.
@@ -43,8 +43,7 @@ public class LootContext {
         return this.params.contextMap().getOrThrow(parameter);
     }
 
-    @Nullable
-    public <T> T getOptionalParameter(ContextKey<T> parameter) {
+    public <T> @Nullable T getOptionalParameter(ContextKey<T> parameter) {
         return this.params.contextMap().getOptional(parameter);
     }
 
@@ -54,7 +53,7 @@ public class LootContext {
      * 
      * @see DynamicDrops
      */
-    public void addDynamicDrops(ResourceLocation name, Consumer<ItemStack> consumer) {
+    public void addDynamicDrops(Identifier name, Consumer<ItemStack> consumer) {
         this.params.addDynamicDrops(name, consumer);
     }
 
@@ -102,7 +101,7 @@ public class LootContext {
         return new LootContext.VisitedEntry<>(LootDataType.MODIFIER, modifier);
     }
 
-    public enum BlockEntityTarget implements StringRepresentable {
+    public enum BlockEntityTarget implements StringRepresentable, LootContextArg.SimpleGetter<BlockEntity> {
         BLOCK_ENTITY("block_entity", LootContextParams.BLOCK_ENTITY);
 
         private final String name;
@@ -113,7 +112,8 @@ public class LootContext {
             this.param = param;
         }
 
-        public ContextKey<? extends BlockEntity> getParam() {
+        @Override
+        public ContextKey<? extends BlockEntity> contextParam() {
             return this.param;
         }
 
@@ -125,8 +125,7 @@ public class LootContext {
 
     public static class Builder {
         private final LootParams params;
-        @Nullable
-        private RandomSource random;
+        private @Nullable RandomSource random;
 
         public Builder(LootParams params) {
             this.params = params;
@@ -149,7 +148,7 @@ public class LootContext {
             return this.params.getLevel();
         }
 
-        public LootContext create(Optional<ResourceLocation> sequence) {
+        public LootContext create(Optional<Identifier> sequence) {
             ServerLevel serverLevel = this.getLevel();
             MinecraftServer minecraftServer = serverLevel.getServer();
             RandomSource randomSource = Optional.ofNullable(this.random)
@@ -162,7 +161,7 @@ public class LootContext {
     /**
      * Represents a type of entity that can be looked up in a {@link LootContext} using a {@link LootContextParam}.
      */
-    public enum EntityTarget implements StringRepresentable {
+    public enum EntityTarget implements StringRepresentable, LootContextArg.SimpleGetter<Entity> {
         /**
          * Looks up {@link LootContextParams#THIS_ENTITY}.
          */
@@ -182,7 +181,8 @@ public class LootContext {
             this.param = param;
         }
 
-        public ContextKey<? extends Entity> getParam() {
+        @Override
+        public ContextKey<? extends Entity> contextParam() {
             return this.param;
         }
 
@@ -201,7 +201,7 @@ public class LootContext {
         }
     }
 
-    public enum ItemStackTarget implements StringRepresentable {
+    public enum ItemStackTarget implements StringRepresentable, LootContextArg.SimpleGetter<ItemStack> {
         TOOL("tool", LootContextParams.TOOL);
 
         private final String name;
@@ -212,7 +212,8 @@ public class LootContext {
             this.param = param;
         }
 
-        public ContextKey<? extends ItemStack> getParam() {
+        @Override
+        public ContextKey<? extends ItemStack> contextParam() {
             return this.param;
         }
 

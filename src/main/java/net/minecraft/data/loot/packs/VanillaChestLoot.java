@@ -130,6 +130,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .setRolls(UniformGenerator.between(0.0F, 1.0F))
                         .add(LootItem.lootTableItem(Items.LEATHER_CHESTPLATE))
                         .add(LootItem.lootTableItem(Items.IRON_SWORD))
+                        .add(LootItem.lootTableItem(Items.IRON_SPEAR))
                 )
                 .withPool(
                     LootPool.lootPool()
@@ -142,6 +143,19 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .setRolls(UniformGenerator.between(0.0F, 2.0F))
                         .add(LootItem.lootTableItem(Items.POTION))
                         .apply(SetPotionFunction.setPotion(Potions.WATER_BREATHING))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(EmptyLootItem.emptyItem().setWeight(148))
+                        .add(
+                            LootItem.lootTableItem(Items.COPPER_NAUTILUS_ARMOR).setWeight(20).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        )
+                        .add(LootItem.lootTableItem(Items.IRON_NAUTILUS_ARMOR).setWeight(10).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(LootItem.lootTableItem(Items.GOLDEN_NAUTILUS_ARMOR).setWeight(5).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.DIAMOND_NAUTILUS_ARMOR).setWeight(2).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        )
                 )
         );
         output.accept(BuiltInLootTables.ANCIENT_CITY, this.ancientCityLootTable());
@@ -330,6 +344,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                         .add(LootItem.lootTableItem(Items.GOLD_NUGGET).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                         .add(LootItem.lootTableItem(Items.EMERALD))
+                        .add(LootItem.lootTableItem(Items.STONE_SPEAR).setWeight(2))
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))))
                 )
                 .withPool(
@@ -353,6 +368,19 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                                 .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure"), SetNameFunction.Target.ITEM_NAME))
                         )
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(EmptyLootItem.emptyItem().setWeight(148))
+                        .add(
+                            LootItem.lootTableItem(Items.COPPER_NAUTILUS_ARMOR).setWeight(20).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        )
+                        .add(LootItem.lootTableItem(Items.IRON_NAUTILUS_ARMOR).setWeight(10).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(LootItem.lootTableItem(Items.GOLDEN_NAUTILUS_ARMOR).setWeight(5).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.DIAMOND_NAUTILUS_ARMOR).setWeight(2).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        )
+                )
         );
         output.accept(
             BuiltInLootTables.UNDERWATER_RUIN_SMALL,
@@ -362,6 +390,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .setRolls(UniformGenerator.between(2.0F, 8.0F))
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                         .add(LootItem.lootTableItem(Items.STONE_AXE).setWeight(2))
+                        .add(LootItem.lootTableItem(Items.STONE_SPEAR).setWeight(2))
                         .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).setWeight(5))
                         .add(LootItem.lootTableItem(Items.EMERALD))
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))))
@@ -385,6 +414,19 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                                 .apply(SetNameFunction.setName(Component.translatable("filled_map.buried_treasure"), SetNameFunction.Target.ITEM_NAME))
                         )
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(EmptyLootItem.emptyItem().setWeight(148))
+                        .add(
+                            LootItem.lootTableItem(Items.COPPER_NAUTILUS_ARMOR).setWeight(20).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        )
+                        .add(LootItem.lootTableItem(Items.IRON_NAUTILUS_ARMOR).setWeight(10).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(LootItem.lootTableItem(Items.GOLDEN_NAUTILUS_ARMOR).setWeight(5).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.DIAMOND_NAUTILUS_ARMOR).setWeight(2).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        )
+                )
         );
         output.accept(
             BuiltInLootTables.VILLAGE_WEAPONSMITH,
@@ -399,6 +441,8 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.APPLE).setWeight(15).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                         .add(LootItem.lootTableItem(Items.IRON_PICKAXE).setWeight(5))
                         .add(LootItem.lootTableItem(Items.IRON_SWORD).setWeight(5))
+                        .add(LootItem.lootTableItem(Items.IRON_SPEAR).setWeight(5))
+                        .add(LootItem.lootTableItem(Items.COPPER_SPEAR).setWeight(7))
                         .add(LootItem.lootTableItem(Items.IRON_CHESTPLATE).setWeight(5))
                         .add(LootItem.lootTableItem(Items.IRON_HELMET).setWeight(5))
                         .add(LootItem.lootTableItem(Items.IRON_LEGGINGS).setWeight(5))
@@ -1494,6 +1538,15 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .setWeight(1)
                             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
                     )
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(148))
+                    .add(LootItem.lootTableItem(Items.COPPER_NAUTILUS_ARMOR).setWeight(20).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.IRON_NAUTILUS_ARMOR).setWeight(10).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.GOLDEN_NAUTILUS_ARMOR).setWeight(5).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.DIAMOND_NAUTILUS_ARMOR).setWeight(2).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
             );
     }
 
@@ -1533,6 +1586,15 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .setWeight(1)
                             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
                     )
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(148))
+                    .add(LootItem.lootTableItem(Items.COPPER_NAUTILUS_ARMOR).setWeight(20).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.IRON_NAUTILUS_ARMOR).setWeight(10).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.GOLDEN_NAUTILUS_ARMOR).setWeight(5).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.DIAMOND_NAUTILUS_ARMOR).setWeight(2).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
             );
     }
 
@@ -1690,6 +1752,11 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .apply(EnchantWithLevelsFunction.enchantWithLevels(this.registries, UniformGenerator.between(20.0F, 39.0F)))
                     )
                     .add(
+                        LootItem.lootTableItem(Items.DIAMOND_SPEAR)
+                            .setWeight(3)
+                            .apply(EnchantWithLevelsFunction.enchantWithLevels(this.registries, UniformGenerator.between(20.0F, 39.0F)))
+                    )
+                    .add(
                         LootItem.lootTableItem(Items.DIAMOND_BOOTS)
                             .setWeight(3)
                             .apply(EnchantWithLevelsFunction.enchantWithLevels(this.registries, UniformGenerator.between(20.0F, 39.0F)))
@@ -1806,6 +1873,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.registries))
                     )
                     .add(
+                        LootItem.lootTableItem(Items.DIAMOND_SPEAR)
+                            .setWeight(6)
+                            .apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.8F, 1.0F)))
+                            .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.registries))
+                    )
+                    .add(
                         LootItem.lootTableItem(Items.DIAMOND_CHESTPLATE)
                             .setWeight(6)
                             .apply(SetItemDamageFunction.setDamage(UniformGenerator.between(0.8F, 1.0F)))
@@ -1830,6 +1903,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .apply(EnchantRandomlyFunction.randomApplicableEnchantment(this.registries))
                     )
                     .add(LootItem.lootTableItem(Items.DIAMOND_SWORD).setWeight(6))
+                    .add(LootItem.lootTableItem(Items.DIAMOND_SPEAR).setWeight(6))
                     .add(LootItem.lootTableItem(Items.DIAMOND_CHESTPLATE).setWeight(5))
                     .add(LootItem.lootTableItem(Items.DIAMOND_HELMET).setWeight(5))
                     .add(LootItem.lootTableItem(Items.DIAMOND_BOOTS).setWeight(5))
@@ -2192,6 +2266,15 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .setWeight(1)
                             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
                     )
+            )
+            .withPool(
+                LootPool.lootPool()
+                    .setRolls(ConstantValue.exactly(1.0F))
+                    .add(EmptyLootItem.emptyItem().setWeight(148))
+                    .add(LootItem.lootTableItem(Items.COPPER_NAUTILUS_ARMOR).setWeight(20).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.IRON_NAUTILUS_ARMOR).setWeight(10).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.GOLDEN_NAUTILUS_ARMOR).setWeight(5).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                    .add(LootItem.lootTableItem(Items.DIAMOND_NAUTILUS_ARMOR).setWeight(2).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
             );
     }
 

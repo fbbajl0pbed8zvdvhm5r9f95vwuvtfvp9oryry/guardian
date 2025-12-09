@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.advancements.critereon.LocationPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.context.ContextKey;
@@ -53,12 +53,12 @@ public record LocationCheck(Optional<LocationPredicate> predicate, BlockPos offs
         return Set.of(LootContextParams.ORIGIN);
     }
 
-    public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder locationPredicateBuilder) {
-        return () -> new LocationCheck(Optional.of(locationPredicateBuilder.build()), BlockPos.ZERO);
+    public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder predicate) {
+        return () -> new LocationCheck(Optional.of(predicate.build()), BlockPos.ZERO);
     }
 
-    public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder locationPredicateBuilder, BlockPos offset) {
-        return () -> new LocationCheck(Optional.of(locationPredicateBuilder.build()), offset);
+    public static LootItemCondition.Builder checkLocation(LocationPredicate.Builder predicate, BlockPos offset) {
+        return () -> new LocationCheck(Optional.of(predicate.build()), offset);
     }
 }
 

@@ -9,14 +9,13 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkHolder extends GenerationChunkHolder {
     public static final ChunkResult<LevelChunk> UNLOADED_LEVEL_CHUNK = ChunkResult.error("Unloaded level chunk");
@@ -49,7 +49,7 @@ public class ChunkHolder extends GenerationChunkHolder {
     private int ticketLevel;
     private int queueLevel;
     private boolean hasChangedSections;
-    private final ShortSet[] changedBlocksPerSection;
+    private final @Nullable ShortSet[] changedBlocksPerSection;
     private final BitSet blockChangedLightSectionFilter = new BitSet();
     private final BitSet skyChangedLightSectionFilter = new BitSet();
     private final LevelLightEngine lightEngine;
@@ -92,13 +92,11 @@ public class ChunkHolder extends GenerationChunkHolder {
         return this.fullChunkFuture;
     }
 
-    @Nullable
-    public LevelChunk getTickingChunk() {
+    public @Nullable LevelChunk getTickingChunk() {
         return this.getTickingChunkFuture().getNow(UNLOADED_LEVEL_CHUNK).orElse(null);
     }
 
-    @Nullable
-    public LevelChunk getChunkToSend() {
+    public @Nullable LevelChunk getChunkToSend() {
         return !this.sendSync.isDone() ? null : this.getTickingChunk();
     }
 
@@ -139,12 +137,14 @@ public class ChunkHolder extends GenerationChunkHolder {
 
         boolean bl = this.hasChangedSections;
         int i = this.levelHeightAccessor.getSectionIndex(pos.getY());
-        if (this.changedBlocksPerSection[i] == null) {
+        ShortSet shortSet = this.changedBlocksPerSection[i];
+        if (shortSet == null) {
             this.hasChangedSections = true;
-            this.changedBlocksPerSection[i] = new ShortOpenHashSet();
+            shortSet = new ShortOpenHashSet();
+            this.changedBlocksPerSection[i] = shortSet;
         }
 
-        this.changedBlocksPerSection[i].add(SectionPos.sectionRelativePos(pos));
+        shortSet.add(SectionPos.sectionRelativePos(pos));
         return !bl;
     }
 

@@ -5,13 +5,14 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.FishingHookRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -21,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHookRenderState> {
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/fishing_hook.png");
-    private static final RenderType RENDER_TYPE = RenderType.entityCutout(TEXTURE_LOCATION);
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/fishing_hook.png");
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutout(TEXTURE_LOCATION);
     private static final double VIEW_BOBBING_SCALE = 960.0;
 
     public FishingHookRenderer(EntityRendererProvider.Context context) {
@@ -50,14 +51,15 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
         float f = (float)fishingHookRenderState.lineOriginOffset.x;
         float g = (float)fishingHookRenderState.lineOriginOffset.y;
         float h = (float)fishingHookRenderState.lineOriginOffset.z;
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderType.lines(), (pose, vertexConsumer) -> {
-            int i = 16;
+        float i = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, vertexConsumer) -> {
+            int j = 16;
 
-            for (int j = 0; j < 16; j++) {
-                float k = fraction(j, 16);
-                float l = fraction(j + 1, 16);
-                stringVertex(f, g, h, vertexConsumer, pose, k, l);
-                stringVertex(f, g, h, vertexConsumer, pose, l, k);
+            for (int k = 0; k < 16; k++) {
+                float l = fraction(k, 16);
+                float m = fraction(k + 1, 16);
+                stringVertex(f, g, h, vertexConsumer, pose, l, m, i);
+                stringVertex(f, g, h, vertexConsumer, pose, m, l, i);
             }
         });
         poseStack.popPose();
@@ -105,7 +107,9 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void stringVertex(float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction) {
+    private static void stringVertex(
+        float x, float y, float z, VertexConsumer consumer, PoseStack.Pose pose, float stringFraction, float nextStringFraction, float index
+    ) {
         float f = x * stringFraction;
         float g = y * (stringFraction * stringFraction + stringFraction) * 0.5F + 0.25F;
         float h = z * stringFraction;
@@ -116,7 +120,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
         i /= l;
         j /= l;
         k /= l;
-        consumer.addVertex(pose, f, g, h).setColor(-16777216).setNormal(pose, i, j, k);
+        consumer.addVertex(pose, f, g, h).setColor(-16777216).setNormal(pose, i, j, k).setLineWidth(index);
     }
 
     public FishingHookRenderState createRenderState() {

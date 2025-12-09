@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components.events;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a listener for GUI events.
@@ -63,8 +63,7 @@ public interface GuiEventListener extends TabOrderedElement {
      * 
      * @param event the focus navigation event.
      */
-    @Nullable
-    default ComponentPath nextFocusPath(FocusNavigationEvent event) {
+    default @Nullable ComponentPath nextFocusPath(FocusNavigationEvent event) {
         return null;
     }
 
@@ -99,8 +98,7 @@ public interface GuiEventListener extends TabOrderedElement {
     /**
      * {@return the current focus path as a ComponentPath, or {@code null} if there is no current focus path.}
      */
-    @Nullable
-    default ComponentPath getCurrentFocusPath() {
+    default @Nullable ComponentPath getCurrentFocusPath() {
         return this.isFocused() ? ComponentPath.leaf(this) : null;
     }
 

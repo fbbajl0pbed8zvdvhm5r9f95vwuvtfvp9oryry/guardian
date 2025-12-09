@@ -25,8 +25,8 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 
 public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgument.Result<T>> {
@@ -56,10 +56,10 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
         Optional<ResourceOrTagArgument.Result<T>> optional = result.cast(registryKey);
         return optional.orElseThrow(() -> result.unwrap().map(holder -> {
             ResourceKey<?> resourceKey2 = holder.key();
-            return ResourceArgument.ERROR_INVALID_RESOURCE_TYPE.create(resourceKey2.location(), resourceKey2.registry(), registryKey.location());
+            return ResourceArgument.ERROR_INVALID_RESOURCE_TYPE.create(resourceKey2.identifier(), resourceKey2.registry(), registryKey.identifier());
         }, holderSet -> {
             TagKey<?> tagKey = holderSet.key();
-            return ERROR_INVALID_TAG_TYPE.create(tagKey.location(), tagKey.registry(), registryKey.location());
+            return ERROR_INVALID_TAG_TYPE.create(tagKey.location(), tagKey.registry(), registryKey.identifier());
         }));
     }
 
@@ -69,22 +69,22 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
 
             try {
                 reader.skip();
-                ResourceLocation resourceLocation = ResourceLocation.read(reader);
-                TagKey<T> tagKey = TagKey.create(this.registryKey, resourceLocation);
+                Identifier identifier = Identifier.read(reader);
+                TagKey<T> tagKey = TagKey.create(this.registryKey, identifier);
                 HolderSet.Named<T> named = this.registryLookup
                     .get(tagKey)
-                    .orElseThrow(() -> ERROR_UNKNOWN_TAG.createWithContext(reader, resourceLocation, this.registryKey.location()));
+                    .orElseThrow(() -> ERROR_UNKNOWN_TAG.createWithContext(reader, identifier, this.registryKey.identifier()));
                 return new ResourceOrTagArgument.TagResult<>(named);
             } catch (CommandSyntaxException commandSyntaxException) {
                 reader.setCursor(i);
                 throw commandSyntaxException;
             }
         } else {
-            ResourceLocation resourceLocation2 = ResourceLocation.read(reader);
-            ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, resourceLocation2);
+            Identifier identifier2 = Identifier.read(reader);
+            ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, identifier2);
             Holder.Reference<T> reference = this.registryLookup
                 .get(resourceKey)
-                .orElseThrow(() -> ResourceArgument.ERROR_UNKNOWN_RESOURCE.createWithContext(reader, resourceLocation2, this.registryKey.location()));
+                .orElseThrow(() -> ResourceArgument.ERROR_UNKNOWN_RESOURCE.createWithContext(reader, identifier2, this.registryKey.identifier()));
             return new ResourceOrTagArgument.ResourceResult<>(reference);
         }
     }
@@ -109,7 +109,7 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
         }
 
         public void serializeToJson(ResourceOrTagArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+            jsonObject.addProperty("registry", template.registryKey.identifier().toString());
         }
 
         public ResourceOrTagArgument.Info<T>.Template unpack(ResourceOrTagArgument<T> resourceOrTagArgument) {
@@ -151,7 +151,7 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
 
         @Override
         public String asPrintable() {
-            return this.value.key().location().toString();
+            return this.value.key().identifier().toString();
         }
     }
 

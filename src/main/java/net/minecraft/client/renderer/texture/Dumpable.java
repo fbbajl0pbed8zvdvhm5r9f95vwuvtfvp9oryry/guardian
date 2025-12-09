@@ -4,10 +4,10 @@ import java.io.IOException;
 import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public interface Dumpable {
-    void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException;
+    void dumpContents(Identifier resourceLocation, Path path) throws IOException;
 }
 

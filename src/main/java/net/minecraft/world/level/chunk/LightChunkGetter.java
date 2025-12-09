@@ -1,13 +1,12 @@
 package net.minecraft.world.level.chunk;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LightLayer;
+import org.jspecify.annotations.Nullable;
 
 public interface LightChunkGetter {
-    @Nullable
-    LightChunk getChunkForLighting(int chunkX, int chunkZ);
+    @Nullable LightChunk getChunkForLighting(int chunkX, int chunkZ);
 
     default void onLightUpdate(LightLayer layer, SectionPos pos) {
     }

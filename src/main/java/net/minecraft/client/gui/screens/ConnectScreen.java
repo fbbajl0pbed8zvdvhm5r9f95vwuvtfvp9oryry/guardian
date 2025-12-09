@@ -5,11 +5,9 @@ import io.netty.channel.ChannelFuture;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.DefaultUncaughtExceptionHandler;
-import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,6 +29,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
+import net.minecraft.server.network.EventLoopGroupHolder;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -40,10 +41,8 @@ public class ConnectScreen extends Screen {
     private static final long NARRATION_DELAY_MS = 2000L;
     public static final Component ABORT_CONNECTION = Component.translatable("connect.aborted");
     public static final Component UNKNOWN_HOST_MESSAGE = Component.translatable("disconnect.genericReason", Component.translatable("disconnect.unknownHost"));
-    @Nullable
-    volatile Connection connection;
-    @Nullable
-    ChannelFuture channelFuture;
+    volatile @Nullable Connection connection;
+    @Nullable ChannelFuture channelFuture;
     volatile boolean aborted;
     final Screen parent;
     private Component status = Component.translatable("connect.connecting");
@@ -76,7 +75,7 @@ public class ConnectScreen extends Screen {
                 connectScreen.updateStatus(Component.translatable("connect.transferring"));
             }
 
-            minecraft.disconnectWithProgressScreen();
+            minecraft.disconnectWithProgressScreen(false);
             minecraft.prepareForMultiplayer();
             minecraft.updateReportEnvironment(ReportEnvironment.thirdParty(serverData.ip));
             minecraft.quickPlayLog().setWorldData(QuickPlayLog.Type.MULTIPLAYER, serverData.ip, serverData.name);
@@ -85,7 +84,7 @@ public class ConnectScreen extends Screen {
         }
     }
 
-    private void connect(final Minecraft minecraft, final ServerAddress serverAddress, final ServerData serverData, @Nullable final TransferState transferState) {
+    private void connect(final Minecraft minecraft, final ServerAddress serverAddress, final ServerData serverData, final @Nullable TransferState transferState) {
         LOGGER.info("Connecting to {}, {}", serverAddress.getHost(), serverAddress.getPort());
         Thread thread = new Thread("Server Connector #" + UNIQUE_THREAD_ID.incrementAndGet()) {
             @Override
@@ -122,7 +121,9 @@ public class ConnectScreen extends Screen {
 
                         connection = new Connection(PacketFlow.CLIENTBOUND);
                         connection.setBandwidthLogger(minecraft.getDebugOverlay().getBandwidthLogger());
-                        ConnectScreen.this.channelFuture = Connection.connect(inetSocketAddress, minecraft.options.useNativeTransport(), connection);
+                        ConnectScreen.this.channelFuture = Connection.connect(
+                            inetSocketAddress, EventLoopGroupHolder.remote(minecraft.options.useNativeTransport()), connection
+                        );
                     }
 
                     ConnectScreen.this.channelFuture.syncUninterruptibly();

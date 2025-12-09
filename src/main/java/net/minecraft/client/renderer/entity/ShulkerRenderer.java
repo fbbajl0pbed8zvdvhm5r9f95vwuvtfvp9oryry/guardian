@@ -2,30 +2,30 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ShulkerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.shulker.ShulkerModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerRenderState, ShulkerModel> {
-    private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION
+    private static final Identifier DEFAULT_TEXTURE_LOCATION = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION
         .texture()
         .withPath(string -> "textures/" + string + ".png");
-    private static final ResourceLocation[] TEXTURE_LOCATION = Sheets.SHULKER_TEXTURE_LOCATION
+    private static final Identifier[] TEXTURE_LOCATION = Sheets.SHULKER_TEXTURE_LOCATION
         .stream()
         .map(material -> material.texture().withPath(string -> "textures/" + string + ".png"))
-        .toArray(ResourceLocation[]::new);
+        .toArray(Identifier[]::new);
 
     public ShulkerRenderer(EntityRendererProvider.Context context) {
         super(context, new ShulkerModel(context.bakeLayer(ModelLayers.SHULKER)), 0.0F);
@@ -52,7 +52,7 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerRenderState, Sh
         return camera.isVisible(new AABB(vec3.x, vec3.y + f, vec3.z, vec32.x, vec32.y + f, vec32.z).inflate(g, f, g));
     }
 
-    public ResourceLocation getTextureLocation(ShulkerRenderState shulkerRenderState) {
+    public Identifier getTextureLocation(ShulkerRenderState shulkerRenderState) {
         return getTextureLocation(shulkerRenderState.color);
     }
 
@@ -70,7 +70,7 @@ public class ShulkerRenderer extends MobRenderer<Shulker, ShulkerRenderState, Sh
         shulkerRenderState.attachFace = shulker.getAttachFace();
     }
 
-    public static ResourceLocation getTextureLocation(@Nullable DyeColor color) {
+    public static Identifier getTextureLocation(@Nullable DyeColor color) {
         return color == null ? DEFAULT_TEXTURE_LOCATION : TEXTURE_LOCATION[color.getId()];
     }
 

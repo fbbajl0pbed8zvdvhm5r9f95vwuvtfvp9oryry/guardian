@@ -10,7 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class RegistryDumpReport implements DataProvider {
     private final PackOutput output;
@@ -24,7 +24,7 @@ public class RegistryDumpReport implements DataProvider {
         JsonObject jsonObject = new JsonObject();
         BuiltInRegistries.REGISTRY
             .listElements()
-            .forEach(holder -> jsonObject.add(holder.key().location().toString(), dumpRegistry((Registry<?>)holder.value())));
+            .forEach(holder -> jsonObject.add(holder.key().identifier().toString(), dumpRegistry((Registry<?>)holder.value())));
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("registries.json");
         return DataProvider.saveStable(output, jsonObject, path);
     }
@@ -32,8 +32,8 @@ public class RegistryDumpReport implements DataProvider {
     private static <T> JsonElement dumpRegistry(Registry<T> registry) {
         JsonObject jsonObject = new JsonObject();
         if (registry instanceof DefaultedRegistry) {
-            ResourceLocation resourceLocation = ((DefaultedRegistry)registry).getDefaultKey();
-            jsonObject.addProperty("default", resourceLocation.toString());
+            Identifier identifier = ((DefaultedRegistry)registry).getDefaultKey();
+            jsonObject.addProperty("default", identifier.toString());
         }
 
         int i = BuiltInRegistries.REGISTRY.getId(registry);
@@ -44,7 +44,7 @@ public class RegistryDumpReport implements DataProvider {
             int ix = registry.getId(object);
             JsonObject jsonObject2x = new JsonObject();
             jsonObject2x.addProperty("protocol_id", ix);
-            jsonObject2.add(holder.key().location().toString(), jsonObject2x);
+            jsonObject2.add(holder.key().identifier().toString(), jsonObject2x);
         });
         jsonObject.add("entries", jsonObject2);
         return jsonObject;

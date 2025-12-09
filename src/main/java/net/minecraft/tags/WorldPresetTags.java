@@ -1,7 +1,7 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 
 public class WorldPresetTags {
@@ -12,7 +12,7 @@ public class WorldPresetTags {
     }
 
     private static TagKey<WorldPreset> create(String name) {
-        return TagKey.create(Registries.WORLD_PRESET, ResourceLocation.withDefaultNamespace(name));
+        return TagKey.create(Registries.WORLD_PRESET, Identifier.withDefaultNamespace(name));
     }
 }
 

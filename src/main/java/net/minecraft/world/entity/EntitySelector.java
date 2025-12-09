@@ -44,7 +44,7 @@ public final class EntitySelector {
 
     public static Predicate<Entity> withinDistance(double x, double y, double z, double range) {
         double d = range * range;
-        return entity -> entity != null && entity.distanceToSqr(x, y, z) <= d;
+        return entity -> entity.distanceToSqr(x, y, z) <= d;
     }
 
     public static Predicate<Entity> pushableBy(Entity entity) {

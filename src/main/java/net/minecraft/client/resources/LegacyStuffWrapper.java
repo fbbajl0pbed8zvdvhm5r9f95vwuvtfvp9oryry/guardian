@@ -5,13 +5,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class LegacyStuffWrapper {
     @Deprecated
-    public static int[] getPixels(ResourceManager manager, ResourceLocation location) throws IOException {
+    public static int[] getPixels(ResourceManager manager, Identifier location) throws IOException {
         try (
             InputStream inputStream = manager.open(location);
             NativeImage nativeImage = NativeImage.read(inputStream);

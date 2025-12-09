@@ -35,7 +35,7 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
         this.z = this.zo;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.2F);
         this.hasPhysics = false;
-        this.lifetime = (int)(Math.random() * 5.0) + 25;
+        this.lifetime = (int)(this.random.nextFloat() * 5.0F) + 25;
         this.startColor = startColor;
         this.endColor = endColor;
     }
@@ -67,7 +67,7 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
             this.x = this.xStart + this.xd * g;
             this.y = this.yStart + this.yd * g;
             this.z = this.zStart + this.zd * g;
-            int i = ARGB.lerp(f, this.startColor, this.endColor);
+            int i = ARGB.srgbLerp(f, this.startColor, this.endColor);
             this.setColor(ARGB.red(i) / 255.0F, ARGB.green(i) / 255.0F, ARGB.blue(i) / 255.0F);
             this.setAlpha(ARGB.alpha(i) / 255.0F);
         }

@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -41,6 +40,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher implements ResourceManagerReloadListener {
@@ -51,8 +51,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     private Map<PlayerModelType, AvatarRenderer<AbstractClientPlayer>> playerRenderers = Map.of();
     private Map<PlayerModelType, AvatarRenderer<ClientMannequin>> mannequinRenderers = Map.of();
     public final TextureManager textureManager;
-    @Nullable
-    public Camera camera;
+    public @Nullable Camera camera;
     public Entity crosshairPickEntity;
     private final ItemModelResolver itemModelResolver;
     private final MapRenderer mapRenderer;
@@ -73,7 +72,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         Minecraft minecraft,
         TextureManager textureManager,
         ItemModelResolver itemModelResolver,
-        ItemRenderer itemRenderer,
         MapRenderer mapRenderer,
         BlockRenderDispatcher blockRenderDispatcher,
         AtlasManager atlasManager,
@@ -88,7 +86,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
         this.playerSkinRenderCache = playerSkinRenderCache;
-        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemRenderer, itemModelResolver);
+        this.itemInHandRenderer = new ItemInHandRenderer(minecraft, this, itemModelResolver);
         this.blockRenderDispatcher = blockRenderDispatcher;
         this.font = font;
         this.options = options;
@@ -180,10 +178,6 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
                 poseStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
             }
 
-            if (renderState.hitboxesRenderState != null) {
-                nodeCollector.submitHitbox(poseStack, renderState, renderState.hitboxesRenderState);
-            }
-
             poseStack.popPose();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering entity in world");
@@ -205,7 +199,7 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
     }
 
     public double distanceToSqr(Entity entity) {
-        return this.camera.getPosition().distanceToSqr(entity.position());
+        return this.camera.position().distanceToSqr(entity.position());
     }
 
     public ItemInHandRenderer getItemInHandRenderer() {

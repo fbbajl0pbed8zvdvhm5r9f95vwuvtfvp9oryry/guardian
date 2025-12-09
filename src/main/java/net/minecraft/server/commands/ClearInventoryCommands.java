@@ -27,7 +27,7 @@ public class ClearInventoryCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("clear")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(
                     commandContext -> clearUnlimited(
                         commandContext.getSource(), Collections.singleton(commandContext.getSource().getPlayerOrException()), itemStack -> true

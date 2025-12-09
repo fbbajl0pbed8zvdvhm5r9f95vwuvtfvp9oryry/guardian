@@ -4,22 +4,23 @@ import com.google.common.collect.Lists;
 import com.google.common.math.DoubleMath;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public abstract class VoxelShape {
     protected final DiscreteVoxelShape shape;
-    @Nullable
-    private VoxelShape[] faces;
+    private @Nullable VoxelShape @Nullable [] faces;
 
     protected VoxelShape(DiscreteVoxelShape shape) {
         this.shape = shape;
@@ -159,8 +160,7 @@ public abstract class VoxelShape {
         return Mth.binarySearch(0, this.shape.getSize(axis) + 1, value -> position < this.get(axis, value)) - 1;
     }
 
-    @Nullable
-    public BlockHitResult clip(Vec3 startVec, Vec3 endVec, BlockPos pos) {
+    public @Nullable BlockHitResult clip(Vec3 startVec, Vec3 endVec, BlockPos pos) {
         if (this.isEmpty()) {
             return null;
         }
@@ -186,16 +186,17 @@ public abstract class VoxelShape {
             return Optional.empty();
         }
 
-        Vec3[] vec3s = new Vec3[1];
-        this.forAllBoxes((x1, y1, z1, x2, y2, z2) -> {
-            double d = Mth.clamp(point.x(), x1, x2);
-            double e = Mth.clamp(point.y(), y1, y2);
-            double f = Mth.clamp(point.z(), z1, z2);
-            if (vec3s[0] == null || point.distanceToSqr(d, e, f) < point.distanceToSqr(vec3s[0])) {
-                vec3s[0] = new Vec3(d, e, f);
+        MutableObject<Vec3> mutableObject = new MutableObject<>();
+        this.forAllBoxes((d, e, f, g, h, i) -> {
+            double j = Mth.clamp(point.x(), d, g);
+            double k = Mth.clamp(point.y(), e, h);
+            double l = Mth.clamp(point.z(), f, i);
+            Vec3 vec32 = mutableObject.get();
+            if (vec32 == null || point.distanceToSqr(j, k, l) < point.distanceToSqr(vec32)) {
+                mutableObject.setValue(new Vec3(j, k, l));
             }
         });
-        return Optional.of(vec3s[0]);
+        return Optional.of(Objects.requireNonNull(mutableObject.get()));
     }
 
     /**

@@ -1,15 +1,14 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Octree;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.phys.AABB;
@@ -24,54 +23,26 @@ public class OctreeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         Octree octree = this.minecraft.levelRenderer.getSectionOcclusionGraph().getOctree();
         MutableInt mutableInt = new MutableInt(0);
-        octree.visitNodes(
-            (node, isLeafNode, recursionDepth, isNearby) -> this.renderNode(
-                node, poseStack, bufferSource, camX, camY, camZ, recursionDepth, isLeafNode, mutableInt, isNearby
-            ),
-            frustum,
-            32
-        );
+        octree.visitNodes((node, bl, i, bl2) -> this.renderNode(node, i, bl, mutableInt, bl2), frustum, 32);
     }
 
-    private void renderNode(
-        Octree.Node node,
-        PoseStack poseStack,
-        MultiBufferSource bufferSource,
-        double camX,
-        double camY,
-        double camZ,
-        int recursionDepth,
-        boolean isLeafNode,
-        MutableInt nodesRendered,
-        boolean isNearby
-    ) {
+    private void renderNode(Octree.Node node, int recursionDepth, boolean isLeafNode, MutableInt nodesRendered, boolean isNearby) {
         AABB aABB = node.getAABB();
         double d = aABB.getXsize();
         long l = Math.round(d / 16.0);
         if (l == 1L) {
             nodesRendered.add(1);
-            double e = aABB.getCenter().x;
-            double f = aABB.getCenter().y;
-            double g = aABB.getCenter().z;
             int i = isNearby ? -16711936 : -1;
-            DebugRenderer.renderFloatingText(poseStack, bufferSource, String.valueOf(nodesRendered.getValue()), e, f, g, i, 0.3F);
+            Gizmos.billboardText(String.valueOf(nodesRendered.intValue()), aABB.getCenter(), TextGizmo.Style.forColorAndCentered(i).withScale(4.8F));
         }
 
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
         long m = l + 5L;
-        ShapeRenderer.renderLineBox(
-            poseStack.last(),
-            vertexConsumer,
-            aABB.deflate(0.1 * recursionDepth).move(-camX, -camY, -camZ),
-            getColorComponent(m, 0.3F),
-            getColorComponent(m, 0.8F),
-            getColorComponent(m, 0.5F),
-            isLeafNode ? 0.4F : 1.0F
+        Gizmos.cuboid(
+            aABB.deflate(0.1 * recursionDepth),
+            GizmoStyle.stroke(ARGB.colorFromFloat(isLeafNode ? 0.4F : 1.0F, getColorComponent(m, 0.3F), getColorComponent(m, 0.8F), getColorComponent(m, 0.5F)))
         );
     }
 

@@ -5,7 +5,6 @@ import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -18,6 +17,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.network.FilteredText;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -29,6 +29,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SignBlockEntity extends BlockEntity {
@@ -36,8 +37,7 @@ public class SignBlockEntity extends BlockEntity {
     private static final int MAX_TEXT_LINE_WIDTH = 90;
     private static final int TEXT_LINE_HEIGHT = 10;
     private static final boolean DEFAULT_IS_WAXED = false;
-    @Nullable
-    private UUID playerWhoMayEdit;
+    private @Nullable UUID playerWhoMayEdit;
     private SignText frontText;
     private SignText backText;
     private boolean isWaxed = false;
@@ -215,7 +215,9 @@ public class SignBlockEntity extends BlockEntity {
     private static CommandSourceStack createCommandSourceStack(@Nullable Player player, ServerLevel level, BlockPos pos) {
         String string = player == null ? "Sign" : player.getPlainTextName();
         Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
-        return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, level, 2, string, component, level.getServer(), player);
+        return new CommandSourceStack(
+            CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, level, LevelBasedPermissionSet.GAMEMASTER, string, component, level.getServer(), player
+        );
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -231,8 +233,7 @@ public class SignBlockEntity extends BlockEntity {
         this.playerWhoMayEdit = playWhoMayEdit;
     }
 
-    @Nullable
-    public UUID getPlayerWhoMayEdit() {
+    public @Nullable UUID getPlayerWhoMayEdit() {
         return this.playerWhoMayEdit;
     }
 
@@ -257,7 +258,7 @@ public class SignBlockEntity extends BlockEntity {
 
     public boolean playerIsTooFarAwayToEdit(UUID uuid) {
         Player player = this.level.getPlayerByUUID(uuid);
-        return player == null || !player.canInteractWithBlock(this.getBlockPos(), 4.0);
+        return player == null || !player.isWithinBlockInteractionRange(this.getBlockPos(), 4.0);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, SignBlockEntity sign) {

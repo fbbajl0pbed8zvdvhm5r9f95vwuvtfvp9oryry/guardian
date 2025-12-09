@@ -21,6 +21,7 @@ public class VanillaEnchantmentTagsProvider extends EnchantmentTagsProvider {
             Enchantments.CHANNELING,
             Enchantments.WIND_BURST,
             Enchantments.FROST_WALKER,
+            Enchantments.LUNGE,
             Enchantments.SHARPNESS,
             Enchantments.SMITE,
             Enchantments.BANE_OF_ARTHROPODS,
@@ -113,7 +114,8 @@ public class VanillaEnchantmentTagsProvider extends EnchantmentTagsProvider {
                 Enchantments.QUICK_CHARGE,
                 Enchantments.PIERCING,
                 Enchantments.DENSITY,
-                Enchantments.BREACH
+                Enchantments.BREACH,
+                Enchantments.LUNGE
             );
         this.tag(EnchantmentTags.DOUBLE_TRADE_PRICE).addTag(EnchantmentTags.TREASURE);
         this.tag(EnchantmentTags.IN_ENCHANTING_TABLE).addTag(EnchantmentTags.NON_TREASURE);

@@ -18,13 +18,12 @@ import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.ARGB;
@@ -34,18 +33,19 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CloudRenderer extends SimplePreparableReloadListener<Optional<CloudRenderer.TextureData>> implements AutoCloseable {
     private static final int FLAG_INSIDE_FACE = 16;
     private static final int FLAG_USE_TOP_COLOR = 32;
-    private static final int MAX_RADIUS_CHUNKS = 128;
     private static final float CELL_SIZE_IN_BLOCKS = 12.0F;
+    private static final int TICKS_PER_CELL = 400;
+    private static final float BLOCKS_PER_SECOND = 0.6F;
     private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec3().putVec3().get();
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/clouds.png");
-    private static final float BLOCKS_PER_SECOND = 0.6F;
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/environment/clouds.png");
     private static final long EMPTY_CELL = 0L;
     private static final int COLOR_OFFSET = 4;
     private static final int NORTH_OFFSET = 3;
@@ -56,15 +56,11 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     private int prevCellX = Integer.MIN_VALUE;
     private int prevCellZ = Integer.MIN_VALUE;
     private CloudRenderer.RelativeCameraPos prevRelativeCameraPos = CloudRenderer.RelativeCameraPos.INSIDE_CLOUDS;
-    @Nullable
-    private CloudStatus prevType;
-    @Nullable
-    private CloudRenderer.TextureData texture;
+    private @Nullable CloudStatus prevType;
+    private CloudRenderer.@Nullable TextureData texture;
     private int quadCount = 0;
-    private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
     private final MappableRingBuffer ubo = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
-    @Nullable
-    private MappableRingBuffer utb;
+    private @Nullable MappableRingBuffer utb;
 
     protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         try (
@@ -133,9 +129,9 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
         return (cellData >> 0 & 1L) != 0L;
     }
 
-    public void render(int cloudColor, CloudStatus cloudStatus, float height, Vec3 cameraPosition, float ticks) {
+    public void render(int color, CloudStatus status, float height, Vec3 cameraPosition, long ticks, float partialTick) {
         if (this.texture != null) {
-            int i = Math.min(Minecraft.getInstance().options.cloudRange().get(), 128) * 16;
+            int i = Minecraft.getInstance().options.cloudRange().get() * 16;
             int j = Mth.ceil(i / 12.0F);
             int k = getSizeForCloudDistance(j);
             if (this.utb == null || this.utb.currentBuffer().size() != k) {
@@ -157,46 +153,40 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                 relativeCameraPos = CloudRenderer.RelativeCameraPos.INSIDE_CLOUDS;
             }
 
-            double d = cameraPosition.x + ticks * 0.030000001F;
+            float h = (float)(ticks % (this.texture.width * 400L)) + partialTick;
+            double d = cameraPosition.x + h * 0.030000001F;
             double e = cameraPosition.z + 3.96F;
-            double h = this.texture.width * 12.0;
-            double l = this.texture.height * 12.0;
-            d -= Mth.floor(d / h) * h;
-            e -= Mth.floor(e / l) * l;
-            int m = Mth.floor(d / 12.0);
-            int n = Mth.floor(e / 12.0);
-            float o = (float)(d - m * 12.0F);
-            float p = (float)(e - n * 12.0F);
-            boolean bl = cloudStatus == CloudStatus.FANCY;
+            double l = this.texture.width * 12.0;
+            double m = this.texture.height * 12.0;
+            d -= Mth.floor(d / l) * l;
+            e -= Mth.floor(e / m) * m;
+            int n = Mth.floor(d / 12.0);
+            int o = Mth.floor(e / 12.0);
+            float p = (float)(d - n * 12.0F);
+            float q = (float)(e - o * 12.0F);
+            boolean bl = status == CloudStatus.FANCY;
             RenderPipeline renderPipeline = bl ? RenderPipelines.CLOUDS : RenderPipelines.FLAT_CLOUDS;
-            if (this.needsRebuild
-                || m != this.prevCellX
-                || n != this.prevCellZ
-                || relativeCameraPos != this.prevRelativeCameraPos
-                || cloudStatus != this.prevType) {
+            if (this.needsRebuild || n != this.prevCellX || o != this.prevCellZ || relativeCameraPos != this.prevRelativeCameraPos || status != this.prevType) {
                 this.needsRebuild = false;
-                this.prevCellX = m;
-                this.prevCellZ = n;
+                this.prevCellX = n;
+                this.prevCellZ = o;
                 this.prevRelativeCameraPos = relativeCameraPos;
-                this.prevType = cloudStatus;
+                this.prevType = status;
                 this.utb.rotate();
 
                 try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.utb.currentBuffer(), false, true)) {
-                    this.buildMesh(relativeCameraPos, mappedView.data(), m, n, bl, j);
+                    this.buildMesh(relativeCameraPos, mappedView.data(), n, o, bl, j);
                     this.quadCount = mappedView.data().position() / 3;
                 }
             }
 
             if (this.quadCount != 0) {
                 try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.ubo.currentBuffer(), false, true)) {
-                    Std140Builder.intoBuffer(mappedView2.data())
-                        .putVec4(ARGB.redFloat(cloudColor), ARGB.greenFloat(cloudColor), ARGB.blueFloat(cloudColor), 1.0F)
-                        .putVec3(-o, f, -p)
-                        .putVec3(12.0F, 4.0F, 12.0F);
+                    Std140Builder.intoBuffer(mappedView2.data()).putVec4(ARGB.vector4fFromARGB32(color)).putVec3(-p, f, -q).putVec3(12.0F, 4.0F, 12.0F);
                 }
 
                 GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                    .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+                    .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
                 RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
                 RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getCloudsTarget();
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);

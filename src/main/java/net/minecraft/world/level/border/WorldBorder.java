@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -21,10 +20,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class WorldBorder extends SavedData {
     public static final double MAX_SIZE = 5.999997E7F;
     public static final double MAX_CENTER_COORDINATE = 2.9999984E7;
-    public static final Codec<WorldBorder> CODEC = WorldBorder.Settings.CODEC.xmap(WorldBorder.Settings::toWorldBorder, WorldBorder.Settings::new);
-    public static final SavedDataType<WorldBorder> TYPE = new SavedDataType<>(
-        "world_border", context -> WorldBorder.Settings.DEFAULT.toWorldBorder(), context -> CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER
-    );
+    public static final Codec<WorldBorder> CODEC = WorldBorder.Settings.CODEC.xmap(WorldBorder::new, WorldBorder.Settings::new);
+    public static final SavedDataType<WorldBorder> TYPE = new SavedDataType<>("world_border", WorldBorder::new, CODEC, DataFixTypes.SAVED_DATA_WORLD_BORDER);
+    private final WorldBorder.Settings settings;
+    private boolean initialized;
     private final List<BorderChangeListener> listeners = Lists.newArrayList();
     double damagePerBlock = 0.2;
     double safeZone = 5.0;
@@ -34,6 +33,14 @@ public class WorldBorder extends SavedData {
     double centerZ;
     int absoluteMaxSize = 29999984;
     WorldBorder.BorderExtent extent = new WorldBorder.StaticBorderExtent(5.999997E7F);
+
+    public WorldBorder() {
+        this(WorldBorder.Settings.DEFAULT);
+    }
+
+    public WorldBorder(WorldBorder.Settings settings) {
+        this.settings = settings;
+    }
 
     public boolean isWithinBounds(BlockPos pos) {
         return this.isWithinBounds(pos.getX(), pos.getZ());
@@ -111,19 +118,35 @@ public class WorldBorder extends SavedData {
     }
 
     public double getMinX() {
-        return this.extent.getMinX();
+        return this.getMinX(0.0F);
+    }
+
+    public double getMinX(float partialTick) {
+        return this.extent.getMinX(partialTick);
     }
 
     public double getMinZ() {
-        return this.extent.getMinZ();
+        return this.getMinZ(0.0F);
+    }
+
+    public double getMinZ(float partialTick) {
+        return this.extent.getMinZ(partialTick);
     }
 
     public double getMaxX() {
-        return this.extent.getMaxX();
+        return this.getMaxX(0.0F);
+    }
+
+    public double getMaxX(float partialTick) {
+        return this.extent.getMaxX(partialTick);
     }
 
     public double getMaxZ() {
-        return this.extent.getMaxZ();
+        return this.getMaxZ(0.0F);
+    }
+
+    public double getMaxZ(float partialTick) {
+        return this.extent.getMaxZ(partialTick);
     }
 
     public double getCenterX() {
@@ -166,12 +189,12 @@ public class WorldBorder extends SavedData {
         }
     }
 
-    public void lerpSizeBetween(double oldSize, double newSize, long time) {
-        this.extent = oldSize == newSize ? new WorldBorder.StaticBorderExtent(newSize) : new WorldBorder.MovingBorderExtent(oldSize, newSize, time);
+    public void lerpSizeBetween(double from, double to, long duration, long begin) {
+        this.extent = from == to ? new WorldBorder.StaticBorderExtent(to) : new WorldBorder.MovingBorderExtent(from, to, duration, begin);
         this.setDirty();
 
         for (BorderChangeListener borderChangeListener : this.getListeners()) {
-            borderChangeListener.onLerpSize(this, oldSize, newSize, time);
+            borderChangeListener.onLerpSize(this, from, to, duration, begin);
         }
     }
 
@@ -256,27 +279,31 @@ public class WorldBorder extends SavedData {
         this.extent = this.extent.update();
     }
 
-    public void applySettings(WorldBorder.Settings serializer) {
-        this.setCenter(serializer.centerX(), serializer.centerZ());
-        this.setDamagePerBlock(serializer.damagePerBlock());
-        this.setSafeZone(serializer.safeZone());
-        this.setWarningBlocks(serializer.warningBlocks());
-        this.setWarningTime(serializer.warningTime());
-        if (serializer.lerpTime() > 0L) {
-            this.lerpSizeBetween(serializer.size(), serializer.lerpTarget(), serializer.lerpTime());
-        } else {
-            this.setSize(serializer.size());
+    public void applyInitialSettings(long lerpBegin) {
+        if (!this.initialized) {
+            this.setCenter(this.settings.centerX(), this.settings.centerZ());
+            this.setDamagePerBlock(this.settings.damagePerBlock());
+            this.setSafeZone(this.settings.safeZone());
+            this.setWarningBlocks(this.settings.warningBlocks());
+            this.setWarningTime(this.settings.warningTime());
+            if (this.settings.lerpTime() > 0L) {
+                this.lerpSizeBetween(this.settings.size(), this.settings.lerpTarget(), this.settings.lerpTime(), lerpBegin);
+            } else {
+                this.setSize(this.settings.size());
+            }
+
+            this.initialized = true;
         }
     }
 
     interface BorderExtent {
-        double getMinX();
+        double getMinX(float partialTick);
 
-        double getMaxX();
+        double getMaxX(float partialTick);
 
-        double getMinZ();
+        double getMinZ(float partialTick);
 
-        double getMaxZ();
+        double getMaxZ(float partialTick);
 
         double getSize();
 
@@ -303,38 +330,69 @@ public class WorldBorder extends SavedData {
         private final long lerpEnd;
         private final long lerpBegin;
         private final double lerpDuration;
+        private long lerpProgress;
+        private double size;
+        private double previousSize;
 
-        MovingBorderExtent(final double from, final double to, final long lerpDuration) {
+        MovingBorderExtent(final double from, final double to, final long lerpDuration, final long lerpBegin) {
             this.from = from;
             this.to = to;
             this.lerpDuration = lerpDuration;
-            this.lerpBegin = Util.getMillis();
+            this.lerpProgress = lerpDuration;
+            this.lerpBegin = lerpBegin;
             this.lerpEnd = this.lerpBegin + lerpDuration;
+            double d = this.calculateSize();
+            this.size = d;
+            this.previousSize = d;
         }
 
         @Override
-        public double getMinX() {
-            return Mth.clamp(WorldBorder.this.getCenterX() - this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
+        public double getMinX(float partialTick) {
+            return Mth.clamp(
+                WorldBorder.this.getCenterX() - Mth.lerp(partialTick, this.getPreviousSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.absoluteMaxSize,
+                WorldBorder.this.absoluteMaxSize
+            );
         }
 
         @Override
-        public double getMinZ() {
-            return Mth.clamp(WorldBorder.this.getCenterZ() - this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
+        public double getMinZ(float partialTick) {
+            return Mth.clamp(
+                WorldBorder.this.getCenterZ() - Mth.lerp(partialTick, this.getPreviousSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.absoluteMaxSize,
+                WorldBorder.this.absoluteMaxSize
+            );
         }
 
         @Override
-        public double getMaxX() {
-            return Mth.clamp(WorldBorder.this.getCenterX() + this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
+        public double getMaxX(float partialTick) {
+            return Mth.clamp(
+                WorldBorder.this.getCenterX() + Mth.lerp(partialTick, this.getPreviousSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.absoluteMaxSize,
+                WorldBorder.this.absoluteMaxSize
+            );
         }
 
         @Override
-        public double getMaxZ() {
-            return Mth.clamp(WorldBorder.this.getCenterZ() + this.getSize() / 2.0, -WorldBorder.this.absoluteMaxSize, WorldBorder.this.absoluteMaxSize);
+        public double getMaxZ(float partialTick) {
+            return Mth.clamp(
+                WorldBorder.this.getCenterZ() + Mth.lerp(partialTick, this.getPreviousSize(), this.getSize()) / 2.0,
+                -WorldBorder.this.absoluteMaxSize,
+                WorldBorder.this.absoluteMaxSize
+            );
         }
 
         @Override
         public double getSize() {
-            double d = (Util.getMillis() - this.lerpBegin) / this.lerpDuration;
+            return this.size;
+        }
+
+        public double getPreviousSize() {
+            return this.previousSize;
+        }
+
+        private double calculateSize() {
+            double d = (this.lerpDuration - this.lerpProgress) / this.lerpDuration;
             return d < 1.0 ? Mth.lerp(d, this.from, this.to) : this.to;
         }
 
@@ -345,7 +403,7 @@ public class WorldBorder extends SavedData {
 
         @Override
         public long getLerpTime() {
-            return this.lerpEnd - Util.getMillis();
+            return this.lerpProgress;
         }
 
         @Override
@@ -368,7 +426,10 @@ public class WorldBorder extends SavedData {
 
         @Override
         public WorldBorder.BorderExtent update() {
-            if (this.getLerpTime() <= 0L) {
+            this.lerpProgress--;
+            this.previousSize = this.size;
+            this.size = this.calculateSize();
+            if (this.lerpProgress <= 0L) {
                 WorldBorder.this.setDirty();
                 return WorldBorder.this.new StaticBorderExtent(this.to);
             } else {
@@ -381,12 +442,12 @@ public class WorldBorder extends SavedData {
             return Shapes.join(
                 Shapes.INFINITY,
                 Shapes.box(
-                    Math.floor(this.getMinX()),
+                    Math.floor(this.getMinX(0.0F)),
                     Double.NEGATIVE_INFINITY,
-                    Math.floor(this.getMinZ()),
-                    Math.ceil(this.getMaxX()),
+                    Math.floor(this.getMinZ(0.0F)),
+                    Math.ceil(this.getMaxX(0.0F)),
                     Double.POSITIVE_INFINITY,
-                    Math.ceil(this.getMaxZ())
+                    Math.ceil(this.getMaxZ(0.0F))
                 ),
                 BooleanOp.ONLY_FIRST
             );
@@ -404,7 +465,7 @@ public class WorldBorder extends SavedData {
         long lerpTime,
         double lerpTarget
     ) {
-        public static final WorldBorder.Settings DEFAULT = new WorldBorder.Settings(0.0, 0.0, 0.2, 5.0, 5, 15, 5.999997E7F, 0L, 0.0);
+        public static final WorldBorder.Settings DEFAULT = new WorldBorder.Settings(0.0, 0.0, 0.2, 5.0, 5, 300, 5.999997E7F, 0L, 0.0);
         public static final Codec<WorldBorder.Settings> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.doubleRange(-2.9999984E7, 2.9999984E7).fieldOf("center_x").forGetter(WorldBorder.Settings::centerX),
@@ -433,12 +494,6 @@ public class WorldBorder extends SavedData {
                 border.extent.getLerpTarget()
             );
         }
-
-        public WorldBorder toWorldBorder() {
-            WorldBorder worldBorder = new WorldBorder();
-            worldBorder.applySettings(this);
-            return worldBorder;
-        }
     }
 
     class StaticBorderExtent implements WorldBorder.BorderExtent {
@@ -455,22 +510,22 @@ public class WorldBorder extends SavedData {
         }
 
         @Override
-        public double getMinX() {
+        public double getMinX(float partialTick) {
             return this.minX;
         }
 
         @Override
-        public double getMaxX() {
+        public double getMaxX(float partialTick) {
             return this.maxX;
         }
 
         @Override
-        public double getMinZ() {
+        public double getMinZ(float partialTick) {
             return this.minZ;
         }
 
         @Override
-        public double getMaxZ() {
+        public double getMaxZ(float partialTick) {
             return this.maxZ;
         }
 
@@ -507,12 +562,12 @@ public class WorldBorder extends SavedData {
             this.shape = Shapes.join(
                 Shapes.INFINITY,
                 Shapes.box(
-                    Math.floor(this.getMinX()),
+                    Math.floor(this.getMinX(0.0F)),
                     Double.NEGATIVE_INFINITY,
-                    Math.floor(this.getMinZ()),
-                    Math.ceil(this.getMaxX()),
+                    Math.floor(this.getMinZ(0.0F)),
+                    Math.ceil(this.getMaxX(0.0F)),
                     Double.POSITIVE_INFINITY,
-                    Math.ceil(this.getMaxZ())
+                    Math.ceil(this.getMaxZ(0.0F))
                 ),
                 BooleanOp.ONLY_FIRST
             );

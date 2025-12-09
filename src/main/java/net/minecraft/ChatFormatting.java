@@ -10,9 +10,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public enum ChatFormatting implements StringRepresentable {
     BLACK("BLACK", '0', 0, 0),
@@ -59,14 +59,13 @@ public enum ChatFormatting implements StringRepresentable {
      * The numerical index that represents this color
      */
     private final int id;
-    @Nullable
-    private final Integer color;
+    private final @Nullable Integer color;
 
     private static String cleanName(String string) {
         return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    ChatFormatting(final String name, final char code, final int id, @Nullable final Integer color) {
+    ChatFormatting(final String name, final char code, final int id, final @Nullable Integer color) {
         this(name, code, false, id, color);
     }
 
@@ -74,7 +73,7 @@ public enum ChatFormatting implements StringRepresentable {
         this(name, code, isFormat, -1, null);
     }
 
-    ChatFormatting(final String name, final char code, final boolean isFormat, final int id, @Nullable final Integer color) {
+    ChatFormatting(final String name, final char code, final boolean isFormat, final int id, final @Nullable Integer color) {
         this.name = name;
         this.code = code;
         this.isFormat = isFormat;
@@ -108,8 +107,7 @@ public enum ChatFormatting implements StringRepresentable {
         return !this.isFormat && this != RESET;
     }
 
-    @Nullable
-    public Integer getColor() {
+    public @Nullable Integer getColor() {
         return this.color;
     }
 
@@ -128,25 +126,22 @@ public enum ChatFormatting implements StringRepresentable {
     /**
      * Returns a copy of the given string, with formatting codes stripped away.
      */
-    @Nullable
     @Contract("!null->!null;_->_")
-    public static String stripFormatting(@Nullable String text) {
+    public static @Nullable String stripFormatting(@Nullable String text) {
         return text == null ? null : STRIP_FORMATTING_PATTERN.matcher(text).replaceAll("");
     }
 
     /**
      * Gets a value by its friendly name null if the given name does not map to a defined value.
      */
-    @Nullable
-    public static ChatFormatting getByName(@Nullable String friendlyName) {
+    public static @Nullable ChatFormatting getByName(@Nullable String friendlyName) {
         return friendlyName == null ? null : FORMATTING_BY_NAME.get(cleanName(friendlyName));
     }
 
     /**
      * Get a TextFormatting from its color index
      */
-    @Nullable
-    public static ChatFormatting getById(int index) {
+    public static @Nullable ChatFormatting getById(int index) {
         if (index < 0) {
             return RESET;
         }
@@ -160,8 +155,7 @@ public enum ChatFormatting implements StringRepresentable {
         return null;
     }
 
-    @Nullable
-    public static ChatFormatting getByCode(char formattingCode) {
+    public static @Nullable ChatFormatting getByCode(char formattingCode) {
         char c = Character.toLowerCase(formattingCode);
 
         for (ChatFormatting chatFormatting : values()) {

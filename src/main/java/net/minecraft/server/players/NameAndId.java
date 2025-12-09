@@ -5,8 +5,8 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
+import org.jspecify.annotations.Nullable;
 
 public record NameAndId(UUID id, String name) {
     public static final Codec<NameAndId> CODEC = RecordCodecBuilder.create(
@@ -22,8 +22,7 @@ public record NameAndId(UUID id, String name) {
         this(nameAndId.id(), nameAndId.name());
     }
 
-    @Nullable
-    public static NameAndId fromJson(JsonObject json) {
+    public static @Nullable NameAndId fromJson(JsonObject json) {
         if (json.has("uuid") && json.has("name")) {
             String string = json.get("uuid").getAsString();
 

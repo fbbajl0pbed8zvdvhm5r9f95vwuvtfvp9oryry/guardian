@@ -10,13 +10,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
+import org.jspecify.annotations.Nullable;
 
 public final class DataComponentPatch {
     public static final DataComponentPatch EMPTY = new DataComponentPatch(Reference2ObjectMaps.emptyMap());
@@ -156,8 +156,7 @@ public final class DataComponentPatch {
         return new DataComponentPatch.Builder();
     }
 
-    @Nullable
-    public <T> Optional<? extends T> get(DataComponentType<? extends T> component) {
+    public <T> @Nullable Optional<? extends T> get(DataComponentType<? extends T> component) {
         return (Optional<? extends T>)this.map.get(component);
     }
 
@@ -281,22 +280,22 @@ public final class DataComponentPatch {
                         str = str.substring("!".length());
                     }
 
-                    ResourceLocation resourceLocation = ResourceLocation.tryParse(str);
-                    DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(resourceLocation);
+                    Identifier identifier = Identifier.tryParse(str);
+                    DataComponentType<?> dataComponentType = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(identifier);
                     if (dataComponentType == null) {
-                        return DataResult.error(() -> "No component with type: '" + resourceLocation + "'");
+                        return DataResult.error(() -> "No component with type: '" + identifier + "'");
                     } else {
                         return dataComponentType.isTransient()
-                            ? DataResult.error(() -> "'" + resourceLocation + "' is not a persistent component")
+                            ? DataResult.error(() -> "'" + identifier + "' is not a persistent component")
                             : DataResult.success(new DataComponentPatch.PatchKey(dataComponentType, bl));
                     }
                 },
                 key -> {
                     DataComponentType<?> dataComponentType = key.type();
-                    ResourceLocation resourceLocation = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
-                    return resourceLocation == null
+                    Identifier identifier = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
+                    return identifier == null
                         ? DataResult.error(() -> "Unregistered component: " + dataComponentType)
-                        : DataResult.success(key.removed() ? "!" + resourceLocation : resourceLocation.toString());
+                        : DataResult.success(key.removed() ? "!" + identifier : identifier.toString());
                 }
             );
 

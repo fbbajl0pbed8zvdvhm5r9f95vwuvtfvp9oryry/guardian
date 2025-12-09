@@ -2,8 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
 import java.util.Optional;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -14,13 +12,14 @@ import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -43,10 +42,10 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -58,9 +57,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 public class Shulker extends AbstractGolem implements Enemy {
-    private static final ResourceLocation COVERED_ARMOR_MODIFIER_ID = ResourceLocation.withDefaultNamespace("covered");
+    private static final Identifier COVERED_ARMOR_MODIFIER_ID = Identifier.withDefaultNamespace("covered");
     private static final AttributeModifier COVERED_ARMOR_MODIFIER = new AttributeModifier(
         COVERED_ARMOR_MODIFIER_ID, 20.0, AttributeModifier.Operation.ADD_VALUE
     );
@@ -83,8 +83,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     private static final float MAX_SCALE = 3.0F;
     private float currentPeekAmountO;
     private float currentPeekAmount;
-    @Nullable
-    private BlockPos clientOldAttachPosition;
+    private @Nullable BlockPos clientOldAttachPosition;
     private int clientSideTeleportInterpolation;
     private static final float MAX_LID_OPEN = 1.0F;
 
@@ -293,9 +292,8 @@ public class Shulker extends AbstractGolem implements Enemy {
         this.yBodyRot = 0.0F;
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         this.setYRot(0.0F);
@@ -338,7 +336,7 @@ public class Shulker extends AbstractGolem implements Enemy {
             BlockPos blockPos2 = this.blockPosition();
             if (!blockPos2.equals(blockPos)) {
                 this.entityData.set(DATA_PEEK_ID, (byte)0);
-                this.hasImpulse = true;
+                this.needsSync = true;
                 if (this.level().isClientSide() && !this.isPassenger() && !blockPos2.equals(this.clientOldAttachPosition)) {
                     this.clientOldAttachPosition = blockPos;
                     this.clientSideTeleportInterpolation = 6;
@@ -350,8 +348,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
     }
 
-    @Nullable
-    protected Direction findAttachableSurface(BlockPos pos) {
+    protected @Nullable Direction findAttachableSurface(BlockPos pos) {
         for (Direction direction : Direction.values()) {
             if (this.canStayAt(pos, direction)) {
                 return direction;
@@ -546,8 +543,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     public void push(Entity entity) {
     }
 
-    @Nullable
-    public Vec3 getRenderPosition(float partialTick) {
+    public @Nullable Vec3 getRenderPosition(float partialTick) {
         if (this.clientOldAttachPosition != null && this.clientSideTeleportInterpolation > 0) {
             double d = (this.clientSideTeleportInterpolation - partialTick) / 6.0;
             d *= d;
@@ -575,15 +571,13 @@ public class Shulker extends AbstractGolem implements Enemy {
         return Optional.ofNullable(this.getColor());
     }
 
-    @Nullable
-    public DyeColor getColor() {
+    public @Nullable DyeColor getColor() {
         byte b = this.entityData.get(DATA_COLOR_ID);
         return b != 16 && b <= 15 ? DyeColor.byId(b) : null;
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> component) {
+    public <T> @Nullable T get(DataComponentType<? extends T> component) {
         return component == DataComponents.SHULKER_COLOR ? castComponentValue((DataComponentType<T>)component, this.getColor()) : super.get(component);
     }
 

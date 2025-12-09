@@ -4,7 +4,7 @@ import java.util.Optional;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ModelTemplates {
@@ -214,6 +214,7 @@ public class ModelTemplates {
     public static final ModelTemplate BUNDLE_OPEN_BACK_INVENTORY = createItem("template_bundle_open_back", "_open_back", TextureSlot.LAYER0);
     public static final ModelTemplate BOW = createItem("bow", TextureSlot.LAYER0);
     public static final ModelTemplate CROSSBOW = createItem("crossbow", TextureSlot.LAYER0);
+    public static final ModelTemplate SPEAR_IN_HAND = createItem("spear_in_hand", "_in_hand", TextureSlot.LAYER0);
     public static final ModelTemplate CANDLE = create("template_candle", TextureSlot.ALL, TextureSlot.PARTICLE);
     public static final ModelTemplate TWO_CANDLES = create("template_two_candles", TextureSlot.ALL, TextureSlot.PARTICLE);
     public static final ModelTemplate THREE_CANDLES = create("template_three_candles", TextureSlot.ALL, TextureSlot.PARTICLE);
@@ -233,19 +234,19 @@ public class ModelTemplates {
     }
 
     private static ModelTemplate create(String name, TextureSlot... requiredSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("block/" + name)), Optional.empty(), requiredSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("block/" + name)), Optional.empty(), requiredSlots);
     }
 
     private static ModelTemplate createItem(String name, TextureSlot... requiredSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("item/" + name)), Optional.empty(), requiredSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("item/" + name)), Optional.empty(), requiredSlots);
     }
 
     private static ModelTemplate createItem(String name, String suffix, TextureSlot... requiredSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("item/" + name)), Optional.of(suffix), requiredSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("item/" + name)), Optional.of(suffix), requiredSlots);
     }
 
     private static ModelTemplate create(String name, String suffix, TextureSlot... requiredSlots) {
-        return new ModelTemplate(Optional.of(ResourceLocation.withDefaultNamespace("block/" + name)), Optional.of(suffix), requiredSlots);
+        return new ModelTemplate(Optional.of(Identifier.withDefaultNamespace("block/" + name)), Optional.of(suffix), requiredSlots);
     }
 }
 

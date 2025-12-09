@@ -8,12 +8,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -87,7 +87,7 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     }
 
     public static SetAttributesFunction.ModifierBuilder modifier(
-        ResourceLocation id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount
+        Identifier id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount
     ) {
         return new SetAttributesFunction.ModifierBuilder(id, attribute, operation, amount);
     }
@@ -123,13 +123,11 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         }
     }
 
-    record Modifier(
-        ResourceLocation id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount, List<EquipmentSlotGroup> slots
-    ) {
+    record Modifier(Identifier id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount, List<EquipmentSlotGroup> slots) {
         private static final Codec<List<EquipmentSlotGroup>> SLOTS_CODEC = ExtraCodecs.nonEmptyList(ExtraCodecs.compactListCodec(EquipmentSlotGroup.CODEC));
         public static final Codec<SetAttributesFunction.Modifier> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("id").forGetter(SetAttributesFunction.Modifier::id),
+                    Identifier.CODEC.fieldOf("id").forGetter(SetAttributesFunction.Modifier::id),
                     Attribute.CODEC.fieldOf("attribute").forGetter(SetAttributesFunction.Modifier::attribute),
                     AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(SetAttributesFunction.Modifier::operation),
                     NumberProviders.CODEC.fieldOf("amount").forGetter(SetAttributesFunction.Modifier::amount),
@@ -140,13 +138,13 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
     }
 
     public static class ModifierBuilder {
-        private final ResourceLocation id;
+        private final Identifier id;
         private final Holder<Attribute> attribute;
         private final AttributeModifier.Operation operation;
         private final NumberProvider amount;
         private final Set<EquipmentSlotGroup> slots = EnumSet.noneOf(EquipmentSlotGroup.class);
 
-        public ModifierBuilder(ResourceLocation id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount) {
+        public ModifierBuilder(Identifier id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount) {
             this.id = id;
             this.attribute = attribute;
             this.operation = operation;

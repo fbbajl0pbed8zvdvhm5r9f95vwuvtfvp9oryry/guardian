@@ -1,12 +1,12 @@
 package net.minecraft.world.inventory;
 
-import javax.annotation.Nullable;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     private static final int INVENTORY_SLOTS_PER_ROW = 9;
@@ -117,7 +117,9 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         return this.access
-            .evaluate((level, blockPos) -> !this.isValidBlock(level.getBlockState(blockPos)) ? false : player.canInteractWithBlock(blockPos, 4.0), true);
+            .evaluate(
+                (level, blockPos) -> !this.isValidBlock(level.getBlockState(blockPos)) ? false : player.isWithinBlockInteractionRange(blockPos, 4.0), true
+            );
     }
 
     /**

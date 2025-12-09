@@ -10,10 +10,11 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -25,53 +26,62 @@ import net.minecraft.network.chat.Component;
 @Environment(EnvType.CLIENT)
 public class VideoSettingsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("options.videoTitle");
-    private static final Component FABULOUS = Component.translatable("options.graphics.fabulous").withStyle(ChatFormatting.ITALIC);
-    private static final Component WARNING_MESSAGE = Component.translatable("options.graphics.warning.message", FABULOUS, FABULOUS);
+    private static final Component IMPROVED_TRANSPARENCY = Component.translatable("options.improvedTransparency").withStyle(ChatFormatting.ITALIC);
+    private static final Component WARNING_MESSAGE = Component.translatable("options.graphics.warning.message", IMPROVED_TRANSPARENCY, IMPROVED_TRANSPARENCY);
     private static final Component WARNING_TITLE = Component.translatable("options.graphics.warning.title").withStyle(ChatFormatting.RED);
     private static final Component BUTTON_ACCEPT = Component.translatable("options.graphics.warning.accept");
     private static final Component BUTTON_CANCEL = Component.translatable("options.graphics.warning.cancel");
+    private static final Component DISPLAY_HEADER = Component.translatable("options.video.display.header");
+    private static final Component QUALITY_HEADER = Component.translatable("options.video.quality.header");
+    private static final Component PREFERENCES_HEADER = Component.translatable("options.video.preferences.header");
     private final GpuWarnlistManager gpuWarnlistManager;
     private final int oldMipmaps;
+    private final int oldAnisotropyBit;
+    private final TextureFilteringMethod oldTextureFiltering;
 
-    private static OptionInstance<?>[] options(Options options) {
+    private static OptionInstance<?>[] qualityOptions(Options options) {
         return new OptionInstance[]{
-            options.graphicsMode(),
+            options.biomeBlendRadius(),
             options.renderDistance(),
             options.prioritizeChunkUpdates(),
             options.simulationDistance(),
             options.ambientOcclusion(),
-            options.framerateLimit(),
-            options.enableVsync(),
-            options.inactivityFpsLimit(),
-            options.guiScale(),
-            options.attackIndicator(),
-            options.gamma(),
             options.cloudStatus(),
-            options.fullscreen(),
             options.particles(),
             options.mipmapLevels(),
             options.entityShadows(),
-            options.screenEffectScale(),
             options.entityDistanceScaling(),
-            options.fovEffectScale(),
-            options.showAutosaveIndicator(),
-            options.glintSpeed(),
-            options.glintStrength(),
             options.menuBackgroundBlurriness(),
-            options.bobView(),
-            options.cloudRange()
+            options.cloudRange(),
+            options.cutoutLeaves(),
+            options.improvedTransparency(),
+            options.textureFiltering(),
+            options.maxAnisotropyBit(),
+            options.weatherRadius()
         };
+    }
+
+    private static OptionInstance<?>[] displayOptions(Options options) {
+        return new OptionInstance[]{
+            options.framerateLimit(), options.enableVsync(), options.inactivityFpsLimit(), options.guiScale(), options.fullscreen(), options.gamma()
+        };
+    }
+
+    private static OptionInstance<?>[] preferenceOptions(Options options) {
+        return new OptionInstance[]{options.showAutosaveIndicator(), options.vignette(), options.attackIndicator(), options.chunkSectionFadeInTime()};
     }
 
     public VideoSettingsScreen(Screen lastScreen, Minecraft minecraft, Options options) {
         super(lastScreen, options, TITLE);
         this.gpuWarnlistManager = minecraft.getGpuWarnlistManager();
         this.gpuWarnlistManager.resetWarnings();
-        if (options.graphicsMode().get() == GraphicsStatus.FABULOUS) {
+        if (options.improvedTransparency().get()) {
             this.gpuWarnlistManager.dismissWarning();
         }
 
         this.oldMipmaps = options.mipmapLevels().get();
+        this.oldAnisotropyBit = options.maxAnisotropyBit().get();
+        this.oldTextureFiltering = options.textureFiltering().get();
     }
 
     @Override
@@ -119,9 +129,23 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                 }
             }
         );
+        this.list.addHeader(DISPLAY_HEADER);
         this.list.addBig(optionInstance);
-        this.list.addBig(this.options.biomeBlendRadius());
-        this.list.addSmall(options(this.options));
+        this.list.addSmall(displayOptions(this.options));
+        this.list.addHeader(QUALITY_HEADER);
+        this.list.addBig(this.options.graphicsPreset());
+        this.list.addSmall(qualityOptions(this.options));
+        this.list.addHeader(PREFERENCES_HEADER);
+        this.list.addSmall(preferenceOptions(this.options));
+    }
+
+    @Override
+    public void tick() {
+        if (this.list != null && this.list.findOption(this.options.maxAnisotropyBit()) instanceof AbstractSliderButton abstractSliderButton) {
+            abstractSliderButton.active = this.options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC;
+        }
+
+        super.tick();
     }
 
     @Override
@@ -132,7 +156,9 @@ public class VideoSettingsScreen extends OptionsSubScreen {
 
     @Override
     public void removed() {
-        if (this.options.mipmapLevels().get() != this.oldMipmaps) {
+        if (this.options.mipmapLevels().get() != this.oldMipmaps
+            || this.options.maxAnisotropyBit().get() != this.oldAnisotropyBit
+            || this.options.textureFiltering().get() != this.oldTextureFiltering) {
             this.minecraft.updateMaxMipLevel(this.options.mipmapLevels().get());
             this.minecraft.delayTextureReload();
         }
@@ -167,12 +193,14 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                     .setScreen(
                         new UnsupportedGraphicsWarningScreen(
                             WARNING_TITLE, list, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, button -> {
-                                this.options.graphicsMode().set(GraphicsStatus.FABULOUS);
+                                this.options.improvedTransparency().set(true);
                                 Minecraft.getInstance().levelRenderer.allChanged();
                                 this.gpuWarnlistManager.dismissWarning();
                                 this.minecraft.setScreen(this);
                             }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, button -> {
-                                this.gpuWarnlistManager.dismissWarningAndSkipFabulous();
+                                this.gpuWarnlistManager.dismissWarning();
+                                this.options.improvedTransparency().set(false);
+                                this.updateTransparencyButton();
                                 this.minecraft.setScreen(this);
                             }))
                         )
@@ -216,6 +244,17 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             if (abstractWidget != null) {
                 CycleButton<Boolean> cycleButton = (CycleButton<Boolean>)abstractWidget;
                 cycleButton.setValue(isFullscreen);
+            }
+        }
+    }
+
+    public void updateTransparencyButton() {
+        if (this.list != null) {
+            OptionInstance<Boolean> optionInstance = this.options.improvedTransparency();
+            AbstractWidget abstractWidget = this.list.findOption(optionInstance);
+            if (abstractWidget != null) {
+                CycleButton<Boolean> cycleButton = (CycleButton<Boolean>)abstractWidget;
+                cycleButton.setValue(optionInstance.get());
             }
         }
     }

@@ -1,12 +1,13 @@
 package net.minecraft.world.level;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 public interface LevelWriter {
-    boolean setBlock(BlockPos pos, BlockState state, int flags, int recursionLeft);
+    boolean setBlock(BlockPos pos, BlockState state, @Block.UpdateFlags int flags, int recursionLeft);
 
     /**
      * Sets a block state into this world.Flags are as follows:
@@ -19,7 +20,7 @@ public interface LevelWriter {
      * 64 will signify the block is being moved.
      * Flags can be OR-ed
      */
-    default boolean setBlock(BlockPos pos, BlockState newState, int flags) {
+    default boolean setBlock(BlockPos pos, BlockState newState, @Block.UpdateFlags int flags) {
         return this.setBlock(pos, newState, flags, 512);
     }
 

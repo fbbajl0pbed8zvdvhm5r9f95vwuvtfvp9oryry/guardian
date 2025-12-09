@@ -20,17 +20,17 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.Services;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -167,18 +167,18 @@ public class SkinManager {
 
         private CompletableFuture<ClientAsset.Texture> registerTexture(MinecraftProfileTexture texture) {
             String string = Hashing.sha1().hashUnencodedChars(texture.getHash()).toString();
-            ResourceLocation resourceLocation = this.getTextureLocation(string);
+            Identifier identifier = this.getTextureLocation(string);
             Path path = this.root.resolve(string.length() > 2 ? string.substring(0, 2) : "xx").resolve(string);
-            return SkinManager.this.skinTextureDownloader.downloadAndRegisterSkin(resourceLocation, path, texture.getUrl(), this.type == Type.SKIN);
+            return SkinManager.this.skinTextureDownloader.downloadAndRegisterSkin(identifier, path, texture.getUrl(), this.type == Type.SKIN);
         }
 
-        private ResourceLocation getTextureLocation(String name) {
+        private Identifier getTextureLocation(String name) {
             String string = switch (this.type) {
                 case SKIN -> "skins";
                 case CAPE -> "capes";
                 case ELYTRA -> "elytra";
             };
-            return ResourceLocation.withDefaultNamespace(string + "/" + name);
+            return Identifier.withDefaultNamespace(string + "/" + name);
         }
     }
 }

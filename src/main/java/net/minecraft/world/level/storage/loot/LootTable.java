@@ -11,16 +11,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -39,7 +39,7 @@ public class LootTable {
         () -> RecordCodecBuilder.create(
             instance -> instance.group(
                     LootContextParamSets.CODEC.lenientOptionalFieldOf("type", DEFAULT_PARAM_SET).forGetter(lootTable -> lootTable.paramSet),
-                    ResourceLocation.CODEC.optionalFieldOf("random_sequence").forGetter(lootTable -> lootTable.randomSequence),
+                    Identifier.CODEC.optionalFieldOf("random_sequence").forGetter(lootTable -> lootTable.randomSequence),
                     LootPool.CODEC.listOf().optionalFieldOf("pools", List.of()).forGetter(lootTable -> lootTable.pools),
                     LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(lootTable -> lootTable.functions)
                 )
@@ -49,12 +49,12 @@ public class LootTable {
     public static final Codec<Holder<LootTable>> CODEC = RegistryFileCodec.create(Registries.LOOT_TABLE, DIRECT_CODEC);
     public static final LootTable EMPTY = new LootTable(LootContextParamSets.EMPTY, Optional.empty(), List.of(), List.of());
     private final ContextKeySet paramSet;
-    private final Optional<ResourceLocation> randomSequence;
+    private final Optional<Identifier> randomSequence;
     private final List<LootPool> pools;
     private final List<LootItemFunction> functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-    LootTable(ContextKeySet paramSet, Optional<ResourceLocation> randomSequence, List<LootPool> pools, List<LootItemFunction> functions) {
+    LootTable(ContextKeySet paramSet, Optional<Identifier> randomSequence, List<LootPool> pools, List<LootItemFunction> functions) {
         this.paramSet = paramSet;
         this.randomSequence = randomSequence;
         this.pools = pools;
@@ -237,7 +237,7 @@ public class LootTable {
         private final ImmutableList.Builder<LootPool> pools = ImmutableList.builder();
         private final ImmutableList.Builder<LootItemFunction> functions = ImmutableList.builder();
         private ContextKeySet paramSet = LootTable.DEFAULT_PARAM_SET;
-        private Optional<ResourceLocation> randomSequence = Optional.empty();
+        private Optional<Identifier> randomSequence = Optional.empty();
 
         public LootTable.Builder withPool(LootPool.Builder lootPool) {
             this.pools.add(lootPool.build());
@@ -249,7 +249,7 @@ public class LootTable {
             return this;
         }
 
-        public LootTable.Builder setRandomSequence(ResourceLocation randomSequence) {
+        public LootTable.Builder setRandomSequence(Identifier randomSequence) {
             this.randomSequence = Optional.of(randomSequence);
             return this;
         }

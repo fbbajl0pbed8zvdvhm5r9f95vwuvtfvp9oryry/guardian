@@ -4,8 +4,8 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import java.util.List;
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkTaskPriorityQueue {
     public static final int PRIORITY_LEVEL_COUNT = ChunkLevel.MAX_LEVEL + 2;
@@ -60,8 +60,7 @@ public class ChunkTaskPriorityQueue {
         }
     }
 
-    @Nullable
-    public ChunkTaskPriorityQueue.TasksForChunk pop() {
+    public ChunkTaskPriorityQueue.@Nullable TasksForChunk pop() {
         if (!this.hasWork()) {
             return null;
         }

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.decoration;
 
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -28,18 +27,19 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class ItemFrame extends HangingEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.ITEM_STACK);
@@ -134,7 +134,7 @@ public class ItemFrame extends HangingEntity {
             return true;
         }
 
-        if (!this.level().noCollision(this, this.getPopBox())) {
+        if (this.hasLevelCollision(this.getPopBox())) {
             return false;
         }
 
@@ -234,7 +234,7 @@ public class ItemFrame extends HangingEntity {
         if (!this.fixed) {
             ItemStack itemStack = this.getItem();
             this.setItem(ItemStack.EMPTY);
-            if (!level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+            if (!level.getGameRules().get(GameRules.ENTITY_DROPS)) {
                 if (entity == null) {
                     this.removeFramedMap(itemStack);
                 }
@@ -275,8 +275,7 @@ public class ItemFrame extends HangingEntity {
         return this.getEntityData().get(DATA_ITEM);
     }
 
-    @Nullable
-    public MapId getFramedMapId(ItemStack stack) {
+    public @Nullable MapId getFramedMapId(ItemStack stack) {
         return stack.get(DataComponents.MAP_ID);
     }
 
@@ -309,7 +308,7 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public SlotAccess getSlot(int slot) {
+    public @Nullable SlotAccess getSlot(int slot) {
         return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 

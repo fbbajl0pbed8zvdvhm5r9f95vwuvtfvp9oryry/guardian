@@ -5,13 +5,13 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -19,14 +19,14 @@ import net.minecraft.util.RandomSource;
 public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderLayer<AvatarRenderState, M> {
     private final Model<S> model;
     private final S modelState;
-    private final ResourceLocation texture;
+    private final Identifier texture;
     private final StuckInBodyLayer.PlacementStyle placementStyle;
 
     public StuckInBodyLayer(
         LivingEntityRenderer<?, AvatarRenderState, M> renderer,
         Model<S> model,
         S modelState,
-        ResourceLocation texture,
+        Identifier texture,
         StuckInBodyLayer.PlacementStyle placementStyle
     ) {
         super(renderer);

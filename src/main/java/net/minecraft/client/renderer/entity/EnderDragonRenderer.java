@@ -1,45 +1,42 @@
 package net.minecraft.client.renderer.entity;
 
-import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.dragon.EnderDragonModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.monster.dragon.EnderDragonModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.DragonPhaseInstance;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragonRenderState> {
-    public static final ResourceLocation CRYSTAL_BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/end_crystal/end_crystal_beam.png");
-    private static final ResourceLocation DRAGON_EXPLODING_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon_exploding.png");
-    private static final ResourceLocation DRAGON_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon.png");
-    private static final ResourceLocation DRAGON_EYES_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon_eyes.png");
-    private static final RenderType RENDER_TYPE = RenderType.entityCutoutNoCull(DRAGON_LOCATION);
-    private static final RenderType DECAL = RenderType.entityDecal(DRAGON_LOCATION);
-    private static final RenderType EYES = RenderType.eyes(DRAGON_EYES_LOCATION);
-    private static final RenderType BEAM = RenderType.entitySmoothCutout(CRYSTAL_BEAM_LOCATION);
+    public static final Identifier CRYSTAL_BEAM_LOCATION = Identifier.withDefaultNamespace("textures/entity/end_crystal/end_crystal_beam.png");
+    private static final Identifier DRAGON_EXPLODING_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon_exploding.png");
+    private static final Identifier DRAGON_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon.png");
+    private static final Identifier DRAGON_EYES_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon_eyes.png");
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(DRAGON_LOCATION);
+    private static final RenderType DECAL = RenderTypes.entityDecal(DRAGON_LOCATION);
+    private static final RenderType EYES = RenderTypes.eyes(DRAGON_EYES_LOCATION);
+    private static final RenderType BEAM = RenderTypes.entitySmoothCutout(CRYSTAL_BEAM_LOCATION);
     private static final float HALF_SQRT_3 = (float)(Math.sqrt(3.0) / 2.0);
     private final EnderDragonModel model;
 
@@ -68,7 +65,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
                     this.model,
                     enderDragonRenderState,
                     poseStack,
-                    RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
+                    RenderTypes.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
                     enderDragonRenderState.lightCoords,
                     OverlayTexture.NO_OVERLAY,
                     j,
@@ -119,8 +116,8 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
             float h = enderDragonRenderState.deathTime / 200.0F;
             poseStack.pushPose();
             poseStack.translate(0.0F, -1.0F, -2.0F);
-            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRays());
-            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRaysDepth());
+            submitRays(poseStack, h, submitNodeCollector, RenderTypes.dragonRays());
+            submitRays(poseStack, h, submitNodeCollector, RenderTypes.dragonRaysDepth());
             poseStack.popPose();
         }
 
@@ -144,7 +141,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         nodeCollector.submitCustomGeometry(
             poseStack,
             renderType,
-            (pose, vertexConsumer) -> {
+            (pose, consumer) -> {
                 float g = Math.min(deathProgress > 0.8F ? (deathProgress - 0.8F) / 0.2F : 0.0F, 1.0F);
                 int i = ARGB.colorFromFloat(1.0F - g, 1.0F, 1.0F, 1.0F);
                 int j = 16711935;
@@ -173,15 +170,15 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
                     vector3f2.set(-HALF_SQRT_3 * m, h, -0.5F * m);
                     vector3f3.set(HALF_SQRT_3 * m, h, -0.5F * m);
                     vector3f4.set(0.0F, h, m);
-                    vertexConsumer.addVertex(pose, vector3f).setColor(i);
-                    vertexConsumer.addVertex(pose, vector3f2).setColor(16711935);
-                    vertexConsumer.addVertex(pose, vector3f3).setColor(16711935);
-                    vertexConsumer.addVertex(pose, vector3f).setColor(i);
-                    vertexConsumer.addVertex(pose, vector3f3).setColor(16711935);
-                    vertexConsumer.addVertex(pose, vector3f4).setColor(16711935);
-                    vertexConsumer.addVertex(pose, vector3f).setColor(i);
-                    vertexConsumer.addVertex(pose, vector3f4).setColor(16711935);
-                    vertexConsumer.addVertex(pose, vector3f2).setColor(16711935);
+                    consumer.addVertex(pose, vector3f).setColor(i);
+                    consumer.addVertex(pose, vector3f2).setColor(16711935);
+                    consumer.addVertex(pose, vector3f3).setColor(16711935);
+                    consumer.addVertex(pose, vector3f).setColor(i);
+                    consumer.addVertex(pose, vector3f3).setColor(16711935);
+                    consumer.addVertex(pose, vector3f4).setColor(16711935);
+                    consumer.addVertex(pose, vector3f).setColor(i);
+                    consumer.addVertex(pose, vector3f4).setColor(16711935);
+                    consumer.addVertex(pose, vector3f2).setColor(16711935);
                 }
             }
         );
@@ -201,7 +198,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         nodeCollector.submitCustomGeometry(
             poseStack,
             BEAM,
-            (pose, vertexConsumer) -> {
+            (pose, consumer) -> {
                 int j = 8;
                 float k = 0.0F;
                 float l = 0.75F;
@@ -211,25 +208,25 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
                     float o = Mth.sin(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
                     float p = Mth.cos(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
                     float q = n / 8.0F;
-                    vertexConsumer.addVertex(pose, k * 0.2F, l * 0.2F, 0.0F)
+                    consumer.addVertex(pose, k * 0.2F, l * 0.2F, 0.0F)
                         .setColor(-16777216)
                         .setUv(m, h)
                         .setOverlay(OverlayTexture.NO_OVERLAY)
                         .setLight(packedLight)
                         .setNormal(pose, 0.0F, -1.0F, 0.0F);
-                    vertexConsumer.addVertex(pose, k, l, g)
+                    consumer.addVertex(pose, k, l, g)
                         .setColor(-1)
                         .setUv(m, i)
                         .setOverlay(OverlayTexture.NO_OVERLAY)
                         .setLight(packedLight)
                         .setNormal(pose, 0.0F, -1.0F, 0.0F);
-                    vertexConsumer.addVertex(pose, o, p, g)
+                    consumer.addVertex(pose, o, p, g)
                         .setColor(-1)
                         .setUv(q, i)
                         .setOverlay(OverlayTexture.NO_OVERLAY)
                         .setLight(packedLight)
                         .setNormal(pose, 0.0F, -1.0F, 0.0F);
-                    vertexConsumer.addVertex(pose, o * 0.2F, p * 0.2F, 0.0F)
+                    consumer.addVertex(pose, o * 0.2F, p * 0.2F, 0.0F)
                         .setColor(-16777216)
                         .setUv(q, h)
                         .setOverlay(OverlayTexture.NO_OVERLAY)
@@ -269,32 +266,6 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         enderDragonRenderState.distanceToEgg = blockPos.distToCenterSqr(enderDragon.position());
         enderDragonRenderState.partialTicks = enderDragon.isDeadOrDying() ? 0.0F : f;
         enderDragonRenderState.flightHistory.copyFrom(enderDragon.flightHistory);
-    }
-
-    protected void extractAdditionalHitboxes(EnderDragon enderDragon, Builder<HitboxRenderState> builder, float f) {
-        super.extractAdditionalHitboxes(enderDragon, builder, f);
-        double d = -Mth.lerp(f, enderDragon.xOld, enderDragon.getX());
-        double e = -Mth.lerp(f, enderDragon.yOld, enderDragon.getY());
-        double g = -Mth.lerp(f, enderDragon.zOld, enderDragon.getZ());
-
-        for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
-            AABB aABB = enderDragonPart.getBoundingBox();
-            HitboxRenderState hitboxRenderState = new HitboxRenderState(
-                aABB.minX - enderDragonPart.getX(),
-                aABB.minY - enderDragonPart.getY(),
-                aABB.minZ - enderDragonPart.getZ(),
-                aABB.maxX - enderDragonPart.getX(),
-                aABB.maxY - enderDragonPart.getY(),
-                aABB.maxZ - enderDragonPart.getZ(),
-                (float)(d + Mth.lerp(f, enderDragonPart.xOld, enderDragonPart.getX())),
-                (float)(e + Mth.lerp(f, enderDragonPart.yOld, enderDragonPart.getY())),
-                (float)(g + Mth.lerp(f, enderDragonPart.zOld, enderDragonPart.getZ())),
-                0.25F,
-                1.0F,
-                0.0F
-            );
-            builder.add(hitboxRenderState);
-        }
     }
 
     protected boolean affectedByCulling(EnderDragon enderDragon) {

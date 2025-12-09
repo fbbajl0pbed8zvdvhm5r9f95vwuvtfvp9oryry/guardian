@@ -1,17 +1,20 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -22,9 +25,7 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         BlockPos blockPos = this.minecraft.player.blockPosition();
         LevelReader levelReader = this.minecraft.player.level();
 
@@ -32,17 +33,11 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             FluidState fluidState = levelReader.getFluidState(blockPos2);
             if (fluidState.is(FluidTags.WATER)) {
                 double d = blockPos2.getY() + fluidState.getHeight(levelReader, blockPos2);
-                DebugRenderer.renderFilledBox(
-                    poseStack,
-                    bufferSource,
+                Gizmos.cuboid(
                     new AABB(
-                            blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F
-                        )
-                        .move(-camX, -camY, -camZ),
-                    0.0F,
-                    1.0F,
-                    0.0F,
-                    0.15F
+                        blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, d, blockPos2.getZ() + 0.99F
+                    ),
+                    GizmoStyle.fill(ARGB.colorFromFloat(0.15F, 0.0F, 1.0F, 0.0F))
                 );
             }
         }
@@ -50,14 +45,10 @@ public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10))) {
             FluidState fluidState2 = levelReader.getFluidState(blockPos3);
             if (fluidState2.is(FluidTags.WATER)) {
-                DebugRenderer.renderFloatingText(
-                    poseStack,
-                    bufferSource,
+                Gizmos.billboardText(
                     String.valueOf(fluidState2.getAmount()),
-                    blockPos3.getX() + 0.5,
-                    blockPos3.getY() + fluidState2.getHeight(levelReader, blockPos3),
-                    blockPos3.getZ() + 0.5,
-                    -16777216
+                    Vec3.atLowerCornerWithOffset(blockPos3, 0.5, fluidState2.getHeight(levelReader, blockPos3), 0.5),
+                    TextGizmo.Style.forColorAndCentered(-16777216)
                 );
             }
         }

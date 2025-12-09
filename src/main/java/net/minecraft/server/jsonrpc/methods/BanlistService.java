@@ -11,8 +11,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
@@ -20,6 +18,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.UserBanListEntry;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class BanlistService {
     private static final String BAN_SOURCE = "Management server";
@@ -84,7 +84,7 @@ public class BanlistService {
                     .thenApply(optional -> optional.map(userBanDto::toUserBan))
             )
             .toList();
-        Set<BanlistService.UserBan> set = Util.sequence(list).join().stream().filter(Optional::isPresent).map(Optional::get).collect(Collectors.toSet());
+        Set<BanlistService.UserBan> set = Util.sequence(list).join().stream().flatMap(Optional::stream).collect(Collectors.toSet());
         Set<BanlistService.UserBan> set2 = api.banListService()
             .getUserBanEntries()
             .stream()

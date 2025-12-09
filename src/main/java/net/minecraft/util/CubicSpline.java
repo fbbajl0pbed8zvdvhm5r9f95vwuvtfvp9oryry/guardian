@@ -29,7 +29,7 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
         Codec<Point<C, I>> codec = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.FLOAT.fieldOf("location").forGetter(Point::location),
-                    Codec.lazyInitialized(mutableObject::getValue).fieldOf("value").forGetter(Point::value),
+                    Codec.lazyInitialized(mutableObject).fieldOf("value").forGetter(Point::value),
                     Codec.FLOAT.fieldOf("derivative").forGetter(Point::derivative)
                 )
                 .apply(instance, (location, value, derivative) -> new Point<>(location, value, derivative))
@@ -69,7 +69,7 @@ public interface CubicSpline<C, I extends BoundedFloatFunction<C>> extends Bound
                         : Either.right((CubicSpline.Multipoint<C, I>)cubicSpline)
                 )
         );
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     static <C, I extends BoundedFloatFunction<C>> CubicSpline<C, I> constant(float value) {

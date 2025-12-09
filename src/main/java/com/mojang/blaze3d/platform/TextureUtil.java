@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -13,10 +14,12 @@ import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntUnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.ARGB;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -26,6 +29,7 @@ public class TextureUtil {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MIN_MIPMAP_LEVEL = 0;
     private static final int DEFAULT_IMAGE_BUFFER_SIZE = 8192;
+    private static final int[][] DIRECTIONS = new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
         ReadableByteChannel readableByteChannel = Channels.newChannel(inputStream);
@@ -44,6 +48,7 @@ public class TextureUtil {
                 }
             }
 
+            byteBuffer.flip();
             return byteBuffer;
         } catch (IOException iOException) {
             MemoryUtil.memFree(byteBuffer);
@@ -53,17 +58,21 @@ public class TextureUtil {
 
     public static void writeAsPNG(Path path, String filename, GpuTexture texture, int mipLevel, IntUnaryOperator pixelUpdater) {
         RenderSystem.assertOnRenderThread();
-        int i = 0;
+        long l = 0L;
 
-        for (int j = 0; j <= mipLevel; j++) {
-            i += texture.getFormat().pixelSize() * texture.getWidth(j) * texture.getHeight(j);
+        for (int i = 0; i <= mipLevel; i++) {
+            l += (long)texture.getFormat().pixelSize() * texture.getWidth(i) * texture.getHeight(i);
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", 9, i);
+        if (l > 2147483647L) {
+            throw new IllegalArgumentException("Exporting textures larger than 2GB is not supported");
+        }
+
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", 9, l);
         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         Runnable runnable = () -> {
             try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
-                int j = 0;
+                int jx = 0;
 
                 for (int kx = 0; kx <= mipLevel; kx++) {
                     int lx = texture.getWidth(kx);
@@ -72,7 +81,7 @@ public class TextureUtil {
                     try (NativeImage nativeImage = new NativeImage(lx, m, false)) {
                         for (int n = 0; n < m; n++) {
                             for (int o = 0; o < lx; o++) {
-                                int p = mappedView.data().getInt(j + (o + n * lx) * texture.getFormat().pixelSize());
+                                int p = mappedView.data().getInt(jx + (o + n * lx) * texture.getFormat().pixelSize());
                                 nativeImage.setPixelABGR(o, n, pixelUpdater.applyAsInt(p));
                             }
                         }
@@ -84,22 +93,22 @@ public class TextureUtil {
                         LOGGER.debug("Unable to write: ", iOException);
                     }
 
-                    j += texture.getFormat().pixelSize() * lx * m;
+                    jx += texture.getFormat().pixelSize() * lx * m;
                 }
             }
 
             gpuBuffer.close();
         };
         AtomicInteger atomicInteger = new AtomicInteger();
-        int k = 0;
+        int j = 0;
 
-        for (int l = 0; l <= mipLevel; l++) {
-            commandEncoder.copyTextureToBuffer(texture, gpuBuffer, k, () -> {
+        for (int k = 0; k <= mipLevel; k++) {
+            commandEncoder.copyTextureToBuffer(texture, gpuBuffer, j, () -> {
                 if (atomicInteger.getAndIncrement() == mipLevel) {
                     runnable.run();
                 }
-            }, l);
-            k += texture.getFormat().pixelSize() * texture.getWidth(l) * texture.getHeight(l);
+            }, k);
+            j += texture.getFormat().pixelSize() * texture.getWidth(k) * texture.getHeight(k);
         }
     }
 
@@ -109,6 +118,105 @@ public class TextureUtil {
 
     public static Path getDebugTexturePath() {
         return getDebugTexturePath(Path.of("."));
+    }
+
+    public static void solidify(NativeImage image) {
+        int i = image.getWidth();
+        int j = image.getHeight();
+        int[] is = new int[i * j];
+        int[] js = new int[i * j];
+        Arrays.fill(js, Integer.MAX_VALUE);
+        IntArrayFIFOQueue intArrayFIFOQueue = new IntArrayFIFOQueue();
+
+        for (int k = 0; k < i; k++) {
+            for (int l = 0; l < j; l++) {
+                int m = image.getPixel(k, l);
+                if (ARGB.alpha(m) != 0) {
+                    int n = pack(k, l, i);
+                    js[n] = 0;
+                    is[n] = m;
+                    intArrayFIFOQueue.enqueue(n);
+                }
+            }
+        }
+
+        while (!intArrayFIFOQueue.isEmpty()) {
+            int o = intArrayFIFOQueue.dequeueInt();
+            int p = x(o, i);
+            int q = y(o, i);
+
+            for (int[] ks : DIRECTIONS) {
+                int r = p + ks[0];
+                int s = q + ks[1];
+                int t = pack(r, s, i);
+                if (r >= 0 && s >= 0 && r < i && s < j && js[t] > js[o] + 1) {
+                    js[t] = js[o] + 1;
+                    is[t] = is[o];
+                    intArrayFIFOQueue.enqueue(t);
+                }
+            }
+        }
+
+        for (int u = 0; u < i; u++) {
+            for (int v = 0; v < j; v++) {
+                int w = image.getPixel(u, v);
+                if (ARGB.alpha(w) == 0) {
+                    image.setPixel(u, v, ARGB.color(0, is[pack(u, v, i)]));
+                } else {
+                    image.setPixel(u, v, w);
+                }
+            }
+        }
+    }
+
+    public static void fillEmptyAreasWithDarkColor(NativeImage image) {
+        int i = image.getWidth();
+        int j = image.getHeight();
+        int k = -1;
+        int l = Integer.MAX_VALUE;
+
+        for (int m = 0; m < i; m++) {
+            for (int n = 0; n < j; n++) {
+                int o = image.getPixel(m, n);
+                int p = ARGB.alpha(o);
+                if (p != 0) {
+                    int q = ARGB.red(o);
+                    int r = ARGB.green(o);
+                    int s = ARGB.blue(o);
+                    int t = q + r + s;
+                    if (t < l) {
+                        l = t;
+                        k = o;
+                    }
+                }
+            }
+        }
+
+        int u = 3 * ARGB.red(k) / 4;
+        int v = 3 * ARGB.green(k) / 4;
+        int w = 3 * ARGB.blue(k) / 4;
+        int x = ARGB.color(0, u, v, w);
+
+        for (int y = 0; y < i; y++) {
+            for (int z = 0; z < j; z++) {
+                int ab = image.getPixel(y, z);
+                if (ARGB.alpha(ab) == 0) {
+                    image.setPixel(y, z, x);
+                }
+            }
+        }
+    }
+
+    private static int pack(int x, int y, int width) {
+        return x + y * width;
+    }
+
+    private static int x(int packed, int width) {
+        return packed % width;
+    }
+
+    private static int y(int packed, int width) {
+        return packed / width;
     }
 }
 

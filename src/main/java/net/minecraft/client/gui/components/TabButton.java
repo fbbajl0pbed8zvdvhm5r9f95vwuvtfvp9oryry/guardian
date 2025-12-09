@@ -3,6 +3,7 @@ package net.minecraft.client.gui.components;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.tabs.Tab;
@@ -13,15 +14,15 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class TabButton extends AbstractWidget {
+public class TabButton extends AbstractWidget.WithInactiveMessage {
     private static final WidgetSprites SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("widget/tab_selected"),
-        ResourceLocation.withDefaultNamespace("widget/tab"),
-        ResourceLocation.withDefaultNamespace("widget/tab_selected_highlighted"),
-        ResourceLocation.withDefaultNamespace("widget/tab_highlighted")
+        Identifier.withDefaultNamespace("widget/tab_selected"),
+        Identifier.withDefaultNamespace("widget/tab"),
+        Identifier.withDefaultNamespace("widget/tab_selected_highlighted"),
+        Identifier.withDefaultNamespace("widget/tab_highlighted")
     );
     private static final int SELECTED_OFFSET = 3;
     private static final int TEXT_MARGIN = 1;
@@ -49,19 +50,20 @@ public class TabButton extends AbstractWidget {
             this.renderFocusUnderline(guiGraphics, font, i);
         }
 
-        this.renderString(guiGraphics, font, i);
+        this.renderLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        this.handleCursor(guiGraphics);
     }
 
     protected void renderMenuBackground(GuiGraphics guiGraphics, int minX, int minY, int maxX, int maxY) {
         Screen.renderMenuBackgroundTexture(guiGraphics, Screen.MENU_BACKGROUND, minX, minY, 0.0F, 0.0F, maxX - minX, maxY - minY);
     }
 
-    public void renderString(GuiGraphics guiGraphics, Font font, int color) {
+    private void renderLabel(ActiveTextCollector activeTextCollector) {
         int i = this.getX() + 1;
         int j = this.getY() + (this.isSelected() ? 0 : 3);
         int k = this.getX() + this.getWidth() - 1;
         int l = this.getY() + this.getHeight();
-        renderScrollingString(guiGraphics, font, this.getMessage(), i, j, k, l, color);
+        activeTextCollector.acceptScrollingWithDefaultCenter(this.getMessage(), i, k, j, l);
     }
 
     private void renderFocusUnderline(GuiGraphics guiGraphics, Font font, int color) {

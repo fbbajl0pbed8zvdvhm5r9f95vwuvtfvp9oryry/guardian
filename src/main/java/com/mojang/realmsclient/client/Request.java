@@ -11,9 +11,9 @@ import java.net.MalformedURLException;
 import java.net.Proxy;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class Request<T extends Request<T>> {
@@ -256,7 +256,7 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setUseCaches(false);
                 this.connection.setRequestMethod("POST");
                 OutputStream outputStream = this.connection.getOutputStream();
-                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, "UTF-8");
+                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
                 outputStreamWriter.write(this.content);
                 outputStreamWriter.close();
                 outputStream.flush();
@@ -286,7 +286,7 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setDoInput(true);
                 this.connection.setRequestMethod("PUT");
                 OutputStream outputStream = this.connection.getOutputStream();
-                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, "UTF-8");
+                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
                 outputStreamWriter.write(this.content);
                 outputStreamWriter.close();
                 outputStream.flush();

@@ -7,21 +7,22 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class EntitySelector {
     public static final int INFINITE = Integer.MAX_VALUE;
@@ -40,17 +41,13 @@ public class EntitySelector {
     private final boolean includesEntities;
     private final boolean worldLimited;
     private final List<Predicate<Entity>> contextFreePredicates;
-    @Nullable
-    private final MinMaxBounds.Doubles range;
+    private final MinMaxBounds.@Nullable Doubles range;
     private final Function<Vec3, Vec3> position;
-    @Nullable
-    private final AABB aabb;
+    private final @Nullable AABB aabb;
     private final BiConsumer<Vec3, List<? extends Entity>> order;
     private final boolean currentEntity;
-    @Nullable
-    private final String playerName;
-    @Nullable
-    private final UUID entityUUID;
+    private final @Nullable String playerName;
+    private final @Nullable UUID entityUUID;
     private final EntityTypeTest<Entity, ?> type;
     private final boolean usesSelector;
 
@@ -59,7 +56,7 @@ public class EntitySelector {
         boolean includesEntities,
         boolean worldLimited,
         List<Predicate<Entity>> contextFreePredicates,
-        @Nullable MinMaxBounds.Doubles range,
+        MinMaxBounds.@Nullable Doubles range,
         Function<Vec3, Vec3> position,
         @Nullable AABB aabb,
         BiConsumer<Vec3, List<? extends Entity>> order,
@@ -105,7 +102,7 @@ public class EntitySelector {
     }
 
     private void checkPermissions(CommandSourceStack source) throws CommandSyntaxException {
-        if (this.usesSelector && !source.allowsSelectors()) {
+        if (this.usesSelector && !source.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS)) {
             throw EntityArgument.ERROR_SELECTORS_NOT_ALLOWED.create();
         }
     }
@@ -231,8 +228,7 @@ public class EntitySelector {
         return this.sortAndLimit(vec3, list);
     }
 
-    @Nullable
-    private AABB getAbsoluteAabb(Vec3 pos) {
+    private @Nullable AABB getAbsoluteAabb(Vec3 pos) {
         return this.aabb != null ? this.aabb.move(pos) : null;
     }
 

@@ -12,9 +12,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.FilterMask;
 import net.minecraft.util.GsonHelper;
+import org.jspecify.annotations.Nullable;
 
 public class LegacyTextFilter extends ServerTextFilter {
     private static final String ENDPOINT = "v1/chat";
@@ -43,8 +43,7 @@ public class LegacyTextFilter extends ServerTextFilter {
         this.authKey = authKey;
     }
 
-    @Nullable
-    public static ServerTextFilter createTextFilterFromConfig(String config) {
+    public static @Nullable ServerTextFilter createTextFilterFromConfig(String config) {
         try {
             JsonObject jsonObject = GsonHelper.parse(config);
             URI uRI = new URI(GsonHelper.getAsString(jsonObject, "apiServer"));

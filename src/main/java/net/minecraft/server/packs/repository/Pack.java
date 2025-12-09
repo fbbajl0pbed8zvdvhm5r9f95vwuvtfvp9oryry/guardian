@@ -3,7 +3,6 @@ package net.minecraft.server.packs.repository;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.FeatureFlagsMetadataSection;
@@ -15,6 +14,7 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.world.flag.FeatureFlagSet;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Pack {
@@ -24,8 +24,9 @@ public class Pack {
     private final Pack.Metadata metadata;
     private final PackSelectionConfig selectionConfig;
 
-    @Nullable
-    public static Pack readMetaAndCreate(PackLocationInfo location, Pack.ResourcesSupplier resources, PackType packType, PackSelectionConfig selectionConfig) {
+    public static @Nullable Pack readMetaAndCreate(
+        PackLocationInfo location, Pack.ResourcesSupplier resources, PackType packType, PackSelectionConfig selectionConfig
+    ) {
         PackFormat packFormat = SharedConstants.getCurrentVersion().packVersion(packType);
         Pack.Metadata metadata = readPackMetadata(location, resources, packFormat, packType);
         return metadata != null ? new Pack(location, resources, metadata, selectionConfig) : null;
@@ -38,8 +39,7 @@ public class Pack {
         this.selectionConfig = selectionConfig;
     }
 
-    @Nullable
-    public static Pack.Metadata readPackMetadata(PackLocationInfo location, Pack.ResourcesSupplier resources, PackFormat format, PackType packType) {
+    public static Pack.@Nullable Metadata readPackMetadata(PackLocationInfo location, Pack.ResourcesSupplier resources, PackFormat format, PackType packType) {
         try (PackResources packResources = resources.openPrimary(location)) {
             PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.forPackType(packType));
             if (packMetadataSection == null) {

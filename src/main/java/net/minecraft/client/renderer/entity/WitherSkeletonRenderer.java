@@ -4,18 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.SkeletonRenderState;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 
 @Environment(EnvType.CLIENT)
 public class WitherSkeletonRenderer extends AbstractSkeletonRenderer<WitherSkeleton, SkeletonRenderState> {
-    private static final ResourceLocation WITHER_SKELETON_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/wither_skeleton.png");
+    private static final Identifier WITHER_SKELETON_LOCATION = Identifier.withDefaultNamespace("textures/entity/skeleton/wither_skeleton.png");
 
     public WitherSkeletonRenderer(EntityRendererProvider.Context context) {
         super(context, ModelLayers.WITHER_SKELETON, ModelLayers.WITHER_SKELETON_ARMOR);
     }
 
-    public ResourceLocation getTextureLocation(SkeletonRenderState skeletonRenderState) {
+    public Identifier getTextureLocation(SkeletonRenderState skeletonRenderState) {
         return WITHER_SKELETON_LOCATION;
     }
 

@@ -10,6 +10,7 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.channels.ReadableByteChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EventLogDirectory {
@@ -52,8 +53,7 @@ public class EventLogDirectory {
         }
     }
 
-    @Nullable
-    private EventLogDirectory.File parseFile(Path path) {
+    private EventLogDirectory.@Nullable File parseFile(Path path) {
         String string = path.getFileName().toString();
         int i = string.indexOf(46);
         if (i == -1) {
@@ -121,10 +121,11 @@ public class EventLogDirectory {
     }
 
     public record CompressedFile(Path path, EventLogDirectory.FileId id) implements EventLogDirectory.File {
-        @Nullable
         @Override
-        public Reader openReader() throws IOException {
-            return !Files.exists(this.path) ? null : new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(this.path))));
+        public @Nullable Reader openReader() throws IOException {
+            return !Files.exists(this.path)
+                ? null
+                : new BufferedReader(new InputStreamReader(new GZIPInputStream(Files.newInputStream(this.path)), StandardCharsets.UTF_8));
         }
 
         @Override
@@ -138,8 +139,7 @@ public class EventLogDirectory {
 
         EventLogDirectory.FileId id();
 
-        @Nullable
-        Reader openReader() throws IOException;
+        @Nullable Reader openReader() throws IOException;
 
         EventLogDirectory.CompressedFile compress() throws IOException;
     }
@@ -147,8 +147,7 @@ public class EventLogDirectory {
     public record FileId(LocalDate date, int index) {
         private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.BASIC_ISO_DATE;
 
-        @Nullable
-        public static EventLogDirectory.FileId parse(String fileName) {
+        public static EventLogDirectory.@Nullable FileId parse(String fileName) {
             int i = fileName.indexOf("-");
             if (i == -1) {
                 return null;
@@ -234,9 +233,8 @@ public class EventLogDirectory {
             return FileChannel.open(this.path, StandardOpenOption.WRITE, StandardOpenOption.READ);
         }
 
-        @Nullable
         @Override
-        public Reader openReader() throws IOException {
+        public @Nullable Reader openReader() throws IOException {
             return Files.exists(this.path) ? Files.newBufferedReader(this.path) : null;
         }
 

@@ -2,57 +2,40 @@ package net.minecraft.client.resources.sounds;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
-import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 
 @Environment(EnvType.CLIENT)
-public class RidingMinecartSoundInstance extends AbstractTickableSoundInstance {
-    private static final float VOLUME_MIN = 0.0F;
-    private static final float VOLUME_MAX = 0.75F;
+public class RidingMinecartSoundInstance extends RidingEntitySoundInstance {
     private final Player player;
     private final AbstractMinecart minecart;
     private final boolean underwaterSound;
 
-    public RidingMinecartSoundInstance(Player player, AbstractMinecart minecart, boolean underwaterSound) {
-        super(underwaterSound ? SoundEvents.MINECART_INSIDE_UNDERWATER : SoundEvents.MINECART_INSIDE, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
+    public RidingMinecartSoundInstance(
+        Player player, AbstractMinecart minecart, boolean underwaterSound, SoundEvent soundEvent, float volumeMin, float volumeMax, float volumeAmplifier
+    ) {
+        super(player, minecart, underwaterSound, soundEvent, SoundSource.NEUTRAL, volumeMin, volumeMax, volumeAmplifier);
         this.player = player;
         this.minecart = minecart;
         this.underwaterSound = underwaterSound;
-        this.attenuation = SoundInstance.Attenuation.NONE;
-        this.looping = true;
-        this.delay = 0;
-        this.volume = 0.0F;
     }
 
     @Override
-    public boolean canPlaySound() {
-        return !this.minecart.isSilent();
+    protected boolean shouldNotPlayUnderwaterSound() {
+        return this.underwaterSound != this.player.isUnderWater();
     }
 
     @Override
-    public boolean canStartSilent() {
-        return true;
+    protected float getEntitySpeed() {
+        return (float)this.minecart.getDeltaMovement().horizontalDistance();
     }
 
     @Override
-    public void tick() {
-        if (this.minecart.isRemoved() || !this.player.isPassenger() || this.player.getVehicle() != this.minecart) {
-            this.stop();
-        } else if (this.underwaterSound != this.player.isUnderWater()) {
-            this.volume = 0.0F;
-        } else {
-            float f = (float)this.minecart.getDeltaMovement().horizontalDistance();
-            boolean bl = !this.minecart.isOnRails() && this.minecart.getBehavior() instanceof NewMinecartBehavior;
-            if (f >= 0.01F && !bl) {
-                this.volume = Mth.clampedLerp(0.0F, 0.75F, f);
-            } else {
-                this.volume = 0.0F;
-            }
-        }
+    protected boolean shoudlPlaySound() {
+        return this.minecart.isOnRails() || !(this.minecart.getBehavior() instanceof NewMinecartBehavior);
     }
 }
 

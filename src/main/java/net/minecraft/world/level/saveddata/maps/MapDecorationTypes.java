@@ -4,8 +4,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.MapColor;
 
 public class MapDecorationTypes {
@@ -63,9 +63,9 @@ public class MapDecorationTypes {
     private static Holder<MapDecorationType> register(
         String name, String assetId, boolean showOnItemFrame, int mapColor, boolean explorationMapElement, boolean trackCount
     ) {
-        ResourceKey<MapDecorationType> resourceKey = ResourceKey.create(Registries.MAP_DECORATION_TYPE, ResourceLocation.withDefaultNamespace(name));
+        ResourceKey<MapDecorationType> resourceKey = ResourceKey.create(Registries.MAP_DECORATION_TYPE, Identifier.withDefaultNamespace(name));
         MapDecorationType mapDecorationType = new MapDecorationType(
-            ResourceLocation.withDefaultNamespace(assetId), showOnItemFrame, mapColor, trackCount, explorationMapElement
+            Identifier.withDefaultNamespace(assetId), showOnItemFrame, mapColor, trackCount, explorationMapElement
         );
         return Registry.registerForHolder(BuiltInRegistries.MAP_DECORATION_TYPE, resourceKey, mapDecorationType);
     }

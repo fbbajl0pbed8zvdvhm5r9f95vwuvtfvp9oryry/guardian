@@ -8,9 +8,9 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class RconThread extends GenericThread {
@@ -57,8 +57,7 @@ public class RconThread extends GenericThread {
         }
     }
 
-    @Nullable
-    public static RconThread create(ServerInterface serverInterface) {
+    public static @Nullable RconThread create(ServerInterface serverInterface) {
         DedicatedServerProperties dedicatedServerProperties = serverInterface.getProperties();
         String string = serverInterface.getServerIp();
         if (string.isEmpty()) {

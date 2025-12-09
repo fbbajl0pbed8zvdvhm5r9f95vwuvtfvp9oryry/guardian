@@ -5,9 +5,8 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.advancements.critereon.BlockPredicate;
+import net.minecraft.advancements.criterion.BlockPredicate;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -19,6 +18,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.storage.TagValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class AdventureModePredicate {
@@ -34,10 +34,8 @@ public class AdventureModePredicate {
     public static final Component CAN_PLACE_HEADER = Component.translatable("item.canPlace").withStyle(ChatFormatting.GRAY);
     private static final Component UNKNOWN_USE = Component.translatable("item.canUse.unknown").withStyle(ChatFormatting.GRAY);
     private final List<BlockPredicate> predicates;
-    @Nullable
-    private List<Component> cachedTooltip;
-    @Nullable
-    private BlockInWorld lastCheckedBlock;
+    private @Nullable List<Component> cachedTooltip;
+    private @Nullable BlockInWorld lastCheckedBlock;
     private boolean lastResult;
     private boolean checksBlockEntity;
 
@@ -116,7 +114,7 @@ public class AdventureModePredicate {
         }
 
         return predicates.stream()
-            .flatMap(predicate -> predicate.blocks().orElseThrow().stream())
+            .flatMap(blockPredicatex -> blockPredicatex.blocks().orElseThrow().stream())
             .distinct()
             .map(holder -> holder.value().getName().withStyle(ChatFormatting.DARK_GRAY))
             .toList();

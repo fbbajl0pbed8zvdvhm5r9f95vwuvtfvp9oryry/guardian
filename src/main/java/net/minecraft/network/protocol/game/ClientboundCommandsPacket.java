@@ -17,7 +17,6 @@ import java.util.ArrayDeque;
 import java.util.List;
 import java.util.Queue;
 import java.util.function.BiPredicate;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
@@ -26,7 +25,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class ClientboundCommandsPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundCommandsPacket> STREAM_CODEC = Packet.codec(
@@ -120,8 +120,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         return new ClientboundCommandsPacket.Entry(nodeStub, b, i, is);
     }
 
-    @Nullable
-    private static ClientboundCommandsPacket.NodeStub read(FriendlyByteBuf buffer, byte flags) {
+    private static ClientboundCommandsPacket.@Nullable NodeStub read(FriendlyByteBuf buffer, byte flags) {
         int i = flags & 3;
         if (i == 2) {
             String string = buffer.readUtf();
@@ -132,8 +131,8 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             }
 
             ArgumentTypeInfo.Template<?> template = argumentTypeInfo.deserializeFromNetwork(buffer);
-            ResourceLocation resourceLocation = (flags & 16) != 0 ? buffer.readResourceLocation() : null;
-            return new ClientboundCommandsPacket.ArgumentNodeStub(string, template, resourceLocation);
+            Identifier identifier = (flags & 16) != 0 ? buffer.readIdentifier() : null;
+            return new ClientboundCommandsPacket.ArgumentNodeStub(string, template, identifier);
         } else if (i == 1) {
             String string2 = buffer.readUtf();
             return new ClientboundCommandsPacket.LiteralNodeStub(string2);
@@ -169,12 +168,12 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
                 nodeStub = null;
                 break;
             case ArgumentCommandNode<S, ?> argumentCommandNode:
-                ResourceLocation resourceLocation = nodeInspector.suggestionId(argumentCommandNode);
+                Identifier identifier = nodeInspector.suggestionId(argumentCommandNode);
                 nodeStub = new ClientboundCommandsPacket.ArgumentNodeStub(
-                    argumentCommandNode.getName(), ArgumentTypeInfos.unpack(argumentCommandNode.getType()), resourceLocation
+                    argumentCommandNode.getName(), ArgumentTypeInfos.unpack(argumentCommandNode.getType()), identifier
                 );
                 i |= 2;
-                if (resourceLocation != null) {
+                if (identifier != null) {
                     i |= 16;
                 }
                 break;
@@ -206,7 +205,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         return (RootCommandNode<S>)new ClientboundCommandsPacket.NodeResolver<>(context, nodeBuilder, this.entries).resolve(this.rootIndex);
     }
 
-    record ArgumentNodeStub(String id, ArgumentTypeInfo.Template<?> argumentType, @Nullable ResourceLocation suggestionId)
+    record ArgumentNodeStub(String id, ArgumentTypeInfo.Template<?> argumentType, @Nullable Identifier suggestionId)
         implements ClientboundCommandsPacket.NodeStub {
         @Override
         public <S> ArgumentBuilder<S, ?> build(CommandBuildContext context, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
@@ -219,7 +218,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             buffer.writeUtf(this.id);
             serializeCap(buffer, this.argumentType);
             if (this.suggestionId != null) {
-                buffer.writeResourceLocation(this.suggestionId);
+                buffer.writeIdentifier(this.suggestionId);
             }
         }
 
@@ -235,7 +234,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         }
     }
 
-    record Entry(@Nullable ClientboundCommandsPacket.NodeStub stub, int flags, int redirect, int[] children) {
+    record Entry(ClientboundCommandsPacket.@Nullable NodeStub stub, int flags, int redirect, int[] children) {
         public void write(FriendlyByteBuf buffer) {
             buffer.writeByte(this.flags);
             buffer.writeVarIntArray(this.children);
@@ -278,14 +277,13 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     public interface NodeBuilder<S> {
         ArgumentBuilder<S, ?> createLiteral(String id);
 
-        ArgumentBuilder<S, ?> createArgument(String id, ArgumentType<?> type, @Nullable ResourceLocation suggestionId);
+        ArgumentBuilder<S, ?> createArgument(String id, ArgumentType<?> type, @Nullable Identifier suggestionId);
 
         ArgumentBuilder<S, ?> configure(ArgumentBuilder<S, ?> argumentBuilder, boolean executable, boolean restricted);
     }
 
     public interface NodeInspector<S> {
-        @Nullable
-        ResourceLocation suggestionId(ArgumentCommandNode<S, ?> node);
+        @Nullable Identifier suggestionId(ArgumentCommandNode<S, ?> node);
 
         boolean isExecutable(CommandNode<S> node);
 

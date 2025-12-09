@@ -3,27 +3,26 @@ package net.minecraft.world.item;
 import java.util.Collection;
 import java.util.Set;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.ItemLike;
+import org.jspecify.annotations.Nullable;
 
 public class CreativeModeTab {
-    static final ResourceLocation DEFAULT_BACKGROUND = createTextureLocation("items");
+    static final Identifier DEFAULT_BACKGROUND = createTextureLocation("items");
     private final Component displayName;
-    ResourceLocation backgroundTexture = DEFAULT_BACKGROUND;
+    Identifier backgroundTexture = DEFAULT_BACKGROUND;
     boolean canScroll = true;
     boolean showTitle = true;
     boolean alignedRight = false;
     private final CreativeModeTab.Row row;
     private final int column;
     private final CreativeModeTab.Type type;
-    @Nullable
-    private ItemStack iconItemStack;
+    private @Nullable ItemStack iconItemStack;
     private Collection<ItemStack> displayItems = ItemStackLinkedSet.createTypeAndComponentsSet();
     private Set<ItemStack> displayItemsSearchTab = ItemStackLinkedSet.createTypeAndComponentsSet();
     private final Supplier<ItemStack> iconGenerator;
@@ -45,8 +44,8 @@ public class CreativeModeTab {
         this.type = type;
     }
 
-    public static ResourceLocation createTextureLocation(String name) {
-        return ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + name + ".png");
+    public static Identifier createTextureLocation(String name) {
+        return Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + name + ".png");
     }
 
     public static CreativeModeTab.Builder builder(CreativeModeTab.Row row, int column) {
@@ -65,7 +64,7 @@ public class CreativeModeTab {
         return this.iconItemStack;
     }
 
-    public ResourceLocation getBackgroundTexture() {
+    public Identifier getBackgroundTexture() {
         return this.backgroundTexture;
     }
 
@@ -134,7 +133,7 @@ public class CreativeModeTab {
         private boolean showTitle = true;
         private boolean alignedRight = false;
         private CreativeModeTab.Type type = CreativeModeTab.Type.CATEGORY;
-        private ResourceLocation backgroundTexture = CreativeModeTab.DEFAULT_BACKGROUND;
+        private Identifier backgroundTexture = CreativeModeTab.DEFAULT_BACKGROUND;
 
         public Builder(CreativeModeTab.Row row, int column) {
             this.row = row;
@@ -176,7 +175,7 @@ public class CreativeModeTab {
             return this;
         }
 
-        public CreativeModeTab.Builder backgroundTexture(ResourceLocation backgroundTexture) {
+        public CreativeModeTab.Builder backgroundTexture(Identifier backgroundTexture) {
             this.backgroundTexture = backgroundTexture;
             return this;
         }

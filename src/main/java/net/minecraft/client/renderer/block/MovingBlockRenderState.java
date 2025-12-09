@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.block;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -15,14 +14,14 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderState implements BlockAndTintGetter {
     public BlockPos randomSeedPos = BlockPos.ZERO;
     public BlockPos blockPos = BlockPos.ZERO;
     public BlockState blockState = Blocks.AIR.defaultBlockState();
-    @Nullable
-    public Holder<Biome> biome;
+    public @Nullable Holder<Biome> biome;
     public BlockAndTintGetter level = EmptyBlockAndTintGetter.INSTANCE;
 
     @Override
@@ -40,9 +39,8 @@ public class MovingBlockRenderState implements BlockAndTintGetter {
         return this.biome == null ? -1 : colorResolver.getColor(this.biome.value(), blockPos.getX(), blockPos.getZ());
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         return null;
     }
 

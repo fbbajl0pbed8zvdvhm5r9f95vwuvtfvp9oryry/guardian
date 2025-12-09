@@ -16,7 +16,7 @@ public class SquidInkParticle extends SimpleAnimatedParticle {
         this.quadSize = 0.5F;
         this.setAlpha(1.0F);
         this.setColor(ARGB.redFloat(packedColor), ARGB.greenFloat(packedColor), ARGB.blueFloat(packedColor));
-        this.lifetime = (int)(this.quadSize * 12.0F / (Math.random() * 0.8F + 0.2F));
+        this.lifetime = (int)(this.quadSize * 12.0F / (this.random.nextFloat() * 0.8F + 0.2F));
         this.setSpriteFromAge(sprites);
         this.hasPhysics = false;
         this.xd = xSpeed;

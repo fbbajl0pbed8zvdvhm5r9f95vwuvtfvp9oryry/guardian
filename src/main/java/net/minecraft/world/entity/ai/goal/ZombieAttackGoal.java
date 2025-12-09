@@ -1,13 +1,13 @@
 package net.minecraft.world.entity.ai.goal;
 
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 
 public class ZombieAttackGoal extends MeleeAttackGoal {
     private final Zombie zombie;
     private int raiseArmTicks;
 
-    public ZombieAttackGoal(Zombie zombie, double speedModifier, boolean followingTargetEvenIfNotSeen) {
-        super(zombie, speedModifier, followingTargetEvenIfNotSeen);
+    public ZombieAttackGoal(Zombie zombie, double speedModifier, boolean followTargetEvenIfNotSeen) {
+        super(zombie, speedModifier, followTargetEvenIfNotSeen);
         this.zombie = zombie;
     }
 

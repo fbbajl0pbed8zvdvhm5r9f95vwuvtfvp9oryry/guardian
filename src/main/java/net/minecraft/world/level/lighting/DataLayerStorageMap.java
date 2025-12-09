@@ -1,13 +1,13 @@
 package net.minecraft.world.level.lighting;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.chunk.DataLayer;
+import org.jspecify.annotations.Nullable;
 
 public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
     private static final int CACHE_SIZE = 2;
     private final long[] lastSectionKeys = new long[2];
-    private final DataLayer[] lastSections = new DataLayer[2];
+    private final @Nullable DataLayer[] lastSections = new DataLayer[2];
     private boolean cacheEnabled;
     protected final Long2ObjectOpenHashMap<DataLayer> map;
 
@@ -30,8 +30,7 @@ public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
         return this.map.containsKey(sectionPos);
     }
 
-    @Nullable
-    public DataLayer getLayer(long sectionPos) {
+    public @Nullable DataLayer getLayer(long sectionPos) {
         if (this.cacheEnabled) {
             for (int i = 0; i < 2; i++) {
                 if (sectionPos == this.lastSectionKeys[i]) {
@@ -58,8 +57,7 @@ public abstract class DataLayerStorageMap<M extends DataLayerStorageMap<M>> {
         return dataLayer;
     }
 
-    @Nullable
-    public DataLayer removeLayer(long sectionPos) {
+    public @Nullable DataLayer removeLayer(long sectionPos) {
         return this.map.remove(sectionPos);
     }
 

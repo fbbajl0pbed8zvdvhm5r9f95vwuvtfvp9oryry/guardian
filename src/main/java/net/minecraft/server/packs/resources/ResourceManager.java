@@ -6,17 +6,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 
 public interface ResourceManager extends ResourceProvider {
     Set<String> getNamespaces();
 
-    List<Resource> getResourceStack(ResourceLocation location);
+    List<Resource> getResourceStack(Identifier location);
 
-    Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter);
+    Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter);
 
-    Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter);
+    Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter);
 
     Stream<PackResources> listPacks();
 
@@ -29,22 +29,22 @@ public interface ResourceManager extends ResourceProvider {
         }
 
         @Override
-        public Optional<Resource> getResource(ResourceLocation location) {
+        public Optional<Resource> getResource(Identifier location) {
             return Optional.empty();
         }
 
         @Override
-        public List<Resource> getResourceStack(ResourceLocation location) {
+        public List<Resource> getResourceStack(Identifier location) {
             return List.of();
         }
 
         @Override
-        public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
+        public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
             return Map.of();
         }
 
         @Override
-        public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
+        public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
             return Map.of();
         }
 

@@ -6,7 +6,6 @@ import com.google.common.collect.ImmutableMap.Builder;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,6 +31,7 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.material.FluidState;
 import org.apache.commons.lang3.mutable.MutableDouble;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class Blender {
     private static final Blender EMPTY = new Blender(new Long2ObjectOpenHashMap(), new Long2ObjectOpenHashMap()) {
@@ -121,9 +121,9 @@ public class Blender {
         MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
         this.heightAndBiomeBlendingData
             .forEach(
-                (long_, blendingData) -> blendingData.iterateHeights(
-                    QuartPos.fromSection(ChunkPos.getX(long_)), QuartPos.fromSection(ChunkPos.getZ(long_)), (k, l, dx) -> {
-                        double ex = Mth.length(i - k, j - l);
+                (l, blendingData) -> blendingData.iterateHeights(
+                    QuartPos.fromSection(ChunkPos.getX(l)), QuartPos.fromSection(ChunkPos.getZ(l)), (k, lx, dx) -> {
+                        double ex = Mth.length(i - k, j - lx);
                         if (!(ex > HEIGHT_BLENDING_RANGE_CELLS)) {
                             if (ex < mutableDouble3.doubleValue()) {
                                 mutableDouble3.setValue(ex);
@@ -167,9 +167,9 @@ public class Blender {
         MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
         this.densityBlendingData
             .forEach(
-                (long_, blendingData) -> blendingData.iterateDensities(
-                    QuartPos.fromSection(ChunkPos.getX(long_)), QuartPos.fromSection(ChunkPos.getZ(long_)), j - 1, j + 1, (l, m, n, dx) -> {
-                        double ex = Mth.length(i - l, (j - m) * 2, k - n);
+                (l, blendingData) -> blendingData.iterateDensities(
+                    QuartPos.fromSection(ChunkPos.getX(l)), QuartPos.fromSection(ChunkPos.getZ(l)), j - 1, j + 1, (lx, m, n, dx) -> {
+                        double ex = Mth.length(i - lx, (j - m) * 2, k - n);
                         if (!(ex > 2.0)) {
                             if (ex < mutableDouble3.doubleValue()) {
                                 mutableDouble3.setValue(ex);
@@ -228,15 +228,14 @@ public class Blender {
         };
     }
 
-    @Nullable
     private Holder<Biome> blendBiome(int x, int y, int z) {
         MutableDouble mutableDouble = new MutableDouble(Double.POSITIVE_INFINITY);
         MutableObject<Holder<Biome>> mutableObject = new MutableObject<>();
         this.heightAndBiomeBlendingData
             .forEach(
-                (long_, blendingData) -> blendingData.iterateBiomes(
-                    QuartPos.fromSection(ChunkPos.getX(long_)), y, QuartPos.fromSection(ChunkPos.getZ(long_)), (k, l, holder) -> {
-                        double dx = Mth.length(x - k, z - l);
+                (l, blendingData) -> blendingData.iterateBiomes(
+                    QuartPos.fromSection(ChunkPos.getX(l)), y, QuartPos.fromSection(ChunkPos.getZ(l)), (k, lx, holder) -> {
+                        double dx = Mth.length(x - k, z - lx);
                         if (!(dx > HEIGHT_BLENDING_RANGE_CELLS)) {
                             if (dx < mutableDouble.doubleValue()) {
                                 mutableObject.setValue(holder);
@@ -252,7 +251,7 @@ public class Blender {
 
         double d = SHIFT_NOISE.getValue(x, 0.0, z) * 12.0;
         double e = Mth.clamp((mutableDouble.doubleValue() + d) / (HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
-        return e > 0.5 ? null : mutableObject.getValue();
+        return e > 0.5 ? null : mutableObject.get();
     }
 
     public static void generateBorderTicks(WorldGenRegion region, ChunkAccess chunk) {

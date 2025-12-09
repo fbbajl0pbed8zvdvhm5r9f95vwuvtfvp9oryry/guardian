@@ -2,16 +2,15 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.EnchantTableRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
@@ -19,13 +18,11 @@ import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTableBlockEntity, EnchantTableRenderState> {
-    /**
-     * The texture for the book above the enchantment table.
-     */
-    public static final Material BOOK_LOCATION = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("enchanting_table_book");
+    public static final Material BOOK_TEXTURE = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("enchanting_table_book");
     private final MaterialSet materials;
     private final BookModel bookModel;
 
@@ -43,7 +40,7 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
         EnchantTableRenderState enchantTableRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(enchantingTableBlockEntity, enchantTableRenderState, f, vec3, crumblingOverlay);
         enchantTableRenderState.flip = Mth.lerp(f, enchantingTableBlockEntity.oFlip, enchantingTableBlockEntity.flip);
@@ -80,11 +77,11 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantingTable
             this.bookModel,
             state,
             poseStack,
-            BOOK_LOCATION.renderType(RenderType::entitySolid),
+            BOOK_TEXTURE.renderType(RenderTypes::entitySolid),
             enchantTableRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             -1,
-            this.materials.get(BOOK_LOCATION),
+            this.materials.get(BOOK_TEXTURE),
             0,
             enchantTableRenderState.breakProgress
         );

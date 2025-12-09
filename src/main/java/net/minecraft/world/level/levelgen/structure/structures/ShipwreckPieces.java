@@ -1,13 +1,13 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -31,40 +31,40 @@ import net.minecraft.world.level.storage.loot.LootTable;
 public class ShipwreckPieces {
     private static final int NUMBER_OF_BLOCKS_ALLOWED_IN_WORLD_GEN_REGION = 32;
     static final BlockPos PIVOT = new BlockPos(4, 0, 15);
-    private static final ResourceLocation[] STRUCTURE_LOCATION_BEACHED = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
+    private static final Identifier[] STRUCTURE_LOCATION_BEACHED = new Identifier[]{
+        Identifier.withDefaultNamespace("shipwreck/with_mast"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_full"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/with_mast_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
     };
-    private static final ResourceLocation[] STRUCTURE_LOCATION_OCEAN = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_backhalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_backhalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
+    private static final Identifier[] STRUCTURE_LOCATION_OCEAN = new Identifier[]{
+        Identifier.withDefaultNamespace("shipwreck/with_mast"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_full"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_full"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/with_mast_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_backhalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_backhalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
     };
     static final Map<String, ResourceKey<LootTable>> MARKERS_TO_LOOT = Map.of(
         "map_chest",
@@ -83,8 +83,8 @@ public class ShipwreckPieces {
         RandomSource random,
         boolean isBeached
     ) {
-        ResourceLocation resourceLocation = Util.getRandom(isBeached ? STRUCTURE_LOCATION_BEACHED : STRUCTURE_LOCATION_OCEAN, random);
-        ShipwreckPieces.ShipwreckPiece shipwreckPiece = new ShipwreckPieces.ShipwreckPiece(structureTemplateManager, resourceLocation, pos, rotation, isBeached);
+        Identifier identifier = Util.getRandom(isBeached ? STRUCTURE_LOCATION_BEACHED : STRUCTURE_LOCATION_OCEAN, random);
+        ShipwreckPieces.ShipwreckPiece shipwreckPiece = new ShipwreckPieces.ShipwreckPiece(structureTemplateManager, identifier, pos, rotation, isBeached);
         pieces.addPiece(shipwreckPiece);
         return shipwreckPiece;
     }
@@ -92,7 +92,7 @@ public class ShipwreckPieces {
     public static class ShipwreckPiece extends TemplateStructurePiece {
         private final boolean isBeached;
 
-        public ShipwreckPiece(StructureTemplateManager structureTemplateManager, ResourceLocation location, BlockPos pos, Rotation rotation, boolean isBeached) {
+        public ShipwreckPiece(StructureTemplateManager structureTemplateManager, Identifier location, BlockPos pos, Rotation rotation, boolean isBeached) {
             super(StructurePieceType.SHIPWRECK_PIECE, 0, structureTemplateManager, location, location.toString(), makeSettings(rotation), pos);
             this.isBeached = isBeached;
         }
@@ -102,7 +102,7 @@ public class ShipwreckPieces {
                 StructurePieceType.SHIPWRECK_PIECE,
                 tag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+                identifier -> makeSettings(tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
             this.isBeached = tag.getBooleanOr("isBeached", false);
         }

@@ -10,8 +10,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -57,8 +57,8 @@ public class GiveGiftToHero extends Behavior<Villager> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
-        if (!this.isHeroVisible(owner)) {
+    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
+        if (!this.isHeroVisible(villager)) {
             return false;
         } else if (this.timeUntilNextGift > 0) {
             this.timeUntilNextGift--;
@@ -68,36 +68,36 @@ public class GiveGiftToHero extends Behavior<Villager> {
         }
     }
 
-    protected void start(ServerLevel level, Villager entity, long gameTime) {
+    protected void start(ServerLevel serverLevel, Villager villager, long l) {
         this.giftGivenDuringThisRun = false;
-        this.timeSinceStart = gameTime;
-        Player player = this.getNearestTargetableHero(entity).get();
-        entity.getBrain().setMemory(MemoryModuleType.INTERACTION_TARGET, player);
-        BehaviorUtils.lookAtEntity(entity, player);
+        this.timeSinceStart = l;
+        Player player = this.getNearestTargetableHero(villager).get();
+        villager.getBrain().setMemory(MemoryModuleType.INTERACTION_TARGET, player);
+        BehaviorUtils.lookAtEntity(villager, player);
     }
 
-    protected boolean canStillUse(ServerLevel level, Villager entity, long gameTime) {
-        return this.isHeroVisible(entity) && !this.giftGivenDuringThisRun;
+    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
+        return this.isHeroVisible(villager) && !this.giftGivenDuringThisRun;
     }
 
-    protected void tick(ServerLevel level, Villager owner, long gameTime) {
-        Player player = this.getNearestTargetableHero(owner).get();
-        BehaviorUtils.lookAtEntity(owner, player);
-        if (this.isWithinThrowingDistance(owner, player)) {
-            if (gameTime - this.timeSinceStart > 20L) {
-                this.throwGift(level, owner, player);
+    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
+        Player player = this.getNearestTargetableHero(villager).get();
+        BehaviorUtils.lookAtEntity(villager, player);
+        if (this.isWithinThrowingDistance(villager, player)) {
+            if (l - this.timeSinceStart > 20L) {
+                this.throwGift(serverLevel, villager, player);
                 this.giftGivenDuringThisRun = true;
             }
         } else {
-            BehaviorUtils.setWalkAndLookTargetMemories(owner, player, 0.5F, 5);
+            BehaviorUtils.setWalkAndLookTargetMemories(villager, player, 0.5F, 5);
         }
     }
 
-    protected void stop(ServerLevel level, Villager entity, long gameTime) {
-        this.timeUntilNextGift = calculateTimeUntilNextGift(level);
-        entity.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
-        entity.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        entity.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
+        this.timeUntilNextGift = calculateTimeUntilNextGift(serverLevel);
+        villager.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
+        villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        villager.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
     private void throwGift(ServerLevel level, Villager villager, LivingEntity target) {
@@ -127,8 +127,8 @@ public class GiveGiftToHero extends Behavior<Villager> {
         return player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE);
     }
 
-    private boolean isWithinThrowingDistance(Villager villager, Player hero) {
-        BlockPos blockPos = hero.blockPosition();
+    private boolean isWithinThrowingDistance(Villager villager, Player player) {
+        BlockPos blockPos = player.blockPosition();
         BlockPos blockPos2 = villager.blockPosition();
         return blockPos2.closerThan(blockPos, 5.0);
     }

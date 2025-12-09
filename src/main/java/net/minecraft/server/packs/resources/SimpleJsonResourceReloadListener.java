@@ -14,13 +14,13 @@ import java.util.Map.Entry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
-public abstract class SimpleJsonResourceReloadListener<T> extends SimplePreparableReloadListener<Map<ResourceLocation, T>> {
+public abstract class SimpleJsonResourceReloadListener<T> extends SimplePreparableReloadListener<Map<Identifier, T>> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final DynamicOps<JsonElement> ops;
     private final Codec<T> codec;
@@ -43,37 +43,33 @@ public abstract class SimpleJsonResourceReloadListener<T> extends SimplePreparab
     /**
      * Performs any reloading that can be done off-thread, such as file IO
      */
-    protected Map<ResourceLocation, T> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
-        Map<ResourceLocation, T> map = new HashMap<>();
+    protected Map<Identifier, T> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+        Map<Identifier, T> map = new HashMap<>();
         scanDirectory(resourceManager, this.lister, this.ops, this.codec, map);
         return map;
     }
 
     public static <T> void scanDirectory(
-        ResourceManager resourceManager,
-        ResourceKey<? extends Registry<T>> registryKey,
-        DynamicOps<JsonElement> ops,
-        Codec<T> codec,
-        Map<ResourceLocation, T> output
+        ResourceManager resourceManager, ResourceKey<? extends Registry<T>> registryKey, DynamicOps<JsonElement> ops, Codec<T> codec, Map<Identifier, T> output
     ) {
         scanDirectory(resourceManager, FileToIdConverter.registry(registryKey), ops, codec, output);
     }
 
     public static <T> void scanDirectory(
-        ResourceManager resourceManager, FileToIdConverter lister, DynamicOps<JsonElement> ops, Codec<T> codec, Map<ResourceLocation, T> output
+        ResourceManager resourceManager, FileToIdConverter lister, DynamicOps<JsonElement> ops, Codec<T> codec, Map<Identifier, T> output
     ) {
-        for (Entry<ResourceLocation, Resource> entry : lister.listMatchingResources(resourceManager).entrySet()) {
-            ResourceLocation resourceLocation = entry.getKey();
-            ResourceLocation resourceLocation2 = lister.fileToId(resourceLocation);
+        for (Entry<Identifier, Resource> entry : lister.listMatchingResources(resourceManager).entrySet()) {
+            Identifier identifier = entry.getKey();
+            Identifier identifier2 = lister.fileToId(identifier);
 
             try (Reader reader = entry.getValue().openAsReader()) {
                 codec.parse(ops, StrictJsonParser.parse(reader)).ifSuccess(object -> {
-                    if (output.putIfAbsent(resourceLocation2, (T)object) != null) {
-                        throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
+                    if (output.putIfAbsent(identifier2, (T)object) != null) {
+                        throw new IllegalStateException("Duplicate data file ignored with ID " + identifier2);
                     }
-                }).ifError(error -> LOGGER.error("Couldn't parse data file '{}' from '{}': {}", resourceLocation2, resourceLocation, error));
+                }).ifError(error -> LOGGER.error("Couldn't parse data file '{}' from '{}': {}", identifier2, identifier, error));
             } catch (JsonParseException | IllegalArgumentException | IOException exception) {
-                LOGGER.error("Couldn't parse data file '{}' from '{}'", resourceLocation2, resourceLocation, exception);
+                LOGGER.error("Couldn't parse data file '{}' from '{}'", identifier2, identifier, exception);
             }
         }
     }

@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
@@ -28,8 +28,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerLevel;
@@ -303,13 +303,13 @@ public class EntitySelectorOptions {
                     }
 
                     if (entitySelectorParser.isTag()) {
-                        TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.read(entitySelectorParser.getReader()));
+                        TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, Identifier.read(entitySelectorParser.getReader()));
                         entitySelectorParser.addPredicate(entity -> entity.getType().is(tagKey) != bl);
                     } else {
-                        ResourceLocation resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
-                        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(resourceLocation).orElseThrow(() -> {
+                        Identifier identifier = Identifier.read(entitySelectorParser.getReader());
+                        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(identifier).orElseThrow(() -> {
                             entitySelectorParser.getReader().setCursor(i);
-                            return ERROR_ENTITY_TYPE_INVALID.createWithContext(entitySelectorParser.getReader(), resourceLocation.toString());
+                            return ERROR_ENTITY_TYPE_INVALID.createWithContext(entitySelectorParser.getReader(), identifier.toString());
                         });
                         if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
                             entitySelectorParser.setIncludesEntities(false);
@@ -396,13 +396,13 @@ public class EntitySelectorOptions {
             }, entitySelectorParser -> !entitySelectorParser.hasScores(), Component.translatable("argument.entity.options.scores.description"));
             register("advancements", entitySelectorParser -> {
                 StringReader stringReader = entitySelectorParser.getReader();
-                Map<ResourceLocation, Predicate<AdvancementProgress>> map = Maps.newHashMap();
+                Map<Identifier, Predicate<AdvancementProgress>> map = Maps.newHashMap();
                 stringReader.expect('{');
                 stringReader.skipWhitespace();
 
                 while (stringReader.canRead() && stringReader.peek() != '}') {
                     stringReader.skipWhitespace();
-                    ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
+                    Identifier identifier = Identifier.read(stringReader);
                     stringReader.skipWhitespace();
                     stringReader.expect('=');
                     stringReader.skipWhitespace();
@@ -429,7 +429,7 @@ public class EntitySelectorOptions {
                         stringReader.skipWhitespace();
                         stringReader.expect('}');
                         stringReader.skipWhitespace();
-                        map.put(resourceLocation, advancementProgress -> {
+                        map.put(identifier, advancementProgress -> {
                             for (Entry<String, Predicate<CriterionProgress>> entry : map2.entrySet()) {
                                 CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
                                 if (criterionProgress == null || !entry.getValue().test(criterionProgress)) {
@@ -441,7 +441,7 @@ public class EntitySelectorOptions {
                         });
                     } else {
                         boolean bl2 = stringReader.readBoolean();
-                        map.put(resourceLocation, advancementProgress -> advancementProgress.isDone() == bl2);
+                        map.put(identifier, advancementProgress -> advancementProgress.isDone() == bl2);
                     }
 
                     stringReader.skipWhitespace();
@@ -459,7 +459,7 @@ public class EntitySelectorOptions {
                             PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
                             ServerAdvancementManager serverAdvancementManager = serverPlayer.level().getServer().getAdvancements();
 
-                            for (Entry<ResourceLocation, Predicate<AdvancementProgress>> entry : map.entrySet()) {
+                            for (Entry<Identifier, Predicate<AdvancementProgress>> entry : map.entrySet()) {
                                 AdvancementHolder advancementHolder = serverAdvancementManager.get(entry.getKey());
                                 if (advancementHolder == null || !entry.getValue().test(playerAdvancements.getOrStartProgress(advancementHolder))) {
                                     return false;
@@ -478,9 +478,7 @@ public class EntitySelectorOptions {
                 "predicate",
                 entitySelectorParser -> {
                     boolean bl = entitySelectorParser.shouldInvertValue();
-                    ResourceKey<LootItemCondition> resourceKey = ResourceKey.create(
-                        Registries.PREDICATE, ResourceLocation.read(entitySelectorParser.getReader())
-                    );
+                    ResourceKey<LootItemCondition> resourceKey = ResourceKey.create(Registries.PREDICATE, Identifier.read(entitySelectorParser.getReader()));
                     entitySelectorParser.addPredicate(
                         entity -> {
                             if (entity.level() instanceof ServerLevel serverLevel) {

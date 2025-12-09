@@ -1,14 +1,15 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.ARGB;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
+import net.minecraft.util.Util;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class GameTestBlockHighlightRenderer {
@@ -18,46 +19,29 @@ public class GameTestBlockHighlightRenderer {
 
     public void highlightPos(BlockPos absolutePos, BlockPos relativePos) {
         String string = relativePos.toShortString();
-        this.markers.put(absolutePos, new GameTestBlockHighlightRenderer.Marker(-2147418368, string, Util.getMillis() + 10000L));
+        this.markers.put(absolutePos, new GameTestBlockHighlightRenderer.Marker(1610678016, string, Util.getMillis() + 10000L));
     }
 
     public void clear() {
         this.markers.clear();
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource) {
+    public void emitGizmos() {
         long l = Util.getMillis();
         this.markers.entrySet().removeIf(entry -> l > entry.getValue().removeAtTime);
-        this.markers.forEach((pos, marker) -> this.renderMarker(poseStack, bufferSource, pos, marker));
+        this.markers.forEach((blockPos, marker) -> this.renderMarker(blockPos, marker));
     }
 
-    private void renderMarker(PoseStack poseStack, MultiBufferSource bufferSource, BlockPos pos, GameTestBlockHighlightRenderer.Marker marker) {
-        DebugRenderer.renderFilledBox(poseStack, bufferSource, pos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA() * 0.75F);
+    private void renderMarker(BlockPos pos, GameTestBlockHighlightRenderer.Marker marker) {
+        Gizmos.cuboid(pos, 0.02F, GizmoStyle.fill(marker.color()));
         if (!marker.text.isEmpty()) {
-            double d = pos.getX() + 0.5;
-            double e = pos.getY() + 1.2;
-            double f = pos.getZ() + 0.5;
-            DebugRenderer.renderFloatingText(poseStack, bufferSource, marker.text, d, e, f, -1, 0.01F, true, 0.0F, true);
+            Gizmos.billboardText(marker.text, Vec3.atLowerCornerWithOffset(pos, 0.5, 1.2, 0.5), TextGizmo.Style.whiteAndCentered().withScale(0.16F))
+                .setAlwaysOnTop();
         }
     }
 
     @Environment(EnvType.CLIENT)
     record Marker(int color, String text, long removeAtTime) {
-        public float getR() {
-            return ARGB.redFloat(this.color);
-        }
-
-        public float getG() {
-            return ARGB.greenFloat(this.color);
-        }
-
-        public float getB() {
-            return ARGB.blueFloat(this.color);
-        }
-
-        public float getA() {
-            return ARGB.alphaFloat(this.color);
-        }
     }
 }
 

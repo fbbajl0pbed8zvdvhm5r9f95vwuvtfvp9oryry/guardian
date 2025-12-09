@@ -1,68 +1,76 @@
 package net.minecraft.client.resources;
 
-import com.google.common.collect.Lists;
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Date;
+import java.time.MonthDay;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.client.gui.components.SplashRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.SpecialDates;
 import net.minecraft.util.profiling.ProfilerFiller;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class SplashManager extends SimplePreparableReloadListener<List<String>> {
-    private static final ResourceLocation SPLASHES_LOCATION = ResourceLocation.withDefaultNamespace("texts/splashes.txt");
+public class SplashManager extends SimplePreparableReloadListener<List<Component>> {
+    private static final Style DEFAULT_STYLE = Style.EMPTY.withColor(-256);
+    public static final Component CHRISTMAS = literalSplash("Merry X-mas!");
+    public static final Component NEW_YEAR = literalSplash("Happy new year!");
+    public static final Component HALLOWEEN = literalSplash("OOoooOOOoooo! Spooky!");
+    private static final Identifier SPLASHES_LOCATION = Identifier.withDefaultNamespace("texts/splashes.txt");
     private static final RandomSource RANDOM = RandomSource.create();
-    private final List<String> splashes = Lists.newArrayList();
+    private List<Component> splashes = List.of();
     private final User user;
 
     public SplashManager(User user) {
         this.user = user;
     }
 
+    private static Component literalSplash(String text) {
+        return Component.literal(text).setStyle(DEFAULT_STYLE);
+    }
+
     /**
      * Performs any reloading that can be done off-thread, such as file IO
      */
-    protected List<String> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected List<Component> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         try (BufferedReader bufferedReader = Minecraft.getInstance().getResourceManager().openAsReader(SPLASHES_LOCATION)) {
-            return bufferedReader.lines().map(String::trim).filter(splashMessage -> splashMessage.hashCode() != 125780783).collect(Collectors.toList());
+            return bufferedReader.lines()
+                .map(String::trim)
+                .filter(splashMessage -> splashMessage.hashCode() != 125780783)
+                .map(SplashManager::literalSplash)
+                .toList();
         } catch (IOException iOException) {
-            return Collections.emptyList();
+            return List.of();
         }
     }
 
-    protected void apply(List<String> object, ResourceManager resourceManager, ProfilerFiller profiler) {
-        this.splashes.clear();
-        this.splashes.addAll(object);
+    protected void apply(List<Component> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        this.splashes = List.copyOf(object);
     }
 
-    @Nullable
-    public SplashRenderer getSplash() {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(new Date());
-        if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
+    public @Nullable SplashRenderer getSplash() {
+        MonthDay monthDay = SpecialDates.dayNow();
+        if (monthDay.equals(SpecialDates.CHRISTMAS)) {
             return SplashRenderer.CHRISTMAS;
-        } else if (calendar.get(2) + 1 == 1 && calendar.get(5) == 1) {
+        } else if (monthDay.equals(SpecialDates.NEW_YEAR)) {
             return SplashRenderer.NEW_YEAR;
-        } else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
+        } else if (monthDay.equals(SpecialDates.HALLOWEEN)) {
             return SplashRenderer.HALLOWEEN;
         } else if (this.splashes.isEmpty()) {
             return null;
         } else {
             return this.user != null && RANDOM.nextInt(this.splashes.size()) == 42
-                ? new SplashRenderer(this.user.getName().toUpperCase(Locale.ROOT) + " IS YOU")
+                ? new SplashRenderer(literalSplash(this.user.getName().toUpperCase(Locale.ROOT) + " IS YOU"))
                 : new SplashRenderer(this.splashes.get(RANDOM.nextInt(this.splashes.size())));
         }
     }

@@ -51,6 +51,13 @@ public class VertexMultiConsumer {
         }
 
         @Override
+        public VertexConsumer setColor(int color) {
+            this.first.setColor(color);
+            this.second.setColor(color);
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float u, float v) {
             this.first.setUv(u, v);
             this.second.setUv(u, v);
@@ -75,6 +82,13 @@ public class VertexMultiConsumer {
         public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
             this.first.setNormal(normalX, normalY, normalZ);
             this.second.setNormal(normalX, normalY, normalZ);
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float lineWidth) {
+            this.first.setLineWidth(lineWidth);
+            this.second.setLineWidth(lineWidth);
             return this;
         }
 
@@ -120,26 +134,38 @@ public class VertexMultiConsumer {
         }
 
         @Override
+        public VertexConsumer setColor(int color) {
+            this.forEach(vertexConsumer -> vertexConsumer.setColor(color));
+            return this;
+        }
+
+        @Override
         public VertexConsumer setUv(float u, float v) {
-            this.forEach(consumer -> consumer.setUv(u, v));
+            this.forEach(vertexConsumer -> vertexConsumer.setUv(u, v));
             return this;
         }
 
         @Override
         public VertexConsumer setUv1(int u, int v) {
-            this.forEach(consumer -> consumer.setUv1(u, v));
+            this.forEach(vertexConsumer -> vertexConsumer.setUv1(u, v));
             return this;
         }
 
         @Override
         public VertexConsumer setUv2(int u, int v) {
-            this.forEach(consumer -> consumer.setUv2(u, v));
+            this.forEach(vertexConsumer -> vertexConsumer.setUv2(u, v));
             return this;
         }
 
         @Override
         public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
             this.forEach(vertexConsumer -> vertexConsumer.setNormal(normalX, normalY, normalZ));
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float lineWidth) {
+            this.forEach(vertexConsumer -> vertexConsumer.setLineWidth(lineWidth));
             return this;
         }
 

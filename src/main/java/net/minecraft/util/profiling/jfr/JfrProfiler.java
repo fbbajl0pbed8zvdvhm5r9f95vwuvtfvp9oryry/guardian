@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.SocketAddress;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.ParseException;
@@ -19,24 +20,23 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import javax.annotation.Nullable;
 import jdk.jfr.Configuration;
 import jdk.jfr.Event;
 import jdk.jfr.FlightRecorder;
 import jdk.jfr.FlightRecorderListener;
 import jdk.jfr.Recording;
-import jdk.jfr.RecordingState;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.FileUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.jfr.callback.ProfiledDuration;
 import net.minecraft.util.profiling.jfr.event.ChunkGenerationEvent;
 import net.minecraft.util.profiling.jfr.event.ChunkRegionReadEvent;
 import net.minecraft.util.profiling.jfr.event.ChunkRegionWriteEvent;
+import net.minecraft.util.profiling.jfr.event.ClientFpsEvent;
 import net.minecraft.util.profiling.jfr.event.NetworkSummaryEvent;
 import net.minecraft.util.profiling.jfr.event.PacketReceivedEvent;
 import net.minecraft.util.profiling.jfr.event.PacketSentEvent;
@@ -48,6 +48,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.storage.RegionFileVersion;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class JfrProfiler implements JvmProfiler {
@@ -65,31 +66,58 @@ public class JfrProfiler implements JvmProfiler {
         PacketSentEvent.class,
         NetworkSummaryEvent.class,
         ServerTickTimeEvent.class,
+        ClientFpsEvent.class,
         StructureGenerationEvent.class,
         WorldLoadFinishedEvent.class
     );
     private static final String FLIGHT_RECORDER_CONFIG = "/flightrecorder-config.jfc";
     private static final DateTimeFormatter DATE_TIME_FORMATTER = new DateTimeFormatterBuilder()
         .appendPattern("yyyy-MM-dd-HHmmss")
-        .toFormatter()
+        .toFormatter(Locale.ROOT)
         .withZone(ZoneId.systemDefault());
     private static final JfrProfiler INSTANCE = new JfrProfiler();
-    @Nullable
-    Recording recording;
-    private float currentAverageTickTime;
+    @Nullable Recording recording;
+    private int currentFPS;
+    private float currentAverageTickTimeServer;
     private final Map<String, NetworkSummaryEvent.SumAggregation> networkTrafficByAddress = new ConcurrentHashMap<>();
+    private final Runnable periodicClientFps = () -> new ClientFpsEvent(this.currentFPS).commit();
+    private final Runnable periodicServerTickTime = () -> new ServerTickTimeEvent(this.currentAverageTickTimeServer).commit();
+    private final Runnable periodicNetworkSummary = () -> {
+        Iterator<NetworkSummaryEvent.SumAggregation> iterator = this.networkTrafficByAddress.values().iterator();
+
+        while (iterator.hasNext()) {
+            iterator.next().commitEvent();
+            iterator.remove();
+        }
+    };
 
     private JfrProfiler() {
         CUSTOM_EVENTS.forEach(FlightRecorder::register);
-        FlightRecorder.addPeriodicEvent(ServerTickTimeEvent.class, () -> new ServerTickTimeEvent(this.currentAverageTickTime).commit());
-        FlightRecorder.addPeriodicEvent(NetworkSummaryEvent.class, () -> {
-            Iterator<NetworkSummaryEvent.SumAggregation> iterator = this.networkTrafficByAddress.values().iterator();
-
-            while (iterator.hasNext()) {
-                iterator.next().commitEvent();
-                iterator.remove();
+        this.registerPeriodicEvents();
+        FlightRecorder.addListener(new FlightRecorderListener() {
+            @Override
+            public void recordingStateChanged(Recording recording) {
+                switch (recording.getState()) {
+                    case STOPPED:
+                        JfrProfiler.this.registerPeriodicEvents();
+                    case NEW:
+                    case DELAYED:
+                    case RUNNING:
+                    case CLOSED:
+                }
             }
         });
+    }
+
+    void registerPeriodicEvents() {
+        addPeriodicEvent(ClientFpsEvent.class, this.periodicClientFps);
+        addPeriodicEvent(ServerTickTimeEvent.class, this.periodicServerTickTime);
+        addPeriodicEvent(NetworkSummaryEvent.class, this.periodicNetworkSummary);
+    }
+
+    private static void addPeriodicEvent(Class<? extends Event> eventClass, Runnable hook) {
+        FlightRecorder.removePeriodicEvent(hook);
+        FlightRecorder.addPeriodicEvent(eventClass, hook);
     }
 
     public static JfrProfiler getInstance() {
@@ -104,7 +132,7 @@ public class JfrProfiler implements JvmProfiler {
             return false;
         }
 
-        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(uRL.openStream()))) {
+        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(uRL.openStream(), StandardCharsets.UTF_8))) {
             return this.start(bufferedReader, environment);
         } catch (IOException iOException) {
             LOGGER.warn("Failed to start flight recorder using configuration at {}", uRL, iOException);
@@ -174,18 +202,32 @@ public class JfrProfiler implements JvmProfiler {
 
             @Override
             public void recordingStateChanged(Recording recording) {
-                if (recording == JfrProfiler.this.recording && recording.getState() == RecordingState.STOPPED) {
-                    this.summaryReporter.recordingStopped(recording.getDestination());
-                    FlightRecorder.removeListener(this);
+                if (recording == JfrProfiler.this.recording) {
+                    switch (recording.getState()) {
+                        case STOPPED:
+                            this.summaryReporter.recordingStopped(recording.getDestination());
+                            FlightRecorder.removeListener(this);
+                        case NEW:
+                        case DELAYED:
+                        case RUNNING:
+                        case CLOSED:
+                    }
                 }
             }
         });
     }
 
     @Override
+    public void onClientTick(int fps) {
+        if (ClientFpsEvent.TYPE.isEnabled()) {
+            this.currentFPS = fps;
+        }
+    }
+
+    @Override
     public void onServerTick(float currentAverageTickTime) {
         if (ServerTickTimeEvent.TYPE.isEnabled()) {
-            this.currentAverageTickTime = currentAverageTickTime;
+            this.currentAverageTickTimeServer = currentAverageTickTime;
         }
     }
 
@@ -229,41 +271,38 @@ public class JfrProfiler implements JvmProfiler {
         }
     }
 
-    @Nullable
     @Override
-    public ProfiledDuration onWorldLoadedStarted() {
+    public @Nullable ProfiledDuration onWorldLoadedStarted() {
         if (!WorldLoadFinishedEvent.TYPE.isEnabled()) {
             return null;
         }
 
         WorldLoadFinishedEvent worldLoadFinishedEvent = new WorldLoadFinishedEvent();
         worldLoadFinishedEvent.begin();
-        return success -> worldLoadFinishedEvent.commit();
+        return bl -> worldLoadFinishedEvent.commit();
     }
 
-    @Nullable
     @Override
-    public ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> level, String name) {
+    public @Nullable ProfiledDuration onChunkGenerate(ChunkPos chunkPos, ResourceKey<Level> level, String name) {
         if (!ChunkGenerationEvent.TYPE.isEnabled()) {
             return null;
         }
 
         ChunkGenerationEvent chunkGenerationEvent = new ChunkGenerationEvent(chunkPos, level, name);
         chunkGenerationEvent.begin();
-        return success -> chunkGenerationEvent.commit();
+        return bl -> chunkGenerationEvent.commit();
     }
 
-    @Nullable
     @Override
-    public ProfiledDuration onStructureGenerate(ChunkPos chunkPos, ResourceKey<Level> level, Holder<Structure> structure) {
+    public @Nullable ProfiledDuration onStructureGenerate(ChunkPos chunkPos, ResourceKey<Level> level, Holder<Structure> structure) {
         if (!StructureGenerationEvent.TYPE.isEnabled()) {
             return null;
         }
 
         StructureGenerationEvent structureGenerationEvent = new StructureGenerationEvent(chunkPos, structure, level);
         structureGenerationEvent.begin();
-        return success -> {
-            structureGenerationEvent.success = success;
+        return bl -> {
+            structureGenerationEvent.success = bl;
             structureGenerationEvent.commit();
         };
     }

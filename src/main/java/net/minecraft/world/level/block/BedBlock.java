@@ -1,24 +1,24 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.math.OctahedralGroup;
-import com.mojang.math.Quadrant;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.BedRule;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.DyeColor;
@@ -46,6 +46,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.apache.commons.lang3.ArrayUtils;
+import org.jspecify.annotations.Nullable;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<BedBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -55,7 +56,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     private static final Map<Direction, VoxelShape> SHAPES = Util.make(() -> {
         VoxelShape voxelShape = Block.box(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
-        VoxelShape voxelShape2 = Shapes.rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90));
+        VoxelShape voxelShape2 = Shapes.rotate(voxelShape, OctahedralGroup.BLOCK_ROT_Y_90);
         return Shapes.rotateHorizontal(Shapes.or(Block.column(16.0, 3.0, 9.0), voxelShape, voxelShape2));
     });
     private final DyeColor color;
@@ -71,8 +72,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         this.registerDefaultState(this.stateDefinition.any().setValue(PART, BedPart.FOOT).setValue(OCCUPIED, false));
     }
 
-    @Nullable
-    public static Direction getBedOrientation(BlockGetter level, BlockPos pos) {
+    public static @Nullable Direction getBedOrientation(BlockGetter level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
         return blockState.getBlock() instanceof BedBlock ? blockState.getValue(FACING) : null;
     }
@@ -91,7 +91,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             }
         }
 
-        if (!canSetSpawn(level)) {
+        BedRule bedRule = level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos);
+        if (bedRule.explodes()) {
+            bedRule.errorMessage().ifPresent(component -> player.displayClientMessage(component, true));
             level.removeBlock(pos, false);
             BlockPos blockPos = pos.relative(state.getValue(FACING).getOpposite());
             if (level.getBlockState(blockPos).is(this)) {
@@ -109,16 +111,12 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
             return InteractionResult.SUCCESS_SERVER;
         } else {
             player.startSleepInBed(pos).ifLeft(bedSleepingProblem -> {
-                if (bedSleepingProblem.getMessage() != null) {
-                    player.displayClientMessage(bedSleepingProblem.getMessage(), true);
+                if (bedSleepingProblem.message() != null) {
+                    player.displayClientMessage(bedSleepingProblem.message(), true);
                 }
             });
             return InteractionResult.SUCCESS_SERVER;
         }
-    }
-
-    public static boolean canSetSpawn(Level level) {
-        return level.dimensionType().bedWorks();
     }
 
     private boolean kickVillagerOutOfBed(Level level, BlockPos pos) {
@@ -197,9 +195,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return super.playerWillDestroy(level, pos, state, player);
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction direction = context.getHorizontalDirection();
         BlockPos blockPos = context.getClickedPos();
         BlockPos blockPos2 = blockPos.relative(direction);

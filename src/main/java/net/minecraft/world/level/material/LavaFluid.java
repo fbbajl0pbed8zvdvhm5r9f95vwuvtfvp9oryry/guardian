@@ -1,7 +1,6 @@
 package net.minecraft.world.level.material;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -12,13 +11,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -27,6 +26,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LavaFluid extends FlowingFluid {
     public static final float MIN_LEVEL_CUTOFF = 0.44444445F;
@@ -77,38 +78,36 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public void randomTick(ServerLevel level, BlockPos pos, FluidState state, RandomSource random) {
-        if (level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
-            if (level.getGameRules().getBoolean(GameRules.RULE_ALLOWFIRETICKAWAYFROMPLAYERS) || level.anyPlayerCloseEnoughForSpawning(pos)) {
-                int i = random.nextInt(3);
-                if (i > 0) {
-                    BlockPos blockPos = pos;
+        if (level.canSpreadFireAround(pos)) {
+            int i = random.nextInt(3);
+            if (i > 0) {
+                BlockPos blockPos = pos;
 
-                    for (int j = 0; j < i; j++) {
-                        blockPos = blockPos.offset(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
-                        if (!level.isLoaded(blockPos)) {
-                            return;
-                        }
-
-                        BlockState blockState = level.getBlockState(blockPos);
-                        if (blockState.isAir()) {
-                            if (this.hasFlammableNeighbours(level, blockPos)) {
-                                level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
-                                return;
-                            }
-                        } else if (blockState.blocksMotion()) {
-                            return;
-                        }
+                for (int j = 0; j < i; j++) {
+                    blockPos = blockPos.offset(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
+                    if (!level.isLoaded(blockPos)) {
+                        return;
                     }
-                } else {
-                    for (int k = 0; k < 3; k++) {
-                        BlockPos blockPos2 = pos.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-                        if (!level.isLoaded(blockPos2)) {
+
+                    BlockState blockState = level.getBlockState(blockPos);
+                    if (blockState.isAir()) {
+                        if (this.hasFlammableNeighbours(level, blockPos)) {
+                            level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
                             return;
                         }
+                    } else if (blockState.blocksMotion()) {
+                        return;
+                    }
+                }
+            } else {
+                for (int k = 0; k < 3; k++) {
+                    BlockPos blockPos2 = pos.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+                    if (!level.isLoaded(blockPos2)) {
+                        return;
+                    }
 
-                        if (level.isEmptyBlock(blockPos2.above()) && this.isFlammable(level, blockPos2)) {
-                            level.setBlockAndUpdate(blockPos2.above(), BaseFireBlock.getState(level, blockPos2));
-                        }
+                    if (level.isEmptyBlock(blockPos2.above()) && this.isFlammable(level, blockPos2)) {
+                        level.setBlockAndUpdate(blockPos2.above(), BaseFireBlock.getState(level, blockPos2));
                     }
                 }
             }
@@ -136,9 +135,8 @@ public abstract class LavaFluid extends FlowingFluid {
         return level.isInsideBuildHeight(pos.getY()) && !level.hasChunkAt(pos) ? false : level.getBlockState(pos).ignitedByLava();
     }
 
-    @Nullable
     @Override
-    public ParticleOptions getDripParticle() {
+    public @Nullable ParticleOptions getDripParticle() {
         return ParticleTypes.DRIPPING_LAVA;
     }
 
@@ -149,7 +147,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public int getSlopeFindDistance(LevelReader level) {
-        return level.dimensionType().ultraWarm() ? 4 : 2;
+        return isFastLava(level) ? 4 : 2;
     }
 
     @Override
@@ -164,7 +162,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public int getDropOff(LevelReader level) {
-        return level.dimensionType().ultraWarm() ? 1 : 2;
+        return isFastLava(level) ? 1 : 2;
     }
 
     @Override
@@ -174,7 +172,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     public int getTickDelay(LevelReader level) {
-        return level.dimensionType().ultraWarm() ? 10 : 30;
+        return isFastLava(level) ? 10 : 30;
     }
 
     @Override
@@ -198,7 +196,7 @@ public abstract class LavaFluid extends FlowingFluid {
 
     @Override
     protected boolean canConvertToSource(ServerLevel level) {
-        return level.getGameRules().getBoolean(GameRules.RULE_LAVA_SOURCE_CONVERSION);
+        return level.getGameRules().get(GameRules.LAVA_SOURCE_CONVERSION);
     }
 
     @Override
@@ -231,6 +229,10 @@ public abstract class LavaFluid extends FlowingFluid {
     @Override
     public Optional<SoundEvent> getPickupSound() {
         return Optional.of(SoundEvents.BUCKET_FILL_LAVA);
+    }
+
+    private static boolean isFastLava(LevelReader level) {
+        return level.environmentAttributes().getDimensionValue(EnvironmentAttributes.FAST_LAVA);
     }
 
     public static class Flowing extends LavaFluid {

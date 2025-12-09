@@ -1,10 +1,10 @@
 package net.minecraft.world.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.portal.TeleportTransition;
+import org.jspecify.annotations.Nullable;
 
 public class PortalProcessor {
     private final Portal portal;
@@ -28,8 +28,7 @@ public class PortalProcessor {
         }
     }
 
-    @Nullable
-    public TeleportTransition getPortalDestination(ServerLevel level, Entity entity) {
+    public @Nullable TeleportTransition getPortalDestination(ServerLevel level, Entity entity) {
         return this.portal.getPortalDestination(level, entity, this.entryPosition);
     }
 

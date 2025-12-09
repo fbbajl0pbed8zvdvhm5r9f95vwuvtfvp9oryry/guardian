@@ -18,12 +18,11 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -34,6 +33,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> implements RecipeAccess {
@@ -67,7 +67,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
     }
 
     protected RecipeMap prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        SortedMap<ResourceLocation, Recipe<?>> sortedMap = new TreeMap<>();
+        SortedMap<Identifier, Recipe<?>> sortedMap = new TreeMap<>();
         SimpleJsonResourceReloadListener.scanDirectory(
             resourceManager, RECIPE_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Recipe.CODEC, sortedMap
         );
@@ -97,7 +97,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
                 recipe -> {
                     Recipe<?> recipe2 = recipe.value();
                     if (!recipe2.isSpecial() && recipe2.placementInfo().isImpossibleToPlace()) {
-                        LOGGER.warn("Recipe {} can't be placed due to empty ingredients and will be ignored", recipe.id().location());
+                        LOGGER.warn("Recipe {} can't be placed due to empty ingredients and will be ignored", recipe.id().identifier());
                     } else {
                         list2.forEach(collector -> collector.accept(recipe2));
                         if (recipe2 instanceof StonecutterRecipe stonecutterRecipe) {
@@ -154,8 +154,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         return Optional.ofNullable(this.recipes.byKey(key));
     }
 
-    @Nullable
-    private <T extends Recipe<?>> RecipeHolder<T> byKeyTyped(RecipeType<T> type, ResourceKey<Recipe<?>> key) {
+    private <T extends Recipe<?>> @Nullable RecipeHolder<T> byKeyTyped(RecipeType<T> type, ResourceKey<Recipe<?>> key) {
         RecipeHolder<?> recipeHolder = this.recipes.byKey(key);
         return (RecipeHolder<T>)(recipeHolder != null && recipeHolder.value().getType().equals(type) ? recipeHolder : null);
     }
@@ -182,8 +181,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         return this.recipes.values();
     }
 
-    @Nullable
-    public RecipeManager.ServerDisplayInfo getRecipeFromDisplay(RecipeDisplayId display) {
+    public RecipeManager.@Nullable ServerDisplayInfo getRecipeFromDisplay(RecipeDisplayId display) {
         int i = display.index();
         return i >= 0 && i < this.allDisplays.size() ? this.allDisplays.get(i) : null;
     }
@@ -203,8 +201,7 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
 
     public static <I extends RecipeInput, T extends Recipe<I>> RecipeManager.CachedCheck<I, T> createCheck(final RecipeType<T> recipeType) {
         return new RecipeManager.CachedCheck<I, T>() {
-            @Nullable
-            private ResourceKey<Recipe<?>> lastRecipe;
+            private @Nullable ResourceKey<Recipe<?>> lastRecipe;
 
             @Override
             public Optional<RecipeHolder<T>> getRecipeFor(I input, ServerLevel level) {

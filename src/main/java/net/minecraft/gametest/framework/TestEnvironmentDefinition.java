@@ -13,14 +13,17 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleMap;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 
 public interface TestEnvironmentDefinition {
@@ -70,12 +73,12 @@ public interface TestEnvironmentDefinition {
         }
     }
 
-    record Functions(Optional<ResourceLocation> setupFunction, Optional<ResourceLocation> teardownFunction) implements TestEnvironmentDefinition {
+    record Functions(Optional<Identifier> setupFunction, Optional<Identifier> teardownFunction) implements TestEnvironmentDefinition {
         private static final Logger LOGGER = LogUtils.getLogger();
         public static final MapCodec<TestEnvironmentDefinition.Functions> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ResourceLocation.CODEC.optionalFieldOf("setup").forGetter(TestEnvironmentDefinition.Functions::setupFunction),
-                    ResourceLocation.CODEC.optionalFieldOf("teardown").forGetter(TestEnvironmentDefinition.Functions::teardownFunction)
+                    Identifier.CODEC.optionalFieldOf("setup").forGetter(TestEnvironmentDefinition.Functions::setupFunction),
+                    Identifier.CODEC.optionalFieldOf("teardown").forGetter(TestEnvironmentDefinition.Functions::teardownFunction)
                 )
                 .apply(instance, TestEnvironmentDefinition.Functions::new)
         );
@@ -90,12 +93,15 @@ public interface TestEnvironmentDefinition {
             this.teardownFunction.ifPresent(function -> run(level, function));
         }
 
-        private static void run(ServerLevel level, ResourceLocation function) {
+        private static void run(ServerLevel level, Identifier function) {
             MinecraftServer minecraftServer = level.getServer();
             ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
             Optional<CommandFunction<CommandSourceStack>> optional = serverFunctionManager.get(function);
             if (optional.isPresent()) {
-                CommandSourceStack commandSourceStack = minecraftServer.createCommandSourceStack().withPermission(2).withSuppressedOutput().withLevel(level);
+                CommandSourceStack commandSourceStack = minecraftServer.createCommandSourceStack()
+                    .withPermission(LevelBasedPermissionSet.GAMEMASTER)
+                    .withSuppressedOutput()
+                    .withLevel(level);
                 serverFunctionManager.execute(optional.get(), commandSourceStack);
             } else {
                 LOGGER.error("Test Batch failed for non-existent function {}", function);
@@ -108,21 +114,9 @@ public interface TestEnvironmentDefinition {
         }
     }
 
-    record SetGameRules(
-        List<TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue>> boolRules,
-        List<TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue>> intRules
-    ) implements TestEnvironmentDefinition {
+    record SetGameRules(GameRuleMap gameRulesMap) implements TestEnvironmentDefinition {
         public static final MapCodec<TestEnvironmentDefinition.SetGameRules> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    TestEnvironmentDefinition.SetGameRules.Entry.codec(GameRules.BooleanValue.class, Codec.BOOL)
-                        .listOf()
-                        .fieldOf("bool_rules")
-                        .forGetter(TestEnvironmentDefinition.SetGameRules::boolRules),
-                    TestEnvironmentDefinition.SetGameRules.Entry.codec(GameRules.IntegerValue.class, Codec.INT)
-                        .listOf()
-                        .fieldOf("int_rules")
-                        .forGetter(TestEnvironmentDefinition.SetGameRules::intRules)
-                )
+            instance -> instance.group(GameRuleMap.CODEC.fieldOf("rules").forGetter(TestEnvironmentDefinition.SetGameRules::gameRulesMap))
                 .apply(instance, TestEnvironmentDefinition.SetGameRules::new)
         );
 
@@ -130,51 +124,21 @@ public interface TestEnvironmentDefinition {
         public void setup(ServerLevel level) {
             GameRules gameRules = level.getGameRules();
             MinecraftServer minecraftServer = level.getServer();
-
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue> entry : this.boolRules) {
-                gameRules.getRule(entry.key()).set(entry.value(), minecraftServer);
-            }
-
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue> entry2 : this.intRules) {
-                gameRules.getRule(entry2.key()).set(entry2.value(), minecraftServer);
-            }
+            gameRules.setAll(this.gameRulesMap, minecraftServer);
         }
 
         @Override
         public void teardown(ServerLevel level) {
-            GameRules gameRules = level.getGameRules();
-            MinecraftServer minecraftServer = level.getServer();
+            this.gameRulesMap.keySet().forEach(gameRule -> this.resetRule(level, (GameRule<?>)gameRule));
+        }
 
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue> entry : this.boolRules) {
-                gameRules.getRule(entry.key()).setFrom(GameRules.getType(entry.key()).createRule(), minecraftServer);
-            }
-
-            for (TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue> entry2 : this.intRules) {
-                gameRules.getRule(entry2.key()).setFrom(GameRules.getType(entry2.key()).createRule(), minecraftServer);
-            }
+        private <T> void resetRule(ServerLevel level, GameRule<T> gameRule) {
+            level.getGameRules().set(gameRule, gameRule.defaultValue(), level.getServer());
         }
 
         @Override
         public MapCodec<TestEnvironmentDefinition.SetGameRules> codec() {
             return CODEC;
-        }
-
-        public static <S, T extends GameRules.Value<T>> TestEnvironmentDefinition.SetGameRules.Entry<S, T> entry(GameRules.Key<T> key, S value) {
-            return new TestEnvironmentDefinition.SetGameRules.Entry<>(key, value);
-        }
-
-        public record Entry<S, T extends GameRules.Value<T>>(GameRules.Key<T> key, S value) {
-            public static <S, T extends GameRules.Value<T>> Codec<TestEnvironmentDefinition.SetGameRules.Entry<S, T>> codec(
-                Class<T> valueClass, Codec<S> valueCodec
-            ) {
-                return RecordCodecBuilder.create(
-                    instance -> instance.group(
-                            GameRules.keyCodec(valueClass).fieldOf("rule").forGetter(TestEnvironmentDefinition.SetGameRules.Entry::key),
-                            valueCodec.fieldOf("value").forGetter(TestEnvironmentDefinition.SetGameRules.Entry::value)
-                        )
-                        .apply(instance, TestEnvironmentDefinition.SetGameRules.Entry::new)
-                );
-            }
         }
     }
 

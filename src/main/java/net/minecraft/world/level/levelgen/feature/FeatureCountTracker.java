@@ -57,20 +57,20 @@ public class FeatureCountTracker {
         data.asMap()
             .forEach(
                 (serverLevel, levelData) -> {
-                    String string = serverLevel.dimension().location().toString();
+                    String string = serverLevel.dimension().identifier().toString();
                     boolean bl = serverLevel.getServer().isRunning();
                     Registry<PlacedFeature> registry = serverLevel.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
                     String string2 = (bl ? "running" : "dead") + " " + string;
-                    Integer integer = levelData.chunksWithFeatures().getValue();
-                    LOGGER.debug("{} total_chunks: {}", string2, integer);
+                    int i = levelData.chunksWithFeatures().intValue();
+                    LOGGER.debug("{} total_chunks: {}", string2, i);
                     levelData.featureData()
                         .forEach(
-                            (featureData, integer2) -> LOGGER.debug(
+                            (featureData, j) -> LOGGER.debug(
                                 "{} {} {} {} {} {}",
                                 string2,
-                                String.format(Locale.ROOT, "%10d", integer2),
-                                String.format(Locale.ROOT, "%10f", (double)integer2.intValue() / integer.intValue()),
-                                featureData.topFeature().flatMap(registry::getResourceKey).map(ResourceKey::location),
+                                String.format(Locale.ROOT, "%10d", j),
+                                String.format(Locale.ROOT, "%10f", (double)j / i),
+                                featureData.topFeature().flatMap(registry::getResourceKey).map(ResourceKey::identifier),
                                 featureData.feature().feature(),
                                 featureData.feature()
                             )

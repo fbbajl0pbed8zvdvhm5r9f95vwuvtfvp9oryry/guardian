@@ -4,15 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ArrowModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.object.projectile.ArrowModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ArrowRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 
 @Environment(EnvType.CLIENT)
 public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRenderState> extends EntityRenderer<T, S> {
@@ -31,7 +31,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
             this.model,
             arrowRenderState,
             poseStack,
-            RenderType.entityCutout(this.getTextureLocation(arrowRenderState)),
+            RenderTypes.entityCutout(this.getTextureLocation(arrowRenderState)),
             arrowRenderState.lightCoords,
             OverlayTexture.NO_OVERLAY,
             arrowRenderState.outlineColor,
@@ -41,7 +41,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
         super.submit(arrowRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
-    protected abstract ResourceLocation getTextureLocation(S renderState);
+    protected abstract Identifier getTextureLocation(S renderState);
 
     public void extractRenderState(T abstractArrow, S arrowRenderState, float f) {
         super.extractRenderState(abstractArrow, arrowRenderState, f);

@@ -17,7 +17,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.BinaryOperator;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -31,35 +30,36 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.OutgoingChatMessage;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TaskChainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.flag.FeatureFlagSet;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-public class CommandSourceStack implements ExecutionCommandSource<CommandSourceStack>, PermissionSource, SharedSuggestionProvider {
+public class CommandSourceStack implements ExecutionCommandSource<CommandSourceStack>, SharedSuggestionProvider {
     public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("permissions.requires.player"));
     public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(Component.translatable("permissions.requires.entity"));
     private final CommandSource source;
     private final Vec3 worldPosition;
     private final ServerLevel level;
-    private final int permissionLevel;
+    private final PermissionSet permissions;
     private final String textName;
     private final Component displayName;
     private final MinecraftServer server;
     private final boolean silent;
-    @Nullable
-    private final Entity entity;
+    private final @Nullable Entity entity;
     private final CommandResultCallback resultCallback;
     private final EntityAnchorArgument.Anchor anchor;
     private final Vec2 rotation;
@@ -71,7 +71,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         Vec3 worldPosition,
         Vec2 rotation,
         ServerLevel level,
-        int permissionLevel,
+        PermissionSet permissionLevel,
         String textName,
         Component displayName,
         MinecraftServer server,
@@ -95,12 +95,12 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         );
     }
 
-    protected CommandSourceStack(
+    private CommandSourceStack(
         CommandSource source,
         Vec3 worldPosition,
         Vec2 rotation,
         ServerLevel level,
-        int permissionLevel,
+        PermissionSet permissions,
         String textName,
         Component displayName,
         MinecraftServer server,
@@ -116,7 +116,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         this.level = level;
         this.silent = silent;
         this.entity = entity;
-        this.permissionLevel = permissionLevel;
+        this.permissions = permissions;
         this.textName = textName;
         this.displayName = displayName;
         this.server = server;
@@ -135,7 +135,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -156,7 +156,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 entity.getPlainTextName(),
                 entity.getDisplayName(),
                 this.server,
@@ -177,7 +177,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 pos,
                 this.rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -198,7 +198,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.worldPosition,
                 rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -219,7 +219,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -244,7 +244,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -258,15 +258,15 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             : this;
     }
 
-    public CommandSourceStack withPermission(int permissionLevel) {
-        return permissionLevel == this.permissionLevel
+    public CommandSourceStack withPermission(PermissionSet permissions) {
+        return permissions == this.permissions
             ? this
             : new CommandSourceStack(
                 this.source,
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                permissionLevel,
+                permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -279,25 +279,8 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withMaximumPermission(int permissionLevel) {
-        return permissionLevel <= this.permissionLevel
-            ? this
-            : new CommandSourceStack(
-                this.source,
-                this.worldPosition,
-                this.rotation,
-                this.level,
-                permissionLevel,
-                this.textName,
-                this.displayName,
-                this.server,
-                this.entity,
-                this.silent,
-                this.resultCallback,
-                this.anchor,
-                this.signingContext,
-                this.chatMessageChainer
-            );
+    public CommandSourceStack withMaximumPermission(PermissionSet permissions) {
+        return this.withPermission(this.permissions.union(permissions));
     }
 
     public CommandSourceStack withAnchor(EntityAnchorArgument.Anchor anchor) {
@@ -308,7 +291,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -333,7 +316,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             vec3,
             this.rotation,
             level,
-            this.permissionLevel,
+            this.permissions,
             this.textName,
             this.displayName,
             this.server,
@@ -369,7 +352,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.worldPosition,
                 this.rotation,
                 this.level,
-                this.permissionLevel,
+                this.permissions,
                 this.textName,
                 this.displayName,
                 this.server,
@@ -391,8 +374,8 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     }
 
     @Override
-    public boolean hasPermission(int level) {
-        return this.permissionLevel >= level;
+    public PermissionSet permissions() {
+        return this.permissions;
     }
 
     public Vec3 getPosition() {
@@ -403,8 +386,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         return this.level;
     }
 
-    @Nullable
-    public Entity getEntity() {
+    public @Nullable Entity getEntity() {
         return this.entity;
     }
 
@@ -424,8 +406,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         }
     }
 
-    @Nullable
-    public ServerPlayer getPlayer() {
+    public @Nullable ServerPlayer getPlayer() {
         return this.entity instanceof ServerPlayer serverPlayer ? serverPlayer : null;
     }
 
@@ -497,7 +478,8 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
 
     private void broadcastToAdmins(Component message) {
         Component component = Component.translatable("chat.type.admin", this.getDisplayName(), message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
-        if (this.server.getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
+        GameRules gameRules = this.level.getGameRules();
+        if (gameRules.get(GameRules.SEND_COMMAND_FEEDBACK)) {
             for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
                 if (serverPlayer.commandSource() != this.source && this.server.getPlayerList().isOp(serverPlayer.nameAndId())) {
                     serverPlayer.sendSystemMessage(component);
@@ -505,7 +487,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             }
         }
 
-        if (this.source != this.server && this.server.getGameRules().getBoolean(GameRules.RULE_LOGADMINCOMMANDS)) {
+        if (this.source != this.server && gameRules.get(GameRules.LOG_ADMIN_COMMANDS)) {
             this.server.sendSystemMessage(component);
         }
     }
@@ -532,7 +514,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     }
 
     @Override
-    public Stream<ResourceLocation> getAvailableSounds() {
+    public Stream<Identifier> getAvailableSounds() {
         return BuiltInRegistries.SOUND_EVENT.stream().map(SoundEvent::location);
     }
 
@@ -550,7 +532,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     ) {
         if (registryKey == Registries.RECIPE) {
             return SharedSuggestionProvider.suggestResource(
-                this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().location()), builder
+                this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().identifier()), builder
             );
         } else if (registryKey == Registries.ADVANCEMENT) {
             Collection<AdvancementHolder> collection = this.server.getAdvancements().getAllAdvancements();

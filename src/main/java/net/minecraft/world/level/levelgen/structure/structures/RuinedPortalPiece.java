@@ -9,7 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -58,7 +58,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         BlockPos templatePosition,
         RuinedPortalPiece.VerticalPlacement verticalPlacement,
         RuinedPortalPiece.Properties properties,
-        ResourceLocation location,
+        Identifier location,
         StructureTemplate template,
         Rotation rotation,
         Mirror mirror,
@@ -78,9 +78,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     public RuinedPortalPiece(StructureTemplateManager structureTemplateManager, CompoundTag tag) {
-        super(
-            StructurePieceType.RUINED_PORTAL, tag, structureTemplateManager, resourceLocation -> makeSettings(structureTemplateManager, tag, resourceLocation)
-        );
+        super(StructurePieceType.RUINED_PORTAL, tag, structureTemplateManager, identifier -> makeSettings(structureTemplateManager, tag, identifier));
         this.verticalPlacement = tag.read("VerticalPlacement", RuinedPortalPiece.VerticalPlacement.CODEC).orElseThrow();
         this.properties = tag.read("Properties", RuinedPortalPiece.Properties.CODEC).orElseThrow();
     }
@@ -94,7 +92,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         tag.store("Properties", RuinedPortalPiece.Properties.CODEC, this.properties);
     }
 
-    private static StructurePlaceSettings makeSettings(StructureTemplateManager structureTemplateManager, CompoundTag tag, ResourceLocation location) {
+    private static StructurePlaceSettings makeSettings(StructureTemplateManager structureTemplateManager, CompoundTag tag, Identifier location) {
         StructureTemplate structureTemplate = structureTemplateManager.getOrCreate(location);
         BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
         return makeSettings(

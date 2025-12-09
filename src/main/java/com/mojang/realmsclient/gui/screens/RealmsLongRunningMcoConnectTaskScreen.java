@@ -14,7 +14,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLongRunningMcoConnectTaskScreen extends RealmsLongRunningMcoTaskScreen {
@@ -37,10 +37,10 @@ public class RealmsLongRunningMcoConnectTaskScreen extends RealmsLongRunningMcoT
                 Component.translatable("mco.connect.region", Component.translatable(this.serverAddress.regionData().region().translationKey)), this.font
             );
             linearLayout.addChild(stringWidget);
-            ResourceLocation resourceLocation = this.serverAddress.regionData().serviceQuality() != null
+            Identifier identifier = this.serverAddress.regionData().serviceQuality() != null
                 ? this.serverAddress.regionData().serviceQuality().getIcon()
                 : ServiceQuality.UNKNOWN.getIcon();
-            linearLayout.addChild(ImageWidget.sprite(10, 8, resourceLocation), LayoutSettings::alignVerticallyTop);
+            linearLayout.addChild(ImageWidget.sprite(10, 8, identifier), LayoutSettings::alignVerticallyTop);
             this.footer.addChild(linearLayout, layoutSettings -> layoutSettings.paddingTop(40));
             this.footer.visitWidgets(guiEventListener -> {
                 AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);

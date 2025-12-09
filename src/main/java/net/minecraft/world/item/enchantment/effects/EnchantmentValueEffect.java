@@ -17,6 +17,7 @@ public interface EnchantmentValueEffect {
         Registry.register(registry, "all_of", AllOf.ValueEffects.CODEC);
         Registry.register(registry, "multiply", MultiplyValue.CODEC);
         Registry.register(registry, "remove_binomial", RemoveBinomial.CODEC);
+        Registry.register(registry, "exponential", ScaleExponentially.CODEC);
         return Registry.register(registry, "set", SetValue.CODEC);
     }
 

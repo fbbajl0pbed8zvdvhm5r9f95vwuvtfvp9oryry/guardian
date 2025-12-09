@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.item.properties.numeric;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CompassAngleState extends NeedleDirectionHelper {
@@ -41,7 +41,7 @@ public class CompassAngleState extends NeedleDirectionHelper {
     }
 
     @Override
-    protected float calculate(ItemStack stack, ClientLevel level, int seed, @Nullable ItemOwner owner) {
+    protected float calculate(ItemStack stack, ClientLevel level, int seed, ItemOwner owner) {
         GlobalPos globalPos = this.compassTarget.get(level, stack, owner);
         long l = level.getGameTime();
         return !isValidCompassTargetPos(owner, globalPos)
@@ -75,8 +75,8 @@ public class CompassAngleState extends NeedleDirectionHelper {
         return Mth.positiveModulo(h, 1.0F);
     }
 
-    private static boolean isValidCompassTargetPos(@Nullable ItemOwner owner, @Nullable GlobalPos pos) {
-        return pos != null && owner != null && pos.dimension() == owner.level().dimension() && !(pos.pos().distToCenterSqr(owner.position()) < 1.0E-5F);
+    private static boolean isValidCompassTargetPos(ItemOwner owner, @Nullable GlobalPos pos) {
+        return pos != null && pos.dimension() == owner.level().dimension() && !(pos.pos().distToCenterSqr(owner.position()) < 1.0E-5F);
     }
 
     private static double getAngleFromEntityToPos(ItemOwner owner, BlockPos pos) {
@@ -100,16 +100,14 @@ public class CompassAngleState extends NeedleDirectionHelper {
     @Environment(EnvType.CLIENT)
     public enum CompassTarget implements StringRepresentable {
         NONE("none") {
-            @Nullable
             @Override
-            public GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
+            public @Nullable GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
                 return null;
             }
         },
         LODESTONE("lodestone") {
-            @Nullable
             @Override
-            public GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
+            public @Nullable GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
                 LodestoneTracker lodestoneTracker = stack.get(DataComponents.LODESTONE_TRACKER);
                 return lodestoneTracker != null ? lodestoneTracker.target().orElse(null) : null;
             }
@@ -121,9 +119,8 @@ public class CompassAngleState extends NeedleDirectionHelper {
             }
         },
         RECOVERY("recovery") {
-            @Nullable
             @Override
-            public GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
+            public @Nullable GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner) {
                 return (owner == null ? null : owner.asLivingEntity()) instanceof Player player ? player.getLastDeathLocation().orElse(null) : null;
             }
         };
@@ -140,8 +137,7 @@ public class CompassAngleState extends NeedleDirectionHelper {
             return this.name;
         }
 
-        @Nullable
-        abstract GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner);
+        abstract @Nullable GlobalPos get(ClientLevel level, ItemStack stack, @Nullable ItemOwner owner);
     }
 }
 

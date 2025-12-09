@@ -5,20 +5,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public class StructureBlockEntity extends BlockEntity implements BoundingBoxRenderable {
     private static final int SCAN_CORNER_BLOCKS_RANGE = 5;
@@ -54,8 +54,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     private static final boolean DEFAULT_SHOW_BOUNDING_BOX = true;
     private static final float DEFAULT_INTEGRITY = 1.0F;
     private static final long DEFAULT_SEED = 0L;
-    @Nullable
-    private ResourceLocation structureName;
+    private @Nullable Identifier structureName;
     private String author = "";
     private String metaData = "";
     private BlockPos structurePos = DEFAULT_POS;
@@ -167,10 +166,10 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     public void setStructureName(@Nullable String structureName) {
-        this.setStructureName(StringUtil.isNullOrEmpty(structureName) ? null : ResourceLocation.tryParse(structureName));
+        this.setStructureName(StringUtil.isNullOrEmpty(structureName) ? null : Identifier.tryParse(structureName));
     }
 
-    public void setStructureName(@Nullable ResourceLocation structureName) {
+    public void setStructureName(@Nullable Identifier structureName) {
         this.structureName = structureName;
     }
 
@@ -347,7 +346,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
 
     public static boolean saveStructure(
         ServerLevel level,
-        ResourceLocation structureName,
+        Identifier structureName,
         BlockPos pos,
         Vec3i size,
         boolean ignoreEntities,
@@ -360,7 +359,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         StructureTemplate structureTemplate;
         try {
             structureTemplate = structureTemplateManager.getOrCreate(structureName);
-        } catch (ResourceLocationException resourceLocationException) {
+        } catch (IdentifierException identifierException) {
             return false;
         }
 
@@ -369,7 +368,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         if (writeToDisk) {
             try {
                 return structureTemplateManager.save(structureName);
-            } catch (ResourceLocationException resourceLocationException2) {
+            } catch (IdentifierException identifierException2) {
                 return false;
             }
         } else {
@@ -421,8 +420,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
         }
     }
 
-    @Nullable
-    private StructureTemplate getStructureTemplate(ServerLevel level) {
+    private @Nullable StructureTemplate getStructureTemplate(ServerLevel level) {
         return this.structureName == null ? null : level.getStructureManager().get(this.structureName).orElse(null);
     }
 
@@ -463,7 +461,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
 
             try {
                 return structureTemplateManager.get(this.structureName).isPresent();
-            } catch (ResourceLocationException resourceLocationException) {
+            } catch (IdentifierException identifierException) {
                 return false;
             }
         } else {

@@ -91,10 +91,11 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
 
     @Override
     public void execute(Runnable task) {
+        R runnable = this.wrapRunnable(task);
         if (this.scheduleExecutables()) {
-            this.schedule(this.wrapRunnable(task));
+            this.schedule(runnable);
         } else {
-            task.run();
+            this.doRunTask(runnable);
         }
     }
 

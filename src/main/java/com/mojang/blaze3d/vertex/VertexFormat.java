@@ -14,9 +14,9 @@ import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
@@ -27,10 +27,8 @@ public class VertexFormat {
     private final int vertexSize;
     private final int elementsMask;
     private final int[] offsetsByElement = new int[32];
-    @Nullable
-    private GpuBuffer immediateDrawVertexBuffer;
-    @Nullable
-    private GpuBuffer immediateDrawIndexBuffer;
+    private @Nullable GpuBuffer immediateDrawVertexBuffer;
+    private @Nullable GpuBuffer immediateDrawIndexBuffer;
 
     VertexFormat(List<VertexFormatElement> elements, List<String> names, IntList offsets, int vertexSize) {
         this.elements = elements;
@@ -107,7 +105,7 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer buffer, ByteBuffer data, int usage, Supplier<String> label) {
+    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer buffer, ByteBuffer data, @GpuBuffer.Usage int usage, Supplier<String> label) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (GraphicsWorkarounds.get(gpuDevice).alwaysCreateFreshImmediateBuffer()) {
             if (buffer != null) {
@@ -191,9 +189,9 @@ public class VertexFormat {
     @Environment(EnvType.CLIENT)
     public enum Mode {
         LINES(2, 2, false),
-        LINE_STRIP(2, 1, true),
         DEBUG_LINES(2, 2, false),
         DEBUG_LINE_STRIP(2, 1, true),
+        POINTS(1, 1, false),
         TRIANGLES(3, 3, false),
         TRIANGLE_STRIP(3, 1, true),
         TRIANGLE_FAN(3, 1, true),
@@ -212,7 +210,7 @@ public class VertexFormat {
         public int indexCount(int vertices) {
             return switch (this) {
                 case LINES, QUADS -> vertices / 4 * 6;
-                case LINE_STRIP, DEBUG_LINES, DEBUG_LINE_STRIP, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> vertices;
+                case DEBUG_LINES, DEBUG_LINE_STRIP, POINTS, TRIANGLES, TRIANGLE_STRIP, TRIANGLE_FAN -> vertices;
                 default -> 0;
             };
         }

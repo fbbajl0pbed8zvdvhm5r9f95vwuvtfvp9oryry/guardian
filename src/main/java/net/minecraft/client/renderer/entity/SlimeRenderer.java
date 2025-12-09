@@ -3,17 +3,17 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SlimeModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.slime.SlimeModel;
 import net.minecraft.client.renderer.entity.layers.SlimeOuterLayer;
 import net.minecraft.client.renderer.entity.state.SlimeRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Slime;
 
 @Environment(EnvType.CLIENT)
 public class SlimeRenderer extends MobRenderer<Slime, SlimeRenderState, SlimeModel> {
-    public static final ResourceLocation SLIME_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/slime/slime.png");
+    public static final Identifier SLIME_LOCATION = Identifier.withDefaultNamespace("textures/entity/slime/slime.png");
 
     public SlimeRenderer(EntityRendererProvider.Context context) {
         super(context, new SlimeModel(context.bakeLayer(ModelLayers.SLIME)), 0.25F);
@@ -34,7 +34,7 @@ public class SlimeRenderer extends MobRenderer<Slime, SlimeRenderState, SlimeMod
         poseStack.scale(i * g, 1.0F / i * g, i * g);
     }
 
-    public ResourceLocation getTextureLocation(SlimeRenderState slimeRenderState) {
+    public Identifier getTextureLocation(SlimeRenderState slimeRenderState) {
         return SLIME_LOCATION;
     }
 

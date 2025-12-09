@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 @Environment(EnvType.CLIENT)
@@ -28,7 +28,7 @@ public class PlayerFaceRenderer {
         draw(guiGraphics, skin.body().texturePath(), x, y, size, true, false, color);
     }
 
-    public static void draw(GuiGraphics guiGraphics, ResourceLocation skinTexture, int x, int y, int size, boolean drawHat, boolean upsideDown, int color) {
+    public static void draw(GuiGraphics guiGraphics, Identifier skinTexture, int x, int y, int size, boolean drawHat, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTexture, x, y, 8.0F, i, size, size, 8, j, 64, 64, color);
@@ -37,7 +37,7 @@ public class PlayerFaceRenderer {
         }
     }
 
-    private static void drawHat(GuiGraphics guiGraphics, ResourceLocation skinTexture, int x, int y, int size, boolean upsideDown, int color) {
+    private static void drawHat(GuiGraphics guiGraphics, Identifier skinTexture, int x, int y, int size, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, skinTexture, x, y, 40.0F, i, size, size, 8, j, 64, 64, color);

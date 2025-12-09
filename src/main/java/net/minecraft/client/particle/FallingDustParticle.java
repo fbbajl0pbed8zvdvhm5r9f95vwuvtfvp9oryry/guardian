@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -12,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FallingDustParticle extends SingleQuadParticle {
@@ -26,11 +26,11 @@ public class FallingDustParticle extends SingleQuadParticle {
         this.bCol = zSpeed;
         float f = 0.9F;
         this.quadSize *= 0.67499995F;
-        int i = (int)(32.0 / (Math.random() * 0.8 + 0.2));
+        int i = (int)(32.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.lifetime = (int)Math.max(i * 0.9F, 1.0F);
         this.setSpriteFromAge(sprites);
-        this.rotSpeed = ((float)Math.random() - 0.5F) * 0.1F;
-        this.roll = (float)Math.random() * (float) (Math.PI * 2);
+        this.rotSpeed = (this.random.nextFloat() - 0.5F) * 0.1F;
+        this.roll = this.random.nextFloat() * (float) (Math.PI * 2);
     }
 
     @Override
@@ -72,8 +72,7 @@ public class FallingDustParticle extends SingleQuadParticle {
             this.sprite = sprites;
         }
 
-        @Nullable
-        public Particle createParticle(
+        public @Nullable Particle createParticle(
             BlockParticleOption blockParticleOption,
             ClientLevel clientLevel,
             double d,

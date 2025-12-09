@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.players.OldUsersConverter;
@@ -15,6 +14,7 @@ import net.minecraft.world.level.entity.UUIDLookup;
 import net.minecraft.world.level.entity.UniquelyIdentifyable;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public final class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
     private static final Codec<? extends EntityReference<?>> CODEC = UUIDUtil.CODEC.xmap(EntityReference::new, EntityReference::getUUID);
@@ -38,8 +38,7 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         this.entity = Either.left(uuid);
     }
 
-    @Nullable
-    public static <T extends UniquelyIdentifyable> EntityReference<T> of(@Nullable T entity) {
+    public static <T extends UniquelyIdentifyable> @Nullable EntityReference<T> of(@Nullable T entity) {
         return entity != null ? new EntityReference<>(entity) : null;
     }
 
@@ -51,8 +50,7 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         return this.entity.map(uuid -> (UUID)uuid, UniquelyIdentifyable::getUUID);
     }
 
-    @Nullable
-    public StoredEntityType getEntity(UUIDLookup<? extends UniquelyIdentifyable> uuidLookup, Class<StoredEntityType> entityClass) {
+    public @Nullable StoredEntityType getEntity(UUIDLookup<? extends UniquelyIdentifyable> uuidLookup, Class<StoredEntityType> entityClass) {
         Optional<StoredEntityType> optional = this.entity.right();
         if (optional.isPresent()) {
             StoredEntityType uniquelyIdentifyable = optional.get();
@@ -75,15 +73,13 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         return null;
     }
 
-    @Nullable
-    public StoredEntityType getEntity(Level level, Class<StoredEntityType> entityClass) {
+    public @Nullable StoredEntityType getEntity(Level level, Class<StoredEntityType> entityClass) {
         return Player.class.isAssignableFrom(entityClass)
             ? this.getEntity(level::getPlayerInAnyDimension, entityClass)
             : this.getEntity(level::getEntityInAnyDimension, entityClass);
     }
 
-    @Nullable
-    private StoredEntityType resolve(@Nullable UniquelyIdentifyable entity, Class<StoredEntityType> entityClass) {
+    private @Nullable StoredEntityType resolve(@Nullable UniquelyIdentifyable entity, Class<StoredEntityType> entityClass) {
         return entity != null && entityClass.isAssignableFrom(entity.getClass()) ? entityClass.cast(entity) : null;
     }
 
@@ -101,35 +97,29 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         }
     }
 
-    @Nullable
-    public static <StoredEntityType extends UniquelyIdentifyable> StoredEntityType get(
+    public static <StoredEntityType extends UniquelyIdentifyable> @Nullable StoredEntityType get(
         @Nullable EntityReference<StoredEntityType> reference, Level level, Class<StoredEntityType> entityClass
     ) {
         return reference != null ? reference.getEntity(level, entityClass) : null;
     }
 
-    @Nullable
-    public static Entity getEntity(@Nullable EntityReference<Entity> reference, Level level) {
+    public static @Nullable Entity getEntity(@Nullable EntityReference<Entity> reference, Level level) {
         return get(reference, level, Entity.class);
     }
 
-    @Nullable
-    public static LivingEntity getLivingEntity(@Nullable EntityReference<LivingEntity> reference, Level level) {
+    public static @Nullable LivingEntity getLivingEntity(@Nullable EntityReference<LivingEntity> reference, Level level) {
         return get(reference, level, LivingEntity.class);
     }
 
-    @Nullable
-    public static Player getPlayer(@Nullable EntityReference<Player> reference, Level level) {
+    public static @Nullable Player getPlayer(@Nullable EntityReference<Player> reference, Level level) {
         return get(reference, level, Player.class);
     }
 
-    @Nullable
-    public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> read(ValueInput input, String key) {
+    public static <StoredEntityType extends UniquelyIdentifyable> @Nullable EntityReference<StoredEntityType> read(ValueInput input, String key) {
         return input.read(key, codec()).orElse(null);
     }
 
-    @Nullable
-    public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> readWithOldOwnerConversion(
+    public static <StoredEntityType extends UniquelyIdentifyable> @Nullable EntityReference<StoredEntityType> readWithOldOwnerConversion(
         ValueInput input, String key, Level level
     ) {
         Optional<UUID> optional = input.read(key, UUIDUtil.CODEC);

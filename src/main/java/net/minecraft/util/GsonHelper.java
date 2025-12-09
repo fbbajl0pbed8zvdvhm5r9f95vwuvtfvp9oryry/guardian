@@ -26,13 +26,13 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public class GsonHelper {
     private static final Gson GSON = new GsonBuilder().create();
@@ -126,9 +126,8 @@ public class GsonHelper {
     /**
      * Gets the string value of the field on the JsonObject with the given name, or the given default value if the field is missing.
      */
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static String getAsString(JsonObject json, String memberName, @Nullable String fallback) {
+    public static @Nullable String getAsString(JsonObject json, String memberName, @Nullable String fallback) {
         return json.has(memberName) ? convertToString(json.get(memberName), memberName) : fallback;
     }
 
@@ -136,7 +135,7 @@ public class GsonHelper {
         if (json.isJsonPrimitive()) {
             String string = json.getAsString();
             return BuiltInRegistries.ITEM
-                .get(ResourceLocation.parse(string))
+                .get(Identifier.parse(string))
                 .orElseThrow(() -> new JsonSyntaxException("Expected " + memberName + " to be an item, was unknown string '" + string + "'"));
         } else {
             throw new JsonSyntaxException("Expected " + memberName + " to be an item, was " + getType(json));
@@ -151,9 +150,8 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static Holder<Item> getAsItem(JsonObject json, String memberName, @Nullable Holder<Item> fallback) {
+    public static @Nullable Holder<Item> getAsItem(JsonObject json, String memberName, @Nullable Holder<Item> fallback) {
         return json.has(memberName) ? convertToItem(json.get(memberName), memberName) : fallback;
     }
 
@@ -412,9 +410,8 @@ public class GsonHelper {
     /**
      * Gets the JsonObject field on the JsonObject with the given name, or the given default value if the field is missing.
      */
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static JsonObject getAsJsonObject(JsonObject json, String memberName, @Nullable JsonObject fallback) {
+    public static @Nullable JsonObject getAsJsonObject(JsonObject json, String memberName, @Nullable JsonObject fallback) {
         return json.has(memberName) ? convertToJsonObject(json.get(memberName), memberName) : fallback;
     }
 
@@ -443,9 +440,8 @@ public class GsonHelper {
     /**
      * Gets the JsonArray field on the JsonObject with the given name, or the given default value if the field is missing.
      */
-    @Nullable
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static JsonArray getAsJsonArray(JsonObject json, String memberName, @Nullable JsonArray fallback) {
+    public static @Nullable JsonArray getAsJsonArray(JsonObject json, String memberName, @Nullable JsonArray fallback) {
         return json.has(memberName) ? convertToJsonArray(json.get(memberName), memberName) : fallback;
     }
 
@@ -465,9 +461,10 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
     @Contract("_,_,!null,_,_->!null;_,_,null,_,_->_")
-    public static <T> T getAsObject(JsonObject json, String memberName, @Nullable T fallback, JsonDeserializationContext context, Class<? extends T> adapter) {
+    public static <T> @Nullable T getAsObject(
+        JsonObject json, String memberName, @Nullable T fallback, JsonDeserializationContext context, Class<? extends T> adapter
+    ) {
         return json.has(memberName) ? convertToObject(json.get(memberName), memberName, context, adapter) : fallback;
     }
 
@@ -521,8 +518,7 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
-    public static <T> T fromNullableJson(Gson gson, Reader reader, TypeToken<T> token) {
+    public static <T> @Nullable T fromNullableJson(Gson gson, Reader reader, TypeToken<T> token) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setStrictness(Strictness.STRICT);
@@ -541,8 +537,7 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
-    public static <T> T fromNullableJson(Gson gson, String json, TypeToken<T> type) {
+    public static <T> @Nullable T fromNullableJson(Gson gson, String json, TypeToken<T> type) {
         return fromNullableJson(gson, new StringReader(json), type);
     }
 

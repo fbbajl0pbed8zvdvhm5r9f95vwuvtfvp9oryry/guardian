@@ -1,17 +1,17 @@
 package net.minecraft.server.jsonrpc.internalapi;
 
-import java.util.Map.Entry;
 import java.util.stream.Stream;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
 import net.minecraft.server.jsonrpc.methods.GameRulesService;
+import net.minecraft.world.level.gamerules.GameRule;
 
 public interface MinecraftGameRuleService {
-    GameRulesService.TypedRule updateGameRule(GameRulesService.UntypedRule rule, ClientInfo clientInfo);
+    <T> GameRulesService.GameRuleUpdate<T> updateGameRule(GameRulesService.GameRuleUpdate<T> gameRuleUpdate, ClientInfo clientInfo);
 
-    <T extends net.minecraft.world.level.GameRules.Value<T>> T getRule(net.minecraft.world.level.GameRules.Key<T> key);
+    <T> T getRuleValue(GameRule<T> gameRule);
 
-    GameRulesService.TypedRule getTypedRule(String name, net.minecraft.world.level.GameRules.Value<?> value);
+    <T> GameRulesService.GameRuleUpdate<T> getTypedRule(GameRule<T> gameRule, T value);
 
-    Stream<Entry<net.minecraft.world.level.GameRules.Key<?>, net.minecraft.world.level.GameRules.Type<?>>> getAvailableGameRules();
+    Stream<GameRule<?>> getAvailableGameRules();
 }
 

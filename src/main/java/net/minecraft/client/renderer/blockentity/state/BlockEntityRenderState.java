@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.blockentity.state;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReportCategory;
@@ -11,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderState {
@@ -18,10 +18,9 @@ public class BlockEntityRenderState {
     public BlockState blockState = Blocks.AIR.defaultBlockState();
     public BlockEntityType<?> blockEntityType = BlockEntityType.TEST_BLOCK;
     public int lightCoords;
-    @Nullable
-    public ModelFeatureRenderer.CrumblingOverlay breakProgress;
+    public ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress;
 
-    public static void extractBase(BlockEntity blockEntity, BlockEntityRenderState renderState, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
+    public static void extractBase(BlockEntity blockEntity, BlockEntityRenderState renderState, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         renderState.blockPos = blockEntity.getBlockPos();
         renderState.blockState = blockEntity.getBlockState();
         renderState.blockEntityType = blockEntity.getType();

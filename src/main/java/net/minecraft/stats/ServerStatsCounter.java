@@ -1,7 +1,10 @@
 package net.minecraft.stats;
 
 import com.google.common.collect.Sets;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.datafixers.DataFixer;
@@ -12,29 +15,34 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StrictJsonParser;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
-import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 
 /**
  * Server-side implementation of {@link net.minecraft.stats.StatsCounter}; handles counting, serialising, and de-serialising statistics, as well as sending them to connected clients via the {@linkplain net.minecraft.network.protocol.game.ClientboundAwardStatsPacket award stats packet}.
  */
 public class ServerStatsCounter extends StatsCounter {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Codec<Map<Stat<?>, Integer>> STATS_CODEC = Codec.dispatchedMap(
             BuiltInRegistries.STAT_TYPE.byNameCodec(), Util.memoize(ServerStatsCounter::createTypedStatsCodec)
@@ -44,8 +52,7 @@ public class ServerStatsCounter extends StatsCounter {
             map.forEach((statType, map2x) -> map2.putAll(map2x));
             return map2;
         }, map -> map.entrySet().stream().collect(Collectors.groupingBy(entry -> entry.getKey().getType(), Util.toMap())));
-    private final MinecraftServer server;
-    private final File file;
+    private final Path file;
     private final Set<Stat<?>> dirty = Sets.newHashSet();
 
     private static <T> Codec<Map<Stat<?>, Integer>> createTypedStatsCodec(StatType<T> type) {
@@ -59,25 +66,29 @@ public class ServerStatsCounter extends StatsCounter {
         return Codec.unboundedMap(codec2, Codec.INT);
     }
 
-    public ServerStatsCounter(MinecraftServer server, File file) {
-        this.server = server;
-        this.file = file;
-        if (file.isFile()) {
-            try {
-                this.parseLocal(server.getFixerUpper(), FileUtils.readFileToString(file));
+    public ServerStatsCounter(MinecraftServer server, Path path) {
+        this.file = path;
+        if (Files.isRegularFile(path)) {
+            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+                JsonElement jsonElement = StrictJsonParser.parse(reader);
+                this.parse(server.getFixerUpper(), jsonElement);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't read statistics file {}", file, iOException);
+                LOGGER.error("Couldn't read statistics file {}", path, iOException);
             } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse statistics file {}", file, jsonParseException);
+                LOGGER.error("Couldn't parse statistics file {}", path, jsonParseException);
             }
         }
     }
 
     public void save() {
         try {
-            FileUtils.writeStringToFile(this.file, this.toJson());
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't save stats", iOException);
+            FileUtil.createDirectoriesSafe(this.file.getParent());
+
+            try (Writer writer = Files.newBufferedWriter(this.file, StandardCharsets.UTF_8)) {
+                GSON.toJson(this.toJson(), GSON.newJsonWriter(writer));
+            }
+        } catch (IOException | JsonIOException exception) {
+            LOGGER.error("Couldn't save stats to {}", this.file, exception);
         }
     }
 
@@ -93,32 +104,22 @@ public class ServerStatsCounter extends StatsCounter {
         return set;
     }
 
-    public void parseLocal(DataFixer fixerUpper, String json) {
-        try {
-            JsonElement jsonElement = StrictJsonParser.parse(json);
-            if (jsonElement.isJsonNull()) {
-                LOGGER.error("Unable to parse Stat data from {}", this.file);
-                return;
-            }
-
-            Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, jsonElement);
-            dynamic = DataFixTypes.STATS.updateToCurrentVersion(fixerUpper, dynamic, NbtUtils.getDataVersion(dynamic, 1343));
-            this.stats
-                .putAll(
-                    STATS_CODEC.parse(dynamic.get("stats").orElseEmptyMap())
-                        .resultOrPartial(string -> LOGGER.error("Failed to parse statistics for {}: {}", this.file, string))
-                        .orElse(Map.of())
-                );
-        } catch (JsonParseException jsonParseException) {
-            LOGGER.error("Unable to parse Stat data from {}", this.file, jsonParseException);
-        }
+    public void parse(DataFixer dataFixer, JsonElement json) {
+        Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, json);
+        dynamic = DataFixTypes.STATS.updateToCurrentVersion(dataFixer, dynamic, NbtUtils.getDataVersion(dynamic, 1343));
+        this.stats
+            .putAll(
+                STATS_CODEC.parse(dynamic.get("stats").orElseEmptyMap())
+                    .resultOrPartial(string -> LOGGER.error("Failed to parse statistics for {}: {}", this.file, string))
+                    .orElse(Map.of())
+            );
     }
 
-    protected String toJson() {
+    protected JsonElement toJson() {
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("stats", STATS_CODEC.encodeStart(JsonOps.INSTANCE, this.stats).getOrThrow());
         jsonObject.addProperty("DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
-        return jsonObject.toString();
+        return jsonObject;
     }
 
     public void markAllDirty() {

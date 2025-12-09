@@ -14,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Locale;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
@@ -31,9 +30,11 @@ import net.minecraft.commands.execution.tasks.CallFunction;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.InstantiatedFunction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfileResults;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
@@ -50,12 +51,12 @@ public class DebugCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("debug")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(Commands.literal("start").executes(commandContext -> start(commandContext.getSource())))
                 .then(Commands.literal("stop").executes(context -> stop(context.getSource())))
                 .then(
                     Commands.literal("function")
-                        .requires(Commands.hasPermission(3))
+                        .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                         .then(
                             Commands.argument("name", FunctionArgument.functions())
                                 .suggests(FunctionCommand.SUGGEST_FUNCTION)
@@ -127,7 +128,8 @@ public class DebugCommand {
 
                 for (final CommandFunction<CommandSourceStack> commandFunction : collection) {
                     try {
-                        CommandSourceStack commandSourceStack2 = commandSourceStack.withSource(tracer).withMaximumPermission(2);
+                        CommandSourceStack commandSourceStack2 = commandSourceStack.withSource(tracer)
+                            .withMaximumPermission(LevelBasedPermissionSet.GAMEMASTER);
                         InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate(null, commandDispatcher);
                         executionControl.queueNext((new CallFunction<CommandSourceStack>(instantiatedFunction, CommandResultCallback.EMPTY, false) {
                             public void execute(CommandSourceStack commandSourceStack, ExecutionContext<CommandSourceStack> executionContext, Frame frame) {
@@ -218,7 +220,7 @@ public class DebugCommand {
         }
 
         @Override
-        public void onCall(int depth, ResourceLocation function, int commands) {
+        public void onCall(int depth, Identifier function, int commands) {
             this.newLine();
             this.indentAndSave(depth);
             this.output.print("[F] ");

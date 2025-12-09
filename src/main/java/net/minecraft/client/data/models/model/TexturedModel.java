@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
@@ -62,11 +62,11 @@ public class TexturedModel {
         return this;
     }
 
-    public ResourceLocation create(Block block, BiConsumer<ResourceLocation, ModelInstance> output) {
+    public Identifier create(Block block, BiConsumer<Identifier, ModelInstance> output) {
         return this.template.create(block, this.mapping, output);
     }
 
-    public ResourceLocation createWithSuffix(Block block, String suffix, BiConsumer<ResourceLocation, ModelInstance> output) {
+    public Identifier createWithSuffix(Block block, String suffix, BiConsumer<Identifier, ModelInstance> output) {
         return this.template.createWithSuffix(block, suffix, this.mapping, output);
     }
 
@@ -74,7 +74,7 @@ public class TexturedModel {
         return block -> new TexturedModel(textureMappingGetter.apply(block), template);
     }
 
-    public static TexturedModel createAllSame(ResourceLocation location) {
+    public static TexturedModel createAllSame(Identifier location) {
         return new TexturedModel(TextureMapping.cube(location), ModelTemplates.CUBE_ALL);
     }
 
@@ -83,11 +83,11 @@ public class TexturedModel {
     public interface Provider {
         TexturedModel get(Block block);
 
-        default ResourceLocation create(Block block, BiConsumer<ResourceLocation, ModelInstance> output) {
+        default Identifier create(Block block, BiConsumer<Identifier, ModelInstance> output) {
             return this.get(block).create(block, output);
         }
 
-        default ResourceLocation createWithSuffix(Block block, String suffix, BiConsumer<ResourceLocation, ModelInstance> output) {
+        default Identifier createWithSuffix(Block block, String suffix, BiConsumer<Identifier, ModelInstance> output) {
             return this.get(block).createWithSuffix(block, suffix, output);
         }
 

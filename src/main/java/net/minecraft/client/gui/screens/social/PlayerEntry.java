@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -28,26 +27,25 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.player.PlayerSkin;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry> {
-    private static final ResourceLocation DRAFT_REPORT_SPRITE = ResourceLocation.withDefaultNamespace("icon/draft_report");
+    private static final Identifier DRAFT_REPORT_SPRITE = Identifier.withDefaultNamespace("icon/draft_report");
     private static final Duration TOOLTIP_DELAY = Duration.ofMillis(500L);
     private static final WidgetSprites REPORT_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("social_interactions/report_button"),
-        ResourceLocation.withDefaultNamespace("social_interactions/report_button_disabled"),
-        ResourceLocation.withDefaultNamespace("social_interactions/report_button_highlighted")
+        Identifier.withDefaultNamespace("social_interactions/report_button"),
+        Identifier.withDefaultNamespace("social_interactions/report_button_disabled"),
+        Identifier.withDefaultNamespace("social_interactions/report_button_highlighted")
     );
     private static final WidgetSprites MUTE_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("social_interactions/mute_button"),
-        ResourceLocation.withDefaultNamespace("social_interactions/mute_button_highlighted")
+        Identifier.withDefaultNamespace("social_interactions/mute_button"), Identifier.withDefaultNamespace("social_interactions/mute_button_highlighted")
     );
     private static final WidgetSprites UNMUTE_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("social_interactions/unmute_button"),
-        ResourceLocation.withDefaultNamespace("social_interactions/unmute_button_highlighted")
+        Identifier.withDefaultNamespace("social_interactions/unmute_button"), Identifier.withDefaultNamespace("social_interactions/unmute_button_highlighted")
     );
     private final Minecraft minecraft;
     private final List<AbstractWidget> children;
@@ -59,12 +57,9 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private final boolean reportingEnabled;
     private boolean hasDraftReport;
     private final boolean chatReportable;
-    @Nullable
-    private Button hideButton;
-    @Nullable
-    private Button showButton;
-    @Nullable
-    private Button reportButton;
+    private @Nullable Button hideButton;
+    private @Nullable Button showButton;
+    private @Nullable Button reportButton;
     private float tooltipHoverTime;
     private static final Component HIDDEN = Component.translatable("gui.socialInteractions.status_hidden").withStyle(ChatFormatting.ITALIC);
     private static final Component BLOCKED = Component.translatable("gui.socialInteractions.status_blocked").withStyle(ChatFormatting.ITALIC);

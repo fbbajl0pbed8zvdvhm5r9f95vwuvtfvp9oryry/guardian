@@ -2,10 +2,10 @@ package net.minecraft.client;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.FormattedText;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ComponentCollector {
@@ -15,8 +15,7 @@ public class ComponentCollector {
         this.parts.add(part);
     }
 
-    @Nullable
-    public FormattedText getResult() {
+    public @Nullable FormattedText getResult() {
         if (this.parts.isEmpty()) {
             return null;
         } else {

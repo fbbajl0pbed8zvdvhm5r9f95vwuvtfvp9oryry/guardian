@@ -10,17 +10,16 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.components.SelectableEntry;
 import net.minecraft.client.gui.screens.FaviconTexture;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -32,30 +31,33 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList.Entry> {
-    static final ResourceLocation INCOMPATIBLE_SPRITE = ResourceLocation.withDefaultNamespace("server_list/incompatible");
-    static final ResourceLocation UNREACHABLE_SPRITE = ResourceLocation.withDefaultNamespace("server_list/unreachable");
-    static final ResourceLocation PING_1_SPRITE = ResourceLocation.withDefaultNamespace("server_list/ping_1");
-    static final ResourceLocation PING_2_SPRITE = ResourceLocation.withDefaultNamespace("server_list/ping_2");
-    static final ResourceLocation PING_3_SPRITE = ResourceLocation.withDefaultNamespace("server_list/ping_3");
-    static final ResourceLocation PING_4_SPRITE = ResourceLocation.withDefaultNamespace("server_list/ping_4");
-    static final ResourceLocation PING_5_SPRITE = ResourceLocation.withDefaultNamespace("server_list/ping_5");
-    static final ResourceLocation PINGING_1_SPRITE = ResourceLocation.withDefaultNamespace("server_list/pinging_1");
-    static final ResourceLocation PINGING_2_SPRITE = ResourceLocation.withDefaultNamespace("server_list/pinging_2");
-    static final ResourceLocation PINGING_3_SPRITE = ResourceLocation.withDefaultNamespace("server_list/pinging_3");
-    static final ResourceLocation PINGING_4_SPRITE = ResourceLocation.withDefaultNamespace("server_list/pinging_4");
-    static final ResourceLocation PINGING_5_SPRITE = ResourceLocation.withDefaultNamespace("server_list/pinging_5");
-    static final ResourceLocation JOIN_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("server_list/join_highlighted");
-    static final ResourceLocation JOIN_SPRITE = ResourceLocation.withDefaultNamespace("server_list/join");
-    static final ResourceLocation MOVE_UP_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("server_list/move_up_highlighted");
-    static final ResourceLocation MOVE_UP_SPRITE = ResourceLocation.withDefaultNamespace("server_list/move_up");
-    static final ResourceLocation MOVE_DOWN_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("server_list/move_down_highlighted");
-    static final ResourceLocation MOVE_DOWN_SPRITE = ResourceLocation.withDefaultNamespace("server_list/move_down");
+    static final Identifier INCOMPATIBLE_SPRITE = Identifier.withDefaultNamespace("server_list/incompatible");
+    static final Identifier UNREACHABLE_SPRITE = Identifier.withDefaultNamespace("server_list/unreachable");
+    static final Identifier PING_1_SPRITE = Identifier.withDefaultNamespace("server_list/ping_1");
+    static final Identifier PING_2_SPRITE = Identifier.withDefaultNamespace("server_list/ping_2");
+    static final Identifier PING_3_SPRITE = Identifier.withDefaultNamespace("server_list/ping_3");
+    static final Identifier PING_4_SPRITE = Identifier.withDefaultNamespace("server_list/ping_4");
+    static final Identifier PING_5_SPRITE = Identifier.withDefaultNamespace("server_list/ping_5");
+    static final Identifier PINGING_1_SPRITE = Identifier.withDefaultNamespace("server_list/pinging_1");
+    static final Identifier PINGING_2_SPRITE = Identifier.withDefaultNamespace("server_list/pinging_2");
+    static final Identifier PINGING_3_SPRITE = Identifier.withDefaultNamespace("server_list/pinging_3");
+    static final Identifier PINGING_4_SPRITE = Identifier.withDefaultNamespace("server_list/pinging_4");
+    static final Identifier PINGING_5_SPRITE = Identifier.withDefaultNamespace("server_list/pinging_5");
+    static final Identifier JOIN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("server_list/join_highlighted");
+    static final Identifier JOIN_SPRITE = Identifier.withDefaultNamespace("server_list/join");
+    static final Identifier MOVE_UP_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("server_list/move_up_highlighted");
+    static final Identifier MOVE_UP_SPRITE = Identifier.withDefaultNamespace("server_list/move_up");
+    static final Identifier MOVE_DOWN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("server_list/move_down_highlighted");
+    static final Identifier MOVE_DOWN_SPRITE = Identifier.withDefaultNamespace("server_list/move_down");
     static final Logger LOGGER = LogUtils.getLogger();
     static final ThreadPoolExecutor THREAD_POOL = new ScheduledThreadPoolExecutor(
         5,
@@ -98,7 +100,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
     }
 
-    public void setSelected(@Nullable ServerSelectionList.Entry entry) {
+    public void setSelected(ServerSelectionList.@Nullable Entry entry) {
         super.setSelected(entry);
         this.screen.onSelectedChange();
     }
@@ -246,9 +248,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
     }
 
     @Environment(EnvType.CLIENT)
-    public class OnlineServerEntry extends ServerSelectionList.Entry {
-        private static final int ICON_WIDTH = 32;
-        private static final int ICON_HEIGHT = 32;
+    public class OnlineServerEntry extends ServerSelectionList.Entry implements SelectableEntry {
+        private static final int ICON_SIZE = 32;
         private static final int SPACING = 5;
         private static final int STATUS_ICON_WIDTH = 10;
         private static final int STATUS_ICON_HEIGHT = 8;
@@ -256,14 +257,10 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private final Minecraft minecraft;
         private final ServerData serverData;
         private final FaviconTexture icon;
-        @Nullable
-        private byte[] lastIconBytes;
-        @Nullable
-        private List<Component> onlinePlayersTooltip;
-        @Nullable
-        private ResourceLocation statusIcon;
-        @Nullable
-        private Component statusIconTooltip;
+        private byte @Nullable [] lastIconBytes;
+        private @Nullable List<Component> onlinePlayersTooltip;
+        private @Nullable Identifier statusIcon;
+        private @Nullable Component statusIconTooltip;
 
         protected OnlineServerEntry(final JoinMultiplayerScreen screen, final ServerData serverData) {
             this.screen = screen;
@@ -296,7 +293,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                                                         : ServerData.State.INCOMPATIBLE
                                                 );
                                             this.minecraft.execute(this::refreshStatus);
-                                        }
+                                        },
+                                        EventLoopGroupHolder.remote(this.minecraft.options.useNativeTransport())
                                     );
                             } catch (UnknownHostException unknownHostException) {
                                 this.serverData.setState(ServerData.State.UNREACHABLE);
@@ -369,31 +367,32 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 guiGraphics.fill(this.getContentX(), this.getContentY(), this.getContentX() + 32, this.getContentY() + 32, -1601138544);
                 int o = mouseX - this.getContentX();
                 int p = mouseY - this.getContentY();
-                if (this.canJoin()) {
-                    if (o < 32 && o > 16) {
-                        guiGraphics.blitSprite(
-                            RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
-                        );
-                    } else {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_SPRITE, this.getContentX(), this.getContentY(), 32, 32);
-                    }
+                if (this.mouseOverRightHalf(o, p, 32)) {
+                    guiGraphics.blitSprite(
+                        RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
+                    );
+                    ServerSelectionList.this.handleCursor(guiGraphics);
+                } else {
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_SPRITE, this.getContentX(), this.getContentY(), 32, 32);
                 }
 
                 if (j > 0) {
-                    if (o < 16 && p < 16) {
+                    if (this.mouseOverTopLeftQuarter(o, p, 32)) {
                         guiGraphics.blitSprite(
                             RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
                         );
+                        ServerSelectionList.this.handleCursor(guiGraphics);
                     } else {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_SPRITE, this.getContentX(), this.getContentY(), 32, 32);
                     }
                 }
 
                 if (j < this.screen.getServers().size() - 1) {
-                    if (o < 16 && p > 16) {
+                    if (this.mouseOverBottomLeftQuarter(o, p, 32)) {
                         guiGraphics.blitSprite(
                             RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, this.getContentX(), this.getContentY(), 32, 32
                         );
+                        ServerSelectionList.this.handleCursor(guiGraphics);
                     } else {
                         guiGraphics.blitSprite(
                             RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_SPRITE, this.getContentX(), this.getContentY(), 32, 32
@@ -442,15 +441,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             this.screen.getServers().save();
         }
 
-        protected void drawIcon(GuiGraphics guiGraphics, int x, int y, ResourceLocation icon) {
+        protected void drawIcon(GuiGraphics guiGraphics, int x, int y, Identifier icon) {
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
         }
 
-        private boolean canJoin() {
-            return true;
-        }
-
-        private boolean uploadServerIcon(@Nullable byte[] iconBytes) {
+        private boolean uploadServerIcon(byte @Nullable [] iconBytes) {
             if (iconBytes == null) {
                 this.icon.clear();
             } else {
@@ -500,24 +495,22 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-            double d = event.x() - this.getX();
-            double e = event.y() - this.getY();
-            if (d <= 32.0) {
-                if (d < 32.0 && d > 16.0 && this.canJoin()) {
-                    this.join();
-                    return true;
-                }
+            int i = (int)event.x() - this.getContentX();
+            int j = (int)event.y() - this.getContentY();
+            if (this.mouseOverRightHalf(i, j, 32)) {
+                this.join();
+                return true;
+            }
 
-                int i = this.screen.serverSelectionList.children().indexOf(this);
-                if (d < 16.0 && e < 16.0 && i > 0) {
-                    this.swap(i, i - 1);
-                    return true;
-                }
+            int k = this.screen.serverSelectionList.children().indexOf(this);
+            if (k > 0 && this.mouseOverTopLeftQuarter(i, j, 32)) {
+                this.swap(k, k - 1);
+                return true;
+            }
 
-                if (d < 16.0 && e > 16.0 && i < this.screen.getServers().size() - 1) {
-                    this.swap(i, i + 1);
-                    return true;
-                }
+            if (k < this.screen.getServers().size() - 1 && this.mouseOverBottomLeftQuarter(i, j, 32)) {
+                this.swap(k, k + 1);
+                return true;
             }
 
             if (isDoubleClick) {

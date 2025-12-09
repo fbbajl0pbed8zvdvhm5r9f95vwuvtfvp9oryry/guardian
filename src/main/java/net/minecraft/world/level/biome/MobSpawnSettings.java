@@ -9,14 +9,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class MobSpawnSettings {
@@ -60,8 +60,7 @@ public class MobSpawnSettings {
         return this.spawners.getOrDefault(category, EMPTY_MOB_LIST);
     }
 
-    @Nullable
-    public MobSpawnSettings.MobSpawnCost getMobSpawnCost(EntityType<?> entityType) {
+    public MobSpawnSettings.@Nullable MobSpawnCost getMobSpawnCost(EntityType<?> entityType) {
         return this.mobSpawnCosts.get(entityType);
     }
 

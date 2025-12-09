@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -9,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ViewArea {
@@ -108,21 +108,18 @@ public class ViewArea {
         }
     }
 
-    @Nullable
-    protected SectionRenderDispatcher.RenderSection getRenderSectionAt(BlockPos pos) {
+    protected SectionRenderDispatcher.@Nullable RenderSection getRenderSectionAt(BlockPos pos) {
         return this.getRenderSection(SectionPos.asLong(pos));
     }
 
-    @Nullable
-    protected SectionRenderDispatcher.RenderSection getRenderSection(long sectionPos) {
+    protected SectionRenderDispatcher.@Nullable RenderSection getRenderSection(long sectionPos) {
         int i = SectionPos.x(sectionPos);
         int j = SectionPos.y(sectionPos);
         int k = SectionPos.z(sectionPos);
         return this.getRenderSection(i, j, k);
     }
 
-    @Nullable
-    private SectionRenderDispatcher.RenderSection getRenderSection(int x, int y, int z) {
+    private SectionRenderDispatcher.@Nullable RenderSection getRenderSection(int x, int y, int z) {
         if (!this.containsSection(x, y, z)) {
             return null;
         }

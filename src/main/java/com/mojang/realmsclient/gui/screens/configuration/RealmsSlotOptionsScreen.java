@@ -104,17 +104,15 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.nameEdit.setValue(this.worldName);
         this.nameEdit.setResponder(this::setWorldName);
         CycleButton<Difficulty> cycleButton = this.addRenderableWidget(
-            CycleButton.builder(Difficulty::getDisplayName)
+            CycleButton.builder(Difficulty::getDisplayName, this.difficulty)
                 .withValues(DIFFICULTIES)
-                .withInitialValue(this.difficulty)
                 .create(
                     i, row(1), this.columnWidth, 20, Component.translatable("options.difficulty"), (cycleButtonx, difficulty) -> this.difficulty = difficulty
                 )
         );
         CycleButton<GameType> cycleButton2 = this.addRenderableWidget(
-            CycleButton.builder(GameType::getShortDisplayName)
+            CycleButton.builder(GameType::getShortDisplayName, this.gameMode)
                 .withValues(GAME_MODES)
-                .withInitialValue(this.gameMode)
                 .create(
                     this.column1X,
                     row(3),

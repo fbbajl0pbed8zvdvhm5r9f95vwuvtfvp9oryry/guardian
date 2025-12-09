@@ -1,6 +1,5 @@
 package net.minecraft.client.tutorial;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FindTreeTutorialStepInstance implements TutorialStepInstance {
@@ -25,8 +25,7 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     private static final Component TITLE = Component.translatable("tutorial.find_tree.title");
     private static final Component DESCRIPTION = Component.translatable("tutorial.find_tree.description");
     private final Tutorial tutorial;
-    @Nullable
-    private TutorialToast toast;
+    private @Nullable TutorialToast toast;
     private int timeWaiting;
 
     public FindTreeTutorialStepInstance(Tutorial tutorial) {

@@ -5,7 +5,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class StartCelebratingIfTargetDead {
     public static BehaviorControl<LivingEntity> create(int duration, BiPredicate<LivingEntity, LivingEntity> canDance) {
@@ -27,7 +27,7 @@ public class StartCelebratingIfTargetDead {
                     }
 
                     celebrateLocation.setWithExpiry(livingEntity.blockPosition(), duration);
-                    if (livingEntity.getType() != EntityType.PLAYER || level.getGameRules().getBoolean(GameRules.RULE_FORGIVE_DEAD_PLAYERS)) {
+                    if (livingEntity.getType() != EntityType.PLAYER || level.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
                         attackTarget.erase();
                         angryAt.erase();
                     }

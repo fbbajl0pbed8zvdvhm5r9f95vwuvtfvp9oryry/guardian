@@ -1,29 +1,22 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
-import org.joml.Vector3f;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class RedstoneWireOrientationsRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         debugValueAccess.forEachBlock(DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, (blockPos, orientation) -> {
-            Vector3f vector3f = blockPos.getBottomCenter().subtract(camX, camY - 0.1, camZ).toVector3f();
-            ShapeRenderer.renderVector(poseStack, vertexConsumer, vector3f, orientation.getFront().getUnitVec3().scale(0.5), -16776961);
-            ShapeRenderer.renderVector(poseStack, vertexConsumer, vector3f, orientation.getUp().getUnitVec3().scale(0.4), -65536);
-            ShapeRenderer.renderVector(poseStack, vertexConsumer, vector3f, orientation.getSide().getUnitVec3().scale(0.3), -256);
+            Vec3 vec3 = blockPos.getBottomCenter().subtract(0.0, 0.1, 0.0);
+            Gizmos.arrow(vec3, vec3.add(orientation.getFront().getUnitVec3().scale(0.5)), -16776961);
+            Gizmos.arrow(vec3, vec3.add(orientation.getUp().getUnitVec3().scale(0.4)), -65536);
+            Gizmos.arrow(vec3, vec3.add(orientation.getSide().getUnitVec3().scale(0.3)), -256);
         });
     }
 }

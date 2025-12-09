@@ -13,7 +13,7 @@ import java.util.Collections;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "#foo");
@@ -31,53 +31,53 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
     public FunctionArgument.Result parse(StringReader reader) throws CommandSyntaxException {
         if (reader.canRead() && reader.peek() == '#') {
             reader.skip();
-            final ResourceLocation resourceLocation = ResourceLocation.read(reader);
+            final Identifier identifier = Identifier.read(reader);
             return new FunctionArgument.Result() {
                 @Override
                 public Collection<CommandFunction<CommandSourceStack>> create(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-                    return FunctionArgument.getFunctionTag(context, resourceLocation);
+                    return FunctionArgument.getFunctionTag(context, identifier);
                 }
 
                 @Override
-                public Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> unwrap(
+                public Pair<Identifier, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> unwrap(
                     CommandContext<CommandSourceStack> context
                 ) throws CommandSyntaxException {
-                    return Pair.of(resourceLocation, Either.right(FunctionArgument.getFunctionTag(context, resourceLocation)));
+                    return Pair.of(identifier, Either.right(FunctionArgument.getFunctionTag(context, identifier)));
                 }
 
                 @Override
-                public Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-                    return Pair.of(resourceLocation, FunctionArgument.getFunctionTag(context, resourceLocation));
+                public Pair<Identifier, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+                    return Pair.of(identifier, FunctionArgument.getFunctionTag(context, identifier));
                 }
             };
         } else {
-            final ResourceLocation resourceLocation2 = ResourceLocation.read(reader);
+            final Identifier identifier2 = Identifier.read(reader);
             return new FunctionArgument.Result() {
                 @Override
                 public Collection<CommandFunction<CommandSourceStack>> create(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-                    return Collections.singleton(FunctionArgument.getFunction(context, resourceLocation2));
+                    return Collections.singleton(FunctionArgument.getFunction(context, identifier2));
                 }
 
                 @Override
-                public Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> unwrap(
+                public Pair<Identifier, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> unwrap(
                     CommandContext<CommandSourceStack> context
                 ) throws CommandSyntaxException {
-                    return Pair.of(resourceLocation2, Either.left(FunctionArgument.getFunction(context, resourceLocation2)));
+                    return Pair.of(identifier2, Either.left(FunctionArgument.getFunction(context, identifier2)));
                 }
 
                 @Override
-                public Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-                    return Pair.of(resourceLocation2, Collections.singleton(FunctionArgument.getFunction(context, resourceLocation2)));
+                public Pair<Identifier, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+                    return Pair.of(identifier2, Collections.singleton(FunctionArgument.getFunction(context, identifier2)));
                 }
             };
         }
     }
 
-    static CommandFunction<CommandSourceStack> getFunction(CommandContext<CommandSourceStack> context, ResourceLocation id) throws CommandSyntaxException {
+    static CommandFunction<CommandSourceStack> getFunction(CommandContext<CommandSourceStack> context, Identifier id) throws CommandSyntaxException {
         return context.getSource().getServer().getFunctions().get(id).orElseThrow(() -> ERROR_UNKNOWN_FUNCTION.create(id.toString()));
     }
 
-    static Collection<CommandFunction<CommandSourceStack>> getFunctionTag(CommandContext<CommandSourceStack> context, ResourceLocation id) throws CommandSyntaxException {
+    static Collection<CommandFunction<CommandSourceStack>> getFunctionTag(CommandContext<CommandSourceStack> context, Identifier id) throws CommandSyntaxException {
         Collection<CommandFunction<CommandSourceStack>> collection = context.getSource().getServer().getFunctions().getTag(id);
         if (collection == null) {
             throw ERROR_UNKNOWN_TAG.create(id.toString());
@@ -90,13 +90,13 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
         return context.getArgument(name, FunctionArgument.Result.class).create(context);
     }
 
-    public static Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> getFunctionOrTag(
+    public static Pair<Identifier, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> getFunctionOrTag(
         CommandContext<CommandSourceStack> context, String name
     ) throws CommandSyntaxException {
         return context.getArgument(name, FunctionArgument.Result.class).unwrap(context);
     }
 
-    public static Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> getFunctionCollection(
+    public static Pair<Identifier, Collection<CommandFunction<CommandSourceStack>>> getFunctionCollection(
         CommandContext<CommandSourceStack> context, String name
     ) throws CommandSyntaxException {
         return context.getArgument(name, FunctionArgument.Result.class).unwrapToCollection(context);
@@ -110,11 +110,11 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
     public interface Result {
         Collection<CommandFunction<CommandSourceStack>> create(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
 
-        Pair<ResourceLocation, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> unwrap(
+        Pair<Identifier, Either<CommandFunction<CommandSourceStack>, Collection<CommandFunction<CommandSourceStack>>>> unwrap(
             CommandContext<CommandSourceStack> context
         ) throws CommandSyntaxException;
 
-        Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
+        Pair<Identifier, Collection<CommandFunction<CommandSourceStack>>> unwrapToCollection(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
     }
 }
 

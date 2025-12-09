@@ -1,24 +1,24 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
+import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GlTexture extends GpuTexture {
+    private static final int EMPTY = -1;
     protected final int id;
-    private final Int2IntMap fboCache = new Int2IntOpenHashMap();
+    private int firstFboId = -1;
+    private int firstFboDepthId = -1;
+    private @Nullable Int2IntMap fboCache;
     protected boolean closed;
-    protected boolean modesDirty = true;
     private int views;
 
-    protected GlTexture(int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels, int id) {
+    protected GlTexture(@GpuTexture.Usage int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels, int id) {
         super(usage, label, format, width, height, depthOrLayers, mipLevels);
         this.id = id;
     }
@@ -35,9 +35,14 @@ public class GlTexture extends GpuTexture {
 
     private void destroyImmediately() {
         GlStateManager._deleteTexture(this.id);
+        if (this.firstFboId != -1) {
+            GlStateManager._glDeleteFramebuffers(this.firstFboId);
+        }
 
-        for (int i : this.fboCache.values()) {
-            GlStateManager._glDeleteFramebuffers(i);
+        if (this.fboCache != null) {
+            for (int i : this.fboCache.values()) {
+                GlStateManager._glDeleteFramebuffers(i);
+            }
         }
     }
 
@@ -48,57 +53,31 @@ public class GlTexture extends GpuTexture {
 
     public int getFbo(DirectStateAccess directStateAccess, @Nullable GpuTexture texture) {
         int i = texture == null ? 0 : ((GlTexture)texture).id;
-        return this.fboCache.computeIfAbsent(i, j -> {
-            int k = directStateAccess.createFrameBufferObject();
-            directStateAccess.bindFrameBufferTextures(k, this.id, i, 0, 0);
-            return k;
-        });
+        if (this.firstFboDepthId == i) {
+            return this.firstFboId;
+        }
+
+        if (this.firstFboId == -1) {
+            this.firstFboId = this.createFbo(directStateAccess, i);
+            this.firstFboDepthId = i;
+            return this.firstFboId;
+        }
+
+        if (this.fboCache == null) {
+            this.fboCache = new Int2IntArrayMap();
+        }
+
+        return this.fboCache.computeIfAbsent(i, ix -> this.createFbo(directStateAccess, ix));
     }
 
-    public void flushModeChanges(int target) {
-        if (this.modesDirty) {
-            GlStateManager._texParameter(target, 10242, GlConst.toGl(this.addressModeU));
-            GlStateManager._texParameter(target, 10243, GlConst.toGl(this.addressModeV));
-            switch (this.minFilter) {
-                case NEAREST:
-                    GlStateManager._texParameter(target, 10241, this.useMipmaps ? 9986 : 9728);
-                    break;
-                case LINEAR:
-                    GlStateManager._texParameter(target, 10241, this.useMipmaps ? 9987 : 9729);
-            }
-
-            switch (this.magFilter) {
-                case NEAREST:
-                    GlStateManager._texParameter(target, 10240, 9728);
-                    break;
-                case LINEAR:
-                    GlStateManager._texParameter(target, 10240, 9729);
-            }
-
-            this.modesDirty = false;
-        }
+    private int createFbo(DirectStateAccess directStateAccess, int id) {
+        int i = directStateAccess.createFrameBufferObject();
+        directStateAccess.bindFrameBufferTextures(i, this.id, id, 0, 0);
+        return i;
     }
 
     public int glId() {
         return this.id;
-    }
-
-    @Override
-    public void setAddressMode(AddressMode addressModeU, AddressMode addressModeV) {
-        super.setAddressMode(addressModeU, addressModeV);
-        this.modesDirty = true;
-    }
-
-    @Override
-    public void setTextureFilter(FilterMode minFilter, FilterMode magFilter, boolean useMipmaps) {
-        super.setTextureFilter(minFilter, magFilter, useMipmaps);
-        this.modesDirty = true;
-    }
-
-    @Override
-    public void setUseMipmaps(boolean useMipmaps) {
-        super.setUseMipmaps(useMipmaps);
-        this.modesDirty = true;
     }
 
     public void addViews() {

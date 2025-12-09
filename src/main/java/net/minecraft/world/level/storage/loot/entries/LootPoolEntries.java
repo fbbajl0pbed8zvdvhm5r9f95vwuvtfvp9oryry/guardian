@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Registration for {@link LootPoolEntryType}.
@@ -18,12 +18,13 @@ public class LootPoolEntries {
     public static final LootPoolEntryType LOOT_TABLE = register("loot_table", NestedLootTable.CODEC);
     public static final LootPoolEntryType DYNAMIC = register("dynamic", DynamicLoot.CODEC);
     public static final LootPoolEntryType TAG = register("tag", TagEntry.CODEC);
+    public static final LootPoolEntryType SLOTS = register("slots", SlotLoot.CODEC);
     public static final LootPoolEntryType ALTERNATIVES = register("alternatives", AlternativesEntry.CODEC);
     public static final LootPoolEntryType SEQUENCE = register("sequence", SequentialEntry.CODEC);
     public static final LootPoolEntryType GROUP = register("group", EntryGroup.CODEC);
 
     private static LootPoolEntryType register(String name, MapCodec<? extends LootPoolEntryContainer> codec) {
-        return Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, ResourceLocation.withDefaultNamespace(name), new LootPoolEntryType(codec));
+        return Registry.register(BuiltInRegistries.LOOT_POOL_ENTRY_TYPE, Identifier.withDefaultNamespace(name), new LootPoolEntryType(codec));
     }
 }
 

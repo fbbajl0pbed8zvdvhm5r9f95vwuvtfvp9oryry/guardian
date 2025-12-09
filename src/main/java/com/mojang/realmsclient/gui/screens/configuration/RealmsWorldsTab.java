@@ -11,7 +11,6 @@ import com.mojang.realmsclient.gui.screens.RealmsSelectWorldTemplateScreen;
 import com.mojang.realmsclient.util.task.SwitchMinigameTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,6 +19,7 @@ import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
@@ -52,7 +52,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                     Component.translatable("mco.configure.world.buttons.options"),
                     button -> minecraft.setScreen(
                         new RealmsSlotOptionsScreen(
-                            configurationScreen, serverData.slots.get(serverData.activeSlot).clone(), serverData.worldType, serverData.activeSlot
+                            configurationScreen, serverData.slots.get(serverData.activeSlot).copy(), serverData.worldType, serverData.activeSlot
                         )
                     )
                 )
@@ -62,7 +62,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         this.backupButton = rowHelper3.addChild(
             Button.builder(
                     Component.translatable("mco.configure.world.backup"),
-                    button -> minecraft.setScreen(new RealmsBackupScreen(configurationScreen, serverData.clone(), serverData.activeSlot))
+                    button -> minecraft.setScreen(new RealmsBackupScreen(configurationScreen, serverData.copy(), serverData.activeSlot))
                 )
                 .bounds(0, 0, 150, 20)
                 .build()
@@ -86,7 +86,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                 .setScreen(
                     RealmsResetWorldScreen.forResetSlot(
                         this.configurationScreen,
-                        this.serverData.clone(),
+                        this.serverData.copy(),
                         () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getNewScreen()))
                     )
                 );
@@ -94,7 +94,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
     }
 
     private void templateSelectionCallback(@Nullable WorldTemplate template) {
-        if (template != null && WorldTemplate.WorldTemplateType.MINIGAME == template.type) {
+        if (template != null && WorldTemplate.WorldTemplateType.MINIGAME == template.type()) {
             this.configurationScreen.stateChanged();
             RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.configurationScreen.getNewScreen();
             this.minecraft
@@ -171,7 +171,10 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
             this::templateSelectionCallback,
             RealmsServer.WorldType.MINIGAME,
             null,
-            List.of(Component.translatable("mco.minigame.world.info.line1"), Component.translatable("mco.minigame.world.info.line2"))
+            List.of(
+                Component.translatable("mco.minigame.world.info.line1").withColor(-4539718),
+                Component.translatable("mco.minigame.world.info.line2").withColor(-4539718)
+            )
         );
         this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
     }

@@ -8,22 +8,22 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
 public class TextureMapping {
-    private final Map<TextureSlot, ResourceLocation> slots = Maps.newHashMap();
+    private final Map<TextureSlot, Identifier> slots = Maps.newHashMap();
     private final Set<TextureSlot> forcedSlots = Sets.newHashSet();
 
-    public TextureMapping put(TextureSlot slot, ResourceLocation texture) {
+    public TextureMapping put(TextureSlot slot, Identifier texture) {
         this.slots.put(slot, texture);
         return this;
     }
 
-    public TextureMapping putForced(TextureSlot slot, ResourceLocation texture) {
+    public TextureMapping putForced(TextureSlot slot, Identifier texture) {
         this.slots.put(slot, texture);
         this.forcedSlots.add(slot);
         return this;
@@ -44,18 +44,18 @@ public class TextureMapping {
         return this;
     }
 
-    public ResourceLocation get(TextureSlot slot) {
+    public Identifier get(TextureSlot slot) {
         for (TextureSlot textureSlot = slot; textureSlot != null; textureSlot = textureSlot.getParent()) {
-            ResourceLocation resourceLocation = this.slots.get(textureSlot);
-            if (resourceLocation != null) {
-                return resourceLocation;
+            Identifier identifier = this.slots.get(textureSlot);
+            if (identifier != null) {
+                return identifier;
             }
         }
 
         throw new IllegalStateException("Can't find texture for slot " + slot);
     }
 
-    public TextureMapping copyAndUpdate(TextureSlot slot, ResourceLocation texture) {
+    public TextureMapping copyAndUpdate(TextureSlot slot, Identifier texture) {
         TextureMapping textureMapping = new TextureMapping();
         textureMapping.slots.putAll(this.slots);
         textureMapping.forcedSlots.addAll(this.forcedSlots);
@@ -64,20 +64,20 @@ public class TextureMapping {
     }
 
     public static TextureMapping cube(Block block) {
-        ResourceLocation resourceLocation = getBlockTexture(block);
-        return cube(resourceLocation);
+        Identifier identifier = getBlockTexture(block);
+        return cube(identifier);
     }
 
     public static TextureMapping defaultTexture(Block block) {
-        ResourceLocation resourceLocation = getBlockTexture(block);
-        return defaultTexture(resourceLocation);
+        Identifier identifier = getBlockTexture(block);
+        return defaultTexture(identifier);
     }
 
-    public static TextureMapping defaultTexture(ResourceLocation texture) {
+    public static TextureMapping defaultTexture(Identifier texture) {
         return new TextureMapping().put(TextureSlot.TEXTURE, texture);
     }
 
-    public static TextureMapping cube(ResourceLocation texture) {
+    public static TextureMapping cube(Identifier texture) {
         return new TextureMapping().put(TextureSlot.ALL, texture);
     }
 
@@ -93,7 +93,7 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.CROSS, getBlockTexture(block)).put(TextureSlot.CROSS_EMISSIVE, getBlockTexture(block, "_emissive"));
     }
 
-    public static TextureMapping cross(ResourceLocation texture) {
+    public static TextureMapping cross(Identifier texture) {
         return singleSlot(TextureSlot.CROSS, texture);
     }
 
@@ -105,7 +105,7 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.PLANT, getBlockTexture(block)).put(TextureSlot.CROSS_EMISSIVE, getBlockTexture(block, "_emissive"));
     }
 
-    public static TextureMapping plant(ResourceLocation texture) {
+    public static TextureMapping plant(Identifier texture) {
         return singleSlot(TextureSlot.PLANT, texture);
     }
 
@@ -113,7 +113,7 @@ public class TextureMapping {
         return singleSlot(TextureSlot.RAIL, getBlockTexture(block));
     }
 
-    public static TextureMapping rail(ResourceLocation texture) {
+    public static TextureMapping rail(Identifier texture) {
         return singleSlot(TextureSlot.RAIL, texture);
     }
 
@@ -125,7 +125,7 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.FLOWERBED, getBlockTexture(block)).put(TextureSlot.STEM, getBlockTexture(block, "_stem"));
     }
 
-    public static TextureMapping wool(ResourceLocation texture) {
+    public static TextureMapping wool(Identifier texture) {
         return singleSlot(TextureSlot.WOOL, texture);
     }
 
@@ -145,7 +145,7 @@ public class TextureMapping {
         return singleSlot(TextureSlot.FAN, getBlockTexture(block));
     }
 
-    public static TextureMapping crop(ResourceLocation block) {
+    public static TextureMapping crop(Identifier block) {
         return singleSlot(TextureSlot.CROP, block);
     }
 
@@ -153,7 +153,7 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.PANE, getBlockTexture(block)).put(TextureSlot.EDGE, getBlockTexture(edgeBlock, "_top"));
     }
 
-    public static TextureMapping singleSlot(TextureSlot slot, ResourceLocation texture) {
+    public static TextureMapping singleSlot(TextureSlot slot, Identifier texture) {
         return new TextureMapping().put(slot, texture);
     }
 
@@ -179,7 +179,7 @@ public class TextureMapping {
             .put(TextureSlot.PARTICLE, getBlockTexture(block));
     }
 
-    public static TextureMapping column(ResourceLocation side, ResourceLocation end) {
+    public static TextureMapping column(Identifier side, Identifier end) {
         return new TextureMapping().put(TextureSlot.SIDE, side).put(TextureSlot.END, end);
     }
 
@@ -202,24 +202,24 @@ public class TextureMapping {
     }
 
     public static TextureMapping cubeBottomTopWithWall(Block block) {
-        ResourceLocation resourceLocation = getBlockTexture(block);
+        Identifier identifier = getBlockTexture(block);
         return new TextureMapping()
-            .put(TextureSlot.WALL, resourceLocation)
-            .put(TextureSlot.SIDE, resourceLocation)
+            .put(TextureSlot.WALL, identifier)
+            .put(TextureSlot.SIDE, identifier)
             .put(TextureSlot.TOP, getBlockTexture(block, "_top"))
             .put(TextureSlot.BOTTOM, getBlockTexture(block, "_bottom"));
     }
 
     public static TextureMapping columnWithWall(Block block) {
-        ResourceLocation resourceLocation = getBlockTexture(block);
+        Identifier identifier = getBlockTexture(block);
         return new TextureMapping()
-            .put(TextureSlot.TEXTURE, resourceLocation)
-            .put(TextureSlot.WALL, resourceLocation)
-            .put(TextureSlot.SIDE, resourceLocation)
+            .put(TextureSlot.TEXTURE, identifier)
+            .put(TextureSlot.WALL, identifier)
+            .put(TextureSlot.SIDE, identifier)
             .put(TextureSlot.END, getBlockTexture(block, "_top"));
     }
 
-    public static TextureMapping door(ResourceLocation top, ResourceLocation bottom) {
+    public static TextureMapping door(Identifier top, Identifier bottom) {
         return new TextureMapping().put(TextureSlot.TOP, top).put(TextureSlot.BOTTOM, bottom);
     }
 
@@ -231,7 +231,7 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.PARTICLE, getBlockTexture(block));
     }
 
-    public static TextureMapping particle(ResourceLocation texture) {
+    public static TextureMapping particle(Identifier texture) {
         return new TextureMapping().put(TextureSlot.PARTICLE, texture);
     }
 
@@ -251,7 +251,7 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.TORCH, getBlockTexture(block));
     }
 
-    public static TextureMapping torch(ResourceLocation texture) {
+    public static TextureMapping torch(Identifier texture) {
         return new TextureMapping().put(TextureSlot.TORCH, texture);
     }
 
@@ -365,7 +365,7 @@ public class TextureMapping {
             .put(TextureSlot.CANDLE, getBlockTexture(block, lit ? "_lit" : ""));
     }
 
-    public static TextureMapping cauldron(ResourceLocation texture) {
+    public static TextureMapping cauldron(Identifier texture) {
         return new TextureMapping()
             .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.CAULDRON, "_side"))
             .put(TextureSlot.SIDE, getBlockTexture(Blocks.CAULDRON, "_side"))
@@ -397,36 +397,36 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.LAYER0, getBlockTexture(block));
     }
 
-    public static TextureMapping layer0(ResourceLocation texture) {
+    public static TextureMapping layer0(Identifier texture) {
         return new TextureMapping().put(TextureSlot.LAYER0, texture);
     }
 
-    public static TextureMapping layered(ResourceLocation layer0, ResourceLocation layer1) {
+    public static TextureMapping layered(Identifier layer0, Identifier layer1) {
         return new TextureMapping().put(TextureSlot.LAYER0, layer0).put(TextureSlot.LAYER1, layer1);
     }
 
-    public static TextureMapping layered(ResourceLocation layer0, ResourceLocation layer1, ResourceLocation layer2) {
+    public static TextureMapping layered(Identifier layer0, Identifier layer1, Identifier layer2) {
         return new TextureMapping().put(TextureSlot.LAYER0, layer0).put(TextureSlot.LAYER1, layer1).put(TextureSlot.LAYER2, layer2);
     }
 
-    public static ResourceLocation getBlockTexture(Block block) {
-        ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(block);
-        return resourceLocation.withPrefix("block/");
+    public static Identifier getBlockTexture(Block block) {
+        Identifier identifier = BuiltInRegistries.BLOCK.getKey(block);
+        return identifier.withPrefix("block/");
     }
 
-    public static ResourceLocation getBlockTexture(Block block, String suffix) {
-        ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(block);
-        return resourceLocation.withPath(string2 -> "block/" + string2 + suffix);
+    public static Identifier getBlockTexture(Block block, String suffix) {
+        Identifier identifier = BuiltInRegistries.BLOCK.getKey(block);
+        return identifier.withPath(string2 -> "block/" + string2 + suffix);
     }
 
-    public static ResourceLocation getItemTexture(Item item) {
-        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(item);
-        return resourceLocation.withPrefix("item/");
+    public static Identifier getItemTexture(Item item) {
+        Identifier identifier = BuiltInRegistries.ITEM.getKey(item);
+        return identifier.withPrefix("item/");
     }
 
-    public static ResourceLocation getItemTexture(Item item, String suffix) {
-        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(item);
-        return resourceLocation.withPath(string2 -> "item/" + string2 + suffix);
+    public static Identifier getItemTexture(Item item, String suffix) {
+        Identifier identifier = BuiltInRegistries.ITEM.getKey(item);
+        return identifier.withPath(string2 -> "item/" + string2 + suffix);
     }
 }
 

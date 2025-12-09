@@ -1,16 +1,16 @@
 package net.minecraft.client.gui.render.state.pip;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record GuiSkinRenderState(
     PlayerModel playerModel,
-    ResourceLocation texture,
+    Identifier texture,
     float rotationX,
     float rotationY,
     float pivotY,
@@ -24,7 +24,7 @@ public record GuiSkinRenderState(
 ) implements PictureInPictureRenderState {
     public GuiSkinRenderState(
         PlayerModel playerModel,
-        ResourceLocation texture,
+        Identifier texture,
         float rotationX,
         float rotationY,
         float pivotY,

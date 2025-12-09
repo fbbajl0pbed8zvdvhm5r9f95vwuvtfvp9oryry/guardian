@@ -1,21 +1,19 @@
 package net.minecraft.world.phys.shapes;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
+import org.jspecify.annotations.Nullable;
 
 public class MinecartCollisionContext extends EntityCollisionContext {
-    @Nullable
-    private BlockPos ingoreBelow;
-    @Nullable
-    private BlockPos slopeIgnore;
+    private @Nullable BlockPos ingoreBelow;
+    private @Nullable BlockPos slopeIgnore;
 
-    protected MinecartCollisionContext(AbstractMinecart minecart, boolean canStandOnFluid) {
-        super(minecart, canStandOnFluid, false);
+    protected MinecartCollisionContext(AbstractMinecart minecart, boolean alwaysCollideWithFluid) {
+        super(minecart, alwaysCollideWithFluid, false);
         this.setupContext(minecart);
     }
 

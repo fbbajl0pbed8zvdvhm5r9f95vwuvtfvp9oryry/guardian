@@ -13,20 +13,21 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.nbt.visitors.CollectFields;
 import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.PriorityConsecutiveExecutor;
 import net.minecraft.util.thread.StrictQueue;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class IOWorker implements ChunkScanAccess, AutoCloseable {
+    public static final Supplier<CompoundTag> STORE_EMPTY = () -> null;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final AtomicBoolean shutdownRequested = new AtomicBoolean();
     private final PriorityConsecutiveExecutor consecutiveExecutor;
@@ -93,20 +94,20 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
                 BitSet bitSet = new BitSet();
                 ChunkPos.rangeClosed(chunkPos, chunkPos2)
                     .forEach(
-                        currentChunk -> {
+                        chunkPosx -> {
                             CollectFields collectFields = new CollectFields(
                                 new FieldSelector(IntTag.TYPE, "DataVersion"), new FieldSelector(CompoundTag.TYPE, "blending_data")
                             );
 
                             try {
-                                this.scanChunk(currentChunk, collectFields).join();
+                                this.scanChunk(chunkPosx, collectFields).join();
                             } catch (Exception exception) {
-                                LOGGER.warn("Failed to scan chunk {}", currentChunk, exception);
+                                LOGGER.warn("Failed to scan chunk {}", chunkPosx, exception);
                                 return;
                             }
 
                             if (collectFields.getResult() instanceof CompoundTag compoundTag && this.isOldChunk(compoundTag)) {
-                                int i = currentChunk.getRegionLocalZ() * 32 + currentChunk.getRegionLocalX();
+                                int i = chunkPosx.getRegionLocalZ() * 32 + chunkPosx.getRegionLocalX();
                                 bitSet.set(i);
                             }
                         }
@@ -121,7 +122,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         return chunkData.getIntOr("DataVersion", 0) < 4295 ? true : chunkData.getCompound("blending_data").isPresent();
     }
 
-    public CompletableFuture<Void> store(ChunkPos chunkPos, @Nullable CompoundTag chunkData) {
+    public CompletableFuture<Void> store(ChunkPos chunkPos, CompoundTag chunkData) {
         return this.store(chunkPos, () -> chunkData);
     }
 
@@ -259,16 +260,14 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     }
 
     static class PendingStore {
-        @Nullable
-        CompoundTag data;
+        @Nullable CompoundTag data;
         final CompletableFuture<Void> result = new CompletableFuture<>();
 
         public PendingStore(@Nullable CompoundTag data) {
             this.data = data;
         }
 
-        @Nullable
-        CompoundTag copyData() {
+        @Nullable CompoundTag copyData() {
             CompoundTag compoundTag = this.data;
             return compoundTag == null ? null : compoundTag.copy();
         }
@@ -282,8 +281,7 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
 
     @FunctionalInterface
     interface ThrowingSupplier<T> {
-        @Nullable
-        T get() throws Exception;
+        @Nullable T get() throws Exception;
     }
 }
 

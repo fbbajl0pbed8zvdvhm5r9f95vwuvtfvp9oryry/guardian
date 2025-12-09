@@ -29,8 +29,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.util.datafix.PackedBitStorage;
+import org.jspecify.annotations.Nullable;
 
 public class LeavesFix extends DataFix {
     private static final int NORTH_WEST_MASK = 128;
@@ -229,12 +229,9 @@ public class LeavesFix extends DataFix {
         private static final String PERSISTENT = "persistent";
         private static final String DECAYABLE = "decayable";
         private static final String DISTANCE = "distance";
-        @Nullable
-        private IntSet leaveIds;
-        @Nullable
-        private IntSet logIds;
-        @Nullable
-        private Int2IntMap stateToIdMap;
+        private @Nullable IntSet leaveIds;
+        private @Nullable IntSet logIds;
+        private @Nullable Int2IntMap stateToIdMap;
 
         public LeavesSection(Typed<?> typed, Schema schema) {
             super(typed, schema);
@@ -320,8 +317,7 @@ public class LeavesFix extends DataFix {
         protected final OpticFinder<List<Pair<String, Dynamic<?>>>> paletteFinder = DSL.fieldFinder("Palette", DSL.list(this.blockStateType));
         protected final List<Dynamic<?>> palette;
         protected final int index;
-        @Nullable
-        protected PackedBitStorage storage;
+        protected @Nullable PackedBitStorage storage;
 
         public Section(Typed<?> data, Schema schema) {
             if (!Objects.equals(schema.getType(References.BLOCK_STATE), this.blockStateType)) {

@@ -10,8 +10,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceKey;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public interface ProblemReporter {
@@ -32,8 +32,7 @@ public interface ProblemReporter {
 
     class Collector implements ProblemReporter {
         public static final ProblemReporter.PathElement EMPTY_ROOT = () -> "";
-        @Nullable
-        private final ProblemReporter.Collector parent;
+        private final ProblemReporter.@Nullable Collector parent;
         private final ProblemReporter.PathElement element;
         private final Set<ProblemReporter.Collector.Entry> problems;
 
@@ -174,7 +173,7 @@ public interface ProblemReporter {
     record ElementReferencePathElement(ResourceKey<?> id) implements ProblemReporter.PathElement {
         @Override
         public String get() {
-            return "->{" + this.id.location() + "@" + this.id.registry() + "}";
+            return "->{" + this.id.identifier() + "@" + this.id.registry() + "}";
         }
     }
 
@@ -211,7 +210,7 @@ public interface ProblemReporter {
     record RootElementPathElement(ResourceKey<?> id) implements ProblemReporter.PathElement {
         @Override
         public String get() {
-            return "{" + this.id.location() + "@" + this.id.registry() + "}";
+            return "{" + this.id.identifier() + "@" + this.id.registry() + "}";
         }
     }
 

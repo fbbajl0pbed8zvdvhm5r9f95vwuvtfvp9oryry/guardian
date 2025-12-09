@@ -2,7 +2,7 @@ package com.mojang.realmsclient.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class UploadStatus {
@@ -16,6 +16,13 @@ public class UploadStatus {
         this.totalBytes = totalBytes;
     }
 
+    public void restart() {
+        this.bytesWritten = 0L;
+        this.previousTimeSnapshot = Util.getMillis();
+        this.previousBytesWritten = 0L;
+        this.bytesPerSecond = 0L;
+    }
+
     public long getTotalBytes() {
         return this.totalBytes;
     }
@@ -25,15 +32,15 @@ public class UploadStatus {
     }
 
     public void onWrite(long bytes) {
-        this.bytesWritten += bytes;
+        this.bytesWritten = bytes;
     }
 
     public boolean uploadStarted() {
-        return this.bytesWritten != 0L;
+        return this.bytesWritten > 0L;
     }
 
     public boolean uploadCompleted() {
-        return this.bytesWritten == this.getTotalBytes();
+        return this.bytesWritten >= this.totalBytes;
     }
 
     public double getPercentage() {

@@ -2,7 +2,8 @@ package net.minecraft.util.parsing.packrat;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public interface ErrorCollector<S> {
     void store(int cursor, SuggestionSupplier<S> suggestions, Object reason);
@@ -14,7 +15,7 @@ public interface ErrorCollector<S> {
     void finish(int cursor);
 
     class LongestOnly<S> implements ErrorCollector<S> {
-        private ErrorCollector.LongestOnly.MutableErrorEntry<S>[] entries = new ErrorCollector.LongestOnly.MutableErrorEntry[16];
+        private ErrorCollector.LongestOnly.@Nullable MutableErrorEntry<S>[] entries = new ErrorCollector.LongestOnly.MutableErrorEntry[16];
         private int nextErrorEntry;
         private int lastCursor = -1;
 

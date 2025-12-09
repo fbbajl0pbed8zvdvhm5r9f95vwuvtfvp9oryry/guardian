@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public class SafetyScreen extends WarningScreen {
     private static final Component TITLE = Component.translatable("multiplayerWarning.header").withStyle(ChatFormatting.BOLD);
     private static final Component CONTENT = Component.translatable("multiplayerWarning.message");
-    private static final Component CHECK = Component.translatable("multiplayerWarning.check");
+    private static final Component CHECK = Component.translatable("multiplayerWarning.check").withColor(-2039584);
     private static final Component NARRATION = TITLE.copy().append("\n").append(CONTENT);
     private final Screen previous;
 

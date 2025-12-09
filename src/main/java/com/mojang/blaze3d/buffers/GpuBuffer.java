@@ -1,6 +1,10 @@
 package com.mojang.blaze3d.buffers;
 
 import com.mojang.blaze3d.DontObfuscate;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,18 +21,20 @@ public abstract class GpuBuffer implements AutoCloseable {
     public static final int USAGE_INDEX = 64;
     public static final int USAGE_UNIFORM = 128;
     public static final int USAGE_UNIFORM_TEXEL_BUFFER = 256;
+    @GpuBuffer.Usage
     private final int usage;
-    private final int size;
+    private final long size;
 
-    public GpuBuffer(int usage, int size) {
+    public GpuBuffer(@GpuBuffer.Usage int usage, long size) {
         this.size = size;
         this.usage = usage;
     }
 
-    public int size() {
+    public long size() {
         return this.size;
     }
 
+    @GpuBuffer.Usage
     public int usage() {
         return this.usage;
     }
@@ -38,8 +44,8 @@ public abstract class GpuBuffer implements AutoCloseable {
     @Override
     public abstract void close();
 
-    public GpuBufferSlice slice(int offset, int length) {
-        if (offset >= 0 && length >= 0 && offset + length <= this.size) {
+    public GpuBufferSlice slice(long offset, long length) {
+        if (offset >= 0L && length >= 0L && offset + length <= this.size) {
             return new GpuBufferSlice(this, offset, length);
         } else {
             throw new IllegalArgumentException(
@@ -49,7 +55,7 @@ public abstract class GpuBuffer implements AutoCloseable {
     }
 
     public GpuBufferSlice slice() {
-        return new GpuBufferSlice(this, 0, this.size);
+        return new GpuBufferSlice(this, 0L, this.size);
     }
 
     @Environment(EnvType.CLIENT)
@@ -59,6 +65,12 @@ public abstract class GpuBuffer implements AutoCloseable {
 
         @Override
         void close();
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Environment(EnvType.CLIENT)
+    public @interface Usage {
     }
 }
 

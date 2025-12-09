@@ -1,28 +1,25 @@
 package net.minecraft.client.resources.model;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.TextureSlots;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface UnbakedModel {
     String PARTICLE_TEXTURE_REFERENCE = "particle";
 
-    @Nullable
-    default Boolean ambientOcclusion() {
+    default @Nullable Boolean ambientOcclusion() {
         return null;
     }
 
-    @Nullable
-    default UnbakedModel.GuiLight guiLight() {
+    default UnbakedModel.@Nullable GuiLight guiLight() {
         return null;
     }
 
-    @Nullable
-    default ItemTransforms transforms() {
+    default @Nullable ItemTransforms transforms() {
         return null;
     }
 
@@ -30,13 +27,11 @@ public interface UnbakedModel {
         return TextureSlots.Data.EMPTY;
     }
 
-    @Nullable
-    default UnbakedGeometry geometry() {
+    default @Nullable UnbakedGeometry geometry() {
         return null;
     }
 
-    @Nullable
-    default ResourceLocation parent() {
+    default @Nullable Identifier parent() {
         return null;
     }
 

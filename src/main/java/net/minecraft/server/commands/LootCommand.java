@@ -55,7 +55,7 @@ public class LootCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             addTargets(
-                Commands.literal("loot").requires(Commands.hasPermission(2)),
+                Commands.literal("loot").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)),
                 (argumentBuilder, dropConsumer) -> argumentBuilder.then(
                         Commands.literal("fish")
                             .then(
@@ -361,7 +361,7 @@ public class LootCommand {
         for (int i = 0; i < numSlots; i++) {
             ItemStack itemStack = i < items.size() ? items.get(i) : ItemStack.EMPTY;
             SlotAccess slotAccess = target.getSlot(startSlot + i);
-            if (slotAccess != SlotAccess.NULL && slotAccess.set(itemStack.copy())) {
+            if (slotAccess != null && slotAccess.set(itemStack.copy())) {
                 setItems.add(itemStack);
             }
         }
@@ -408,13 +408,17 @@ public class LootCommand {
             ItemStack itemStack = items.get(0);
             source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.drop.success.single_with_table", itemStack.getCount(), itemStack.getDisplayName(), Component.translationArg(lootTable.location())
+                    "commands.drop.success.single_with_table",
+                    itemStack.getCount(),
+                    itemStack.getDisplayName(),
+                    Component.translationArg(lootTable.identifier())
                 ),
                 false
             );
         } else {
             source.sendSuccess(
-                () -> Component.translatable("commands.drop.success.multiple_with_table", items.size(), Component.translationArg(lootTable.location())), false
+                () -> Component.translatable("commands.drop.success.multiple_with_table", items.size(), Component.translationArg(lootTable.identifier())),
+                false
             );
         }
     }

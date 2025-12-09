@@ -10,7 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -20,35 +20,35 @@ import net.minecraft.world.BossEvent;
 public class BossHealthOverlay {
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 5;
-    private static final ResourceLocation[] BAR_BACKGROUND_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("boss_bar/pink_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/blue_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/red_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/green_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/yellow_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/purple_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/white_background")
+    private static final Identifier[] BAR_BACKGROUND_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("boss_bar/pink_background"),
+        Identifier.withDefaultNamespace("boss_bar/blue_background"),
+        Identifier.withDefaultNamespace("boss_bar/red_background"),
+        Identifier.withDefaultNamespace("boss_bar/green_background"),
+        Identifier.withDefaultNamespace("boss_bar/yellow_background"),
+        Identifier.withDefaultNamespace("boss_bar/purple_background"),
+        Identifier.withDefaultNamespace("boss_bar/white_background")
     };
-    private static final ResourceLocation[] BAR_PROGRESS_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("boss_bar/pink_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/blue_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/red_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/green_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/yellow_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/purple_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/white_progress")
+    private static final Identifier[] BAR_PROGRESS_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("boss_bar/pink_progress"),
+        Identifier.withDefaultNamespace("boss_bar/blue_progress"),
+        Identifier.withDefaultNamespace("boss_bar/red_progress"),
+        Identifier.withDefaultNamespace("boss_bar/green_progress"),
+        Identifier.withDefaultNamespace("boss_bar/yellow_progress"),
+        Identifier.withDefaultNamespace("boss_bar/purple_progress"),
+        Identifier.withDefaultNamespace("boss_bar/white_progress")
     };
-    private static final ResourceLocation[] OVERLAY_BACKGROUND_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_6_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_10_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_12_background"),
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_20_background")
+    private static final Identifier[] OVERLAY_BACKGROUND_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("boss_bar/notched_6_background"),
+        Identifier.withDefaultNamespace("boss_bar/notched_10_background"),
+        Identifier.withDefaultNamespace("boss_bar/notched_12_background"),
+        Identifier.withDefaultNamespace("boss_bar/notched_20_background")
     };
-    private static final ResourceLocation[] OVERLAY_PROGRESS_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_6_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_10_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_12_progress"),
-        ResourceLocation.withDefaultNamespace("boss_bar/notched_20_progress")
+    private static final Identifier[] OVERLAY_PROGRESS_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("boss_bar/notched_6_progress"),
+        Identifier.withDefaultNamespace("boss_bar/notched_10_progress"),
+        Identifier.withDefaultNamespace("boss_bar/notched_12_progress"),
+        Identifier.withDefaultNamespace("boss_bar/notched_20_progress")
     };
     private final Minecraft minecraft;
     final Map<UUID, LerpingBossEvent> events = Maps.newLinkedHashMap();
@@ -93,13 +93,7 @@ public class BossHealthOverlay {
     }
 
     private void drawBar(
-        GuiGraphics guiGraphics,
-        int x,
-        int y,
-        BossEvent bossEvent,
-        int progress,
-        ResourceLocation[] barProgressSprites,
-        ResourceLocation[] overlayProgressSprites
+        GuiGraphics guiGraphics, int x, int y, BossEvent bossEvent, int progress, Identifier[] barProgressSprites, Identifier[] overlayProgressSprites
     ) {
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, barProgressSprites[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, progress, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {

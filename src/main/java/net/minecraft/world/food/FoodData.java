@@ -4,7 +4,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -44,7 +44,7 @@ public class FoodData {
             }
         }
 
-        boolean bl = serverLevel.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
+        boolean bl = serverLevel.getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION);
         if (bl && this.saturationLevel > 0.0F && player.isHurt() && this.foodLevel >= 20) {
             this.tickTimer++;
             if (this.tickTimer >= 10) {
@@ -93,6 +93,10 @@ public class FoodData {
      */
     public int getFoodLevel() {
         return this.foodLevel;
+    }
+
+    public boolean hasEnoughFood() {
+        return this.getFoodLevel() > 6.0F;
     }
 
     /**

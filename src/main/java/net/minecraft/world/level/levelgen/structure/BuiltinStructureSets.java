@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.structure;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public interface BuiltinStructureSets {
     ResourceKey<StructureSet> VILLAGES = register("villages");
@@ -27,7 +27,7 @@ public interface BuiltinStructureSets {
     ResourceKey<StructureSet> TRIAL_CHAMBERS = register("trial_chambers");
 
     private static ResourceKey<StructureSet> register(String name) {
-        return ResourceKey.create(Registries.STRUCTURE_SET, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.STRUCTURE_SET, Identifier.withDefaultNamespace(name));
     }
 }
 

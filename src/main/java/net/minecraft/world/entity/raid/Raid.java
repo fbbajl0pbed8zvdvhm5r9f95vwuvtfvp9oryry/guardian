@@ -15,7 +15,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -59,6 +58,7 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Raid {
     public static final SpawnPlacementType RAVAGER_SPAWN_PLACEMENT_TYPE = SpawnPlacements.getPlacementType(EntityType.RAVAGER);
@@ -92,7 +92,6 @@ public class Raid {
     public static final int MAX_NO_ACTION_TIME = 2400;
     public static final int MAX_CELEBRATION_TICKS = 600;
     private static final int OUTSIDE_RAID_BOUNDS_TIMEOUT = 30;
-    public static final int TICKS_PER_DAY = 24000;
     public static final int DEFAULT_MAX_RAID_OMEN_LEVEL = 5;
     private static final int LOW_MOB_THRESHOLD = 2;
     private static final Component RAID_NAME_COMPONENT = Component.translatable("event.minecraft.raid");
@@ -639,13 +638,11 @@ public class Raid {
         return itemStack;
     }
 
-    @Nullable
-    public Raider getLeader(int wave) {
+    public @Nullable Raider getLeader(int wave) {
         return this.groupToLeaderMap.get(wave);
     }
 
-    @Nullable
-    private BlockPos findRandomSpawnPos(ServerLevel level, int attempts) {
+    private @Nullable BlockPos findRandomSpawnPos(ServerLevel level, int attempts) {
         int i = this.raidCooldownTicks / 20;
         float f = 0.22F * i - 0.24F;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();

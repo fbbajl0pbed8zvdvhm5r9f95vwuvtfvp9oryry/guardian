@@ -15,12 +15,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelDebugName;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -33,8 +34,7 @@ public class TextureSlots {
         this.resolvedValues = resolvedValues;
     }
 
-    @Nullable
-    public Material getMaterial(String name) {
+    public @Nullable Material getMaterial(String name) {
         if (isTextureReference(name)) {
             name = name.substring(1);
         }
@@ -46,26 +46,26 @@ public class TextureSlots {
         return name.charAt(0) == '#';
     }
 
-    public static TextureSlots.Data parseTextureMap(JsonObject json, ResourceLocation atlas) {
+    public static TextureSlots.Data parseTextureMap(JsonObject textureMap) {
         TextureSlots.Data.Builder builder = new TextureSlots.Data.Builder();
 
-        for (Entry<String, JsonElement> entry : json.entrySet()) {
-            parseEntry(atlas, entry.getKey(), entry.getValue().getAsString(), builder);
+        for (Entry<String, JsonElement> entry : textureMap.entrySet()) {
+            parseEntry(entry.getKey(), entry.getValue().getAsString(), builder);
         }
 
         return builder.build();
     }
 
-    private static void parseEntry(ResourceLocation atlas, String name, String material, TextureSlots.Data.Builder builder) {
-        if (isTextureReference(material)) {
-            builder.addReference(name, material.substring(1));
+    private static void parseEntry(String name, String texture, TextureSlots.Data.Builder builder) {
+        if (isTextureReference(texture)) {
+            builder.addReference(name, texture.substring(1));
         } else {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(material);
-            if (resourceLocation == null) {
-                throw new JsonParseException(material + " is not valid resource location");
+            Identifier identifier = Identifier.tryParse(texture);
+            if (identifier == null) {
+                throw new JsonParseException(texture + " is not valid resource location");
             }
 
-            builder.addTexture(name, new Material(atlas, resourceLocation));
+            builder.addTexture(name, new Material(ModelManager.BLOCK_OR_ITEM, identifier));
         }
     }
 

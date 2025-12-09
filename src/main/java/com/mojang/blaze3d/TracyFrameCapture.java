@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
@@ -19,7 +20,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 public class TracyFrameCapture implements AutoCloseable {
     private static final int MAX_WIDTH = 320;
     private static final int MAX_HEIGHT = 180;
-    private static final int BYTES_PER_PIXEL = 4;
+    private static final long BYTES_PER_PIXEL = 4L;
     private int targetWidth;
     private int targetHeight;
     private int width;
@@ -37,7 +38,7 @@ public class TracyFrameCapture implements AutoCloseable {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.frameBuffer = gpuDevice.createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, this.width, this.height, 1, 1);
         this.frameBufferView = gpuDevice.createTextureView(this.frameBuffer);
-        this.pixelbuffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4);
+        this.pixelbuffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4L);
     }
 
     private void resize(int width, int height) {
@@ -63,7 +64,7 @@ public class TracyFrameCapture implements AutoCloseable {
             this.frameBufferView.close();
             this.frameBufferView = gpuDevice.createTextureView(this.frameBuffer);
             this.pixelbuffer.close();
-            this.pixelbuffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, width * height * 4);
+            this.pixelbuffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, width * height * 4L);
         }
     }
 
@@ -83,11 +84,11 @@ public class TracyFrameCapture implements AutoCloseable {
                     .createCommandEncoder()
                     .createRenderPass(() -> "Tracy blit", this.frameBufferView, OptionalInt.empty())) {
                 renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
-                renderPass.bindSampler("InSampler", renderTarget.getColorTextureView());
+                renderPass.bindTexture("InSampler", renderTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 renderPass.draw(0, 3);
             }
 
-            commandEncoder.copyTextureToBuffer(this.frameBuffer, this.pixelbuffer, 0, () -> this.status = TracyFrameCapture.Status.WAITING_FOR_UPLOAD, 0);
+            commandEncoder.copyTextureToBuffer(this.frameBuffer, this.pixelbuffer, 0L, () -> this.status = TracyFrameCapture.Status.WAITING_FOR_UPLOAD, 0);
             this.lastCaptureDelay = 0;
         }
     }

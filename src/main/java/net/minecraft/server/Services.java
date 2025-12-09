@@ -6,11 +6,11 @@ import com.mojang.authlib.yggdrasil.ServicesKeySet;
 import com.mojang.authlib.yggdrasil.ServicesKeyType;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
-import javax.annotation.Nullable;
 import net.minecraft.server.players.CachedUserNameToIdResolver;
 import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.server.players.UserNameToIdResolver;
 import net.minecraft.util.SignatureValidator;
+import org.jspecify.annotations.Nullable;
 
 public record Services(
     MinecraftSessionService sessionService,
@@ -29,8 +29,7 @@ public record Services(
         return new Services(minecraftSessionService, authenticationService.getServicesKeySet(), gameProfileRepository, userNameToIdResolver, profileResolver);
     }
 
-    @Nullable
-    public SignatureValidator profileKeySignatureValidator() {
+    public @Nullable SignatureValidator profileKeySignatureValidator() {
         return SignatureValidator.from(this.servicesKeySet, ServicesKeyType.PROFILE_KEY);
     }
 

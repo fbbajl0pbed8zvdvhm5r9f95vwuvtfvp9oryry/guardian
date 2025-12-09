@@ -2,21 +2,21 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.LecternRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, LecternRenderState> {
@@ -38,7 +38,7 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
         LecternRenderState lecternRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(lecternBlockEntity, lecternRenderState, f, vec3, crumblingOverlay);
         lecternRenderState.hasBook = lecternBlockEntity.getBlockState().getValue(LecternBlock.HAS_BOOK);
@@ -56,11 +56,11 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
                 this.bookModel,
                 this.bookState,
                 poseStack,
-                EnchantTableRenderer.BOOK_LOCATION.renderType(RenderType::entitySolid),
+                EnchantTableRenderer.BOOK_TEXTURE.renderType(RenderTypes::entitySolid),
                 lecternRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
-                this.materials.get(EnchantTableRenderer.BOOK_LOCATION),
+                this.materials.get(EnchantTableRenderer.BOOK_TEXTURE),
                 0,
                 lecternRenderState.breakProgress
             );

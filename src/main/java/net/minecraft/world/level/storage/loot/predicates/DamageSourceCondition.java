@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -36,8 +36,8 @@ public record DamageSourceCondition(Optional<DamageSourcePredicate> predicate) i
         return vec3 != null && damageSource != null ? this.predicate.isEmpty() || this.predicate.get().matches(context.getLevel(), vec3, damageSource) : false;
     }
 
-    public static LootItemCondition.Builder hasDamageSource(DamageSourcePredicate.Builder builder) {
-        return () -> new DamageSourceCondition(Optional.of(builder.build()));
+    public static LootItemCondition.Builder hasDamageSource(DamageSourcePredicate.Builder predicate) {
+        return () -> new DamageSourceCondition(Optional.of(predicate.build()));
     }
 }
 

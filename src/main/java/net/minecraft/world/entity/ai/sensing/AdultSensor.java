@@ -23,9 +23,8 @@ public class AdultSensor extends Sensor<LivingEntity> {
 
     protected void setNearestVisibleAdult(LivingEntity entity, NearestVisibleLivingEntities nearestVisibleLivingEntities) {
         Optional<LivingEntity> optional = nearestVisibleLivingEntities.findClosest(
-                livingEntity2 -> livingEntity2.getType() == entity.getType() && !livingEntity2.isBaby()
-            )
-            .map(LivingEntity.class::cast);
+            livingEntity2 -> livingEntity2.getType() == entity.getType() && !livingEntity2.isBaby()
+        );
         entity.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
     }
 }

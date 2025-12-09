@@ -7,18 +7,20 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MusicToastDisplayState;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ToastManager {
@@ -29,14 +31,11 @@ public class ToastManager {
     private final BitSet occupiedSlots = new BitSet(5);
     private final Deque<Toast> queued = Queues.newArrayDeque();
     private final Set<SoundEvent> playedToastSounds = new HashSet<>();
-    @Nullable
-    private ToastManager.ToastInstance<NowPlayingToast> nowPlayingToast;
+    private ToastManager.@Nullable ToastInstance<NowPlayingToast> nowPlayingToast;
 
     public ToastManager(Minecraft minecraft, Options options) {
         this.minecraft = minecraft;
-        if (options.showNowPlayingToast().get()) {
-            this.createNowPlayingToast();
-        }
+        this.initializeMusicToast(options.musicToast().get());
     }
 
     public void update() {
@@ -92,7 +91,7 @@ public class ToastManager {
                 toastInstance.render(guiGraphics, i);
             }
 
-            if (this.minecraft.options.showNowPlayingToast().get()
+            if (this.minecraft.options.musicToast().get().renderToast()
                 && this.nowPlayingToast != null
                 && (this.minecraft.screen == null || !(this.minecraft.screen instanceof PauseScreen))) {
                 this.nowPlayingToast.render(guiGraphics, i);
@@ -120,10 +119,9 @@ public class ToastManager {
         return 5 - this.occupiedSlots.cardinality();
     }
 
-    @Nullable
-    public <T extends Toast> T getToast(Class<? extends T> toastClass, Object token) {
+    public <T extends Toast> @Nullable T getToast(Class<? extends T> toastClass, Object token) {
         for (ToastManager.ToastInstance<?> toastInstance : this.visibleToasts) {
-            if (toastInstance != null && toastClass.isAssignableFrom(toastInstance.getToast().getClass()) && toastInstance.getToast().getToken().equals(token)) {
+            if (toastClass.isAssignableFrom(toastInstance.getToast().getClass()) && toastInstance.getToast().getToken().equals(token)) {
                 return (T)toastInstance.getToast();
             }
         }
@@ -160,20 +158,36 @@ public class ToastManager {
         }
     }
 
-    public void createNowPlayingToast() {
-        this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
-    }
-
-    public void removeNowPlayingToast() {
-        this.nowPlayingToast = null;
-    }
-
     public Minecraft getMinecraft() {
         return this.minecraft;
     }
 
     public double getNotificationDisplayTimeMultiplier() {
         return this.minecraft.options.notificationDisplayTime().get();
+    }
+
+    private void initializeMusicToast(MusicToastDisplayState musicToastDisplayState) {
+        switch (musicToastDisplayState) {
+            case PAUSE:
+            case PAUSE_AND_TOAST:
+                this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
+        }
+    }
+
+    public void setMusicToastDisplayState(MusicToastDisplayState musicToastDisplayState) {
+        switch (musicToastDisplayState) {
+            case PAUSE:
+                this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
+                break;
+            case PAUSE_AND_TOAST:
+                this.nowPlayingToast = new ToastManager.ToastInstance<>(new NowPlayingToast(), 0, 0);
+                if (this.minecraft.options.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F) {
+                    this.nowPlayingToast.getToast().showToast(this.minecraft.options);
+                }
+                break;
+            case NEVER:
+                this.nowPlayingToast = null;
+        }
     }
 
     @Environment(EnvType.CLIENT)

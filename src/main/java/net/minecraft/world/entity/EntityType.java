@@ -6,11 +6,8 @@ import com.mojang.serialization.Codec;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -25,54 +22,59 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.DependantName;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.ambient.Bat;
-import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.animal.Cat;
-import net.minecraft.world.entity.animal.Chicken;
-import net.minecraft.world.entity.animal.Cod;
-import net.minecraft.world.entity.animal.Cow;
-import net.minecraft.world.entity.animal.Dolphin;
-import net.minecraft.world.entity.animal.Fox;
-import net.minecraft.world.entity.animal.HappyGhast;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.animal.MushroomCow;
-import net.minecraft.world.entity.animal.Ocelot;
-import net.minecraft.world.entity.animal.Panda;
-import net.minecraft.world.entity.animal.Parrot;
-import net.minecraft.world.entity.animal.Pig;
-import net.minecraft.world.entity.animal.PolarBear;
-import net.minecraft.world.entity.animal.Pufferfish;
-import net.minecraft.world.entity.animal.Rabbit;
-import net.minecraft.world.entity.animal.Salmon;
-import net.minecraft.world.entity.animal.SnowGolem;
-import net.minecraft.world.entity.animal.Squid;
-import net.minecraft.world.entity.animal.TropicalFish;
-import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.animal.camel.Camel;
-import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
+import net.minecraft.world.entity.animal.camel.CamelHusk;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.animal.cow.MushroomCow;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
+import net.minecraft.world.entity.animal.equine.Donkey;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.animal.equine.Mule;
+import net.minecraft.world.entity.animal.equine.SkeletonHorse;
+import net.minecraft.world.entity.animal.equine.TraderLlama;
+import net.minecraft.world.entity.animal.equine.ZombieHorse;
+import net.minecraft.world.entity.animal.feline.Cat;
+import net.minecraft.world.entity.animal.feline.Ocelot;
+import net.minecraft.world.entity.animal.fish.Cod;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
+import net.minecraft.world.entity.animal.fish.Salmon;
+import net.minecraft.world.entity.animal.fish.TropicalFish;
+import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
-import net.minecraft.world.entity.animal.horse.Donkey;
-import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.animal.horse.Llama;
-import net.minecraft.world.entity.animal.horse.Mule;
-import net.minecraft.world.entity.animal.horse.SkeletonHorse;
-import net.minecraft.world.entity.animal.horse.TraderLlama;
-import net.minecraft.world.entity.animal.horse.ZombieHorse;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
+import net.minecraft.world.entity.animal.happyghast.HappyGhast;
+import net.minecraft.world.entity.animal.nautilus.Nautilus;
+import net.minecraft.world.entity.animal.nautilus.ZombieNautilus;
+import net.minecraft.world.entity.animal.panda.Panda;
+import net.minecraft.world.entity.animal.parrot.Parrot;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
+import net.minecraft.world.entity.animal.squid.GlowSquid;
+import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -82,84 +84,85 @@ import net.minecraft.world.entity.decoration.GlowItemFrame;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.decoration.Mannequin;
-import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Blaze;
-import net.minecraft.world.entity.monster.Bogged;
-import net.minecraft.world.entity.monster.CaveSpider;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Endermite;
-import net.minecraft.world.entity.monster.Evoker;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.monster.Guardian;
-import net.minecraft.world.entity.monster.Husk;
-import net.minecraft.world.entity.monster.Illusioner;
 import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Phantom;
-import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.monster.Silverfish;
-import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Slime;
-import net.minecraft.world.entity.monster.Spider;
-import net.minecraft.world.entity.monster.Stray;
 import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.monster.Vex;
-import net.minecraft.world.entity.monster.Vindicator;
 import net.minecraft.world.entity.monster.Witch;
-import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.monster.Zoglin;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.entity.monster.ZombieVillager;
-import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.illager.Evoker;
+import net.minecraft.world.entity.monster.illager.Illusioner;
+import net.minecraft.world.entity.monster.illager.Pillager;
+import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
+import net.minecraft.world.entity.monster.skeleton.Bogged;
+import net.minecraft.world.entity.monster.skeleton.Parched;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.monster.skeleton.Stray;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.spider.CaveSpider;
+import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.warden.Warden;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.entity.projectile.DragonFireball;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.entity.projectile.LlamaSpit;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
-import net.minecraft.world.entity.projectile.SmallFireball;
-import net.minecraft.world.entity.projectile.Snowball;
-import net.minecraft.world.entity.projectile.SpectralArrow;
-import net.minecraft.world.entity.projectile.ThrownEgg;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
-import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
-import net.minecraft.world.entity.projectile.ThrownLingeringPotion;
-import net.minecraft.world.entity.projectile.ThrownSplashPotion;
-import net.minecraft.world.entity.projectile.ThrownTrident;
-import net.minecraft.world.entity.projectile.WitherSkull;
-import net.minecraft.world.entity.projectile.windcharge.BreezeWindCharge;
-import net.minecraft.world.entity.projectile.windcharge.WindCharge;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.ChestBoat;
-import net.minecraft.world.entity.vehicle.ChestRaft;
-import net.minecraft.world.entity.vehicle.Minecart;
-import net.minecraft.world.entity.vehicle.MinecartChest;
-import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
-import net.minecraft.world.entity.vehicle.MinecartFurnace;
-import net.minecraft.world.entity.vehicle.MinecartHopper;
-import net.minecraft.world.entity.vehicle.MinecartSpawner;
-import net.minecraft.world.entity.vehicle.MinecartTNT;
-import net.minecraft.world.entity.vehicle.Raft;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.BreezeWindCharge;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownLingeringPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
+import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.boat.ChestBoat;
+import net.minecraft.world.entity.vehicle.boat.ChestRaft;
+import net.minecraft.world.entity.vehicle.boat.Raft;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
+import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
+import net.minecraft.world.entity.vehicle.minecart.MinecartFurnace;
+import net.minecraft.world.entity.vehicle.minecart.MinecartHopper;
+import net.minecraft.world.entity.vehicle.minecart.MinecartSpawner;
+import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.flag.FeatureElement;
 import net.minecraft.world.flag.FeatureFlag;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -182,6 +185,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EntityType<T extends Entity> implements FeatureElement, EntityTypeTest<Entity, T> {
@@ -301,6 +305,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Camel> CAMEL = register(
         "camel", EntityType.Builder.of(Camel::new, MobCategory.CREATURE).sized(1.7F, 2.375F).eyeHeight(2.275F).clientTrackingRange(10)
+    );
+    public static final EntityType<CamelHusk> CAMEL_HUSK = register(
+        "camel_husk", EntityType.Builder.of(CamelHusk::new, MobCategory.MONSTER).sized(1.7F, 2.375F).eyeHeight(2.275F).clientTrackingRange(10)
     );
     public static final EntityType<Cat> CAT = register(
         "cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8)
@@ -725,6 +732,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "mule",
         EntityType.Builder.of(Mule::new, MobCategory.CREATURE).sized(1.3964844F, 1.6F).eyeHeight(1.52F).passengerAttachments(1.2125F).clientTrackingRange(8)
     );
+    public static final EntityType<Nautilus> NAUTILUS = register(
+        "nautilus",
+        EntityType.Builder.of(Nautilus::new, MobCategory.WATER_CREATURE)
+            .sized(0.875F, 0.95F)
+            .passengerAttachments(1.1375F)
+            .eyeHeight(0.2751F)
+            .clientTrackingRange(10)
+    );
     public static final EntityType<Boat> OAK_BOAT = register(
         "oak_boat",
         EntityType.Builder.of(boatFactory(() -> Items.OAK_BOAT), MobCategory.MISC)
@@ -773,6 +788,10 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Panda> PANDA = register(
         "panda", EntityType.Builder.of(Panda::new, MobCategory.CREATURE).sized(1.3F, 1.25F).clientTrackingRange(10)
+    );
+    public static final EntityType<Parched> PARCHED = register(
+        "parched",
+        EntityType.Builder.of(Parched::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8).notInPeaceful()
     );
     public static final EntityType<Parrot> PARROT = register(
         "parrot",
@@ -1134,10 +1153,18 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<ZombieHorse> ZOMBIE_HORSE = register(
         "zombie_horse",
-        EntityType.Builder.of(ZombieHorse::new, MobCategory.CREATURE)
+        EntityType.Builder.of(ZombieHorse::new, MobCategory.MONSTER)
             .sized(1.3964844F, 1.6F)
             .eyeHeight(1.52F)
             .passengerAttachments(1.31875F)
+            .clientTrackingRange(10)
+    );
+    public static final EntityType<ZombieNautilus> ZOMBIE_NAUTILUS = register(
+        "zombie_nautilus",
+        EntityType.Builder.of(ZombieNautilus::new, MobCategory.MONSTER)
+            .sized(0.875F, 0.95F)
+            .passengerAttachments(1.1375F)
+            .eyeHeight(0.2751F)
             .clientTrackingRange(10)
     );
     public static final EntityType<ZombieVillager> ZOMBIE_VILLAGER = register(
@@ -1193,8 +1220,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     private final int clientTrackingRange;
     private final int updateInterval;
     private final String descriptionId;
-    @Nullable
-    private Component description;
+    private @Nullable Component description;
     private final Optional<ResourceKey<LootTable>> lootTable;
     private final EntityDimensions dimensions;
     private final float spawnDimensionsScale;
@@ -1206,14 +1232,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     private static ResourceKey<EntityType<?>> vanillaEntityId(String name) {
-        return ResourceKey.create(Registries.ENTITY_TYPE, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.ENTITY_TYPE, Identifier.withDefaultNamespace(name));
     }
 
     private static <T extends Entity> EntityType<T> register(String key, EntityType.Builder<T> builder) {
         return register(vanillaEntityId(key), builder);
     }
 
-    public static ResourceLocation getKey(EntityType<?> entityType) {
+    public static Identifier getKey(EntityType<?> entityType) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
     }
 
@@ -1221,7 +1247,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
      * Tries to get the entity type associated by the key.
      */
     public static Optional<EntityType<?>> byString(String key) {
-        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(key));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(key));
     }
 
     public EntityType(
@@ -1258,8 +1284,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         this.allowedInPeaceful = allowdInPeaceful;
     }
 
-    @Nullable
-    public T spawn(
+    public @Nullable T spawn(
         ServerLevel level,
         @Nullable ItemStack spawnedFrom,
         @Nullable LivingEntity owner,
@@ -1295,13 +1320,13 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return typedEntityData != null ? consumer.andThen(entity -> updateCustomEntityTag(level, owner, entity, typedEntityData)) : consumer;
     }
 
-    @Nullable
-    public T spawn(ServerLevel level, BlockPos pos, EntitySpawnReason reason) {
+    public @Nullable T spawn(ServerLevel level, BlockPos pos, EntitySpawnReason reason) {
         return this.spawn(level, null, pos, reason, false, false);
     }
 
-    @Nullable
-    public T spawn(ServerLevel level, @Nullable Consumer<T> consumer, BlockPos pos, EntitySpawnReason reason, boolean shouldOffsetY, boolean shouldOffsetYMore) {
+    public @Nullable T spawn(
+        ServerLevel level, @Nullable Consumer<T> consumer, BlockPos pos, EntitySpawnReason reason, boolean shouldOffsetY, boolean shouldOffsetYMore
+    ) {
         T entity = this.create(level, consumer, pos, reason, shouldOffsetY, shouldOffsetYMore);
         if (entity != null) {
             level.addFreshEntityWithPassengers(entity);
@@ -1313,8 +1338,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return entity;
     }
 
-    @Nullable
-    public T create(ServerLevel level, @Nullable Consumer<T> consumer, BlockPos pos, EntitySpawnReason reason, boolean shouldOffsetY, boolean shouldOffsetYMore) {
+    public @Nullable T create(
+        ServerLevel level, @Nullable Consumer<T> consumer, BlockPos pos, EntitySpawnReason reason, boolean shouldOffsetY, boolean shouldOffsetYMore
+    ) {
         T entity = this.create(level, reason);
         if (entity == null) {
             return null;
@@ -1424,8 +1450,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.requiredFeatures;
     }
 
-    @Nullable
-    public T create(Level level, EntitySpawnReason spawnReason) {
+    public @Nullable T create(Level level, EntitySpawnReason spawnReason) {
         return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
     }
 
@@ -1467,51 +1492,45 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return input.read("id", CODEC);
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(CompoundTag entityTag, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter) {
+    public static @Nullable Entity loadEntityRecursive(CompoundTag tag, Level level, EntitySpawnReason spawnReason, EntityProcessor processor) {
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-            return loadEntityRecursive(TagValueInput.create(scopedCollector, level.registryAccess(), entityTag), level, spawnReason, adapter);
+            return loadEntityRecursive(TagValueInput.create(scopedCollector, level.registryAccess(), tag), level, spawnReason, processor);
         }
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(
-        EntityType<?> entityType, CompoundTag tag, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter
+    public static @Nullable Entity loadEntityRecursive(
+        EntityType<?> entityType, CompoundTag tag, Level level, EntitySpawnReason spawnReason, EntityProcessor processor
     ) {
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-            return loadEntityRecursive(entityType, TagValueInput.create(scopedCollector, level.registryAccess(), tag), level, spawnReason, adapter);
+            return loadEntityRecursive(entityType, TagValueInput.create(scopedCollector, level.registryAccess(), tag), level, spawnReason, processor);
         }
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(ValueInput input, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter) {
-        return loadStaticEntity(input, level, spawnReason)
-            .map(adapter)
-            .map(entity -> loadPassengersRecursive(entity, input, level, spawnReason, adapter))
+    public static @Nullable Entity loadEntityRecursive(ValueInput valueInput, Level level, EntitySpawnReason spawnReason, EntityProcessor processor) {
+        return loadStaticEntity(valueInput, level, spawnReason)
+            .map(processor::process)
+            .map(entity -> loadPassengersRecursive(entity, valueInput, level, spawnReason, processor))
             .orElse(null);
     }
 
-    @Nullable
-    public static Entity loadEntityRecursive(
-        EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter
+    public static @Nullable Entity loadEntityRecursive(
+        EntityType<?> entityType, ValueInput valueInput, Level level, EntitySpawnReason spawnReason, EntityProcessor processor
     ) {
         return loadStaticEntity(entityType, valueInput, level, spawnReason)
-            .map(adapter)
-            .map(entity -> loadPassengersRecursive(entity, valueInput, level, spawnReason, adapter))
+            .map(processor::process)
+            .map(entity -> loadPassengersRecursive(entity, valueInput, level, spawnReason, processor))
             .orElse(null);
     }
 
-    private static Entity loadPassengersRecursive(
-        Entity entityType, ValueInput valueInput, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter
-    ) {
+    private static Entity loadPassengersRecursive(Entity entity, ValueInput valueInput, Level level, EntitySpawnReason spawnReason, EntityProcessor processor) {
         for (ValueInput valueInput2 : valueInput.childrenListOrEmpty("Passengers")) {
-            Entity entity = loadEntityRecursive(valueInput2, level, spawnReason, adapter);
-            if (entity != null) {
-                entity.startRiding(entityType, true, false);
+            Entity entity2 = loadEntityRecursive(valueInput2, level, spawnReason, processor);
+            if (entity2 != null) {
+                entity2.startRiding(entity, true, false);
             }
         }
 
-        return entityType;
+        return entity;
     }
 
     public static Stream<Entity> loadEntitiesRecursive(ValueInput.ValueInputList input, Level level, EntitySpawnReason spawnReason) {
@@ -1571,8 +1590,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return entityType.contains(this.builtInRegistryHolder);
     }
 
-    @Nullable
-    public T tryCast(Entity entity) {
+    public @Nullable T tryCast(Entity entity) {
         return (T)(entity.getType() == this ? entity : null);
     }
 
@@ -1625,9 +1643,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         private EntityAttachments.Builder attachments = EntityAttachments.builder();
         private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         private DependantName<EntityType<?>, Optional<ResourceKey<LootTable>>> lootTable = resourceKey -> Optional.of(
-            ResourceKey.create(Registries.LOOT_TABLE, resourceKey.location().withPrefix("entities/"))
+            ResourceKey.create(Registries.LOOT_TABLE, resourceKey.identifier().withPrefix("entities/"))
         );
-        private final DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.location());
+        private final DependantName<EntityType<?>, String> descriptionId = resourceKey -> Util.makeDescriptionId("entity", resourceKey.identifier());
         private boolean allowedInPeaceful = true;
 
         private Builder(EntityType.EntityFactory<T> factory, MobCategory category) {
@@ -1749,7 +1767,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
         public EntityType<T> build(ResourceKey<EntityType<?>> entityType) {
             if (this.serialize) {
-                Util.fetchChoiceType(References.ENTITY_TREE, entityType.location().toString());
+                Util.fetchChoiceType(References.ENTITY_TREE, entityType.identifier().toString());
             }
 
             return new EntityType<>(
@@ -1774,8 +1792,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
     @FunctionalInterface
     public interface EntityFactory<T extends Entity> {
-        @Nullable
-        T create(EntityType<T> entityType, Level level);
+        @Nullable T create(EntityType<T> entityType, Level level);
     }
 }
 

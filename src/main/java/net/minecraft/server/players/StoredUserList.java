@@ -18,10 +18,10 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.server.notifications.NotificationService;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
@@ -58,8 +58,7 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         return true;
     }
 
-    @Nullable
-    public V get(K obj) {
+    public @Nullable V get(K obj) {
         this.removeExpired();
         return this.map.get(this.getKeyForUser(obj));
     }
@@ -98,7 +97,7 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
     }
 
     public boolean isEmpty() {
-        return this.map.size() < 1;
+        return this.map.isEmpty();
     }
 
     /**

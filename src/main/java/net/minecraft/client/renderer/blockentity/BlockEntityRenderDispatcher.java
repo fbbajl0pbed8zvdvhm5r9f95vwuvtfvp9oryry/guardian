@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -28,6 +27,7 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher implements ResourceManagerReloadListener {
@@ -62,23 +62,20 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         this.playerSkinRenderCache = playerSkinRenderCache;
     }
 
-    @Nullable
-    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> getRenderer(E blockEntity) {
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> getRenderer(E blockEntity) {
         return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntity.getType());
     }
 
-    @Nullable
-    public <E extends BlockEntity, S extends BlockEntityRenderState> BlockEntityRenderer<E, S> getRenderer(S renderState) {
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> getRenderer(S renderState) {
         return (BlockEntityRenderer<E, S>)this.renderers.get(renderState.blockEntityType);
     }
 
     public void prepare(Camera camera) {
-        this.cameraPos = camera.getPosition();
+        this.cameraPos = camera.position();
     }
 
-    @Nullable
-    public <E extends BlockEntity, S extends BlockEntityRenderState> S tryExtractRenderState(
-        E blockEntity, float partialTick, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable S tryExtractRenderState(
+        E blockEntity, float partialTick, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
         BlockEntityRenderer<E, S> blockEntityRenderer = this.getRenderer(blockEntity);
         if (blockEntityRenderer == null) {

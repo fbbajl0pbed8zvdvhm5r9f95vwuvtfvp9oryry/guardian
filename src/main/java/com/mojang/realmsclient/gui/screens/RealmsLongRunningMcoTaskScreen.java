@@ -5,7 +5,6 @@ import com.mojang.realmsclient.exception.RealmsDefaultUncaughtExceptionHandler;
 import com.mojang.realmsclient.util.task.LongRunningTask;
 import java.time.Duration;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
@@ -20,6 +19,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.realms.RepeatedNarrator;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -30,8 +30,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     private final Screen lastScreen;
     protected final LinearLayout layout = LinearLayout.vertical();
     private volatile Component title;
-    @Nullable
-    private LoadingDotsWidget loadingDotsWidget;
+    private @Nullable LoadingDotsWidget loadingDotsWidget;
 
     public RealmsLongRunningMcoTaskScreen(Screen lastScreen, LongRunningTask... queuedTasks) {
         super(GameNarrator.NO_TITLE);

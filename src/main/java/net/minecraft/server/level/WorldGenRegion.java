@@ -7,11 +7,9 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -19,13 +17,15 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StaticCache2D;
+import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.attribute.EnvironmentAttributeReader;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -58,6 +58,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.WorldGenTickAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class WorldGenRegion implements WorldGenLevel {
@@ -73,10 +74,9 @@ public class WorldGenRegion implements WorldGenLevel {
     private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
     private final BiomeManager biomeManager;
     private final ChunkStep generatingStep;
-    @Nullable
-    private Supplier<String> currentlyGenerating;
+    private @Nullable Supplier<String> currentlyGenerating;
     private final AtomicLong subTickCount = new AtomicLong();
-    private static final ResourceLocation WORLDGEN_REGION_RANDOM = ResourceLocation.withDefaultNamespace("worldgen_region_random");
+    private static final Identifier WORLDGEN_REGION_RANDOM = Identifier.withDefaultNamespace("worldgen_region_random");
 
     public WorldGenRegion(ServerLevel level, StaticCache2D<GenerationChunkHolder> cache, ChunkStep generatingStep, ChunkAccess center) {
         this.generatingStep = generatingStep;
@@ -108,9 +108,8 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.EMPTY);
     }
 
-    @Nullable
     @Override
-    public ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk) {
+    public @Nullable ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk) {
         int i = this.center.getPos().getChessboardDistance(x, z);
         ChunkStatus chunkStatus2 = i >= this.generatingStep.directDependencies().size() ? null : this.generatingStep.directDependencies().get(i);
         GenerationChunkHolder generationChunkHolder;
@@ -159,9 +158,8 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.getChunk(pos).getFluidState(pos);
     }
 
-    @Nullable
     @Override
-    public Player getNearestPlayer(double x, double y, double z, double distance, Predicate<Entity> predicate) {
+    public @Nullable Player getNearestPlayer(double x, double y, double z, double distance, @Nullable Predicate<Entity> predicate) {
         return null;
     }
 
@@ -205,9 +203,8 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.setBlock(pos, Blocks.AIR.defaultBlockState(), 3, recursionLeft);
     }
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
         ChunkAccess chunkAccess = this.getChunk(pos);
         BlockEntity blockEntity = chunkAccess.getBlockEntity(pos);
         if (blockEntity != null) {
@@ -273,7 +270,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public boolean setBlock(BlockPos pos, BlockState state, int flags, int recursionLeft) {
+    public boolean setBlock(BlockPos pos, BlockState state, @Block.UpdateFlags int flags, int recursionLeft) {
         if (!this.ensureCanWrite(pos)) {
             return false;
         }
@@ -367,13 +364,12 @@ public class WorldGenRegion implements WorldGenLevel {
         if (!this.hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()))) {
             throw new RuntimeException("We are asking a region for a chunk out of bound");
         } else {
-            return new DifficultyInstance(this.level.getDifficulty(), this.level.getDayTime(), 0L, this.level.getMoonBrightness());
+            return new DifficultyInstance(this.level.getDifficulty(), this.level.getDayTime(), 0L, this.level.getMoonBrightness(pos));
         }
     }
 
-    @Nullable
     @Override
-    public MinecraftServer getServer() {
+    public @Nullable MinecraftServer getServer() {
         return this.level.getServer();
     }
 
@@ -480,6 +476,11 @@ public class WorldGenRegion implements WorldGenLevel {
     @Override
     public long nextSubTickCount() {
         return this.subTickCount.getAndIncrement();
+    }
+
+    @Override
+    public EnvironmentAttributeReader environmentAttributes() {
+        return EnvironmentAttributeReader.EMPTY;
     }
 }
 

@@ -14,13 +14,13 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class RegistrySetBuilder {
     private final List<RegistrySetBuilder.RegistryStub<?>> entries = new ArrayList<>();
@@ -175,7 +175,7 @@ public class RegistrySetBuilder {
     ) {
         Cloner<T> cloner = clonerFactory.cloner(registryKey);
         if (cloner == null) {
-            throw new NullPointerException("No cloner for " + registryKey.location());
+            throw new NullPointerException("No cloner for " + registryKey.identifier());
         }
 
         Map<ResourceKey<T>, Holder.Reference<T>> map = new HashMap<>();
@@ -183,7 +183,7 @@ public class RegistrySetBuilder {
         registryLookup.listElements().forEach(element -> {
             ResourceKey<T> resourceKey = element.key();
             RegistrySetBuilder.LazyHolder<T> lazyHolder = new RegistrySetBuilder.LazyHolder<>(owner, resourceKey);
-            lazyHolder.supplier = () -> cloner.clone((T)element.value(), registryLookupProvider, object.getValue());
+            lazyHolder.supplier = () -> cloner.clone((T)element.value(), registryLookupProvider, object.get());
             map.put(resourceKey, lazyHolder);
         });
         HolderLookup.RegistryLookup<T> registryLookup2 = lookupProvider.lookupOrThrow(registryKey);
@@ -191,7 +191,7 @@ public class RegistrySetBuilder {
             ResourceKey<T> resourceKey = element.key();
             map.computeIfAbsent(resourceKey, resourceKey2 -> {
                 RegistrySetBuilder.LazyHolder<T> lazyHolder = new RegistrySetBuilder.LazyHolder<>(owner, resourceKey);
-                lazyHolder.supplier = () -> cloner.clone((T)element.value(), lookupProvider, object.getValue());
+                lazyHolder.supplier = () -> cloner.clone((T)element.value(), lookupProvider, object.get());
                 return lazyHolder;
             });
         });
@@ -226,7 +226,7 @@ public class RegistrySetBuilder {
     record BuildState(
         RegistrySetBuilder.UniversalOwner owner,
         RegistrySetBuilder.UniversalLookup lookup,
-        Map<ResourceLocation, HolderGetter<?>> registries,
+        Map<Identifier, HolderGetter<?>> registries,
         Map<ResourceKey<?>, RegistrySetBuilder.RegisteredValue<?>> registeredValues,
         List<RuntimeException> errors
     ) {
@@ -234,10 +234,10 @@ public class RegistrySetBuilder {
             RegistrySetBuilder.UniversalOwner universalOwner = new RegistrySetBuilder.UniversalOwner();
             List<RuntimeException> list = new ArrayList<>();
             RegistrySetBuilder.UniversalLookup universalLookup = new RegistrySetBuilder.UniversalLookup(universalOwner);
-            Builder<ResourceLocation, HolderGetter<?>> builder = ImmutableMap.builder();
+            Builder<Identifier, HolderGetter<?>> builder = ImmutableMap.builder();
             registryAccess.registries()
-                .forEach(registryEntry -> builder.put(registryEntry.key().location(), RegistrySetBuilder.wrapContextLookup(registryEntry.value())));
-            registries.forEach(registryKey -> builder.put(registryKey.location(), universalLookup));
+                .forEach(registryEntry -> builder.put(registryEntry.key().identifier(), RegistrySetBuilder.wrapContextLookup(registryEntry.value())));
+            registries.forEach(registryKey -> builder.put(registryKey.identifier(), universalLookup));
             return new RegistrySetBuilder.BuildState(universalOwner, universalLookup, builder.build(), new HashMap<>(), list);
         }
 
@@ -257,7 +257,7 @@ public class RegistrySetBuilder {
 
                 @Override
                 public <S> HolderGetter<S> lookup(ResourceKey<? extends Registry<? extends S>> registryKey) {
-                    return (HolderGetter<S>)BuildState.this.registries.getOrDefault(registryKey.location(), BuildState.this.lookup);
+                    return (HolderGetter<S>)BuildState.this.registries.getOrDefault(registryKey.identifier(), BuildState.this.lookup);
                 }
             };
         }
@@ -328,8 +328,7 @@ public class RegistrySetBuilder {
     }
 
     static class LazyHolder<T> extends Holder.Reference<T> {
-        @Nullable
-        Supplier<T> supplier;
+        @Nullable Supplier<T> supplier;
 
         protected LazyHolder(HolderOwner<T> owner, @Nullable ResourceKey<T> key) {
             super(Holder.Reference.Type.STAND_ALONE, owner, key, null);

@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import net.minecraft.ChatFormatting;
-import net.minecraft.FileUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -34,11 +33,12 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.ByIdMap;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -93,7 +93,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         return level.registryAccess()
             .get(testKey)
             .map(reference -> reference.value().structure())
-            .flatMap(resourceLocation -> level.getStructureManager().get(resourceLocation));
+            .flatMap(identifier -> level.getStructureManager().get(identifier));
     }
 
     public Optional<ResourceKey<GameTestInstance>> test() {
@@ -101,7 +101,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     }
 
     public Component getTestName() {
-        return this.test().map(resourceKey -> Component.literal(resourceKey.location().toString())).orElse(INVALID_TEST_NAME);
+        return this.test().map(resourceKey -> Component.literal(resourceKey.identifier().toString())).orElse(INVALID_TEST_NAME);
     }
 
     private Optional<Holder.Reference<GameTestInstance>> getTestHolder() {
@@ -217,13 +217,13 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         this.set(this.data.withStatus(TestInstanceBlockEntity.Status.CLEARED));
     }
 
-    public Optional<ResourceLocation> saveTest(Consumer<Component> messageSender) {
+    public Optional<Identifier> saveTest(Consumer<Component> messageSender) {
         Optional<Holder.Reference<GameTestInstance>> optional = this.getTestHolder();
-        Optional<ResourceLocation> optional2;
+        Optional<Identifier> optional2;
         if (optional.isPresent()) {
             optional2 = Optional.of(optional.get().value().structure());
         } else {
-            optional2 = this.test().map(ResourceKey::location);
+            optional2 = this.test().map(ResourceKey::identifier);
         }
 
         if (optional2.isEmpty()) {
@@ -245,11 +245,11 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     }
 
     public boolean exportTest(Consumer<Component> messageSender) {
-        Optional<ResourceLocation> optional = this.saveTest(messageSender);
+        Optional<Identifier> optional = this.saveTest(messageSender);
         return !optional.isEmpty() && this.level instanceof ServerLevel serverLevel ? export(serverLevel, optional.get(), messageSender) : false;
     }
 
-    public static boolean export(ServerLevel level, ResourceLocation test, Consumer<Component> messageSender) {
+    public static boolean export(ServerLevel level, Identifier test, Consumer<Component> messageSender) {
         Path path = StructureUtils.testStructuresDir;
         Path path2 = level.getStructureManager().createAndValidatePathToGeneratedStructure(test, ".nbt");
         Path path3 = NbtToSnbt.convertStructure(CachedOutput.NO_CACHE, path2, test.getPath(), path.resolve(test.getNamespace()).resolve("structure"));

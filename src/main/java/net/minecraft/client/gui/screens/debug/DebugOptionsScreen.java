@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -37,20 +36,20 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugOptionsScreen extends Screen {
     private static final Component TITLE = Component.translatable("debug.options.title");
-    private static final Component SUBTITLE = Component.translatable("debug.options.warning");
+    private static final Component SUBTITLE = Component.translatable("debug.options.warning").withColor(-2142128);
     static final Component ENABLED_TEXT = Component.translatable("debug.entry.always");
-    static final Component IN_F3_TEXT = Component.translatable("debug.entry.f3");
+    static final Component IN_OVERLAY_TEXT = Component.translatable("debug.entry.overlay");
     static final Component DISABLED_TEXT = CommonComponents.OPTION_OFF;
     static final Component NOT_ALLOWED_TOOLTIP = Component.translatable("debug.options.notAllowed.tooltip");
     private static final Component SEARCH = Component.translatable("debug.options.search").withStyle(EditBox.SEARCH_HINT_STYLE);
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 61, 33);
-    @Nullable
-    private DebugOptionsScreen.OptionList optionList;
+    private DebugOptionsScreen.@Nullable OptionList optionList;
     private EditBox searchBox;
     final List<Button> profileButtons = new ArrayList<>();
 
@@ -71,9 +70,7 @@ public class DebugOptionsScreen extends Screen {
         this.searchBox.setHint(SEARCH);
         linearLayout2.addChild(this.searchBox);
         linearLayout.addChild(linearLayout2, LayoutSettings::alignHorizontallyCenter);
-        linearLayout.addChild(
-            new MultiLineTextWidget(SUBTITLE, this.font).setMaxWidth(i).setCentered(true).setColor(-2142128), LayoutSettings::alignHorizontallyCenter
-        );
+        linearLayout.addChild(new MultiLineTextWidget(SUBTITLE, this.font).setMaxWidth(i).setCentered(true), LayoutSettings::alignHorizontallyCenter);
         this.layout.addToContents(this.optionList);
         LinearLayout linearLayout3 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         this.addProfileButton(DebugScreenProfile.DEFAULT, linearLayout3);
@@ -121,9 +118,8 @@ public class DebugOptionsScreen extends Screen {
         }
     }
 
-    @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    public DebugOptionsScreen.@Nullable OptionList getOptionList() {
+        return this.optionList;
     }
 
     @Environment(EnvType.CLIENT)
@@ -173,15 +169,16 @@ public class DebugOptionsScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class OptionEntry extends DebugOptionsScreen.AbstractOptionEntry {
-        private final ResourceLocation location;
+        private static final int BUTTON_WIDTH = 60;
+        private final Identifier location;
         protected final List<AbstractWidget> children = Lists.newArrayList();
         private final CycleButton<Boolean> always;
-        private final CycleButton<Boolean> f3;
+        private final CycleButton<Boolean> overlay;
         private final CycleButton<Boolean> never;
         private final String name;
         private final boolean isAllowed;
 
-        public OptionEntry(final ResourceLocation location) {
+        public OptionEntry(final Identifier location) {
             this.location = location;
             DebugScreenEntry debugScreenEntry = DebugScreenEntries.getEntry(location);
             this.isAllowed = debugScreenEntry != null && debugScreenEntry.isAllowed(DebugOptionsScreen.this.minecraft.showOnlyReducedInfo());
@@ -193,23 +190,25 @@ public class DebugOptionsScreen extends Screen {
             }
 
             this.always = CycleButton.booleanBuilder(
-                    DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-2142128), DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-4539718)
+                    DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-2142128), DebugOptionsScreen.ENABLED_TEXT.copy().withColor(-4539718), false
                 )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 44, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(location, DebugScreenEntryStatus.ALWAYS_ON));
-            this.f3 = CycleButton.booleanBuilder(DebugOptionsScreen.IN_F3_TEXT.copy().withColor(-171), DebugOptionsScreen.IN_F3_TEXT.copy().withColor(-4539718))
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(location, DebugScreenEntryStatus.ALWAYS_ON));
+            this.overlay = CycleButton.booleanBuilder(
+                    DebugOptionsScreen.IN_OVERLAY_TEXT.copy().withColor(-171), DebugOptionsScreen.IN_OVERLAY_TEXT.copy().withColor(-4539718), false
+                )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 44, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(location, DebugScreenEntryStatus.IN_F3));
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(location, DebugScreenEntryStatus.IN_OVERLAY));
             this.never = CycleButton.booleanBuilder(
-                    DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-1), DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-4539718)
+                    DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-1), DebugOptionsScreen.DISABLED_TEXT.copy().withColor(-4539718), false
                 )
                 .displayOnlyValue()
                 .withCustomNarration(this::narrateButton)
-                .create(10, 5, 44, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(location, DebugScreenEntryStatus.NEVER));
+                .create(10, 5, 60, 16, Component.literal(string), (cycleButton, boolean_) -> this.setValue(location, DebugScreenEntryStatus.NEVER));
             this.children.add(this.never);
-            this.children.add(this.f3);
+            this.children.add(this.overlay);
             this.children.add(this.always);
             this.refreshEntry();
         }
@@ -220,7 +219,7 @@ public class DebugOptionsScreen extends Screen {
             return CommonComponents.optionNameValue(mutableComponent, button.getMessage());
         }
 
-        private void setValue(ResourceLocation entry, DebugScreenEntryStatus status) {
+        private void setValue(Identifier entry, DebugScreenEntryStatus status) {
             DebugOptionsScreen.this.minecraft.debugEntries.setStatus(entry, status);
 
             for (Button button : DebugOptionsScreen.this.profileButtons) {
@@ -245,19 +244,19 @@ public class DebugOptionsScreen extends Screen {
             int i = this.getContentX();
             int j = this.getContentY();
             guiGraphics.drawString(DebugOptionsScreen.this.minecraft.font, this.name, i, j + 5, this.isAllowed ? -1 : -8355712);
-            int k = i + this.getContentWidth() - this.never.getWidth() - this.f3.getWidth() - this.always.getWidth();
+            int k = i + this.getContentWidth() - this.never.getWidth() - this.overlay.getWidth() - this.always.getWidth();
             if (!this.isAllowed && isHovering && mouseX < k) {
                 guiGraphics.setTooltipForNextFrame(DebugOptionsScreen.NOT_ALLOWED_TOOLTIP, mouseX, mouseY);
             }
 
             this.never.setX(k);
-            this.f3.setX(this.never.getX() + this.never.getWidth());
-            this.always.setX(this.f3.getX() + this.f3.getWidth());
+            this.overlay.setX(this.never.getX() + this.never.getWidth());
+            this.always.setX(this.overlay.getX() + this.overlay.getWidth());
             this.always.setY(j);
-            this.f3.setY(j);
+            this.overlay.setY(j);
             this.never.setY(j);
             this.always.render(guiGraphics, mouseX, mouseY, partialTick);
-            this.f3.render(guiGraphics, mouseX, mouseY, partialTick);
+            this.overlay.render(guiGraphics, mouseX, mouseY, partialTick);
             this.never.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
@@ -265,17 +264,17 @@ public class DebugOptionsScreen extends Screen {
         public void refreshEntry() {
             DebugScreenEntryStatus debugScreenEntryStatus = DebugOptionsScreen.this.minecraft.debugEntries.getStatus(this.location);
             this.always.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.ALWAYS_ON);
-            this.f3.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.IN_F3);
+            this.overlay.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.IN_OVERLAY);
             this.never.setValue(debugScreenEntryStatus == DebugScreenEntryStatus.NEVER);
             this.always.active = !this.always.getValue();
-            this.f3.active = !this.f3.getValue();
+            this.overlay.active = !this.overlay.getValue();
             this.never.active = !this.never.getValue();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class OptionList extends ContainerObjectSelectionList<DebugOptionsScreen.AbstractOptionEntry> {
-        private static final Comparator<Map.Entry<ResourceLocation, DebugScreenEntry>> COMPARATOR = (entry, entry2) -> {
+    public class OptionList extends ContainerObjectSelectionList<DebugOptionsScreen.AbstractOptionEntry> {
+        private static final Comparator<Map.Entry<Identifier, DebugScreenEntry>> COMPARATOR = (entry, entry2) -> {
             int i = FloatComparators.NATURAL_COMPARATOR.compare(entry.getValue().category().sortKey(), entry2.getValue().category().sortKey());
             return i != 0 ? i : entry.getKey().compareTo(entry2.getKey());
         };
@@ -299,7 +298,7 @@ public class DebugOptionsScreen extends Screen {
 
         @Override
         public int getRowWidth() {
-            return 310;
+            return 350;
         }
 
         public void refreshEntries() {
@@ -308,11 +307,11 @@ public class DebugOptionsScreen extends Screen {
 
         public void updateSearch(String query) {
             this.clearEntries();
-            List<Map.Entry<ResourceLocation, DebugScreenEntry>> list = new ArrayList<>(DebugScreenEntries.allEntries().entrySet());
+            List<Map.Entry<Identifier, DebugScreenEntry>> list = new ArrayList<>(DebugScreenEntries.allEntries().entrySet());
             list.sort(COMPARATOR);
             DebugEntryCategory debugEntryCategory = null;
 
-            for (Map.Entry<ResourceLocation, DebugScreenEntry> entry : list) {
+            for (Map.Entry<Identifier, DebugScreenEntry> entry : list) {
                 if (entry.getKey().getPath().contains(query)) {
                     DebugEntryCategory debugEntryCategory2 = entry.getValue().category();
                     if (!debugEntryCategory2.equals(debugEntryCategory)) {

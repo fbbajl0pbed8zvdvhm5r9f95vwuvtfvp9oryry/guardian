@@ -1,14 +1,15 @@
 package net.minecraft.server.jsonrpc.api;
 
 import java.net.URI;
+import java.util.List;
 
-public record SchemaComponent(String name, URI ref, Schema schema) {
-    public Schema asRef() {
-        return Schema.ofRef(this.ref);
+public record SchemaComponent<T>(String name, URI ref, Schema<T> schema) {
+    public Schema<T> asRef() {
+        return Schema.ofRef(this.ref, this.schema.codec());
     }
 
-    public Schema asArray() {
-        return Schema.arrayOf(Schema.ofRef(this.ref));
+    public Schema<List<T>> asArray() {
+        return Schema.arrayOf(this.asRef(), this.schema.codec());
     }
 }
 

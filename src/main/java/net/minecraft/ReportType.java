@@ -1,6 +1,7 @@
 package net.minecraft;
 
 import java.util.List;
+import net.minecraft.util.Util;
 
 public record ReportType(String header, List<String> nuggets) {
     public static final ReportType CRASH = new ReportType(

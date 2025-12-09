@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components.toasts;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementHolder;
@@ -11,16 +10,17 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/advancement");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/advancement");
     public static final int DISPLAY_TIME = 5000;
     private final AdvancementHolder advancement;
     private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
@@ -46,9 +46,8 @@ public class AdvancementToast implements Toast {
         }
     }
 
-    @Nullable
     @Override
-    public SoundEvent getSoundEvent() {
+    public @Nullable SoundEvent getSoundEvent() {
         return this.isChallengeAdvancement() ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : null;
     }
 
@@ -78,7 +77,7 @@ public class AdvancementToast implements Toast {
                     int m = this.height() / 2 - list.size() * 9 / 2;
 
                     for (FormattedCharSequence formattedCharSequence : list) {
-                        guiGraphics.drawString(font, formattedCharSequence, 30, m, ARGB.color(l, -1), false);
+                        guiGraphics.drawString(font, formattedCharSequence, 30, m, ARGB.white(l), false);
                         m += 9;
                     }
                 }

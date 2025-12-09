@@ -1,7 +1,7 @@
 package com.mojang.blaze3d.platform;
 
-import com.google.common.base.Charsets;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringDecomposer;
@@ -37,7 +37,7 @@ public class ClipboardManager {
     }
 
     public void setClipboard(Window window, String clipboard) {
-        byte[] bs = clipboard.getBytes(Charsets.UTF_8);
+        byte[] bs = clipboard.getBytes(StandardCharsets.UTF_8);
         int i = bs.length + 1;
         if (i < this.clipboardScratchBuffer.capacity()) {
             pushClipboard(window, this.clipboardScratchBuffer, bs);

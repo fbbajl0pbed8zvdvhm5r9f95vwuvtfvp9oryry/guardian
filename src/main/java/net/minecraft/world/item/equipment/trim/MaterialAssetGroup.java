@@ -9,8 +9,8 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
@@ -64,7 +64,7 @@ public record MaterialAssetGroup(MaterialAssetGroup.AssetInfo base, Map<Resource
             .map(MaterialAssetGroup.AssetInfo::new, MaterialAssetGroup.AssetInfo::suffix);
 
         public AssetInfo {
-            if (!ResourceLocation.isValidPath(suffix)) {
+            if (!Identifier.isValidPath(suffix)) {
                 throw new IllegalArgumentException("Invalid string to use as a resource path element: " + suffix);
             }
         }

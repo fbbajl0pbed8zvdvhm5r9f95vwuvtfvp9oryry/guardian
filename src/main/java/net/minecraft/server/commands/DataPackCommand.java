@@ -24,7 +24,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -38,6 +37,7 @@ import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -97,7 +97,7 @@ public class DataPackCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(
             Commands.literal("datapack")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("enable")
                         .then(
@@ -161,7 +161,7 @@ public class DataPackCommand {
                 )
                 .then(
                     Commands.literal("create")
-                        .requires(Commands.hasPermission(4))
+                        .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
                         .then(
                             Commands.argument("id", StringArgumentType.string())
                                 .then(
@@ -181,7 +181,7 @@ public class DataPackCommand {
 
     private static int createPack(CommandSourceStack source, String id, Component description) throws CommandSyntaxException {
         Path path = source.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
-        if (!FileUtil.isValidStrictPathSegment(id)) {
+        if (!FileUtil.isValidPathSegment(id)) {
             throw ERROR_PACK_INVALID_NAME.create(id);
         }
 

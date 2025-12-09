@@ -7,11 +7,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RepeatedNarrator {
     private final float permitsPerSecond;
-    private final AtomicReference<RepeatedNarrator.Params> params = new AtomicReference<>();
+    private final AtomicReference<RepeatedNarrator.@Nullable Params> params = new AtomicReference<>();
 
     public RepeatedNarrator(Duration duration) {
         this.permitsPerSecond = 1000.0F / (float)duration.toMillis();

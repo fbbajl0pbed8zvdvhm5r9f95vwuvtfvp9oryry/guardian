@@ -5,13 +5,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 
 public class CommandStorage {
     private static final String ID_PREFIX = "command_storage_";
@@ -22,13 +22,12 @@ public class CommandStorage {
         this.storage = storage;
     }
 
-    public CompoundTag get(ResourceLocation id) {
+    public CompoundTag get(Identifier id) {
         CommandStorage.Container container = this.getContainer(id.getNamespace());
         return container != null ? container.get(id.getPath()) : new CompoundTag();
     }
 
-    @Nullable
-    private CommandStorage.Container getContainer(String namespace) {
+    private CommandStorage.@Nullable Container getContainer(String namespace) {
         CommandStorage.Container container = this.namespaces.get(namespace);
         if (container != null) {
             return container;
@@ -53,11 +52,11 @@ public class CommandStorage {
         return container2;
     }
 
-    public void set(ResourceLocation id, CompoundTag nbt) {
+    public void set(Identifier id, CompoundTag nbt) {
         this.getOrCreateContainer(id.getNamespace()).put(id.getPath(), nbt);
     }
 
-    public Stream<ResourceLocation> keys() {
+    public Stream<Identifier> keys() {
         return this.namespaces.entrySet().stream().flatMap(entry -> entry.getValue().getKeys(entry.getKey()));
     }
 
@@ -101,8 +100,8 @@ public class CommandStorage {
             this.setDirty();
         }
 
-        public Stream<ResourceLocation> getKeys(String namespace) {
-            return this.storage.keySet().stream().map(string2 -> ResourceLocation.fromNamespaceAndPath(namespace, string2));
+        public Stream<Identifier> getKeys(String namespace) {
+            return this.storage.keySet().stream().map(string2 -> Identifier.fromNamespaceAndPath(namespace, string2));
         }
     }
 }

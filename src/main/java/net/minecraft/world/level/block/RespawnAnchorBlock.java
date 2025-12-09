@@ -4,11 +4,11 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -39,6 +40,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class RespawnAnchorBlock extends Block {
     public static final MapCodec<RespawnAnchorBlock> CODEC = simpleCodec(RespawnAnchorBlock::new);
@@ -93,25 +95,28 @@ public class RespawnAnchorBlock extends Block {
             return InteractionResult.PASS;
         }
 
-        if (!canSetSpawn(level)) {
-            if (!level.isClientSide()) {
-                this.explode(state, level, pos);
+        if (level instanceof ServerLevel serverLevel) {
+            if (!canSetSpawn(serverLevel, pos)) {
+                this.explode(state, serverLevel, pos);
+                return InteractionResult.SUCCESS_SERVER;
             }
 
-            return InteractionResult.SUCCESS;
-        } else {
             if (player instanceof ServerPlayer serverPlayer) {
                 ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
-                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(LevelData.RespawnData.of(level.dimension(), pos, 0.0F, 0.0F), false);
+                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(
+                    LevelData.RespawnData.of(serverLevel.dimension(), pos, 0.0F, 0.0F), false
+                );
                 if (respawnConfig == null || !respawnConfig.isSamePosition(respawnConfig2)) {
                     serverPlayer.setRespawnPosition(respawnConfig2, true);
-                    level.playSound(
+                    serverLevel.playSound(
                         null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
                     );
                     return InteractionResult.SUCCESS_SERVER;
                 }
             }
 
+            return InteractionResult.CONSUME;
+        } else {
             return InteractionResult.CONSUME;
         }
     }
@@ -143,24 +148,24 @@ public class RespawnAnchorBlock extends Block {
         return !fluidState2.is(FluidTags.WATER);
     }
 
-    private void explode(BlockState state, Level level, final BlockPos pos2) {
-        level.removeBlock(pos2, false);
-        boolean bl = Direction.Plane.HORIZONTAL.stream().map(pos2::relative).anyMatch(pos -> isWaterThatWouldFlow(pos, level));
-        final boolean bl2 = bl || level.getFluidState(pos2.above()).is(FluidTags.WATER);
+    private void explode(BlockState state, ServerLevel level, final BlockPos pos) {
+        level.removeBlock(pos, false);
+        boolean bl = Direction.Plane.HORIZONTAL.stream().map(pos::relative).anyMatch(blockPos -> isWaterThatWouldFlow(blockPos, level));
+        final boolean bl2 = bl || level.getFluidState(pos.above()).is(FluidTags.WATER);
         ExplosionDamageCalculator explosionDamageCalculator = new ExplosionDamageCalculator() {
             @Override
-            public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter reader, BlockPos pos, BlockState statex, FluidState fluid) {
-                return pos.equals(pos2) && bl2
+            public Optional<Float> getBlockExplosionResistance(Explosion explosion, BlockGetter reader, BlockPos posx, BlockState statex, FluidState fluid) {
+                return pos.equals(pos) && bl2
                     ? Optional.of(Blocks.WATER.getExplosionResistance())
                     : super.getBlockExplosionResistance(explosion, reader, pos, statex, fluid);
             }
         };
-        Vec3 vec3 = pos2.getCenter();
+        Vec3 vec3 = pos.getCenter();
         level.explode(null, level.damageSources().badRespawnPointExplosion(vec3), explosionDamageCalculator, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK);
     }
 
-    public static boolean canSetSpawn(Level level) {
-        return level.dimensionType().respawnAnchorWorks();
+    public static boolean canSetSpawn(ServerLevel level, BlockPos pos) {
+        return level.environmentAttributes().getValue(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, pos);
     }
 
     public static void charge(@Nullable Entity entity, Level level, BlockPos pos, BlockState state) {

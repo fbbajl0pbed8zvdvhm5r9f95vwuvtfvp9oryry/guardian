@@ -8,7 +8,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class MetricSampler {
     private final String name;
@@ -17,14 +17,12 @@ public class MetricSampler {
     private final ByteBuf ticks;
     private final ByteBuf values;
     private volatile boolean isRunning;
-    @Nullable
-    private final Runnable beforeTick;
-    @Nullable
-    final MetricSampler.ThresholdTest thresholdTest;
+    private final @Nullable Runnable beforeTick;
+    final MetricSampler.@Nullable ThresholdTest thresholdTest;
     private double currentValue;
 
     protected MetricSampler(
-        String name, MetricCategory category, DoubleSupplier sampler, @Nullable Runnable beforeTick, @Nullable MetricSampler.ThresholdTest thresholdTest
+        String name, MetricCategory category, DoubleSupplier sampler, @Nullable Runnable beforeTick, MetricSampler.@Nullable ThresholdTest thresholdTest
     ) {
         this.name = name;
         this.category = category;
@@ -138,10 +136,8 @@ public class MetricSampler {
         private final MetricCategory category;
         private final DoubleSupplier sampler;
         private final T context;
-        @Nullable
-        private Runnable beforeTick;
-        @Nullable
-        private MetricSampler.ThresholdTest thresholdTest;
+        private @Nullable Runnable beforeTick;
+        private MetricSampler.@Nullable ThresholdTest thresholdTest;
 
         public MetricSamplerBuilder(String name, MetricCategory category, ToDoubleFunction<T> sampler, T context) {
             this.name = name;

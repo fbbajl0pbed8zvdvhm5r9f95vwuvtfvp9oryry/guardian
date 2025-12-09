@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -11,7 +10,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.vehicle.MinecartChest;
+import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -35,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
 
 public class MineshaftPieces {
     private static final int DEFAULT_SHAFT_WIDTH = 3;
@@ -45,8 +45,8 @@ public class MineshaftPieces {
     private static final int MAX_DEPTH = 8;
     public static final int MAGIC_START_Y = 50;
 
-    private static MineshaftPieces.MineShaftPiece createRandomShaftPiece(
-        StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, @Nullable Direction orientation, int genDepth, MineshaftStructure.Type type
+    private static MineshaftPieces.@Nullable MineShaftPiece createRandomShaftPiece(
+        StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction orientation, int genDepth, MineshaftStructure.Type type
     ) {
         int i = random.nextInt(100);
         if (i >= 80) {
@@ -69,7 +69,7 @@ public class MineshaftPieces {
         return null;
     }
 
-    static MineshaftPieces.MineShaftPiece generateAndAddPiece(
+    static MineshaftPieces.@Nullable MineShaftPiece generateAndAddPiece(
         StructurePiece piece, StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction direction, int genDepth
     ) {
         if (genDepth > 8) {
@@ -125,8 +125,7 @@ public class MineshaftPieces {
             }
         }
 
-        @Nullable
-        public static BoundingBox findCorridorSize(StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction direction) {
+        public static @Nullable BoundingBox findCorridorSize(StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction direction) {
             for (int i = random.nextInt(3) + 2; i > 0; i--) {
                 int j = i * 5;
 
@@ -598,8 +597,7 @@ public class MineshaftPieces {
             this.isTwoFloored = boundingBox.getYSpan() > 3;
         }
 
-        @Nullable
-        public static BoundingBox findCrossing(StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction direction) {
+        public static @Nullable BoundingBox findCrossing(StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction direction) {
             int i;
             if (random.nextInt(4) == 0) {
                 i = 6;
@@ -1173,8 +1171,7 @@ public class MineshaftPieces {
             super(StructurePieceType.MINE_SHAFT_STAIRS, tag);
         }
 
-        @Nullable
-        public static BoundingBox findStairs(StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction direction) {
+        public static @Nullable BoundingBox findStairs(StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, Direction direction) {
             BoundingBox boundingBox4 = switch (direction) {
                 default -> new BoundingBox(0, -5, -8, 2, 2, 0);
                 case SOUTH -> new BoundingBox(0, -5, 0, 2, 2, 8);

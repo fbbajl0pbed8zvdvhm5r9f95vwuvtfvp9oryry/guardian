@@ -5,11 +5,11 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.UnbakedGlyph;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AllMissingGlyphProvider implements GlyphProvider {
@@ -25,9 +25,8 @@ public class AllMissingGlyphProvider implements GlyphProvider {
         }
     };
 
-    @Nullable
     @Override
-    public UnbakedGlyph getGlyph(int character) {
+    public @Nullable UnbakedGlyph getGlyph(int character) {
         return MISSING_INSTANCE;
     }
 

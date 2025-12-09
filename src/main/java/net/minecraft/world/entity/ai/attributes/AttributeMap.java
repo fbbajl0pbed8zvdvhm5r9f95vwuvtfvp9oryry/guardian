@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 public class AttributeMap {
     private final Map<Holder<Attribute>, AttributeInstance> attributes = new Object2ObjectOpenHashMap<>();
@@ -42,8 +42,7 @@ public class AttributeMap {
         return this.attributes.values().stream().filter(instance -> instance.getAttribute().value().isClientSyncable()).collect(Collectors.toList());
     }
 
-    @Nullable
-    public AttributeInstance getInstance(Holder<Attribute> attribute) {
+    public @Nullable AttributeInstance getInstance(Holder<Attribute> attribute) {
         return this.attributes.computeIfAbsent(attribute, holder -> this.supplier.createInstance(this::onAttributeModified, (Holder<Attribute>)holder));
     }
 
@@ -51,7 +50,7 @@ public class AttributeMap {
         return this.attributes.get(attribute) != null || this.supplier.hasAttribute(attribute);
     }
 
-    public boolean hasModifier(Holder<Attribute> attribute, ResourceLocation id) {
+    public boolean hasModifier(Holder<Attribute> attribute, Identifier id) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
         return attributeInstance != null ? attributeInstance.getModifier(id) != null : this.supplier.hasModifier(attribute, id);
     }
@@ -66,7 +65,7 @@ public class AttributeMap {
         return attributeInstance != null ? attributeInstance.getBaseValue() : this.supplier.getBaseValue(attribute);
     }
 
-    public double getModifierValue(Holder<Attribute> attribute, ResourceLocation id) {
+    public double getModifierValue(Holder<Attribute> attribute, Identifier id) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
         return attributeInstance != null ? attributeInstance.getModifier(id).amount() : this.supplier.getModifierValue(attribute, id);
     }

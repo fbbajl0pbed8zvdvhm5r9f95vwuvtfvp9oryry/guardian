@@ -5,7 +5,7 @@ import net.minecraft.server.players.IpBanListEntry;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.server.players.UserBanListEntry;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
 
 public class EmptyNotificationService implements NotificationService {
     @Override
@@ -30,6 +30,10 @@ public class EmptyNotificationService implements NotificationService {
 
     @Override
     public void serverSaveCompleted() {
+    }
+
+    @Override
+    public void serverActivityOccured() {
     }
 
     @Override
@@ -65,7 +69,7 @@ public class EmptyNotificationService implements NotificationService {
     }
 
     @Override
-    public void onGameRuleChanged(String gamerule, GameRules.Value<?> value) {
+    public <T> void onGameRuleChanged(GameRule<T> gameRule, T value) {
     }
 
     @Override

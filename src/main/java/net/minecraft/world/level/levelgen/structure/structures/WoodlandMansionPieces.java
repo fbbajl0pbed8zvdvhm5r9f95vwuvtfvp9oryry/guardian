@@ -4,14 +4,13 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import org.jspecify.annotations.Nullable;
 
 public class WoodlandMansionPieces {
     public static void generateMansion(
@@ -166,8 +166,7 @@ public class WoodlandMansionPieces {
             return (this.floorRooms[floor].get(x, y) & 65535) == roomId;
         }
 
-        @Nullable
-        public Direction get1x2RoomDirection(WoodlandMansionPieces.SimpleGrid layout, int x, int y, int floor, int roomId) {
+        public @Nullable Direction get1x2RoomDirection(WoodlandMansionPieces.SimpleGrid layout, int x, int y, int floor, int roomId) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 if (this.isRoomId(layout, x + direction.getStepX(), y + direction.getStepZ(), floor, roomId)) {
                     return direction;
@@ -664,7 +663,7 @@ public class WoodlandMansionPieces {
             BlockPos pos,
             Rotation rotation,
             WoodlandMansionPieces.SimpleGrid layout,
-            @Nullable WoodlandMansionPieces.SimpleGrid nextFloorLayout
+            WoodlandMansionPieces.@Nullable SimpleGrid nextFloorLayout
         ) {
             for (int i = 0; i < layout.height; i++) {
                 for (int j = 0; j < layout.width; j++) {
@@ -1256,17 +1255,17 @@ public class WoodlandMansionPieces {
                 StructurePieceType.WOODLAND_MANSION_PIECE,
                 tag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(tag.read("Mi", Mirror.LEGACY_CODEC).orElseThrow(), tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+                identifier -> makeSettings(tag.read("Mi", Mirror.LEGACY_CODEC).orElseThrow(), tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
         }
 
         @Override
-        protected ResourceLocation makeTemplateLocation() {
+        protected Identifier makeTemplateLocation() {
             return makeLocation(this.templateName);
         }
 
-        private static ResourceLocation makeLocation(String name) {
-            return ResourceLocation.withDefaultNamespace("woodland_mansion/" + name);
+        private static Identifier makeLocation(String name) {
+            return Identifier.withDefaultNamespace("woodland_mansion/" + name);
         }
 
         private static StructurePlaceSettings makeSettings(Mirror mirror, Rotation rotation) {

@@ -17,17 +17,17 @@ import java.util.Map.Entry;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.StrictJsonParser;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfilerFiller;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -48,14 +48,12 @@ public class PeriodicNotificationManager
             .listOf()
     );
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final ResourceLocation notifications;
+    private final Identifier notifications;
     private final Object2BooleanFunction<String> selector;
-    @Nullable
-    private Timer timer;
-    @Nullable
-    private PeriodicNotificationManager.NotificationTask notificationTask;
+    private @Nullable Timer timer;
+    private PeriodicNotificationManager.@Nullable NotificationTask notificationTask;
 
-    public PeriodicNotificationManager(ResourceLocation notifications, Object2BooleanFunction<String> selector) {
+    public PeriodicNotificationManager(Identifier notifications, Object2BooleanFunction<String> selector) {
         this.notifications = notifications;
         this.selector = selector;
     }

@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal.goat;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -53,6 +52,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Goat extends Animal {
     public static final EntityDimensions LONG_JUMPING_DIMENSIONS = EntityDimensions.scalable(0.9F, 1.3F).scale(0.7F);
@@ -64,7 +64,7 @@ public class Goat extends Animal {
         SensorType.NEAREST_ITEMS,
         SensorType.NEAREST_ADULT,
         SensorType.HURT_BY,
-        SensorType.GOAT_TEMPTATIONS
+        SensorType.FOOD_TEMPTATIONS
     );
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
         MemoryModuleType.LOOK_TARGET,
@@ -168,8 +168,7 @@ public class Goat extends Animal {
         return this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_MILK : SoundEvents.GOAT_MILK;
     }
 
-    @Nullable
-    public Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Goat goat = EntityType.GOAT.create(serverLevel, EntitySpawnReason.BREEDING);
         if (goat != null) {
             GoatAi.initMemories(goat, serverLevel.getRandom());

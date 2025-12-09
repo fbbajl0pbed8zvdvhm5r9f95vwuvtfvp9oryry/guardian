@@ -7,7 +7,6 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -16,6 +15,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Brightness;
 import net.minecraft.util.ByIdMap;
@@ -33,7 +33,10 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class Display extends Entity {
@@ -48,10 +51,10 @@ public abstract class Display extends Entity {
     private static final EntityDataAccessor<Integer> DATA_POS_ROT_INTERPOLATION_DURATION_ID = SynchedEntityData.defineId(
         Display.class, EntityDataSerializers.INT
     );
-    private static final EntityDataAccessor<Vector3f> DATA_TRANSLATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
-    private static final EntityDataAccessor<Vector3f> DATA_SCALE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
-    private static final EntityDataAccessor<Quaternionf> DATA_LEFT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
-    private static final EntityDataAccessor<Quaternionf> DATA_RIGHT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
+    private static final EntityDataAccessor<Vector3fc> DATA_TRANSLATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3fc> DATA_SCALE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Quaternionfc> DATA_LEFT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
+    private static final EntityDataAccessor<Quaternionfc> DATA_RIGHT_ROTATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.QUATERNION);
     private static final EntityDataAccessor<Byte> DATA_BILLBOARD_RENDER_CONSTRAINTS_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> DATA_BRIGHTNESS_OVERRIDE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_VIEW_RANGE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.FLOAT);
@@ -99,8 +102,7 @@ public abstract class Display extends Entity {
     protected boolean updateRenderState;
     private boolean updateStartTick;
     private boolean updateInterpolationDuration;
-    @Nullable
-    private Display.RenderState renderState;
+    private Display.@Nullable RenderState renderState;
     private final InterpolationHandler interpolation = new InterpolationHandler(this, 0);
 
     public Display(EntityType<?> entityType, Level level) {
@@ -139,11 +141,11 @@ public abstract class Display extends Entity {
     }
 
     private static Transformation createTransformation(SynchedEntityData synchedEntityData) {
-        Vector3f vector3f = synchedEntityData.get(DATA_TRANSLATION_ID);
-        Quaternionf quaternionf = synchedEntityData.get(DATA_LEFT_ROTATION_ID);
-        Vector3f vector3f2 = synchedEntityData.get(DATA_SCALE_ID);
-        Quaternionf quaternionf2 = synchedEntityData.get(DATA_RIGHT_ROTATION_ID);
-        return new Transformation(vector3f, quaternionf, vector3f2, quaternionf2);
+        Vector3fc vector3fc = synchedEntityData.get(DATA_TRANSLATION_ID);
+        Quaternionfc quaternionfc = synchedEntityData.get(DATA_LEFT_ROTATION_ID);
+        Vector3fc vector3fc2 = synchedEntityData.get(DATA_SCALE_ID);
+        Quaternionfc quaternionfc2 = synchedEntityData.get(DATA_RIGHT_ROTATION_ID);
+        return new Transformation(vector3fc, quaternionfc, vector3fc2, quaternionfc2);
     }
 
     @Override
@@ -264,8 +266,7 @@ public abstract class Display extends Entity {
         return true;
     }
 
-    @Nullable
-    public Display.RenderState renderState() {
+    public Display.@Nullable RenderState renderState() {
         return this.renderState;
     }
 
@@ -305,8 +306,7 @@ public abstract class Display extends Entity {
         this.entityData.set(DATA_BRIGHTNESS_OVERRIDE_ID, brightnessOverride != null ? brightnessOverride.pack() : -1);
     }
 
-    @Nullable
-    private Brightness getBrightnessOverride() {
+    private @Nullable Brightness getBrightnessOverride() {
         int i = this.entityData.get(DATA_BRIGHTNESS_OVERRIDE_ID);
         return i != -1 ? Brightness.unpack(i) : null;
     }
@@ -462,8 +462,7 @@ public abstract class Display extends Entity {
         private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE_ID = SynchedEntityData.defineId(
             Display.BlockDisplay.class, EntityDataSerializers.BLOCK_STATE
         );
-        @Nullable
-        private Display.BlockDisplay.BlockRenderState blockRenderState;
+        private Display.BlockDisplay.@Nullable BlockRenderState blockRenderState;
 
         public BlockDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -503,8 +502,7 @@ public abstract class Display extends Entity {
             output.store("block_state", BlockState.CODEC, this.getBlockState());
         }
 
-        @Nullable
-        public Display.BlockDisplay.BlockRenderState blockRenderState() {
+        public Display.BlockDisplay.@Nullable BlockRenderState blockRenderState() {
             return this.blockRenderState;
         }
 
@@ -520,7 +518,7 @@ public abstract class Display extends Entity {
     record ColorInterpolator(int previous, int current) implements Display.IntInterpolator {
         @Override
         public int get(float partialTick) {
-            return ARGB.lerp(partialTick, this.previous, this.current);
+            return ARGB.srgbLerp(partialTick, this.previous, this.current);
         }
     }
 
@@ -559,8 +557,7 @@ public abstract class Display extends Entity {
         );
         private static final EntityDataAccessor<Byte> DATA_ITEM_DISPLAY_ID = SynchedEntityData.defineId(Display.ItemDisplay.class, EntityDataSerializers.BYTE);
         private final SlotAccess slot = SlotAccess.of(this::getItemStack, this::setItemStack);
-        @Nullable
-        private Display.ItemDisplay.ItemRenderState itemRenderState;
+        private Display.ItemDisplay.@Nullable ItemRenderState itemRenderState;
 
         public ItemDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -616,12 +613,11 @@ public abstract class Display extends Entity {
         }
 
         @Override
-        public SlotAccess getSlot(int slot) {
-            return slot == 0 ? this.slot : SlotAccess.NULL;
+        public @Nullable SlotAccess getSlot(int slot) {
+            return slot == 0 ? this.slot : null;
         }
 
-        @Nullable
-        public Display.ItemDisplay.ItemRenderState itemRenderState() {
+        public Display.ItemDisplay.@Nullable ItemRenderState itemRenderState() {
             return this.itemRenderState;
         }
 
@@ -687,10 +683,8 @@ public abstract class Display extends Entity {
         private static final IntSet TEXT_RENDER_STATE_IDS = IntSet.of(
             DATA_TEXT_ID.id(), DATA_LINE_WIDTH_ID.id(), DATA_BACKGROUND_COLOR_ID.id(), DATA_TEXT_OPACITY_ID.id(), DATA_STYLE_FLAGS_ID.id()
         );
-        @Nullable
-        private Display.TextDisplay.CachedInfo clientDisplayCache;
-        @Nullable
-        private Display.TextDisplay.TextRenderState textRenderState;
+        private Display.TextDisplay.@Nullable CachedInfo clientDisplayCache;
+        private Display.TextDisplay.@Nullable TextRenderState textRenderState;
 
         public TextDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -781,7 +775,8 @@ public abstract class Display extends Entity {
             if (optional2.isPresent()) {
                 try {
                     if (this.level() instanceof ServerLevel serverLevel) {
-                        CommandSourceStack commandSourceStack = this.createCommandSourceStackForNameResolution(serverLevel).withPermission(2);
+                        CommandSourceStack commandSourceStack = this.createCommandSourceStackForNameResolution(serverLevel)
+                            .withPermission(LevelBasedPermissionSet.GAMEMASTER);
                         Component component = ComponentUtils.updateForEntity(commandSourceStack, optional2.get(), this, 0);
                         this.setText(component);
                     } else {
@@ -822,8 +817,7 @@ public abstract class Display extends Entity {
             this.clientDisplayCache = null;
         }
 
-        @Nullable
-        public Display.TextDisplay.TextRenderState textRenderState() {
+        public Display.TextDisplay.@Nullable TextRenderState textRenderState() {
             return this.textRenderState;
         }
 

@@ -8,7 +8,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -52,6 +51,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.level.GameType;
@@ -65,6 +65,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -79,8 +80,7 @@ public class MultiPlayerGameMode {
     private int destroyDelay;
     private boolean isDestroying;
     private GameType localPlayerMode = GameType.DEFAULT_MODE;
-    @Nullable
-    private GameType previousLocalPlayerMode;
+    private @Nullable GameType previousLocalPlayerMode;
     private int carriedIndex;
 
     public MultiPlayerGameMode(Minecraft minecraft, ClientPacketListener connection) {
@@ -346,7 +346,7 @@ public class MultiPlayerGameMode {
             mutableObject.setValue(this.performUseItemOn(player, hand, result));
             return new ServerboundUseItemOnPacket(hand, result, sequence);
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     private InteractionResult performUseItemOn(LocalPlayer player, InteractionHand hand, BlockHitResult result) {
@@ -424,7 +424,7 @@ public class MultiPlayerGameMode {
             mutableObject.setValue(interactionResult);
             return serverboundUseItemPacket;
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public LocalPlayer createPlayer(ClientLevel level, StatsCounter stats, ClientRecipeBook recipeBook) {
@@ -543,6 +543,14 @@ public class MultiPlayerGameMode {
         player.releaseUsingItem();
     }
 
+    public void piercingAttack(PiercingWeapon weapon) {
+        this.ensureHasSentCarriedItem();
+        this.connection.send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STAB, BlockPos.ZERO, Direction.DOWN));
+        this.minecraft.player.onAttack();
+        this.minecraft.player.lungeForwardMaybe();
+        weapon.makeSound(this.minecraft.player);
+    }
+
     public boolean hasExperience() {
         return this.localPlayerMode.isSurvival();
     }
@@ -561,12 +569,11 @@ public class MultiPlayerGameMode {
         return this.minecraft.player.isPassenger() && this.minecraft.player.getVehicle() instanceof HasCustomInventoryScreen;
     }
 
-    public boolean isAlwaysFlying() {
+    public boolean isSpectator() {
         return this.localPlayerMode == GameType.SPECTATOR;
     }
 
-    @Nullable
-    public GameType getPreviousPlayerMode() {
+    public @Nullable GameType getPreviousPlayerMode() {
         return this.previousLocalPlayerMode;
     }
 

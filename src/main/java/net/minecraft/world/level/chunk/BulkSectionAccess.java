@@ -2,26 +2,24 @@ package net.minecraft.world.level.chunk;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 public class BulkSectionAccess implements AutoCloseable {
     private final LevelAccessor level;
     private final Long2ObjectMap<LevelChunkSection> acquiredSections = new Long2ObjectOpenHashMap<>();
-    @Nullable
-    private LevelChunkSection lastSection;
+    private @Nullable LevelChunkSection lastSection;
     private long lastSectionKey;
 
     public BulkSectionAccess(LevelAccessor level) {
         this.level = level;
     }
 
-    @Nullable
-    public LevelChunkSection getSection(BlockPos pos) {
+    public @Nullable LevelChunkSection getSection(BlockPos pos) {
         int i = this.level.getSectionIndex(pos.getY());
         if (i >= 0 && i < this.level.getSectionsCount()) {
             long l = SectionPos.asLong(pos);

@@ -4,10 +4,10 @@ import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.MemoryUtil.MemoryAllocator;
 import org.slf4j.Logger;
@@ -78,8 +78,7 @@ public class ByteBufferBuilder implements AutoCloseable {
         this.capacity = newSize;
     }
 
-    @Nullable
-    public ByteBufferBuilder.Result build() {
+    public ByteBufferBuilder.@Nullable Result build() {
         this.checkOpen();
         long l = this.nextResultOffset;
         long m = this.writeOffset - l;

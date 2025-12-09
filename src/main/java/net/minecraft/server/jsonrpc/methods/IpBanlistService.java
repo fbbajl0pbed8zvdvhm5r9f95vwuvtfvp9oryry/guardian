@@ -12,13 +12,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.jsonrpc.api.PlayerDto;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.IpBanListEntry;
 import net.minecraft.util.ExtraCodecs;
+import org.jspecify.annotations.Nullable;
 
 public class IpBanlistService {
     private static final String BAN_SOURCE = "Management server";
@@ -97,8 +97,7 @@ public class IpBanlistService {
             return new IpBanlistService.IpBan(player.getIpAddress(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires());
         }
 
-        @Nullable
-        IpBanlistService.IpBan toIpBan() {
+        IpBanlistService.@Nullable IpBan toIpBan() {
             return !this.ip().isEmpty() && InetAddresses.isInetAddress(this.ip().get())
                 ? new IpBanlistService.IpBan(this.ip().get(), this.reason().orElse(null), this.source().orElse("Management server"), this.expires())
                 : null;

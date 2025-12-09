@@ -1,14 +1,13 @@
 package net.minecraft.core.component;
 
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface DataComponentHolder extends DataComponentGetter {
     DataComponentMap getComponents();
 
-    @Nullable
     @Override
-    default <T> T get(DataComponentType<? extends T> component) {
+    default <T> @Nullable T get(DataComponentType<? extends T> component) {
         return this.getComponents().get(component);
     }
 

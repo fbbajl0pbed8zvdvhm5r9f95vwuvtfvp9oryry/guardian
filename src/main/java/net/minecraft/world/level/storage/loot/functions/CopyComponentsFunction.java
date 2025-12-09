@@ -10,33 +10,46 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootContextArg;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class CopyComponentsFunction extends LootItemConditionalFunction {
-    private static final ExtraCodecs.LateBoundIdMapper<String, CopyComponentsFunction.Source<?>> SOURCES = new ExtraCodecs.LateBoundIdMapper<>();
-    public static final MapCodec<CopyComponentsFunction> CODEC;
-    private final CopyComponentsFunction.Source<?> source;
+    private static final Codec<LootContextArg<DataComponentGetter>> GETTER_CODEC = LootContextArg.createArgCodec(
+        argCodecBuilder -> argCodecBuilder.anyEntity(CopyComponentsFunction.DirectSource::new)
+            .anyBlockEntity(CopyComponentsFunction.BlockEntitySource::new)
+            .anyItemStack(CopyComponentsFunction.DirectSource::new)
+    );
+    public static final MapCodec<CopyComponentsFunction> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> commonFields(instance)
+            .and(
+                instance.group(
+                    GETTER_CODEC.fieldOf("source").forGetter(copyComponentsFunction -> copyComponentsFunction.source),
+                    DataComponentType.CODEC.listOf().optionalFieldOf("include").forGetter(copyComponentsFunction -> copyComponentsFunction.include),
+                    DataComponentType.CODEC.listOf().optionalFieldOf("exclude").forGetter(copyComponentsFunction -> copyComponentsFunction.exclude)
+                )
+            )
+            .apply(instance, CopyComponentsFunction::new)
+    );
+    private final LootContextArg<DataComponentGetter> source;
     private final Optional<List<DataComponentType<?>>> include;
     private final Optional<List<DataComponentType<?>>> exclude;
     private final Predicate<DataComponentType<?>> bakedPredicate;
 
     CopyComponentsFunction(
         List<LootItemCondition> conditions,
-        CopyComponentsFunction.Source<?> source,
+        LootContextArg<DataComponentGetter> source,
         Optional<List<DataComponentType<?>>> include,
         Optional<List<DataComponentType<?>>> exclude
     ) {
@@ -86,51 +99,25 @@ public class CopyComponentsFunction extends LootItemConditionalFunction {
     }
 
     public static CopyComponentsFunction.Builder copyComponentsFromEntity(ContextKey<? extends Entity> contextParam) {
-        return new CopyComponentsFunction.Builder(new CopyComponentsFunction.EntitySource(contextParam));
+        return new CopyComponentsFunction.Builder(new CopyComponentsFunction.DirectSource<>(contextParam));
     }
 
     public static CopyComponentsFunction.Builder copyComponentsFromBlockEntity(ContextKey<? extends BlockEntity> contextParam) {
         return new CopyComponentsFunction.Builder(new CopyComponentsFunction.BlockEntitySource(contextParam));
     }
 
-    static {
-        for (LootContext.EntityTarget entityTarget : LootContext.EntityTarget.values()) {
-            SOURCES.put(entityTarget.getSerializedName(), new CopyComponentsFunction.EntitySource(entityTarget.getParam()));
-        }
-
-        for (LootContext.BlockEntityTarget blockEntityTarget : LootContext.BlockEntityTarget.values()) {
-            SOURCES.put(blockEntityTarget.getSerializedName(), new CopyComponentsFunction.BlockEntitySource(blockEntityTarget.getParam()));
-        }
-
-        for (LootContext.ItemStackTarget itemStackTarget : LootContext.ItemStackTarget.values()) {
-            SOURCES.put(itemStackTarget.getSerializedName(), new CopyComponentsFunction.ItemStackSource(itemStackTarget.getParam()));
-        }
-
-        CODEC = RecordCodecBuilder.mapCodec(
-            instance -> commonFields(instance)
-                .and(
-                    instance.group(
-                        SOURCES.codec(Codec.STRING).fieldOf("source").forGetter(copyComponentsFunction -> copyComponentsFunction.source),
-                        DataComponentType.CODEC.listOf().optionalFieldOf("include").forGetter(copyComponentsFunction -> copyComponentsFunction.include),
-                        DataComponentType.CODEC.listOf().optionalFieldOf("exclude").forGetter(copyComponentsFunction -> copyComponentsFunction.exclude)
-                    )
-                )
-                .apply(instance, CopyComponentsFunction::new)
-        );
-    }
-
-    record BlockEntitySource(ContextKey<? extends BlockEntity> contextParam) implements CopyComponentsFunction.Source<BlockEntity> {
+    record BlockEntitySource(ContextKey<? extends BlockEntity> contextParam) implements LootContextArg.Getter<BlockEntity, DataComponentGetter> {
         public DataComponentGetter get(BlockEntity blockEntity) {
             return blockEntity.collectComponents();
         }
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<CopyComponentsFunction.Builder> {
-        private final CopyComponentsFunction.Source<?> source;
+        private final LootContextArg<DataComponentGetter> source;
         private Optional<ImmutableList.Builder<DataComponentType<?>>> include = Optional.empty();
         private Optional<ImmutableList.Builder<DataComponentType<?>>> exclude = Optional.empty();
 
-        Builder(CopyComponentsFunction.Source<?> source) {
+        Builder(LootContextArg<DataComponentGetter> source) {
             this.source = source;
         }
 
@@ -164,27 +151,9 @@ public class CopyComponentsFunction extends LootItemConditionalFunction {
         }
     }
 
-    record EntitySource(ContextKey<? extends Entity> contextParam) implements CopyComponentsFunction.Source<Entity> {
-        public DataComponentGetter get(Entity entity) {
-            return entity;
-        }
-    }
-
-    record ItemStackSource(ContextKey<? extends ItemStack> contextParam) implements CopyComponentsFunction.Source<ItemStack> {
-        public DataComponentGetter get(ItemStack itemStack) {
-            return itemStack.getComponents();
-        }
-    }
-
-    public interface Source<T> {
-        ContextKey<? extends T> contextParam();
-
-        DataComponentGetter get(T value);
-
-        @Nullable
-        default DataComponentGetter get(LootContext context) {
-            T object = context.getOptionalParameter((ContextKey<T>)this.contextParam());
-            return object != null ? this.get(object) : null;
+    record DirectSource<T extends DataComponentGetter>(ContextKey<? extends T> contextParam) implements LootContextArg.Getter<T, DataComponentGetter> {
+        public DataComponentGetter get(T dataComponentGetter) {
+            return dataComponentGetter;
         }
     }
 }

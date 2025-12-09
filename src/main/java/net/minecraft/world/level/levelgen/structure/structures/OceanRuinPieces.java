@@ -2,19 +2,19 @@ package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -59,69 +59,69 @@ public class OceanRuinPieces {
     static final StructureProcessor COLD_SUSPICIOUS_BLOCK_PROCESSOR = archyRuleProcessor(
         Blocks.GRAVEL, Blocks.SUSPICIOUS_GRAVEL, BuiltInLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY
     );
-    private static final ResourceLocation[] WARM_RUINS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_1"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_2"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_3"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_4"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_5"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_6"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_7"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/warm_8")
+    private static final Identifier[] WARM_RUINS = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/warm_1"),
+        Identifier.withDefaultNamespace("underwater_ruin/warm_2"),
+        Identifier.withDefaultNamespace("underwater_ruin/warm_3"),
+        Identifier.withDefaultNamespace("underwater_ruin/warm_4"),
+        Identifier.withDefaultNamespace("underwater_ruin/warm_5"),
+        Identifier.withDefaultNamespace("underwater_ruin/warm_6"),
+        Identifier.withDefaultNamespace("underwater_ruin/warm_7"),
+        Identifier.withDefaultNamespace("underwater_ruin/warm_8")
     };
-    private static final ResourceLocation[] RUINS_BRICK = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_1"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_2"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_3"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_4"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_5"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_6"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_7"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/brick_8")
+    private static final Identifier[] RUINS_BRICK = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/brick_1"),
+        Identifier.withDefaultNamespace("underwater_ruin/brick_2"),
+        Identifier.withDefaultNamespace("underwater_ruin/brick_3"),
+        Identifier.withDefaultNamespace("underwater_ruin/brick_4"),
+        Identifier.withDefaultNamespace("underwater_ruin/brick_5"),
+        Identifier.withDefaultNamespace("underwater_ruin/brick_6"),
+        Identifier.withDefaultNamespace("underwater_ruin/brick_7"),
+        Identifier.withDefaultNamespace("underwater_ruin/brick_8")
     };
-    private static final ResourceLocation[] RUINS_CRACKED = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_1"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_2"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_3"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_4"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_5"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_6"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_7"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/cracked_8")
+    private static final Identifier[] RUINS_CRACKED = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_1"),
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_2"),
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_3"),
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_4"),
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_5"),
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_6"),
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_7"),
+        Identifier.withDefaultNamespace("underwater_ruin/cracked_8")
     };
-    private static final ResourceLocation[] RUINS_MOSSY = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_1"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_2"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_3"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_4"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_5"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_6"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_7"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/mossy_8")
+    private static final Identifier[] RUINS_MOSSY = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_1"),
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_2"),
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_3"),
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_4"),
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_5"),
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_6"),
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_7"),
+        Identifier.withDefaultNamespace("underwater_ruin/mossy_8")
     };
-    private static final ResourceLocation[] BIG_RUINS_BRICK = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_brick_1"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_brick_2"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_brick_3"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_brick_8")
+    private static final Identifier[] BIG_RUINS_BRICK = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/big_brick_1"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_brick_2"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_brick_3"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_brick_8")
     };
-    private static final ResourceLocation[] BIG_RUINS_MOSSY = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_mossy_1"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_mossy_2"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_mossy_3"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_mossy_8")
+    private static final Identifier[] BIG_RUINS_MOSSY = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/big_mossy_1"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_mossy_2"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_mossy_3"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_mossy_8")
     };
-    private static final ResourceLocation[] BIG_RUINS_CRACKED = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_cracked_1"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_cracked_2"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_cracked_3"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_cracked_8")
+    private static final Identifier[] BIG_RUINS_CRACKED = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/big_cracked_1"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_cracked_2"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_cracked_3"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_cracked_8")
     };
-    private static final ResourceLocation[] BIG_WARM_RUINS = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_warm_4"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_warm_5"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_warm_6"),
-        ResourceLocation.withDefaultNamespace("underwater_ruin/big_warm_7")
+    private static final Identifier[] BIG_WARM_RUINS = new Identifier[]{
+        Identifier.withDefaultNamespace("underwater_ruin/big_warm_4"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_warm_5"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_warm_6"),
+        Identifier.withDefaultNamespace("underwater_ruin/big_warm_7")
     };
 
     private static StructureProcessor archyRuleProcessor(Block block, Block suspiciousBlock, ResourceKey<LootTable> lootTable) {
@@ -141,11 +141,11 @@ public class OceanRuinPieces {
         );
     }
 
-    private static ResourceLocation getSmallWarmRuin(RandomSource random) {
+    private static Identifier getSmallWarmRuin(RandomSource random) {
         return Util.getRandom(WARM_RUINS, random);
     }
 
-    private static ResourceLocation getBigWarmRuin(RandomSource random) {
+    private static Identifier getBigWarmRuin(RandomSource random) {
         return Util.getRandom(BIG_WARM_RUINS, random);
     }
 
@@ -220,24 +220,24 @@ public class OceanRuinPieces {
         switch (structure.biomeTemp) {
             case WARM:
             default:
-                ResourceLocation resourceLocation = isLarge ? getBigWarmRuin(random) : getSmallWarmRuin(random);
+                Identifier identifier = isLarge ? getBigWarmRuin(random) : getSmallWarmRuin(random);
                 structurePieceAccessor.addPiece(
-                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, resourceLocation, pos, rotation, integrity, structure.biomeTemp, isLarge)
+                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, identifier, pos, rotation, integrity, structure.biomeTemp, isLarge)
                 );
                 break;
             case COLD:
-                ResourceLocation[] resourceLocations = isLarge ? BIG_RUINS_BRICK : RUINS_BRICK;
-                ResourceLocation[] resourceLocations2 = isLarge ? BIG_RUINS_CRACKED : RUINS_CRACKED;
-                ResourceLocation[] resourceLocations3 = isLarge ? BIG_RUINS_MOSSY : RUINS_MOSSY;
-                int i = random.nextInt(resourceLocations.length);
+                Identifier[] identifiers = isLarge ? BIG_RUINS_BRICK : RUINS_BRICK;
+                Identifier[] identifiers2 = isLarge ? BIG_RUINS_CRACKED : RUINS_CRACKED;
+                Identifier[] identifiers3 = isLarge ? BIG_RUINS_MOSSY : RUINS_MOSSY;
+                int i = random.nextInt(identifiers.length);
                 structurePieceAccessor.addPiece(
-                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, resourceLocations[i], pos, rotation, integrity, structure.biomeTemp, isLarge)
+                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, identifiers[i], pos, rotation, integrity, structure.biomeTemp, isLarge)
                 );
                 structurePieceAccessor.addPiece(
-                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, resourceLocations2[i], pos, rotation, 0.7F, structure.biomeTemp, isLarge)
+                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, identifiers2[i], pos, rotation, 0.7F, structure.biomeTemp, isLarge)
                 );
                 structurePieceAccessor.addPiece(
-                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, resourceLocations3[i], pos, rotation, 0.5F, structure.biomeTemp, isLarge)
+                    new OceanRuinPieces.OceanRuinPiece(structureTemplateManager, identifiers3[i], pos, rotation, 0.5F, structure.biomeTemp, isLarge)
                 );
         }
     }
@@ -249,7 +249,7 @@ public class OceanRuinPieces {
 
         public OceanRuinPiece(
             StructureTemplateManager structureTemplateManager,
-            ResourceLocation location,
+            Identifier location,
             BlockPos pos,
             Rotation rotation,
             float integrity,
@@ -270,7 +270,7 @@ public class OceanRuinPieces {
             OceanRuinStructure.Type biomeType,
             boolean isLarge
         ) {
-            super(StructurePieceType.OCEAN_RUIN, genDepth, structureTemplateManager, resourceLocation -> makeSettings(rotation, integrity, biomeType));
+            super(StructurePieceType.OCEAN_RUIN, genDepth, structureTemplateManager, identifier -> makeSettings(rotation, integrity, biomeType));
             this.integrity = integrity;
             this.biomeType = biomeType;
             this.isLarge = isLarge;

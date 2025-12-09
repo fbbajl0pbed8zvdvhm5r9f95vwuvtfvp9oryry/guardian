@@ -5,13 +5,13 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Function;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Rotation;
 
 public record TestData<EnvironmentType>(
     EnvironmentType environment,
-    ResourceLocation structure,
+    Identifier structure,
     int maxTicks,
     int setupTicks,
     boolean required,
@@ -24,7 +24,7 @@ public record TestData<EnvironmentType>(
     public static final MapCodec<TestData<Holder<TestEnvironmentDefinition>>> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 TestEnvironmentDefinition.CODEC.fieldOf("environment").forGetter(TestData::environment),
-                ResourceLocation.CODEC.fieldOf("structure").forGetter(TestData::structure),
+                Identifier.CODEC.fieldOf("structure").forGetter(TestData::structure),
                 ExtraCodecs.POSITIVE_INT.fieldOf("max_ticks").forGetter(TestData::maxTicks),
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("setup_ticks", 0).forGetter(TestData::setupTicks),
                 Codec.BOOL.optionalFieldOf("required", true).forGetter(TestData::required),
@@ -37,11 +37,11 @@ public record TestData<EnvironmentType>(
             .apply(instance, TestData::new)
     );
 
-    public TestData(EnvironmentType environment, ResourceLocation structure, int maxTicks, int setupTicks, boolean required, Rotation rotation) {
+    public TestData(EnvironmentType environment, Identifier structure, int maxTicks, int setupTicks, boolean required, Rotation rotation) {
         this(environment, structure, maxTicks, setupTicks, required, rotation, false, 1, 1, false);
     }
 
-    public TestData(EnvironmentType environment, ResourceLocation structure, int maxTicks, int setupTicks, boolean required) {
+    public TestData(EnvironmentType environment, Identifier structure, int maxTicks, int setupTicks, boolean required) {
         this(environment, structure, maxTicks, setupTicks, required, Rotation.NONE);
     }
 

@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -28,21 +27,20 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entry<E>> extends AbstractContainerWidget {
-    private static final ResourceLocation MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_list_background.png");
-    private static final ResourceLocation INWORLD_MENU_LIST_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
+    private static final Identifier MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_list_background.png");
+    private static final Identifier INWORLD_MENU_LIST_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/inworld_menu_list_background.png");
     private static final int SEPARATOR_HEIGHT = 2;
     protected final Minecraft minecraft;
     protected final int defaultEntryHeight;
     private final List<E> children = new AbstractSelectionList.TrackedList();
     protected boolean centerListVertically = true;
-    @Nullable
-    private E selected;
-    @Nullable
-    private E hovered;
+    private @Nullable E selected;
+    private @Nullable E hovered;
 
     public AbstractSelectionList(Minecraft minecraft, int width, int height, int y, int itemHeight) {
         super(0, y, width, height, CommonComponents.EMPTY);
@@ -50,8 +48,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.defaultEntryHeight = itemHeight;
     }
 
-    @Nullable
-    public E getSelected() {
+    public @Nullable E getSelected() {
         return this.selected;
     }
 
@@ -66,8 +63,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    @Nullable
-    public E getFocused() {
+    public @Nullable E getFocused() {
         return (E)super.getFocused();
     }
 
@@ -171,8 +167,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return true;
     }
 
-    @Nullable
-    protected final E getEntryAtPosition(double mouseX, double mouseY) {
+    protected final @Nullable E getEntryAtPosition(double mouseX, double mouseY) {
         for (E entry : this.children) {
             if (entry.isMouseOver(mouseX, mouseY)) {
                 return entry;
@@ -224,17 +219,17 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     protected void renderListSeparators(GuiGraphics guiGraphics) {
-        ResourceLocation resourceLocation = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
-        ResourceLocation resourceLocation2 = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation2, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        Identifier identifier = this.minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR;
+        Identifier identifier2 = this.minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR;
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY() - 2, 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier2, this.getX(), this.getBottom(), 0.0F, 0.0F, this.getWidth(), 2, 32, 2);
     }
 
     protected void renderListBackground(GuiGraphics guiGraphics) {
-        ResourceLocation resourceLocation = this.minecraft.level == null ? MENU_LIST_BACKGROUND : INWORLD_MENU_LIST_BACKGROUND;
+        Identifier identifier = this.minecraft.level == null ? MENU_LIST_BACKGROUND : INWORLD_MENU_LIST_BACKGROUND;
         guiGraphics.blit(
             RenderPipelines.GUI_TEXTURED,
-            resourceLocation,
+            identifier,
             this.getX(),
             this.getY(),
             this.getRight(),
@@ -325,18 +320,15 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    @Nullable
-    protected E nextEntry(ScreenDirection direction) {
+    protected @Nullable E nextEntry(ScreenDirection direction) {
         return this.nextEntry(direction, entry -> true);
     }
 
-    @Nullable
-    protected E nextEntry(ScreenDirection direction, Predicate<E> predicate) {
+    protected @Nullable E nextEntry(ScreenDirection direction, Predicate<E> predicate) {
         return this.nextEntry(direction, predicate, this.getSelected());
     }
 
-    @Nullable
-    protected E nextEntry(ScreenDirection direction, Predicate<E> predicate, @Nullable E selected) {
+    protected @Nullable E nextEntry(ScreenDirection direction, Predicate<E> predicate, @Nullable E selected) {
         int i = switch (direction) {
             case RIGHT, LEFT -> 0;
             case UP -> -1;
@@ -431,8 +423,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         }
     }
 
-    @Nullable
-    protected E getHovered() {
+    protected @Nullable E getHovered() {
         return this.hovered;
     }
 

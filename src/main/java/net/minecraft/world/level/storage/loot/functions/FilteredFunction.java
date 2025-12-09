@@ -3,7 +3,8 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import java.util.Optional;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -16,18 +17,21 @@ public class FilteredFunction extends LootItemConditionalFunction {
             .and(
                 instance.group(
                     ItemPredicate.CODEC.fieldOf("item_filter").forGetter(filteredFunction -> filteredFunction.filter),
-                    LootItemFunctions.ROOT_CODEC.fieldOf("modifier").forGetter(filteredFunction -> filteredFunction.modifier)
+                    LootItemFunctions.ROOT_CODEC.optionalFieldOf("on_pass").forGetter(filteredFunction -> filteredFunction.onPass),
+                    LootItemFunctions.ROOT_CODEC.optionalFieldOf("on_fail").forGetter(filteredFunction -> filteredFunction.onFail)
                 )
             )
             .apply(instance, FilteredFunction::new)
     );
     private final ItemPredicate filter;
-    private final LootItemFunction modifier;
+    private final Optional<LootItemFunction> onPass;
+    private final Optional<LootItemFunction> onFail;
 
-    private FilteredFunction(List<LootItemCondition> conditions, ItemPredicate filter, LootItemFunction modifier) {
+    FilteredFunction(List<LootItemCondition> conditions, ItemPredicate filter, Optional<LootItemFunction> onPass, Optional<LootItemFunction> onFail) {
         super(conditions);
         this.filter = filter;
-        this.modifier = modifier;
+        this.onPass = onPass;
+        this.onFail = onFail;
     }
 
     @Override
@@ -37,13 +41,48 @@ public class FilteredFunction extends LootItemConditionalFunction {
 
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        return this.filter.test(stack) ? this.modifier.apply(stack, context) : stack;
+        Optional<LootItemFunction> optional = this.filter.test(stack) ? this.onPass : this.onFail;
+        return optional.isPresent() ? optional.get().apply(stack, context) : stack;
     }
 
     @Override
     public void validate(ValidationContext context) {
         super.validate(context);
-        this.modifier.validate(context.forChild(new ProblemReporter.FieldPathElement("modifier")));
+        this.onPass.ifPresent(lootItemFunction -> lootItemFunction.validate(context.forChild(new ProblemReporter.FieldPathElement("on_pass"))));
+        this.onFail.ifPresent(lootItemFunction -> lootItemFunction.validate(context.forChild(new ProblemReporter.FieldPathElement("on_fail"))));
+    }
+
+    public static FilteredFunction.Builder filtered(ItemPredicate itemPredicate) {
+        return new FilteredFunction.Builder(itemPredicate);
+    }
+
+    public static class Builder extends LootItemConditionalFunction.Builder<FilteredFunction.Builder> {
+        private final ItemPredicate itemPredicate;
+        private Optional<LootItemFunction> onPass = Optional.empty();
+        private Optional<LootItemFunction> onFail = Optional.empty();
+
+        Builder(ItemPredicate itemPredicate) {
+            this.itemPredicate = itemPredicate;
+        }
+
+        protected FilteredFunction.Builder getThis() {
+            return this;
+        }
+
+        public FilteredFunction.Builder onPass(Optional<LootItemFunction> onPass) {
+            this.onPass = onPass;
+            return this;
+        }
+
+        public FilteredFunction.Builder onFail(Optional<LootItemFunction> onFail) {
+            this.onFail = onFail;
+            return this;
+        }
+
+        @Override
+        public LootItemFunction build() {
+            return new FilteredFunction(this.getConditions(), this.itemPredicate, this.onPass, this.onFail);
+        }
     }
 }
 

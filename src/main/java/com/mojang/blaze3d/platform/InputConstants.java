@@ -1,8 +1,13 @@
 package com.mojang.blaze3d.platform;
 
+import com.google.common.base.Suppliers;
 import com.google.common.collect.Maps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -12,13 +17,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.LazyLoadedValue;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWCharModsCallbackI;
 import org.lwjgl.glfw.GLFWCursorPosCallbackI;
@@ -29,8 +34,7 @@ import org.lwjgl.glfw.GLFWScrollCallbackI;
 
 @Environment(EnvType.CLIENT)
 public class InputConstants {
-    @Nullable
-    private static final MethodHandle GLFW_RAW_MOUSE_MOTION_SUPPORTED;
+    private static final @Nullable MethodHandle GLFW_RAW_MOUSE_MOTION_SUPPORTED;
     private static final int GLFW_RAW_MOUSE_MOTION;
     public static final int KEY_0 = 48;
     public static final int KEY_1 = 49;
@@ -151,8 +155,13 @@ public class InputConstants {
     public static final int RELEASE = 0;
     public static final int REPEAT = 2;
     public static final int MOUSE_BUTTON_LEFT = 0;
-    public static final int MOUSE_BUTTON_MIDDLE = 2;
     public static final int MOUSE_BUTTON_RIGHT = 1;
+    public static final int MOUSE_BUTTON_MIDDLE = 2;
+    public static final int MOUSE_BUTTON_4 = 3;
+    public static final int MOUSE_BUTTON_5 = 4;
+    public static final int MOUSE_BUTTON_6 = 5;
+    public static final int MOUSE_BUTTON_7 = 6;
+    public static final int MOUSE_BUTTON_8 = 0;
     public static final int MOD_SHIFT = 1;
     public static final int MOD_CONTROL = 2;
     public static final int MOD_ALT = 4;
@@ -254,14 +263,14 @@ public class InputConstants {
         private final String name;
         private final InputConstants.Type type;
         private final int value;
-        private final LazyLoadedValue<Component> displayName;
+        private final Supplier<Component> displayName;
         static final Map<String, InputConstants.Key> NAME_MAP = Maps.newHashMap();
 
         Key(String name, InputConstants.Type type, int value) {
             this.name = name;
             this.type = type;
             this.value = value;
-            this.displayName = new LazyLoadedValue<>(() -> type.displayTextSupplier.apply(value, name));
+            this.displayName = Suppliers.memoize(() -> type.displayTextSupplier.apply(value, name));
             NAME_MAP.put(name, this);
         }
 
@@ -491,6 +500,12 @@ public class InputConstants {
             addKey(KEYSYM, "key.keyboard.world.1", 161);
             addKey(KEYSYM, "key.keyboard.world.2", 162);
         }
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Environment(EnvType.CLIENT)
+    public @interface Value {
     }
 }
 

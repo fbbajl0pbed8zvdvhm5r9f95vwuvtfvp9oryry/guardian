@@ -6,7 +6,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
@@ -14,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jspecify.annotations.Nullable;
 
 public record BlockDataSource(String posPattern, @Nullable Coordinates compiledPos) implements DataSource {
     public static final MapCodec<BlockDataSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
@@ -24,8 +24,7 @@ public record BlockDataSource(String posPattern, @Nullable Coordinates compiledP
         this(posPattern, compilePos(posPattern));
     }
 
-    @Nullable
-    private static Coordinates compilePos(String posPattern) {
+    private static @Nullable Coordinates compilePos(String posPattern) {
         try {
             return BlockPosArgument.blockPos().parse(new StringReader(posPattern));
         } catch (CommandSyntaxException commandSyntaxException) {

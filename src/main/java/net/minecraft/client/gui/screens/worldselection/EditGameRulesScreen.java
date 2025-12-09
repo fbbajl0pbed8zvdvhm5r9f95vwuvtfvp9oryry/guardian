@@ -5,13 +5,13 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
+import com.mojang.serialization.DataResult;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -33,7 +33,11 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
+import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EditGameRulesScreen extends Screen {
@@ -42,11 +46,9 @@ public class EditGameRulesScreen extends Screen {
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final Consumer<Optional<GameRules>> exitCallback;
     private final Set<EditGameRulesScreen.RuleEntry> invalidEntries = Sets.newHashSet();
-    private final GameRules gameRules;
-    @Nullable
-    private EditGameRulesScreen.RuleList ruleList;
-    @Nullable
-    private Button doneButton;
+    final GameRules gameRules;
+    private EditGameRulesScreen.@Nullable RuleList ruleList;
+    private @Nullable Button doneButton;
 
     public EditGameRulesScreen(GameRules gameRules, Consumer<Optional<GameRules>> exitCallback) {
         super(TITLE);
@@ -102,12 +104,12 @@ public class EditGameRulesScreen extends Screen {
     public class BooleanRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final CycleButton<Boolean> checkbox;
 
-        public BooleanRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String description, final GameRules.BooleanValue value) {
+        public BooleanRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String description, final GameRule<Boolean> gameRule) {
             super(tooltip, label);
-            this.checkbox = CycleButton.onOffBuilder(value.get())
+            this.checkbox = CycleButton.onOffBuilder(EditGameRulesScreen.this.gameRules.get(gameRule))
                 .displayOnlyValue()
                 .withCustomNarration(cycleButton -> cycleButton.createDefaultNarrationMessage().append("\n").append(description))
-                .create(10, 5, 44, 20, label, (cycleButton, boolean_) -> value.set(boolean_, null));
+                .create(10, 5, 44, 20, label, (button, value) -> EditGameRulesScreen.this.gameRules.set(gameRule, value, null));
             this.children.add(this.checkbox);
         }
 
@@ -157,8 +159,8 @@ public class EditGameRulesScreen extends Screen {
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface EntryFactory<T extends GameRules.Value<T>> {
-        EditGameRulesScreen.RuleEntry create(Component label, List<FormattedCharSequence> tooltip, String description, T value);
+    interface EntryFactory<T> {
+        EditGameRulesScreen.RuleEntry create(Component label, List<FormattedCharSequence> tooltip, String description, GameRule<T> gameRule);
     }
 
     @Environment(EnvType.CLIENT)
@@ -166,7 +168,7 @@ public class EditGameRulesScreen extends Screen {
         private final List<FormattedCharSequence> label;
         protected final List<AbstractWidget> children = Lists.newArrayList();
 
-        public GameRuleEntry(@Nullable final List<FormattedCharSequence> tooltip, final Component label) {
+        public GameRuleEntry(final @Nullable List<FormattedCharSequence> tooltip, final Component label) {
             super(tooltip);
             this.label = EditGameRulesScreen.this.minecraft.font.split(label, 175);
         }
@@ -195,14 +197,16 @@ public class EditGameRulesScreen extends Screen {
     public class IntegerRuleEntry extends EditGameRulesScreen.GameRuleEntry {
         private final EditBox input;
 
-        public IntegerRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String description, final GameRules.IntegerValue value) {
+        public IntegerRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String description, final GameRule<Integer> gameRule) {
             super(tooltip, label);
             this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 44, 20, label.copy().append("\n").append(description).append("\n"));
-            this.input.setValue(Integer.toString(value.get()));
+            this.input.setValue(EditGameRulesScreen.this.gameRules.getAsString(gameRule));
             this.input.setResponder(string -> {
-                if (value.tryDeserialize(string)) {
+                DataResult<Integer> dataResult = gameRule.deserialize(string);
+                if (dataResult.isSuccess()) {
                     this.input.setTextColor(-2039584);
                     EditGameRulesScreen.this.clearInvalid(this);
+                    EditGameRulesScreen.this.gameRules.set(gameRule, dataResult.getOrThrow(), null);
                 } else {
                     this.input.setTextColor(-65536);
                     EditGameRulesScreen.this.markInvalid(this);
@@ -222,8 +226,7 @@ public class EditGameRulesScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public abstract static class RuleEntry extends ContainerObjectSelectionList.Entry<EditGameRulesScreen.RuleEntry> {
-        @Nullable
-        final List<FormattedCharSequence> tooltip;
+        final @Nullable List<FormattedCharSequence> tooltip;
 
         public RuleEntry(@Nullable List<FormattedCharSequence> tooltip) {
             this.tooltip = tooltip;
@@ -242,63 +245,59 @@ public class EditGameRulesScreen extends Screen {
                 EditGameRulesScreen.this.layout.getHeaderHeight(),
                 24
             );
-            final Map<GameRules.Category, Map<GameRules.Key<?>, EditGameRulesScreen.RuleEntry>> map = Maps.newHashMap();
+            final Map<GameRuleCategory, Map<GameRule<?>, EditGameRulesScreen.RuleEntry>> map = Maps.newHashMap();
             gameRules.visitGameRuleTypes(
-                new GameRules.GameRuleTypeVisitor() {
+                new GameRuleTypeVisitor() {
                     @Override
-                    public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
+                    public void visitBoolean(GameRule<Boolean> gameRule) {
                         this.addEntry(
-                            key,
-                            (component, list, string, booleanValue) -> EditGameRulesScreen.this.new BooleanRuleEntry(component, list, string, booleanValue)
+                            gameRule, (component, list, string, gameRulex) -> EditGameRulesScreen.this.new BooleanRuleEntry(component, list, string, gameRulex)
                         );
                     }
 
                     @Override
-                    public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
+                    public void visitInteger(GameRule<Integer> gameRule) {
                         this.addEntry(
-                            key,
-                            (component, list, string, integerValue) -> EditGameRulesScreen.this.new IntegerRuleEntry(component, list, string, integerValue)
+                            gameRule, (component, list, string, gameRulex) -> EditGameRulesScreen.this.new IntegerRuleEntry(component, list, string, gameRulex)
                         );
                     }
 
-                    private <T extends GameRules.Value<T>> void addEntry(GameRules.Key<T> key, EditGameRulesScreen.EntryFactory<T> factory) {
-                        Component component = Component.translatable(key.getDescriptionId());
-                        Component component2 = Component.literal(key.getId()).withStyle(ChatFormatting.YELLOW);
-                        T value = gameRules.getRule(key);
-                        String string = value.serialize();
-                        Component component3 = Component.translatable("editGamerule.default", Component.literal(string)).withStyle(ChatFormatting.GRAY);
-                        String string2 = key.getDescriptionId() + ".description";
+                    private <T> void addEntry(GameRule<T> gameRule, EditGameRulesScreen.EntryFactory<T> factory) {
+                        Component component = Component.translatable(gameRule.getDescriptionId());
+                        Component component2 = Component.literal(gameRule.id()).withStyle(ChatFormatting.YELLOW);
+                        Component component3 = Component.translatable("editGamerule.default", Component.literal(gameRule.serialize(gameRule.defaultValue())))
+                            .withStyle(ChatFormatting.GRAY);
+                        String string = gameRule.getDescriptionId() + ".description";
                         List<FormattedCharSequence> list;
-                        String string3;
-                        if (I18n.exists(string2)) {
+                        String string2;
+                        if (I18n.exists(string)) {
                             Builder<FormattedCharSequence> builder = ImmutableList.<FormattedCharSequence>builder().add(component2.getVisualOrderText());
-                            Component component4 = Component.translatable(string2);
+                            Component component4 = Component.translatable(string);
                             EditGameRulesScreen.this.font.split(component4, 150).forEach(builder::add);
                             list = builder.add(component3.getVisualOrderText()).build();
-                            string3 = component4.getString() + "\n" + component3.getString();
+                            string2 = component4.getString() + "\n" + component3.getString();
                         } else {
                             list = ImmutableList.of(component2.getVisualOrderText(), component3.getVisualOrderText());
-                            string3 = component3.getString();
+                            string2 = component3.getString();
                         }
 
-                        map.computeIfAbsent(key.getCategory(), category -> Maps.newHashMap()).put(key, factory.create(component, list, string3, value));
+                        map.computeIfAbsent(gameRule.category(), gameRuleCategory -> Maps.newHashMap())
+                            .put(gameRule, factory.create(component, list, string2, gameRule));
                     }
                 }
             );
             map.entrySet()
                 .stream()
-                .sorted(Map.Entry.comparingByKey())
+                .sorted(Map.Entry.comparingByKey(Comparator.comparing(GameRuleCategory::getDescriptionId)))
                 .forEach(
                     entry -> {
                         this.addEntry(
-                            EditGameRulesScreen.this.new CategoryRuleEntry(
-                                Component.translatable(entry.getKey().getDescriptionId()).withStyle(ChatFormatting.BOLD, ChatFormatting.YELLOW)
-                            )
+                            EditGameRulesScreen.this.new CategoryRuleEntry(entry.getKey().label().withStyle(ChatFormatting.BOLD, ChatFormatting.YELLOW))
                         );
                         entry.getValue()
                             .entrySet()
                             .stream()
-                            .sorted(Map.Entry.comparingByKey(Comparator.comparing(GameRules.Key::getId)))
+                            .sorted(Map.Entry.comparingByKey(Comparator.comparing(GameRule::getDescriptionId)))
                             .forEach(entryx -> this.addEntry((EditGameRulesScreen.RuleEntry)entryx.getValue()));
                     }
                 );

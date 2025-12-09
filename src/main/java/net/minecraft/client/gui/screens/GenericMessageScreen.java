@@ -1,16 +1,15 @@
 package net.minecraft.client.gui.screens;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GenericMessageScreen extends Screen {
-    @Nullable
-    private FocusableTextWidget textWidget;
+    private @Nullable FocusableTextWidget textWidget;
 
     public GenericMessageScreen(Component component) {
         super(component);
@@ -18,14 +17,13 @@ public class GenericMessageScreen extends Screen {
 
     @Override
     protected void init() {
-        this.textWidget = this.addRenderableWidget(new FocusableTextWidget(this.width, this.title, this.font, 12));
+        this.textWidget = this.addRenderableWidget(FocusableTextWidget.builder(this.title, this.font, 12).textWidth(this.font.width(this.title)).build());
         this.repositionElements();
     }
 
     @Override
     protected void repositionElements() {
         if (this.textWidget != null) {
-            this.textWidget.containWithin(this.width);
             this.textWidget.setPosition(this.width / 2 - this.textWidget.getWidth() / 2, this.height / 2 - 9 / 2);
         }
     }

@@ -54,7 +54,7 @@ public class FunctionReference extends LootItemConditionalFunction {
     protected ItemStack run(ItemStack stack, LootContext context) {
         LootItemFunction lootItemFunction = context.getResolver().get(this.name).map(Holder::value).orElse(null);
         if (lootItemFunction == null) {
-            LOGGER.warn("Unknown function: {}", this.name.location());
+            LOGGER.warn("Unknown function: {}", this.name.identifier());
             return stack;
         }
 

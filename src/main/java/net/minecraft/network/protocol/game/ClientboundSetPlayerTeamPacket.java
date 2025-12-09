@@ -3,7 +3,6 @@ package net.minecraft.network.protocol.game;
 import com.google.common.collect.ImmutableList;
 import java.util.Collection;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,6 +13,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
+import org.jspecify.annotations.Nullable;
 
 public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSetPlayerTeamPacket> STREAM_CODEC = Packet.codec(
@@ -90,8 +90,7 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         return method == 0 || method == 2;
     }
 
-    @Nullable
-    public ClientboundSetPlayerTeamPacket.Action getPlayerAction() {
+    public ClientboundSetPlayerTeamPacket.@Nullable Action getPlayerAction() {
         return switch (this.method) {
             case 0, 3 -> ClientboundSetPlayerTeamPacket.Action.ADD;
             default -> null;
@@ -99,8 +98,7 @@ public class ClientboundSetPlayerTeamPacket implements Packet<ClientGamePacketLi
         };
     }
 
-    @Nullable
-    public ClientboundSetPlayerTeamPacket.Action getTeamAction() {
+    public ClientboundSetPlayerTeamPacket.@Nullable Action getTeamAction() {
         return switch (this.method) {
             case 0 -> ClientboundSetPlayerTeamPacket.Action.ADD;
             case 1 -> ClientboundSetPlayerTeamPacket.Action.REMOVE;

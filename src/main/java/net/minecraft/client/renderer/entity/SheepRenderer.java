@@ -2,17 +2,17 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SheepModel;
+import net.minecraft.client.model.animal.sheep.SheepModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.SheepWoolLayer;
 import net.minecraft.client.renderer.entity.layers.SheepWoolUndercoatLayer;
 import net.minecraft.client.renderer.entity.state.SheepRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 
 @Environment(EnvType.CLIENT)
 public class SheepRenderer extends AgeableMobRenderer<Sheep, SheepRenderState, SheepModel> {
-    private static final ResourceLocation SHEEP_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/sheep/sheep.png");
+    private static final Identifier SHEEP_LOCATION = Identifier.withDefaultNamespace("textures/entity/sheep/sheep.png");
 
     public SheepRenderer(EntityRendererProvider.Context context) {
         super(context, new SheepModel(context.bakeLayer(ModelLayers.SHEEP)), new SheepModel(context.bakeLayer(ModelLayers.SHEEP_BABY)), 0.7F);
@@ -20,7 +20,7 @@ public class SheepRenderer extends AgeableMobRenderer<Sheep, SheepRenderState, S
         this.addLayer(new SheepWoolLayer(this, context.getModelSet()));
     }
 
-    public ResourceLocation getTextureLocation(SheepRenderState sheepRenderState) {
+    public Identifier getTextureLocation(SheepRenderState sheepRenderState) {
         return SHEEP_LOCATION;
     }
 

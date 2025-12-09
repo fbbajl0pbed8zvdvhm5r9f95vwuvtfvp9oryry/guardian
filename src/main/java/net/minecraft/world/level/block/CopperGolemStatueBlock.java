@@ -38,9 +38,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<CopperGolemStatueBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -97,11 +96,6 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
         return SHAPE;
     }
 
-    @Override
-    protected VoxelShape getOcclusionShape(BlockState state) {
-        return Shapes.empty();
-    }
-
     public WeatheringCopper.WeatherState getWeatheringState() {
         return this.weatheringState;
     }
@@ -129,9 +123,8 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
         return pathComputationType == PathComputationType.WATER && state.getFluidState().is(FluidTags.WATER);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new CopperGolemStatueBlockEntity(pos, state);
     }
 

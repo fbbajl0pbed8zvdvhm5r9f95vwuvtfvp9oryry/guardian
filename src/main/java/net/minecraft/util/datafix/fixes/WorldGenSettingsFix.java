@@ -300,13 +300,13 @@ public class WorldGenSettingsFix extends DataFix {
                                         mutableBoolean.setTrue();
                                         switch (string2) {
                                             case "distance":
-                                                mutableInt.setValue(getInt(string3, mutableInt.getValue(), 1));
+                                                mutableInt.setValue(getInt(string3, mutableInt.intValue(), 1));
                                                 return;
                                             case "spread":
-                                                mutableInt2.setValue(getInt(string3, mutableInt2.getValue(), 1));
+                                                mutableInt2.setValue(getInt(string3, mutableInt2.intValue(), 1));
                                                 return;
                                             case "count":
-                                                mutableInt3.setValue(getInt(string3, mutableInt3.getValue(), 1));
+                                                mutableInt3.setValue(getInt(string3, mutableInt3.intValue(), 1));
                                                 return;
                                         }
                                     } else {
@@ -375,11 +375,11 @@ public class WorldGenSettingsFix extends DataFix {
                 generatorOptions.createMap(
                     ImmutableMap.of(
                         generatorOptions.createString("distance"),
-                        generatorOptions.createInt(mutableInt.getValue()),
+                        generatorOptions.createInt(mutableInt.intValue()),
                         generatorOptions.createString("spread"),
-                        generatorOptions.createInt(mutableInt2.getValue()),
+                        generatorOptions.createInt(mutableInt2.intValue()),
                         generatorOptions.createString("count"),
-                        generatorOptions.createInt(mutableInt3.getValue())
+                        generatorOptions.createInt(mutableInt3.intValue())
                     )
                 )
             );

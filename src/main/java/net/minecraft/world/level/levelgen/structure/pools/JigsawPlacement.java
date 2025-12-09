@@ -12,8 +12,8 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.Pools;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SequencedPriorityIterator;
@@ -50,7 +50,7 @@ public class JigsawPlacement {
     public static Optional<Structure.GenerationStub> addPieces(
         Structure.GenerationContext context,
         Holder<StructureTemplatePool> startPool,
-        Optional<ResourceLocation> startJigsawName,
+        Optional<Identifier> startJigsawName,
         int maxDepth,
         BlockPos pos,
         boolean useExpansionHack,
@@ -77,13 +77,13 @@ public class JigsawPlacement {
 
         BlockPos blockPos;
         if (startJigsawName.isPresent()) {
-            ResourceLocation resourceLocation = startJigsawName.get();
-            Optional<BlockPos> optional = getRandomNamedJigsaw(structurePoolElement, resourceLocation, pos, rotation, structureTemplateManager, worldgenRandom);
+            Identifier identifier = startJigsawName.get();
+            Optional<BlockPos> optional = getRandomNamedJigsaw(structurePoolElement, identifier, pos, rotation, structureTemplateManager, worldgenRandom);
             if (optional.isEmpty()) {
                 LOGGER.error(
                     "No starting jigsaw {} found in start pool {}",
-                    resourceLocation,
-                    startPool.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("<unregistered>")
+                    identifier,
+                    startPool.unwrapKey().map(resourceKey -> resourceKey.identifier().toString()).orElse("<unregistered>")
                 );
                 return Optional.empty();
             }
@@ -173,7 +173,7 @@ public class JigsawPlacement {
 
     private static Optional<BlockPos> getRandomNamedJigsaw(
         StructurePoolElement element,
-        ResourceLocation startJigsawName,
+        Identifier startJigsawName,
         BlockPos pos,
         Rotation rotation,
         StructureTemplateManager structureTemplateManager,
@@ -213,7 +213,7 @@ public class JigsawPlacement {
     }
 
     public static boolean generateJigsaw(
-        ServerLevel level, Holder<StructureTemplatePool> startPool, ResourceLocation startJigsawName, int maxDepth, BlockPos pos, boolean keepJigsaws
+        ServerLevel level, Holder<StructureTemplatePool> startPool, Identifier startJigsawName, int maxDepth, BlockPos pos, boolean keepJigsaws
     ) {
         ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         StructureTemplateManager structureTemplateManager = level.getStructureManager();
@@ -318,25 +318,25 @@ public class JigsawPlacement {
                 ResourceKey<StructureTemplatePool> resourceKey = poolAliasLookup.lookup(jigsawBlockInfo.pool());
                 Optional<? extends Holder<StructureTemplatePool>> optional = this.pools.get(resourceKey);
                 if (optional.isEmpty()) {
-                    JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.location());
+                    JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.identifier());
                 } else {
                     Holder<StructureTemplatePool> holder = (Holder<StructureTemplatePool>)optional.get();
                     if (holder.value().size() == 0 && !holder.is(Pools.EMPTY)) {
-                        JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.location());
+                        JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.identifier());
                     } else {
                         Holder<StructureTemplatePool> holder2 = holder.value().getFallback();
                         if (holder2.value().size() == 0 && !holder2.is(Pools.EMPTY)) {
                             JigsawPlacement.LOGGER
                                 .warn(
                                     "Empty or non-existent fallback pool: {}",
-                                    holder2.unwrapKey().map(key -> key.location().toString()).orElse("<unregistered>")
+                                    holder2.unwrapKey().map(key -> key.identifier().toString()).orElse("<unregistered>")
                                 );
                         } else {
                             boolean bl2 = boundingBox.isInside(blockPos3);
                             MutableObject<VoxelShape> mutableObject2;
                             if (bl2) {
                                 mutableObject2 = mutableObject;
-                                if (mutableObject.getValue() == null) {
+                                if (mutableObject.get() == null) {
                                     mutableObject.setValue(Shapes.create(AABB.of(boundingBox)));
                                 }
                             } else {
@@ -426,12 +426,10 @@ public class JigsawPlacement {
                                             }
 
                                             if (!Shapes.joinIsNotEmpty(
-                                                mutableObject2.getValue(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND
+                                                mutableObject2.get(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND
                                             )) {
                                                 mutableObject2.setValue(
-                                                    Shapes.joinUnoptimized(
-                                                        mutableObject2.getValue(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST
-                                                    )
+                                                    Shapes.joinUnoptimized(mutableObject2.get(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST)
                                                 );
                                                 int v = piece.getGroundLevelDelta();
                                                 int w;

@@ -4,36 +4,35 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Material {
     public static final Comparator<Material> COMPARATOR = Comparator.comparing(Material::atlasLocation).thenComparing(Material::texture);
-    private final ResourceLocation atlasLocation;
-    private final ResourceLocation texture;
-    @Nullable
-    private RenderType renderType;
+    private final Identifier atlasLocation;
+    private final Identifier texture;
+    private @Nullable RenderType renderType;
 
-    public Material(ResourceLocation atlasLocation, ResourceLocation texture) {
+    public Material(Identifier atlasLocation, Identifier texture) {
         this.atlasLocation = atlasLocation;
         this.texture = texture;
     }
 
-    public ResourceLocation atlasLocation() {
+    public Identifier atlasLocation() {
         return this.atlasLocation;
     }
 
-    public ResourceLocation texture() {
+    public Identifier texture() {
         return this.texture;
     }
 
-    public RenderType renderType(Function<ResourceLocation, RenderType> renderTypeGetter) {
+    public RenderType renderType(Function<Identifier, RenderType> renderTypeGetter) {
         if (this.renderType == null) {
             this.renderType = renderTypeGetter.apply(this.atlasLocation);
         }
@@ -41,12 +40,12 @@ public class Material {
         return this.renderType;
     }
 
-    public VertexConsumer buffer(MaterialSet materials, MultiBufferSource bufferSource, Function<ResourceLocation, RenderType> renderTypeGetter) {
+    public VertexConsumer buffer(MaterialSet materials, MultiBufferSource bufferSource, Function<Identifier, RenderType> renderTypeGetter) {
         return materials.get(this).wrap(bufferSource.getBuffer(this.renderType(renderTypeGetter)));
     }
 
     public VertexConsumer buffer(
-        MaterialSet materials, MultiBufferSource bufferSource, Function<ResourceLocation, RenderType> renderTypeGetter, boolean isItem, boolean glint
+        MaterialSet materials, MultiBufferSource bufferSource, Function<Identifier, RenderType> renderTypeGetter, boolean isItem, boolean glint
     ) {
         return materials.get(this).wrap(ItemRenderer.getFoilBuffer(bufferSource, this.renderType(renderTypeGetter), isItem, glint));
     }

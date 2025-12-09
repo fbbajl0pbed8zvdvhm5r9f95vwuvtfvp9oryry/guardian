@@ -2,23 +2,23 @@ package net.minecraft.client.gui.components;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
-public record WidgetSprites(ResourceLocation enabled, ResourceLocation disabled, ResourceLocation enabledFocused, ResourceLocation disabledFocused) {
-    public WidgetSprites(ResourceLocation sprite) {
+public record WidgetSprites(Identifier enabled, Identifier disabled, Identifier enabledFocused, Identifier disabledFocused) {
+    public WidgetSprites(Identifier sprite) {
         this(sprite, sprite, sprite, sprite);
     }
 
-    public WidgetSprites(ResourceLocation enabled, ResourceLocation disabled) {
-        this(enabled, enabled, disabled, disabled);
+    public WidgetSprites(Identifier unfocused, Identifier focused) {
+        this(unfocused, unfocused, focused, focused);
     }
 
-    public WidgetSprites(ResourceLocation enabled, ResourceLocation disabled, ResourceLocation enabledFocused) {
-        this(enabled, disabled, enabledFocused, disabled);
+    public WidgetSprites(Identifier enabled, Identifier disabled, Identifier focused) {
+        this(enabled, disabled, focused, disabled);
     }
 
-    public ResourceLocation get(boolean enabled, boolean focused) {
+    public Identifier get(boolean enabled, boolean focused) {
         if (enabled) {
             return focused ? this.enabledFocused : this.enabled;
         } else {

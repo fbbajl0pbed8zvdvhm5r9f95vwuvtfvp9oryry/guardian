@@ -5,7 +5,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,12 +20,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
+import org.jspecify.annotations.Nullable;
 
 public class DebugConfigCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("debugconfig")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.literal("config")
                         .then(
@@ -89,8 +89,7 @@ public class DebugConfigCommand {
         return 1;
     }
 
-    @Nullable
-    private static ServerConfigurationPacketListenerImpl findConfigPlayer(MinecraftServer server, UUID target) {
+    private static @Nullable ServerConfigurationPacketListenerImpl findConfigPlayer(MinecraftServer server, UUID target) {
         for (Connection connection : server.getConnection().getConnections()) {
             if (connection.getPacketListener() instanceof ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl
                 && serverConfigurationPacketListenerImpl.getOwner().id().equals(target)) {

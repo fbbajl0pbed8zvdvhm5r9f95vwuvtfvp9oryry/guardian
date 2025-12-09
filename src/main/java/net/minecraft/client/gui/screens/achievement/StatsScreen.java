@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -38,7 +37,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatType;
 import net.minecraft.stats.Stats;
@@ -49,14 +48,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class StatsScreen extends Screen {
     private static final Component TITLE = Component.translatable("gui.stats");
-    static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
-    static final ResourceLocation HEADER_SPRITE = ResourceLocation.withDefaultNamespace("statistics/header");
-    static final ResourceLocation SORT_UP_SPRITE = ResourceLocation.withDefaultNamespace("statistics/sort_up");
-    static final ResourceLocation SORT_DOWN_SPRITE = ResourceLocation.withDefaultNamespace("statistics/sort_down");
+    static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
+    static final Identifier HEADER_SPRITE = Identifier.withDefaultNamespace("statistics/header");
+    static final Identifier SORT_UP_SPRITE = Identifier.withDefaultNamespace("statistics/sort_up");
+    static final Identifier SORT_DOWN_SPRITE = Identifier.withDefaultNamespace("statistics/sort_down");
     private static final Component PENDING_TEXT = Component.translatable("multiplayer.downloadingStats");
     static final Component NO_VALUE_DISPLAY = Component.translatable("stats.none");
     private static final Component GENERAL_BUTTON = Component.translatable("stat.generalButton");
@@ -68,8 +68,7 @@ public class StatsScreen extends Screen {
     private final TabManager tabManager = new TabManager(guiEventListener -> {
         AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
     }, guiEventListener -> this.removeWidget(guiEventListener));
-    @Nullable
-    private TabNavigationBar tabNavigationBar;
+    private @Nullable TabNavigationBar tabNavigationBar;
     final StatsCounter stats;
     /**
      * When true, the game will be paused when the gui is shown
@@ -182,7 +181,7 @@ public class StatsScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    static String getTranslationKey(Stat<ResourceLocation> stat) {
+    static String getTranslationKey(Stat<Identifier> stat) {
         return "stat." + stat.getValue().toString().replace(':', '.');
     }
 
@@ -190,10 +189,10 @@ public class StatsScreen extends Screen {
     class GeneralStatisticsList extends ObjectSelectionList<StatsScreen.GeneralStatisticsList.Entry> {
         public GeneralStatisticsList(final Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.layout.getContentHeight(), 33, 14);
-            ObjectArrayList<Stat<ResourceLocation>> objectArrayList = new ObjectArrayList<>(Stats.CUSTOM.iterator());
+            ObjectArrayList<Stat<Identifier>> objectArrayList = new ObjectArrayList<>(Stats.CUSTOM.iterator());
             objectArrayList.sort(Comparator.comparing(statx -> I18n.get(StatsScreen.getTranslationKey(statx))));
 
-            for (Stat<ResourceLocation> stat : objectArrayList) {
+            for (Stat<Identifier> stat : objectArrayList) {
                 this.addEntry(new StatsScreen.GeneralStatisticsList.Entry(stat));
             }
         }
@@ -213,10 +212,10 @@ public class StatsScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         class Entry extends ObjectSelectionList.Entry<StatsScreen.GeneralStatisticsList.Entry> {
-            private final Stat<ResourceLocation> stat;
+            private final Stat<Identifier> stat;
             private final Component statDisplay;
 
-            Entry(final Stat<ResourceLocation> stat) {
+            Entry(final Stat<Identifier> stat) {
                 this.stat = stat;
                 this.statDisplay = Component.translatable(StatsScreen.getTranslationKey(stat));
             }
@@ -255,8 +254,7 @@ public class StatsScreen extends Screen {
         protected final List<StatType<Block>> blockColumns;
         protected final List<StatType<Item>> itemColumns;
         protected final Comparator<StatsScreen.ItemStatisticsList.ItemRow> itemStatSorter = new StatsScreen.ItemStatisticsList.ItemRowComparator();
-        @Nullable
-        protected StatType<?> sortColumn;
+        protected @Nullable StatType<?> sortColumn;
         protected int sortOrder;
 
         public ItemStatisticsList(final Minecraft minecraft) {
@@ -375,12 +373,12 @@ public class StatsScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         class HeaderEntry extends StatsScreen.ItemStatisticsList.Entry {
-            private static final ResourceLocation BLOCK_MINED_SPRITE = ResourceLocation.withDefaultNamespace("statistics/block_mined");
-            private static final ResourceLocation ITEM_BROKEN_SPRITE = ResourceLocation.withDefaultNamespace("statistics/item_broken");
-            private static final ResourceLocation ITEM_CRAFTED_SPRITE = ResourceLocation.withDefaultNamespace("statistics/item_crafted");
-            private static final ResourceLocation ITEM_USED_SPRITE = ResourceLocation.withDefaultNamespace("statistics/item_used");
-            private static final ResourceLocation ITEM_PICKED_UP_SPRITE = ResourceLocation.withDefaultNamespace("statistics/item_picked_up");
-            private static final ResourceLocation ITEM_DROPPED_SPRITE = ResourceLocation.withDefaultNamespace("statistics/item_dropped");
+            private static final Identifier BLOCK_MINED_SPRITE = Identifier.withDefaultNamespace("statistics/block_mined");
+            private static final Identifier ITEM_BROKEN_SPRITE = Identifier.withDefaultNamespace("statistics/item_broken");
+            private static final Identifier ITEM_CRAFTED_SPRITE = Identifier.withDefaultNamespace("statistics/item_crafted");
+            private static final Identifier ITEM_USED_SPRITE = Identifier.withDefaultNamespace("statistics/item_used");
+            private static final Identifier ITEM_PICKED_UP_SPRITE = Identifier.withDefaultNamespace("statistics/item_picked_up");
+            private static final Identifier ITEM_DROPPED_SPRITE = Identifier.withDefaultNamespace("statistics/item_dropped");
             private final StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton blockMined;
             private final StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton itemBroken;
             private final StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton itemCrafted;
@@ -415,8 +413,8 @@ public class StatsScreen extends Screen {
                 this.itemDropped.render(guiGraphics, mouseX, mouseY, partialTick);
                 if (ItemStatisticsList.this.sortColumn != null) {
                     int i = ItemStatisticsList.this.getColumnX(ItemStatisticsList.this.getColumnIndex(ItemStatisticsList.this.sortColumn)) - 36;
-                    ResourceLocation resourceLocation = ItemStatisticsList.this.sortOrder == 1 ? StatsScreen.SORT_UP_SPRITE : StatsScreen.SORT_DOWN_SPRITE;
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getContentX() + i, this.getContentY() + 1, 18, 18);
+                    Identifier identifier = ItemStatisticsList.this.sortOrder == 1 ? StatsScreen.SORT_UP_SPRITE : StatsScreen.SORT_DOWN_SPRITE;
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, this.getContentX() + i, this.getContentY() + 1, 18, 18);
                 }
             }
 
@@ -432,9 +430,9 @@ public class StatsScreen extends Screen {
 
             @Environment(EnvType.CLIENT)
             class StatSortButton extends ImageButton {
-                private final ResourceLocation sprite;
+                private final Identifier sprite;
 
-                StatSortButton(final int column, final ResourceLocation sprite) {
+                StatSortButton(final int column, final Identifier sprite) {
                     super(
                         18,
                         18,
@@ -447,9 +445,9 @@ public class StatsScreen extends Screen {
                 }
 
                 @Override
-                public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-                    ResourceLocation resourceLocation = this.sprites.get(this.isActive(), this.isHoveredOrFocused());
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
+                public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+                    Identifier identifier = this.sprites.get(this.isActive(), this.isHoveredOrFocused());
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX(), this.getY(), this.width, this.height);
                 }
             }

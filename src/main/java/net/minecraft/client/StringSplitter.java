@@ -6,7 +6,6 @@ import java.util.ListIterator;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.FormattedText;
@@ -16,7 +15,7 @@ import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.StringDecomposer;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
-import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class StringSplitter {
@@ -80,41 +79,6 @@ public class StringSplitter {
             return true;
         });
         return content.substring(mutableInt.intValue());
-    }
-
-    public int formattedIndexByWidth(String content, int maxWidth, Style style) {
-        StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(maxWidth);
-        StringDecomposer.iterateFormatted(content, style, widthLimitedCharSink);
-        return widthLimitedCharSink.getPosition();
-    }
-
-    @Nullable
-    public Style componentStyleAtWidth(FormattedText content, int maxWidth) {
-        StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(maxWidth);
-        return content.<Style>visit(
-                (style, contentx) -> StringDecomposer.iterateFormatted(contentx, style, widthLimitedCharSink) ? Optional.empty() : Optional.of(style),
-                Style.EMPTY
-            )
-            .orElse(null);
-    }
-
-    @Nullable
-    public Style componentStyleAtWidth(FormattedCharSequence content, int maxWidth) {
-        StringSplitter.WidthLimitedCharSink widthLimitedCharSink = new StringSplitter.WidthLimitedCharSink(maxWidth);
-        MutableObject<Style> mutableObject = new MutableObject<>();
-        content.accept((maxWidthx, style, codePoint) -> {
-            if (!widthLimitedCharSink.accept(maxWidthx, style, codePoint)) {
-                mutableObject.setValue(style);
-                return false;
-            } else {
-                return true;
-            }
-        });
-        return mutableObject.getValue();
-    }
-
-    public String formattedHeadByWidth(String content, int maxWidth, Style style) {
-        return content.substring(0, this.formattedIndexByWidth(content, maxWidth, style));
     }
 
     public FormattedText headByWidth(FormattedText content, int maxWidth, Style style) {
@@ -214,27 +178,21 @@ public class StringSplitter {
 
     public List<FormattedText> splitLines(String content, int maxWidth, Style style) {
         List<FormattedText> list = Lists.newArrayList();
-        this.splitLines(content, maxWidth, style, false, (stylex, begin, end) -> list.add(FormattedText.of(content.substring(begin, end), stylex)));
+        this.splitLines(content, maxWidth, style, false, (stylex, i, j) -> list.add(FormattedText.of(content.substring(i, j), stylex)));
         return list;
     }
 
     public List<FormattedText> splitLines(FormattedText content, int maxWidth, Style style) {
         List<FormattedText> list = Lists.newArrayList();
-        this.splitLines(content, maxWidth, style, (text, value) -> list.add(text));
-        return list;
-    }
-
-    public List<FormattedText> splitLines(FormattedText content, int maxWidth, Style style, FormattedText prefix) {
-        List<FormattedText> list = Lists.newArrayList();
-        this.splitLines(content, maxWidth, style, (message, prefixx) -> list.add(prefixx ? FormattedText.composite(prefix, message) : message));
+        this.splitLines(content, maxWidth, style, (formattedText, boolean_) -> list.add(formattedText));
         return list;
     }
 
     public void splitLines(FormattedText content, int maxWidth, Style style, BiConsumer<FormattedText, Boolean> splitifier) {
         List<StringSplitter.LineComponent> list = Lists.newArrayList();
-        content.visit((stylex, contentx) -> {
-            if (!contentx.isEmpty()) {
-                list.add(new StringSplitter.LineComponent(contentx, stylex));
+        content.visit((stylex, string) -> {
+            if (!string.isEmpty()) {
+                list.add(new StringSplitter.LineComponent(string, stylex));
             }
 
             return Optional.empty();
@@ -336,8 +294,7 @@ public class StringSplitter {
             return componentCollector.getResultOrEmpty();
         }
 
-        @Nullable
-        public FormattedText getRemainder() {
+        public @Nullable FormattedText getRemainder() {
             ComponentCollector componentCollector = new ComponentCollector();
             this.parts.forEach(componentCollector::append);
             this.parts.clear();

@@ -4,9 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -30,6 +28,7 @@ import net.minecraft.server.dialog.input.InputControl;
 import net.minecraft.server.dialog.input.NumberRangeInput;
 import net.minecraft.server.dialog.input.SingleOptionInput;
 import net.minecraft.server.dialog.input.TextInput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -41,8 +40,7 @@ public class InputControlHandlers {
         HANDLERS.put(mapCodec, inputControlHandler);
     }
 
-    @Nullable
-    private static <T extends InputControl> InputControlHandler<T> get(T inputControl) {
+    private static <T extends InputControl> @Nullable InputControlHandler<T> get(T inputControl) {
         return (InputControlHandler<T>)HANDLERS.get(inputControl.mapCodec());
     }
 
@@ -147,14 +145,10 @@ public class InputControlHandlers {
     @Environment(EnvType.CLIENT)
     static class SingleOptionHandler implements InputControlHandler<SingleOptionInput> {
         public void addControl(SingleOptionInput singleOptionInput, Screen screen, InputControlHandler.Output output) {
-            CycleButton.Builder<SingleOptionInput.Entry> builder = CycleButton.builder(SingleOptionInput.Entry::displayOrDefault)
+            SingleOptionInput.Entry entry = singleOptionInput.initial().orElse(singleOptionInput.entries().getFirst());
+            CycleButton.Builder<SingleOptionInput.Entry> builder = CycleButton.builder(SingleOptionInput.Entry::displayOrDefault, entry)
                 .withValues(singleOptionInput.entries())
-                .displayOnlyValue(!singleOptionInput.labelVisible());
-            Optional<SingleOptionInput.Entry> optional = singleOptionInput.initial();
-            if (optional.isPresent()) {
-                builder = builder.withInitialValue(optional.get());
-            }
-
+                .displayState(!singleOptionInput.labelVisible() ? CycleButton.DisplayState.VALUE : CycleButton.DisplayState.NAME_AND_VALUE);
             CycleButton<SingleOptionInput.Entry> cycleButton = builder.create(0, 0, singleOptionInput.width(), 20, singleOptionInput.label());
             output.accept(cycleButton, Action.ValueGetter.of(() -> cycleButton.getValue().id()));
         }

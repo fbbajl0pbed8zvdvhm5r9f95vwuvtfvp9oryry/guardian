@@ -18,6 +18,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.level.WorldDataConfiguration;
 import org.slf4j.Logger;
@@ -58,7 +59,7 @@ public class WorldLoader {
                     list,
                     worldDataConfiguration.enabledFeatures(),
                     initConfig.commandSelection(),
-                    initConfig.functionCompilationLevel(),
+                    initConfig.functionCompilationPermissions(),
                     backgroundExecutor,
                     gameExecutor
                 )
@@ -84,7 +85,7 @@ public class WorldLoader {
     public record DataLoadOutput<D>(D cookie, RegistryAccess.Frozen finalDimensions) {
     }
 
-    public record InitConfig(WorldLoader.PackConfig packConfig, Commands.CommandSelection commandSelection, int functionCompilationLevel) {
+    public record InitConfig(WorldLoader.PackConfig packConfig, Commands.CommandSelection commandSelection, PermissionSet functionCompilationPermissions) {
     }
 
     public record PackConfig(PackRepository packRepository, WorldDataConfiguration initialDataConfig, boolean safeMode, boolean initMode) {

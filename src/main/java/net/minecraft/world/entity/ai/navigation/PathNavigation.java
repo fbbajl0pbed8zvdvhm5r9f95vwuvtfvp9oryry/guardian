@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PathNavigation {
     private static final int MAX_TIME_RECOMPUTE = 20;
@@ -36,8 +36,7 @@ public abstract class PathNavigation {
     private static final float STUCK_THRESHOLD_DISTANCE_FACTOR = 0.25F;
     protected final Mob mob;
     protected final Level level;
-    @Nullable
-    protected Path path;
+    protected @Nullable Path path;
     protected double speedModifier;
     protected int tick;
     protected int lastStuckCheck;
@@ -53,8 +52,7 @@ public abstract class PathNavigation {
     protected boolean hasDelayedRecomputation;
     protected long timeLastRecompute;
     protected NodeEvaluator nodeEvaluator;
-    @Nullable
-    private BlockPos targetPos;
+    private @Nullable BlockPos targetPos;
     /**
      * Distance in which a path point counts as target-reaching
      */
@@ -96,8 +94,7 @@ public abstract class PathNavigation {
         this.maxVisitedNodesMultiplier = multiplier;
     }
 
-    @Nullable
-    public BlockPos getTargetPos() {
+    public @Nullable BlockPos getTargetPos() {
         return this.targetPos;
     }
 
@@ -126,55 +123,47 @@ public abstract class PathNavigation {
     /**
      * Returns path to given BlockPos
      */
-    @Nullable
-    public final Path createPath(double x, double y, double z, int accuracy) {
+    public final @Nullable Path createPath(double x, double y, double z, int accuracy) {
         return this.createPath(BlockPos.containing(x, y, z), accuracy);
     }
 
     /**
      * Returns a path to one of the elements of the stream or null
      */
-    @Nullable
-    public Path createPath(Stream<BlockPos> targets, int accuracy) {
+    public @Nullable Path createPath(Stream<BlockPos> targets, int accuracy) {
         return this.createPath(targets.collect(Collectors.toSet()), 8, false, accuracy);
     }
 
-    @Nullable
-    public Path createPath(Set<BlockPos> positions, int distance) {
+    public @Nullable Path createPath(Set<BlockPos> positions, int distance) {
         return this.createPath(positions, 8, false, distance);
     }
 
     /**
      * Returns path to given BlockPos
      */
-    @Nullable
-    public Path createPath(BlockPos pos, int accuracy) {
+    public @Nullable Path createPath(BlockPos pos, int accuracy) {
         return this.createPath(ImmutableSet.of(pos), 8, false, accuracy);
     }
 
-    @Nullable
-    public Path createPath(BlockPos pos, int regionOffset, int accuracy) {
+    public @Nullable Path createPath(BlockPos pos, int regionOffset, int accuracy) {
         return this.createPath(ImmutableSet.of(pos), 8, false, regionOffset, accuracy);
     }
 
     /**
      * Returns a path to the given entity or null
      */
-    @Nullable
-    public Path createPath(Entity entity, int accuracy) {
+    public @Nullable Path createPath(Entity entity, int accuracy) {
         return this.createPath(ImmutableSet.of(entity.blockPosition()), 16, true, accuracy);
     }
 
     /**
      * Returns a path to one of the given targets or null
      */
-    @Nullable
-    protected Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy) {
+    protected @Nullable Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy) {
         return this.createPath(targets, regionOffset, offsetUpward, accuracy, this.getMaxPathLength());
     }
 
-    @Nullable
-    protected Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy, float followRange) {
+    protected @Nullable Path createPath(Set<BlockPos> targets, int regionOffset, boolean offsetUpward, int accuracy, float followRange) {
         if (targets.isEmpty()) {
             return null;
         }
@@ -258,8 +247,7 @@ public abstract class PathNavigation {
     /**
      * Gets the actively used {@link net.minecraft.world.level.pathfinder.Path}.
      */
-    @Nullable
-    public Path getPath() {
+    public @Nullable Path getPath() {
         return this.path;
     }
 

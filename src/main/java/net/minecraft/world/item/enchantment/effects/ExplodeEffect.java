@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -24,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.SimpleExplosionDamageCalculator;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public record ExplodeEffect(
     boolean attributeToUser,
@@ -82,8 +82,7 @@ public record ExplodeEffect(
         );
     }
 
-    @Nullable
-    private DamageSource getDamageSource(Entity entity, Vec3 pos) {
+    private @Nullable DamageSource getDamageSource(Entity entity, Vec3 pos) {
         if (this.damageType.isEmpty()) {
             return null;
         } else {

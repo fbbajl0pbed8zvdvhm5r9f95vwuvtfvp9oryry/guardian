@@ -3,7 +3,6 @@ package net.minecraft.server.level;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -17,13 +16,14 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CollisionGetter;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class PlayerSpawnFinder {
     private static final EntityDimensions PLAYER_DIMENSIONS = EntityType.PLAYER.getDimensions();
@@ -49,7 +49,7 @@ public class PlayerSpawnFinder {
 
     public static CompletableFuture<Vec3> findSpawn(ServerLevel level, BlockPos pos) {
         if (level.dimensionType().hasSkyLight() && level.getServer().getWorldData().getGameType() != GameType.ADVENTURE) {
-            int i = Math.max(0, level.getGameRules().getInt(GameRules.RULE_SPAWN_RADIUS));
+            int i = Math.max(0, level.getGameRules().get(GameRules.RESPAWN_RADIUS));
             int j = Mth.floor(level.getWorldBorder().getDistanceToBorder(pos.getX(), pos.getZ()));
             if (j < i) {
                 i = j;
@@ -124,8 +124,8 @@ public class PlayerSpawnFinder {
                         } else {
                             this.scheduleNext();
                         }
-                    } catch (Exception exception) {
-                        throwable = exception;
+                    } catch (Throwable throwable2) {
+                        throwable = throwable2;
                     }
                 }
 
@@ -142,8 +142,7 @@ public class PlayerSpawnFinder {
         }
     }
 
-    @Nullable
-    protected static BlockPos getOverworldRespawnPos(ServerLevel level, int x, int z) {
+    protected static @Nullable BlockPos getOverworldRespawnPos(ServerLevel level, int x, int z) {
         boolean bl = level.dimensionType().hasCeiling();
         LevelChunk levelChunk = level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
         int i = bl ? level.getChunkSource().getGenerator().getSpawnHeight(level) : levelChunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15);
@@ -173,8 +172,7 @@ public class PlayerSpawnFinder {
         return null;
     }
 
-    @Nullable
-    public static BlockPos getSpawnPosInChunk(ServerLevel level, ChunkPos chunkPos) {
+    public static @Nullable BlockPos getSpawnPosInChunk(ServerLevel level, ChunkPos chunkPos) {
         if (SharedConstants.debugVoidTerrain(chunkPos)) {
             return null;
         }

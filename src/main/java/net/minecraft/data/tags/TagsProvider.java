@@ -11,18 +11,18 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagEntry;
 import net.minecraft.tags.TagFile;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Util;
 
 public abstract class TagsProvider<T> implements DataProvider {
     protected final PackOutput.PathProvider pathProvider;
@@ -30,7 +30,7 @@ public abstract class TagsProvider<T> implements DataProvider {
     private final CompletableFuture<Void> contentsDone = new CompletableFuture<>();
     private final CompletableFuture<TagsProvider.TagLookup<T>> parentProvider;
     protected final ResourceKey<? extends Registry<T>> registryKey;
-    private final Map<ResourceLocation, TagBuilder> builders = Maps.newLinkedHashMap();
+    private final Map<Identifier, TagBuilder> builders = Maps.newLinkedHashMap();
 
     protected TagsProvider(PackOutput output, ResourceKey<? extends Registry<T>> registryKey, CompletableFuture<HolderLookup.Provider> lookupProvider) {
         this(output, registryKey, lookupProvider, CompletableFuture.completedFuture(TagsProvider.TagLookup.empty()));
@@ -50,7 +50,7 @@ public abstract class TagsProvider<T> implements DataProvider {
 
     @Override
     public final String getName() {
-        return "Tags for " + this.registryKey.location();
+        return "Tags for " + this.registryKey.identifier();
     }
 
     protected abstract void addTags(HolderLookup.Provider provider);
@@ -71,17 +71,16 @@ public abstract class TagsProvider<T> implements DataProvider {
             .thenCompose(
                 combinedData -> {
                     HolderLookup.RegistryLookup<T> registryLookup = combinedData.contents.lookupOrThrow(this.registryKey);
-                    Predicate<ResourceLocation> predicate = resourceLocation -> registryLookup.get(ResourceKey.create(this.registryKey, resourceLocation))
-                        .isPresent();
-                    Predicate<ResourceLocation> predicate2 = resourceLocation -> this.builders.containsKey(resourceLocation)
-                        || combinedData.parent.contains(TagKey.create(this.registryKey, resourceLocation));
+                    Predicate<Identifier> predicate = identifier -> registryLookup.get(ResourceKey.create(this.registryKey, identifier)).isPresent();
+                    Predicate<Identifier> predicate2 = identifier -> this.builders.containsKey(identifier)
+                        || combinedData.parent.contains(TagKey.create(this.registryKey, identifier));
                     return CompletableFuture.allOf(
                         this.builders
                             .entrySet()
                             .stream()
                             .map(
                                 entry -> {
-                                    ResourceLocation resourceLocation = entry.getKey();
+                                    Identifier identifier = entry.getKey();
                                     TagBuilder tagBuilder = entry.getValue();
                                     List<TagEntry> list = tagBuilder.build();
                                     List<TagEntry> list2 = list.stream().filter(tagEntry -> !tagEntry.verifyIfPresent(predicate, predicate2)).toList();
@@ -90,13 +89,13 @@ public abstract class TagsProvider<T> implements DataProvider {
                                             String.format(
                                                 Locale.ROOT,
                                                 "Couldn't define tag %s as it is missing following references: %s",
-                                                resourceLocation,
+                                                identifier,
                                                 list2.stream().map(Objects::toString).collect(Collectors.joining(","))
                                             )
                                         );
                                     }
 
-                                    Path path = this.pathProvider.json(resourceLocation);
+                                    Path path = this.pathProvider.json(identifier);
                                     return DataProvider.saveStable(output, combinedData.contents, TagFile.CODEC, new TagFile(list, false), path);
                                 }
                             )
@@ -107,7 +106,7 @@ public abstract class TagsProvider<T> implements DataProvider {
     }
 
     protected TagBuilder getOrCreateRawBuilder(TagKey<T> tag) {
-        return this.builders.computeIfAbsent(tag.location(), resourceLocation -> TagBuilder.create());
+        return this.builders.computeIfAbsent(tag.location(), identifier -> TagBuilder.create());
     }
 
     public CompletableFuture<TagsProvider.TagLookup<T>> contentsGetter() {

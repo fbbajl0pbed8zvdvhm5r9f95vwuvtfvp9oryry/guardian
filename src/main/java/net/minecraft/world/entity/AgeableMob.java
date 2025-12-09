@@ -1,18 +1,18 @@
 package net.minecraft.world.entity;
 
 import com.google.common.annotations.VisibleForTesting;
-import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
 
 public abstract class AgeableMob extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(AgeableMob.class, EntityDataSerializers.BOOLEAN);
@@ -28,9 +28,8 @@ public abstract class AgeableMob extends PathfinderMob {
         super(entityType, level);
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         if (spawnGroupData == null) {
@@ -48,8 +47,7 @@ public abstract class AgeableMob extends PathfinderMob {
         return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
-    @Nullable
-    public abstract AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent);
+    public abstract @Nullable AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent);
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

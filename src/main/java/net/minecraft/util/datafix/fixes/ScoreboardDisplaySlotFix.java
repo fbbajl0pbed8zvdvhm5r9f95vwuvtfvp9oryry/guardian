@@ -9,7 +9,7 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import java.util.Map;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class ScoreboardDisplaySlotFix extends DataFix {
     private static final Map<String, String> SLOT_RENAMES = ImmutableMap.<String, String>builder()
@@ -38,8 +38,7 @@ public class ScoreboardDisplaySlotFix extends DataFix {
         super(outputSchema, false);
     }
 
-    @Nullable
-    private static String rename(String oldName) {
+    private static @Nullable String rename(String oldName) {
         return SLOT_RENAMES.get(oldName);
     }
 

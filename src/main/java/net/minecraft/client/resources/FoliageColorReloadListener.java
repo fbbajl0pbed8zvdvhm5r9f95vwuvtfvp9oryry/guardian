@@ -3,7 +3,7 @@ package net.minecraft.client.resources;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -11,7 +11,7 @@ import net.minecraft.world.level.FoliageColor;
 
 @Environment(EnvType.CLIENT)
 public class FoliageColorReloadListener extends SimplePreparableReloadListener<int[]> {
-    private static final ResourceLocation LOCATION = ResourceLocation.withDefaultNamespace("textures/colormap/foliage.png");
+    private static final Identifier LOCATION = Identifier.withDefaultNamespace("textures/colormap/foliage.png");
 
     /**
      * Performs any reloading that can be done off-thread, such as file IO

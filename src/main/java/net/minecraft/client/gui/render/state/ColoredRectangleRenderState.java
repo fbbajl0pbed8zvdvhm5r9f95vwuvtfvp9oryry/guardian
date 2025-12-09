@@ -2,18 +2,18 @@ package net.minecraft.client.gui.render.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ColoredRectangleRenderState(
     RenderPipeline pipeline,
     TextureSetup textureSetup,
-    Matrix3x2f pose,
+    Matrix3x2fc pose,
     int x0,
     int y0,
     int x1,
@@ -26,7 +26,7 @@ public record ColoredRectangleRenderState(
     public ColoredRectangleRenderState(
         RenderPipeline pipeline,
         TextureSetup textureSetup,
-        Matrix3x2f pose,
+        Matrix3x2fc pose,
         int x0,
         int y0,
         int x1,
@@ -46,8 +46,7 @@ public record ColoredRectangleRenderState(
         consumer.addVertexWith2DPose(this.pose(), this.x1(), this.y0()).setColor(this.col1());
     }
 
-    @Nullable
-    private static ScreenRectangle getBounds(int x0, int y0, int x1, int y1, Matrix3x2f pose, @Nullable ScreenRectangle scissorArea) {
+    private static @Nullable ScreenRectangle getBounds(int x0, int y0, int x1, int y1, Matrix3x2fc pose, @Nullable ScreenRectangle scissorArea) {
         ScreenRectangle screenRectangle = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
         return scissorArea != null ? scissorArea.intersection(screenRectangle) : screenRectangle;
     }

@@ -16,14 +16,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -33,19 +33,16 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     public static final Component WORLD_CLOSED_COMPONENT = Component.translatable("mco.play.button.realm.closed");
     @SerializedName("id")
     public long id = -1L;
-    @Nullable
     @SerializedName("remoteSubscriptionId")
-    public String remoteSubscriptionId;
-    @Nullable
+    public @Nullable String remoteSubscriptionId;
     @SerializedName("name")
-    public String name;
+    public @Nullable String name;
     @SerializedName("motd")
     public String motd = "";
     @SerializedName("state")
     public RealmsServer.State state = RealmsServer.State.CLOSED;
-    @Nullable
     @SerializedName("owner")
-    public String owner;
+    public @Nullable String owner;
     @SerializedName("ownerUUID")
     @JsonAdapter(UUIDTypeAdapter.class)
     public UUID ownerUUID = Util.NIL_UUID;
@@ -69,38 +66,32 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     public int gameMode = -1;
     @SerializedName("activeSlot")
     public int activeSlot = -1;
-    @Nullable
     @SerializedName("minigameName")
-    public String minigameName;
+    public @Nullable String minigameName;
     @SerializedName("minigameId")
     public int minigameId = -1;
-    @Nullable
     @SerializedName("minigameImage")
-    public String minigameImage;
+    public @Nullable String minigameImage;
     @SerializedName("parentWorldId")
     public long parentRealmId = -1L;
-    @Nullable
     @SerializedName("parentWorldName")
-    public String parentWorldName;
+    public @Nullable String parentWorldName;
     @SerializedName("activeVersion")
     public String activeVersion = "";
     @SerializedName("compatibility")
     public RealmsServer.Compatibility compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
-    @Nullable
     @SerializedName("regionSelectionPreference")
-    public RegionSelectionPreferenceDto regionSelectionPreference;
+    public @Nullable RegionSelectionPreferenceDto regionSelectionPreference;
 
     public String getDescription() {
         return this.motd;
     }
 
-    @Nullable
-    public String getName() {
+    public @Nullable String getName() {
         return this.name;
     }
 
-    @Nullable
-    public String getMinigameName() {
+    public @Nullable String getMinigameName() {
         return this.minigameName;
     }
 
@@ -123,7 +114,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
                 return realmsServer;
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse McoServer: {}", exception.getMessage());
+            LOGGER.error("Could not parse McoServer", exception);
             return new RealmsServer();
         }
     }
@@ -165,8 +156,8 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         server.players
             .sort(
                 (playerInfo, playerInfo2) -> ComparisonChain.start()
-                    .compareFalseFirst(playerInfo2.getAccepted(), playerInfo.getAccepted())
-                    .compare(playerInfo.getName().toLowerCase(Locale.ROOT), playerInfo2.getName().toLowerCase(Locale.ROOT))
+                    .compareFalseFirst(playerInfo2.accepted, playerInfo.accepted)
+                    .compare(playerInfo.name.toLowerCase(Locale.ROOT), playerInfo2.name.toLowerCase(Locale.ROOT))
                     .result()
             );
     }
@@ -241,7 +232,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
             .isEquals();
     }
 
-    public RealmsServer clone() {
+    public RealmsServer copy() {
         RealmsServer realmsServer = new RealmsServer();
         realmsServer.id = this.id;
         realmsServer.remoteSubscriptionId = this.remoteSubscriptionId;
@@ -250,7 +241,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         realmsServer.state = this.state;
         realmsServer.owner = this.owner;
         realmsServer.players = this.players;
-        realmsServer.slotList = this.slotList.stream().map(RealmsSlot::clone).toList();
+        realmsServer.slotList = this.slotList.stream().map(RealmsSlot::copy).toList();
         realmsServer.slots = this.cloneSlots(this.slots);
         realmsServer.expired = this.expired;
         realmsServer.expiredTrial = this.expiredTrial;
@@ -267,7 +258,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         realmsServer.parentRealmId = this.parentRealmId;
         realmsServer.activeVersion = this.activeVersion;
         realmsServer.compatibility = this.compatibility;
-        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.clone() : null;
+        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.copy() : null;
         return realmsServer;
     }
 
@@ -275,7 +266,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         Map<Integer, RealmsSlot> map = Maps.newHashMap();
 
         for (Entry<Integer, RealmsSlot> entry : slots.entrySet()) {
-            map.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.clone(), entry.getValue().settings));
+            map.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.copy(), entry.getValue().settings));
         }
 
         return map;
@@ -349,11 +340,23 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
 
     @Environment(EnvType.CLIENT)
     public enum WorldType {
-        NORMAL,
-        MINIGAME,
-        ADVENTUREMAP,
-        EXPERIENCE,
-        INSPIRATION;
+        NORMAL("normal"),
+        MINIGAME("minigame"),
+        ADVENTUREMAP("adventureMap"),
+        EXPERIENCE("experience"),
+        INSPIRATION("inspiration"),
+        UNKNOWN("unknown");
+
+        private static final String TRANSLATION_PREFIX = "mco.backup.entry.worldType.";
+        private final Component displayName;
+
+        WorldType(final String name) {
+            this.displayName = Component.translatable("mco.backup.entry.worldType." + name);
+        }
+
+        public Component getDisplayName() {
+            return this.displayName;
+        }
     }
 }
 

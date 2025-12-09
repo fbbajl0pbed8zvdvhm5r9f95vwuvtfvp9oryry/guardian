@@ -4,13 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.CatModel;
+import net.minecraft.client.model.animal.feline.CatModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.CatCollarLayer;
 import net.minecraft.client.renderer.entity.state.CatRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.feline.Cat;
 
 @Environment(EnvType.CLIENT)
 public class CatRenderer extends AgeableMobRenderer<Cat, CatRenderState, CatModel> {
@@ -19,7 +19,7 @@ public class CatRenderer extends AgeableMobRenderer<Cat, CatRenderState, CatMode
         this.addLayer(new CatCollarLayer(this, context.getModelSet()));
     }
 
-    public ResourceLocation getTextureLocation(CatRenderState catRenderState) {
+    public Identifier getTextureLocation(CatRenderState catRenderState) {
         return catRenderState.texture;
     }
 

@@ -14,10 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.schemas.V1451_6;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 public class StatsCounterFix extends DataFix {
     private static final Set<String> SPECIAL_OBJECTIVE_CRITERIA = Set.of(
@@ -188,8 +188,7 @@ public class StatsCounterFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    @Nullable
-    private static StatsCounterFix.StatType unpackLegacyKey(String key) {
+    private static StatsCounterFix.@Nullable StatType unpackLegacyKey(String key) {
         if (SKIP.contains(key)) {
             return null;
         } else {
@@ -275,8 +274,7 @@ public class StatsCounterFix extends DataFix {
         });
     }
 
-    @Nullable
-    private static String upgradeItem(String id) {
+    private static @Nullable String upgradeItem(String id) {
         return ItemStackTheFlatteningFix.updateItem(id, 0);
     }
 

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
@@ -14,9 +14,9 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public abstract class ItemCombinerScreen<T extends ItemCombinerMenu> extends AbstractContainerScreen<T> implements ContainerListener {
-    private final ResourceLocation menuResource;
+    private final Identifier menuResource;
 
-    public ItemCombinerScreen(T menu, Inventory playerInventory, Component title, ResourceLocation menuResource) {
+    public ItemCombinerScreen(T menu, Inventory playerInventory, Component title, Identifier menuResource) {
         super(menu, playerInventory, title);
         this.menuResource = menuResource;
     }

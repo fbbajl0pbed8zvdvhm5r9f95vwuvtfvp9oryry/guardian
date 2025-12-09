@@ -4,13 +4,13 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class RandomPos {
     private static final int RANDOM_POS_ATTEMPTS = 10;
@@ -25,27 +25,16 @@ public class RandomPos {
         return new BlockPos(i, j, k);
     }
 
-    /**
-     * @return a random (x, y, z) coordinate by picking a point (x, z), adding a random angle, up to a difference of {@code maxAngleDelta}. The y position is randomly chosen from the range {@code [y - yRange, y + yRange]}. Will be {@code null} if the chosen coordinate is outside a distance of {@code maxHorizontalDistance} from the origin.
-     * 
-     * @param maxHorizontalDifference The maximum value in x and z, in absolute value, that could be returned.
-     * @param yRange The range plus or minus the y position to be chosen
-     * @param y The target y position
-     * @param x The x offset to the target position
-     * @param z The z offset to the target position
-     * @param maxAngleDelta The maximum variance of the returned angle, from the base angle being a vector from (0, 0) to (x, z).
-     */
-    @Nullable
-    public static BlockPos generateRandomDirectionWithinRadians(
-        RandomSource random, int maxHorizontalDifference, int yRange, int y, double x, double z, double maxAngleDelta
+    public static @Nullable BlockPos generateRandomDirectionWithinRadians(
+        RandomSource random, double minDistance, double maxDistance, int verticalDistance, int y, double x, double z, double radians
     ) {
         double d = Mth.atan2(z, x) - (float) (Math.PI / 2);
-        double e = d + (2.0F * random.nextFloat() - 1.0F) * maxAngleDelta;
-        double f = Math.sqrt(random.nextDouble()) * Mth.SQRT_OF_TWO * maxHorizontalDifference;
+        double e = d + (2.0F * random.nextFloat() - 1.0F) * radians;
+        double f = Mth.lerp(Math.sqrt(random.nextDouble()), minDistance, maxDistance) * Mth.SQRT_OF_TWO;
         double g = -f * Math.sin(e);
         double h = f * Math.cos(e);
-        if (!(Math.abs(g) > maxHorizontalDifference) && !(Math.abs(h) > maxHorizontalDifference)) {
-            int i = random.nextInt(2 * yRange + 1) - yRange + y;
+        if (!(Math.abs(g) > maxDistance) && !(Math.abs(h) > maxDistance)) {
+            int i = random.nextInt(2 * verticalDistance + 1) - verticalDistance + y;
             return BlockPos.containing(g, i, h);
         } else {
             return null;
@@ -104,16 +93,14 @@ public class RandomPos {
         return mutableBlockPos.immutable();
     }
 
-    @Nullable
-    public static Vec3 generateRandomPos(PathfinderMob mob, Supplier<BlockPos> posSupplier) {
+    public static @Nullable Vec3 generateRandomPos(PathfinderMob mob, Supplier<@Nullable BlockPos> posSupplier) {
         return generateRandomPos(posSupplier, mob::getWalkTargetValue);
     }
 
     /**
      * Tries 10 times to maximize the return value of the position to double function based on the supplied position
      */
-    @Nullable
-    public static Vec3 generateRandomPos(Supplier<BlockPos> posSupplier, ToDoubleFunction<BlockPos> toDoubleFunction) {
+    public static @Nullable Vec3 generateRandomPos(Supplier<@Nullable BlockPos> posSupplier, ToDoubleFunction<BlockPos> toDoubleFunction) {
         double d = Double.NEGATIVE_INFINITY;
         BlockPos blockPos = null;
 
@@ -131,28 +118,25 @@ public class RandomPos {
         return blockPos != null ? Vec3.atBottomCenterOf(blockPos) : null;
     }
 
-    /**
-     * @return a random position within range, only if the mob is currently restricted
-     */
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob mob, int range, RandomSource random, BlockPos pos) {
-        int i = pos.getX();
-        int j = pos.getZ();
-        if (mob.hasHome() && range > 1) {
+    public static BlockPos generateRandomPosTowardDirection(PathfinderMob mob, double radius, RandomSource random, BlockPos pos) {
+        double d = pos.getX();
+        double e = pos.getZ();
+        if (mob.hasHome() && radius > 1.0) {
             BlockPos blockPos = mob.getHomePosition();
             if (mob.getX() > blockPos.getX()) {
-                i -= random.nextInt(range / 2);
+                d -= random.nextDouble() * radius / 2.0;
             } else {
-                i += random.nextInt(range / 2);
+                d += random.nextDouble() * radius / 2.0;
             }
 
             if (mob.getZ() > blockPos.getZ()) {
-                j -= random.nextInt(range / 2);
+                e -= random.nextDouble() * radius / 2.0;
             } else {
-                j += random.nextInt(range / 2);
+                e += random.nextDouble() * radius / 2.0;
             }
         }
 
-        return BlockPos.containing(i + mob.getX(), pos.getY() + mob.getY(), j + mob.getZ());
+        return BlockPos.containing(d + mob.getX(), pos.getY() + mob.getY(), e + mob.getZ());
     }
 }
 

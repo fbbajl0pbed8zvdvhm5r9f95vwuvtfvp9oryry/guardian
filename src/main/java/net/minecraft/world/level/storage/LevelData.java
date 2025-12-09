@@ -11,6 +11,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -76,7 +77,7 @@ public interface LevelData {
         );
 
         public static LevelData.RespawnData of(ResourceKey<Level> dimension, BlockPos pos, float yaw, float pitch) {
-            return new LevelData.RespawnData(GlobalPos.of(dimension, pos.immutable()), yaw, pitch);
+            return new LevelData.RespawnData(GlobalPos.of(dimension, pos.immutable()), Mth.wrapDegrees(yaw), Mth.clamp(pitch, -90.0F, 90.0F));
         }
 
         public ResourceKey<Level> dimension() {

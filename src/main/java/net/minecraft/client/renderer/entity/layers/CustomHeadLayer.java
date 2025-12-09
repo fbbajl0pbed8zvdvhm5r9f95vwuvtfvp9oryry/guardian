@@ -5,18 +5,18 @@ import com.mojang.math.Axis;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
-import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
 
@@ -76,15 +76,15 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
         }
     }
 
-    private RenderType resolveSkullRenderType(LivingEntityRenderState renderState, SkullBlock.Type type) {
-        if (type == SkullBlock.Types.PLAYER) {
+    private RenderType resolveSkullRenderType(LivingEntityRenderState renderState, SkullBlock.Type skullType) {
+        if (skullType == SkullBlock.Types.PLAYER) {
             ResolvableProfile resolvableProfile = renderState.wornHeadProfile;
             if (resolvableProfile != null) {
                 return this.playerSkinRenderCache.getOrDefault(resolvableProfile).renderType();
             }
         }
 
-        return SkullBlockRenderer.getSkullRenderType(type, null);
+        return SkullBlockRenderer.getSkullRenderType(skullType, null);
     }
 
     public static void translateToHead(PoseStack poseStack, CustomHeadLayer.Transforms transforms) {

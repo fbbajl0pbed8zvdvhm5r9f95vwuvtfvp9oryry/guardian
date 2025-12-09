@@ -6,11 +6,11 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.LevelReader;
+import org.jspecify.annotations.Nullable;
 
 public class BlockPattern {
     private final Predicate<BlockInWorld>[][][] pattern;
@@ -51,9 +51,8 @@ public class BlockPattern {
         return this.pattern;
     }
 
-    @Nullable
     @VisibleForTesting
-    public BlockPattern.BlockPatternMatch matches(LevelReader level, BlockPos pos, Direction finger, Direction thumb) {
+    public BlockPattern.@Nullable BlockPatternMatch matches(LevelReader level, BlockPos pos, Direction finger, Direction thumb) {
         LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(level, false);
         return this.matches(pos, finger, thumb, loadingCache);
     }
@@ -61,8 +60,7 @@ public class BlockPattern {
     /**
      * Checks that the given pattern & rotation is at the block coordinates.
      */
-    @Nullable
-    private BlockPattern.BlockPatternMatch matches(BlockPos pos, Direction finger, Direction thumb, LoadingCache<BlockPos, BlockInWorld> cache) {
+    private BlockPattern.@Nullable BlockPatternMatch matches(BlockPos pos, Direction finger, Direction thumb, LoadingCache<BlockPos, BlockInWorld> cache) {
         for (int i = 0; i < this.width; i++) {
             for (int j = 0; j < this.height; j++) {
                 for (int k = 0; k < this.depth; k++) {
@@ -80,8 +78,7 @@ public class BlockPattern {
      * Calculates whether the given world position matches the pattern. Warning, fairly heavy function.
      * @return a BlockPatternMatch if found, null otherwise.
      */
-    @Nullable
-    public BlockPattern.BlockPatternMatch find(LevelReader level, BlockPos pos) {
+    public BlockPattern.@Nullable BlockPatternMatch find(LevelReader level, BlockPos pos) {
         LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(level, false);
         int i = Math.max(Math.max(this.width, this.height), this.depth);
 

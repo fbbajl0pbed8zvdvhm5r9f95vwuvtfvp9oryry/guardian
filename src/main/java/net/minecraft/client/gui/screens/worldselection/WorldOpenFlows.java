@@ -8,11 +8,9 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -20,7 +18,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.AlertScreen;
@@ -50,10 +47,13 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.MemoryReserve;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.gamerules.GameRuleMap;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.storage.LevelDataAndDimensions;
@@ -63,6 +63,7 @@ import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import net.minecraft.world.level.validation.ContentValidationException;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -113,8 +114,7 @@ public class WorldOpenFlows {
         }
     }
 
-    @Nullable
-    private LevelStorageSource.LevelStorageAccess createWorldAccess(String levelName) {
+    private LevelStorageSource.@Nullable LevelStorageAccess createWorldAccess(String levelName) {
         try {
             return this.levelSource.validateAndCreateAccess(levelName);
         } catch (IOException iOException) {
@@ -185,7 +185,7 @@ public class WorldOpenFlows {
             (closeableResourceManager, reloadableServerResources, layeredRegistryAccess, data) -> {
                 closeableResourceManager.close();
                 InitialWorldCreationOptions initialWorldCreationOptions = new InitialWorldCreationOptions(
-                    WorldCreationUiState.SelectedGameMode.SURVIVAL, Set.of(), null
+                    WorldCreationUiState.SelectedGameMode.SURVIVAL, GameRuleMap.of(), null
                 );
                 return Pair.of(
                     data.levelSettings,
@@ -205,7 +205,7 @@ public class WorldOpenFlows {
     private <D, R> R loadWorldDataBlocking(
         WorldLoader.PackConfig packConfig, WorldLoader.WorldDataSupplier<D> worldDataSupplier, WorldLoader.ResultFactory<D, R> resultFactory
     ) throws Exception {
-        WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, 2);
+        WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
         CompletableFuture<R> completableFuture = WorldLoader.load(initConfig, worldDataSupplier, resultFactory, Util.backgroundExecutor(), this.minecraft);
         this.minecraft.managedBlock(completableFuture::isDone);
         return completableFuture.get();

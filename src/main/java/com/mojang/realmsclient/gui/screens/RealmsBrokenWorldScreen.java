@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,19 +27,19 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBrokenWorldScreen extends RealmsScreen {
-    private static final ResourceLocation SLOT_FRAME_SPRITE = ResourceLocation.withDefaultNamespace("widget/slot_frame");
+    private static final Identifier SLOT_FRAME_SPRITE = Identifier.withDefaultNamespace("widget/slot_frame");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private final Screen lastScreen;
-    @Nullable
-    private RealmsServer serverData;
+    private @Nullable RealmsServer serverData;
     private final long serverId;
     private final Component[] message = new Component[]{
         Component.translatable("mco.brokenworld.message.line1"), Component.translatable("mco.brokenworld.message.line2")
@@ -246,30 +245,28 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         @Nullable String templateImage,
         boolean hasTemplateImage
     ) {
-        ResourceLocation resourceLocation;
+        Identifier identifier;
         if (hasTemplateImage) {
-            resourceLocation = RealmsWorldSlotButton.EMPTY_SLOT_LOCATION;
+            identifier = RealmsWorldSlotButton.EMPTY_SLOT_LOCATION;
         } else if (templateImage != null && templateId != -1L) {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(templateId), templateImage);
+            identifier = RealmsTextureManager.worldTemplate(String.valueOf(templateId), templateImage);
         } else if (slotIndex == 1) {
-            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1;
+            identifier = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1;
         } else if (slotIndex == 2) {
-            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2;
+            identifier = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_2;
         } else if (slotIndex == 3) {
-            resourceLocation = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3;
+            identifier = RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3;
         } else {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
+            identifier = RealmsTextureManager.worldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
         }
 
         if (isActiveNonMinigame) {
             float f = 0.9F + 0.1F * Mth.cos(this.animTick * 0.2F);
-            guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED, resourceLocation, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, ARGB.colorFromFloat(1.0F, f, f, f)
-            );
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, ARGB.colorFromFloat(1.0F, f, f, f));
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, x, y, 80, 80);
         } else {
             int i = ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, i);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, identifier, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, i);
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, x, y, 80, 80, i);
         }
 

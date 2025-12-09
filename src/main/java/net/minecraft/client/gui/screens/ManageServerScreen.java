@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -45,9 +44,8 @@ public class ManageServerScreen extends Screen {
         this.ipEdit.setResponder(string -> this.updateAddButtonStatus());
         this.addWidget(this.ipEdit);
         this.addRenderableWidget(
-            CycleButton.builder(ServerData.ServerPackStatus::getName)
+            CycleButton.builder(ServerData.ServerPackStatus::getName, this.serverData.getResourcePackStatus())
                 .withValues(ServerData.ServerPackStatus.values())
-                .withInitialValue(this.serverData.getResourcePackStatus())
                 .create(
                     this.width / 2 - 100,
                     this.height / 4 + 72,
@@ -74,10 +72,10 @@ public class ManageServerScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         String string = this.ipEdit.getValue();
         String string2 = this.nameEdit.getValue();
-        this.init(minecraft, width, height);
+        this.init(width, height);
         this.ipEdit.setValue(string);
         this.nameEdit.setValue(string2);
     }

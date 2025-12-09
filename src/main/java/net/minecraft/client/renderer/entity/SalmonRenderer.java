@@ -4,18 +4,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SalmonModel;
+import net.minecraft.client.model.animal.fish.SalmonModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.SalmonRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Salmon;
+import net.minecraft.world.entity.animal.fish.Salmon;
 
 @Environment(EnvType.CLIENT)
 public class SalmonRenderer extends MobRenderer<Salmon, SalmonRenderState, SalmonModel> {
-    private static final ResourceLocation SALMON_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/fish/salmon.png");
+    private static final Identifier SALMON_LOCATION = Identifier.withDefaultNamespace("textures/entity/fish/salmon.png");
     private final SalmonModel smallSalmonModel;
     private final SalmonModel mediumSalmonModel;
     private final SalmonModel largeSalmonModel;
@@ -32,7 +32,7 @@ public class SalmonRenderer extends MobRenderer<Salmon, SalmonRenderState, Salmo
         salmonRenderState.variant = salmon.getVariant();
     }
 
-    public ResourceLocation getTextureLocation(SalmonRenderState salmonRenderState) {
+    public Identifier getTextureLocation(SalmonRenderState salmonRenderState) {
         return SALMON_LOCATION;
     }
 

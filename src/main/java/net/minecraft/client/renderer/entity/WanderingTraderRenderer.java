@@ -2,18 +2,18 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.VillagerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerRenderState;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 
 @Environment(EnvType.CLIENT)
 public class WanderingTraderRenderer extends MobRenderer<WanderingTrader, VillagerRenderState, VillagerModel> {
-    private static final ResourceLocation VILLAGER_BASE_SKIN = ResourceLocation.withDefaultNamespace("textures/entity/wandering_trader.png");
+    private static final Identifier VILLAGER_BASE_SKIN = Identifier.withDefaultNamespace("textures/entity/wandering_trader.png");
 
     public WanderingTraderRenderer(EntityRendererProvider.Context context) {
         super(context, new VillagerModel(context.bakeLayer(ModelLayers.WANDERING_TRADER)), 0.5F);
@@ -21,7 +21,7 @@ public class WanderingTraderRenderer extends MobRenderer<WanderingTrader, Villag
         this.addLayer(new CrossedArmsItemLayer<>(this));
     }
 
-    public ResourceLocation getTextureLocation(VillagerRenderState villagerRenderState) {
+    public Identifier getTextureLocation(VillagerRenderState villagerRenderState) {
         return VILLAGER_BASE_SKIN;
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -17,11 +16,13 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class MaceItem extends Item {
     private static final int DEFAULT_ATTACK_DAMAGE = 5;
@@ -148,7 +149,8 @@ public class MaceItem extends Item {
             );
             boolean bl5 = !(livingEntity instanceof ArmorStand armorStand && armorStand.isMarker());
             boolean bl6 = target.distanceToSqr(livingEntity) <= Math.pow(3.5, 2.0);
-            return bl && bl2 && bl3 && bl4 && bl5 && bl6;
+            boolean bl7 = !(livingEntity instanceof Player player && player.isCreative() && player.getAbilities().flying);
+            return bl && bl2 && bl3 && bl4 && bl5 && bl6 && bl7;
         };
     }
 
@@ -160,10 +162,9 @@ public class MaceItem extends Item {
         return entity.fallDistance > 1.5 && !entity.isFallFlying();
     }
 
-    @Nullable
     @Override
-    public DamageSource getDamageSource(LivingEntity entity) {
-        return canSmashAttack(entity) ? entity.damageSources().mace(entity) : super.getDamageSource(entity);
+    public @Nullable DamageSource getItemDamageSource(LivingEntity entity) {
+        return canSmashAttack(entity) ? entity.damageSources().mace(entity) : super.getItemDamageSource(entity);
     }
 }
 

@@ -8,8 +8,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 public class AssignProfessionFromJobSite {
     public static BehaviorControl<Villager> create() {
@@ -17,7 +17,7 @@ public class AssignProfessionFromJobSite {
             instance -> instance.group(instance.present(MemoryModuleType.POTENTIAL_JOB_SITE), instance.registered(MemoryModuleType.JOB_SITE))
                 .apply(
                     instance,
-                    (potentialJobSite, jobSite) -> (level, villager, gameTime) -> {
+                    (potentialJobSite, jobSite) -> (serverLevel, villager, l) -> {
                         GlobalPos globalPos = instance.get(potentialJobSite);
                         if (!globalPos.pos().closerToCenterThan(villager.position(), 2.0) && !villager.assignProfessionWhenSpawned()) {
                             return false;
@@ -25,12 +25,12 @@ public class AssignProfessionFromJobSite {
 
                         potentialJobSite.erase();
                         jobSite.set(globalPos);
-                        level.broadcastEntityEvent(villager, (byte)14);
+                        serverLevel.broadcastEntityEvent(villager, (byte)14);
                         if (!villager.getVillagerData().profession().is(VillagerProfession.NONE)) {
                             return true;
                         }
 
-                        MinecraftServer minecraftServer = level.getServer();
+                        MinecraftServer minecraftServer = serverLevel.getServer();
                         Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension()))
                             .flatMap(posLevel -> posLevel.getPoiManager().getType(globalPos.pos()))
                             .flatMap(
@@ -41,7 +41,7 @@ public class AssignProfessionFromJobSite {
                             )
                             .ifPresent(reference -> {
                                 villager.setVillagerData(villager.getVillagerData().withProfession(reference));
-                                villager.refreshBrain(level);
+                                villager.refreshBrain(serverLevel);
                             });
                         return true;
                     }

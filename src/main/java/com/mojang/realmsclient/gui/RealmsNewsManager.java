@@ -34,9 +34,9 @@ public class RealmsNewsManager {
 
     private RealmsPersistence.RealmsPersistenceData updateNewsStorage(RealmsNews realmsNews) {
         RealmsPersistence.RealmsPersistenceData realmsPersistenceData = this.newsLocalStorage.read();
-        if (realmsNews.newsLink != null && !realmsNews.newsLink.equals(realmsPersistenceData.newsLink)) {
+        if (realmsNews.newsLink() != null && !realmsNews.newsLink().equals(realmsPersistenceData.newsLink)) {
             RealmsPersistence.RealmsPersistenceData realmsPersistenceData2 = new RealmsPersistence.RealmsPersistenceData();
-            realmsPersistenceData2.newsLink = realmsNews.newsLink;
+            realmsPersistenceData2.newsLink = realmsNews.newsLink();
             realmsPersistenceData2.hasUnreadNews = true;
             this.newsLocalStorage.save(realmsPersistenceData2);
             return realmsPersistenceData2;

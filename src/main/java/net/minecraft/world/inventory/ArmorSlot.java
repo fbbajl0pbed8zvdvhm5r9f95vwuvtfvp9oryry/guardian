@@ -1,7 +1,6 @@
 package net.minecraft.world.inventory;
 
-import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,14 +8,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import org.jspecify.annotations.Nullable;
 
 class ArmorSlot extends Slot {
     private final LivingEntity owner;
     private final EquipmentSlot slot;
-    @Nullable
-    private final ResourceLocation emptyIcon;
+    private final @Nullable Identifier emptyIcon;
 
-    public ArmorSlot(Container container, LivingEntity owner, EquipmentSlot slot, int slotIndex, int x, int y, @Nullable ResourceLocation emptyIcon) {
+    public ArmorSlot(Container container, LivingEntity owner, EquipmentSlot slot, int slotIndex, int x, int y, @Nullable Identifier emptyIcon) {
         super(container, slotIndex, x, y);
         this.owner = owner;
         this.slot = slot;
@@ -52,9 +51,8 @@ class ArmorSlot extends Slot {
             : super.mayPickup(player);
     }
 
-    @Nullable
     @Override
-    public ResourceLocation getNoItemIcon() {
+    public @Nullable Identifier getNoItemIcon() {
         return this.emptyIcon;
     }
 }

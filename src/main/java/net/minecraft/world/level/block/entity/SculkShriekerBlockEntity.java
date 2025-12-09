@@ -3,8 +3,6 @@ package net.minecraft.world.level.block.entity;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +14,7 @@ import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SpawnUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -24,7 +23,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,9 +31,11 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class SculkShriekerBlockEntity extends BlockEntity implements GameEventListener.Provider<VibrationSystem.Listener>, VibrationSystem {
     private static final int WARNING_SOUND_RADIUS = 10;
@@ -84,8 +84,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         output.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
     }
 
-    @Nullable
-    public static ServerPlayer tryGetPlayer(@Nullable Entity entity) {
+    public static @Nullable ServerPlayer tryGetPlayer(@Nullable Entity entity) {
         if (entity instanceof ServerPlayer serverPlayer) {
             return serverPlayer;
         } else if (entity != null && entity.getControllingPassenger() instanceof ServerPlayer serverPlayer2) {
@@ -127,7 +126,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     private boolean canRespond(ServerLevel level) {
         return this.getBlockState().getValue(SculkShriekerBlock.CAN_SUMMON)
             && level.getDifficulty() != Difficulty.PEACEFUL
-            && level.getGameRules().getBoolean(GameRules.RULE_DO_WARDEN_SPAWNING);
+            && level.getGameRules().get(GameRules.SPAWN_WARDENS);
     }
 
     @Override

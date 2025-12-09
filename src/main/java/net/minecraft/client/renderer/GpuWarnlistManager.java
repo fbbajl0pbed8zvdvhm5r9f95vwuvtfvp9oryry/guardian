@@ -14,25 +14,24 @@ import java.io.Reader;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnlistManager.Preparations> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation GPU_WARNLIST_LOCATION = ResourceLocation.withDefaultNamespace("gpu_warnlist.json");
+    private static final Identifier GPU_WARNLIST_LOCATION = Identifier.withDefaultNamespace("gpu_warnlist.json");
     private ImmutableMap<String, String> warnings = ImmutableMap.of();
     private boolean showWarning;
     private boolean warningDismissed;
-    private boolean skipFabulous;
 
     public boolean hasWarnings() {
         return !this.warnings.isEmpty();
@@ -50,45 +49,31 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         this.warningDismissed = true;
     }
 
-    public void dismissWarningAndSkipFabulous() {
-        this.warningDismissed = true;
-        this.skipFabulous = true;
-    }
-
     public boolean isShowingWarning() {
         return this.showWarning && !this.warningDismissed;
-    }
-
-    public boolean isSkippingFabulous() {
-        return this.skipFabulous;
     }
 
     public void resetWarnings() {
         this.showWarning = false;
         this.warningDismissed = false;
-        this.skipFabulous = false;
     }
 
-    @Nullable
-    public String getRendererWarnings() {
+    public @Nullable String getRendererWarnings() {
         return this.warnings.get("renderer");
     }
 
-    @Nullable
-    public String getVersionWarnings() {
+    public @Nullable String getVersionWarnings() {
         return this.warnings.get("version");
     }
 
-    @Nullable
-    public String getVendorWarnings() {
+    public @Nullable String getVendorWarnings() {
         return this.warnings.get("vendor");
     }
 
-    @Nullable
-    public String getAllWarnings() {
+    public @Nullable String getAllWarnings() {
         StringBuilder stringBuilder = new StringBuilder();
         this.warnings.forEach((warning, message) -> stringBuilder.append(warning).append(": ").append(message));
-        return stringBuilder.length() == 0 ? null : stringBuilder.toString();
+        return stringBuilder.isEmpty() ? null : stringBuilder.toString();
     }
 
     /**
@@ -118,8 +103,7 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         jsonArray.forEach(jsonElement -> patterns.add(Pattern.compile(jsonElement.getAsString(), 2)));
     }
 
-    @Nullable
-    private static JsonObject parseJson(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    private static @Nullable JsonObject parseJson(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         try (
             Zone zone = profilerFiller.zone("parse_json");
             Reader reader = resourceManager.openAsReader(GPU_WARNLIST_LOCATION);

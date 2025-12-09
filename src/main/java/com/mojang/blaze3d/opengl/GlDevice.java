@@ -5,9 +5,13 @@ import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
+import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.textures.AddressMode;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
@@ -20,16 +24,17 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ShaderDefines;
 import net.minecraft.client.renderer.ShaderManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
@@ -46,22 +51,20 @@ public class GlDevice implements GpuDevice {
     protected static boolean USE_GL_ARB_direct_state_access = true;
     protected static boolean USE_GL_ARB_buffer_storage = true;
     private final CommandEncoder encoder;
-    @Nullable
-    private final GlDebug debugLog;
+    private final @Nullable GlDebug debugLog;
     private final GlDebugLabel debugLabels;
     private final int maxSupportedTextureSize;
     private final DirectStateAccess directStateAccess;
-    private final BiFunction<ResourceLocation, ShaderType, String> defaultShaderSource;
+    private final ShaderSource defaultShaderSource;
     private final Map<RenderPipeline, GlRenderPipeline> pipelineCache = new IdentityHashMap<>();
     private final Map<GlDevice.ShaderCompilationKey, GlShaderModule> shaderCache = new HashMap<>();
     private final VertexArrayCache vertexArrayCache;
     private final BufferStorage bufferStorage;
     private final Set<String> enabledExtensions = new HashSet<>();
     private final int uniformOffsetAlignment;
+    private final int maxSupportedAnisotropy;
 
-    public GlDevice(
-        long window, int debugVerbosity, boolean synchronous, BiFunction<ResourceLocation, ShaderType, String> defaultShaderSource, boolean renderDebugLabels
-    ) {
+    public GlDevice(long window, int debugVerbosity, boolean synchronous, ShaderSource defaultShaderSource, boolean renderDebugLabels) {
         GLFW.glfwMakeContextCurrent(window);
         GLCapabilities gLCapabilities = GL.createCapabilities();
         int i = getMaxSupportedTextureSize();
@@ -77,6 +80,13 @@ public class GlDevice implements GpuDevice {
         this.encoder = new GlCommandEncoder(this);
         this.uniformOffsetAlignment = GL11.glGetInteger(35380);
         GL11.glEnable(34895);
+        GL11.glEnable(34370);
+        if (gLCapabilities.GL_EXT_texture_filter_anisotropic) {
+            this.maxSupportedAnisotropy = Mth.floor(GL11.glGetFloat(34047));
+            this.enabledExtensions.add("GL_EXT_texture_filter_anisotropic");
+        } else {
+            this.maxSupportedAnisotropy = 1;
+        }
     }
 
     public GlDebugLabel debugLabels() {
@@ -89,12 +99,34 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable Supplier<String> label, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
+    public int getMaxSupportedAnisotropy() {
+        return this.maxSupportedAnisotropy;
+    }
+
+    @Override
+    public GpuSampler createSampler(
+        AddressMode addressModeU, AddressMode addressModeV, FilterMode minFilter, FilterMode magFilter, int maxAnistropy, OptionalDouble maxLod
+    ) {
+        if (maxAnistropy >= 1 && maxAnistropy <= this.maxSupportedAnisotropy) {
+            return new GlSampler(addressModeU, addressModeV, minFilter, magFilter, maxAnistropy, maxLod);
+        } else {
+            throw new IllegalArgumentException(
+                "maxAnisotropy out of range; must be >= 1 and <= " + this.getMaxSupportedAnisotropy() + ", but was " + maxAnistropy
+            );
+        }
+    }
+
+    @Override
+    public GpuTexture createTexture(
+        @Nullable Supplier<String> label, @GpuTexture.Usage int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
+    ) {
         return this.createTexture(this.debugLabels.exists() && label != null ? label.get() : null, usage, format, width, height, depthOrLayers, mipLevels);
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
+    public GpuTexture createTexture(
+        @Nullable String label, @GpuTexture.Usage int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
+    ) {
         if (mipLevels < 1) {
             throw new IllegalArgumentException("mipLevels must be at least 1");
         }
@@ -196,8 +228,8 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> label, int usage, int size) {
-        if (size <= 0) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> label, @GpuBuffer.Usage int usage, long size) {
+        if (size <= 0L) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         }
 
@@ -217,7 +249,7 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> label, int usage, ByteBuffer data) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> label, @GpuBuffer.Usage int usage, ByteBuffer data) {
         if (!data.hasRemaining()) {
             throw new IllegalArgumentException("Buffer source must not be empty");
         }
@@ -347,23 +379,21 @@ public class GlDevice implements GpuDevice {
     }
 
     protected GlRenderPipeline getOrCompilePipeline(RenderPipeline pipeline) {
-        return this.pipelineCache.computeIfAbsent(pipeline, renderPipeline2 -> this.compilePipeline(pipeline, this.defaultShaderSource));
+        return this.pipelineCache.computeIfAbsent(pipeline, renderPipeline -> this.compilePipeline(renderPipeline, this.defaultShaderSource));
     }
 
-    protected GlShaderModule getOrCompileShader(
-        ResourceLocation shader, ShaderType type, ShaderDefines defines, BiFunction<ResourceLocation, ShaderType, String> shaderSource
-    ) {
-        GlDevice.ShaderCompilationKey shaderCompilationKey = new GlDevice.ShaderCompilationKey(shader, type, defines);
-        return this.shaderCache.computeIfAbsent(shaderCompilationKey, shaderCompilationKey2 -> this.compileShader(shaderCompilationKey, shaderSource));
+    protected GlShaderModule getOrCompileShader(Identifier id, ShaderType type, ShaderDefines defines, ShaderSource source) {
+        GlDevice.ShaderCompilationKey shaderCompilationKey = new GlDevice.ShaderCompilationKey(id, type, defines);
+        return this.shaderCache.computeIfAbsent(shaderCompilationKey, shaderCompilationKeyx -> this.compileShader(shaderCompilationKeyx, source));
     }
 
-    public GlRenderPipeline precompilePipeline(RenderPipeline renderPipeline, @Nullable BiFunction<ResourceLocation, ShaderType, String> biFunction) {
-        BiFunction<ResourceLocation, ShaderType, String> biFunction2 = biFunction == null ? this.defaultShaderSource : biFunction;
-        return this.pipelineCache.computeIfAbsent(renderPipeline, renderPipeline2 -> this.compilePipeline(renderPipeline, biFunction2));
+    public GlRenderPipeline precompilePipeline(RenderPipeline renderPipeline, @Nullable ShaderSource shaderSource) {
+        ShaderSource shaderSource2 = shaderSource == null ? this.defaultShaderSource : shaderSource;
+        return this.pipelineCache.computeIfAbsent(renderPipeline, renderPipelinex -> this.compilePipeline(renderPipelinex, shaderSource2));
     }
 
-    private GlShaderModule compileShader(GlDevice.ShaderCompilationKey key, BiFunction<ResourceLocation, ShaderType, String> shaderSource) {
-        String string = shaderSource.apply(key.id, key.type);
+    private GlShaderModule compileShader(GlDevice.ShaderCompilationKey key, ShaderSource source) {
+        String string = source.get(key.id, key.type);
         if (string == null) {
             LOGGER.error("Couldn't find source for {} shader ({})", key.type, key.id);
             return GlShaderModule.INVALID_SHADER;
@@ -384,30 +414,32 @@ public class GlDevice implements GpuDevice {
         }
     }
 
-    private GlRenderPipeline compilePipeline(RenderPipeline pipeline, BiFunction<ResourceLocation, ShaderType, String> shaderSource) {
+    private GlProgram compileProgram(RenderPipeline pipeline, ShaderSource shaderSource) {
         GlShaderModule glShaderModule = this.getOrCompileShader(pipeline.getVertexShader(), ShaderType.VERTEX, pipeline.getShaderDefines(), shaderSource);
         GlShaderModule glShaderModule2 = this.getOrCompileShader(pipeline.getFragmentShader(), ShaderType.FRAGMENT, pipeline.getShaderDefines(), shaderSource);
         if (glShaderModule == GlShaderModule.INVALID_SHADER) {
             LOGGER.error("Couldn't compile pipeline {}: vertex shader {} was invalid", pipeline.getLocation(), pipeline.getVertexShader());
-            return new GlRenderPipeline(pipeline, GlProgram.INVALID_PROGRAM);
+            return GlProgram.INVALID_PROGRAM;
         }
 
         if (glShaderModule2 == GlShaderModule.INVALID_SHADER) {
             LOGGER.error("Couldn't compile pipeline {}: fragment shader {} was invalid", pipeline.getLocation(), pipeline.getFragmentShader());
-            return new GlRenderPipeline(pipeline, GlProgram.INVALID_PROGRAM);
+            return GlProgram.INVALID_PROGRAM;
         }
 
-        GlProgram glProgram;
         try {
-            glProgram = GlProgram.link(glShaderModule, glShaderModule2, pipeline.getVertexFormat(), pipeline.getLocation().toString());
+            GlProgram glProgram = GlProgram.link(glShaderModule, glShaderModule2, pipeline.getVertexFormat(), pipeline.getLocation().toString());
+            glProgram.setupUniforms(pipeline.getUniforms(), pipeline.getSamplers());
+            this.debugLabels.applyLabel(glProgram);
+            return glProgram;
         } catch (ShaderManager.CompilationException compilationException) {
             LOGGER.error("Couldn't compile program for pipeline {}: {}", pipeline.getLocation(), compilationException);
-            return new GlRenderPipeline(pipeline, GlProgram.INVALID_PROGRAM);
+            return GlProgram.INVALID_PROGRAM;
         }
+    }
 
-        glProgram.setupUniforms(pipeline.getUniforms(), pipeline.getSamplers());
-        this.debugLabels.applyLabel(glProgram);
-        return new GlRenderPipeline(pipeline, glProgram);
+    private GlRenderPipeline compilePipeline(RenderPipeline pipeline, ShaderSource shaderSource) {
+        return new GlRenderPipeline(pipeline, this.compileProgram(pipeline, shaderSource));
     }
 
     public VertexArrayCache vertexArrayCache() {
@@ -419,7 +451,7 @@ public class GlDevice implements GpuDevice {
     }
 
     @Environment(EnvType.CLIENT)
-    record ShaderCompilationKey(ResourceLocation id, ShaderType type, ShaderDefines defines) {
+    record ShaderCompilationKey(Identifier id, ShaderType type, ShaderDefines defines) {
         @Override
         public String toString() {
             String string = this.id + " (" + this.type + ")";

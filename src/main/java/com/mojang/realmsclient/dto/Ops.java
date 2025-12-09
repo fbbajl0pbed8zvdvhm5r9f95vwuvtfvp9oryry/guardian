@@ -1,32 +1,35 @@
 package com.mojang.realmsclient.dto;
 
-import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
+import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.LenientJsonParser;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class Ops extends ValueObject {
-    public Set<String> ops = Sets.newHashSet();
+public record Ops(Set<String> ops) {
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     public static Ops parse(String json) {
-        Ops ops = new Ops();
+        Set<String> set = new HashSet<>();
 
         try {
             JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
             JsonElement jsonElement = jsonObject.get("ops");
             if (jsonElement.isJsonArray()) {
                 for (JsonElement jsonElement2 : jsonElement.getAsJsonArray()) {
-                    ops.ops.add(jsonElement2.getAsString());
+                    set.add(jsonElement2.getAsString());
                 }
             }
-        } catch (Exception var6) {
+        } catch (Exception exception) {
+            LOGGER.error("Could not parse Ops", exception);
         }
 
-        return ops;
+        return new Ops(set);
     }
 }
 

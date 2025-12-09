@@ -9,7 +9,6 @@ import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -18,13 +17,15 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ImageWidget;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.layouts.EqualSpacingLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurationTab {
@@ -35,13 +36,14 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     private static final Component NAME_LABEL = Component.translatable("mco.configure.world.name");
     private static final Component DESCRIPTION_LABEL = Component.translatable("mco.configure.world.description");
     private static final Component REGION_PREFERENCE_LABEL = Component.translatable("mco.configure.world.region_preference");
+    private static final Tooltip REALM_NAME_VALIDATION_ERROR_TOOLTIP = Tooltip.create(Component.translatable("mco.configure.world.name.validation.whitespace"));
     private final RealmsConfigureWorldScreen configurationScreen;
     private final Minecraft minecraft;
     private RealmsServer serverData;
     private final Map<RealmsRegion, ServiceQuality> regionServiceQuality;
     final Button closeOpenButton;
-    private EditBox descEdit;
-    private EditBox nameEdit;
+    private final EditBox descEdit;
+    private final EditBox nameEdit;
     private final StringWidget selectedRegionStringWidget;
     private final ImageWidget selectedRegionImageWidget;
     private RealmsSettingsTab.RegionSelection preferredRegionSelection;
@@ -58,6 +60,15 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
         rowHelper.addChild(new StringWidget(NAME_LABEL, configurationScreen.getFont()));
         this.nameEdit = new EditBox(minecraft.font, 0, 0, 212, 20, Component.translatable("mco.configure.world.name"));
         this.nameEdit.setMaxLength(32);
+        this.nameEdit.setResponder(string -> {
+            if (!this.isRealmNameValid()) {
+                this.nameEdit.setTextColor(-2142128);
+                this.nameEdit.setTooltip(REALM_NAME_VALIDATION_ERROR_TOOLTIP);
+            } else {
+                this.nameEdit.setTooltip(null);
+                this.nameEdit.setTextColor(-2039584);
+            }
+        });
         rowHelper.addChild(this.nameEdit);
         rowHelper.addChild(SpacerElement.height(2));
         rowHelper.addChild(new StringWidget(DESCRIPTION_LABEL, configurationScreen.getFont()));
@@ -112,13 +123,19 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
             .withStyle(ChatFormatting.GRAY);
     }
 
-    private static ResourceLocation getServiceQualityIcon(RealmsSettingsTab.RegionSelection regionSelection, Map<RealmsRegion, ServiceQuality> qualities) {
+    private static Identifier getServiceQualityIcon(RealmsSettingsTab.RegionSelection regionSelection, Map<RealmsRegion, ServiceQuality> qualities) {
         if (regionSelection.region() != null && qualities.containsKey(regionSelection.region())) {
             ServiceQuality serviceQuality = qualities.getOrDefault(regionSelection.region(), ServiceQuality.UNKNOWN);
             return serviceQuality.getIcon();
         } else {
             return ServiceQuality.UNKNOWN.getIcon();
         }
+    }
+
+    private boolean isRealmNameValid() {
+        String string = this.nameEdit.getValue();
+        String string2 = string.trim();
+        return !string2.isEmpty() && string.length() == string2.length();
     }
 
     private void openPreferenceSelector() {
@@ -176,15 +193,14 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     }
 
     public void save() {
+        String string = this.nameEdit.getValue().trim();
         if (this.serverData.regionSelectionPreference == null
-            || !Objects.equals(this.nameEdit.getValue(), this.serverData.name)
+            || !Objects.equals(string, this.serverData.name)
             || !Objects.equals(this.descEdit.getValue(), this.serverData.motd)
             || this.preferredRegionSelection.preference() != this.serverData.regionSelectionPreference.regionSelectionPreference
             || this.preferredRegionSelection.region() != this.serverData.regionSelectionPreference.preferredRegion) {
             this.configurationScreen
-                .saveSettings(
-                    this.nameEdit.getValue(), this.descEdit.getValue(), this.preferredRegionSelection.preference(), this.preferredRegionSelection.region()
-                );
+                .saveSettings(string, this.descEdit.getValue(), this.preferredRegionSelection.preference(), this.preferredRegionSelection.region());
         }
     }
 

@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -39,6 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class MapItemSavedData extends SavedData {
@@ -293,8 +293,7 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
-    @Nullable
-    private MapItemSavedData.MapDecorationLocation calculateDecorationLocationAndType(
+    private MapItemSavedData.@Nullable MapDecorationLocation calculateDecorationLocationAndType(
         Holder<MapDecorationType> decorationType, @Nullable LevelAccessor level, double yRot, float x, float z
     ) {
         byte b = clampMapCoordinate(x);
@@ -309,8 +308,7 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
-    @Nullable
-    private Pair<Holder<MapDecorationType>, Byte> playerDecorationTypeAndRotation(
+    private @Nullable Pair<Holder<MapDecorationType>, Byte> playerDecorationTypeAndRotation(
         Holder<MapDecorationType> decorationType, @Nullable LevelAccessor level, double yRot, float x, float z
     ) {
         if (isInsideMap(x, z)) {
@@ -323,7 +321,7 @@ public class MapItemSavedData extends SavedData {
 
     private byte calculateRotation(@Nullable LevelAccessor level, double yRot) {
         if (this.dimension == Level.NETHER && level != null) {
-            int i = (int)(level.getLevelData().getDayTime() / 10L);
+            int i = (int)(level.getGameTime() / 10L);
             return (byte)(i * i * 34187121 + i * 121 >> 15 & 15);
         } else {
             double d = yRot < 0.0 ? yRot - 8.0 : yRot + 8.0;
@@ -336,8 +334,7 @@ public class MapItemSavedData extends SavedData {
         return x >= -63.0F && z >= -63.0F && x <= 63.0F && z <= 63.0F;
     }
 
-    @Nullable
-    private Holder<MapDecorationType> decorationTypeForPlayerOutsideMap(float x, float z) {
+    private @Nullable Holder<MapDecorationType> decorationTypeForPlayerOutsideMap(float x, float z) {
         int i = 320;
         boolean bl = Math.abs(x) < 320.0F && Math.abs(z) < 320.0F;
         if (bl) {
@@ -356,8 +353,7 @@ public class MapItemSavedData extends SavedData {
         }
     }
 
-    @Nullable
-    public Packet<?> getUpdatePacket(MapId mapId, Player player) {
+    public @Nullable Packet<?> getUpdatePacket(MapId mapId, Player player) {
         MapItemSavedData.HoldingPlayer holdingPlayer = this.carriedByPlayers.get(player);
         return holdingPlayer == null ? null : holdingPlayer.nextUpdatePacket(mapId);
     }
@@ -534,8 +530,7 @@ public class MapItemSavedData extends SavedData {
             return new MapItemSavedData.MapPatch(i, j, k, l, bs);
         }
 
-        @Nullable
-        Packet<?> nextUpdatePacket(MapId mapId) {
+        @Nullable Packet<?> nextUpdatePacket(MapId mapId) {
             MapItemSavedData.MapPatch mapPatch;
             if (this.dirtyData) {
                 this.dirtyData = false;

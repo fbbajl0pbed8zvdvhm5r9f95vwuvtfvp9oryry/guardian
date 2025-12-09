@@ -17,14 +17,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.Util;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
@@ -49,29 +47,27 @@ import net.minecraft.network.protocol.login.ClientboundLoginFinishedPacket;
 import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.util.Crypt;
+import net.minecraft.util.Util;
 import net.minecraft.world.flag.FeatureFlags;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Minecraft minecraft;
-    @Nullable
-    private final ServerData serverData;
-    @Nullable
-    private final Screen parent;
+    private final @Nullable ServerData serverData;
+    private final @Nullable Screen parent;
     private final Consumer<Component> updateStatus;
     private final Connection connection;
     private final boolean newWorld;
-    @Nullable
-    private final Duration worldLoadDuration;
-    @Nullable
-    private String minigameName;
+    private final @Nullable Duration worldLoadDuration;
+    private @Nullable String minigameName;
     private final LevelLoadTracker levelLoadTracker;
-    private final Map<ResourceLocation, byte[]> cookies;
+    private final Map<Identifier, byte[]> cookies;
     private final boolean wasTransferredTo;
     private final Map<UUID, PlayerInfo> seenPlayers;
     private final boolean seenInsecureChatWarning;
@@ -157,8 +153,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.connection.send(keyPacket, PacketSendListener.thenRun(() -> this.connection.setEncryptionKey(decryptingCypher, encryptingCypher)));
     }
 
-    @Nullable
-    private Component authenticateServer(String serverHash) {
+    private @Nullable Component authenticateServer(String serverHash) {
         try {
             this.minecraft
                 .services()

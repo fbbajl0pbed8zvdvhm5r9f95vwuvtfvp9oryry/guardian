@@ -8,17 +8,15 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import javax.swing.JComponent;
 import javax.swing.Timer;
-import net.minecraft.Util;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.TimeUtil;
+import org.jspecify.annotations.Nullable;
 
 public class StatsComponent extends JComponent {
-    private static final DecimalFormat DECIMAL_FORMAT = Util.make(
-        new DecimalFormat("########0.000"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
-    );
+    private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.000", DecimalFormatSymbols.getInstance(Locale.ROOT));
     private final int[] values = new int[256];
     private int vp;
-    private final String[] msgs = new String[11];
+    private final @Nullable String[] msgs = new String[11];
     private final MinecraftServer server;
     private final Timer timer;
 

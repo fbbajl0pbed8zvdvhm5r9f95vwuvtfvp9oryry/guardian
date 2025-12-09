@@ -43,7 +43,7 @@ public class StructureGenerationEvent extends Event {
         this.chunkPosX = chunkPos.x;
         this.chunkPosZ = chunkPos.z;
         this.structure = structure.getRegisteredName();
-        this.level = level.location().toString();
+        this.level = level.identifier().toString();
     }
 
     public interface Fields {

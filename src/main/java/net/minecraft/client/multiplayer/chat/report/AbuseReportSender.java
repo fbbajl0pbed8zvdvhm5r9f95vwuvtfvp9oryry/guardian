@@ -12,9 +12,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ThrowingComponent;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public interface AbuseReportSender {

@@ -1,8 +1,8 @@
 package net.minecraft.world.level.biome;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public abstract class Biomes {
     public static final ResourceKey<Biome> THE_VOID = register("the_void");
@@ -72,7 +72,7 @@ public abstract class Biomes {
     public static final ResourceKey<Biome> END_BARRENS = register("end_barrens");
 
     private static ResourceKey<Biome> register(String key) {
-        return ResourceKey.create(Registries.BIOME, ResourceLocation.withDefaultNamespace(key));
+        return ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(key));
     }
 }
 

@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 
@@ -43,17 +43,17 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
         Builder() {
         }
 
-        public EquipmentClientInfo.Builder addHumanoidLayers(ResourceLocation textureId) {
+        public EquipmentClientInfo.Builder addHumanoidLayers(Identifier textureId) {
             return this.addHumanoidLayers(textureId, false);
         }
 
-        public EquipmentClientInfo.Builder addHumanoidLayers(ResourceLocation textureId, boolean dyeable) {
+        public EquipmentClientInfo.Builder addHumanoidLayers(Identifier textureId, boolean dyeable) {
             this.addLayers(EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS, EquipmentClientInfo.Layer.leatherDyeable(textureId, dyeable));
             this.addMainHumanoidLayer(textureId, dyeable);
             return this;
         }
 
-        public EquipmentClientInfo.Builder addMainHumanoidLayer(ResourceLocation textureId, boolean dyeable) {
+        public EquipmentClientInfo.Builder addMainHumanoidLayer(Identifier textureId, boolean dyeable) {
             return this.addLayers(EquipmentClientInfo.LayerType.HUMANOID, EquipmentClientInfo.Layer.leatherDyeable(textureId, dyeable));
         }
 
@@ -78,31 +78,31 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
     }
 
     @Environment(EnvType.CLIENT)
-    public record Layer(ResourceLocation textureId, Optional<EquipmentClientInfo.Dyeable> dyeable, boolean usePlayerTexture) {
+    public record Layer(Identifier textureId, Optional<EquipmentClientInfo.Dyeable> dyeable, boolean usePlayerTexture) {
         public static final Codec<EquipmentClientInfo.Layer> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("texture").forGetter(EquipmentClientInfo.Layer::textureId),
+                    Identifier.CODEC.fieldOf("texture").forGetter(EquipmentClientInfo.Layer::textureId),
                     EquipmentClientInfo.Dyeable.CODEC.optionalFieldOf("dyeable").forGetter(EquipmentClientInfo.Layer::dyeable),
                     Codec.BOOL.optionalFieldOf("use_player_texture", false).forGetter(EquipmentClientInfo.Layer::usePlayerTexture)
                 )
                 .apply(instance, EquipmentClientInfo.Layer::new)
         );
 
-        public Layer(ResourceLocation textureId) {
+        public Layer(Identifier textureId) {
             this(textureId, Optional.empty(), false);
         }
 
-        public static EquipmentClientInfo.Layer leatherDyeable(ResourceLocation textureId, boolean dyeable) {
+        public static EquipmentClientInfo.Layer leatherDyeable(Identifier textureId, boolean dyeable) {
             return new EquipmentClientInfo.Layer(
                 textureId, dyeable ? Optional.of(new EquipmentClientInfo.Dyeable(Optional.of(-6265536))) : Optional.empty(), false
             );
         }
 
-        public static EquipmentClientInfo.Layer onlyIfDyed(ResourceLocation textureId, boolean dyeable) {
+        public static EquipmentClientInfo.Layer onlyIfDyed(Identifier textureId, boolean dyeable) {
             return new EquipmentClientInfo.Layer(textureId, dyeable ? Optional.of(new EquipmentClientInfo.Dyeable(Optional.empty())) : Optional.empty(), false);
         }
 
-        public ResourceLocation getTextureLocation(EquipmentClientInfo.LayerType type) {
+        public Identifier getTextureLocation(EquipmentClientInfo.LayerType type) {
             return this.textureId.withPath(string -> "textures/entity/equipment/" + type.getSerializedName() + "/" + string + ".png");
         }
     }
@@ -118,12 +118,15 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
         PIG_SADDLE("pig_saddle"),
         STRIDER_SADDLE("strider_saddle"),
         CAMEL_SADDLE("camel_saddle"),
+        CAMEL_HUSK_SADDLE("camel_husk_saddle"),
         HORSE_SADDLE("horse_saddle"),
         DONKEY_SADDLE("donkey_saddle"),
         MULE_SADDLE("mule_saddle"),
         ZOMBIE_HORSE_SADDLE("zombie_horse_saddle"),
         SKELETON_HORSE_SADDLE("skeleton_horse_saddle"),
-        HAPPY_GHAST_BODY("happy_ghast_body");
+        HAPPY_GHAST_BODY("happy_ghast_body"),
+        NAUTILUS_SADDLE("nautilus_saddle"),
+        NAUTILUS_BODY("nautilus_body");
 
         public static final Codec<EquipmentClientInfo.LayerType> CODEC = StringRepresentable.fromEnum(EquipmentClientInfo.LayerType::values);
         private final String id;

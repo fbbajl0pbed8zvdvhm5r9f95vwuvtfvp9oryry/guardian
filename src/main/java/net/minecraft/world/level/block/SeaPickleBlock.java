@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class SeaPickleBlock extends VegetationBlock implements BonemealableBlock, SimpleWaterloggedBlock {
     public static final MapCodec<SeaPickleBlock> CODEC = simpleCodec(SeaPickleBlock::new);
@@ -44,9 +44,8 @@ public class SeaPickleBlock extends VegetationBlock implements BonemealableBlock
         this.registerDefaultState(this.stateDefinition.any().setValue(PICKLES, 1).setValue(WATERLOGGED, true));
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState blockState = context.getLevel().getBlockState(context.getClickedPos());
         if (blockState.is(this)) {
             return blockState.setValue(PICKLES, Math.min(4, blockState.getValue(PICKLES) + 1));
@@ -146,7 +145,7 @@ public class SeaPickleBlock extends VegetationBlock implements BonemealableBlock
 
                 for (int r = q - 2; r < q; r++) {
                     BlockPos blockPos = new BlockPos(m + o, r, pos.getZ() - n + p);
-                    if (blockPos != pos && random.nextInt(6) == 0 && level.getBlockState(blockPos).is(Blocks.WATER)) {
+                    if (!blockPos.equals(pos) && random.nextInt(6) == 0 && level.getBlockState(blockPos).is(Blocks.WATER)) {
                         BlockState blockState = level.getBlockState(blockPos.below());
                         if (blockState.is(BlockTags.CORAL_BLOCKS)) {
                             level.setBlock(blockPos, Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, random.nextInt(4) + 1), 3);

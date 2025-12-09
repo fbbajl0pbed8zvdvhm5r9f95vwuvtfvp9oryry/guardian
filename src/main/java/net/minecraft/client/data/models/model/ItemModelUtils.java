@@ -1,6 +1,8 @@
 package net.minecraft.client.data.models.model;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
@@ -25,17 +27,18 @@ import net.minecraft.client.renderer.item.properties.select.LocalTime;
 import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.core.component.DataComponentType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.SpecialDates;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.Property;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelUtils {
-    public static ItemModel.Unbaked plainModel(ResourceLocation model) {
+    public static ItemModel.Unbaked plainModel(Identifier model) {
         return new BlockModelWrapper.Unbaked(model, List.of());
     }
 
-    public static ItemModel.Unbaked tintedModel(ResourceLocation model, ItemTintSource... tintSources) {
+    public static ItemModel.Unbaked tintedModel(Identifier model, ItemTintSource... tintSources) {
         return new BlockModelWrapper.Unbaked(model, List.of(tintSources));
     }
 
@@ -47,7 +50,7 @@ public class ItemModelUtils {
         return new CompositeModel.Unbaked(List.of(models));
     }
 
-    public static ItemModel.Unbaked specialModel(ResourceLocation base, SpecialModelRenderer.Unbaked specialModel) {
+    public static ItemModel.Unbaked specialModel(Identifier base, SpecialModelRenderer.Unbaked specialModel) {
         return new SpecialModelWrapper.Unbaked(base, specialModel);
     }
 
@@ -130,7 +133,9 @@ public class ItemModelUtils {
     }
 
     public static ItemModel.Unbaked isXmas(ItemModel.Unbaked xmasModel, ItemModel.Unbaked normalModel) {
-        return select(LocalTime.create("MM-dd", "", Optional.empty()), normalModel, List.of(when(List.of("12-24", "12-25", "12-26"), xmasModel)));
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd", Locale.ROOT);
+        List<String> list = SpecialDates.CHRISTMAS_RANGE.stream().map(dateTimeFormatter::format).toList();
+        return select(LocalTime.create("MM-dd", "", Optional.empty()), normalModel, List.of(when(list, xmasModel)));
     }
 }
 

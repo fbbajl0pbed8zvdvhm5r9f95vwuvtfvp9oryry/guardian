@@ -2,8 +2,53 @@ package net.minecraft.util;
 
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 public class ARGB {
+    private static final int LINEAR_CHANNEL_DEPTH = 1024;
+    private static final short[] SRGB_TO_LINEAR = Util.make(new short[256], ss -> {
+        for (int i = 0; i < ss.length; i++) {
+            float f = i / 255.0F;
+            ss[i] = (short)Math.round(computeSrgbToLinear(f) * 1023.0F);
+        }
+    });
+    private static final byte[] LINEAR_TO_SRGB = Util.make(new byte[1024], bs -> {
+        for (int i = 0; i < bs.length; i++) {
+            float f = i / 1023.0F;
+            bs[i] = (byte)Math.round(computeLinearToSrgb(f) * 255.0F);
+        }
+    });
+
+    private static float computeSrgbToLinear(float srgb) {
+        return srgb >= 0.04045F ? (float)Math.pow((srgb + 0.055) / 1.055, 2.4) : srgb / 12.92F;
+    }
+
+    private static float computeLinearToSrgb(float linear) {
+        return linear >= 0.0031308F ? (float)(1.055 * Math.pow(linear, 0.4166666666666667) - 0.055) : 12.92F * linear;
+    }
+
+    public static float srgbToLinearChannel(int srgb) {
+        return SRGB_TO_LINEAR[srgb] / 1023.0F;
+    }
+
+    public static int linearToSrgbChannel(float linear) {
+        return LINEAR_TO_SRGB[Mth.floor(linear * 1023.0F)] & 0xFF;
+    }
+
+    public static int meanLinear(int color1, int color2, int color3, int color4) {
+        return color(
+            (alpha(color1) + alpha(color2) + alpha(color3) + alpha(color4)) / 4,
+            linearChannelMean(red(color1), red(color2), red(color3), red(color4)),
+            linearChannelMean(green(color1), green(color2), green(color3), green(color4)),
+            linearChannelMean(blue(color1), blue(color2), blue(color3), blue(color4))
+        );
+    }
+
+    private static int linearChannelMean(int color1, int color2, int color3, int color4) {
+        int i = (SRGB_TO_LINEAR[color1] + SRGB_TO_LINEAR[color2] + SRGB_TO_LINEAR[color3] + SRGB_TO_LINEAR[color4]) / 4;
+        return LINEAR_TO_SRGB[i] & 0xFF;
+    }
+
     public static int alpha(int color) {
         return color >>> 24;
     }
@@ -47,6 +92,26 @@ public class ARGB {
         }
     }
 
+    public static int addRgb(int color1, int color2) {
+        return color(
+            alpha(color1), Math.min(red(color1) + red(color2), 255), Math.min(green(color1) + green(color2), 255), Math.min(blue(color1) + blue(color2), 255)
+        );
+    }
+
+    public static int subtractRgb(int color1, int color2) {
+        return color(
+            alpha(color1), Math.max(red(color1) - red(color2), 0), Math.max(green(color1) - green(color2), 0), Math.max(blue(color1) - blue(color2), 0)
+        );
+    }
+
+    public static int multiplyAlpha(int color, float alpha) {
+        if (color == 0 || alpha <= 0.0F) {
+            return 0;
+        } else {
+            return alpha >= 1.0F ? color : color(alphaFloat(color) * alpha, color);
+        }
+    }
+
     public static int scaleRGB(int color, float scale) {
         return scaleRGB(color, scale, scale, scale);
     }
@@ -71,15 +136,48 @@ public class ARGB {
 
     public static int greyscale(int color) {
         int i = (int)(red(color) * 0.3F + green(color) * 0.59F + blue(color) * 0.11F);
-        return color(i, i, i);
+        return color(alpha(color), i, i, i);
     }
 
-    public static int lerp(float delta, int color1, int color2) {
-        int i = Mth.lerpInt(delta, alpha(color1), alpha(color2));
-        int j = Mth.lerpInt(delta, red(color1), red(color2));
-        int k = Mth.lerpInt(delta, green(color1), green(color2));
-        int l = Mth.lerpInt(delta, blue(color1), blue(color2));
+    public static int alphaBlend(int color1, int color2) {
+        int i = alpha(color1);
+        int j = alpha(color2);
+        if (j == 255) {
+            return color2;
+        }
+
+        if (j == 0) {
+            return color1;
+        }
+
+        int k = j + i * (255 - j) / 255;
+        return color(
+            k,
+            alphaBlendChannel(k, j, red(color1), red(color2)),
+            alphaBlendChannel(k, j, green(color1), green(color2)),
+            alphaBlendChannel(k, j, blue(color1), blue(color2))
+        );
+    }
+
+    private static int alphaBlendChannel(int endAlpha, int alpha, int value1, int value2) {
+        return (value2 * alpha + value1 * (endAlpha - alpha)) / endAlpha;
+    }
+
+    public static int srgbLerp(float delta, int start, int end) {
+        int i = Mth.lerpInt(delta, alpha(start), alpha(end));
+        int j = Mth.lerpInt(delta, red(start), red(end));
+        int k = Mth.lerpInt(delta, green(start), green(end));
+        int l = Mth.lerpInt(delta, blue(start), blue(end));
         return color(i, j, k, l);
+    }
+
+    public static int linearLerp(float delta, int start, int end) {
+        return color(
+            Mth.lerpInt(delta, alpha(start), alpha(end)),
+            LINEAR_TO_SRGB[Mth.lerpInt(delta, SRGB_TO_LINEAR[red(start)], SRGB_TO_LINEAR[red(end)])] & 0xFF,
+            LINEAR_TO_SRGB[Mth.lerpInt(delta, SRGB_TO_LINEAR[green(start)], SRGB_TO_LINEAR[green(end)])] & 0xFF,
+            LINEAR_TO_SRGB[Mth.lerpInt(delta, SRGB_TO_LINEAR[blue(start)], SRGB_TO_LINEAR[blue(end)])] & 0xFF
+        );
     }
 
     public static int opaque(int color) {
@@ -102,15 +200,28 @@ public class ARGB {
         return as8BitChannel(alpha) << 24 | 16777215;
     }
 
+    public static int white(int alpha) {
+        return alpha << 24 | 16777215;
+    }
+
+    public static int black(float alpha) {
+        return as8BitChannel(alpha) << 24;
+    }
+
+    public static int black(int alpha) {
+        return alpha << 24;
+    }
+
     public static int colorFromFloat(float alpha, float red, float green, float blue) {
         return color(as8BitChannel(alpha), as8BitChannel(red), as8BitChannel(green), as8BitChannel(blue));
     }
 
     public static Vector3f vector3fFromRGB24(int color) {
-        float f = red(color) / 255.0F;
-        float g = green(color) / 255.0F;
-        float h = blue(color) / 255.0F;
-        return new Vector3f(f, g, h);
+        return new Vector3f(redFloat(color), greenFloat(color), blueFloat(color));
+    }
+
+    public static Vector4f vector4fFromARGB32(int color) {
+        return new Vector4f(redFloat(color), greenFloat(color), blueFloat(color), alphaFloat(color));
     }
 
     public static int average(int color1, int color2) {

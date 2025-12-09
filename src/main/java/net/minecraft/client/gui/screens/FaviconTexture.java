@@ -2,26 +2,25 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FaviconTexture implements AutoCloseable {
-    private static final ResourceLocation MISSING_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/unknown_server.png");
+    private static final Identifier MISSING_LOCATION = Identifier.withDefaultNamespace("textures/misc/unknown_server.png");
     private static final int WIDTH = 64;
     private static final int HEIGHT = 64;
     private final TextureManager textureManager;
-    private final ResourceLocation textureLocation;
-    @Nullable
-    private DynamicTexture texture;
+    private final Identifier textureLocation;
+    private @Nullable DynamicTexture texture;
     private boolean closed;
 
-    private FaviconTexture(TextureManager textureManager, ResourceLocation textureLocation) {
+    private FaviconTexture(TextureManager textureManager, Identifier textureLocation) {
         this.textureManager = textureManager;
         this.textureLocation = textureLocation;
     }
@@ -29,14 +28,14 @@ public class FaviconTexture implements AutoCloseable {
     public static FaviconTexture forWorld(TextureManager textureManager, String worldName) {
         return new FaviconTexture(
             textureManager,
-            ResourceLocation.withDefaultNamespace(
-                "worlds/" + Util.sanitizeName(worldName, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(worldName) + "/icon"
+            Identifier.withDefaultNamespace(
+                "worlds/" + Util.sanitizeName(worldName, Identifier::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(worldName) + "/icon"
             )
         );
     }
 
     public static FaviconTexture forServer(TextureManager textureManager, String worldName) {
-        return new FaviconTexture(textureManager, ResourceLocation.withDefaultNamespace("servers/" + Hashing.sha1().hashUnencodedChars(worldName) + "/icon"));
+        return new FaviconTexture(textureManager, Identifier.withDefaultNamespace("servers/" + Hashing.sha1().hashUnencodedChars(worldName) + "/icon"));
     }
 
     public void upload(NativeImage image) {
@@ -71,7 +70,7 @@ public class FaviconTexture implements AutoCloseable {
         }
     }
 
-    public ResourceLocation textureLocation() {
+    public Identifier textureLocation() {
         return this.texture != null ? this.textureLocation : MISSING_LOCATION;
     }
 

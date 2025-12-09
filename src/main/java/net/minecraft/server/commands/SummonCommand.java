@@ -35,7 +35,7 @@ public class SummonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("summon")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("entity", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
                         .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
@@ -87,7 +87,7 @@ public class SummonCommand {
         }
 
         CompoundTag compoundTag = tag.copy();
-        compoundTag.putString("id", type.key().location().toString());
+        compoundTag.putString("id", type.key().identifier().toString());
         ServerLevel serverLevel = source.getLevel();
         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, EntitySpawnReason.COMMAND, entityx -> {
             entityx.snapTo(pos.x, pos.y, pos.z, entityx.getYRot(), entityx.getXRot());

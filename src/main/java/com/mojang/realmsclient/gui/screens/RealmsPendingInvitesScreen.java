@@ -10,10 +10,8 @@ import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -28,9 +26,13 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -40,15 +42,14 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     private final Screen lastScreen;
     private final CompletableFuture<List<PendingInvite>> pendingInvites = CompletableFuture.supplyAsync(() -> {
         try {
-            return RealmsClient.getOrCreate().pendingInvites().pendingInvites;
+            return RealmsClient.getOrCreate().pendingInvites().pendingInvites();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't list invites", realmsServiceException);
             return List.of();
         }
     }, Util.ioPool());
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    @Nullable
-    RealmsPendingInvitesScreen.PendingInvitationSelectionList pendingInvitationSelectionList;
+    RealmsPendingInvitesScreen.@Nullable PendingInvitationSelectionList pendingInvitationSelectionList;
 
     public RealmsPendingInvitesScreen(Screen lastScreen, Component title) {
         super(title);
@@ -100,10 +101,10 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         private static final Component ACCEPT_INVITE = Component.translatable("mco.invites.button.accept");
         private static final Component REJECT_INVITE = Component.translatable("mco.invites.button.reject");
         private static final WidgetSprites ACCEPT_SPRITE = new WidgetSprites(
-            ResourceLocation.withDefaultNamespace("pending_invite/accept"), ResourceLocation.withDefaultNamespace("pending_invite/accept_highlighted")
+            Identifier.withDefaultNamespace("pending_invite/accept"), Identifier.withDefaultNamespace("pending_invite/accept_highlighted")
         );
         private static final WidgetSprites REJECT_SPRITE = new WidgetSprites(
-            ResourceLocation.withDefaultNamespace("pending_invite/reject"), ResourceLocation.withDefaultNamespace("pending_invite/reject_highlighted")
+            Identifier.withDefaultNamespace("pending_invite/reject"), Identifier.withDefaultNamespace("pending_invite/reject_highlighted")
         );
         private static final int SPRITE_TEXTURE_SIZE = 18;
         private static final int SPRITE_SIZE = 21;
@@ -119,13 +120,14 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         Entry(final PendingInvite pendingInvite) {
             this.pendingInvite = pendingInvite;
             int i = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.getRowWidth() - 32 - 32 - 42;
-            this.realmName = new StringWidget(Component.literal(pendingInvite.realmName), RealmsPendingInvitesScreen.this.font).setMaxWidth(i).setColor(-1);
-            this.realmOwnerName = new StringWidget(Component.literal(pendingInvite.realmOwnerName), RealmsPendingInvitesScreen.this.font)
-                .setMaxWidth(i)
-                .setColor(-6250336);
-            this.inviteDate = new StringWidget(RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), RealmsPendingInvitesScreen.this.font)
-                .setMaxWidth(i)
-                .setColor(-6250336);
+            this.realmName = new StringWidget(Component.literal(pendingInvite.realmName()), RealmsPendingInvitesScreen.this.font).setMaxWidth(i);
+            this.realmOwnerName = new StringWidget(Component.literal(pendingInvite.realmOwnerName()).withColor(-6250336), RealmsPendingInvitesScreen.this.font)
+                .setMaxWidth(i);
+            this.inviteDate = new StringWidget(
+                    ComponentUtils.mergeStyles(RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date()), Style.EMPTY.withColor(-6250336)),
+                    RealmsPendingInvitesScreen.this.font
+                )
+                .setMaxWidth(i);
             Button.CreateNarration createNarration = this.getCreateNarration(pendingInvite);
             this.acceptButton = SpriteIconButton.builder(ACCEPT_INVITE, button -> this.handleInvitation(true), false)
                 .sprite(ACCEPT_SPRITE, 18, 18)
@@ -146,9 +148,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             return supplier -> {
                 MutableComponent mutableComponent = CommonComponents.joinForNarration(
                     supplier.get(),
-                    Component.literal(invite.realmName),
-                    Component.literal(invite.realmOwnerName),
-                    RealmsUtil.convertToAgePresentationFromInstant(invite.date)
+                    Component.literal(invite.realmName()),
+                    Component.literal(invite.realmOwnerName()),
+                    RealmsUtil.convertToAgePresentationFromInstant(invite.date())
                 );
                 return Component.translatable("narrator.select", mutableComponent);
             };
@@ -169,7 +171,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             int i = this.getContentX();
             int j = this.getContentY();
             int k = i + 38;
-            RealmsUtil.renderPlayerFace(guiGraphics, i, j, 32, this.pendingInvite.realmOwnerUuid);
+            RealmsUtil.renderPlayerFace(guiGraphics, i, j, 32, this.pendingInvite.realmOwnerUuid());
             this.realmName.setPosition(k, j + 1);
             this.realmName.renderWidget(guiGraphics, mouseX, mouseY, i);
             this.realmOwnerName.setPosition(k, j + 12);
@@ -184,7 +186,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         private void handleInvitation(boolean accept) {
-            String string = this.pendingInvite.invitationId;
+            String string = this.pendingInvite.invitationId();
             CompletableFuture.<Boolean>supplyAsync(() -> {
                 try {
                     RealmsClient realmsClient = RealmsClient.getOrCreate();

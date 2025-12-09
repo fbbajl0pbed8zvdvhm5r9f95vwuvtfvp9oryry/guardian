@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -65,9 +64,9 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         String string = this.ipEdit.getValue();
-        this.init(minecraft, width, height);
+        this.init(width, height);
         this.ipEdit.setValue(string);
     }
 

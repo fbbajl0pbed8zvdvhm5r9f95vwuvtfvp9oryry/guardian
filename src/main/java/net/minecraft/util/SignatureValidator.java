@@ -8,7 +8,7 @@ import java.security.PublicKey;
 import java.security.Signature;
 import java.security.SignatureException;
 import java.util.Collection;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public interface SignatureValidator {
@@ -39,8 +39,7 @@ public interface SignatureValidator {
         };
     }
 
-    @Nullable
-    static SignatureValidator from(ServicesKeySet serviceKeySet, ServicesKeyType serviceKeyType) {
+    static @Nullable SignatureValidator from(ServicesKeySet serviceKeySet, ServicesKeyType serviceKeyType) {
         Collection<ServicesKeyInfo> collection = serviceKeySet.keys(serviceKeyType);
         return collection.isEmpty() ? null : (updater, signatureBytes) -> collection.stream().anyMatch(servicesKeyInfo -> {
             Signature signature = servicesKeyInfo.signature();

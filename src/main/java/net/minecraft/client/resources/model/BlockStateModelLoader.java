@@ -15,14 +15,14 @@ import java.util.concurrent.Executor;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.StrictJsonParser;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -34,22 +34,20 @@ public class BlockStateModelLoader {
     private static final FileToIdConverter BLOCKSTATE_LISTER = FileToIdConverter.json("blockstates");
 
     public static CompletableFuture<BlockStateModelLoader.LoadedModels> loadBlockStates(ResourceManager resourceManager, Executor executor) {
-        Function<ResourceLocation, StateDefinition<Block, BlockState>> function = BlockStateDefinitions.definitionLocationToBlockStateMapper();
-        return CompletableFuture.<Map<ResourceLocation, List<Resource>>>supplyAsync(
-                () -> BLOCKSTATE_LISTER.listMatchingResourceStacks(resourceManager), executor
-            )
+        Function<Identifier, StateDefinition<Block, BlockState>> function = BlockStateDefinitions.definitionLocationToBlockStateMapper();
+        return CompletableFuture.<Map<Identifier, List<Resource>>>supplyAsync(() -> BLOCKSTATE_LISTER.listMatchingResourceStacks(resourceManager), executor)
             .thenCompose(
                 map -> {
                     List<CompletableFuture<BlockStateModelLoader.LoadedModels>> list = new ArrayList<>(map.size());
 
-                    for (Entry<ResourceLocation, List<Resource>> entry : map.entrySet()) {
+                    for (Entry<Identifier, List<Resource>> entry : map.entrySet()) {
                         list.add(
                             CompletableFuture.supplyAsync(
                                 () -> {
-                                    ResourceLocation resourceLocation = BLOCKSTATE_LISTER.fileToId(entry.getKey());
-                                    StateDefinition<Block, BlockState> stateDefinition = function.apply(resourceLocation);
+                                    Identifier identifier = BLOCKSTATE_LISTER.fileToId(entry.getKey());
+                                    StateDefinition<Block, BlockState> stateDefinition = function.apply(identifier);
                                     if (stateDefinition == null) {
-                                        LOGGER.debug("Discovered unknown block state definition {}, ignoring", resourceLocation);
+                                        LOGGER.debug("Discovered unknown block state definition {}, ignoring", identifier);
                                         return null;
                                     }
 
@@ -64,16 +62,14 @@ public class BlockStateModelLoader {
                                                 .getOrThrow(JsonParseException::new);
                                             list2.add(new BlockStateModelLoader.LoadedBlockModelDefinition(resource.sourcePackId(), blockModelDefinition));
                                         } catch (Exception exception) {
-                                            LOGGER.error(
-                                                "Failed to load blockstate definition {} from pack {}", resourceLocation, resource.sourcePackId(), exception
-                                            );
+                                            LOGGER.error("Failed to load blockstate definition {} from pack {}", identifier, resource.sourcePackId(), exception);
                                         }
                                     }
 
                                     try {
-                                        return loadBlockStateDefinitionStack(resourceLocation, stateDefinition, list2);
+                                        return loadBlockStateDefinitionStack(identifier, stateDefinition, list2);
                                     } catch (Exception exception2) {
-                                        LOGGER.error("Failed to load blockstate definition {}", resourceLocation, exception2);
+                                        LOGGER.error("Failed to load blockstate definition {}", identifier, exception2);
                                         return null;
                                     }
                                 },
@@ -98,9 +94,7 @@ public class BlockStateModelLoader {
     }
 
     private static BlockStateModelLoader.LoadedModels loadBlockStateDefinitionStack(
-        ResourceLocation blockStateId,
-        StateDefinition<Block, BlockState> stateDefinition,
-        List<BlockStateModelLoader.LoadedBlockModelDefinition> modelDefinitions
+        Identifier blockStateId, StateDefinition<Block, BlockState> stateDefinition, List<BlockStateModelLoader.LoadedBlockModelDefinition> modelDefinitions
     ) {
         Map<BlockState, BlockStateModel.UnbakedRoot> map = new IdentityHashMap<>();
 

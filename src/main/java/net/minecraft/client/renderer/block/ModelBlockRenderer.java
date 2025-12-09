@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -22,9 +21,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class ModelBlockRenderer {
@@ -177,7 +178,7 @@ public class ModelBlockRenderer {
         int packedOverlay
     ) {
         for (BakedQuad bakedQuad : quads) {
-            calculateShape(level, state, pos, bakedQuad.vertices(), bakedQuad.direction(), renderStorage);
+            calculateShape(level, state, pos, bakedQuad, renderStorage);
             renderStorage.calculate(level, state, pos, bakedQuad.direction(), bakedQuad.shade());
             this.putQuadData(level, state, pos, consumer, poseStack.last(), bakedQuad, renderStorage, packedOverlay);
         }
@@ -216,11 +217,11 @@ public class ModelBlockRenderer {
             h = 1.0F;
         }
 
-        consumer.putBulkData(pose, quad, renderStorage.brightness, f, g, h, 1.0F, renderStorage.lightmap, packedOverlay, true);
+        consumer.putBulkData(pose, quad, renderStorage.brightness, f, g, h, 1.0F, renderStorage.lightmap, packedOverlay);
     }
 
     private static void calculateShape(
-        BlockAndTintGetter level, BlockState state, BlockPos pos, int[] vertices, Direction direction, ModelBlockRenderer.CommonRenderStorage renderStorage
+        BlockAndTintGetter level, BlockState state, BlockPos pos, BakedQuad quad, ModelBlockRenderer.CommonRenderStorage renderStorage
     ) {
         float f = 32.0F;
         float g = 32.0F;
@@ -230,9 +231,10 @@ public class ModelBlockRenderer {
         float k = -32.0F;
 
         for (int l = 0; l < 4; l++) {
-            float m = Float.intBitsToFloat(vertices[l * 8]);
-            float n = Float.intBitsToFloat(vertices[l * 8 + 1]);
-            float o = Float.intBitsToFloat(vertices[l * 8 + 2]);
+            Vector3fc vector3fc = quad.position(l);
+            float m = vector3fc.x();
+            float n = vector3fc.y();
+            float o = vector3fc.z();
             f = Math.min(f, m);
             g = Math.min(g, n);
             h = Math.min(h, o);
@@ -259,13 +261,13 @@ public class ModelBlockRenderer {
         float p = 1.0E-4F;
         float q = 0.9999F;
 
-        renderStorage.facePartial = switch (direction) {
+        renderStorage.facePartial = switch (quad.direction()) {
             case DOWN, UP -> f >= 1.0E-4F || h >= 1.0E-4F || i <= 0.9999F || k <= 0.9999F;
             case NORTH, SOUTH -> f >= 1.0E-4F || g >= 1.0E-4F || i <= 0.9999F || j <= 0.9999F;
             case WEST, EAST -> g >= 1.0E-4F || h >= 1.0E-4F || j <= 0.9999F || k <= 0.9999F;
         };
 
-        renderStorage.faceCubic = switch (direction) {
+        renderStorage.faceCubic = switch (quad.direction()) {
             case DOWN -> g == j && (g < 1.0E-4F || state.isCollisionShapeFullBlock(level, pos));
             case UP -> g == j && (j > 0.9999F || state.isCollisionShapeFullBlock(level, pos));
             case NORTH -> h == k && (h < 1.0E-4F || state.isCollisionShapeFullBlock(level, pos));
@@ -292,7 +294,7 @@ public class ModelBlockRenderer {
     ) {
         for (BakedQuad bakedQuad : quads) {
             if (repackLight) {
-                calculateShape(level, state, pos, bakedQuad.vertices(), bakedQuad.direction(), renderStorage);
+                calculateShape(level, state, pos, bakedQuad, renderStorage);
                 BlockPos blockPos = renderStorage.faceCubic ? renderStorage.scratchPos.setWithOffset(pos, bakedQuad.direction()) : pos;
                 packedLight = renderStorage.cache.getLightColor(state, level, blockPos);
             }

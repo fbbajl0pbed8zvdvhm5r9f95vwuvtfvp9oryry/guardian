@@ -1,10 +1,8 @@
 package net.minecraft.client.gui.components;
 
 import java.time.Duration;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -12,11 +10,12 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class WidgetTooltipHolder {
-    @Nullable
-    private Tooltip tooltip;
+    private @Nullable Tooltip tooltip;
     private Duration delay = Duration.ZERO;
     private long displayStartTime;
     private boolean wasDisplayed;
@@ -29,8 +28,7 @@ public class WidgetTooltipHolder {
         this.tooltip = tooltip;
     }
 
-    @Nullable
-    public Tooltip get() {
+    public @Nullable Tooltip get() {
         return this.tooltip;
     }
 

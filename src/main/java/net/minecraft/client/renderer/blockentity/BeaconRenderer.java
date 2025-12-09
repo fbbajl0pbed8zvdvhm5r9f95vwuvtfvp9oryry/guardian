@@ -3,27 +3,27 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BeaconRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BeaconBeamOwner;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements BlockEntityRenderer<T, BeaconRenderState> {
-    public static final ResourceLocation BEAM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
+    public static final Identifier BEAM_LOCATION = Identifier.withDefaultNamespace("textures/entity/beacon_beam.png");
     public static final int MAX_RENDER_Y = 2048;
     private static final float BEAM_SCALE_THRESHOLD = 96.0F;
     public static final float SOLID_BEAM_RADIUS = 0.2F;
@@ -34,7 +34,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     }
 
     public void extractRenderState(
-        T blockEntity, BeaconRenderState beaconRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        T blockEntity, BeaconRenderState beaconRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, beaconRenderState, f, vec3, crumblingOverlay);
         extract(blockEntity, beaconRenderState, f, vec3);
@@ -75,7 +75,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     public static void submitBeaconBeam(
         PoseStack poseStack,
         SubmitNodeCollector nodeCollector,
-        ResourceLocation location,
+        Identifier location,
         float partialTick,
         float animationTime,
         int yOffset,
@@ -105,7 +105,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         float t = height * partialTick * (0.5F / beamRadius) + s;
         nodeCollector.submitCustomGeometry(
             poseStack,
-            RenderType.beaconBeam(location, false),
+            RenderTypes.beaconBeam(location, false),
             (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, color, yOffset, i, 0.0F, j, k, 0.0F, m, 0.0F, 0.0F, p, 0.0F, 1.0F, t, s)
         );
         poseStack.popPose();
@@ -123,7 +123,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
         t = height * partialTick + s;
         nodeCollector.submitCustomGeometry(
             poseStack,
-            RenderType.beaconBeam(location, true),
+            RenderTypes.beaconBeam(location, true),
             (pose, vertexConsumer) -> renderPart(pose, vertexConsumer, ARGB.color(32, color), yOffset, i, h, j, k, l, m, n, o, p, 0.0F, 1.0F, t, s)
         );
         poseStack.popPose();

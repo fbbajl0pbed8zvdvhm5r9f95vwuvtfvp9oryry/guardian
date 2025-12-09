@@ -4,14 +4,14 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public final class MissingTextureAtlasSprite {
     private static final int MISSING_IMAGE_WIDTH = 16;
     private static final int MISSING_IMAGE_HEIGHT = 16;
     private static final String MISSING_TEXTURE_NAME = "missingno";
-    private static final ResourceLocation MISSING_TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("missingno");
+    private static final Identifier MISSING_TEXTURE_LOCATION = Identifier.withDefaultNamespace("missingno");
 
     public static NativeImage generateMissingImage() {
         return generateMissingImage(16, 16);
@@ -39,7 +39,7 @@ public final class MissingTextureAtlasSprite {
         return new SpriteContents(MISSING_TEXTURE_LOCATION, new FrameSize(16, 16), nativeImage);
     }
 
-    public static ResourceLocation getLocation() {
+    public static Identifier getLocation() {
         return MISSING_TEXTURE_LOCATION;
     }
 }

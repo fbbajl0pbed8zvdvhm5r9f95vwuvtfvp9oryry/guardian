@@ -7,7 +7,6 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
-import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -19,7 +18,6 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.multiplayer.resolver.ResolvedServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -35,7 +33,9 @@ import net.minecraft.network.protocol.status.ClientboundStatusResponsePacket;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.ServerboundStatusRequestPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -43,18 +43,18 @@ public class ServerStatusPinger {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component CANT_CONNECT_MESSAGE = Component.translatable("multiplayer.status.cannot_connect").withColor(-65536);
     /**
-     * A list of NetworkManagers that have pending pings
+     * A list of Connections that have pending pings
      */
     private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public void pingServer(final ServerData serverData, final Runnable serverListUpdater, final Runnable stateUpdater) throws UnknownHostException {
+    public void pingServer(final ServerData serverData, final Runnable serverListUpdater, final Runnable stateUpdater, final EventLoopGroupHolder group) throws UnknownHostException {
         final ServerAddress serverAddress = ServerAddress.parseString(serverData.ip);
         Optional<InetSocketAddress> optional = ServerNameResolver.DEFAULT.resolveAddress(serverAddress).map(ResolvedServerAddress::asInetSocketAddress);
         if (optional.isEmpty()) {
             this.onPingFailed(ConnectScreen.UNKNOWN_HOST_MESSAGE, serverData);
         } else {
             final InetSocketAddress inetSocketAddress = optional.get();
-            final Connection connection = Connection.connectToServer(inetSocketAddress, false, null);
+            final Connection connection = Connection.connectToServer(inetSocketAddress, group, null);
             this.connections.add(connection);
             serverData.motd = Component.translatable("multiplayer.status.pinging");
             serverData.playerList = Collections.emptyList();
@@ -129,7 +129,7 @@ public class ServerStatusPinger {
                 public void onDisconnect(DisconnectionDetails details) {
                     if (!this.success) {
                         ServerStatusPinger.this.onPingFailed(details.reason(), serverData);
-                        ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, serverAddress, serverData);
+                        ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, serverAddress, serverData, group);
                     }
                 }
 
@@ -154,8 +154,8 @@ public class ServerStatusPinger {
         serverData.status = CommonComponents.EMPTY;
     }
 
-    void pingLegacyServer(InetSocketAddress resolvedServerAddress, final ServerAddress serverAddress, final ServerData serverData) {
-        new Bootstrap().group(Connection.NETWORK_WORKER_GROUP.get()).handler(new ChannelInitializer<Channel>() {
+    void pingLegacyServer(InetSocketAddress resolvedAddress, final ServerAddress serverAddress, final ServerData serverData, EventLoopGroupHolder group) {
+        new Bootstrap().group(group.eventLoopGroup()).handler(new ChannelInitializer<Channel>() {
             @Override
             protected void initChannel(Channel channel) {
                 try {
@@ -171,7 +171,7 @@ public class ServerStatusPinger {
                     serverData.players = new ServerStatus.Players(capacity, players, List.of());
                 }));
             }
-        }).channel(NioSocketChannel.class).connect(resolvedServerAddress.getAddress(), resolvedServerAddress.getPort());
+        }).channel(group.channelCls()).connect(resolvedAddress.getAddress(), resolvedAddress.getPort());
     }
 
     public static Component formatPlayerCount(int players, int capacity) {

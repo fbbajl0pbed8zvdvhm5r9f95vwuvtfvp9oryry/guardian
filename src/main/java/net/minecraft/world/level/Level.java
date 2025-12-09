@@ -10,7 +10,6 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -25,8 +24,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.sounds.SoundEvent;
@@ -38,14 +37,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.random.WeightedList;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.TickRateManager;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionBrewing;
@@ -83,17 +83,17 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
-    public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));
-    public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_nether"));
-    public static final ResourceKey<Level> END = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_end"));
+    public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("overworld"));
+    public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("the_nether"));
+    public static final ResourceKey<Level> END = ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("the_end"));
     public static final int MAX_LEVEL_SIZE = 30000000;
     public static final int LONG_PARTICLE_CLIP_RANGE = 512;
     public static final int SHORT_PARTICLE_CLIP_RANGE = 32;
     public static final int MAX_BRIGHTNESS = 15;
-    public static final int TICKS_PER_DAY = 24000;
     public static final int MAX_ENTITY_SPAWN_Y = 20000000;
     public static final int MIN_ENTITY_SPAWN_Y = -20000000;
     private static final WeightedList<ExplosionParticleInfo> DEFAULT_EXPLOSION_BLOCK_PARTICLES = WeightedList.<ExplosionParticleInfo>builder()
@@ -141,7 +141,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     ) {
         this.levelData = levelData;
         this.dimensionTypeRegistration = dimensionTypeRegistration;
-        DimensionType dimensionType = dimensionTypeRegistration.value();
         this.dimension = dimension;
         this.isClientSide = isClientSide;
         this.thread = Thread.currentThread();
@@ -158,9 +157,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.isClientSide;
     }
 
-    @Nullable
     @Override
-    public MinecraftServer getServer() {
+    public @Nullable MinecraftServer getServer() {
         return null;
     }
 
@@ -171,12 +169,22 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return !this.isOutsideBuildHeight(pos) && isInWorldBoundsHorizontal(pos);
     }
 
+    public boolean isInValidBounds(BlockPos pos) {
+        return !this.isOutsideBuildHeight(pos) && isInValidBoundsHorizontal(pos);
+    }
+
     public static boolean isInSpawnableBounds(BlockPos pos) {
         return !isOutsideSpawnableHeight(pos.getY()) && isInWorldBoundsHorizontal(pos);
     }
 
     private static boolean isInWorldBoundsHorizontal(BlockPos pos) {
         return pos.getX() >= -30000000 && pos.getZ() >= -30000000 && pos.getX() < 30000000 && pos.getZ() < 30000000;
+    }
+
+    private static boolean isInValidBoundsHorizontal(BlockPos pos) {
+        int i = SectionPos.blockToSectionCoord(pos.getX());
+        int j = SectionPos.blockToSectionCoord(pos.getZ());
+        return ChunkPos.isValid(i, j);
     }
 
     private static boolean isOutsideSpawnableHeight(int y) {
@@ -191,9 +199,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return (LevelChunk)this.getChunk(chunkX, chunkZ, ChunkStatus.FULL);
     }
 
-    @Nullable
     @Override
-    public ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk) {
+    public @Nullable ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk) {
         ChunkAccess chunkAccess = this.getChunkSource().getChunk(x, z, chunkStatus, requireChunk);
         if (chunkAccess == null && requireChunk) {
             throw new IllegalStateException("Should always be able to create a chunk!");
@@ -214,13 +221,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
      * Flags can be OR-ed
      */
     @Override
-    public boolean setBlock(BlockPos pos, BlockState newState, int flags) {
+    public boolean setBlock(BlockPos pos, BlockState newState, @Block.UpdateFlags int flags) {
         return this.setBlock(pos, newState, flags, 512);
     }
 
     @Override
-    public boolean setBlock(BlockPos pos, BlockState state, int flags, int recursionLeft) {
-        if (this.isOutsideBuildHeight(pos)) {
+    public boolean setBlock(BlockPos pos, BlockState state, @Block.UpdateFlags int flags, int recursionLeft) {
+        if (!this.isInValidBounds(pos)) {
             return false;
         }
 
@@ -314,7 +321,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     /**
      * Flags are as in setBlockState
      */
-    public abstract void sendBlockUpdated(BlockPos pos, BlockState oldState, BlockState newState, int flags);
+    public abstract void sendBlockUpdated(BlockPos pos, BlockState oldState, BlockState newState, @Block.UpdateFlags int flags);
 
     public void setBlocksDirty(BlockPos blockPos, BlockState oldState, BlockState newState) {
     }
@@ -332,7 +339,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     @Override
-    public void neighborShapeChanged(Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, int flags, int recursionLeft) {
+    public void neighborShapeChanged(
+        Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, @Block.UpdateFlags int flags, int recursionLeft
+    ) {
         this.neighborUpdater.shapeUpdate(direction, neighborState, pos, neighborPos, flags, recursionLeft);
     }
 
@@ -359,7 +368,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (this.isOutsideBuildHeight(pos)) {
+        if (!this.isInValidBounds(pos)) {
             return Blocks.VOID_AIR.defaultBlockState();
         }
 
@@ -369,7 +378,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        if (this.isOutsideBuildHeight(pos)) {
+        if (!this.isInValidBounds(pos)) {
             return Fluids.EMPTY.defaultFluidState();
         }
 
@@ -383,15 +392,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public boolean isDarkOutside() {
         return !this.dimensionType().hasFixedTime() && !this.isBrightOutside();
-    }
-
-    public boolean isMoonVisible() {
-        if (!this.dimensionType().natural()) {
-            return false;
-        }
-
-        int i = (int)(this.getDayTime() % 24000L);
-        return i >= 12600 && i <= 23400;
     }
 
     @Override
@@ -457,14 +457,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void addAlwaysVisibleParticle(
         ParticleOptions particle, boolean overrideLimiter, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
     ) {
-    }
-
-    /**
-     * Return getCelestialAngle()*2*PI
-     */
-    public float getSunAngle(float partialTick) {
-        float f = this.getTimeOfDay(partialTick);
-        return f * (float) (Math.PI * 2);
     }
 
     public void addBlockEntityTicker(TickingBlockEntity ticker) {
@@ -627,10 +619,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
      */
     public abstract String gatherChunkSourceStats();
 
-    @Nullable
     @Override
-    public BlockEntity getBlockEntity(BlockPos pos) {
-        if (this.isOutsideBuildHeight(pos)) {
+    public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
+        if (!this.isInValidBounds(pos)) {
             return null;
         } else {
             return !this.isClientSide() && Thread.currentThread() != this.thread
@@ -641,25 +632,25 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     public void setBlockEntity(BlockEntity blockEntity) {
         BlockPos blockPos = blockEntity.getBlockPos();
-        if (!this.isOutsideBuildHeight(blockPos)) {
+        if (this.isInValidBounds(blockPos)) {
             this.getChunkAt(blockPos).addAndRegisterBlockEntity(blockEntity);
         }
     }
 
     public void removeBlockEntity(BlockPos pos) {
-        if (!this.isOutsideBuildHeight(pos)) {
+        if (this.isInValidBounds(pos)) {
             this.getChunkAt(pos).removeBlockEntity(pos);
         }
     }
 
     public boolean isLoaded(BlockPos pos) {
-        return this.isOutsideBuildHeight(pos)
+        return !this.isInValidBounds(pos)
             ? false
             : this.getChunkSource().hasChunk(SectionPos.blockToSectionCoord(pos.getX()), SectionPos.blockToSectionCoord(pos.getZ()));
     }
 
     public boolean loadedAndEntityCanStandOnFace(BlockPos pos, Entity entity, Direction direction) {
-        if (this.isOutsideBuildHeight(pos)) {
+        if (!this.isInValidBounds(pos)) {
             return false;
         }
 
@@ -675,10 +666,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
      * Called on the construction of the {@code Level} class to set up the initial skylight values.
      */
     public void updateSkyBrightness() {
-        double d = 1.0 - this.getRainLevel(1.0F) * 5.0F / 16.0;
-        double e = 1.0 - this.getThunderLevel(1.0F) * 5.0F / 16.0;
-        double f = 0.5 + 2.0 * Mth.clamp(Mth.cos(this.getTimeOfDay(1.0F) * (float) (Math.PI * 2)), -0.25, 0.25);
-        this.skyDarken = (int)((1.0 - f * d * e) * 11.0);
+        this.skyDarken = (int)(15.0F - this.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL));
     }
 
     public void setSpawnSettings(boolean spawnSettings) {
@@ -718,9 +706,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.getChunkSource().close();
     }
 
-    @Nullable
     @Override
-    public BlockGetter getChunkForCollisions(int chunkX, int chunkZ) {
+    public @Nullable BlockGetter getChunkForCollisions(int chunkX, int chunkZ) {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false);
     }
 
@@ -819,21 +806,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     /**
      * Returns the Entity with the given ID, or null if it doesn't exist in this Level.
      */
-    @Nullable
-    public abstract Entity getEntity(int id);
+    public abstract @Nullable Entity getEntity(int id);
 
-    @Nullable
-    public Entity getEntity(UUID uuid) {
+    public @Nullable Entity getEntity(UUID uuid) {
         return this.getEntities().get(uuid);
     }
 
-    @Nullable
-    public Entity getEntityInAnyDimension(UUID uuid) {
+    public @Nullable Entity getEntityInAnyDimension(UUID uuid) {
         return this.getEntity(uuid);
     }
 
-    @Nullable
-    public Player getPlayerInAnyDimension(UUID uuid) {
+    public @Nullable Player getPlayerInAnyDimension(UUID uuid) {
         return this.getPlayerByUUID(uuid);
     }
 
@@ -846,10 +829,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public void onBlockEntityAdded(BlockEntity entity) {
-    }
-
-    public long getGameTime() {
-        return this.levelData.getGameTime();
     }
 
     public long getDayTime() {
@@ -912,8 +891,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.rainLevel = f;
     }
 
-    private boolean canHaveWeather() {
-        return this.dimensionType().hasSkyLight() && !this.dimensionType().hasCeiling();
+    public boolean canHaveWeather() {
+        return this.dimensionType().hasSkyLight() && !this.dimensionType().hasCeiling() && this.dimension() != END;
     }
 
     /**
@@ -954,8 +933,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return biome.getPrecipitationAt(pos, this.getSeaLevel());
     }
 
-    @Nullable
-    public abstract MapItemSavedData getMapData(MapId mapId);
+    public abstract @Nullable MapItemSavedData getMapData(MapId mapId);
 
     public void globalLevelEvent(int id, BlockPos pos, int data) {
     }
@@ -970,7 +948,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             return list.size() + " total; " + list.stream().map(Player::debugInfo).collect(Collectors.joining(", "));
         });
         crashReportCategory.setDetail("Chunk stats", this.getChunkSource()::gatherStats);
-        crashReportCategory.setDetail("Level dimension", () -> this.dimension().location().toString());
+        crashReportCategory.setDetail("Level dimension", () -> this.dimension().identifier().toString());
 
         try {
             this.levelData.fillCrashReportCategory(crashReportCategory, this);
@@ -1004,18 +982,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 }
             }
         }
-    }
-
-    @Override
-    public DifficultyInstance getCurrentDifficultyAt(BlockPos pos) {
-        long l = 0L;
-        float f = 0.0F;
-        if (this.hasChunkAt(pos)) {
-            f = this.getMoonBrightness();
-            l = this.getChunkAt(pos).getInhabitedTime();
-        }
-
-        return new DifficultyInstance(this.getDifficulty(), this.getDayTime(), l, f);
     }
 
     @Override
@@ -1094,6 +1060,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public DamageSources damageSources() {
         return this.damageSources;
     }
+
+    public abstract EnvironmentAttributeSystem environmentAttributes();
 
     public abstract PotionBrewing potionBrewing();
 

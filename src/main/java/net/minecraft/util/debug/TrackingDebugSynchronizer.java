@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
@@ -24,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 public abstract class TrackingDebugSynchronizer<T> {
     protected final DebugSubscription<T> subscription;
@@ -236,15 +236,13 @@ public abstract class TrackingDebugSynchronizer<T> {
 
     static class ValueSource<T> {
         private final DebugValueSource.ValueGetter<T> getter;
-        @Nullable
-        T lastSyncedValue;
+        @Nullable T lastSyncedValue;
 
         ValueSource(DebugValueSource.ValueGetter<T> getter) {
             this.getter = getter;
         }
 
-        @Nullable
-        public DebugSubscription.Update<T> pollUpdate(DebugSubscription<T> subscription) {
+        public DebugSubscription.@Nullable Update<T> pollUpdate(DebugSubscription<T> subscription) {
             T object = this.getter.get();
             if (!Objects.equals(object, this.lastSyncedValue)) {
                 this.lastSyncedValue = object;

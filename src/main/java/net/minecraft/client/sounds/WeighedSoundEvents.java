@@ -2,7 +2,6 @@ package net.minecraft.client.sounds;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -10,8 +9,9 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The WeighedSoundEvents class represents a collection of weighted sound events.
@@ -20,14 +20,13 @@ import net.minecraft.util.RandomSource;
 @Environment(EnvType.CLIENT)
 public class WeighedSoundEvents implements Weighted<Sound> {
     private final List<Weighted<Sound>> list = Lists.newArrayList();
-    @Nullable
-    private final Component subtitle;
+    private final @Nullable Component subtitle;
 
     /**
      * @param location The resource location of the sound events
      * @param subtitleKey The key for the subtitle translation component, or null if no subtitle is provided
      */
-    public WeighedSoundEvents(ResourceLocation location, @Nullable String subtitleKey) {
+    public WeighedSoundEvents(Identifier location, @Nullable String subtitleKey) {
         if (SharedConstants.DEBUG_SUBTITLES) {
             MutableComponent mutableComponent = Component.literal(location.getPath());
             if ("FOR THE DEBUG!".equals(subtitleKey)) {
@@ -94,8 +93,7 @@ public class WeighedSoundEvents implements Weighted<Sound> {
     /**
      * {@return The subtitle component, or {@code null} if no subtitle is provided}
      */
-    @Nullable
-    public Component getSubtitle() {
+    public @Nullable Component getSubtitle() {
         return this.subtitle;
     }
 

@@ -18,9 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -31,22 +29,22 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.FastBufferedInputStream;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DimensionDataStorage implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final SavedData.Context context;
     private final Map<SavedDataType<?>, Optional<SavedData>> cache = new HashMap<>();
     private final DataFixer fixerUpper;
     private final HolderLookup.Provider registries;
     private final Path dataFolder;
     private CompletableFuture<?> pendingWriteFuture = CompletableFuture.completedFuture(null);
 
-    public DimensionDataStorage(SavedData.Context context, Path dataFolder, DataFixer fixerUpper, HolderLookup.Provider registries) {
-        this.context = context;
+    public DimensionDataStorage(Path dataFolder, DataFixer fixerUpper, HolderLookup.Provider registries) {
         this.fixerUpper = fixerUpper;
         this.dataFolder = dataFolder;
         this.registries = registries;
@@ -62,13 +60,12 @@ public class DimensionDataStorage implements AutoCloseable {
             return savedData;
         }
 
-        T savedData2 = (T)type.constructor().apply(this.context);
+        T savedData2 = (T)type.constructor().get();
         this.set(type, savedData2);
         return savedData2;
     }
 
-    @Nullable
-    public <T extends SavedData> T get(SavedDataType<T> type) {
+    public <T extends SavedData> @Nullable T get(SavedDataType<T> type) {
         Optional<SavedData> optional = this.cache.get(type);
         if (optional == null) {
             optional = Optional.ofNullable(this.readSavedData(type));
@@ -78,15 +75,13 @@ public class DimensionDataStorage implements AutoCloseable {
         return (T)optional.orElse(null);
     }
 
-    @Nullable
-    private <T extends SavedData> T readSavedData(SavedDataType<T> type) {
+    private <T extends SavedData> @Nullable T readSavedData(SavedDataType<T> type) {
         try {
             Path path = this.getDataFile(type.id());
             if (Files.exists(path)) {
                 CompoundTag compoundTag = this.readTagFromDisk(type.id(), type.dataFixType(), SharedConstants.getCurrentVersion().dataVersion().version());
                 RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
                 return type.codec()
-                    .apply(this.context)
                     .parse(registryOps, compoundTag.get("data"))
                     .resultOrPartial(string -> LOGGER.error("Failed to parse saved data for '{}': {}", type, string))
                     .orElse(null);
@@ -189,7 +184,7 @@ public class DimensionDataStorage implements AutoCloseable {
     }
 
     private <T extends SavedData> CompoundTag encodeUnchecked(SavedDataType<T> type, SavedData data, RegistryOps<Tag> ops) {
-        Codec<T> codec = type.codec().apply(this.context);
+        Codec<T> codec = type.codec();
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.put("data", codec.encodeStart(ops, (T)data).getOrThrow());
         NbtUtils.addCurrentDataVersion(compoundTag);

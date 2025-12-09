@@ -3,8 +3,6 @@ package net.minecraft.world.level.block.entity;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class ConduitBlockEntity extends BlockEntity {
     private static final int BLOCK_REFRESH_RATE = 2;
@@ -45,8 +45,7 @@ public class ConduitBlockEntity extends BlockEntity {
     private boolean isActive;
     private boolean isHunting;
     private final List<BlockPos> effectBlocks = Lists.newArrayList();
-    @Nullable
-    private EntityReference<LivingEntity> destroyTarget;
+    private @Nullable EntityReference<LivingEntity> destroyTarget;
     private long nextAmbientSoundActivation;
 
     public ConduitBlockEntity(BlockPos pos, BlockState blockState) {
@@ -195,8 +194,7 @@ public class ConduitBlockEntity extends BlockEntity {
         }
     }
 
-    @Nullable
-    private static EntityReference<LivingEntity> updateDestroyTarget(
+    private static @Nullable EntityReference<LivingEntity> updateDestroyTarget(
         @Nullable EntityReference<LivingEntity> destroyTarget, ServerLevel level, BlockPos pos, boolean canDestroy
     ) {
         if (!canDestroy) {
@@ -211,8 +209,7 @@ public class ConduitBlockEntity extends BlockEntity {
         return livingEntity != null && livingEntity.isAlive() && pos.closerThan(livingEntity.blockPosition(), 8.0) ? destroyTarget : null;
     }
 
-    @Nullable
-    private static EntityReference<LivingEntity> selectNewTarget(ServerLevel level, BlockPos pos) {
+    private static @Nullable EntityReference<LivingEntity> selectNewTarget(ServerLevel level, BlockPos pos) {
         List<LivingEntity> list = level.getEntitiesOfClass(
             LivingEntity.class, getDestroyRangeAABB(pos), livingEntity -> livingEntity instanceof Enemy && livingEntity.isInWaterOrRain()
         );

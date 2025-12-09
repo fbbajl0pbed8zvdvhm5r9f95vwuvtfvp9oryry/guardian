@@ -4,15 +4,15 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public class BuiltinTestFunctions extends TestFunctionLoader {
     public static final ResourceKey<Consumer<GameTestHelper>> ALWAYS_PASS = create("always_pass");
     public static final Consumer<GameTestHelper> ALWAYS_PASS_INSTANCE = GameTestHelper::succeed;
 
     private static ResourceKey<Consumer<GameTestHelper>> create(String name) {
-        return ResourceKey.create(Registries.TEST_FUNCTION, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.TEST_FUNCTION, Identifier.withDefaultNamespace(name));
     }
 
     public static Consumer<GameTestHelper> bootstrap(Registry<Consumer<GameTestHelper>> registry) {

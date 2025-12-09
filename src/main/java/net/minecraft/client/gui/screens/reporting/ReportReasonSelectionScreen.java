@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Optionull;
@@ -21,6 +20,7 @@ import net.minecraft.client.multiplayer.chat.report.ReportType;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ReportReasonSelectionScreen extends Screen {
@@ -30,12 +30,9 @@ public class ReportReasonSelectionScreen extends Screen {
     private static final int DESCRIPTION_BOX_WIDTH = 320;
     private static final int DESCRIPTION_BOX_HEIGHT = 62;
     private static final int PADDING = 4;
-    @Nullable
-    private final Screen lastScreen;
-    @Nullable
-    private ReportReasonSelectionScreen.ReasonSelectionList reasonSelectionList;
-    @Nullable
-    ReportReason currentlySelectedReason;
+    private final @Nullable Screen lastScreen;
+    private ReportReasonSelectionScreen.@Nullable ReasonSelectionList reasonSelectionList;
+    @Nullable ReportReason currentlySelectedReason;
     private final Consumer<ReportReason> onSelectedReason;
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     final ReportType reportType;
@@ -86,7 +83,7 @@ public class ReportReasonSelectionScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.fill(this.descriptionLeft(), this.descriptionTop(), this.descriptionRight(), this.descriptionBottom(), -16777216);
-        guiGraphics.submitOutline(this.descriptionLeft(), this.descriptionTop(), this.descriptionWidth(), this.descriptionHeight(), -1);
+        guiGraphics.renderOutline(this.descriptionLeft(), this.descriptionTop(), this.descriptionWidth(), this.descriptionHeight(), -1);
         guiGraphics.drawString(this.font, REASON_DESCRIPTION, this.descriptionLeft() + 4, this.descriptionTop() + 4, -1);
         ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = this.reasonSelectionList.getSelected();
         if (entry != null) {
@@ -152,8 +149,7 @@ public class ReportReasonSelectionScreen extends Screen {
             }
         }
 
-        @Nullable
-        public ReportReasonSelectionScreen.ReasonSelectionList.Entry findEntry(ReportReason reason) {
+        public ReportReasonSelectionScreen.ReasonSelectionList.@Nullable Entry findEntry(ReportReason reason) {
             return this.children().stream().filter(entry -> entry.reason == reason).findFirst().orElse(null);
         }
 
@@ -162,7 +158,7 @@ public class ReportReasonSelectionScreen extends Screen {
             return 320;
         }
 
-        public void setSelected(@Nullable ReportReasonSelectionScreen.ReasonSelectionList.Entry entry) {
+        public void setSelected(ReportReasonSelectionScreen.ReasonSelectionList.@Nullable Entry entry) {
             super.setSelected(entry);
             ReportReasonSelectionScreen.this.currentlySelectedReason = entry != null ? entry.getReason() : null;
         }

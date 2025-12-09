@@ -12,10 +12,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.server.packs.PackResources;
+import net.minecraft.util.Util;
 import net.minecraft.world.flag.FeatureFlagSet;
+import org.jspecify.annotations.Nullable;
 
 public class PackRepository {
     private final Set<RepositorySource> sources;
@@ -121,8 +121,7 @@ public class PackRepository {
         return this.selected;
     }
 
-    @Nullable
-    public Pack getPack(String id) {
+    public @Nullable Pack getPack(String id) {
         return this.available.get(id);
     }
 

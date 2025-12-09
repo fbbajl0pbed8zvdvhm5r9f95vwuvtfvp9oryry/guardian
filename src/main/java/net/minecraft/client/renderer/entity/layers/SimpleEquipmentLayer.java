@@ -12,6 +12,7 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends EntityModel<? super S>, EM extends EntityModel<? super S>>
@@ -20,7 +21,7 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
     private final EquipmentClientInfo.LayerType layer;
     private final Function<S, ItemStack> itemGetter;
     private final EM adultModel;
-    private final EM babyModel;
+    private final @Nullable EM babyModel;
     private final int order;
 
     public SimpleEquipmentLayer(
@@ -29,7 +30,7 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
         EquipmentClientInfo.LayerType layer,
         Function<S, ItemStack> itemGetter,
         EM adultModel,
-        EM babyModel,
+        @Nullable EM babyModel,
         int order
     ) {
         super(renderer);
@@ -47,7 +48,7 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
         EquipmentClientInfo.LayerType layer,
         Function<S, ItemStack> itemGetter,
         EM adultModel,
-        EM babyModel
+        @Nullable EM babyModel
     ) {
         this(renderer, equipmentRenderer, layer, itemGetter, adultModel, babyModel, 0);
     }
@@ -55,7 +56,7 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
         ItemStack itemStack = this.itemGetter.apply(livingEntityRenderState);
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-        if (equippable != null && !equippable.assetId().isEmpty()) {
+        if (equippable != null && !equippable.assetId().isEmpty() && (!livingEntityRenderState.isBaby || this.babyModel != null)) {
             EM entityModel = livingEntityRenderState.isBaby ? this.babyModel : this.adultModel;
             this.equipmentRenderer
                 .renderLayers(

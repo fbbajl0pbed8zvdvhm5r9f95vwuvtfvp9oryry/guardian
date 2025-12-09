@@ -14,7 +14,7 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
     }
 
     /**
-     * Spawns an instance of the objecttype indicated by the packet and sets its position and momentum
+     * Spawns an instance of the {@link EntityType} indicated by the packet and sets its position and momentum
      */
     void handleAddEntity(ClientboundAddEntityPacket packet);
 
@@ -42,7 +42,7 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
     void handleRecipeBookSettings(ClientboundRecipeBookSettingsPacket packet);
 
     /**
-     * Updates all registered IWorldAccess instances with destroyBlockInWorldPartially
+     * Updates all registered Level instances with destroyBlockProgress
      */
     void handleBlockDestruction(ClientboundBlockDestructionPacket packet);
 
@@ -52,7 +52,7 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
     void handleOpenSignEditor(ClientboundOpenSignEditorPacket packet);
 
     /**
-     * Updates the NBTTagCompound metadata of instances of the following entitytypes: Mob spawners, command blocks, beacons, skulls, flowerpot
+     * Updates the CompoundTag metadata of instances of the following entitytypes: Mob spawners, command blocks, beacons, skulls, flowerpot
      */
     void handleBlockEntityData(ClientboundBlockEntityDataPacket packet);
 
@@ -94,7 +94,7 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
      */
     void handleContainerContent(ClientboundContainerSetContentPacket packet);
 
-    void handleHorseScreenOpen(ClientboundHorseScreenOpenPacket packet);
+    void handleMountScreenOpen(ClientboundMountScreenOpenPacket packet);
 
     /**
      * Sets the progressbar of the opened window to the specified value
@@ -131,7 +131,7 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
     void handleLevelEvent(ClientboundLevelEventPacket packet);
 
     /**
-     * Registers some server properties (gametype,hardcore-mode,terraintype,difficulty,player limit), creates a new WorldClient and sets the player initial dimension
+     * Registers some server properties (gametype,hardcore-mode,terraintype,difficulty,player limit), creates a new {@link ClientLevel} and sets the player initial dimension
      */
     void handleLogin(ClientboundLoginPacket packet);
 

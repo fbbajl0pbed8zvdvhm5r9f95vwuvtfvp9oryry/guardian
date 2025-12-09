@@ -2,15 +2,15 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.TurtleModel;
+import net.minecraft.client.model.animal.turtle.TurtleModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.TurtleRenderState;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.Turtle;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.turtle.Turtle;
 
 @Environment(EnvType.CLIENT)
 public class TurtleRenderer extends AgeableMobRenderer<Turtle, TurtleRenderState, TurtleModel> {
-    private static final ResourceLocation TURTLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/turtle/big_sea_turtle.png");
+    private static final Identifier TURTLE_LOCATION = Identifier.withDefaultNamespace("textures/entity/turtle/big_sea_turtle.png");
 
     public TurtleRenderer(EntityRendererProvider.Context context) {
         super(context, new TurtleModel(context.bakeLayer(ModelLayers.TURTLE)), new TurtleModel(context.bakeLayer(ModelLayers.TURTLE_BABY)), 0.7F);
@@ -32,7 +32,7 @@ public class TurtleRenderer extends AgeableMobRenderer<Turtle, TurtleRenderState
         turtleRenderState.hasEgg = !turtle.isBaby() && turtle.hasEgg();
     }
 
-    public ResourceLocation getTextureLocation(TurtleRenderState turtleRenderState) {
+    public Identifier getTextureLocation(TurtleRenderState turtleRenderState) {
         return TURTLE_LOCATION;
     }
 }

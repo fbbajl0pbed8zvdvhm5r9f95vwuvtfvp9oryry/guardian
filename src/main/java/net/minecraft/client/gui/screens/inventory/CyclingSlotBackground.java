@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -16,7 +16,7 @@ public class CyclingSlotBackground {
     private static final int ICON_SIZE = 16;
     private static final int ICON_TRANSITION_TICK_DURATION = 4;
     private final int slotIndex;
-    private List<ResourceLocation> icons = List.of();
+    private List<Identifier> icons = List.of();
     private int tick;
     private int iconIndex;
 
@@ -24,7 +24,7 @@ public class CyclingSlotBackground {
         this.slotIndex = slotIndex;
     }
 
-    public void tick(List<ResourceLocation> icons) {
+    public void tick(List<Identifier> icons) {
         if (!this.icons.equals(icons)) {
             this.icons = icons;
             this.iconIndex = 0;
@@ -49,7 +49,7 @@ public class CyclingSlotBackground {
         }
     }
 
-    private void renderIcon(Slot slot, ResourceLocation icon, float alpha, GuiGraphics guiGraphics, int x, int y) {
+    private void renderIcon(Slot slot, Identifier icon, float alpha, GuiGraphics guiGraphics, int x, int y) {
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + slot.x, y + slot.y, 16, 16, ARGB.white(alpha));
     }
 

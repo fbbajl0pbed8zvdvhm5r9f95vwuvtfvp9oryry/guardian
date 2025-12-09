@@ -2,11 +2,11 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
+import org.jspecify.annotations.Nullable;
 
 public class StructurePiecesBuilder implements StructurePieceAccessor {
     private final List<StructurePiece> pieces = Lists.newArrayList();
@@ -16,9 +16,8 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
         this.pieces.add(piece);
     }
 
-    @Nullable
     @Override
-    public StructurePiece findCollisionPiece(BoundingBox box) {
+    public @Nullable StructurePiece findCollisionPiece(BoundingBox box) {
         return StructurePiece.findCollisionPiece(this.pieces, box);
     }
 

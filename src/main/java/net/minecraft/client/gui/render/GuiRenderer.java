@@ -37,7 +37,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -64,10 +63,11 @@ import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.mutable.MutableBoolean;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -109,26 +109,18 @@ public class GuiRenderer implements AutoCloseable {
     private final SubmitNodeCollector submitNodeCollector;
     private final FeatureRenderDispatcher featureRenderDispatcher;
     private final Map<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> pictureInPictureRenderers;
-    @Nullable
-    private GpuTexture itemsAtlas;
-    @Nullable
-    private GpuTextureView itemsAtlasView;
-    @Nullable
-    private GpuTexture itemsAtlasDepth;
-    @Nullable
-    private GpuTextureView itemsAtlasDepthView;
+    private @Nullable GpuTexture itemsAtlas;
+    private @Nullable GpuTextureView itemsAtlasView;
+    private @Nullable GpuTexture itemsAtlasDepth;
+    private @Nullable GpuTextureView itemsAtlasDepthView;
     private int itemAtlasX;
     private int itemAtlasY;
     private int cachedGuiScale;
     private int frameNumber;
-    @Nullable
-    private ScreenRectangle previousScissorArea = null;
-    @Nullable
-    private RenderPipeline previousPipeline = null;
-    @Nullable
-    private TextureSetup previousTextureSetup = null;
-    @Nullable
-    private BufferBuilder bufferBuilder = null;
+    private @Nullable ScreenRectangle previousScissorArea = null;
+    private @Nullable RenderPipeline previousPipeline = null;
+    private @Nullable TextureSetup previousTextureSetup = null;
+    private @Nullable BufferBuilder bufferBuilder = null;
 
     public GuiRenderer(
         GuiRenderState renderState,
@@ -232,9 +224,7 @@ public class GuiRenderer implements AutoCloseable {
             GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(i);
             VertexFormat.IndexType indexType = autoStorageIndexBuffer.type();
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-                .writeTransform(
-                    new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F
-                );
+                .writeTransform(new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
             if (this.firstDrawIndexAfterBlur > 0) {
                 this.executeDrawRange(
                     () -> "GUI before blur",
@@ -310,11 +300,11 @@ public class GuiRenderer implements AutoCloseable {
 
     private void prepareText() {
         this.renderState.forEachText(renderState -> {
-            final Matrix3x2f matrix3x2f = renderState.pose;
+            final Matrix3x2fc matrix3x2fc = renderState.pose;
             final ScreenRectangle screenRectangle = renderState.scissor;
             renderState.ensurePrepared().visit(new Font.GlyphVisitor() {
                 @Override
-                public void acceptGlyph(TextRenderable glyph) {
+                public void acceptGlyph(TextRenderable.Styled glyph) {
                     this.accept(glyph);
                 }
 
@@ -324,7 +314,7 @@ public class GuiRenderer implements AutoCloseable {
                 }
 
                 private void accept(TextRenderable textRenderable) {
-                    GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, textRenderable, screenRectangle));
+                    GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2fc, textRenderable, screenRectangle));
                 }
             });
         });
@@ -398,7 +388,7 @@ public class GuiRenderer implements AutoCloseable {
                 );
             RenderSystem.outputColorTextureOverride = null;
             RenderSystem.outputDepthTextureOverride = null;
-            if (mutableBoolean2.getValue()) {
+            if (mutableBoolean2.booleanValue()) {
                 this.renderState
                     .forEachItem(
                         guiItemRenderState -> {
@@ -456,7 +446,7 @@ public class GuiRenderer implements AutoCloseable {
             .submitBlitToCurrentLayer(
                 new BlitRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                    TextureSetup.singleTexture(this.itemsAtlasView),
+                    TextureSetup.singleTexture(this.itemsAtlasView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                     renderState.pose(),
                     renderState.x(),
                     renderState.y(),
@@ -476,7 +466,6 @@ public class GuiRenderer implements AutoCloseable {
     private void createAtlasTextures(int atlasSize) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.itemsAtlas = gpuDevice.createTexture("UI items atlas", 12, TextureFormat.RGBA8, atlasSize, atlasSize, 1, 1);
-        this.itemsAtlas.setTextureFilter(FilterMode.NEAREST, false);
         this.itemsAtlasView = gpuDevice.createTextureView(this.itemsAtlas);
         this.itemsAtlasDepth = gpuDevice.createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, atlasSize, atlasSize, 1, 1);
         this.itemsAtlasDepthView = gpuDevice.createTextureView(this.itemsAtlasDepth);
@@ -644,15 +633,15 @@ public class GuiRenderer implements AutoCloseable {
         }
 
         if (draw.textureSetup.texure0() != null) {
-            renderPass.bindSampler("Sampler0", draw.textureSetup.texure0());
+            renderPass.bindTexture("Sampler0", draw.textureSetup.texure0(), draw.textureSetup.sampler0());
         }
 
         if (draw.textureSetup.texure1() != null) {
-            renderPass.bindSampler("Sampler1", draw.textureSetup.texure1());
+            renderPass.bindTexture("Sampler1", draw.textureSetup.texure1(), draw.textureSetup.sampler1());
         }
 
         if (draw.textureSetup.texure2() != null) {
-            renderPass.bindSampler("Sampler2", draw.textureSetup.texure2());
+            renderPass.bindTexture("Sampler2", draw.textureSetup.texure2(), draw.textureSetup.sampler2());
         }
 
         renderPass.setIndexBuffer(buffer, indexType);
@@ -663,7 +652,7 @@ public class GuiRenderer implements AutoCloseable {
         return new BufferBuilder(this.byteBufferBuilder, pipeline.getVertexFormatMode(), pipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(ScreenRectangle scissorArea, @Nullable ScreenRectangle oldScissorArea) {
+    private boolean scissorChanged(@Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle oldScissorArea) {
         if (scissorArea == oldScissorArea) {
             return false;
         } else {

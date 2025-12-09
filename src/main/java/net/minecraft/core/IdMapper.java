@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class IdMapper<T> implements IdMap<T> {
     private int nextId;
@@ -46,9 +46,8 @@ public class IdMapper<T> implements IdMap<T> {
         return this.tToId.getInt(value);
     }
 
-    @Nullable
     @Override
-    public final T byId(int id) {
+    public final @Nullable T byId(int id) {
         return id >= 0 && id < this.idToT.size() ? this.idToT.get(id) : null;
     }
 

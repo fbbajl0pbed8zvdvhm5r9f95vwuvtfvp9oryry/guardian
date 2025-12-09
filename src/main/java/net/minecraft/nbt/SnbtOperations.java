@@ -12,12 +12,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.parsing.packrat.DelayedException;
 import net.minecraft.util.parsing.packrat.ParseState;
 import net.minecraft.util.parsing.packrat.SuggestionSupplier;
+import org.jspecify.annotations.Nullable;
 
 public class SnbtOperations {
     static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_STRING_UUID = DelayedException.create(
@@ -41,8 +41,7 @@ public class SnbtOperations {
                 }
             }
 
-            @Nullable
-            private static <T> Boolean convert(DynamicOps<T> ops, T value) {
+            private static <T> @Nullable Boolean convert(DynamicOps<T> ops, T value) {
                 Optional<Boolean> optional = ops.getBooleanValue(value).result();
                 if (optional.isPresent()) {
                     return optional.get();
@@ -92,8 +91,7 @@ public class SnbtOperations {
     }
 
     public interface BuiltinOperation {
-        @Nullable
-        <T> T run(DynamicOps<T> ops, List<T> args, ParseState<StringReader> parseState);
+        <T> @Nullable T run(DynamicOps<T> ops, List<T> args, ParseState<StringReader> parseState);
     }
 }
 

@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.phys.Vec3;
 
 public class SetWalkTargetFromBlockMemory {
@@ -20,38 +20,41 @@ public class SetWalkTargetFromBlockMemory {
                     instance.absent(MemoryModuleType.WALK_TARGET),
                     instance.present(blockTargetMemory)
                 )
-                .apply(instance, (cantReachWalkTargetSince, walkTarget, blockTarget) -> (level, villager, gameTime) -> {
-                    GlobalPos globalPos = instance.get(blockTarget);
-                    Optional<Long> optional = instance.tryGet(cantReachWalkTargetSince);
-                    if (globalPos.dimension() == level.dimension()
-                        && (!optional.isPresent() || level.getGameTime() - optional.get() <= tooLongUnreachableDuration)) {
-                        if (globalPos.pos().distManhattan(villager.blockPosition()) > tooFarDistance) {
-                            Vec3 vec3 = null;
-                            int l = 0;
-                            int m = 1000;
+                .apply(
+                    instance,
+                    (cantReachWalkTargetSince, walkTarget, blockTarget) -> (serverLevel, villager, l) -> {
+                        GlobalPos globalPos = instance.get(blockTarget);
+                        Optional<Long> optional = instance.tryGet(cantReachWalkTargetSince);
+                        if (globalPos.dimension() == serverLevel.dimension()
+                            && (!optional.isPresent() || serverLevel.getGameTime() - optional.get() <= tooLongUnreachableDuration)) {
+                            if (globalPos.pos().distManhattan(villager.blockPosition()) > tooFarDistance) {
+                                Vec3 vec3 = null;
+                                int m = 0;
+                                int n = 1000;
 
-                            while (vec3 == null || BlockPos.containing(vec3).distManhattan(villager.blockPosition()) > tooFarDistance) {
-                                vec3 = DefaultRandomPos.getPosTowards(villager, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()), (float) (Math.PI / 2));
-                                if (++l == 1000) {
-                                    villager.releasePoi(blockTargetMemory);
-                                    blockTarget.erase();
-                                    cantReachWalkTargetSince.set(gameTime);
-                                    return true;
+                                while (vec3 == null || BlockPos.containing(vec3).distManhattan(villager.blockPosition()) > tooFarDistance) {
+                                    vec3 = DefaultRandomPos.getPosTowards(villager, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()), (float) (Math.PI / 2));
+                                    if (++m == 1000) {
+                                        villager.releasePoi(blockTargetMemory);
+                                        blockTarget.erase();
+                                        cantReachWalkTargetSince.set(l);
+                                        return true;
+                                    }
                                 }
+
+                                walkTarget.set(new WalkTarget(vec3, speedModifier, closeEnoughDist));
+                            } else if (globalPos.pos().distManhattan(villager.blockPosition()) > closeEnoughDist) {
+                                walkTarget.set(new WalkTarget(globalPos.pos(), speedModifier, closeEnoughDist));
                             }
-
-                            walkTarget.set(new WalkTarget(vec3, speedModifier, closeEnoughDist));
-                        } else if (globalPos.pos().distManhattan(villager.blockPosition()) > closeEnoughDist) {
-                            walkTarget.set(new WalkTarget(globalPos.pos(), speedModifier, closeEnoughDist));
+                        } else {
+                            villager.releasePoi(blockTargetMemory);
+                            blockTarget.erase();
+                            cantReachWalkTargetSince.set(l);
                         }
-                    } else {
-                        villager.releasePoi(blockTargetMemory);
-                        blockTarget.erase();
-                        cantReachWalkTargetSince.set(gameTime);
-                    }
 
-                    return true;
-                })
+                        return true;
+                    }
+                )
         );
     }
 }

@@ -7,7 +7,9 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -31,7 +33,15 @@ public class BookEditScreen extends Screen {
     public static final int IMAGE_HEIGHT = 192;
     public static final int BACKGROUND_TEXTURE_WIDTH = 256;
     public static final int BACKGROUND_TEXTURE_HEIGHT = 256;
+    private static final int MENU_BUTTON_MARGIN = 4;
+    private static final int MENU_BUTTON_SIZE = 98;
+    private static final int PAGE_BUTTON_Y = 157;
+    private static final int PAGE_BACK_BUTTON_X = 43;
+    private static final int PAGE_FORWARD_BUTTON_X = 116;
+    private static final int PAGE_INDICATOR_TEXT_Y_OFFSET = 16;
+    private static final int PAGE_INDICATOR_X_OFFSET = 148;
     private static final Component TITLE = Component.translatable("book.edit.title");
+    private static final Component SIGN_BOOK_LABEL = Component.translatable("book.signButton");
     private final Player owner;
     private final ItemStack book;
     private final BookSignScreen signScreen;
@@ -65,8 +75,8 @@ public class BookEditScreen extends Screen {
 
     @Override
     protected void init() {
-        int i = (this.width - 192) / 2;
-        int j = 2;
+        int i = this.backgroundLeft();
+        int j = this.backgroundTop();
         int k = 8;
         this.page = MultiLineEditBox.builder()
             .setShowDecorations(false)
@@ -83,18 +93,31 @@ public class BookEditScreen extends Screen {
         this.addRenderableWidget(this.page);
         this.updatePageContent();
         this.numberOfPages = this.getPageNumberMessage();
-        this.backButton = this.addRenderableWidget(new PageButton(i + 43, 159, false, button -> this.pageBack(), true));
-        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, 159, true, button -> this.pageForward(), true));
+        this.backButton = this.addRenderableWidget(new PageButton(i + 43, j + 157, false, button -> this.pageBack(), true));
+        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, j + 157, true, button -> this.pageForward(), true));
         this.addRenderableWidget(
-            Button.builder(Component.translatable("book.signButton"), button -> this.minecraft.setScreen(this.signScreen))
-                .bounds(this.width / 2 - 100, 196, 98, 20)
+            Button.builder(SIGN_BOOK_LABEL, button -> this.minecraft.setScreen(this.signScreen))
+                .pos(this.width / 2 - 98 - 2, this.menuControlsTop())
+                .width(98)
                 .build()
         );
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.minecraft.setScreen(null);
             this.saveChanges();
-        }).bounds(this.width / 2 + 2, 196, 98, 20).build());
+        }).pos(this.width / 2 + 2, this.menuControlsTop()).width(98).build());
         this.updateButtonVisibility();
+    }
+
+    private int backgroundLeft() {
+        return (this.width - 192) / 2;
+    }
+
+    private int backgroundTop() {
+        return 2;
+    }
+
+    private int menuControlsTop() {
+        return this.backgroundTop() + 192 + 2;
     }
 
     @Override
@@ -108,7 +131,7 @@ public class BookEditScreen extends Screen {
     }
 
     private Component getPageNumberMessage() {
-        return Component.translatable("book.pageIndicator", this.currentPage + 1, this.getNumPages());
+        return Component.translatable("book.pageIndicator", this.currentPage + 1, this.getNumPages()).withColor(-16777216).withoutShadow();
     }
 
     /**
@@ -202,16 +225,21 @@ public class BookEditScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        int i = (this.width - 192) / 2;
-        int j = 2;
-        int k = this.font.width(this.numberOfPages);
-        guiGraphics.drawString(this.font, this.numberOfPages, i - k + 192 - 44, 18, -16777216, false);
+        this.visitText(guiGraphics.textRenderer());
+    }
+
+    private void visitText(ActiveTextCollector activeTextCollector) {
+        int i = this.backgroundLeft();
+        int j = this.backgroundTop();
+        activeTextCollector.accept(TextAlignment.RIGHT, i + 148, j + 16, this.numberOfPages);
     }
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
+        guiGraphics.blit(
+            RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, this.backgroundLeft(), this.backgroundTop(), 0.0F, 0.0F, 192, 192, 256, 256
+        );
     }
 }
 

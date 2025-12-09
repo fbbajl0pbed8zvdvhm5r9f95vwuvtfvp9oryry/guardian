@@ -14,7 +14,6 @@ import com.mojang.realmsclient.util.task.ResettingTemplateWorldTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -32,20 +31,21 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsResetWorldScreen extends RealmsScreen {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final Component CREATE_REALM_TITLE = Component.translatable("mco.selectServer.create");
-    private static final Component CREATE_REALM_SUBTITLE = Component.translatable("mco.selectServer.create.subtitle");
+    private static final Component CREATE_REALM_SUBTITLE = Component.translatable("mco.selectServer.create.subtitle").withColor(-6250336);
     private static final Component CREATE_WORLD_TITLE = Component.translatable("mco.configure.world.switch.slot");
-    private static final Component CREATE_WORLD_SUBTITLE = Component.translatable("mco.configure.world.switch.slot.subtitle");
+    private static final Component CREATE_WORLD_SUBTITLE = Component.translatable("mco.configure.world.switch.slot.subtitle").withColor(-6250336);
     private static final Component GENERATE_NEW_WORLD = Component.translatable("mco.reset.world.generate");
     private static final Component RESET_WORLD_TITLE = Component.translatable("mco.reset.world.title");
-    private static final Component RESET_WORLD_SUBTITLE = Component.translatable("mco.reset.world.warning");
+    private static final Component RESET_WORLD_SUBTITLE = Component.translatable("mco.reset.world.warning").withColor(-65536);
     public static final Component CREATE_WORLD_RESET_TASK_TITLE = Component.translatable("mco.create.world.reset.title");
     private static final Component RESET_WORLD_RESET_TASK_TITLE = Component.translatable("mco.reset.world.resetting.screen.title");
     private static final Component WORLD_TEMPLATES_TITLE = Component.translatable("mco.reset.world.template");
@@ -55,35 +55,26 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     private final Screen lastScreen;
     private final RealmsServer serverData;
     private final Component subtitle;
-    private final int subtitleColor;
     private final Component resetTaskTitle;
-    private static final ResourceLocation UPLOAD_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/upload.png");
-    private static final ResourceLocation ADVENTURE_MAP_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/adventure.png");
-    private static final ResourceLocation SURVIVAL_SPAWN_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/survival_spawn.png");
-    private static final ResourceLocation NEW_WORLD_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/new_world.png");
-    private static final ResourceLocation EXPERIENCE_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/experience.png");
-    private static final ResourceLocation INSPIRATION_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/inspiration.png");
+    private static final Identifier UPLOAD_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/upload.png");
+    private static final Identifier ADVENTURE_MAP_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/adventure.png");
+    private static final Identifier SURVIVAL_SPAWN_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/survival_spawn.png");
+    private static final Identifier NEW_WORLD_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/new_world.png");
+    private static final Identifier EXPERIENCE_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/experience.png");
+    private static final Identifier INSPIRATION_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/inspiration.png");
     WorldTemplatePaginatedList templates;
     WorldTemplatePaginatedList adventuremaps;
     WorldTemplatePaginatedList experiences;
     WorldTemplatePaginatedList inspirations;
     public final int slot;
-    @Nullable
-    private final RealmCreationTask realmCreationTask;
+    private final @Nullable RealmCreationTask realmCreationTask;
     private final Runnable resetWorldRunnable;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
     private RealmsResetWorldScreen(
-        Screen lastScreen,
-        RealmsServer serverData,
-        int slot,
-        Component title,
-        Component subtitle,
-        int subtitleColor,
-        Component resetTaskTitle,
-        Runnable resetWorldRunnable
+        Screen lastScreen, RealmsServer serverData, int slot, Component title, Component subtitle, Component resetTaskTitle, Runnable resetWorldRunnable
     ) {
-        this(lastScreen, serverData, slot, title, subtitle, subtitleColor, resetTaskTitle, null, resetWorldRunnable);
+        this(lastScreen, serverData, slot, title, subtitle, resetTaskTitle, null, resetWorldRunnable);
     }
 
     public RealmsResetWorldScreen(
@@ -92,7 +83,6 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         int slot,
         Component title,
         Component subtitle,
-        int subtitleColor,
         Component resetTaskTitle,
         @Nullable RealmCreationTask realmCreationTask,
         Runnable resetWorldRunnable
@@ -102,7 +92,6 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         this.serverData = serverData;
         this.slot = slot;
         this.subtitle = subtitle;
-        this.subtitleColor = subtitleColor;
         this.resetTaskTitle = resetTaskTitle;
         this.realmCreationTask = realmCreationTask;
         this.resetWorldRunnable = resetWorldRunnable;
@@ -117,7 +106,6 @@ public class RealmsResetWorldScreen extends RealmsScreen {
             serverData.activeSlot,
             CREATE_REALM_TITLE,
             CREATE_REALM_SUBTITLE,
-            -6250336,
             CREATE_WORLD_RESET_TASK_TITLE,
             realmCreationTask,
             resetWorldRunnable
@@ -126,13 +114,13 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
     public static RealmsResetWorldScreen forEmptySlot(Screen lastScreen, int slot, RealmsServer serverData, Runnable resetWorldRunnable) {
         return new RealmsResetWorldScreen(
-            lastScreen, serverData, slot, CREATE_WORLD_TITLE, CREATE_WORLD_SUBTITLE, -6250336, CREATE_WORLD_RESET_TASK_TITLE, resetWorldRunnable
+            lastScreen, serverData, slot, CREATE_WORLD_TITLE, CREATE_WORLD_SUBTITLE, CREATE_WORLD_RESET_TASK_TITLE, resetWorldRunnable
         );
     }
 
     public static RealmsResetWorldScreen forResetSlot(Screen lastScreen, RealmsServer serverData, Runnable resetWorldRunnable) {
         return new RealmsResetWorldScreen(
-            lastScreen, serverData, serverData.activeSlot, RESET_WORLD_TITLE, RESET_WORLD_SUBTITLE, -65536, RESET_WORLD_RESET_TASK_TITLE, resetWorldRunnable
+            lastScreen, serverData, serverData.activeSlot, RESET_WORLD_TITLE, RESET_WORLD_SUBTITLE, RESET_WORLD_RESET_TASK_TITLE, resetWorldRunnable
         );
     }
 
@@ -141,7 +129,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical());
         linearLayout.defaultCellSetting().padding(9 / 3);
         linearLayout.addChild(new StringWidget(this.title, this.font), LayoutSettings::alignHorizontallyCenter);
-        linearLayout.addChild(new StringWidget(this.subtitle, this.font).setColor(this.subtitleColor), LayoutSettings::alignHorizontallyCenter);
+        linearLayout.addChild(new StringWidget(this.subtitle, this.font), LayoutSettings::alignHorizontallyCenter);
         (new Thread("Realms-reset-world-fetcher") {
             @Override
             public void run() {
@@ -282,19 +270,19 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
     @Environment(EnvType.CLIENT)
     class FrameButton extends Button {
-        private static final ResourceLocation SLOT_FRAME_SPRITE = ResourceLocation.withDefaultNamespace("widget/slot_frame");
+        private static final Identifier SLOT_FRAME_SPRITE = Identifier.withDefaultNamespace("widget/slot_frame");
         private static final int FRAME_SIZE = 60;
         private static final int FRAME_WIDTH = 2;
         private static final int IMAGE_SIZE = 56;
-        private final ResourceLocation image;
+        private final Identifier image;
 
-        FrameButton(final Font font, final Component message, final ResourceLocation image, final Button.OnPress onPress) {
+        FrameButton(final Font font, final Component message, final Identifier image, final Button.OnPress onPress) {
             super(0, 0, 60, 60 + 9, message, onPress, DEFAULT_NARRATION);
             this.image = image;
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             boolean bl = this.isHoveredOrFocused();
             int i = -1;
             if (bl) {

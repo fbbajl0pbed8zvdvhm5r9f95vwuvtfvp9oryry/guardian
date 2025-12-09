@@ -71,8 +71,8 @@ public class LevelEventHandler {
             case 1038:
                 Camera camera = this.minecraft.gameRenderer.getMainCamera();
                 if (camera.isInitialized()) {
-                    Vec3 vec3 = Vec3.atCenterOf(pos).subtract(camera.getPosition()).normalize();
-                    Vec3 vec32 = camera.getPosition().add(vec3.scale(2.0));
+                    Vec3 vec3 = Vec3.atCenterOf(pos).subtract(camera.position()).normalize();
+                    Vec3 vec32 = camera.position().add(vec3.scale(2.0));
                     if (type == 1023) {
                         this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
                     } else if (type == 1038) {

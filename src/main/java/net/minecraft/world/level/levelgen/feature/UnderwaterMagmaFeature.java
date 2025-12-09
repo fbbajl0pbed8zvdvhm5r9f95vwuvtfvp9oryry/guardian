@@ -10,11 +10,14 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Column;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration> {
     public UnderwaterMagmaFeature(Codec<UnderwaterMagmaConfiguration> codec) {
@@ -58,9 +61,9 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
     }
 
     private boolean isValidPlacement(WorldGenLevel level, BlockPos pos) {
-        if (!this.isWaterOrAir(level, pos) && !this.isWaterOrAir(level, pos.below())) {
+        if (!isWaterOrAir(level.getBlockState(pos)) && !this.isVisibleFromOutside(level, pos.below(), Direction.UP)) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                if (this.isWaterOrAir(level, pos.relative(direction))) {
+                if (this.isVisibleFromOutside(level, pos.relative(direction), direction.getOpposite())) {
                     return false;
                 }
             }
@@ -71,9 +74,14 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
         }
     }
 
-    private boolean isWaterOrAir(LevelAccessor level, BlockPos pos) {
+    private static boolean isWaterOrAir(BlockState state) {
+        return state.is(Blocks.WATER) || state.isAir();
+    }
+
+    private boolean isVisibleFromOutside(LevelAccessor level, BlockPos pos, Direction direction) {
         BlockState blockState = level.getBlockState(pos);
-        return blockState.is(Blocks.WATER) || blockState.isAir();
+        VoxelShape voxelShape = blockState.getFaceOcclusionShape(direction);
+        return voxelShape == Shapes.empty() || !Block.isShapeFullBlock(voxelShape);
     }
 }
 

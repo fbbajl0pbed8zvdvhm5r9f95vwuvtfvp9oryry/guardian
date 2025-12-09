@@ -1,11 +1,11 @@
 package com.mojang.blaze3d.shaders;
 
 import com.mojang.blaze3d.DontObfuscate;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
@@ -22,8 +22,7 @@ public enum ShaderType {
         this.extension = extension;
     }
 
-    @Nullable
-    public static ShaderType byLocation(ResourceLocation location) {
+    public static @Nullable ShaderType byLocation(Identifier location) {
         for (ShaderType shaderType : TYPES) {
             if (location.getPath().endsWith(shaderType.extension)) {
                 return shaderType;

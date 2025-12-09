@@ -27,17 +27,17 @@ import java.util.concurrent.CompletionException;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class SectionStorage<R, P> implements AutoCloseable {
@@ -77,10 +77,10 @@ public class SectionStorage<R, P> implements AutoCloseable {
         this.levelHeightAccessor = levelHeightAccessor;
     }
 
-    protected void tick(BooleanSupplier aheadOfTime) {
+    protected void tick(BooleanSupplier hasTimeLeft) {
         LongIterator longIterator = this.dirtyChunks.iterator();
 
-        while (longIterator.hasNext() && aheadOfTime.getAsBoolean()) {
+        while (longIterator.hasNext() && hasTimeLeft.getAsBoolean()) {
             ChunkPos chunkPos = new ChunkPos(longIterator.nextLong());
             longIterator.remove();
             this.writeChunk(chunkPos);
@@ -117,8 +117,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
         return !this.dirtyChunks.isEmpty();
     }
 
-    @Nullable
-    protected Optional<R> get(long sectionKey) {
+    protected @Nullable Optional<R> get(long sectionKey) {
         return this.storage.get(sectionKey);
     }
 
@@ -210,7 +209,7 @@ public class SectionStorage<R, P> implements AutoCloseable {
             });
     }
 
-    private void unpackChunk(ChunkPos pos, @Nullable SectionStorage.PackedChunk<P> packedChunk) {
+    private void unpackChunk(ChunkPos pos, SectionStorage.@Nullable PackedChunk<P> packedChunk) {
         if (packedChunk == null) {
             for (int i = this.levelHeightAccessor.getMinSectionY(); i <= this.levelHeightAccessor.getMaxSectionY(); i++) {
                 this.storage.put(getKey(pos, i), Optional.empty());
@@ -237,8 +236,8 @@ public class SectionStorage<R, P> implements AutoCloseable {
         RegistryOps<Tag> registryOps = this.registryAccess.createSerializationContext(NbtOps.INSTANCE);
         Dynamic<Tag> dynamic = this.writeChunk(pos, registryOps);
         Tag tag = dynamic.getValue();
-        if (tag instanceof CompoundTag) {
-            this.simpleRegionStorage.write(pos, (CompoundTag)tag).exceptionally(throwable -> {
+        if (tag instanceof CompoundTag compoundTag) {
+            this.simpleRegionStorage.write(pos, compoundTag).exceptionally(throwable -> {
                 this.errorReporter.reportChunkSaveFailure(throwable, this.simpleRegionStorage.storageInfo(), pos);
                 return null;
             });

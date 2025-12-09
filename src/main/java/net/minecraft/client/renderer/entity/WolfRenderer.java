@@ -2,12 +2,12 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.WolfModel;
+import net.minecraft.client.model.animal.wolf.WolfModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.WolfArmorLayer;
 import net.minecraft.client.renderer.entity.layers.WolfCollarLayer;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 
@@ -24,7 +24,7 @@ public class WolfRenderer extends AgeableMobRenderer<Wolf, WolfRenderState, Wolf
         return f == 1.0F ? -1 : ARGB.colorFromFloat(1.0F, f, f, f);
     }
 
-    public ResourceLocation getTextureLocation(WolfRenderState wolfRenderState) {
+    public Identifier getTextureLocation(WolfRenderState wolfRenderState) {
         return wolfRenderState.texture;
     }
 

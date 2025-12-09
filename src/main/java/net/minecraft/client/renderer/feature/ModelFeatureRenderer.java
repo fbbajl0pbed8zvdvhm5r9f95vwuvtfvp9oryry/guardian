@@ -18,9 +18,9 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.ModelBakery;
 import org.joml.Vector3f;
 
@@ -86,7 +86,7 @@ public class ModelFeatureRenderer {
         RenderType renderType,
         VertexConsumer consumer,
         OutlineBufferSource outlineBufferSource,
-        MultiBufferSource.BufferSource crumblingBufferSource
+        MultiBufferSource.BufferSource bufferSource
     ) {
         this.poseStack.pushPose();
         this.poseStack.last().set(submit.pose());
@@ -108,9 +108,7 @@ public class ModelFeatureRenderer {
 
         if (submit.crumblingOverlay() != null && renderType.affectsCrumbling()) {
             VertexConsumer vertexConsumer3 = new SheetedDecalTextureGenerator(
-                crumblingBufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(submit.crumblingOverlay().progress())),
-                submit.crumblingOverlay().cameraPose(),
-                1.0F
+                bufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(submit.crumblingOverlay().progress())), submit.crumblingOverlay().cameraPose(), 1.0F
             );
             model.renderToBuffer(
                 this.poseStack,

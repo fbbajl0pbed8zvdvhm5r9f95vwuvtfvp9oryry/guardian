@@ -4,9 +4,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
+import org.jspecify.annotations.Nullable;
 
 public class JsonRPCUtils {
     public static final String JSON_RPC_VERSION = "2.0";
@@ -20,7 +20,7 @@ public class JsonRPCUtils {
         return jsonObject;
     }
 
-    public static JsonObject createRequest(@Nullable Integer requestId, ResourceLocation methodName, List<JsonElement> params) {
+    public static JsonObject createRequest(@Nullable Integer requestId, Identifier methodName, List<JsonElement> params) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("jsonrpc", "2.0");
         if (requestId != null) {
@@ -56,28 +56,23 @@ public class JsonRPCUtils {
         return jsonObject;
     }
 
-    @Nullable
-    public static JsonElement getRequestId(JsonObject json) {
+    public static @Nullable JsonElement getRequestId(JsonObject json) {
         return json.get("id");
     }
 
-    @Nullable
-    public static String getMethodName(JsonObject json) {
+    public static @Nullable String getMethodName(JsonObject json) {
         return GsonHelper.getAsString(json, "method", null);
     }
 
-    @Nullable
-    public static JsonElement getParams(JsonObject json) {
+    public static @Nullable JsonElement getParams(JsonObject json) {
         return json.get("params");
     }
 
-    @Nullable
-    public static JsonElement getResult(JsonObject json) {
+    public static @Nullable JsonElement getResult(JsonObject json) {
         return json.get("result");
     }
 
-    @Nullable
-    public static JsonObject getError(JsonObject json) {
+    public static @Nullable JsonObject getError(JsonObject json) {
         return GsonHelper.getAsJsonObject(json, "error", null);
     }
 }

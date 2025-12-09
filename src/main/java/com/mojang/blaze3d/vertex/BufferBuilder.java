@@ -2,11 +2,11 @@ package com.mojang.blaze3d.vertex;
 
 import java.nio.ByteOrder;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 
 @Environment(EnvType.CLIENT)
@@ -45,8 +45,7 @@ public class BufferBuilder implements VertexConsumer {
         this.fullFormat = bl;
     }
 
-    @Nullable
-    public MeshData build() {
+    public @Nullable MeshData build() {
         this.ensureBuilding();
         this.endLastVertex();
         MeshData meshData = this.storeMesh();
@@ -70,8 +69,7 @@ public class BufferBuilder implements VertexConsumer {
         }
     }
 
-    @Nullable
-    private MeshData storeMesh() {
+    private @Nullable MeshData storeMesh() {
         if (this.vertices == 0) {
             return null;
         }
@@ -122,7 +120,7 @@ public class BufferBuilder implements VertexConsumer {
                 throw new IllegalStateException("Missing elements in vertex: " + string);
             }
 
-            if (this.mode == VertexFormat.Mode.LINES || this.mode == VertexFormat.Mode.LINE_STRIP) {
+            if (this.mode == VertexFormat.Mode.LINES) {
                 long l = this.buffer.reserve(this.vertexSize);
                 MemoryUtil.memCopy(l - this.vertexSize, l, this.vertexSize);
                 this.vertices++;
@@ -235,6 +233,16 @@ public class BufferBuilder implements VertexConsumer {
             MemoryUtil.memPutByte(l, normalIntValue(normalX));
             MemoryUtil.memPutByte(l + 1L, normalIntValue(normalY));
             MemoryUtil.memPutByte(l + 2L, normalIntValue(normalZ));
+        }
+
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setLineWidth(float lineWidth) {
+        long l = this.beginElement(VertexFormatElement.LINE_WIDTH);
+        if (l != -1L) {
+            MemoryUtil.memPutFloat(l, lineWidth);
         }
 
         return this;

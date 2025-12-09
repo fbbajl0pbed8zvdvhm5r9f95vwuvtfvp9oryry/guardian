@@ -31,8 +31,8 @@ public final class RealmsSlot implements ReflectionBasedSerialization {
         return new RealmsSlot(slotId, RealmsWorldOptions.createEmptyDefaults(), List.of(RealmsSetting.hardcoreSetting(false)));
     }
 
-    public RealmsSlot clone() {
-        return new RealmsSlot(this.slotId, this.options.clone(), new ArrayList<>(this.settings));
+    public RealmsSlot copy() {
+        return new RealmsSlot(this.slotId, this.options.copy(), new ArrayList<>(this.settings));
     }
 
     public boolean isHardcore() {

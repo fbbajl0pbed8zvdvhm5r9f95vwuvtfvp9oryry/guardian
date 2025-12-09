@@ -12,23 +12,22 @@ import java.io.Reader;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.UnbakedGeometry;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record BlockModel(
     @Nullable UnbakedGeometry geometry,
-    @Nullable UnbakedModel.GuiLight guiLight,
+    UnbakedModel.@Nullable GuiLight guiLight,
     @Nullable Boolean ambientOcclusion,
     @Nullable ItemTransforms transforms,
     TextureSlots.Data textureSlots,
-    @Nullable ResourceLocation parent
+    @Nullable Identifier parent
 ) implements UnbakedModel {
     @VisibleForTesting
     static final Gson GSON = new GsonBuilder()
@@ -62,14 +61,14 @@ public record BlockModel(
                 guiLight = UnbakedModel.GuiLight.getByName(GsonHelper.getAsString(jsonObject, "gui_light"));
             }
 
-            ResourceLocation resourceLocation = string.isEmpty() ? null : ResourceLocation.parse(string);
-            return new BlockModel(unbakedGeometry, guiLight, boolean_, itemTransforms, data, resourceLocation);
+            Identifier identifier = string.isEmpty() ? null : Identifier.parse(string);
+            return new BlockModel(unbakedGeometry, guiLight, boolean_, itemTransforms, data, identifier);
         }
 
         private TextureSlots.Data getTextureMap(JsonObject json) {
             if (json.has("textures")) {
                 JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "textures");
-                return TextureSlots.parseTextureMap(jsonObject, TextureAtlas.LOCATION_BLOCKS);
+                return TextureSlots.parseTextureMap(jsonObject);
             } else {
                 return TextureSlots.Data.EMPTY;
             }
@@ -79,13 +78,11 @@ public record BlockModel(
             return GsonHelper.getAsString(json, "parent", "");
         }
 
-        @Nullable
-        protected Boolean getAmbientOcclusion(JsonObject json) {
+        protected @Nullable Boolean getAmbientOcclusion(JsonObject json) {
             return json.has("ambientocclusion") ? GsonHelper.getAsBoolean(json, "ambientocclusion") : null;
         }
 
-        @Nullable
-        protected UnbakedGeometry getElements(JsonDeserializationContext context, JsonObject json) {
+        protected @Nullable UnbakedGeometry getElements(JsonDeserializationContext context, JsonObject json) {
             if (!json.has("elements")) {
                 return null;
             }

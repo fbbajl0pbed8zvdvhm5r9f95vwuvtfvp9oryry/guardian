@@ -2,9 +2,9 @@ package net.minecraft.world.level.entity;
 
 import java.util.UUID;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEntityGetter<T> {
     private final EntityLookup<T> visibleEntities;
@@ -15,15 +15,13 @@ public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEn
         this.sectionStorage = sectionStorage;
     }
 
-    @Nullable
     @Override
-    public T get(int id) {
+    public @Nullable T get(int id) {
         return this.visibleEntities.getEntity(id);
     }
 
-    @Nullable
     @Override
-    public T get(UUID uuid) {
+    public @Nullable T get(UUID uuid) {
         return this.visibleEntities.getEntity(uuid);
     }
 

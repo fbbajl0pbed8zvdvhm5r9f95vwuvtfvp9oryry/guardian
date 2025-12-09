@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
@@ -16,7 +15,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundJigsawGeneratePacket;
 import net.minecraft.network.protocol.game.ServerboundSetJigsawBlockPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
@@ -66,9 +65,9 @@ public class JigsawBlockEditScreen extends Screen {
             .send(
                 new ServerboundSetJigsawBlockPacket(
                     this.jigsawEntity.getBlockPos(),
-                    ResourceLocation.parse(this.nameEdit.getValue()),
-                    ResourceLocation.parse(this.targetEdit.getValue()),
-                    ResourceLocation.parse(this.poolEdit.getValue()),
+                    Identifier.parse(this.nameEdit.getValue()),
+                    Identifier.parse(this.targetEdit.getValue()),
+                    Identifier.parse(this.poolEdit.getValue()),
                     this.finalStateEdit.getValue(),
                     this.joint,
                     this.parseAsInt(this.selectionPriorityEdit.getValue()),
@@ -98,7 +97,7 @@ public class JigsawBlockEditScreen extends Screen {
     protected void init() {
         this.poolEdit = new EditBox(this.font, this.width / 2 - 153, 20, 300, 20, POOL_LABEL);
         this.poolEdit.setMaxLength(128);
-        this.poolEdit.setValue(this.jigsawEntity.getPool().location().toString());
+        this.poolEdit.setValue(this.jigsawEntity.getPool().identifier().toString());
         this.poolEdit.setResponder(string -> this.updateValidity());
         this.addWidget(this.poolEdit);
         this.nameEdit = new EditBox(this.font, this.width / 2 - 153, 55, 300, 20, NAME_LABEL);
@@ -127,9 +126,8 @@ public class JigsawBlockEditScreen extends Screen {
         this.addWidget(this.placementPriorityEdit);
         this.joint = this.jigsawEntity.getJoint();
         this.jointButton = this.addRenderableWidget(
-            CycleButton.builder(JigsawBlockEntity.JointType::getTranslatedName)
+            CycleButton.builder(JigsawBlockEntity.JointType::getTranslatedName, this.joint)
                 .withValues(JigsawBlockEntity.JointType.values())
-                .withInitialValue(this.joint)
                 .displayOnlyValue()
                 .create(this.width / 2 + 54, 160, 100, 20, JOINT_LABEL, (cycleButton, joint) -> this.joint = joint)
         );
@@ -148,7 +146,7 @@ public class JigsawBlockEditScreen extends Screen {
 
             @Override
             protected void applyValue() {
-                JigsawBlockEditScreen.this.levels = Mth.floor(Mth.clampedLerp(0.0, 20.0, this.value));
+                JigsawBlockEditScreen.this.levels = Mth.floor(Mth.clampedLerp(this.value, 0.0, 20.0));
             }
         });
         this.addRenderableWidget(
@@ -178,14 +176,14 @@ public class JigsawBlockEditScreen extends Screen {
         this.setInitialFocus(this.poolEdit);
     }
 
-    public static boolean isValidResourceLocation(String location) {
-        return ResourceLocation.tryParse(location) != null;
+    public static boolean isValidIdentifier(String id) {
+        return Identifier.tryParse(id) != null;
     }
 
     private void updateValidity() {
-        boolean bl = isValidResourceLocation(this.nameEdit.getValue())
-            && isValidResourceLocation(this.targetEdit.getValue())
-            && isValidResourceLocation(this.poolEdit.getValue());
+        boolean bl = isValidIdentifier(this.nameEdit.getValue())
+            && isValidIdentifier(this.targetEdit.getValue())
+            && isValidIdentifier(this.poolEdit.getValue());
         this.doneButton.active = bl;
         this.generateButton.active = bl;
     }
@@ -196,7 +194,7 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         String string = this.nameEdit.getValue();
         String string2 = this.targetEdit.getValue();
         String string3 = this.poolEdit.getValue();
@@ -205,7 +203,7 @@ public class JigsawBlockEditScreen extends Screen {
         String string6 = this.placementPriorityEdit.getValue();
         int i = this.levels;
         JigsawBlockEntity.JointType jointType = this.joint;
-        this.init(minecraft, width, height);
+        this.init(width, height);
         this.nameEdit.setValue(string);
         this.targetEdit.setValue(string2);
         this.poolEdit.setValue(string3);

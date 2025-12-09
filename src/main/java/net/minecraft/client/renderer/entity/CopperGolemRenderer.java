@@ -4,19 +4,19 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.CopperGolemModel;
+import net.minecraft.client.model.animal.golem.CopperGolemModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.BlockDecorationLayer;
 import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
-import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.animal.golem.CopperGolemOxidationLevels;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 
@@ -30,7 +30,7 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
                 getEyeTextureLocationProvider(),
                 (copperGolemRenderState, f) -> 1.0F,
                 new CopperGolemModel(context.bakeLayer(ModelLayers.COPPER_GOLEM)),
-                RenderType::eyes,
+                RenderTypes::eyes,
                 false
             )
         );
@@ -41,11 +41,11 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
         this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
     }
 
-    public ResourceLocation getTextureLocation(CopperGolemRenderState copperGolemRenderState) {
+    public Identifier getTextureLocation(CopperGolemRenderState copperGolemRenderState) {
         return CopperGolemOxidationLevels.getOxidationLevel(copperGolemRenderState.weathering).texture();
     }
 
-    private static Function<CopperGolemRenderState, ResourceLocation> getEyeTextureLocationProvider() {
+    private static Function<CopperGolemRenderState, Identifier> getEyeTextureLocationProvider() {
         return copperGolemRenderState -> CopperGolemOxidationLevels.getOxidationLevel(copperGolemRenderState.weathering).eyeTexture();
     }
 
@@ -55,7 +55,7 @@ public class CopperGolemRenderer extends MobRenderer<CopperGolem, CopperGolemRen
 
     public void extractRenderState(CopperGolem copperGolem, CopperGolemRenderState copperGolemRenderState, float f) {
         super.extractRenderState(copperGolem, copperGolemRenderState, f);
-        ArmedEntityRenderState.extractArmedEntityRenderState(copperGolem, copperGolemRenderState, this.itemModelResolver);
+        ArmedEntityRenderState.extractArmedEntityRenderState(copperGolem, copperGolemRenderState, this.itemModelResolver, f);
         copperGolemRenderState.weathering = copperGolem.getWeatherState();
         copperGolemRenderState.copperGolemState = copperGolem.getState();
         copperGolemRenderState.idleAnimationState.copyFrom(copperGolem.getIdleAnimationState());

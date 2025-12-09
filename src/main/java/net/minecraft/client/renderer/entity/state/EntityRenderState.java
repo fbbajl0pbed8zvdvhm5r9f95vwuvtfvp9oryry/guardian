@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.entity.state;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReportCategory;
@@ -11,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderState {
@@ -27,20 +27,12 @@ public class EntityRenderState {
     public boolean isInvisible;
     public boolean isDiscrete;
     public boolean displayFireAnimation;
-    public int lightCoords;
+    public int lightCoords = 15728880;
     public int outlineColor = 0;
-    @Nullable
-    public Vec3 passengerOffset;
-    @Nullable
-    public Component nameTag;
-    @Nullable
-    public Vec3 nameTagAttachment;
-    @Nullable
-    public List<EntityRenderState.LeashState> leashStates;
-    @Nullable
-    public HitboxesRenderState hitboxesRenderState;
-    @Nullable
-    public ServerHitboxesRenderState serverHitboxesRenderState;
+    public @Nullable Vec3 passengerOffset;
+    public @Nullable Component nameTag;
+    public @Nullable Vec3 nameTagAttachment;
+    public @Nullable List<EntityRenderState.LeashState> leashStates;
     public float shadowRadius;
     public final List<EntityRenderState.ShadowPiece> shadowPieces = new ArrayList<>();
 

@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class LockIconButton extends Button {
@@ -36,7 +36,7 @@ public class LockIconButton extends Button {
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         LockIconButton.Icon icon;
         if (!this.active) {
             icon = this.locked ? LockIconButton.Icon.LOCKED_DISABLED : LockIconButton.Icon.UNLOCKED_DISABLED;
@@ -51,16 +51,16 @@ public class LockIconButton extends Button {
 
     @Environment(EnvType.CLIENT)
     enum Icon {
-        LOCKED(ResourceLocation.withDefaultNamespace("widget/locked_button")),
-        LOCKED_HOVER(ResourceLocation.withDefaultNamespace("widget/locked_button_highlighted")),
-        LOCKED_DISABLED(ResourceLocation.withDefaultNamespace("widget/locked_button_disabled")),
-        UNLOCKED(ResourceLocation.withDefaultNamespace("widget/unlocked_button")),
-        UNLOCKED_HOVER(ResourceLocation.withDefaultNamespace("widget/unlocked_button_highlighted")),
-        UNLOCKED_DISABLED(ResourceLocation.withDefaultNamespace("widget/unlocked_button_disabled"));
+        LOCKED(Identifier.withDefaultNamespace("widget/locked_button")),
+        LOCKED_HOVER(Identifier.withDefaultNamespace("widget/locked_button_highlighted")),
+        LOCKED_DISABLED(Identifier.withDefaultNamespace("widget/locked_button_disabled")),
+        UNLOCKED(Identifier.withDefaultNamespace("widget/unlocked_button")),
+        UNLOCKED_HOVER(Identifier.withDefaultNamespace("widget/unlocked_button_highlighted")),
+        UNLOCKED_DISABLED(Identifier.withDefaultNamespace("widget/unlocked_button_disabled"));
 
-        final ResourceLocation sprite;
+        final Identifier sprite;
 
-        Icon(final ResourceLocation sprite) {
+        Icon(final Identifier sprite) {
             this.sprite = sprite;
         }
     }

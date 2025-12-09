@@ -6,7 +6,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 
 public class LookAndFollowTradingPlayerSink extends Behavior<Villager> {
@@ -17,27 +17,27 @@ public class LookAndFollowTradingPlayerSink extends Behavior<Villager> {
         this.speedModifier = speedModifier;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
-        Player player = owner.getTradingPlayer();
-        return owner.isAlive() && player != null && !owner.isInWater() && !owner.hurtMarked && owner.distanceToSqr(player) <= 16.0;
+    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
+        Player player = villager.getTradingPlayer();
+        return villager.isAlive() && player != null && !villager.isInWater() && !villager.hurtMarked && villager.distanceToSqr(player) <= 16.0;
     }
 
-    protected boolean canStillUse(ServerLevel level, Villager entity, long gameTime) {
-        return this.checkExtraStartConditions(level, entity);
+    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
+        return this.checkExtraStartConditions(serverLevel, villager);
     }
 
-    protected void start(ServerLevel level, Villager entity, long gameTime) {
-        this.followPlayer(entity);
+    protected void start(ServerLevel serverLevel, Villager villager, long l) {
+        this.followPlayer(villager);
     }
 
-    protected void stop(ServerLevel level, Villager entity, long gameTime) {
-        Brain<?> brain = entity.getBrain();
+    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
+        Brain<?> brain = villager.getBrain();
         brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
-    protected void tick(ServerLevel level, Villager owner, long gameTime) {
-        this.followPlayer(owner);
+    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
+        this.followPlayer(villager);
     }
 
     @Override
@@ -45,10 +45,10 @@ public class LookAndFollowTradingPlayerSink extends Behavior<Villager> {
         return false;
     }
 
-    private void followPlayer(Villager owner) {
-        Brain<?> brain = owner.getBrain();
-        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(owner.getTradingPlayer(), false), this.speedModifier, 2));
-        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(owner.getTradingPlayer(), true));
+    private void followPlayer(Villager villager) {
+        Brain<?> brain = villager.getBrain();
+        brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(villager.getTradingPlayer(), false), this.speedModifier, 2));
+        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(villager.getTradingPlayer(), true));
     }
 }
 

@@ -1,6 +1,6 @@
 package net.minecraft.world.damagesource;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public record CombatEntry(DamageSource source, float damage, @Nullable FallLocation fallLocation, float fallDistance) {
 }

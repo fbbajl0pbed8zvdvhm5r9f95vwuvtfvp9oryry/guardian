@@ -26,6 +26,11 @@ public class SpriteCoordinateExpander implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setColor(int color) {
+        return this.delegate.setColor(color);
+    }
+
+    @Override
     public VertexConsumer setUv(float u, float v) {
         return this.delegate.setUv(this.sprite.getU(u), this.sprite.getV(v));
     }
@@ -43,6 +48,12 @@ public class SpriteCoordinateExpander implements VertexConsumer {
     @Override
     public VertexConsumer setNormal(float normalX, float normalY, float normalZ) {
         return this.delegate.setNormal(normalX, normalY, normalZ);
+    }
+
+    @Override
+    public VertexConsumer setLineWidth(float lineWidth) {
+        this.delegate.setLineWidth(lineWidth);
+        return this;
     }
 
     @Override

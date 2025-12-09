@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class TooltipDisplayComponentFix extends DataFix {
     private static final List<String> CONVERTED_ADDITIONAL_TOOLTIP_TYPES = List.of(

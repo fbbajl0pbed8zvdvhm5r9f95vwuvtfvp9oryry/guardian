@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public enum ChunkSectionLayerGroup {
-    OPAQUE(ChunkSectionLayer.SOLID, ChunkSectionLayer.CUTOUT_MIPPED, ChunkSectionLayer.CUTOUT),
+    OPAQUE(ChunkSectionLayer.SOLID, ChunkSectionLayer.CUTOUT),
     TRANSLUCENT(ChunkSectionLayer.TRANSLUCENT),
     TRIPWIRE(ChunkSectionLayer.TRIPWIRE);
 

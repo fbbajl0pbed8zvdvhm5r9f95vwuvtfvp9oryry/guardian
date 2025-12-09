@@ -2,17 +2,17 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SpiderModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.spider.SpiderModel;
 import net.minecraft.client.renderer.entity.layers.SpiderEyesLayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.monster.spider.Spider;
 
 @Environment(EnvType.CLIENT)
 public class SpiderRenderer<T extends Spider> extends MobRenderer<T, LivingEntityRenderState, SpiderModel> {
-    private static final ResourceLocation SPIDER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/spider/spider.png");
+    private static final Identifier SPIDER_LOCATION = Identifier.withDefaultNamespace("textures/entity/spider/spider.png");
 
     public SpiderRenderer(EntityRendererProvider.Context context) {
         this(context, ModelLayers.SPIDER);
@@ -29,7 +29,7 @@ public class SpiderRenderer<T extends Spider> extends MobRenderer<T, LivingEntit
     }
 
     @Override
-    public ResourceLocation getTextureLocation(LivingEntityRenderState renderState) {
+    public Identifier getTextureLocation(LivingEntityRenderState renderState) {
         return SPIDER_LOCATION;
     }
 

@@ -1,13 +1,13 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import org.jspecify.annotations.Nullable;
 
 public class ProtectedBlockProcessor extends StructureProcessor {
     public final TagKey<Block> cannotReplace;
@@ -19,9 +19,8 @@ public class ProtectedBlockProcessor extends StructureProcessor {
         this.cannotReplace = cannotReplace;
     }
 
-    @Nullable
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
         LevelReader level,
         BlockPos offset,
         BlockPos pos,

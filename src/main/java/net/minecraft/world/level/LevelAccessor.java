@@ -1,6 +1,5 @@
 package net.minecraft.world.level;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -12,7 +11,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,23 +21,19 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
+import org.jspecify.annotations.Nullable;
 
-public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, ScheduledTickAccess {
-    @Override
-    default long dayTime() {
-        return this.getLevelData().getDayTime();
-    }
-
+public interface LevelAccessor extends CommonLevelAccessor, LevelReader, ScheduledTickAccess {
     long nextSubTickCount();
 
     @Override
     default <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay, TickPriority priority) {
-        return new ScheduledTick<>(type, pos, this.getLevelData().getGameTime() + delay, priority, this.nextSubTickCount());
+        return new ScheduledTick<>(type, pos, this.getGameTime() + delay, priority, this.nextSubTickCount());
     }
 
     @Override
     default <T> ScheduledTick<T> createTick(BlockPos pos, T type, int delay) {
-        return new ScheduledTick<>(type, pos, this.getLevelData().getGameTime() + delay, this.nextSubTickCount());
+        return new ScheduledTick<>(type, pos, this.getGameTime() + delay, this.nextSubTickCount());
     }
 
     /**
@@ -47,10 +41,11 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, Sch
      */
     LevelData getLevelData();
 
-    DifficultyInstance getCurrentDifficultyAt(BlockPos pos);
+    default long getGameTime() {
+        return this.getLevelData().getGameTime();
+    }
 
-    @Nullable
-    MinecraftServer getServer();
+    @Nullable MinecraftServer getServer();
 
     default Difficulty getDifficulty() {
         return this.getLevelData().getDifficulty();
@@ -71,7 +66,9 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess, Sch
     default void updateNeighborsAt(BlockPos pos, Block block) {
     }
 
-    default void neighborShapeChanged(Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, int flags, int recursionLeft) {
+    default void neighborShapeChanged(
+        Direction direction, BlockPos pos, BlockPos neighborPos, BlockState neighborState, @Block.UpdateFlags int flags, int recursionLeft
+    ) {
         NeighborUpdater.executeShapeUpdate(this, direction, pos, neighborPos, neighborState, flags, recursionLeft - 1);
     }
 

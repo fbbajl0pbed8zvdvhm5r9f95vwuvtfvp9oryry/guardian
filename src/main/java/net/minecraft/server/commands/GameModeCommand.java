@@ -10,16 +10,18 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameModeArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.gamerules.GameRules;
 
 public class GameModeCommand {
-    public static final int PERMISSION_LEVEL = 2;
+    public static final PermissionCheck PERMISSION_CHECK = new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER);
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("gamemode")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(PERMISSION_CHECK))
                 .then(
                     Commands.argument("gamemode", GameModeArgument.gameMode())
                         .executes(
@@ -44,7 +46,7 @@ public class GameModeCommand {
         if (source.getEntity() == player) {
             source.sendSuccess(() -> Component.translatable("commands.gamemode.success.self", component), true);
         } else {
-            if (source.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
+            if (source.getLevel().getGameRules().get(GameRules.SEND_COMMAND_FEEDBACK)) {
                 player.sendSystemMessage(Component.translatable("gameMode.changed", component));
             }
 

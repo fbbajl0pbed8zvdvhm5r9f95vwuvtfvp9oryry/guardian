@@ -9,48 +9,46 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Function;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
+import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SpriteLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final ResourceLocation location;
+    private final Identifier location;
     private final int maxSupportedTextureSize;
-    private final int minWidth;
-    private final int minHeight;
 
-    public SpriteLoader(ResourceLocation location, int maxSupportedTextureSize, int minWidth, int minHeight) {
+    public SpriteLoader(Identifier location, int maxSupportedTextureSize) {
         this.location = location;
         this.maxSupportedTextureSize = maxSupportedTextureSize;
-        this.minWidth = minWidth;
-        this.minHeight = minHeight;
     }
 
     public static SpriteLoader create(TextureAtlas atlas) {
-        return new SpriteLoader(atlas.location(), atlas.maxSupportedTextureSize(), atlas.getWidth(), atlas.getHeight());
+        return new SpriteLoader(atlas.location(), atlas.maxSupportedTextureSize());
     }
 
     private SpriteLoader.Preparations stitch(List<SpriteContents> contents, int mipLevel, Executor executor) {
         try (Zone zone = Profiler.get().zone(() -> "stitch " + this.location)) {
             int i = this.maxSupportedTextureSize;
-            Stitcher<SpriteContents> stitcher = new Stitcher<>(i, i, mipLevel);
             int j = Integer.MAX_VALUE;
             int k = 1 << mipLevel;
 
@@ -68,8 +66,6 @@ public class SpriteLoader {
                     );
                     k = l;
                 }
-
-                stitcher.registerSprite(spriteContents);
             }
 
             int m = Math.min(j, k);
@@ -80,6 +76,14 @@ public class SpriteLoader {
                 o = n;
             } else {
                 o = mipLevel;
+            }
+
+            Options options = Minecraft.getInstance().options;
+            int q = o != 0 && options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC ? options.maxAnisotropyBit().get() : 0;
+            Stitcher<SpriteContents> stitcher = new Stitcher<>(i, i, o, q);
+
+            for (SpriteContents spriteContents2 : contents) {
+                stitcher.registerSprite(spriteContents2);
             }
 
             try {
@@ -98,60 +102,48 @@ public class SpriteLoader {
                 throw new ReportedException(crashReport);
             }
 
-            int q = Math.max(stitcher.getWidth(), this.minWidth);
-            int r = Math.max(stitcher.getHeight(), this.minHeight);
-            Map<ResourceLocation, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, q, r);
+            int r = stitcher.getWidth();
+            int s = stitcher.getHeight();
+            Map<Identifier, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, r, s);
             TextureAtlasSprite textureAtlasSprite = map.get(MissingTextureAtlasSprite.getLocation());
-            CompletableFuture<Void> completableFuture;
-            if (o > 0) {
-                completableFuture = CompletableFuture.runAsync(
-                    () -> map.values().forEach(textureAtlasSpritex -> textureAtlasSpritex.contents().increaseMipLevel(o)), executor
-                );
-            } else {
-                completableFuture = CompletableFuture.completedFuture(null);
-            }
-
-            return new SpriteLoader.Preparations(q, r, o, textureAtlasSprite, map, completableFuture);
+            CompletableFuture<Void> completableFuture = CompletableFuture.runAsync(
+                () -> map.values().forEach(textureAtlasSpritex -> textureAtlasSpritex.contents().increaseMipLevel(o)), executor
+            );
+            return new SpriteLoader.Preparations(r, s, o, textureAtlasSprite, map, completableFuture);
         }
     }
 
     private static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(
-        SpriteResourceLoader spriteResourceLoader, List<Function<SpriteResourceLoader, SpriteContents>> factories, Executor executor
+        SpriteResourceLoader spriteResourceLoader, List<SpriteSource.Loader> factories, Executor executor
     ) {
         List<CompletableFuture<SpriteContents>> list = factories.stream()
-            .map(function -> CompletableFuture.supplyAsync(() -> (SpriteContents)function.apply(spriteResourceLoader), executor))
+            .map(loader -> CompletableFuture.supplyAsync(() -> loader.get(spriteResourceLoader), executor))
             .toList();
         return Util.sequence(list).thenApply(listx -> listx.stream().filter(Objects::nonNull).toList());
     }
 
     public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(
-        ResourceManager resourceManager, ResourceLocation location, int mipLevel, Executor executor, Set<MetadataSectionType<?>> sectionTypes
+        ResourceManager resourceManager, Identifier location, int mipLevel, Executor executor, Set<MetadataSectionType<?>> sectionTypes
     ) {
         SpriteResourceLoader spriteResourceLoader = SpriteResourceLoader.create(sectionTypes);
-        return CompletableFuture.<List<Function<SpriteResourceLoader, SpriteContents>>>supplyAsync(
-                () -> SpriteSourceList.load(resourceManager, location).list(resourceManager), executor
-            )
-            .thenCompose(list -> runSpriteSuppliers(spriteResourceLoader, (List<Function<SpriteResourceLoader, SpriteContents>>)list, executor))
+        return CompletableFuture.<List<SpriteSource.Loader>>supplyAsync(() -> SpriteSourceList.load(resourceManager, location).list(resourceManager), executor)
+            .thenCompose(list -> runSpriteSuppliers(spriteResourceLoader, (List<SpriteSource.Loader>)list, executor))
             .thenApply(list -> this.stitch((List<SpriteContents>)list, mipLevel, executor));
     }
 
-    private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher, int x, int y) {
-        Map<ResourceLocation, TextureAtlasSprite> map = new HashMap<>();
-        stitcher.gatherSprites((spriteContents, k, l) -> map.put(spriteContents.name(), new TextureAtlasSprite(this.location, spriteContents, x, y, k, l)));
+    private Map<Identifier, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher, int x, int y) {
+        Map<Identifier, TextureAtlasSprite> map = new HashMap<>();
+        stitcher.gatherSprites(
+            (spriteContents, k, l, m) -> map.put(spriteContents.name(), new TextureAtlasSprite(this.location, spriteContents, x, y, k, l, m))
+        );
         return map;
     }
 
     @Environment(EnvType.CLIENT)
     public record Preparations(
-        int width,
-        int height,
-        int mipLevel,
-        TextureAtlasSprite missing,
-        Map<ResourceLocation, TextureAtlasSprite> regions,
-        CompletableFuture<Void> readyForUpload
+        int width, int height, int mipLevel, TextureAtlasSprite missing, Map<Identifier, TextureAtlasSprite> regions, CompletableFuture<Void> readyForUpload
     ) {
-        @Nullable
-        public TextureAtlasSprite getSprite(ResourceLocation name) {
+        public @Nullable TextureAtlasSprite getSprite(Identifier name) {
             return this.regions.get(name);
         }
     }

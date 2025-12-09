@@ -54,10 +54,10 @@ public abstract class Particle {
 
     public Particle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
         this(level, x, y, z);
-        this.xd = xSpeed + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.yd = ySpeed + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.zd = zSpeed + (Math.random() * 2.0 - 1.0) * 0.4F;
-        double d = (Math.random() + Math.random() + 1.0) * 0.15F;
+        this.xd = xSpeed + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        this.yd = ySpeed + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        this.zd = zSpeed + (this.random.nextFloat() * 2.0F - 1.0F) * 0.4F;
+        double d = (this.random.nextFloat() + this.random.nextFloat() + 1.0F) * 0.15F;
         double e = Math.sqrt(this.xd * this.xd + this.yd * this.yd + this.zd * this.zd);
         this.xd = this.xd / e * d * 0.4F;
         this.yd = this.yd / e * d * 0.4F + 0.1F;
@@ -225,7 +225,7 @@ public abstract class Particle {
             }
 
             float f = Mth.inverseLerp((age + partialTick) / lifetime, this.startAtNormalizedAge, this.endAtNormalizedAge);
-            return Mth.clampedLerp(this.startAlpha, this.endAlpha, f);
+            return Mth.clampedLerp(f, this.startAlpha, this.endAlpha);
         }
     }
 }

@@ -3,15 +3,13 @@ package com.mojang.blaze3d.pipeline;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.GpuOutOfMemoryException;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.AddressMode;
-import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.List;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MainTarget extends RenderTarget {
@@ -27,10 +25,6 @@ public class MainTarget extends RenderTarget {
     private void createFrameBuffer(int width, int height) {
         MainTarget.Dimension dimension = this.allocateAttachments(width, height);
         if (this.colorTexture != null && this.depthTexture != null) {
-            this.colorTexture.setTextureFilter(FilterMode.NEAREST, false);
-            this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
-            this.colorTexture.setTextureFilter(FilterMode.NEAREST, false);
-            this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.width = dimension.width;
             this.height = dimension.height;
         } else {
@@ -80,8 +74,7 @@ public class MainTarget extends RenderTarget {
         );
     }
 
-    @Nullable
-    private GpuTexture allocateColorAttachment(MainTarget.Dimension dimension) {
+    private @Nullable GpuTexture allocateColorAttachment(MainTarget.Dimension dimension) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, dimension.width, dimension.height, 1, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
@@ -89,8 +82,7 @@ public class MainTarget extends RenderTarget {
         }
     }
 
-    @Nullable
-    private GpuTexture allocateDepthAttachment(MainTarget.Dimension dimension) {
+    private @Nullable GpuTexture allocateDepthAttachment(MainTarget.Dimension dimension) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, dimension.width, dimension.height, 1, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {

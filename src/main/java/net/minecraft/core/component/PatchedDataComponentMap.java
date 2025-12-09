@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public final class PatchedDataComponentMap implements DataComponentMap {
     private final DataComponentMap prototype;
@@ -55,9 +55,8 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return true;
     }
 
-    @Nullable
     @Override
-    public <T> T get(DataComponentType<? extends T> component) {
+    public <T> @Nullable T get(DataComponentType<? extends T> component) {
         Optional<? extends T> optional = (Optional<? extends T>)this.patch.get(component);
         return (T)(optional != null ? optional.orElse(null) : this.prototype.get(component));
     }
@@ -66,8 +65,7 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return this.patch.containsKey(component);
     }
 
-    @Nullable
-    public <T> T set(DataComponentType<T> component, @Nullable T value) {
+    public <T> @Nullable T set(DataComponentType<T> component, @Nullable T value) {
         this.ensureMapOwnership();
         T object = this.prototype.get(component);
         Optional<T> optional;
@@ -80,13 +78,11 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         return optional != null ? optional.orElse(object) : object;
     }
 
-    @Nullable
-    public <T> T set(TypedDataComponent<T> component) {
+    public <T> @Nullable T set(TypedDataComponent<T> component) {
         return this.set(component.type(), component.value());
     }
 
-    @Nullable
-    public <T> T remove(DataComponentType<? extends T> component) {
+    public <T> @Nullable T remove(DataComponentType<? extends T> component) {
         this.ensureMapOwnership();
         T object = this.prototype.get(component);
         Optional<? extends T> optional;

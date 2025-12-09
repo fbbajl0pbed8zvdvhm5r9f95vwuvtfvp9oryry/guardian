@@ -32,7 +32,7 @@ public class WhitelistCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("whitelist")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(Commands.literal("on").executes(commandContext -> enableWhitelist(commandContext.getSource())))
                 .then(Commands.literal("off").executes(context -> disableWhitelist(context.getSource())))
                 .then(Commands.literal("list").executes(context -> showList(context.getSource())))

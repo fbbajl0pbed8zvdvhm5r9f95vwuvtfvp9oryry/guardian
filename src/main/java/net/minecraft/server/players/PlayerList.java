@@ -6,21 +6,22 @@ import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.File;
+import java.io.IOException;
 import java.net.SocketAddress;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.FileUtil;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.LayeredRegistryAccess;
@@ -70,23 +71,25 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.notifications.NotificationService;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.util.FileUtil;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
@@ -96,6 +99,7 @@ import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Team;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class PlayerList {
@@ -107,7 +111,7 @@ public abstract class PlayerList {
     public static final Component DUPLICATE_LOGIN_DISCONNECT_MESSAGE = Component.translatable("multiplayer.disconnect.duplicate_login");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int SEND_PLAYER_INFO_INTERVAL = 600;
-    private static final SimpleDateFormat BAN_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
+    private static final SimpleDateFormat BAN_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z", Locale.ROOT);
     private final MinecraftServer server;
     private final List<ServerPlayer> players = Lists.newArrayList();
     /**
@@ -162,10 +166,11 @@ public abstract class PlayerList {
             GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), serverGamePacketListenerImpl),
             serverGamePacketListenerImpl
         );
+        serverGamePacketListenerImpl.suspendFlushing();
         GameRules gameRules = serverLevel.getGameRules();
-        boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
-        boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        boolean bl3 = gameRules.getBoolean(GameRules.RULE_LIMITED_CRAFTING);
+        boolean bl = gameRules.get(GameRules.IMMEDIATE_RESPAWN);
+        boolean bl2 = gameRules.get(GameRules.REDUCED_DEBUG_INFO);
+        boolean bl3 = gameRules.get(GameRules.LIMITED_CRAFTING);
         serverGamePacketListenerImpl.send(
             new ClientboundLoginPacket(
                 player.getId(),
@@ -217,6 +222,7 @@ public abstract class PlayerList {
         this.sendActivePlayerEffects(player);
         player.initInventoryMenu();
         this.server.notificationManager().playerJoined(player);
+        serverGamePacketListenerImpl.resumeFlushing();
     }
 
     protected void updateEntireScoreboard(ServerScoreboard scoreboard, ServerPlayer player) {
@@ -246,8 +252,8 @@ public abstract class PlayerList {
             }
 
             @Override
-            public void onLerpSize(WorldBorder worldBorder, double oldSize, double newSize, long time) {
-                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(worldBorder), level.dimension());
+            public void onLerpSize(WorldBorder border, double from, double to, long lerpTime, long lerpBegin) {
+                PlayerList.this.broadcastAll(new ClientboundSetBorderLerpSizePacket(border), level.dimension());
             }
 
             @Override
@@ -339,8 +345,7 @@ public abstract class PlayerList {
         this.broadcastAll(new ClientboundPlayerInfoRemovePacket(List.of(player.getUUID())));
     }
 
-    @Nullable
-    public Component canPlayerLogin(SocketAddress address, NameAndId nameAndId) {
+    public @Nullable Component canPlayerLogin(SocketAddress address, NameAndId nameAndId) {
         if (this.bans.isBanned(nameAndId)) {
             UserBanListEntry userBanListEntry = this.bans.get(nameAndId);
             MutableComponent mutableComponent = Component.translatable("multiplayer.disconnect.banned.reason", userBanListEntry.getReasonMessage());
@@ -475,8 +480,8 @@ public abstract class PlayerList {
     }
 
     public void sendPlayerPermissionLevel(ServerPlayer player) {
-        int i = this.server.getProfilePermissions(player.nameAndId());
-        this.sendPlayerPermissionLevel(player, i);
+        LevelBasedPermissionSet levelBasedPermissionSet = this.server.getProfilePermissions(player.nameAndId());
+        this.sendPlayerPermissionLevel(player, levelBasedPermissionSet);
     }
 
     public void tick() {
@@ -551,12 +556,12 @@ public abstract class PlayerList {
         this.op(nameAndId, Optional.empty(), Optional.empty());
     }
 
-    public void op(NameAndId nameAndId, Optional<Integer> permissionLevel, Optional<Boolean> canBypassPlayerLimit) {
+    public void op(NameAndId nameAndId, Optional<LevelBasedPermissionSet> permissionLevel, Optional<Boolean> canBypassPlayerLimit) {
         this.ops
             .add(
                 new ServerOpListEntry(
                     nameAndId,
-                    permissionLevel.orElse(this.server.operatorUserPermissionLevel()),
+                    permissionLevel.orElse(this.server.operatorUserPermissions()),
                     canBypassPlayerLimit.orElse(this.ops.canBypassPlayerLimit(nameAndId))
                 )
             );
@@ -575,17 +580,15 @@ public abstract class PlayerList {
         }
     }
 
-    private void sendPlayerPermissionLevel(ServerPlayer player, int permLevel) {
+    private void sendPlayerPermissionLevel(ServerPlayer player, LevelBasedPermissionSet permissions) {
         if (player.connection != null) {
-            byte b;
-            if (permLevel <= 0) {
-                b = 24;
-            } else if (permLevel >= 4) {
-                b = 28;
-            } else {
-                b = (byte)(24 + permLevel);
-            }
-
+            byte b = switch (permissions.level()) {
+                case ALL -> 24;
+                case MODERATORS -> 25;
+                case GAMEMASTERS -> 26;
+                case ADMINS -> 27;
+                case OWNERS -> 28;
+            };
             player.connection.send(new ClientboundEntityEventPacket(player, b));
         }
 
@@ -602,8 +605,7 @@ public abstract class PlayerList {
             || this.allowCommandsForAllPlayers;
     }
 
-    @Nullable
-    public ServerPlayer getPlayerByName(String username) {
+    public @Nullable ServerPlayer getPlayerByName(String username) {
         int i = this.players.size();
 
         for (int j = 0; j < i; j++) {
@@ -664,7 +666,7 @@ public abstract class PlayerList {
     public void sendLevelInfo(ServerPlayer player, ServerLevel level) {
         WorldBorder worldBorder = level.getWorldBorder();
         player.connection.send(new ClientboundInitializeBorderPacket(worldBorder));
-        player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)));
+        player.connection.send(new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), level.getGameRules().get(GameRules.ADVANCE_TIME)));
         player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getRespawnData()));
         if (level.isRaining()) {
             player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.START_RAINING, 0.0F));
@@ -733,8 +735,7 @@ public abstract class PlayerList {
     /**
      * On integrated servers, returns the host's player data to be written to level.dat.
      */
-    @Nullable
-    public CompoundTag getSingleplayerData() {
+    public @Nullable CompoundTag getSingleplayerData() {
         return null;
     }
 
@@ -799,24 +800,33 @@ public abstract class PlayerList {
 
     public ServerStatsCounter getPlayerStats(Player player) {
         GameProfile gameProfile = player.getGameProfile();
-        UUID uUID = gameProfile.id();
-        ServerStatsCounter serverStatsCounter = this.stats.get(uUID);
-        if (serverStatsCounter == null) {
-            File file = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR).toFile();
-            File file2 = new File(file, uUID + ".json");
-            if (!file2.exists()) {
-                File file3 = new File(file, gameProfile.name() + ".json");
-                Path path = file3.toPath();
-                if (FileUtil.isPathNormalized(path) && FileUtil.isPathPortable(path) && path.startsWith(file.getPath()) && file3.isFile()) {
-                    file3.renameTo(file2);
-                }
-            }
+        return this.stats.computeIfAbsent(gameProfile.id(), uUID -> {
+            Path path = this.locateStatsFile(gameProfile);
+            return new ServerStatsCounter(this.server, path);
+        });
+    }
 
-            serverStatsCounter = new ServerStatsCounter(this.server, file2);
-            this.stats.put(uUID, serverStatsCounter);
+    private Path locateStatsFile(GameProfile profile) {
+        Path path = this.server.getWorldPath(LevelResource.PLAYER_STATS_DIR);
+        Path path2 = path.resolve(profile.id() + ".json");
+        if (Files.exists(path2)) {
+            return path2;
         }
 
-        return serverStatsCounter;
+        String string = profile.name() + ".json";
+        if (FileUtil.isValidPathSegment(string)) {
+            Path path3 = path.resolve(string);
+            if (Files.isRegularFile(path3)) {
+                try {
+                    return Files.move(path3, path2);
+                } catch (IOException iOException) {
+                    LOGGER.warn("Failed to copy file {} to {}", string, path2);
+                    return path3;
+                }
+            }
+        }
+
+        return path2;
     }
 
     public PlayerAdvancements getPlayerAdvancements(ServerPlayer player) {
@@ -837,9 +847,7 @@ public abstract class PlayerList {
         this.broadcastAll(new ClientboundSetChunkCacheRadiusPacket(viewDistance));
 
         for (ServerLevel serverLevel : this.server.getAllLevels()) {
-            if (serverLevel != null) {
-                serverLevel.getChunkSource().setViewDistance(viewDistance);
-            }
+            serverLevel.getChunkSource().setViewDistance(viewDistance);
         }
     }
 
@@ -848,9 +856,7 @@ public abstract class PlayerList {
         this.broadcastAll(new ClientboundSetSimulationDistancePacket(simulationDistance));
 
         for (ServerLevel serverLevel : this.server.getAllLevels()) {
-            if (serverLevel != null) {
-                serverLevel.getChunkSource().setSimulationDistance(simulationDistance);
-            }
+            serverLevel.getChunkSource().setSimulationDistance(simulationDistance);
         }
     }
 
@@ -861,13 +867,11 @@ public abstract class PlayerList {
     /**
      * Gets the ServerPlayer object representing the player with the UUID.
      */
-    @Nullable
-    public ServerPlayer getPlayer(UUID playerUUID) {
+    public @Nullable ServerPlayer getPlayer(UUID playerUUID) {
         return this.playersByUUID.get(playerUUID);
     }
 
-    @Nullable
-    public ServerPlayer getPlayer(String name) {
+    public @Nullable ServerPlayer getPlayer(String name) {
         for (ServerPlayer serverPlayer : this.players) {
             if (serverPlayer.getGameProfile().name().equalsIgnoreCase(name)) {
                 return serverPlayer;

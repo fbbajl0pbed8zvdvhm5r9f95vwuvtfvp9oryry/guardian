@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.levelgen.Column;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> {
     public LargeDripstoneFeature(Codec<LargeDripstoneConfiguration> codec) {
@@ -210,8 +210,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
     static final class WindOffsetter {
         private final int originY;
-        @Nullable
-        private final Vec3 windSpeed;
+        private final @Nullable Vec3 windSpeed;
 
         WindOffsetter(int originY, RandomSource random, FloatProvider magnitude) {
             this.originY = originY;

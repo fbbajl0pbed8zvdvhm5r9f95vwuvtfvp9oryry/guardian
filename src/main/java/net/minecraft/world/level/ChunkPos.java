@@ -7,14 +7,15 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.chunk.status.ChunkPyramid;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import org.jspecify.annotations.Nullable;
 
 public class ChunkPos {
     public static final Codec<ChunkPos> CODEC = Codec.INT_STREAM
@@ -72,6 +73,14 @@ public class ChunkPos {
 
     public static ChunkPos maxFromRegion(int chunkX, int chunkZ) {
         return new ChunkPos((chunkX << 5) + 31, (chunkZ << 5) + 31);
+    }
+
+    public boolean isValid() {
+        return isValid(this.x, this.z);
+    }
+
+    public static boolean isValid(int x, int z) {
+        return Mth.absMax(x, z) <= MAX_COORDINATE_VALUE;
     }
 
     public long toLong() {
@@ -215,7 +224,7 @@ public class ChunkPos {
     }
 
     public int getChessboardDistance(int x, int z) {
-        return Math.max(Math.abs(this.x - x), Math.abs(this.z - z));
+        return Mth.chessboardDistance(x, z, this.x, this.z);
     }
 
     public int distanceSquared(ChunkPos chunkPos) {
@@ -242,8 +251,7 @@ public class ChunkPos {
         final int k = start.x < end.x ? 1 : -1;
         final int l = start.z < end.z ? 1 : -1;
         return StreamSupport.stream(new AbstractSpliterator<ChunkPos>(i * j, 64) {
-            @Nullable
-            private ChunkPos pos;
+            private @Nullable ChunkPos pos;
 
             @Override
             public boolean tryAdvance(Consumer<? super ChunkPos> consumer) {

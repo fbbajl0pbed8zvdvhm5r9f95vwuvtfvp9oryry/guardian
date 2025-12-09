@@ -24,20 +24,20 @@ public class FileToIdConverter {
         return json(Registries.elementsDirPath(registryKey));
     }
 
-    public ResourceLocation idToFile(ResourceLocation id) {
+    public Identifier idToFile(Identifier id) {
         return id.withPath(this.prefix + "/" + id.getPath() + this.extension);
     }
 
-    public ResourceLocation fileToId(ResourceLocation file) {
+    public Identifier fileToId(Identifier file) {
         String string = file.getPath();
         return file.withPath(string.substring(this.prefix.length() + 1, string.length() - this.extension.length()));
     }
 
-    public Map<ResourceLocation, Resource> listMatchingResources(ResourceManager resourceManager) {
+    public Map<Identifier, Resource> listMatchingResources(ResourceManager resourceManager) {
         return resourceManager.listResources(this.prefix, location -> location.getPath().endsWith(this.extension));
     }
 
-    public Map<ResourceLocation, List<Resource>> listMatchingResourceStacks(ResourceManager resourceManager) {
+    public Map<Identifier, List<Resource>> listMatchingResourceStacks(ResourceManager resourceManager) {
         return resourceManager.listResourceStacks(this.prefix, location -> location.getPath().endsWith(this.extension));
     }
 }

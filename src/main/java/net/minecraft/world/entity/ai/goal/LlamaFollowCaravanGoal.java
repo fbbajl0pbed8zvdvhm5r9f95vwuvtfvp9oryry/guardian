@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.horse.Llama;
+import net.minecraft.world.entity.animal.equine.Llama;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -132,11 +132,11 @@ public class LlamaFollowCaravanGoal extends Goal {
         }
     }
 
-    private boolean firstIsLeashed(Llama llama, int leashedQueuePosition) {
-        if (leashedQueuePosition > 8) {
+    private boolean firstIsLeashed(Llama llama, int recursionDepth) {
+        if (recursionDepth > 8) {
             return false;
         } else if (llama.inCaravan()) {
-            return llama.getCaravanHead().isLeashed() ? true : this.firstIsLeashed(llama.getCaravanHead(), ++leashedQueuePosition);
+            return llama.getCaravanHead().isLeashed() ? true : this.firstIsLeashed(llama.getCaravanHead(), ++recursionDepth);
         } else {
             return false;
         }

@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatType;
 import net.minecraft.util.StringRepresentable;
 
@@ -107,11 +107,11 @@ public class ObjectiveCriteria {
         return i < 0
             ? Optional.empty()
             : BuiltInRegistries.STAT_TYPE
-                .getOptional(ResourceLocation.bySeparator(name.substring(0, i), '.'))
-                .flatMap(statType -> getStat((StatType<?>)statType, ResourceLocation.bySeparator(name.substring(i + 1), '.')));
+                .getOptional(Identifier.bySeparator(name.substring(0, i), '.'))
+                .flatMap(statType -> getStat((StatType<?>)statType, Identifier.bySeparator(name.substring(i + 1), '.')));
     }
 
-    private static <T> Optional<ObjectiveCriteria> getStat(StatType<T> statType, ResourceLocation resourceLocation) {
+    private static <T> Optional<ObjectiveCriteria> getStat(StatType<T> statType, Identifier resourceLocation) {
         return statType.getRegistry().getOptional(resourceLocation).map(statType::get);
     }
 

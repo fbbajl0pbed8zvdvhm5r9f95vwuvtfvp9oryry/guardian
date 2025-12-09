@@ -23,15 +23,15 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
-import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.network.chat.FilterMask;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.ConsecutiveExecutor;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class ServerTextFilter implements AutoCloseable {
@@ -69,8 +69,7 @@ public abstract class ServerTextFilter implements AutoCloseable {
         return json != null ? GsonHelper.getAsString(json, key, fallback) : fallback;
     }
 
-    @Nullable
-    public static ServerTextFilter createFromConfig(DedicatedServerProperties config) {
+    public static @Nullable ServerTextFilter createFromConfig(DedicatedServerProperties config) {
         String string = config.textFilteringConfig;
         if (StringUtil.isBlank(string)) {
             return null;

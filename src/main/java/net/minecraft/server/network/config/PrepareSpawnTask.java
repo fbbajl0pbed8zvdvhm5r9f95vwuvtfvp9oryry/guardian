@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
@@ -25,6 +24,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PrepareSpawnTask implements ConfigurationTask {
@@ -34,8 +34,7 @@ public class PrepareSpawnTask implements ConfigurationTask {
     final MinecraftServer server;
     final NameAndId nameAndId;
     final LevelLoadListener loadListener;
-    @Nullable
-    private PrepareSpawnTask.State state;
+    private PrepareSpawnTask.@Nullable State state;
 
     public PrepareSpawnTask(MinecraftServer server, NameAndId nameAndId) {
         this.server = server;
@@ -116,8 +115,7 @@ public class PrepareSpawnTask implements ConfigurationTask {
         private final ServerLevel spawnLevel;
         private final CompletableFuture<Vec3> spawnPosition;
         private final Vec2 spawnAngle;
-        @Nullable
-        private CompletableFuture<?> chunkLoadFuture;
+        private @Nullable CompletableFuture<?> chunkLoadFuture;
         private final ChunkLoadCounter chunkLoadCounter = new ChunkLoadCounter();
 
         Preparing(final ServerLevel spawnLevel, final CompletableFuture<Vec3> spawnPosition, final Vec2 spawnAngle) {
@@ -130,8 +128,7 @@ public class PrepareSpawnTask implements ConfigurationTask {
             this.spawnPosition.cancel(false);
         }
 
-        @Nullable
-        public PrepareSpawnTask.Ready tick() {
+        public PrepareSpawnTask.@Nullable Ready tick() {
             if (!this.spawnPosition.isDone()) {
                 return null;
             }

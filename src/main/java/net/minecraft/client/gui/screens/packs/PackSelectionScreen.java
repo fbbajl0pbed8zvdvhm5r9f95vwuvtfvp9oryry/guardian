@@ -24,11 +24,9 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -46,14 +44,16 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackDetector;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -69,22 +69,17 @@ public class PackSelectionScreen extends Screen {
     private static final Component DRAG_AND_DROP = Component.translatable("pack.dropInfo").withStyle(ChatFormatting.GRAY);
     private static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
     private static final int RELOAD_COOLDOWN = 20;
-    private static final ResourceLocation DEFAULT_ICON = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
+    private static final Identifier DEFAULT_ICON = Identifier.withDefaultNamespace("textures/misc/unknown_pack.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final PackSelectionModel model;
-    @Nullable
-    private PackSelectionScreen.Watcher watcher;
+    private PackSelectionScreen.@Nullable Watcher watcher;
     private long ticksToReload;
-    @Nullable
-    private TransferableSelectionList availablePackList;
-    @Nullable
-    private TransferableSelectionList selectedPackList;
-    @Nullable
-    private EditBox search;
+    private @Nullable TransferableSelectionList availablePackList;
+    private @Nullable TransferableSelectionList selectedPackList;
+    private @Nullable EditBox search;
     private final Path packDir;
-    @Nullable
-    private Button doneButton;
-    private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
+    private @Nullable Button doneButton;
+    private final Map<String, Identifier> packIcons = Maps.newHashMap();
 
     public PackSelectionScreen(PackRepository repository, Consumer<PackRepository> output, Path packDir, Component title) {
         super(title);
@@ -119,8 +114,8 @@ public class PackSelectionScreen extends Screen {
         this.search = linearLayout.addChild(new EditBox(this.font, 0, 0, 200, 15, Component.empty()));
         this.search.setHint(SEARCH);
         this.search.setResponder(this::updateFilteredEntries);
-        this.availablePackList = this.addRenderableWidget(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
-        this.selectedPackList = this.addRenderableWidget(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
+        this.availablePackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, AVAILABLE_TITLE));
+        this.selectedPackList = this.layout.addToContents(new TransferableSelectionList(this.minecraft, this, 200, this.height - 66, SELECTED_TITLE));
         LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         linearLayout2.addChild(
             Button.builder(OPEN_PACK_FOLDER_TITLE, button -> Util.getPlatform().openPath(this.packDir))
@@ -132,8 +127,16 @@ public class PackSelectionScreen extends Screen {
             AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
         });
         this.repositionElements();
-        this.setInitialFocus(this.search);
         this.reload();
+    }
+
+    @Override
+    protected void setInitialFocus() {
+        if (this.search != null) {
+            this.setInitialFocus(this.search);
+        } else {
+            super.setInitialFocus();
+        }
     }
 
     private void updateFilteredEntries(String query) {
@@ -184,7 +187,7 @@ public class PackSelectionScreen extends Screen {
         }
     }
 
-    private void populateLists(@Nullable PackSelectionModel.EntryBase entry) {
+    private void populateLists(PackSelectionModel.@Nullable EntryBase entry) {
         if (this.selectedPackList != null) {
             this.selectedPackList.updateList(this.model.getSelected(), entry);
         }
@@ -199,16 +202,6 @@ public class PackSelectionScreen extends Screen {
 
         if (this.doneButton != null) {
             this.doneButton.active = !this.selectedPackList.children().isEmpty();
-        }
-    }
-
-    public void clearSelected() {
-        if (this.selectedPackList != null) {
-            this.selectedPackList.setSelected(null);
-        }
-
-        if (this.availablePackList != null) {
-            this.availablePackList.setSelected(null);
         }
     }
 
@@ -312,7 +305,7 @@ public class PackSelectionScreen extends Screen {
         return paths.stream().map(Path::getFileName).map(Path::toString);
     }
 
-    private ResourceLocation loadPackIcon(TextureManager textureManager, Pack pack) {
+    private Identifier loadPackIcon(TextureManager textureManager, Pack pack) {
         try (PackResources packResources = pack.open()) {
             IoSupplier<InputStream> ioSupplier = packResources.getRootResource("pack.png");
             if (ioSupplier == null) {
@@ -320,14 +313,14 @@ public class PackSelectionScreen extends Screen {
             }
 
             String string = pack.getId();
-            ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(
-                "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+            Identifier identifier = Identifier.withDefaultNamespace(
+                "pack/" + Util.sanitizeName(string, Identifier::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
             );
 
             try (InputStream inputStream = ioSupplier.get()) {
                 NativeImage nativeImage = NativeImage.read(inputStream);
-                textureManager.register(resourceLocation, new DynamicTexture(resourceLocation::toString, nativeImage));
-                return resourceLocation;
+                textureManager.register(identifier, new DynamicTexture(identifier::toString, nativeImage));
+                return identifier;
             }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load icon from pack {}", pack.getId(), exception);
@@ -335,7 +328,7 @@ public class PackSelectionScreen extends Screen {
         }
     }
 
-    private ResourceLocation getPackIcon(Pack pack) {
+    private Identifier getPackIcon(Pack pack) {
         return this.packIcons.computeIfAbsent(pack.getId(), string -> this.loadPackIcon(this.minecraft.getTextureManager(), pack));
     }
 
@@ -364,8 +357,7 @@ public class PackSelectionScreen extends Screen {
             }
         }
 
-        @Nullable
-        public static PackSelectionScreen.Watcher create(Path packPath) {
+        public static PackSelectionScreen.@Nullable Watcher create(Path packPath) {
             try {
                 return new PackSelectionScreen.Watcher(packPath);
             } catch (IOException iOException) {

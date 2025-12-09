@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -24,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ExperimentsScreen extends Screen {
@@ -36,8 +36,7 @@ public class ExperimentsScreen extends Screen {
     private final PackRepository packRepository;
     private final Consumer<PackRepository> output;
     private final Object2BooleanMap<Pack> packs = new Object2BooleanLinkedOpenHashMap<>();
-    @Nullable
-    private ScrollableLayout scrollArea;
+    private @Nullable ScrollableLayout scrollArea;
 
     public ExperimentsScreen(Screen parent, PackRepository packRepository, Consumer<PackRepository> output) {
         super(TITLE);
@@ -60,7 +59,7 @@ public class ExperimentsScreen extends Screen {
         SwitchGrid.Builder builder = SwitchGrid.builder(299).withInfoUnderneath(2, true).withRowSpacing(4);
         this.packs
             .forEach(
-                (pack, enabled) -> builder.addSwitch(
+                (pack, bl) -> builder.addSwitch(
                         getHumanReadableTitle(pack), () -> this.packs.getBoolean(pack), boolean_ -> this.packs.put(pack, boolean_.booleanValue())
                     )
                     .withInfo(pack.getDescription())
@@ -104,9 +103,9 @@ public class ExperimentsScreen extends Screen {
     private void onDone() {
         List<Pack> list = new ArrayList<>(this.packRepository.getSelectedPacks());
         List<Pack> list2 = new ArrayList<>();
-        this.packs.forEach((pack, enabled) -> {
+        this.packs.forEach((pack, bl) -> {
             list.remove(pack);
-            if (enabled) {
+            if (bl) {
                 list2.add(pack);
             }
         });

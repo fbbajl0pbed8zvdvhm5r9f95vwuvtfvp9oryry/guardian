@@ -9,14 +9,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class KeyMapping implements Comparable<KeyMapping> {
@@ -28,6 +28,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     protected InputConstants.Key key;
     private boolean isDown;
     private int clickCount;
+    private final int order;
 
     public static void click(InputConstants.Key key) {
         forAllKeyMappings(key, keyMapping -> keyMapping.clickCount++);
@@ -94,10 +95,15 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     public KeyMapping(String name, InputConstants.Type type, int key, KeyMapping.Category category) {
+        this(name, type, key, category, 0);
+    }
+
+    public KeyMapping(String name, InputConstants.Type type, int key, KeyMapping.Category category, int order) {
         this.name = name;
         this.key = type.getOrCreate(key);
         this.defaultKey = this.key;
         this.category = category;
+        this.order = order;
         ALL.put(name, this);
         this.registerMapping(this.key);
     }
@@ -150,9 +156,11 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     public int compareTo(KeyMapping other) {
-        return this.category == other.category
-            ? I18n.get(this.name).compareTo(I18n.get(other.name))
-            : Integer.compare(KeyMapping.Category.SORT_ORDER.indexOf(this.category), KeyMapping.Category.SORT_ORDER.indexOf(other.category));
+        if (this.category == other.category) {
+            return this.order == other.order ? I18n.get(this.name).compareTo(I18n.get(other.name)) : Integer.compare(this.order, other.order);
+        } else {
+            return Integer.compare(KeyMapping.Category.SORT_ORDER.indexOf(this.category), KeyMapping.Category.SORT_ORDER.indexOf(other.category));
+        }
     }
 
     /**
@@ -207,13 +215,12 @@ public class KeyMapping implements Comparable<KeyMapping> {
         MAP.computeIfAbsent(key, keyx -> new ArrayList<>()).add(this);
     }
 
-    @Nullable
-    public static KeyMapping get(String name) {
+    public static @Nullable KeyMapping get(String name) {
         return ALL.get(name);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Category(ResourceLocation id) {
+    public record Category(Identifier id) {
         static final List<KeyMapping.Category> SORT_ORDER = new ArrayList<>();
         public static final KeyMapping.Category MOVEMENT = register("movement");
         public static final KeyMapping.Category MISC = register("misc");
@@ -222,12 +229,13 @@ public class KeyMapping implements Comparable<KeyMapping> {
         public static final KeyMapping.Category INVENTORY = register("inventory");
         public static final KeyMapping.Category CREATIVE = register("creative");
         public static final KeyMapping.Category SPECTATOR = register("spectator");
+        public static final KeyMapping.Category DEBUG = register("debug");
 
         private static KeyMapping.Category register(String name) {
-            return register(ResourceLocation.withDefaultNamespace(name));
+            return register(Identifier.withDefaultNamespace(name));
         }
 
-        public static KeyMapping.Category register(ResourceLocation location) {
+        public static KeyMapping.Category register(Identifier location) {
             KeyMapping.Category category = new KeyMapping.Category(location);
             if (SORT_ORDER.contains(category)) {
                 throw new IllegalArgumentException(String.format(Locale.ROOT, "Category '%s' is already registered.", location));

@@ -22,12 +22,10 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -40,6 +38,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
@@ -77,6 +76,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ChunkGenerator {
     public static final Codec<ChunkGenerator> CODEC = BuiltInRegistries.CHUNK_GENERATOR
@@ -123,8 +123,7 @@ public abstract class ChunkGenerator {
         WorldGenRegion level, long seed, RandomState random, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunk
     );
 
-    @Nullable
-    public Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
+    public @Nullable Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
         ServerLevel level, HolderSet<Structure> structure, BlockPos pos, int searchRadius, boolean skipKnownStructures
     ) {
         if (SharedConstants.DEBUG_DISABLE_FEATURES) {
@@ -207,8 +206,7 @@ public abstract class ChunkGenerator {
         return pair;
     }
 
-    @Nullable
-    private Pair<BlockPos, Holder<Structure>> getNearestGeneratedStructure(
+    private @Nullable Pair<BlockPos, Holder<Structure>> getNearestGeneratedStructure(
         Set<Holder<Structure>> structureHoldersSet,
         ServerLevel level,
         StructureManager structureManager,
@@ -243,8 +241,7 @@ public abstract class ChunkGenerator {
         return pair;
     }
 
-    @Nullable
-    private static Pair<BlockPos, Holder<Structure>> getNearestGeneratedStructure(
+    private static @Nullable Pair<BlockPos, Holder<Structure>> getNearestGeneratedStructure(
         Set<Holder<Structure>> structureHoldersSet,
         LevelReader level,
         StructureManager structureManager,
@@ -279,8 +276,7 @@ public abstract class ChunkGenerator {
         return null;
     }
 
-    @Nullable
-    private static Pair<BlockPos, Holder<Structure>> getStructureGeneratingAt(
+    private static @Nullable Pair<BlockPos, Holder<Structure>> getStructureGeneratingAt(
         Set<Holder<Structure>> structureHoldersSet,
         LevelReader level,
         StructureManager structureManager,

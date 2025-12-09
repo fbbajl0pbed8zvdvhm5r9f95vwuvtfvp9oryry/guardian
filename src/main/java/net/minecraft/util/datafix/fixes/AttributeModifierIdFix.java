@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class AttributeModifierIdFix extends DataFix {
     private static final Map<UUID, String> ID_MAP = ImmutableMap.<UUID, String>builder()
@@ -181,8 +181,7 @@ public class AttributeModifierIdFix extends DataFix {
         );
     }
 
-    @Nullable
-    public static UUID uuidFromIntArray(int[] intArray) {
+    public static @Nullable UUID uuidFromIntArray(int[] intArray) {
         return intArray.length != 4 ? null : new UUID((long)intArray[0] << 32 | intArray[1] & 4294967295L, (long)intArray[2] << 32 | intArray[3] & 4294967295L);
     }
 }

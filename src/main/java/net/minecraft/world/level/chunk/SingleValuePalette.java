@@ -2,20 +2,19 @@ package net.minecraft.world.level.chunk;
 
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.VarInt;
 import org.apache.commons.lang3.Validate;
+import org.jspecify.annotations.Nullable;
 
 public class SingleValuePalette<T> implements Palette<T> {
-    @Nullable
-    private T value;
+    private @Nullable T value;
 
     public SingleValuePalette(List<T> values) {
-        if (values.size() > 0) {
+        if (!values.isEmpty()) {
             Validate.isTrue(values.size() <= 1, "Can't initialize SingleValuePalette with %d values.", values.size());
-            this.value = values.get(0);
+            this.value = values.getFirst();
         }
     }
 

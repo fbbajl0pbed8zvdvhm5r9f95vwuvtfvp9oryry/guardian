@@ -3,10 +3,10 @@ package net.minecraft.client.renderer.item;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.RegistryContextSwapper;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ClientItem(ItemModel.Unbaked model, ClientItem.Properties properties, @Nullable RegistryContextSwapper registrySwapper) {
@@ -26,12 +26,13 @@ public record ClientItem(ItemModel.Unbaked model, ClientItem.Properties properti
     }
 
     @Environment(EnvType.CLIENT)
-    public record Properties(boolean handAnimationOnSwap, boolean oversizedInGui) {
-        public static final ClientItem.Properties DEFAULT = new ClientItem.Properties(true, false);
+    public record Properties(boolean handAnimationOnSwap, boolean oversizedInGui, float swapAnimationScale) {
+        public static final ClientItem.Properties DEFAULT = new ClientItem.Properties(true, false, 1.0F);
         public static final MapCodec<ClientItem.Properties> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Codec.BOOL.optionalFieldOf("hand_animation_on_swap", true).forGetter(ClientItem.Properties::handAnimationOnSwap),
-                    Codec.BOOL.optionalFieldOf("oversized_in_gui", false).forGetter(ClientItem.Properties::oversizedInGui)
+                    Codec.BOOL.optionalFieldOf("oversized_in_gui", false).forGetter(ClientItem.Properties::oversizedInGui),
+                    Codec.FLOAT.optionalFieldOf("swap_animation_scale", 1.0F).forGetter(ClientItem.Properties::swapAnimationScale)
                 )
                 .apply(instance, ClientItem.Properties::new)
         );

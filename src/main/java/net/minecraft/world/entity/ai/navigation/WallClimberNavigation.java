@@ -1,18 +1,17 @@
 package net.minecraft.world.entity.ai.navigation;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.Path;
+import org.jspecify.annotations.Nullable;
 
 public class WallClimberNavigation extends GroundPathNavigation {
     /**
      * Current path navigation target
      */
-    @Nullable
-    private BlockPos pathToPosition;
+    private @Nullable BlockPos pathToPosition;
 
     public WallClimberNavigation(Mob mob, Level level) {
         super(mob, level);

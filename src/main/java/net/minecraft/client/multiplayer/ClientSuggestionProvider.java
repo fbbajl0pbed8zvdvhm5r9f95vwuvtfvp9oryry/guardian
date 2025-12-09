@@ -12,40 +12,39 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.PermissionSource;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class ClientSuggestionProvider implements PermissionSource, SharedSuggestionProvider {
+public class ClientSuggestionProvider implements SharedSuggestionProvider {
     private final ClientPacketListener connection;
     private final Minecraft minecraft;
     private int pendingSuggestionsId = -1;
-    @Nullable
-    private CompletableFuture<Suggestions> pendingSuggestionsFuture;
+    private @Nullable CompletableFuture<Suggestions> pendingSuggestionsFuture;
     private final Set<String> customCompletionSuggestions = new HashSet<>();
-    private final boolean allowsRestrictedCommands;
+    private final PermissionSet permissions;
 
-    public ClientSuggestionProvider(ClientPacketListener connection, Minecraft minecraft, boolean allowsRestrictedCommands) {
+    public ClientSuggestionProvider(ClientPacketListener connection, Minecraft minecraft, PermissionSet permissions) {
         this.connection = connection;
         this.minecraft = minecraft;
-        this.allowsRestrictedCommands = allowsRestrictedCommands;
+        this.permissions = permissions;
     }
 
     @Override
@@ -83,18 +82,13 @@ public class ClientSuggestionProvider implements PermissionSource, SharedSuggest
     }
 
     @Override
-    public Stream<ResourceLocation> getAvailableSounds() {
+    public Stream<Identifier> getAvailableSounds() {
         return this.minecraft.getSoundManager().getAvailableSounds().stream();
     }
 
     @Override
-    public boolean hasPermission(int level) {
-        return this.allowsRestrictedCommands || level == 0;
-    }
-
-    @Override
-    public boolean allowsSelectors() {
-        return this.allowsRestrictedCommands;
+    public PermissionSet permissions() {
+        return this.permissions;
     }
 
     @Override
@@ -189,10 +183,6 @@ public class ClientSuggestionProvider implements PermissionSource, SharedSuggest
                 this.customCompletionSuggestions.clear();
                 this.customCompletionSuggestions.addAll(entries);
         }
-    }
-
-    public boolean allowsRestrictedCommands() {
-        return this.allowsRestrictedCommands;
     }
 }
 

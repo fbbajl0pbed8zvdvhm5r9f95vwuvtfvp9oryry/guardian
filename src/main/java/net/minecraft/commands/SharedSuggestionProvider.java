@@ -20,13 +20,14 @@ import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
 
-public interface SharedSuggestionProvider {
+public interface SharedSuggestionProvider extends PermissionSetSupplier {
     CharMatcher MATCH_SPLITTER = CharMatcher.anyOf("._/");
 
     Collection<String> getOnlinePlayerNames();
@@ -41,7 +42,7 @@ public interface SharedSuggestionProvider {
 
     Collection<String> getAllTeams();
 
-    Stream<ResourceLocation> getAvailableSounds();
+    Stream<Identifier> getAvailableSounds();
 
     CompletableFuture<Suggestions> customSuggestion(CommandContext<?> context);
 
@@ -65,7 +66,7 @@ public interface SharedSuggestionProvider {
         }
 
         if (type.shouldSuggestElements()) {
-            suggestResource(lookup.listElementIds().map(ResourceKey::location), builder);
+            suggestResource(lookup.listElementIds().map(ResourceKey::identifier), builder);
         }
     }
 
@@ -87,25 +88,24 @@ public interface SharedSuggestionProvider {
         CommandContext<?> context
     );
 
-    static <T> void filterResources(Iterable<T> resources, String input, Function<T, ResourceLocation> locationFunction, Consumer<T> resourceConsumer) {
+    static <T> void filterResources(Iterable<T> resources, String input, Function<T, Identifier> locationFunction, Consumer<T> resourceConsumer) {
         boolean bl = input.indexOf(58) > -1;
 
         for (T object : resources) {
-            ResourceLocation resourceLocation = locationFunction.apply(object);
+            Identifier identifier = locationFunction.apply(object);
             if (bl) {
-                String string = resourceLocation.toString();
+                String string = identifier.toString();
                 if (matchesSubStr(input, string)) {
                     resourceConsumer.accept(object);
                 }
-            } else if (matchesSubStr(input, resourceLocation.getNamespace())
-                || resourceLocation.getNamespace().equals("minecraft") && matchesSubStr(input, resourceLocation.getPath())) {
+            } else if (matchesSubStr(input, identifier.getNamespace()) || matchesSubStr(input, identifier.getPath())) {
                 resourceConsumer.accept(object);
             }
         }
     }
 
     static <T> void filterResources(
-        Iterable<T> resources, String remaining, String prefix, Function<T, ResourceLocation> locationFunction, Consumer<T> resourceConsumer
+        Iterable<T> resources, String remaining, String prefix, Function<T, Identifier> locationFunction, Consumer<T> resourceConsumer
     ) {
         if (remaining.isEmpty()) {
             resources.forEach(resourceConsumer);
@@ -118,24 +118,24 @@ public interface SharedSuggestionProvider {
         }
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> resources, SuggestionsBuilder builder, String prefix) {
+    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> resources, SuggestionsBuilder builder, String prefix) {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(resources, string, prefix, resourceLocation -> resourceLocation, resourceLocation -> builder.suggest(prefix + resourceLocation));
+        filterResources(resources, string, prefix, identifier -> identifier, identifier -> builder.suggest(prefix + identifier));
         return builder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> resources, SuggestionsBuilder builder, String prefix) {
+    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> resources, SuggestionsBuilder builder, String prefix) {
         return suggestResource(resources::iterator, builder, prefix);
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Iterable<ResourceLocation> resources, SuggestionsBuilder builder) {
+    static CompletableFuture<Suggestions> suggestResource(Iterable<Identifier> resources, SuggestionsBuilder builder) {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
-        filterResources(resources, string, resourceLocation -> resourceLocation, resourceLocation -> builder.suggest(resourceLocation.toString()));
+        filterResources(resources, string, identifier -> identifier, identifier -> builder.suggest(identifier.toString()));
         return builder.buildFuture();
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(
-        Iterable<T> resources, SuggestionsBuilder builder, Function<T, ResourceLocation> locationFunction, Function<T, Message> suggestionFunction
+        Iterable<T> resources, SuggestionsBuilder builder, Function<T, Identifier> locationFunction, Function<T, Message> suggestionFunction
     ) {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
         filterResources(
@@ -144,12 +144,12 @@ public interface SharedSuggestionProvider {
         return builder.buildFuture();
     }
 
-    static CompletableFuture<Suggestions> suggestResource(Stream<ResourceLocation> resourceLocations, SuggestionsBuilder builder) {
+    static CompletableFuture<Suggestions> suggestResource(Stream<Identifier> resourceLocations, SuggestionsBuilder builder) {
         return suggestResource(resourceLocations::iterator, builder);
     }
 
     static <T> CompletableFuture<Suggestions> suggestResource(
-        Stream<T> resources, SuggestionsBuilder builder, Function<T, ResourceLocation> locationFunction, Function<T, Message> suggestionFunction
+        Stream<T> resources, SuggestionsBuilder builder, Function<T, Identifier> locationFunction, Function<T, Message> suggestionFunction
     ) {
         return suggestResource(resources::iterator, builder, locationFunction, suggestionFunction);
     }

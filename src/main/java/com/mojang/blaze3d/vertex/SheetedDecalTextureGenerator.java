@@ -42,6 +42,12 @@ public class SheetedDecalTextureGenerator implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setColor(int color) {
+        this.delegate.setColor(-1);
+        return this;
+    }
+
+    @Override
     public VertexConsumer setUv(float u, float v) {
         return this;
     }
@@ -68,6 +74,12 @@ public class SheetedDecalTextureGenerator implements VertexConsumer {
         vector3f2.rotateX((float) (-Math.PI / 2));
         vector3f2.rotate(direction.getRotation());
         this.delegate.setUv(-vector3f2.x() * this.textureScale, -vector3f2.y() * this.textureScale);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setLineWidth(float lineWidth) {
+        this.delegate.setLineWidth(lineWidth);
         return this;
     }
 }

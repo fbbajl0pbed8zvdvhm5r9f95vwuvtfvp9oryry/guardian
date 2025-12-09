@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -32,7 +33,7 @@ public class MapRenderer {
     }
 
     public void render(MapRenderState renderState, PoseStack poseStack, SubmitNodeCollector nodeCollector, boolean active, int packedLight) {
-        nodeCollector.submitCustomGeometry(poseStack, RenderType.text(renderState.texture), (pose, vertexConsumer) -> {
+        nodeCollector.submitCustomGeometry(poseStack, RenderTypes.text(renderState.texture), (pose, vertexConsumer) -> {
             vertexConsumer.addVertex(pose, 0.0F, 128.0F, -0.01F).setColor(-1).setUv(0.0F, 1.0F).setLight(packedLight);
             vertexConsumer.addVertex(pose, 128.0F, 128.0F, -0.01F).setColor(-1).setUv(1.0F, 1.0F).setLight(packedLight);
             vertexConsumer.addVertex(pose, 128.0F, 0.0F, -0.01F).setColor(-1).setUv(1.0F, 0.0F).setLight(packedLight);
@@ -52,7 +53,7 @@ public class MapRenderer {
                     float f = i * -0.001F;
                     nodeCollector.submitCustomGeometry(
                         poseStack,
-                        RenderType.text(textureAtlasSprite.atlasLocation()),
+                        RenderTypes.text(textureAtlasSprite.atlasLocation()),
                         (pose, vertexConsumer) -> {
                             vertexConsumer.addVertex(pose, -1.0F, 1.0F, f)
                                 .setColor(-1)

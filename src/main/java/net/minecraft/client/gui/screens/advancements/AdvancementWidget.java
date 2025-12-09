@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancements.AdvancementNode;
@@ -18,13 +17,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementWidget {
-    private static final ResourceLocation TITLE_BOX_SPRITE = ResourceLocation.withDefaultNamespace("advancements/title_box");
+    private static final Identifier TITLE_BOX_SPRITE = Identifier.withDefaultNamespace("advancements/title_box");
     private static final int HEIGHT = 26;
     private static final int BOX_X = 0;
     private static final int BOX_WIDTH = 200;
@@ -47,11 +47,9 @@ public class AdvancementWidget {
     private final int width;
     private final List<FormattedCharSequence> description;
     private final Minecraft minecraft;
-    @Nullable
-    private AdvancementWidget parent;
+    private @Nullable AdvancementWidget parent;
     private final List<AdvancementWidget> children = Lists.newArrayList();
-    @Nullable
-    private AdvancementProgress progress;
+    private @Nullable AdvancementProgress progress;
     private final int x;
     private final int y;
 
@@ -68,7 +66,7 @@ public class AdvancementWidget {
         int k = 29 + i + j;
         this.description = Language.getInstance()
             .getVisualOrder(
-                this.findOptimalLines(ComponentUtils.mergeStyles(display.getDescription().copy(), Style.EMPTY.withColor(display.getType().getChatColor())), k)
+                this.findOptimalLines(ComponentUtils.mergeStyles(display.getDescription(), Style.EMPTY.withColor(display.getType().getChatColor())), k)
             );
 
         for (FormattedCharSequence formattedCharSequence : this.description) {
@@ -114,8 +112,7 @@ public class AdvancementWidget {
         return list;
     }
 
-    @Nullable
-    private AdvancementWidget getFirstVisibleParent(AdvancementNode advancement) {
+    private @Nullable AdvancementWidget getFirstVisibleParent(AdvancementNode advancement) {
         do {
             advancement = advancement.parent();
         } while (advancement != null && advancement.advancement().display().isEmpty());

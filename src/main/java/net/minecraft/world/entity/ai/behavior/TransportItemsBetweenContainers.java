@@ -10,7 +10,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -37,6 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.function.TriConsumer;
+import org.jspecify.annotations.Nullable;
 
 public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     public static final int TARGET_INTERACTION_TIME = 60;
@@ -58,11 +58,9 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     private final Predicate<TransportItemsBetweenContainers.TransportItemTarget> shouldQueueForTarget;
     private final Consumer<PathfinderMob> onStartTravelling;
     private final Map<TransportItemsBetweenContainers.ContainerInteractionState, TransportItemsBetweenContainers.OnTargetReachedInteraction> onTargetInteractionActions;
-    @Nullable
-    private TransportItemsBetweenContainers.TransportItemTarget target = null;
+    private TransportItemsBetweenContainers.@Nullable TransportItemTarget target = null;
     private TransportItemsBetweenContainers.TransportItemState state;
-    @Nullable
-    private TransportItemsBetweenContainers.ContainerInteractionState interactionState;
+    private TransportItemsBetweenContainers.@Nullable ContainerInteractionState interactionState;
     private int ticksSinceReachingTarget;
 
     public TransportItemsBetweenContainers(
@@ -304,8 +302,7 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
         return transportItemTarget == null ? Optional.empty() : Optional.of(transportItemTarget);
     }
 
-    @Nullable
-    private TransportItemsBetweenContainers.TransportItemTarget isTargetValidToPick(
+    private TransportItemsBetweenContainers.@Nullable TransportItemTarget isTargetValidToPick(
         PathfinderMob mob, Level level, BlockEntity blockEntity, Set<GlobalPos> visited, Set<GlobalPos> unreachable, AABB searchArea
     ) {
         BlockPos blockPos = blockEntity.getBlockPos();
@@ -614,22 +611,19 @@ public class TransportItemsBetweenContainers extends Behavior<PathfinderMob> {
     }
 
     public record TransportItemTarget(BlockPos pos, Container container, BlockEntity blockEntity, BlockState state) {
-        @Nullable
-        public static TransportItemsBetweenContainers.TransportItemTarget tryCreatePossibleTarget(BlockEntity blockEntity, Level level) {
+        public static TransportItemsBetweenContainers.@Nullable TransportItemTarget tryCreatePossibleTarget(BlockEntity blockEntity, Level level) {
             BlockPos blockPos = blockEntity.getBlockPos();
             BlockState blockState = blockEntity.getBlockState();
             Container container = getBlockEntityContainer(blockEntity, blockState, level, blockPos);
             return container != null ? new TransportItemsBetweenContainers.TransportItemTarget(blockPos, container, blockEntity, blockState) : null;
         }
 
-        @Nullable
-        public static TransportItemsBetweenContainers.TransportItemTarget tryCreatePossibleTarget(BlockPos pos, Level level) {
+        public static TransportItemsBetweenContainers.@Nullable TransportItemTarget tryCreatePossibleTarget(BlockPos pos, Level level) {
             BlockEntity blockEntity = level.getBlockEntity(pos);
             return blockEntity == null ? null : tryCreatePossibleTarget(blockEntity, level);
         }
 
-        @Nullable
-        private static Container getBlockEntityContainer(BlockEntity blockEntity, BlockState state, Level level, BlockPos pos) {
+        private static @Nullable Container getBlockEntityContainer(BlockEntity blockEntity, BlockState state, Level level, BlockPos pos) {
             if (state.getBlock() instanceof ChestBlock chestBlock) {
                 return ChestBlock.getContainer(chestBlock, state, level, pos, false);
             } else {

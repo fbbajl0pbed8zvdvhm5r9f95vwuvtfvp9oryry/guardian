@@ -15,55 +15,53 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.tags.TagLoader;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class ServerFunctionLibrary implements PreparableReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final ResourceKey<Registry<CommandFunction<CommandSourceStack>>> TYPE_KEY = ResourceKey.createRegistryKey(
-        ResourceLocation.withDefaultNamespace("function")
+        Identifier.withDefaultNamespace("function")
     );
     private static final FileToIdConverter LISTER = new FileToIdConverter(Registries.elementsDirPath(TYPE_KEY), ".mcfunction");
-    private volatile Map<ResourceLocation, CommandFunction<CommandSourceStack>> functions = ImmutableMap.of();
+    private volatile Map<Identifier, CommandFunction<CommandSourceStack>> functions = ImmutableMap.of();
     private final TagLoader<CommandFunction<CommandSourceStack>> tagsLoader = new TagLoader<>(
-        (resourceLocation, bl) -> this.getFunction(resourceLocation), Registries.tagsDirPath(TYPE_KEY)
+        (identifier, bl) -> this.getFunction(identifier), Registries.tagsDirPath(TYPE_KEY)
     );
-    private volatile Map<ResourceLocation, List<CommandFunction<CommandSourceStack>>> tags = Map.of();
-    private final int functionCompilationLevel;
+    private volatile Map<Identifier, List<CommandFunction<CommandSourceStack>>> tags = Map.of();
+    private final PermissionSet functionCompilationPermissions;
     private final CommandDispatcher<CommandSourceStack> dispatcher;
 
-    public Optional<CommandFunction<CommandSourceStack>> getFunction(ResourceLocation location) {
+    public Optional<CommandFunction<CommandSourceStack>> getFunction(Identifier location) {
         return Optional.ofNullable(this.functions.get(location));
     }
 
-    public Map<ResourceLocation, CommandFunction<CommandSourceStack>> getFunctions() {
+    public Map<Identifier, CommandFunction<CommandSourceStack>> getFunctions() {
         return this.functions;
     }
 
-    public List<CommandFunction<CommandSourceStack>> getTag(ResourceLocation location) {
+    public List<CommandFunction<CommandSourceStack>> getTag(Identifier location) {
         return this.tags.getOrDefault(location, List.of());
     }
 
-    public Iterable<ResourceLocation> getAvailableTags() {
+    public Iterable<Identifier> getAvailableTags() {
         return this.tags.keySet();
     }
 
-    public ServerFunctionLibrary(int functionCompilationLevel, CommandDispatcher<CommandSourceStack> dispatcher) {
-        this.functionCompilationLevel = functionCompilationLevel;
+    public ServerFunctionLibrary(PermissionSet functionCompilationPermissions, CommandDispatcher<CommandSourceStack> dispatcher) {
+        this.functionCompilationPermissions = functionCompilationPermissions;
         this.dispatcher = dispatcher;
     }
 
@@ -72,49 +70,45 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         PreparableReloadListener.SharedState sharedState, Executor exectutor, PreparableReloadListener.PreparationBarrier barrier, Executor applyExectutor
     ) {
         ResourceManager resourceManager = sharedState.resourceManager();
-        CompletableFuture<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> completableFuture = CompletableFuture.supplyAsync(
+        CompletableFuture<Map<Identifier, List<TagLoader.EntryWithSource>>> completableFuture = CompletableFuture.supplyAsync(
             () -> this.tagsLoader.load(resourceManager), exectutor
         );
-        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>>> completableFuture2 = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
+        CompletableFuture<Map<Identifier, CompletableFuture<CommandFunction<CommandSourceStack>>>> completableFuture2 = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
                 () -> LISTER.listMatchingResources(resourceManager), exectutor
             )
-            .thenCompose(
-                map -> {
-                    Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
-                    CommandSourceStack commandSourceStack = new CommandSourceStack(
-                        CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", CommonComponents.EMPTY, null, null
-                    );
+            .thenCompose(map -> {
+                Map<Identifier, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
+                CommandSourceStack commandSourceStack = Commands.createCompilationContext(this.functionCompilationPermissions);
 
-                    for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
-                        ResourceLocation resourceLocation = entry.getKey();
-                        ResourceLocation resourceLocation2 = LISTER.fileToId(resourceLocation);
-                        map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
-                            List<String> list = readLines(entry.getValue());
-                            return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
-                        }, exectutor));
-                    }
-
-                    CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
-                    return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map2);
+                for (Entry<Identifier, Resource> entry : map.entrySet()) {
+                    Identifier identifier = entry.getKey();
+                    Identifier identifier2 = LISTER.fileToId(identifier);
+                    map2.put(identifier2, CompletableFuture.supplyAsync(() -> {
+                        List<String> list = readLines(entry.getValue());
+                        return CommandFunction.fromLines(identifier2, this.dispatcher, commandSourceStack, list);
+                    }, exectutor));
                 }
-            );
+
+                CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
+                return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map2);
+            });
         return completableFuture.thenCombine(completableFuture2, Pair::of)
             .thenCompose(barrier::wait)
             .thenAcceptAsync(
                 pair -> {
-                    Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map = (Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>>)pair.getSecond();
-                    Builder<ResourceLocation, CommandFunction<CommandSourceStack>> builder = ImmutableMap.builder();
-                    map.forEach((resourceLocation, completableFuturex) -> completableFuturex.handle((commandFunction, throwable) -> {
+                    Map<Identifier, CompletableFuture<CommandFunction<CommandSourceStack>>> map = (Map<Identifier, CompletableFuture<CommandFunction<CommandSourceStack>>>)pair.getSecond();
+                    Builder<Identifier, CommandFunction<CommandSourceStack>> builder = ImmutableMap.builder();
+                    map.forEach((identifier, completableFuturex) -> completableFuturex.handle((commandFunction, throwable) -> {
                         if (throwable != null) {
-                            LOGGER.error("Failed to load function {}", resourceLocation, throwable);
+                            LOGGER.error("Failed to load function {}", identifier, throwable);
                         } else {
-                            builder.put(resourceLocation, commandFunction);
+                            builder.put(identifier, commandFunction);
                         }
 
                         return null;
                     }).join());
                     this.functions = builder.build();
-                    this.tags = this.tagsLoader.build((Map<ResourceLocation, List<TagLoader.EntryWithSource>>)pair.getFirst());
+                    this.tags = this.tagsLoader.build((Map<Identifier, List<TagLoader.EntryWithSource>>)pair.getFirst());
                 },
                 applyExectutor
             );

@@ -18,13 +18,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Scoreboard {
@@ -40,8 +40,7 @@ public class Scoreboard {
     /**
      * Returns a ScoreObjective for the objective name
      */
-    @Nullable
-    public Objective getObjective(@Nullable String name) {
+    public @Nullable Objective getObjective(@Nullable String name) {
         return this.objectivesByName.get(name);
     }
 
@@ -114,9 +113,8 @@ public class Scoreboard {
                 }
             }
 
-            @Nullable
             @Override
-            public Component display() {
+            public @Nullable Component display() {
                 return score.display();
             }
 
@@ -165,8 +163,7 @@ public class Scoreboard {
         };
     }
 
-    @Nullable
-    public ReadOnlyScoreInfo getPlayerScoreInfo(ScoreHolder scoreHolder, Objective objective) {
+    public @Nullable ReadOnlyScoreInfo getPlayerScoreInfo(ScoreHolder scoreHolder, Objective objective) {
         PlayerScores playerScores = this.playerScores.get(scoreHolder.getScoreboardName());
         return playerScores != null ? playerScores.get(objective) : null;
     }
@@ -246,16 +243,14 @@ public class Scoreboard {
         this.displayObjectives.put(slot, objective);
     }
 
-    @Nullable
-    public Objective getDisplayObjective(DisplaySlot slot) {
+    public @Nullable Objective getDisplayObjective(DisplaySlot slot) {
         return this.displayObjectives.get(slot);
     }
 
     /**
      * Retrieve the ScorePlayerTeam instance identified by the passed team name
      */
-    @Nullable
-    public PlayerTeam getPlayerTeam(String teamName) {
+    public @Nullable PlayerTeam getPlayerTeam(String teamName) {
         return this.teamsByName.get(teamName);
     }
 
@@ -333,8 +328,7 @@ public class Scoreboard {
     /**
      * Gets the ScorePlayerTeam object for the given username.
      */
-    @Nullable
-    public PlayerTeam getPlayersTeam(String username) {
+    public @Nullable PlayerTeam getPlayersTeam(String username) {
         return this.teamsByPlayer.get(username);
     }
 
@@ -386,7 +380,7 @@ public class Scoreboard {
                         .listRawScores()
                         .entrySet()
                         .stream()
-                        .map(entryx -> new Scoreboard.PackedScore(string, ((Objective)entryx.getKey()).getName(), (Score)entryx.getValue()));
+                        .map(entryx -> new Scoreboard.PackedScore(string, ((Objective)entryx.getKey()).getName(), ((Score)entryx.getValue()).pack()));
                 }
             )
             .toList();
@@ -397,8 +391,12 @@ public class Scoreboard {
         if (objective == null) {
             LOGGER.error("Unknown objective {} for name {}, ignoring", score.objective, score.owner);
         } else {
-            this.getOrCreatePlayerInfo(score.owner).setScore(objective, score.score);
+            this.getOrCreatePlayerInfo(score.owner).setScore(objective, new Score(score.score));
         }
+    }
+
+    protected List<PlayerTeam.Packed> packPlayerTeams() {
+        return this.getPlayerTeams().stream().map(PlayerTeam::pack).toList();
     }
 
     protected void loadPlayerTeam(PlayerTeam.Packed packed) {
@@ -418,18 +416,35 @@ public class Scoreboard {
         }
     }
 
+    protected List<Objective.Packed> packObjectives() {
+        return this.getObjectives().stream().map(Objective::pack).toList();
+    }
+
     protected void loadObjective(Objective.Packed packed) {
         this.addObjective(
             packed.name(), packed.criteria(), packed.displayName(), packed.renderType(), packed.displayAutoUpdate(), packed.numberFormat().orElse(null)
         );
     }
 
-    public record PackedScore(String owner, String objective, Score score) {
+    protected Map<DisplaySlot, String> packDisplaySlots() {
+        Map<DisplaySlot, String> map = new EnumMap<>(DisplaySlot.class);
+
+        for (DisplaySlot displaySlot : DisplaySlot.values()) {
+            Objective objective = this.getDisplayObjective(displaySlot);
+            if (objective != null) {
+                map.put(displaySlot, objective.getName());
+            }
+        }
+
+        return map;
+    }
+
+    public record PackedScore(String owner, String objective, Score.Packed score) {
         public static final Codec<Scoreboard.PackedScore> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codec.STRING.fieldOf("Name").forGetter(Scoreboard.PackedScore::owner),
                     Codec.STRING.fieldOf("Objective").forGetter(Scoreboard.PackedScore::objective),
-                    Score.MAP_CODEC.forGetter(Scoreboard.PackedScore::score)
+                    Score.Packed.MAP_CODEC.forGetter(Scoreboard.PackedScore::score)
                 )
                 .apply(instance, Scoreboard.PackedScore::new)
         );

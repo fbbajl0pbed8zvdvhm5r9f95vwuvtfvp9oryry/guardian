@@ -9,15 +9,15 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
 import net.minecraft.world.level.validation.DirectoryValidator;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class BuiltInPackSource implements RepositorySource {
@@ -27,10 +27,10 @@ public abstract class BuiltInPackSource implements RepositorySource {
     public static final KnownPack CORE_PACK_INFO = KnownPack.vanilla("core");
     private final PackType packType;
     private final VanillaPackResources vanillaPack;
-    private final ResourceLocation packDir;
+    private final Identifier packDir;
     private final DirectoryValidator validator;
 
-    public BuiltInPackSource(PackType packType, VanillaPackResources vanillaPack, ResourceLocation packDir, DirectoryValidator validator) {
+    public BuiltInPackSource(PackType packType, VanillaPackResources vanillaPack, Identifier packDir, DirectoryValidator validator) {
         this.packType = packType;
         this.vanillaPack = vanillaPack;
         this.packDir = packDir;
@@ -47,8 +47,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
         this.listBundledPacks(onLoad);
     }
 
-    @Nullable
-    protected abstract Pack createVanillaPack(PackResources resources);
+    protected abstract @Nullable Pack createVanillaPack(PackResources resources);
 
     protected abstract Component getPackTitle(String id);
 
@@ -71,7 +70,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
         this.vanillaPack.listRawPaths(this.packType, this.packDir, path -> this.discoverPacksInPath(path, populator));
     }
 
-    protected void discoverPacksInPath(@Nullable Path directoryPath, BiConsumer<String, Function<String, Pack>> packGetter) {
+    protected void discoverPacksInPath(@Nullable Path directoryPath, BiConsumer<String, Function<String, @Nullable Pack>> packGetter) {
         if (directoryPath != null && Files.isDirectory(directoryPath)) {
             try {
                 FolderRepositorySource.discoverPacks(
@@ -89,8 +88,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
         return StringUtils.removeEnd(path.getFileName().toString(), ".zip");
     }
 
-    @Nullable
-    protected abstract Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title);
+    protected abstract @Nullable Pack createBuiltinPack(String id, Pack.ResourcesSupplier resources, Component title);
 
     protected static Pack.ResourcesSupplier fixedResources(final PackResources resources) {
         return new Pack.ResourcesSupplier() {

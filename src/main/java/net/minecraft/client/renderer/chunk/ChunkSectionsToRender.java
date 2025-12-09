@@ -5,6 +5,9 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.EnumMap;
 import java.util.List;
@@ -18,9 +21,12 @@ import net.minecraft.client.renderer.RenderPipelines;
 
 @Environment(EnvType.CLIENT)
 public record ChunkSectionsToRender(
-    EnumMap<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> drawsPerLayer, int maxIndicesRequired, GpuBufferSlice[] dynamicTransforms
+    GpuTextureView textureView,
+    EnumMap<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> drawsPerLayer,
+    int maxIndicesRequired,
+    GpuBufferSlice[] chunkSectionInfos
 ) {
-    public void renderGroup(ChunkSectionLayerGroup group) {
+    public void renderGroup(ChunkSectionLayerGroup group, GpuSampler sampler) {
         RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         GpuBuffer gpuBuffer = this.maxIndicesRequired == 0 ? null : autoStorageIndexBuffer.getBuffer(this.maxIndicesRequired);
         VertexFormat.IndexType indexType = this.maxIndicesRequired == 0 ? null : autoStorageIndexBuffer.type();
@@ -39,7 +45,9 @@ public record ChunkSectionsToRender(
                     OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindSampler("Sampler2", minecraft.gameRenderer.lightTexture().getTextureView());
+            renderPass.bindTexture(
+                "Sampler2", minecraft.gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+            );
 
             for (ChunkSectionLayer chunkSectionLayer : chunkSectionLayers) {
                 List<RenderPass.Draw<GpuBufferSlice[]>> list = this.drawsPerLayer.get(chunkSectionLayer);
@@ -49,8 +57,8 @@ public record ChunkSectionsToRender(
                     }
 
                     renderPass.setPipeline(bl ? RenderPipelines.WIREFRAME : chunkSectionLayer.pipeline());
-                    renderPass.bindSampler("Sampler0", chunkSectionLayer.textureView());
-                    renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("DynamicTransforms"), this.dynamicTransforms);
+                    renderPass.bindTexture("Sampler0", this.textureView, sampler);
+                    renderPass.drawMultipleIndexed(list, gpuBuffer, indexType, List.of("ChunkSection"), this.chunkSectionInfos);
                 }
             }
         }

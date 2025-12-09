@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import java.util.List;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -17,7 +16,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -25,11 +24,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CreateFlatWorldScreen extends Screen {
     private static final Component TITLE = Component.translatable("createWorld.customize.flat.title");
-    static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot");
+    static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
     private static final int SLOT_BG_SIZE = 18;
     private static final int SLOT_STAT_HEIGHT = 20;
     private static final int SLOT_BG_X = 1;
@@ -40,13 +40,11 @@ public class CreateFlatWorldScreen extends Screen {
     protected final CreateWorldScreen parent;
     private final Consumer<FlatLevelGeneratorSettings> applySettings;
     FlatLevelGeneratorSettings generator;
-    @Nullable
-    private CreateFlatWorldScreen.DetailsList list;
+    private CreateFlatWorldScreen.@Nullable DetailsList list;
     /**
      * The remove layer button
      */
-    @Nullable
-    private Button deleteLayerButton;
+    private @Nullable Button deleteLayerButton;
 
     public CreateFlatWorldScreen(CreateWorldScreen parent, Consumer<FlatLevelGeneratorSettings> applySettings, FlatLevelGeneratorSettings generator) {
         super(TITLE);
@@ -149,7 +147,7 @@ public class CreateFlatWorldScreen extends Screen {
             }
         }
 
-        public void setSelected(@Nullable CreateFlatWorldScreen.DetailsList.Entry entry) {
+        public void setSelected(CreateFlatWorldScreen.DetailsList.@Nullable Entry entry) {
             super.setSelected(entry);
             CreateFlatWorldScreen.this.updateButtonValidity();
         }

@@ -8,11 +8,12 @@ import java.util.Optional;
 import net.minecraft.commands.CacheableFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -81,7 +82,10 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
             .flatMap(function -> function.get(minecraftServer.getFunctions()))
             .ifPresent(
                 function -> minecraftServer.getFunctions()
-                    .execute((CommandFunction<CommandSourceStack>)function, player.createCommandSourceStack().withSuppressedOutput().withPermission(2))
+                    .execute(
+                        (CommandFunction<CommandSourceStack>)function,
+                        player.createCommandSourceStack().withSuppressedOutput().withPermission(LevelBasedPermissionSet.GAMEMASTER)
+                    )
             );
     }
 
@@ -89,7 +93,7 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
         private int experience;
         private final ImmutableList.Builder<ResourceKey<LootTable>> loot = ImmutableList.builder();
         private final ImmutableList.Builder<ResourceKey<Recipe<?>>> recipes = ImmutableList.builder();
-        private Optional<ResourceLocation> function = Optional.empty();
+        private Optional<Identifier> function = Optional.empty();
 
         /**
          * Creates a new builder with the given amount of experience as a reward
@@ -124,12 +128,12 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
             return this;
         }
 
-        public static AdvancementRewards.Builder function(ResourceLocation functionId) {
-            return new AdvancementRewards.Builder().runs(functionId);
+        public static AdvancementRewards.Builder function(Identifier function) {
+            return new AdvancementRewards.Builder().runs(function);
         }
 
-        public AdvancementRewards.Builder runs(ResourceLocation functionId) {
-            this.function = Optional.of(functionId);
+        public AdvancementRewards.Builder runs(Identifier function) {
+            this.function = Optional.of(function);
             return this;
         }
 

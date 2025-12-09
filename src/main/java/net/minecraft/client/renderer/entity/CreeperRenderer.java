@@ -3,17 +3,17 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.CreeperModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.creeper.CreeperModel;
 import net.minecraft.client.renderer.entity.layers.CreeperPowerLayer;
 import net.minecraft.client.renderer.entity.state.CreeperRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Creeper;
 
 @Environment(EnvType.CLIENT)
 public class CreeperRenderer extends MobRenderer<Creeper, CreeperRenderState, CreeperModel> {
-    private static final ResourceLocation CREEPER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper.png");
+    private static final Identifier CREEPER_LOCATION = Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png");
 
     public CreeperRenderer(EntityRendererProvider.Context context) {
         super(context, new CreeperModel(context.bakeLayer(ModelLayers.CREEPER)), 0.5F);
@@ -36,7 +36,7 @@ public class CreeperRenderer extends MobRenderer<Creeper, CreeperRenderState, Cr
         return (int)(f * 10.0F) % 2 == 0 ? 0.0F : Mth.clamp(f, 0.5F, 1.0F);
     }
 
-    public ResourceLocation getTextureLocation(CreeperRenderState creeperRenderState) {
+    public Identifier getTextureLocation(CreeperRenderState creeperRenderState) {
         return CREEPER_LOCATION;
     }
 

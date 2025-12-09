@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -23,15 +23,12 @@ public class PackSelectionModel {
     private final PackRepository repository;
     final List<Pack> selected;
     final List<Pack> unselected;
-    final Function<Pack, ResourceLocation> iconGetter;
+    final Function<Pack, Identifier> iconGetter;
     final Consumer<PackSelectionModel.EntryBase> onListChanged;
     private final Consumer<PackRepository> output;
 
     public PackSelectionModel(
-        Consumer<PackSelectionModel.EntryBase> onListChanged,
-        Function<Pack, ResourceLocation> iconGetter,
-        PackRepository repository,
-        Consumer<PackRepository> output
+        Consumer<PackSelectionModel.EntryBase> onListChanged, Function<Pack, Identifier> iconGetter, PackRepository repository, Consumer<PackRepository> output
     ) {
         this.onListChanged = onListChanged;
         this.iconGetter = iconGetter;
@@ -70,7 +67,7 @@ public class PackSelectionModel {
 
     @Environment(EnvType.CLIENT)
     public interface Entry {
-        ResourceLocation getIconTexture();
+        Identifier getIconTexture();
 
         PackCompatibility getCompatibility();
 
@@ -126,7 +123,7 @@ public class PackSelectionModel {
         protected abstract List<Pack> getOtherList();
 
         @Override
-        public ResourceLocation getIconTexture() {
+        public Identifier getIconTexture() {
             return PackSelectionModel.this.iconGetter.apply(this.pack);
         }
 

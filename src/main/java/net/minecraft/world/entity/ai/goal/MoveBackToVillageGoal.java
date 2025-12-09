@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
@@ -8,6 +7,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class MoveBackToVillageGoal extends RandomStrollGoal {
     private static final int MAX_XZ_DIST = 10;
@@ -27,9 +27,8 @@ public class MoveBackToVillageGoal extends RandomStrollGoal {
         return serverLevel.isVillage(blockPos) ? false : super.canUse();
     }
 
-    @Nullable
     @Override
-    protected Vec3 getPosition() {
+    protected @Nullable Vec3 getPosition() {
         ServerLevel serverLevel = (ServerLevel)this.mob.level();
         BlockPos blockPos = this.mob.blockPosition();
         SectionPos sectionPos = SectionPos.of(blockPos);

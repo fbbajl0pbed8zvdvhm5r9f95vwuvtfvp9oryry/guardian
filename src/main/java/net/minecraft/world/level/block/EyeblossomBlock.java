@@ -12,12 +12,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -77,11 +78,8 @@ public class EyeblossomBlock extends FlowerBlock {
     }
 
     private boolean tryChangingState(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!level.dimensionType().natural()) {
-            return false;
-        }
-
-        if (CreakingHeartBlock.isNaturalNight(level) == this.type.open) {
+        boolean bl = level.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, pos).toBoolean(this.type.open);
+        if (bl == this.type.open) {
             return false;
         }
 

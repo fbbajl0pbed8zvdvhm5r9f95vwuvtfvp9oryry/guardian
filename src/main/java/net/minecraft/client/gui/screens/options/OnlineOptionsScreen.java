@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Unit;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Optionull;
@@ -15,12 +14,12 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OnlineOptionsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("options.online.title");
-    @Nullable
-    private OptionInstance<Unit> difficultyDisplay;
+    private @Nullable OptionInstance<Unit> difficultyDisplay;
 
     public OnlineOptionsScreen(Screen lastScreen, Options options) {
         super(lastScreen, options, TITLE);

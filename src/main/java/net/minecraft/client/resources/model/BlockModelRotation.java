@@ -1,58 +1,31 @@
 package net.minecraft.client.resources.model;
 
 import com.mojang.math.OctahedralGroup;
-import com.mojang.math.Quadrant;
 import com.mojang.math.Transformation;
 import java.util.EnumMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.core.BlockMath;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
-public enum BlockModelRotation implements ModelState {
-    X0_Y0(Quadrant.R0, Quadrant.R0),
-    X0_Y90(Quadrant.R0, Quadrant.R90),
-    X0_Y180(Quadrant.R0, Quadrant.R180),
-    X0_Y270(Quadrant.R0, Quadrant.R270),
-    X90_Y0(Quadrant.R90, Quadrant.R0),
-    X90_Y90(Quadrant.R90, Quadrant.R90),
-    X90_Y180(Quadrant.R90, Quadrant.R180),
-    X90_Y270(Quadrant.R90, Quadrant.R270),
-    X180_Y0(Quadrant.R180, Quadrant.R0),
-    X180_Y90(Quadrant.R180, Quadrant.R90),
-    X180_Y180(Quadrant.R180, Quadrant.R180),
-    X180_Y270(Quadrant.R180, Quadrant.R270),
-    X270_Y0(Quadrant.R270, Quadrant.R0),
-    X270_Y90(Quadrant.R270, Quadrant.R90),
-    X270_Y180(Quadrant.R270, Quadrant.R180),
-    X270_Y270(Quadrant.R270, Quadrant.R270);
-
-    private static final BlockModelRotation[][] XY_TABLE = Util.make(
-        new BlockModelRotation[Quadrant.values().length][Quadrant.values().length], blockModelRotations -> {
-            for (BlockModelRotation blockModelRotation : values()) {
-                blockModelRotations[blockModelRotation.xRotation.ordinal()][blockModelRotation.yRotation.ordinal()] = blockModelRotation;
-            }
-        }
-    );
-    private final Quadrant xRotation;
-    private final Quadrant yRotation;
+public class BlockModelRotation implements ModelState {
+    private static final Map<OctahedralGroup, BlockModelRotation> BY_GROUP_ORDINAL = Util.makeEnumMap(OctahedralGroup.class, BlockModelRotation::new);
+    public static final BlockModelRotation IDENTITY = get(OctahedralGroup.IDENTITY);
+    final OctahedralGroup orientation;
     final Transformation transformation;
-    private final OctahedralGroup actualRotation;
     final Map<Direction, Matrix4fc> faceMapping = new EnumMap<>(Direction.class);
     final Map<Direction, Matrix4fc> inverseFaceMapping = new EnumMap<>(Direction.class);
     private final BlockModelRotation.WithUvLock withUvLock = new BlockModelRotation.WithUvLock(this);
 
-    BlockModelRotation(final Quadrant xRotation, final Quadrant yRotation) {
-        this.xRotation = xRotation;
-        this.yRotation = yRotation;
-        this.actualRotation = OctahedralGroup.fromXYAngles(xRotation, yRotation);
-        if (this.actualRotation != OctahedralGroup.IDENTITY) {
-            this.transformation = new Transformation(new Matrix4f(this.actualRotation.transformation()));
+    private BlockModelRotation(OctahedralGroup group) {
+        this.orientation = group;
+        if (group != OctahedralGroup.IDENTITY) {
+            this.transformation = new Transformation(new Matrix4f(group.transformation()));
         } else {
             this.transformation = Transformation.identity();
         }
@@ -69,16 +42,17 @@ public enum BlockModelRotation implements ModelState {
         return this.transformation;
     }
 
-    public static BlockModelRotation by(Quadrant xRot, Quadrant yRot) {
-        return XY_TABLE[xRot.ordinal()][yRot.ordinal()];
-    }
-
-    public OctahedralGroup actualRotation() {
-        return this.actualRotation;
+    public static BlockModelRotation get(OctahedralGroup group) {
+        return BY_GROUP_ORDINAL.get(group);
     }
 
     public ModelState withUvLock() {
         return this.withUvLock;
+    }
+
+    @Override
+    public String toString() {
+        return "simple[" + this.orientation.getSerializedName() + "]";
     }
 
     @Environment(EnvType.CLIENT)
@@ -96,6 +70,11 @@ public enum BlockModelRotation implements ModelState {
         @Override
         public Matrix4fc inverseFaceTransformation(Direction facing) {
             return this.parent.inverseFaceMapping.getOrDefault(facing, NO_TRANSFORM);
+        }
+
+        @Override
+        public String toString() {
+            return "uvLocked[" + this.parent.orientation.getSerializedName() + "]";
         }
     }
 }

@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import java.util.EnumSet;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class WalkNodeEvaluator extends NodeEvaluator {
     public static final double SPACE_BETWEEN_WALL_POSTS = 0.5;
@@ -225,8 +225,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return false;
     }
 
-    @Nullable
-    protected Node findAcceptedNode(int x, int y, int z, int verticalDeltaLimit, double nodeFloorLevel, Direction direction, PathType pathType) {
+    protected @Nullable Node findAcceptedNode(int x, int y, int z, int verticalDeltaLimit, double nodeFloorLevel, Direction direction, PathType pathType) {
         Node node = null;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         double d = this.getFloorLevel(mutableBlockPos.set(x, y, z));
@@ -292,8 +291,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return node;
     }
 
-    @Nullable
-    private Node tryJumpOn(
+    private @Nullable Node tryJumpOn(
         int x, int y, int z, int verticalDeltaLimit, double nodeFloorLevel, Direction direction, PathType pathType, BlockPos.MutableBlockPos pos
     ) {
         Node node = this.findAcceptedNode(x, y + 1, z, verticalDeltaLimit - 1, nodeFloorLevel, direction, pathType);
@@ -323,8 +321,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return this.hasCollisions(aABB) ? null : node;
     }
 
-    @Nullable
-    private Node tryFindFirstNonWaterBelow(int x, int y, int z, @Nullable Node node) {
+    private @Nullable Node tryFindFirstNonWaterBelow(int x, int y, int z, @Nullable Node node) {
         y--;
 
         while (y > this.mob.level().getMinY()) {

@@ -29,8 +29,7 @@ import java.util.function.IntFunction;
 import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
@@ -41,11 +40,11 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.HeightmapTypeArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.ObjectiveArgument;
 import net.minecraft.commands.arguments.RangeArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
@@ -81,6 +80,7 @@ import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
@@ -89,12 +89,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
+import net.minecraft.world.Stopwatch;
+import net.minecraft.world.Stopwatches;
 import net.minecraft.world.entity.Attackable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.SlotProvider;
 import net.minecraft.world.entity.Targeting;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.inventory.SlotRange;
@@ -118,6 +121,7 @@ import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.ScoreAccess;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ExecuteCommand {
@@ -138,10 +142,12 @@ public class ExecuteCommand {
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
-        LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(Commands.literal("execute").requires(Commands.hasPermission(2)));
+        LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
+            Commands.literal("execute").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        );
         dispatcher.register(
             Commands.literal("execute")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("run").redirect(dispatcher.getRoot()))
                 .then(addConditionals(literalCommandNode, Commands.literal("if"), true, buildContext))
                 .then(addConditionals(literalCommandNode, Commands.literal("unless"), false, buildContext))
@@ -328,7 +334,7 @@ public class ExecuteCommand {
         literal.then(
             Commands.literal("bossbar")
                 .then(
-                    Commands.argument("id", ResourceLocationArgument.id())
+                    Commands.argument("id", IdentifierArgument.id())
                         .suggests(BossBarCommands.SUGGEST_BOSS_BAR)
                         .then(
                             Commands.literal("value")
@@ -772,6 +778,21 @@ public class ExecuteCommand {
                                     )
                             )
                     )
+            )
+            .then(
+                Commands.literal("stopwatch")
+                    .then(
+                        Commands.argument("id", IdentifierArgument.id())
+                            .suggests(StopwatchCommand.SUGGEST_STOPWATCHES)
+                            .then(
+                                addConditional(
+                                    parent,
+                                    Commands.argument("range", RangeArgument.floatRange()),
+                                    isIf,
+                                    commandContext -> checkStopwatch(commandContext, RangeArgument.Floats.getRange(commandContext, "range"))
+                                )
+                            )
+                    )
             );
 
         for (DataCommands.DataProvider dataProvider : DataCommands.SOURCE_PROVIDERS) {
@@ -802,18 +823,20 @@ public class ExecuteCommand {
         return literal;
     }
 
-    private static int countItems(Iterable<? extends Entity> targets, SlotRange slotRange, Predicate<ItemStack> filter) {
+    private static int countItems(Iterable<? extends SlotProvider> targets, SlotRange slotRange, Predicate<ItemStack> filter) {
         int i = 0;
 
-        for (Entity entity : targets) {
+        for (SlotProvider slotProvider : targets) {
             IntList intList = slotRange.slots();
 
             for (int j = 0; j < intList.size(); j++) {
                 int k = intList.getInt(j);
-                SlotAccess slotAccess = entity.getSlot(k);
-                ItemStack itemStack = slotAccess.get();
-                if (filter.test(itemStack)) {
-                    i += itemStack.getCount();
+                SlotAccess slotAccess = slotProvider.getSlot(k);
+                if (slotAccess != null) {
+                    ItemStack itemStack = slotAccess.get();
+                    if (filter.test(itemStack)) {
+                        i += itemStack.getCount();
+                    }
                 }
             }
         }
@@ -864,23 +887,36 @@ public class ExecuteCommand {
         return path.countMatching(accessor.getData());
     }
 
-    private static boolean checkScore(CommandContext<CommandSourceStack> source, ExecuteCommand.IntBiPredicate predicate) throws CommandSyntaxException {
-        ScoreHolder scoreHolder = ScoreHolderArgument.getName(source, "target");
-        Objective objective = ObjectiveArgument.getObjective(source, "targetObjective");
-        ScoreHolder scoreHolder2 = ScoreHolderArgument.getName(source, "source");
-        Objective objective2 = ObjectiveArgument.getObjective(source, "sourceObjective");
-        Scoreboard scoreboard = source.getSource().getServer().getScoreboard();
+    private static boolean checkScore(CommandContext<CommandSourceStack> context, ExecuteCommand.IntBiPredicate predicate) throws CommandSyntaxException {
+        ScoreHolder scoreHolder = ScoreHolderArgument.getName(context, "target");
+        Objective objective = ObjectiveArgument.getObjective(context, "targetObjective");
+        ScoreHolder scoreHolder2 = ScoreHolderArgument.getName(context, "source");
+        Objective objective2 = ObjectiveArgument.getObjective(context, "sourceObjective");
+        Scoreboard scoreboard = context.getSource().getServer().getScoreboard();
         ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
         ReadOnlyScoreInfo readOnlyScoreInfo2 = scoreboard.getPlayerScoreInfo(scoreHolder2, objective2);
         return readOnlyScoreInfo != null && readOnlyScoreInfo2 != null ? predicate.test(readOnlyScoreInfo.value(), readOnlyScoreInfo2.value()) : false;
     }
 
-    private static boolean checkScore(CommandContext<CommandSourceStack> context, MinMaxBounds.Ints bounds) throws CommandSyntaxException {
+    private static boolean checkScore(CommandContext<CommandSourceStack> context, MinMaxBounds.Ints range) throws CommandSyntaxException {
         ScoreHolder scoreHolder = ScoreHolderArgument.getName(context, "target");
         Objective objective = ObjectiveArgument.getObjective(context, "targetObjective");
         Scoreboard scoreboard = context.getSource().getServer().getScoreboard();
         ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
-        return readOnlyScoreInfo == null ? false : bounds.matches(readOnlyScoreInfo.value());
+        return readOnlyScoreInfo == null ? false : range.matches(readOnlyScoreInfo.value());
+    }
+
+    private static boolean checkStopwatch(CommandContext<CommandSourceStack> context, MinMaxBounds.Doubles range) throws CommandSyntaxException {
+        Identifier identifier = IdentifierArgument.getId(context, "id");
+        Stopwatches stopwatches = context.getSource().getServer().getStopwatches();
+        Stopwatch stopwatch = stopwatches.get(identifier);
+        if (stopwatch == null) {
+            throw StopwatchCommand.ERROR_DOES_NOT_EXIST.create(identifier);
+        }
+
+        long l = Stopwatches.currentTime();
+        double d = stopwatch.elapsedSeconds(l);
+        return range.matches(d);
     }
 
     private static boolean checkCustomPredicate(CommandSourceStack source, Holder<LootItemCondition> condition) {

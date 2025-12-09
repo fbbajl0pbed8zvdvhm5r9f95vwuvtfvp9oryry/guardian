@@ -3,8 +3,8 @@ package net.minecraft.data;
 import java.nio.file.Path;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 public class PackOutput {
     private final Path outputFolder;
@@ -42,16 +42,16 @@ public class PackOutput {
             this.kind = kind;
         }
 
-        public Path file(ResourceLocation location, String extension) {
+        public Path file(Identifier location, String extension) {
             return this.root.resolve(location.getNamespace()).resolve(this.kind).resolve(location.getPath() + "." + extension);
         }
 
-        public Path json(ResourceLocation location) {
+        public Path json(Identifier location) {
             return this.root.resolve(location.getNamespace()).resolve(this.kind).resolve(location.getPath() + ".json");
         }
 
         public Path json(ResourceKey<?> key) {
-            return this.root.resolve(key.location().getNamespace()).resolve(this.kind).resolve(key.location().getPath() + ".json");
+            return this.root.resolve(key.identifier().getNamespace()).resolve(this.kind).resolve(key.identifier().getPath() + ".json");
         }
     }
 

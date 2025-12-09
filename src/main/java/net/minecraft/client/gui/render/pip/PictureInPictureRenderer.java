@@ -8,7 +8,6 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -18,18 +17,15 @@ import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderState> implements AutoCloseable {
     protected final MultiBufferSource.BufferSource bufferSource;
-    @Nullable
-    private GpuTexture texture;
-    @Nullable
-    private GpuTextureView textureView;
-    @Nullable
-    private GpuTexture depthTexture;
-    @Nullable
-    private GpuTextureView depthTextureView;
+    private @Nullable GpuTexture texture;
+    private @Nullable GpuTextureView textureView;
+    private @Nullable GpuTexture depthTexture;
+    private @Nullable GpuTextureView depthTextureView;
     private final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer(
         "PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true
     );
@@ -64,7 +60,7 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         guiRenderState.submitBlitToCurrentLayer(
             new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                TextureSetup.singleTexture(this.textureView),
+                TextureSetup.singleTexture(this.textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),
                 renderState.pose(),
                 renderState.x0(),
                 renderState.y0(),
@@ -96,7 +92,6 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.texture == null) {
             this.texture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " texture", 12, TextureFormat.RGBA8, width, height, 1, 1);
-            this.texture.setTextureFilter(FilterMode.NEAREST, false);
             this.textureView = gpuDevice.createTextureView(this.texture);
             this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1, 1);
             this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);

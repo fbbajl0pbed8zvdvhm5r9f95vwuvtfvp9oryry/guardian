@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.goal.target;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,13 +9,13 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetGoal {
     private static final int DEFAULT_RANDOM_INTERVAL = 10;
     protected final Class<T> targetType;
     protected final int randomInterval;
-    @Nullable
-    protected LivingEntity target;
+    protected @Nullable LivingEntity target;
     /**
      * This filter is applied to the Entity search. Only matching entities will be targeted.
      */
@@ -35,7 +34,7 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
     }
 
     public NearestAttackableTargetGoal(
-        Mob mob, Class<T> targetType, int interval, boolean mustSee, boolean mustReach, @Nullable TargetingConditions.Selector selector
+        Mob mob, Class<T> targetType, int interval, boolean mustSee, boolean mustReach, TargetingConditions.@Nullable Selector selector
     ) {
         super(mob, mustSee, mustReach);
         this.targetType = targetType;

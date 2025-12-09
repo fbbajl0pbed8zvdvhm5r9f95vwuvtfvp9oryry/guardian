@@ -2,8 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -14,11 +13,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BedRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -33,7 +32,8 @@ import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRenderState> {
@@ -51,8 +51,8 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
 
     public BedRenderer(MaterialSet materials, EntityModelSet modelSet) {
         this.materials = materials;
-        this.headModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
-        this.footModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
+        this.headModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_HEAD), RenderTypes::entitySolid);
+        this.footModel = new Model.Simple(modelSet.bakeLayer(ModelLayers.BED_FOOT), RenderTypes::entitySolid);
     }
 
     public static LayerDefinition createHeadLayer() {
@@ -94,7 +94,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
     }
 
     public void extractRenderState(
-        BedBlockEntity bedBlockEntity, BedRenderState bedRenderState, float f, Vec3 vec3, @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        BedBlockEntity bedBlockEntity, BedRenderState bedRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(bedBlockEntity, bedRenderState, f, vec3, crumblingOverlay);
         bedRenderState.color = bedBlockEntity.getColor();
@@ -145,7 +145,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         int packedLight,
         int packedOverlay,
         boolean isFeet,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int outlineColor
     ) {
         poseStack.pushPose();
@@ -154,7 +154,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
             model,
             Unit.INSTANCE,
             poseStack,
-            material.renderType(RenderType::entitySolid),
+            material.renderType(RenderTypes::entitySolid),
             packedLight,
             packedOverlay,
             -1,
@@ -173,7 +173,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         poseStack.translate(-0.5F, -0.5F, -0.5F);
     }
 
-    public void getExtents(Set<Vector3f> output) {
+    public void getExtents(Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
         preparePose(poseStack, false, Direction.SOUTH);
         this.headModel.root().getExtentsForGui(poseStack, output);

@@ -21,19 +21,19 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public class MappedRegistry<T> implements WritableRegistry<T> {
     private final ResourceKey<? extends Registry<T>> key;
     private final ObjectList<Holder.Reference<T>> byId = new ObjectArrayList<>(256);
     private final Reference2IntMap<T> toId = Util.make(new Reference2IntOpenHashMap<>(), map -> map.defaultReturnValue(-1));
-    private final Map<ResourceLocation, Holder.Reference<T>> byLocation = new HashMap<>();
+    private final Map<Identifier, Holder.Reference<T>> byLocation = new HashMap<>();
     private final Map<ResourceKey<T>, Holder.Reference<T>> byKey = new HashMap<>();
     private final Map<T, Holder.Reference<T>> byValue = new IdentityHashMap<>();
     private final Map<ResourceKey<T>, RegistrationInfo> registrationInfos = new IdentityHashMap<>();
@@ -41,8 +41,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     private final Map<TagKey<T>, HolderSet.Named<T>> frozenTags = new IdentityHashMap<>();
     MappedRegistry.TagSet<T> allTags = MappedRegistry.TagSet.unbound();
     private boolean frozen;
-    @Nullable
-    private Map<T, Holder.Reference<T>> unregisteredIntrusiveHolders;
+    private @Nullable Map<T, Holder.Reference<T>> unregisteredIntrusiveHolders;
 
     @Override
     public Stream<HolderSet.Named<T>> listTags() {
@@ -88,7 +87,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         this.validateWrite(key);
         Objects.requireNonNull(key);
         Objects.requireNonNull(value);
-        if (this.byLocation.containsKey(key.location())) {
+        if (this.byLocation.containsKey(key.identifier())) {
             throw (IllegalStateException)Util.pauseInIde(new IllegalStateException("Adding duplicate key '" + key + "' to registry"));
         }
 
@@ -109,7 +108,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         }
 
         this.byKey.put(key, reference);
-        this.byLocation.put(key.location(), reference);
+        this.byLocation.put(key.identifier(), reference);
         this.byValue.put(value, reference);
         int i = this.byId.size();
         this.byId.add(reference);
@@ -119,11 +118,10 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return reference;
     }
 
-    @Nullable
     @Override
-    public ResourceLocation getKey(T value) {
+    public @Nullable Identifier getKey(T value) {
         Holder.Reference<T> reference = this.byValue.get(value);
-        return reference != null ? reference.key().location() : null;
+        return reference != null ? reference.key().identifier() : null;
     }
 
     @Override
@@ -136,15 +134,13 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return this.toId.getInt(value);
     }
 
-    @Nullable
     @Override
-    public T getValue(@Nullable ResourceKey<T> key) {
+    public @Nullable T getValue(@Nullable ResourceKey<T> key) {
         return getValueFromNullable(this.byKey.get(key));
     }
 
-    @Nullable
     @Override
-    public T byId(int id) {
+    public @Nullable T byId(int id) {
         return id >= 0 && id < this.byId.size() ? this.byId.get(id).value() : null;
     }
 
@@ -154,7 +150,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public Optional<Holder.Reference<T>> get(ResourceLocation key) {
+    public Optional<Holder.Reference<T>> get(Identifier key) {
         return Optional.ofNullable(this.byLocation.get(key));
     }
 
@@ -205,20 +201,18 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return Iterators.transform(this.byId.iterator(), Holder::value);
     }
 
-    @Nullable
     @Override
-    public T getValue(@Nullable ResourceLocation key) {
+    public @Nullable T getValue(@Nullable Identifier key) {
         Holder.Reference<T> reference = this.byLocation.get(key);
         return getValueFromNullable(reference);
     }
 
-    @Nullable
-    private static <T> T getValueFromNullable(@Nullable Holder.Reference<T> holder) {
+    private static <T> @Nullable T getValueFromNullable(Holder.@Nullable Reference<T> holder) {
         return holder != null ? holder.value() : null;
     }
 
     @Override
-    public Set<ResourceLocation> keySet() {
+    public Set<Identifier> keySet() {
         return Collections.unmodifiableSet(this.byLocation.keySet());
     }
 
@@ -261,7 +255,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public boolean containsKey(ResourceLocation name) {
+    public boolean containsKey(Identifier name) {
         return this.byLocation.containsKey(name);
     }
 
@@ -278,11 +272,11 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
 
         this.frozen = true;
         this.byValue.forEach((object, reference) -> reference.bindValue((T)object));
-        List<ResourceLocation> list = this.byKey
+        List<Identifier> list = this.byKey
             .entrySet()
             .stream()
             .filter(entry -> !entry.getValue().isBound())
-            .map(entry -> entry.getKey().location())
+            .map(entry -> entry.getKey().identifier())
             .sorted()
             .toList();
         if (!list.isEmpty()) {
@@ -301,7 +295,7 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
             throw new IllegalStateException("Tags already present before freezing");
         }
 
-        List<ResourceLocation> list2 = this.frozenTags
+        List<Identifier> list2 = this.frozenTags
             .entrySet()
             .stream()
             .filter(entry -> !entry.getValue().isBound())

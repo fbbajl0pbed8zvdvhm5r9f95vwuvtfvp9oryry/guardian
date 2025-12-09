@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -41,16 +40,15 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Vex extends Monster implements TraceableEntity {
     public static final float FLAP_DEGREES_PER_TICK = 45.836624F;
     public static final int TICKS_PER_FLAP = Mth.ceil((float) (Math.PI * 5.0 / 4.0));
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Vex.class, EntityDataSerializers.BYTE);
     private static final int FLAG_IS_CHARGING = 1;
-    @Nullable
-    private EntityReference<Mob> owner;
-    @Nullable
-    private BlockPos boundOrigin;
+    private @Nullable EntityReference<Mob> owner;
+    private @Nullable BlockPos boundOrigin;
     private boolean hasLimitedLife;
     private int limitedLifeTicks;
 
@@ -135,13 +133,11 @@ public class Vex extends Monster implements TraceableEntity {
         EntityReference.store(this.owner, output, "owner");
     }
 
-    @Nullable
-    public Mob getOwner() {
+    public @Nullable Mob getOwner() {
         return EntityReference.get(this.owner, this.level(), Mob.class);
     }
 
-    @Nullable
-    public BlockPos getBoundOrigin() {
+    public @Nullable BlockPos getBoundOrigin() {
         return this.boundOrigin;
     }
 
@@ -202,9 +198,8 @@ public class Vex extends Monster implements TraceableEntity {
         return 1.0F;
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();

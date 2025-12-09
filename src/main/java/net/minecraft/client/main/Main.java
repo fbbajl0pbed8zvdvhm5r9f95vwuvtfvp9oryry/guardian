@@ -20,7 +20,6 @@ import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
@@ -32,7 +31,6 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.Optionull;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -43,10 +41,12 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.NativeModuleLister;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import org.apache.commons.lang3.StringEscapeUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -252,8 +252,7 @@ public class Main {
         }
     }
 
-    @Nullable
-    private static String unescapeJavaArgument(@Nullable String arg) {
+    private static @Nullable String unescapeJavaArgument(@Nullable String arg) {
         return arg == null ? null : StringEscapeUtils.unescapeJava(arg);
     }
 
@@ -268,8 +267,7 @@ public class Main {
     /**
      * Gets the value of a specified command-line parameter from an OptionSet. If it doesn't exist, it returns the default value for the parameter.
      */
-    @Nullable
-    private static <T> T parseArgument(OptionSet set, OptionSpec<T> option) {
+    private static <T> @Nullable T parseArgument(OptionSet set, OptionSpec<T> option) {
         try {
             return set.valueOf(option);
         } catch (Throwable throwable) {

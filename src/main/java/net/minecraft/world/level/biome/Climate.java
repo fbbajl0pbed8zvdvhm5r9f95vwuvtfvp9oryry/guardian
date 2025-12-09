@@ -15,13 +15,13 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.DensityFunctions;
+import org.jspecify.annotations.Nullable;
 
 public class Climate {
     private static final boolean DEBUG_SLOW_BIOME_SEARCH = false;
@@ -136,7 +136,7 @@ public class Climate {
             return l > 0L ? l : Math.max(m, 0L);
         }
 
-        public Climate.Parameter span(@Nullable Climate.Parameter param) {
+        public Climate.Parameter span(Climate.@Nullable Parameter param) {
             return param == null ? this : new Climate.Parameter(Math.min(this.min, param.min()), Math.max(this.max, param.max()));
         }
     }
@@ -247,7 +247,7 @@ public class Climate {
     protected static final class RTree<T> {
         private static final int CHILDREN_PER_NODE = 6;
         private final Climate.RTree.Node<T> root;
-        private final ThreadLocal<Climate.RTree.Leaf<T>> lastResult = new ThreadLocal<>();
+        private final ThreadLocal<Climate.RTree.@Nullable Leaf<T>> lastResult = new ThreadLocal<>();
 
         private RTree(Climate.RTree.Node<T> root) {
             this.root = root;
@@ -403,7 +403,7 @@ public class Climate {
             }
 
             @Override
-            protected Climate.RTree.Leaf<T> search(long[] searchedValues, @Nullable Climate.RTree.Leaf<T> leaf, Climate.DistanceMetric<T> metric) {
+            protected Climate.RTree.Leaf<T> search(long[] searchedValues, Climate.RTree.@Nullable Leaf<T> leaf, Climate.DistanceMetric<T> metric) {
                 return this;
             }
         }
@@ -415,7 +415,7 @@ public class Climate {
                 this.parameterSpace = parameters.toArray(new Climate.Parameter[0]);
             }
 
-            protected abstract Climate.RTree.Leaf<T> search(long[] searchedValues, @Nullable Climate.RTree.Leaf<T> leaf, Climate.DistanceMetric<T> metric);
+            protected abstract Climate.RTree.Leaf<T> search(long[] searchedValues, Climate.RTree.@Nullable Leaf<T> leaf, Climate.DistanceMetric<T> metric);
 
             protected long distance(long[] values) {
                 long l = 0L;
@@ -446,7 +446,7 @@ public class Climate {
             }
 
             @Override
-            protected Climate.RTree.Leaf<T> search(long[] searchedValues, @Nullable Climate.RTree.Leaf<T> leaf, Climate.DistanceMetric<T> metric) {
+            protected Climate.RTree.Leaf<T> search(long[] searchedValues, Climate.RTree.@Nullable Leaf<T> leaf, Climate.DistanceMetric<T> metric) {
                 long l = leaf == null ? Long.MAX_VALUE : metric.distance(leaf, searchedValues);
                 Climate.RTree.Leaf<T> leaf2 = leaf;
 

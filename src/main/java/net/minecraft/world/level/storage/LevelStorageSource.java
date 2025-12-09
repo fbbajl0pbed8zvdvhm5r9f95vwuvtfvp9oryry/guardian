@@ -18,8 +18,7 @@ import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -33,12 +32,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.FileUtil;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -52,13 +48,15 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.nbt.visitors.SkipFields;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.util.DirectoryLock;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.MemoryReserve;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -74,15 +72,14 @@ import net.minecraft.world.level.validation.ContentValidationException;
 import net.minecraft.world.level.validation.DirectoryValidator;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
 import net.minecraft.world.level.validation.PathAllowList;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class LevelStorageSource {
     static final Logger LOGGER = LogUtils.getLogger();
-    static final DateTimeFormatter FORMATTER = FileNameDateFormatter.create();
     public static final String TAG_DATA = "Data";
     private static final PathMatcher NO_SYMLINKS_ALLOWED = path -> false;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
-    private static final int UNCOMPRESSED_NBT_QUOTA = 104857600;
     private static final int DISK_SPACE_WARNING_THRESHOLD = 67108864;
     private final Path baseDir;
     private final Path backupDir;
@@ -208,13 +205,13 @@ public class LevelStorageSource {
     }
 
     static CompoundTag readLevelDataTagRaw(Path levelPath) throws IOException {
-        return NbtIo.readCompressed(levelPath, NbtAccounter.create(104857600L));
+        return NbtIo.readCompressed(levelPath, NbtAccounter.uncompressedQuota());
     }
 
     static Dynamic<?> readLevelDataTagFixed(Path levelPath, DataFixer dataFixer) throws IOException {
         CompoundTag compoundTag = readLevelDataTagRaw(levelPath);
         CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Data");
-        int i = NbtUtils.getDataVersion(compoundTag2, -1);
+        int i = NbtUtils.getDataVersion(compoundTag2);
         Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(dataFixer, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
         dynamic = dynamic.update("Player", dynamicx -> DataFixTypes.PLAYER.updateToCurrentVersion(dataFixer, dynamicx, i));
         return dynamic.update("WorldGenSettings", dynamicx -> DataFixTypes.WORLD_GEN_SETTINGS.updateToCurrentVersion(dataFixer, dynamicx, i));
@@ -234,7 +231,7 @@ public class LevelStorageSource {
 
                 if (readLightweightData(path) instanceof CompoundTag compoundTag) {
                     CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Data");
-                    int i = NbtUtils.getDataVersion(compoundTag2, -1);
+                    int i = NbtUtils.getDataVersion(compoundTag2);
                     Dynamic<?> dynamic = DataFixTypes.LEVEL_SUMMARY.updateToCurrentVersion(this.fixerUpper, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
                     return this.makeLevelSummary(dynamic, levelDirectory, locked);
                 }
@@ -257,8 +254,7 @@ public class LevelStorageSource {
         return instant == null ? -1L : instant.toEpochMilli();
     }
 
-    @Nullable
-    static Instant getFileModificationTime(Path dataFilePath) {
+    static @Nullable Instant getFileModificationTime(Path dataFilePath) {
         try {
             return Files.getLastModifiedTime(dataFilePath).toInstant();
         } catch (IOException var2) {
@@ -283,19 +279,18 @@ public class LevelStorageSource {
     }
 
     private static FeatureFlagSet parseFeatureFlagsFromSummary(Dynamic<?> dataDynamic) {
-        Set<ResourceLocation> set = dataDynamic.get("enabled_features")
+        Set<Identifier> set = dataDynamic.get("enabled_features")
             .asStream()
-            .flatMap(dynamic -> dynamic.asString().result().map(ResourceLocation::tryParse).stream())
+            .flatMap(dynamic -> dynamic.asString().result().map(Identifier::tryParse).stream())
             .collect(Collectors.toSet());
-        return FeatureFlags.REGISTRY.fromNames(set, resourceLocation -> {});
+        return FeatureFlags.REGISTRY.fromNames(set, identifier -> {});
     }
 
-    @Nullable
-    private static Tag readLightweightData(Path file) throws IOException {
+    private static @Nullable Tag readLightweightData(Path file) throws IOException {
         SkipFields skipFields = new SkipFields(
             new FieldSelector("Data", CompoundTag.TYPE, "Player"), new FieldSelector("Data", CompoundTag.TYPE, "WorldGenSettings")
         );
-        NbtIo.parseCompressed(file, skipFields, NbtAccounter.create(104857600L));
+        NbtIo.parseCompressed(file, skipFields, NbtAccounter.uncompressedQuota());
         return skipFields.getResult();
     }
 
@@ -379,12 +374,12 @@ public class LevelStorageSource {
             return this.resourcePath(LevelResource.OLD_LEVEL_DATA_FILE);
         }
 
-        public Path corruptedDataFile(LocalDateTime dateTime) {
-            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_corrupted_" + dateTime.format(LevelStorageSource.FORMATTER));
+        public Path corruptedDataFile(ZonedDateTime time) {
+            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_corrupted_" + time.format(FileNameDateFormatter.FORMATTER));
         }
 
-        public Path rawDataFile(LocalDateTime dateTime) {
-            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_raw_" + dateTime.format(LevelStorageSource.FORMATTER));
+        public Path rawDataFile(ZonedDateTime time) {
+            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_raw_" + time.format(FileNameDateFormatter.FORMATTER));
         }
 
         public Path iconFile() {
@@ -581,7 +576,7 @@ public class LevelStorageSource {
 
         public long makeWorldBackup() throws IOException {
             this.checkLock();
-            String string = LocalDateTime.now().format(LevelStorageSource.FORMATTER) + "_" + this.levelId;
+            String string = FileNameDateFormatter.FORMATTER.format(ZonedDateTime.now()) + "_" + this.levelId;
             Path path = LevelStorageSource.this.getBackupPath();
 
             try {
@@ -624,12 +619,11 @@ public class LevelStorageSource {
 
         public boolean restoreLevelDataFromOld() {
             return Util.safeReplaceOrMoveFile(
-                this.levelDirectory.dataFile(), this.levelDirectory.oldDataFile(), this.levelDirectory.corruptedDataFile(LocalDateTime.now()), true
+                this.levelDirectory.dataFile(), this.levelDirectory.oldDataFile(), this.levelDirectory.corruptedDataFile(ZonedDateTime.now()), true
             );
         }
 
-        @Nullable
-        public Instant getFileModificationTime(boolean useFallback) {
+        public @Nullable Instant getFileModificationTime(boolean useFallback) {
             return LevelStorageSource.getFileModificationTime(useFallback ? this.levelDirectory.oldDataFile() : this.levelDirectory.dataFile());
         }
     }

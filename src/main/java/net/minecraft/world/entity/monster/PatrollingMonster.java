@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
@@ -22,12 +21,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PatrollingMonster extends Monster {
     private static final boolean DEFAULT_PATROL_LEADER = false;
     private static final boolean DEFAULT_PATROLLING = false;
-    @Nullable
-    private BlockPos patrolTarget;
+    private @Nullable BlockPos patrolTarget;
     private boolean patrolLeader = false;
     private boolean patrolling = false;
 
@@ -61,9 +60,8 @@ public abstract class PatrollingMonster extends Monster {
         return true;
     }
 
-    @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         if (spawnReason != EntitySpawnReason.PATROL
@@ -102,7 +100,7 @@ public abstract class PatrollingMonster extends Monster {
         this.patrolling = true;
     }
 
-    public BlockPos getPatrolTarget() {
+    public @Nullable BlockPos getPatrolTarget() {
         return this.patrolTarget;
     }
 

@@ -13,8 +13,7 @@ import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
+import org.jspecify.annotations.Nullable;
 
 public interface StringRepresentable {
     int PRE_BUILT_MAP_THRESHOLD = 16;
@@ -40,14 +39,14 @@ public interface StringRepresentable {
         return new StringRepresentable.StringRepresentableCodec<>(stringRepresentables, function, toIntFunction);
     }
 
-    static <T extends StringRepresentable> Function<String, T> createNameLookup(T[] values) {
+    static <T extends StringRepresentable> Function<String, @Nullable T> createNameLookup(T[] values) {
         return createNameLookup(values, StringRepresentable::getSerializedName);
     }
 
-    static <T> Function<String, T> createNameLookup(T[] values, Function<T, String> serializer) {
+    static <T> Function<String, @Nullable T> createNameLookup(T[] values, Function<T, String> serializer) {
         if (values.length > 16) {
             Map<String, T> map = Arrays.<T>stream(values).collect(Collectors.toMap(serializer, object -> (T)object));
-            return string -> string == null ? null : map.get(string);
+            return map::get;
         } else {
             return string -> {
                 for (T object : values) {
@@ -71,23 +70,22 @@ public interface StringRepresentable {
     }
 
     class EnumCodec<E extends Enum<E> & StringRepresentable> extends StringRepresentable.StringRepresentableCodec<E> {
-        private final Function<String, E> resolver;
+        private final Function<String, @Nullable E> resolver;
 
         public EnumCodec(E[] values, Function<String, E> resolver) {
             super(values, resolver, object -> object.ordinal());
             this.resolver = resolver;
         }
 
-        @Nullable
-        public E byName(@Nullable String name) {
+        public @Nullable E byName(String name) {
             return this.resolver.apply(name);
         }
 
-        public E byName(@Nullable String name, E defaultValue) {
+        public E byName(String name, E defaultValue) {
             return Objects.requireNonNullElse(this.byName(name), defaultValue);
         }
 
-        public E byName(@Nullable String name, Supplier<? extends E> defaultValue) {
+        public E byName(String name, Supplier<? extends E> defaultValue) {
             return Objects.requireNonNullElseGet(this.byName(name), defaultValue);
         }
     }
@@ -95,7 +93,7 @@ public interface StringRepresentable {
     class StringRepresentableCodec<S extends StringRepresentable> implements Codec<S> {
         private final Codec<S> codec;
 
-        public StringRepresentableCodec(S[] values, Function<String, S> nameLookup, ToIntFunction<S> indexLookup) {
+        public StringRepresentableCodec(S[] values, Function<String, @Nullable S> nameLookup, ToIntFunction<S> indexLookup) {
             this.codec = ExtraCodecs.orCompressed(
                 Codec.stringResolver(StringRepresentable::getSerializedName, nameLookup),
                 ExtraCodecs.idResolverCodec(indexLookup, i -> i >= 0 && i < values.length ? values[i] : null, -1)

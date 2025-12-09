@@ -25,12 +25,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.DefaultUncaughtExceptionHandlerWithName;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.ConsoleInput;
@@ -52,6 +50,8 @@ import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.network.ServerTextFilter;
 import net.minecraft.server.network.TextFilter;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.server.rcon.RconConsoleSource;
@@ -60,6 +60,7 @@ import net.minecraft.server.rcon.thread.RconThread;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debugchart.RemoteDebugSampleType;
 import net.minecraft.util.debugchart.RemoteSampleLogger;
@@ -68,10 +69,11 @@ import net.minecraft.util.debugchart.TpsDebugDimensions;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class DedicatedServer extends MinecraftServer implements ServerInterface {
@@ -79,23 +81,17 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private static final int CONVERSION_RETRY_DELAY_MS = 5000;
     private static final int CONVERSION_RETRIES = 2;
     private final List<ConsoleInput> consoleInput = Collections.synchronizedList(Lists.newArrayList());
-    @Nullable
-    private QueryThreadGs4 queryThreadGs4;
+    private @Nullable QueryThreadGs4 queryThreadGs4;
     private final RconConsoleSource rconConsoleSource;
-    @Nullable
-    private RconThread rconThread;
+    private @Nullable RconThread rconThread;
     private final DedicatedServerSettings settings;
-    @Nullable
-    private MinecraftServerGui gui;
-    @Nullable
-    private final ServerTextFilter serverTextFilter;
-    @Nullable
-    private RemoteSampleLogger tickTimeLogger;
+    private @Nullable MinecraftServerGui gui;
+    private final @Nullable ServerTextFilter serverTextFilter;
+    private @Nullable RemoteSampleLogger tickTimeLogger;
     private boolean isTickTimeLoggingEnabled;
     private final ServerLinks serverLinks;
     private final Map<String, String> codeOfConductTexts;
-    @Nullable
-    private ManagementServer jsonRpcServer;
+    private @Nullable ManagementServer jsonRpcServer;
     private long lastHeartbeat;
 
     public DedicatedServer(
@@ -181,7 +177,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             String string2 = this.getProperties().managementServerHost;
             HostAndPort hostAndPort = HostAndPort.fromParts(string2, i);
             SecurityConfig securityConfig = new SecurityConfig(string);
-            AuthenticationHandler authenticationHandler = new AuthenticationHandler(securityConfig);
+            String string3 = this.getProperties().managementServerAllowedOrigins;
+            AuthenticationHandler authenticationHandler = new AuthenticationHandler(securityConfig, string3);
             LOGGER.info("Starting json RPC server on {}", hostAndPort);
             this.jsonRpcServer = new ManagementServer(hostAndPort, authenticationHandler);
             MinecraftApi minecraftApi = MinecraftApi.of(this);
@@ -274,10 +271,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
         long m = Util.getNanos() - l;
-        String string3 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string3);
+        String string4 = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string4);
         if (dedicatedServerProperties.announcePlayerAchievements != null) {
-            this.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, this);
+            this.worldData.getGameRules().set(GameRules.SHOW_ADVANCEMENT_MESSAGES, dedicatedServerProperties.announcePlayerAchievements, this);
         }
 
         if (dedicatedServerProperties.enableQuery) {
@@ -476,11 +473,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.getProperties().rateLimitPacketsPerSecond;
     }
 
-    /**
-     * Get if native transport should be used. Native transport means linux server performance improvements and optimized packet sending/receiving on linux
-     */
     @Override
-    public boolean isEpollEnabled() {
+    public boolean useNativeTransport() {
         return this.getProperties().useNativeTransport;
     }
 
@@ -533,11 +527,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         if (this.gui == null) {
             this.gui = MinecraftServerGui.showFrameFor(this);
         }
-    }
-
-    @Override
-    public boolean hasGui() {
-        return this.gui != null;
     }
 
     public int spawnProtectionRadius() {
@@ -593,18 +582,17 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public int operatorUserPermissionLevel() {
-        return this.getProperties().opPermissionLevel.get();
+    public LevelBasedPermissionSet operatorUserPermissions() {
+        return this.getProperties().opPermissions.get();
     }
 
-    public void setOperatorUserPermissionLevel(int operatorUserPermissionLevel) {
-        this.settings
-            .update(dedicatedServerProperties -> dedicatedServerProperties.opPermissionLevel.update(this.registryAccess(), operatorUserPermissionLevel));
+    public void setOperatorUserPermissions(LevelBasedPermissionSet permissions) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.opPermissions.update(this.registryAccess(), permissions));
     }
 
     @Override
-    public int getFunctionCompilationLevel() {
-        return this.getProperties().functionPermissionLevel;
+    public PermissionSet getFunctionCompilationPermissions() {
+        return this.getProperties().functionPermissions;
     }
 
     @Override
@@ -810,9 +798,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.serverTextFilter != null ? this.serverTextFilter.createContext(player.getGameProfile()) : TextFilter.DUMMY;
     }
 
-    @Nullable
     @Override
-    public GameType getForcedGameType() {
+    public @Nullable GameType getForcedGameType() {
         return this.forceGameMode() ? this.worldData.getGameType() : null;
     }
 

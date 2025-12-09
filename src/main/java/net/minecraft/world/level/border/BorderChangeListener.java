@@ -3,7 +3,7 @@ package net.minecraft.world.level.border;
 public interface BorderChangeListener {
     void onSetSize(WorldBorder worldBorder, double size);
 
-    void onLerpSize(WorldBorder worldBorder, double oldSize, double newSize, long time);
+    void onLerpSize(WorldBorder border, double from, double to, long lerpTime, long lerpBegin);
 
     void onSetCenter(WorldBorder worldBorder, double x, double z);
 

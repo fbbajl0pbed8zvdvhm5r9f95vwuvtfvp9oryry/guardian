@@ -41,15 +41,15 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.Utf8String;
 import net.minecraft.network.VarInt;
 import net.minecraft.network.VarLong;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import org.joml.Quaternionfc;
+import org.joml.Vector3fc;
 
 public interface ByteBufCodecs {
     int MAX_INITIAL_COLLECTION_SIZE = 65536;
@@ -166,9 +166,9 @@ public interface ByteBufCodecs {
         }
     };
     StreamCodec<ByteBuf, String> STRING_UTF8 = stringUtf8(32767);
-    StreamCodec<ByteBuf, Tag> TAG = tagCodec(() -> NbtAccounter.create(2097152L));
+    StreamCodec<ByteBuf, Tag> TAG = tagCodec(NbtAccounter::defaultQuota);
     StreamCodec<ByteBuf, Tag> TRUSTED_TAG = tagCodec(NbtAccounter::unlimitedHeap);
-    StreamCodec<ByteBuf, CompoundTag> COMPOUND_TAG = compoundTagCodec(() -> NbtAccounter.create(2097152L));
+    StreamCodec<ByteBuf, CompoundTag> COMPOUND_TAG = compoundTagCodec(NbtAccounter::defaultQuota);
     StreamCodec<ByteBuf, CompoundTag> TRUSTED_COMPOUND_TAG = compoundTagCodec(NbtAccounter::unlimitedHeap);
     StreamCodec<ByteBuf, Optional<CompoundTag>> OPTIONAL_COMPOUND_TAG = new StreamCodec<ByteBuf, Optional<CompoundTag>>() {
         public Optional<CompoundTag> decode(ByteBuf byteBuf) {
@@ -179,22 +179,22 @@ public interface ByteBufCodecs {
             FriendlyByteBuf.writeNbt(byteBuf, optional.orElse(null));
         }
     };
-    StreamCodec<ByteBuf, Vector3f> VECTOR3F = new StreamCodec<ByteBuf, Vector3f>() {
-        public Vector3f decode(ByteBuf byteBuf) {
+    StreamCodec<ByteBuf, Vector3fc> VECTOR3F = new StreamCodec<ByteBuf, Vector3fc>() {
+        public Vector3fc decode(ByteBuf byteBuf) {
             return FriendlyByteBuf.readVector3f(byteBuf);
         }
 
-        public void encode(ByteBuf byteBuf, Vector3f vector3f) {
-            FriendlyByteBuf.writeVector3f(byteBuf, vector3f);
+        public void encode(ByteBuf byteBuf, Vector3fc vector3fc) {
+            FriendlyByteBuf.writeVector3f(byteBuf, vector3fc);
         }
     };
-    StreamCodec<ByteBuf, Quaternionf> QUATERNIONF = new StreamCodec<ByteBuf, Quaternionf>() {
-        public Quaternionf decode(ByteBuf byteBuf) {
+    StreamCodec<ByteBuf, Quaternionfc> QUATERNIONF = new StreamCodec<ByteBuf, Quaternionfc>() {
+        public Quaternionfc decode(ByteBuf byteBuf) {
             return FriendlyByteBuf.readQuaternion(byteBuf);
         }
 
-        public void encode(ByteBuf byteBuf, Quaternionf quaternionf) {
-            FriendlyByteBuf.writeQuaternion(byteBuf, quaternionf);
+        public void encode(ByteBuf byteBuf, Quaternionfc quaternionfc) {
+            FriendlyByteBuf.writeQuaternion(byteBuf, quaternionfc);
         }
     };
     StreamCodec<ByteBuf, Integer> CONTAINER_ID = new StreamCodec<ByteBuf, Integer>() {
@@ -207,11 +207,6 @@ public interface ByteBufCodecs {
         }
     };
     StreamCodec<ByteBuf, PropertyMap> GAME_PROFILE_PROPERTIES = new StreamCodec<ByteBuf, PropertyMap>() {
-        private static final int MAX_PROPERTY_NAME_LENGTH = 64;
-        private static final int MAX_PROPERTY_VALUE_LENGTH = 32767;
-        private static final int MAX_PROPERTY_SIGNATURE_LENGTH = 1024;
-        private static final int MAX_PROPERTIES = 16;
-
         public PropertyMap decode(ByteBuf byteBuf) {
             int i = ByteBufCodecs.readCount(byteBuf, 16);
             Builder<String, Property> builder = ImmutableMultimap.builder();
@@ -321,7 +316,7 @@ public interface ByteBufCodecs {
             } else {
                 throw new DecoderException("Not a compound tag: " + tag);
             }
-        }, tag -> (Tag)tag);
+        }, compoundTag -> (Tag)compoundTag);
     }
 
     static <T> StreamCodec<ByteBuf, T> fromCodecTrusted(Codec<T> codec) {
@@ -329,7 +324,7 @@ public interface ByteBufCodecs {
     }
 
     static <T> StreamCodec<ByteBuf, T> fromCodec(Codec<T> codec) {
-        return fromCodec(codec, () -> NbtAccounter.create(2097152L));
+        return fromCodec(codec, NbtAccounter::defaultQuota);
     }
 
     static <T, B extends ByteBuf, V> StreamCodec.CodecOperation<B, T, V> fromCodec(DynamicOps<T> ops, Codec<V> codec) {
@@ -355,7 +350,7 @@ public interface ByteBufCodecs {
     }
 
     static <T> StreamCodec<RegistryFriendlyByteBuf, T> fromCodecWithRegistries(Codec<T> codec) {
-        return fromCodecWithRegistries(codec, () -> NbtAccounter.create(2097152L));
+        return fromCodecWithRegistries(codec, NbtAccounter::defaultQuota);
     }
 
     static <T> StreamCodec<RegistryFriendlyByteBuf, T> fromCodecWithRegistries(final Codec<T> codec, Supplier<NbtAccounter> accounterSupplier) {
@@ -439,15 +434,15 @@ public interface ByteBufCodecs {
     }
 
     static <B extends ByteBuf, V, C extends Collection<V>> StreamCodec.CodecOperation<B, V, C> collection(IntFunction<C> factory) {
-        return size -> collection(factory, size);
+        return streamCodec -> collection(factory, streamCodec);
     }
 
     static <B extends ByteBuf, V> StreamCodec.CodecOperation<B, V, List<V>> list() {
-        return size -> collection(ArrayList::new, size);
+        return streamCodec -> collection(ArrayList::new, streamCodec);
     }
 
     static <B extends ByteBuf, V> StreamCodec.CodecOperation<B, V, List<V>> list(int maxSize) {
-        return size -> collection(ArrayList::new, size, maxSize);
+        return streamCodec -> collection(ArrayList::new, streamCodec, maxSize);
     }
 
     static <B extends ByteBuf, K, V, M extends Map<K, V>> StreamCodec<B, M> map(
@@ -502,7 +497,7 @@ public interface ByteBufCodecs {
     }
 
     static <B extends ByteBuf, V> StreamCodec.CodecOperation<B, V, V> lengthPrefixed(int maxLength, BiFunction<B, ByteBuf, B> function) {
-        return codec -> new StreamCodec<B, V>() {
+        return streamCodec -> new StreamCodec<B, V>() {
             public V decode(B byteBuf) {
                 int i = VarInt.read(byteBuf);
                 if (i > maxLength) {
@@ -512,14 +507,14 @@ public interface ByteBufCodecs {
                 int j = byteBuf.readerIndex();
                 B byteBuf2 = (B)((ByteBuf)function.apply(byteBuf, byteBuf.slice(j, i)));
                 byteBuf.readerIndex(j + i);
-                return (V)codec.decode(byteBuf2);
+                return (V)streamCodec.decode(byteBuf2);
             }
 
             public void encode(B byteBuf, V object) {
                 B byteBuf2 = (B)((ByteBuf)function.apply(byteBuf, byteBuf.alloc().buffer()));
 
                 try {
-                    codec.encode(byteBuf2, object);
+                    streamCodec.encode(byteBuf2, object);
                     int i = byteBuf2.readableBytes();
                     if (i > maxLength) {
                         throw new EncoderException("Buffer size " + i + " is  larger than allowed limit of " + maxLength);
@@ -628,7 +623,7 @@ public interface ByteBufCodecs {
                 int i = VarInt.read(registryFriendlyByteBuf) - 1;
                 if (i == -1) {
                     Registry<T> registry = registryFriendlyByteBuf.registryAccess().lookupOrThrow(registryKey);
-                    return registry.get(TagKey.create(registryKey, ResourceLocation.STREAM_CODEC.decode(registryFriendlyByteBuf))).orElseThrow();
+                    return registry.get(TagKey.create(registryKey, Identifier.STREAM_CODEC.decode(registryFriendlyByteBuf))).orElseThrow();
                 }
 
                 List<Holder<T>> list = new ArrayList<>(Math.min(i, 65536));
@@ -644,7 +639,7 @@ public interface ByteBufCodecs {
                 Optional<TagKey<T>> optional = holderSet.unwrapKey();
                 if (optional.isPresent()) {
                     VarInt.write(registryFriendlyByteBuf, 0);
-                    ResourceLocation.STREAM_CODEC.encode(registryFriendlyByteBuf, optional.get().location());
+                    Identifier.STREAM_CODEC.encode(registryFriendlyByteBuf, optional.get().location());
                 } else {
                     VarInt.write(registryFriendlyByteBuf, holderSet.size() + 1);
 

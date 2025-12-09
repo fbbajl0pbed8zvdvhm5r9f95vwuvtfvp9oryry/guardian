@@ -18,9 +18,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class CompoundTag implements Tag {
@@ -220,8 +220,7 @@ public final class CompoundTag implements Tag {
         return this.tags.size();
     }
 
-    @Nullable
-    public Tag put(String key, Tag value) {
+    public @Nullable Tag put(String key, Tag value) {
         return this.tags.put(key, value);
     }
 
@@ -269,8 +268,7 @@ public final class CompoundTag implements Tag {
         this.tags.put(key, ByteTag.valueOf(value));
     }
 
-    @Nullable
-    public Tag get(String key) {
+    public @Nullable Tag get(String key) {
         return this.tags.get(key);
     }
 
@@ -374,8 +372,8 @@ public final class CompoundTag implements Tag {
         return this.getByteOr(key, (byte)(defaultValue ? 1 : 0)) != 0;
     }
 
-    public void remove(String key) {
-        this.tags.remove(key);
+    public @Nullable Tag remove(String key) {
+        return this.tags.remove(key);
     }
 
     @Override

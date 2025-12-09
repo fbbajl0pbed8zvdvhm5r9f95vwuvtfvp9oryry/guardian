@@ -2,20 +2,20 @@ package net.minecraft.client.gui.components.toasts;
 
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TutorialToast implements Toast {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("toast/tutorial");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("toast/tutorial");
     public static final int PROGRESS_BAR_WIDTH = 154;
     public static final int PROGRESS_BAR_HEIGHT = 1;
     public static final int PROGRESS_BAR_X = 3;
@@ -65,7 +65,7 @@ public class TutorialToast implements Toast {
                 this.hide();
             }
         } else if (this.progressable) {
-            this.smoothedProgress = Mth.clampedLerp(this.smoothedProgress, this.progress, (float)(visibilityTime - this.lastSmoothingTime) / 100.0F);
+            this.smoothedProgress = Mth.clampedLerp((float)(visibilityTime - this.lastSmoothingTime) / 100.0F, this.smoothedProgress, this.progress);
             this.lastSmoothingTime = visibilityTime;
         }
     }
@@ -115,17 +115,17 @@ public class TutorialToast implements Toast {
 
     @Environment(EnvType.CLIENT)
     public enum Icons {
-        MOVEMENT_KEYS(ResourceLocation.withDefaultNamespace("toast/movement_keys")),
-        MOUSE(ResourceLocation.withDefaultNamespace("toast/mouse")),
-        TREE(ResourceLocation.withDefaultNamespace("toast/tree")),
-        RECIPE_BOOK(ResourceLocation.withDefaultNamespace("toast/recipe_book")),
-        WOODEN_PLANKS(ResourceLocation.withDefaultNamespace("toast/wooden_planks")),
-        SOCIAL_INTERACTIONS(ResourceLocation.withDefaultNamespace("toast/social_interactions")),
-        RIGHT_CLICK(ResourceLocation.withDefaultNamespace("toast/right_click"));
+        MOVEMENT_KEYS(Identifier.withDefaultNamespace("toast/movement_keys")),
+        MOUSE(Identifier.withDefaultNamespace("toast/mouse")),
+        TREE(Identifier.withDefaultNamespace("toast/tree")),
+        RECIPE_BOOK(Identifier.withDefaultNamespace("toast/recipe_book")),
+        WOODEN_PLANKS(Identifier.withDefaultNamespace("toast/wooden_planks")),
+        SOCIAL_INTERACTIONS(Identifier.withDefaultNamespace("toast/social_interactions")),
+        RIGHT_CLICK(Identifier.withDefaultNamespace("toast/right_click"));
 
-        private final ResourceLocation sprite;
+        private final Identifier sprite;
 
-        Icons(final ResourceLocation sprite) {
+        Icons(final Identifier sprite) {
             this.sprite = sprite;
         }
 

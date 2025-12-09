@@ -6,17 +6,17 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import org.jspecify.annotations.Nullable;
 
 public interface Holder<T> {
     T value();
 
     boolean isBound();
 
-    boolean is(ResourceLocation location);
+    boolean is(Identifier location);
 
     boolean is(ResourceKey<T> resourceKey);
 
@@ -38,7 +38,7 @@ public interface Holder<T> {
     boolean canSerializeIn(HolderOwner<T> owner);
 
     default String getRegisteredName() {
-        return this.unwrapKey().map(key -> key.location().toString()).orElse("[unregistered]");
+        return this.unwrapKey().map(key -> key.identifier().toString()).orElse("[unregistered]");
     }
 
     static <T> Holder<T> direct(T value) {
@@ -52,7 +52,7 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean is(ResourceLocation location) {
+        public boolean is(Identifier location) {
             return false;
         }
 
@@ -114,13 +114,10 @@ public interface Holder<T> {
 
     class Reference<T> implements Holder<T> {
         private final HolderOwner<T> owner;
-        @Nullable
-        private Set<TagKey<T>> tags;
+        private @Nullable Set<TagKey<T>> tags;
         private final Holder.Reference.Type type;
-        @Nullable
-        private ResourceKey<T> key;
-        @Nullable
-        private T value;
+        private @Nullable ResourceKey<T> key;
+        private @Nullable T value;
 
         protected Reference(Holder.Reference.Type type, HolderOwner<T> owner, @Nullable ResourceKey<T> key, @Nullable T value) {
             this.owner = owner;
@@ -156,8 +153,8 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean is(ResourceLocation location) {
-            return this.key().location().equals(location);
+        public boolean is(Identifier location) {
+            return this.key().identifier().equals(location);
         }
 
         @Override

@@ -3,7 +3,7 @@ package net.minecraft.world.flag;
 import com.mojang.serialization.Codec;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class FeatureFlags {
     public static final FeatureFlag VANILLA;
@@ -20,9 +20,9 @@ public class FeatureFlags {
     }
 
     public static String printMissingFlags(FeatureFlagRegistry registry, FeatureFlagSet enabledFeatures, FeatureFlagSet requestedFeatures) {
-        Set<ResourceLocation> set = registry.toNames(requestedFeatures);
-        Set<ResourceLocation> set2 = registry.toNames(enabledFeatures);
-        return set.stream().filter(requestFeature -> !set2.contains(requestFeature)).map(ResourceLocation::toString).collect(Collectors.joining(", "));
+        Set<Identifier> set = registry.toNames(requestedFeatures);
+        Set<Identifier> set2 = registry.toNames(enabledFeatures);
+        return set.stream().filter(requestFeature -> !set2.contains(requestFeature)).map(Identifier::toString).collect(Collectors.joining(", "));
     }
 
     public static boolean isExperimental(FeatureFlagSet set) {

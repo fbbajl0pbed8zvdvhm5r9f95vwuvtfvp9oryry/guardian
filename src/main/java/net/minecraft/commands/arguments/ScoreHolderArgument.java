@@ -25,6 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.ScoreHolder;
 
@@ -32,7 +33,9 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_SCORE_HOLDERS = (context, builder) -> {
         StringReader stringReader = new StringReader(builder.getInput());
         stringReader.setCursor(builder.getStart());
-        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, EntitySelectorParser.allowSelectors(context.getSource()));
+        EntitySelectorParser entitySelectorParser = new EntitySelectorParser(
+            stringReader, context.getSource().permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS)
+        );
 
         try {
             entitySelectorParser.parse();

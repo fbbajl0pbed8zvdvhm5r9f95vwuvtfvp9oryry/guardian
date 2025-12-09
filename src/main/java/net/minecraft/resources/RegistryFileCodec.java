@@ -49,7 +49,7 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
 
                 return input.unwrap()
                     .map(
-                        resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), ops, prefix),
+                        resourceKey -> Identifier.CODEC.encode(resourceKey.identifier(), ops, prefix),
                         element -> this.elementCodec.encode((E)element, ops, prefix)
                     );
             }
@@ -67,14 +67,14 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
             }
 
             HolderGetter<E> holderGetter = optional.get();
-            DataResult<Pair<ResourceLocation, T>> dataResult = ResourceLocation.CODEC.decode(ops, input);
+            DataResult<Pair<Identifier, T>> dataResult = Identifier.CODEC.decode(ops, input);
             if (dataResult.result().isEmpty()) {
                 return !this.allowInline
                     ? DataResult.error(() -> "Inline definitions not allowed here")
                     : this.elementCodec.decode(ops, input).map(pairx -> pairx.mapFirst(Holder::direct));
             }
 
-            Pair<ResourceLocation, T> pair = dataResult.result().get();
+            Pair<Identifier, T> pair = dataResult.result().get();
             ResourceKey<E> resourceKey = ResourceKey.create(this.registryKey, pair.getFirst());
             return holderGetter.get(resourceKey)
                 .map(DataResult::success)

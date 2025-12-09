@@ -2,17 +2,17 @@ package com.mojang.realmsclient.dto;
 
 import com.google.gson.annotations.SerializedName;
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public record RealmsJoinInformation(
-    @Nullable @SerializedName("address") String address,
-    @Nullable @SerializedName("resourcePackUrl") String resourcePackUrl,
-    @Nullable @SerializedName("resourcePackHash") String resourcePackHash,
-    @Nullable @SerializedName("sessionRegionData") RealmsJoinInformation.RegionData regionData
+    @SerializedName("address") @Nullable String address,
+    @SerializedName("resourcePackUrl") @Nullable String resourcePackUrl,
+    @SerializedName("resourcePackHash") @Nullable String resourcePackHash,
+    @SerializedName("sessionRegionData") RealmsJoinInformation.@Nullable RegionData regionData
 ) implements ReflectionBasedSerialization {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final RealmsJoinInformation EMPTY = new RealmsJoinInformation(null, null, null, null);
@@ -27,14 +27,14 @@ public record RealmsJoinInformation(
                 return realmsJoinInformation;
             }
         } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerAddress: {}", exception.getMessage());
+            LOGGER.error("Could not parse RealmsServerAddress", exception);
             return EMPTY;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public record RegionData(
-        @Nullable @SerializedName("regionName") RealmsRegion region, @Nullable @SerializedName("serviceQuality") ServiceQuality serviceQuality
+        @SerializedName("regionName") @Nullable RealmsRegion region, @SerializedName("serviceQuality") @Nullable ServiceQuality serviceQuality
     ) implements ReflectionBasedSerialization {
     }
 }

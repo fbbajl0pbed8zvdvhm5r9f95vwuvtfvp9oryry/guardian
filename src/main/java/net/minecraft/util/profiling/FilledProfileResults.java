@@ -135,8 +135,7 @@ public class FilledProfileResults implements ProfileResults {
                     if (!object2LongMap.isEmpty()) {
                         List<String> list = SPLITTER.splitToList(string);
                         object2LongMap.forEach(
-                            (stringx, long_) -> map.computeIfAbsent(stringx, stringxx -> new FilledProfileResults.CounterCollector())
-                                .addValue(list.iterator(), long_)
+                            (stringx, l) -> map.computeIfAbsent(stringx, stringxx -> new FilledProfileResults.CounterCollector()).addValue(list.iterator(), l)
                         );
                     }
                 }
@@ -226,14 +225,7 @@ public class FilledProfileResults implements ProfileResults {
         List<ResultField> list = this.getTimes(sectionPath);
         Object2LongMap<String> object2LongMap = ObjectUtils.firstNonNull(this.entries.get(sectionPath), EMPTY).getCounters();
         object2LongMap.forEach(
-            (string, long_) -> indentLine(builder, depth)
-                .append('#')
-                .append(string)
-                .append(' ')
-                .append(long_)
-                .append('/')
-                .append(long_ / this.tickDuration)
-                .append('\n')
+            (string, l) -> indentLine(builder, depth).append('#').append(string).append(' ').append(l).append('/').append(l / this.tickDuration).append('\n')
         );
         if (list.size() >= 3) {
             for (int i = 1; i < list.size(); i++) {

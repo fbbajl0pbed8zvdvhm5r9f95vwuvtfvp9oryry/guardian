@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,9 +11,9 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.animal.SnowGolem;
-import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
+import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -27,24 +26,18 @@ import net.minecraft.world.level.block.state.pattern.BlockPattern;
 import net.minecraft.world.level.block.state.pattern.BlockPatternBuilder;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import org.jspecify.annotations.Nullable;
 
 public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<CarvedPumpkinBlock> CODEC = simpleCodec(CarvedPumpkinBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    @Nullable
-    private BlockPattern snowGolemBase;
-    @Nullable
-    private BlockPattern snowGolemFull;
-    @Nullable
-    private BlockPattern ironGolemBase;
-    @Nullable
-    private BlockPattern ironGolemFull;
-    @Nullable
-    private BlockPattern copperGolemBase;
-    @Nullable
-    private BlockPattern copperGolemFull;
-    private static final Predicate<BlockState> PUMPKINS_PREDICATE = blockState -> blockState != null
-        && (blockState.is(Blocks.CARVED_PUMPKIN) || blockState.is(Blocks.JACK_O_LANTERN));
+    private @Nullable BlockPattern snowGolemBase;
+    private @Nullable BlockPattern snowGolemFull;
+    private @Nullable BlockPattern ironGolemBase;
+    private @Nullable BlockPattern ironGolemFull;
+    private @Nullable BlockPattern copperGolemBase;
+    private @Nullable BlockPattern copperGolemFull;
+    private static final Predicate<BlockState> PUMPKINS_PREDICATE = blockState -> blockState.is(Blocks.CARVED_PUMPKIN) || blockState.is(Blocks.JACK_O_LANTERN);
 
     @Override
     public MapCodec<? extends CarvedPumpkinBlock> codec() {
@@ -180,7 +173,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
             this.ironGolemBase = BlockPatternBuilder.start()
                 .aisle("~ ~", "###", "~#~")
                 .where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK)))
-                .where('~', blockInWorld -> blockInWorld.getState().isAir())
+                .where('~', BlockInWorld.hasState(BlockBehaviour.BlockStateBase::isAir))
                 .build();
         }
 
@@ -193,7 +186,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
                 .aisle("~^~", "###", "~#~")
                 .where('^', BlockInWorld.hasState(PUMPKINS_PREDICATE))
                 .where('#', BlockInWorld.hasState(BlockStatePredicate.forBlock(Blocks.IRON_BLOCK)))
-                .where('~', blockInWorld -> blockInWorld.getState().isAir())
+                .where('~', BlockInWorld.hasState(BlockBehaviour.BlockStateBase::isAir))
                 .build();
         }
 

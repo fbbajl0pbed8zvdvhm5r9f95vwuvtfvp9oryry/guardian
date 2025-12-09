@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -25,7 +24,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.StyledFormat;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -37,23 +36,24 @@ import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerTabOverlay {
-    private static final ResourceLocation PING_UNKNOWN_SPRITE = ResourceLocation.withDefaultNamespace("icon/ping_unknown");
-    private static final ResourceLocation PING_1_SPRITE = ResourceLocation.withDefaultNamespace("icon/ping_1");
-    private static final ResourceLocation PING_2_SPRITE = ResourceLocation.withDefaultNamespace("icon/ping_2");
-    private static final ResourceLocation PING_3_SPRITE = ResourceLocation.withDefaultNamespace("icon/ping_3");
-    private static final ResourceLocation PING_4_SPRITE = ResourceLocation.withDefaultNamespace("icon/ping_4");
-    private static final ResourceLocation PING_5_SPRITE = ResourceLocation.withDefaultNamespace("icon/ping_5");
-    private static final ResourceLocation HEART_CONTAINER_BLINKING_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/container_blinking");
-    private static final ResourceLocation HEART_CONTAINER_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/container");
-    private static final ResourceLocation HEART_FULL_BLINKING_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/full_blinking");
-    private static final ResourceLocation HEART_HALF_BLINKING_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/half_blinking");
-    private static final ResourceLocation HEART_ABSORBING_FULL_BLINKING_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/absorbing_full_blinking");
-    private static final ResourceLocation HEART_FULL_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/full");
-    private static final ResourceLocation HEART_ABSORBING_HALF_BLINKING_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/absorbing_half_blinking");
-    private static final ResourceLocation HEART_HALF_SPRITE = ResourceLocation.withDefaultNamespace("hud/heart/half");
+    private static final Identifier PING_UNKNOWN_SPRITE = Identifier.withDefaultNamespace("icon/ping_unknown");
+    private static final Identifier PING_1_SPRITE = Identifier.withDefaultNamespace("icon/ping_1");
+    private static final Identifier PING_2_SPRITE = Identifier.withDefaultNamespace("icon/ping_2");
+    private static final Identifier PING_3_SPRITE = Identifier.withDefaultNamespace("icon/ping_3");
+    private static final Identifier PING_4_SPRITE = Identifier.withDefaultNamespace("icon/ping_4");
+    private static final Identifier PING_5_SPRITE = Identifier.withDefaultNamespace("icon/ping_5");
+    private static final Identifier HEART_CONTAINER_BLINKING_SPRITE = Identifier.withDefaultNamespace("hud/heart/container_blinking");
+    private static final Identifier HEART_CONTAINER_SPRITE = Identifier.withDefaultNamespace("hud/heart/container");
+    private static final Identifier HEART_FULL_BLINKING_SPRITE = Identifier.withDefaultNamespace("hud/heart/full_blinking");
+    private static final Identifier HEART_HALF_BLINKING_SPRITE = Identifier.withDefaultNamespace("hud/heart/half_blinking");
+    private static final Identifier HEART_ABSORBING_FULL_BLINKING_SPRITE = Identifier.withDefaultNamespace("hud/heart/absorbing_full_blinking");
+    private static final Identifier HEART_FULL_SPRITE = Identifier.withDefaultNamespace("hud/heart/full");
+    private static final Identifier HEART_ABSORBING_HALF_BLINKING_SPRITE = Identifier.withDefaultNamespace("hud/heart/absorbing_half_blinking");
+    private static final Identifier HEART_HALF_SPRITE = Identifier.withDefaultNamespace("hud/heart/half");
     private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.<PlayerInfo>comparingInt(info -> -info.getTabListOrder())
         .thenComparingInt(playerInfo -> playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0)
         .thenComparing(info -> Optionull.mapOrDefault(info.getTeam(), PlayerTeam::getName, ""))
@@ -61,10 +61,8 @@ public class PlayerTabOverlay {
     public static final int MAX_ROWS_PER_COL = 20;
     private final Minecraft minecraft;
     private final Gui gui;
-    @Nullable
-    private Component footer;
-    @Nullable
-    private Component header;
+    private @Nullable Component footer;
+    private @Nullable Component header;
     /**
      * Whether or not the playerlist is currently being rendered
      */
@@ -240,22 +238,22 @@ public class PlayerTabOverlay {
     }
 
     protected void renderPingIcon(GuiGraphics guiGraphics, int width, int x, int y, PlayerInfo playerInfo) {
-        ResourceLocation resourceLocation;
+        Identifier identifier;
         if (playerInfo.getLatency() < 0) {
-            resourceLocation = PING_UNKNOWN_SPRITE;
+            identifier = PING_UNKNOWN_SPRITE;
         } else if (playerInfo.getLatency() < 150) {
-            resourceLocation = PING_5_SPRITE;
+            identifier = PING_5_SPRITE;
         } else if (playerInfo.getLatency() < 300) {
-            resourceLocation = PING_4_SPRITE;
+            identifier = PING_4_SPRITE;
         } else if (playerInfo.getLatency() < 600) {
-            resourceLocation = PING_3_SPRITE;
+            identifier = PING_3_SPRITE;
         } else if (playerInfo.getLatency() < 1000) {
-            resourceLocation = PING_2_SPRITE;
+            identifier = PING_2_SPRITE;
         } else {
-            resourceLocation = PING_1_SPRITE;
+            identifier = PING_1_SPRITE;
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, x + width - 11, y, 10, 8);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, x + width - 11, y, 10, 8);
     }
 
     private void renderTablistScore(
@@ -290,14 +288,14 @@ public class PlayerTabOverlay {
 
                 guiGraphics.drawString(this.minecraft.font, component2, (maxX + minX - this.minecraft.font.width(component2)) / 2, y, ARGB.opaque(l));
             } else {
-                ResourceLocation resourceLocation = bl ? HEART_CONTAINER_BLINKING_SPRITE : HEART_CONTAINER_SPRITE;
+                Identifier identifier = bl ? HEART_CONTAINER_BLINKING_SPRITE : HEART_CONTAINER_SPRITE;
 
                 for (int m = i; m < j; m++) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, minX + m * k, y, 9, 9);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, minX + m * k, y, 9, 9);
                 }
 
                 for (int n = 0; n < i; n++) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, minX + n * k, y, 9, 9);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, minX + n * k, y, 9, 9);
                     if (bl) {
                         if (n * 2 + 1 < healthState.displayedValue()) {
                             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL_BLINKING_SPRITE, minX + n * k, y, 9, 9);

@@ -18,7 +18,6 @@ import java.util.SequencedSet;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -27,12 +26,13 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
 import net.minecraft.util.StrictJsonParser;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class TagLoader<T> {
@@ -45,18 +45,18 @@ public class TagLoader<T> {
         this.directory = directory;
     }
 
-    public Map<ResourceLocation, List<TagLoader.EntryWithSource>> load(ResourceManager resourceManager) {
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> map = new HashMap<>();
+    public Map<Identifier, List<TagLoader.EntryWithSource>> load(ResourceManager resourceManager) {
+        Map<Identifier, List<TagLoader.EntryWithSource>> map = new HashMap<>();
         FileToIdConverter fileToIdConverter = FileToIdConverter.json(this.directory);
 
-        for (Entry<ResourceLocation, List<Resource>> entry : fileToIdConverter.listMatchingResourceStacks(resourceManager).entrySet()) {
-            ResourceLocation resourceLocation = entry.getKey();
-            ResourceLocation resourceLocation2 = fileToIdConverter.fileToId(resourceLocation);
+        for (Entry<Identifier, List<Resource>> entry : fileToIdConverter.listMatchingResourceStacks(resourceManager).entrySet()) {
+            Identifier identifier = entry.getKey();
+            Identifier identifier2 = fileToIdConverter.fileToId(identifier);
 
             for (Resource resource : entry.getValue()) {
                 try (Reader reader = resource.openAsReader()) {
                     JsonElement jsonElement = StrictJsonParser.parse(reader);
-                    List<TagLoader.EntryWithSource> list = map.computeIfAbsent(resourceLocation2, path -> new ArrayList<>());
+                    List<TagLoader.EntryWithSource> list = map.computeIfAbsent(identifier2, path -> new ArrayList<>());
                     TagFile tagFile = TagFile.CODEC.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow();
                     if (tagFile.replace()) {
                         list.clear();
@@ -65,7 +65,7 @@ public class TagLoader<T> {
                     String string = resource.sourcePackId();
                     tagFile.entries().forEach(entryx -> list.add(new TagLoader.EntryWithSource(entryx, string)));
                 } catch (Exception exception) {
-                    LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.sourcePackId(), exception);
+                    LOGGER.error("Couldn't read tag list {} from {} in data pack {}", identifier2, identifier, resource.sourcePackId(), exception);
                 }
             }
         }
@@ -86,22 +86,20 @@ public class TagLoader<T> {
         return list.isEmpty() ? Either.right(List.copyOf(sequencedSet)) : Either.left(list);
     }
 
-    public Map<ResourceLocation, List<T>> build(Map<ResourceLocation, List<TagLoader.EntryWithSource>> builders) {
-        final Map<ResourceLocation, List<T>> map = new HashMap<>();
+    public Map<Identifier, List<T>> build(Map<Identifier, List<TagLoader.EntryWithSource>> builders) {
+        final Map<Identifier, List<T>> map = new HashMap<>();
         TagEntry.Lookup<T> lookup = new TagEntry.Lookup<T>() {
-            @Nullable
             @Override
-            public T element(ResourceLocation id, boolean required) {
+            public @Nullable T element(Identifier id, boolean required) {
                 return (T)TagLoader.this.elementLookup.get(id, required).orElse(null);
             }
 
-            @Nullable
             @Override
-            public Collection<T> tag(ResourceLocation id) {
+            public @Nullable Collection<T> tag(Identifier id) {
                 return map.get(id);
             }
         };
-        DependencySorter<ResourceLocation, TagLoader.SortingEntry> dependencySorter = new DependencySorter<>();
+        DependencySorter<Identifier, TagLoader.SortingEntry> dependencySorter = new DependencySorter<>();
         builders.forEach((path, entries) -> dependencySorter.addEntry(path, new TagLoader.SortingEntry((List<TagLoader.EntryWithSource>)entries)));
         dependencySorter.orderByDependencies(
             (path, sortingEntry) -> this.tryBuildTag(lookup, sortingEntry.entries)
@@ -132,10 +130,10 @@ public class TagLoader<T> {
         ResourceKey<? extends Registry<T>> resourceKey = registry.key();
         TagLoader<Holder<T>> tagLoader = new TagLoader<>(TagLoader.ElementLookup.fromWritableRegistry(registry), Registries.tagsDirPath(resourceKey));
         tagLoader.build(tagLoader.load(resourceManager))
-            .forEach((resourceLocation, list) -> registry.bindTag(TagKey.create(resourceKey, resourceLocation), (List<Holder<T>>)list));
+            .forEach((identifier, list) -> registry.bindTag(TagKey.create(resourceKey, identifier), (List<Holder<T>>)list));
     }
 
-    private static <T> Map<TagKey<T>, List<Holder<T>>> wrapTags(ResourceKey<? extends Registry<T>> registryKey, Map<ResourceLocation, List<Holder<T>>> tags) {
+    private static <T> Map<TagKey<T>, List<Holder<T>>> wrapTags(ResourceKey<? extends Registry<T>> registryKey, Map<Identifier, List<Holder<T>>> tags) {
         return tags.entrySet().stream().collect(Collectors.toUnmodifiableMap(entry -> TagKey.create(registryKey, entry.getKey()), Entry::getValue));
     }
 
@@ -157,8 +155,7 @@ public class TagLoader<T> {
         return list;
     }
 
-    @Nullable
-    private static Registry.PendingTags<?> findTagsForRegistry(List<Registry.PendingTags<?>> tags, ResourceKey<? extends Registry<?>> registryKey) {
+    private static Registry.@Nullable PendingTags<?> findTagsForRegistry(List<Registry.PendingTags<?>> tags, ResourceKey<? extends Registry<?>> registryKey) {
         for (Registry.PendingTags<?> pendingTags : tags) {
             if (pendingTags.key() == registryKey) {
                 return pendingTags;
@@ -169,15 +166,15 @@ public class TagLoader<T> {
     }
 
     public interface ElementLookup<T> {
-        Optional<? extends T> get(ResourceLocation id, boolean required);
+        Optional<? extends T> get(Identifier id, boolean required);
 
         static <T> TagLoader.ElementLookup<? extends Holder<T>> fromFrozenRegistry(Registry<T> registry) {
-            return (resourceLocation, bl) -> registry.get(resourceLocation);
+            return (identifier, bl) -> registry.get(identifier);
         }
 
         static <T> TagLoader.ElementLookup<Holder<T>> fromWritableRegistry(WritableRegistry<T> registry) {
             HolderGetter<T> holderGetter = registry.createRegistrationLookup();
-            return (resourceLocation, bl) -> (bl ? holderGetter : registry).get(ResourceKey.create(registry.key(), resourceLocation));
+            return (identifier, bl) -> (bl ? holderGetter : registry).get(ResourceKey.create(registry.key(), identifier));
         }
     }
 
@@ -191,14 +188,14 @@ public class TagLoader<T> {
     public record LoadResult<T>(ResourceKey<? extends Registry<T>> key, Map<TagKey<T>, List<Holder<T>>> tags) {
     }
 
-    record SortingEntry(List<TagLoader.EntryWithSource> entries) implements DependencySorter.Entry<ResourceLocation> {
+    record SortingEntry(List<TagLoader.EntryWithSource> entries) implements DependencySorter.Entry<Identifier> {
         @Override
-        public void visitRequiredDependencies(Consumer<ResourceLocation> visitor) {
+        public void visitRequiredDependencies(Consumer<Identifier> visitor) {
             this.entries.forEach(entry -> entry.entry.visitRequiredDependencies(visitor));
         }
 
         @Override
-        public void visitOptionalDependencies(Consumer<ResourceLocation> visitor) {
+        public void visitOptionalDependencies(Consumer<Identifier> visitor) {
             this.entries.forEach(entry -> entry.entry.visitOptionalDependencies(visitor));
         }
     }

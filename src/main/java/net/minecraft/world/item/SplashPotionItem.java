@@ -8,8 +8,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractThrownPotion;
-import net.minecraft.world.entity.projectile.ThrownSplashPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.level.Level;
 
 public class SplashPotionItem extends ThrowablePotionItem {
@@ -38,8 +38,8 @@ public class SplashPotionItem extends ThrowablePotionItem {
     }
 
     @Override
-    protected AbstractThrownPotion createPotion(Level level, Position position, ItemStack stack) {
-        return new ThrownSplashPotion(level, position.x(), position.y(), position.z(), stack);
+    protected AbstractThrownPotion createPotion(Level level, Position pos, ItemStack stack) {
+        return new ThrownSplashPotion(level, pos.x(), pos.y(), pos.z(), stack);
     }
 }
 

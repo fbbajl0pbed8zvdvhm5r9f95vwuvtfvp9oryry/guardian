@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.server.level.ServerLevel;
@@ -13,14 +14,23 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class TemptingSensor extends Sensor<PathfinderMob> {
     private static final TargetingConditions TEMPT_TARGETING = TargetingConditions.forNonCombat().ignoreLineOfSight();
-    private final Predicate<ItemStack> temptations;
+    private final BiPredicate<PathfinderMob, ItemStack> temptations;
 
     public TemptingSensor(Predicate<ItemStack> temptations) {
+        this((pathfinderMob, itemStack) -> temptations.test(itemStack));
+    }
+
+    public static TemptingSensor forAnimal() {
+        return new TemptingSensor((pathfinderMob, itemStack) -> pathfinderMob instanceof Animal animal ? animal.isFood(itemStack) : false);
+    }
+
+    private TemptingSensor(BiPredicate<PathfinderMob, ItemStack> temptations) {
         this.temptations = temptations;
     }
 
@@ -31,7 +41,7 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
             .stream()
             .filter(EntitySelector.NO_SPECTATORS)
             .filter(serverPlayer -> targetingConditions.test(serverLevel, pathfinderMob, serverPlayer))
-            .filter(this::playerHoldingTemptation)
+            .filter(serverPlayer -> this.playerHoldingTemptation(pathfinderMob, serverPlayer))
             .filter(serverPlayer -> !pathfinderMob.hasPassenger(serverPlayer))
             .sorted(Comparator.comparingDouble(pathfinderMob::distanceToSqr))
             .collect(Collectors.toList());
@@ -43,12 +53,12 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
         }
     }
 
-    private boolean playerHoldingTemptation(Player player) {
-        return this.isTemptation(player.getMainHandItem()) || this.isTemptation(player.getOffhandItem());
+    private boolean playerHoldingTemptation(PathfinderMob mob, Player player) {
+        return this.isTemptation(mob, player.getMainHandItem()) || this.isTemptation(mob, player.getOffhandItem());
     }
 
-    private boolean isTemptation(ItemStack stack) {
-        return this.temptations.test(stack);
+    private boolean isTemptation(PathfinderMob mob, ItemStack item) {
+        return this.temptations.test(mob, item);
     }
 
     @Override

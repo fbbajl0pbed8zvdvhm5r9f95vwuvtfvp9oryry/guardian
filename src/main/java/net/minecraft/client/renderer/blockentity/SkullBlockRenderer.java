@@ -4,26 +4,26 @@ import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
-import net.minecraft.client.model.PiglinHeadModel;
-import net.minecraft.client.model.SkullModel;
-import net.minecraft.client.model.SkullModelBase;
-import net.minecraft.client.model.dragon.DragonHeadModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.skull.DragonHeadModel;
+import net.minecraft.client.model.object.skull.PiglinHeadModel;
+import net.minecraft.client.model.object.skull.SkullModel;
+import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.SkullBlockRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
@@ -32,23 +32,23 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity, SkullBlockRenderState> {
     private final Function<SkullBlock.Type, SkullModelBase> modelByType;
-    private static final Map<SkullBlock.Type, ResourceLocation> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), skinByType -> {
-        skinByType.put(SkullBlock.Types.SKELETON, ResourceLocation.withDefaultNamespace("textures/entity/skeleton/skeleton.png"));
-        skinByType.put(SkullBlock.Types.WITHER_SKELETON, ResourceLocation.withDefaultNamespace("textures/entity/skeleton/wither_skeleton.png"));
-        skinByType.put(SkullBlock.Types.ZOMBIE, ResourceLocation.withDefaultNamespace("textures/entity/zombie/zombie.png"));
-        skinByType.put(SkullBlock.Types.CREEPER, ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper.png"));
-        skinByType.put(SkullBlock.Types.DRAGON, ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon.png"));
-        skinByType.put(SkullBlock.Types.PIGLIN, ResourceLocation.withDefaultNamespace("textures/entity/piglin/piglin.png"));
+    private static final Map<SkullBlock.Type, Identifier> SKIN_BY_TYPE = Util.make(Maps.newHashMap(), skinByType -> {
+        skinByType.put(SkullBlock.Types.SKELETON, Identifier.withDefaultNamespace("textures/entity/skeleton/skeleton.png"));
+        skinByType.put(SkullBlock.Types.WITHER_SKELETON, Identifier.withDefaultNamespace("textures/entity/skeleton/wither_skeleton.png"));
+        skinByType.put(SkullBlock.Types.ZOMBIE, Identifier.withDefaultNamespace("textures/entity/zombie/zombie.png"));
+        skinByType.put(SkullBlock.Types.CREEPER, Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png"));
+        skinByType.put(SkullBlock.Types.DRAGON, Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon.png"));
+        skinByType.put(SkullBlock.Types.PIGLIN, Identifier.withDefaultNamespace("textures/entity/piglin/piglin.png"));
         skinByType.put(SkullBlock.Types.PLAYER, DefaultPlayerSkin.getDefaultTexture());
     });
     private final PlayerSkinRenderCache playerSkinRenderCache;
 
-    @Nullable
-    public static SkullModelBase createModel(EntityModelSet modelSet, SkullBlock.Type type) {
+    public static @Nullable SkullModelBase createModel(EntityModelSet modelSet, SkullBlock.Type type) {
         if (type instanceof SkullBlock.Types types) {
             return switch (types) {
                 case SKELETON -> new SkullModel(modelSet.bakeLayer(ModelLayers.SKELETON_SKULL));
@@ -79,7 +79,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
         SkullBlockRenderState skullBlockRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(skullBlockEntity, skullBlockRenderState, f, vec3, crumblingOverlay);
         skullBlockRenderState.animationProgress = skullBlockEntity.getAnimation(f);
@@ -112,15 +112,15 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
 
     public static void submitSkull(
         @Nullable Direction direction,
-        float yRot,
-        float animationPos,
+        float rotation,
+        float animationProgress,
         PoseStack poseStack,
         SubmitNodeCollector nodeCollector,
         int packedLight,
         SkullModelBase model,
         RenderType renderType,
         int outlineColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
         poseStack.pushPose();
         if (direction == null) {
@@ -132,29 +132,29 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         SkullModelBase.State state = new SkullModelBase.State();
-        state.animationPos = animationPos;
-        state.yRot = yRot;
-        nodeCollector.submitModel(model, state, poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, outlineColor, crumblingOverlay);
+        state.animationPos = animationProgress;
+        state.yRot = rotation;
+        nodeCollector.submitModel(model, state, poseStack, renderType, packedLight, OverlayTexture.NO_OVERLAY, outlineColor, breakProgress);
         poseStack.popPose();
     }
 
-    private RenderType resolveSkullRenderType(SkullBlock.Type type, SkullBlockEntity blockEntity) {
-        if (type == SkullBlock.Types.PLAYER) {
+    private RenderType resolveSkullRenderType(SkullBlock.Type skullType, SkullBlockEntity blockEntity) {
+        if (skullType == SkullBlock.Types.PLAYER) {
             ResolvableProfile resolvableProfile = blockEntity.getOwnerProfile();
             if (resolvableProfile != null) {
                 return this.playerSkinRenderCache.getOrDefault(resolvableProfile).renderType();
             }
         }
 
-        return getSkullRenderType(type, null);
+        return getSkullRenderType(skullType, null);
     }
 
-    public static RenderType getSkullRenderType(SkullBlock.Type type, @Nullable ResourceLocation textureLocation) {
-        return RenderType.entityCutoutNoCullZOffset(textureLocation != null ? textureLocation : SKIN_BY_TYPE.get(type));
+    public static RenderType getSkullRenderType(SkullBlock.Type skullType, @Nullable Identifier texture) {
+        return RenderTypes.entityCutoutNoCullZOffset(texture != null ? texture : SKIN_BY_TYPE.get(skullType));
     }
 
-    public static RenderType getPlayerSkinRenderType(ResourceLocation textureLocation) {
-        return RenderType.entityTranslucent(textureLocation);
+    public static RenderType getPlayerSkinRenderType(Identifier texture) {
+        return RenderTypes.entityTranslucent(texture);
     }
 }
 

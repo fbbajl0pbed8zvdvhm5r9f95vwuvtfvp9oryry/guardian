@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.Level;
 
 public class SecondaryPoiSensor extends Sensor<Villager> {
@@ -20,9 +20,9 @@ public class SecondaryPoiSensor extends Sensor<Villager> {
         super(40);
     }
 
-    protected void doTick(ServerLevel level, Villager entity) {
-        ResourceKey<Level> resourceKey = level.dimension();
-        BlockPos blockPos = entity.blockPosition();
+    protected void doTick(ServerLevel serverLevel, Villager villager) {
+        ResourceKey<Level> resourceKey = serverLevel.dimension();
+        BlockPos blockPos = villager.blockPosition();
         List<GlobalPos> list = Lists.newArrayList();
         int i = 4;
 
@@ -30,14 +30,14 @@ public class SecondaryPoiSensor extends Sensor<Villager> {
             for (int k = -2; k <= 2; k++) {
                 for (int l = -4; l <= 4; l++) {
                     BlockPos blockPos2 = blockPos.offset(j, k, l);
-                    if (entity.getVillagerData().profession().value().secondaryPoi().contains(level.getBlockState(blockPos2).getBlock())) {
+                    if (villager.getVillagerData().profession().value().secondaryPoi().contains(serverLevel.getBlockState(blockPos2).getBlock())) {
                         list.add(GlobalPos.of(resourceKey, blockPos2));
                     }
                 }
             }
         }
 
-        Brain<?> brain = entity.getBrain();
+        Brain<?> brain = villager.getBrain();
         if (!list.isEmpty()) {
             brain.setMemory(MemoryModuleType.SECONDARY_JOB_SITE, list);
         } else {

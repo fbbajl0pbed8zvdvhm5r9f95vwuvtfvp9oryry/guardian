@@ -1,7 +1,6 @@
 package net.minecraft.world.effect;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -11,6 +10,7 @@ import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public final class MobEffectUtil {
     public static Component formatDuration(MobEffectInstance effect, float durationFactor, float ticksPerSecond) {
@@ -41,7 +41,15 @@ public final class MobEffectUtil {
     }
 
     public static boolean hasWaterBreathing(LivingEntity entity) {
-        return entity.hasEffect(MobEffects.WATER_BREATHING) || entity.hasEffect(MobEffects.CONDUIT_POWER);
+        return entity.hasEffect(MobEffects.WATER_BREATHING)
+            || entity.hasEffect(MobEffects.CONDUIT_POWER)
+            || entity.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
+    }
+
+    public static boolean shouldEffectsRefillAirsupply(LivingEntity entity) {
+        return !entity.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS)
+            || entity.hasEffect(MobEffects.WATER_BREATHING)
+            || entity.hasEffect(MobEffects.CONDUIT_POWER);
     }
 
     public static List<ServerPlayer> addEffectToPlayersAround(

@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Arrays;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -16,6 +15,7 @@ import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LightEngine<M extends DataLayerStorageMap<M>, S extends LayerLightSectionStorage<M>> implements LayerLightEventListener {
     public static final int MAX_LEVEL = 15;
@@ -84,8 +84,7 @@ public abstract class LightEngine<M extends DataLayerStorageMap<M>, S extends La
         return Shapes.faceShapeOccludes(voxelShape, voxelShape2);
     }
 
-    @Nullable
-    protected LightChunk getChunk(int x, int z) {
+    protected @Nullable LightChunk getChunk(int x, int z) {
         long l = ChunkPos.asLong(x, z);
 
         for (int i = 0; i < 2; i++) {
@@ -199,9 +198,8 @@ public abstract class LightEngine<M extends DataLayerStorageMap<M>, S extends La
         return this.storage.hasInconsistencies() || !this.blockNodesToCheck.isEmpty() || !this.decreaseQueue.isEmpty() || !this.increaseQueue.isEmpty();
     }
 
-    @Nullable
     @Override
-    public DataLayer getDataLayerData(SectionPos sectionPos) {
+    public @Nullable DataLayer getDataLayerData(SectionPos sectionPos) {
         return this.storage.getDataLayerData(sectionPos.asLong());
     }
 

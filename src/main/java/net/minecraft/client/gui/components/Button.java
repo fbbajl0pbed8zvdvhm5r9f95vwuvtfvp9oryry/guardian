@@ -1,16 +1,17 @@
 package net.minecraft.client.gui.components;
 
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class Button extends AbstractButton {
+public abstract class Button extends AbstractButton {
     public static final int SMALL_WIDTH = 120;
     public static final int DEFAULT_WIDTH = 150;
     public static final int BIG_WIDTH = 200;
@@ -49,8 +50,7 @@ public class Button extends AbstractButton {
     public static class Builder {
         private final Component message;
         private final Button.OnPress onPress;
-        @Nullable
-        private Tooltip tooltip;
+        private @Nullable Tooltip tooltip;
         private int x;
         private int y;
         private int width = 150;
@@ -94,7 +94,7 @@ public class Button extends AbstractButton {
         }
 
         public Button build() {
-            Button button = new Button(this.x, this.y, this.width, this.height, this.message, this.onPress, this.createNarration);
+            Button button = new Button.Plain(this.x, this.y, this.width, this.height, this.message, this.onPress, this.createNarration);
             button.setTooltip(this.tooltip);
             return button;
         }
@@ -108,6 +108,19 @@ public class Button extends AbstractButton {
     @Environment(EnvType.CLIENT)
     public interface OnPress {
         void onPress(Button button);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Plain extends Button {
+        protected Plain(int i, int j, int k, int l, Component component, Button.OnPress onPress, Button.CreateNarration createNarration) {
+            super(i, j, k, l, component, onPress, createNarration);
+        }
+
+        @Override
+        protected void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+            this.renderDefaultSprite(guiGraphics);
+            this.renderDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        }
     }
 }
 

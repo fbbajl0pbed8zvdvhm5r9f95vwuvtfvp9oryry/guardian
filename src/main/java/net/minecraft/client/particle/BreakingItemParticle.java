@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Items;
 public class BreakingItemParticle extends SingleQuadParticle {
     private final float uo;
     private final float vo;
+    private final SingleQuadParticle.Layer layer;
 
     BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
         this(clientLevel, d, e, f, textureAtlasSprite);
@@ -30,17 +32,15 @@ public class BreakingItemParticle extends SingleQuadParticle {
         this.zd += i;
     }
 
-    @Override
-    public SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.TERRAIN;
-    }
-
     protected BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
         super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.gravity = 1.0F;
         this.quadSize /= 2.0F;
         this.uo = this.random.nextFloat() * 3.0F;
         this.vo = this.random.nextFloat() * 3.0F;
+        this.layer = textureAtlasSprite.atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)
+            ? SingleQuadParticle.Layer.TERRAIN
+            : SingleQuadParticle.Layer.ITEMS;
     }
 
     @Override
@@ -61,6 +61,11 @@ public class BreakingItemParticle extends SingleQuadParticle {
     @Override
     protected float getV1() {
         return this.sprite.getV((this.vo + 1.0F) / 4.0F);
+    }
+
+    @Override
+    public SingleQuadParticle.Layer getLayer() {
+        return this.layer;
     }
 
     @Environment(EnvType.CLIENT)
@@ -87,7 +92,7 @@ public class BreakingItemParticle extends SingleQuadParticle {
         protected TextureAtlasSprite getSprite(ItemStack stack, ClientLevel level, RandomSource random) {
             Minecraft.getInstance().getItemModelResolver().updateForTopItem(this.scratchRenderState, stack, ItemDisplayContext.GROUND, level, null, 0);
             TextureAtlasSprite textureAtlasSprite = this.scratchRenderState.pickParticleIcon(random);
-            return textureAtlasSprite != null ? textureAtlasSprite : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).missingSprite();
+            return textureAtlasSprite != null ? textureAtlasSprite : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ITEMS).missingSprite();
         }
     }
 

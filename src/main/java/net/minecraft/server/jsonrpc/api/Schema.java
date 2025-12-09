@@ -1,141 +1,214 @@
 package net.minecraft.server.jsonrpc.api;
 
+import com.mojang.datafixers.kinds.App;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.Map.Entry;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.jsonrpc.methods.BanlistService;
+import net.minecraft.server.jsonrpc.methods.DiscoveryService;
 import net.minecraft.server.jsonrpc.methods.GameRulesService;
+import net.minecraft.server.jsonrpc.methods.IpBanlistService;
+import net.minecraft.server.jsonrpc.methods.Message;
+import net.minecraft.server.jsonrpc.methods.OperatorService;
+import net.minecraft.server.jsonrpc.methods.PlayerService;
+import net.minecraft.server.jsonrpc.methods.ServerStateService;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.gamerules.GameRuleType;
 
-public record Schema(
-    Optional<URI> reference, Optional<String> type, Optional<Schema> items, Optional<Map<String, Schema>> properties, Optional<List<String>> enumValues
+public record Schema<T>(
+    Optional<URI> reference, List<String> type, Optional<Schema<?>> items, Map<String, Schema<?>> properties, List<String> enumValues, Codec<T> codec
 ) {
-    public static final Codec<Schema> CODEC = Codec.recursive(
-        "Schema",
-        codec -> RecordCodecBuilder.create(
-            instance -> instance.group(
-                    ReferenceUtil.REFERENCE_CODEC.optionalFieldOf("$ref").forGetter(Schema::reference),
-                    Codec.STRING.optionalFieldOf("type").forGetter(Schema::type),
-                    codec.optionalFieldOf("items").forGetter(Schema::items),
-                    Codec.unboundedMap(Codec.STRING, codec).optionalFieldOf("properties").forGetter(Schema::properties),
-                    Codec.STRING.listOf().optionalFieldOf("enum").forGetter(Schema::enumValues)
-                )
-                .apply(instance, Schema::new)
+    public static final Codec<? extends Schema<?>> CODEC = Codec.recursive(
+            "Schema",
+            codec -> RecordCodecBuilder.create(
+                instance -> instance.group(
+                        (App<Mu<? extends Schema<?>>, Optional<URI>>)ReferenceUtil.REFERENCE_CODEC.optionalFieldOf("$ref").forGetter(Schema::reference),
+                        (App<Mu<? extends Schema<?>>, List<String>>)ExtraCodecs.compactListCodec(Codec.STRING)
+                            .optionalFieldOf("type", List.of())
+                            .forGetter(Schema::type),
+                        (App<Mu<? extends Schema<?>>, Optional<? extends Schema<?>>>)codec.optionalFieldOf("items").forGetter(Schema::items),
+                        (App<Mu<? extends Schema<?>>, Map<String, ? extends Schema<?>>>)Codec.unboundedMap(Codec.STRING, codec)
+                            .optionalFieldOf("properties", Map.of())
+                            .forGetter(Schema::properties),
+                        (App<Mu<? extends Schema<?>>, List<String>>)Codec.STRING.listOf().optionalFieldOf("enum", List.of()).forGetter(Schema::enumValues)
+                    )
+                    .apply(instance, (optional, list, optional2, map, list2) -> null)
+            )
         )
+        .validate(schema -> schema == null ? DataResult.error(() -> "Should not deserialize schema") : DataResult.success(schema));
+    private static final List<SchemaComponent<?>> SCHEMA_REGISTRY = new ArrayList<>();
+    public static final Schema<Boolean> BOOL_SCHEMA = ofType("boolean", Codec.BOOL);
+    public static final Schema<Integer> INT_SCHEMA = ofType("integer", Codec.INT);
+    public static final Schema<Either<Boolean, Integer>> BOOL_OR_INT_SCHEMA = ofTypes(List.of("boolean", "integer"), Codec.either(Codec.BOOL, Codec.INT));
+    public static final Schema<Float> NUMBER_SCHEMA = ofType("number", Codec.FLOAT);
+    public static final Schema<String> STRING_SCHEMA = ofType("string", Codec.STRING);
+    public static final Schema<UUID> UUID_SCHEMA = ofType("string", UUIDUtil.CODEC);
+    public static final Schema<DiscoveryService.DiscoverResponse> DISCOVERY_SCHEMA = ofType("string", DiscoveryService.DiscoverResponse.CODEC.codec());
+    public static final SchemaComponent<Difficulty> DIFFICULTY_SCHEMA = registerSchema("difficulty", ofEnum(Difficulty::values, Difficulty.CODEC));
+    public static final SchemaComponent<GameType> GAME_TYPE_SCHEMA = registerSchema("game_type", ofEnum(GameType::values, GameType.CODEC));
+    public static final Schema<PermissionLevel> PERMISSION_LEVEL_SCHEMA = ofType("integer", PermissionLevel.INT_CODEC);
+    public static final SchemaComponent<PlayerDto> PLAYER_SCHEMA = registerSchema(
+        "player", record(PlayerDto.CODEC.codec()).withField("id", UUID_SCHEMA).withField("name", STRING_SCHEMA)
     );
-    private static final List<SchemaComponent> SCHEMA_REGISTRY = new ArrayList<>();
-    public static final Schema BOOL_SCHEMA = ofType("boolean");
-    public static final Schema INT_SCHEMA = ofType("integer");
-    public static final Schema NUMBER_SCHEMA = ofType("number");
-    public static final Schema STRING_SCHEMA = ofType("string");
-    public static final Schema UUID_SCHEMA = STRING_SCHEMA;
-    public static final SchemaComponent DIFFICULTY_SCHEMA = registerSchema("difficulty", ofEnum(Difficulty::values));
-    public static final SchemaComponent GAME_TYPE_SCHEMA = registerSchema("game_type", ofEnum(GameType::values));
-    public static final SchemaComponent PLAYER_SCHEMA = registerSchema("player", record().withField("id", UUID_SCHEMA).withField("name", STRING_SCHEMA));
-    public static final SchemaComponent VERSION_SCHEMA = registerSchema("version", record().withField("name", STRING_SCHEMA).withField("protocol", INT_SCHEMA));
-    public static final SchemaComponent SERVER_STATE_SCHEMA = registerSchema(
+    public static final SchemaComponent<DiscoveryService.DiscoverInfo> VERSION_SCHEMA = registerSchema(
+        "version", record(DiscoveryService.DiscoverInfo.CODEC.codec()).withField("name", STRING_SCHEMA).withField("protocol", INT_SCHEMA)
+    );
+    public static final SchemaComponent<ServerStateService.ServerState> SERVER_STATE_SCHEMA = registerSchema(
         "server_state",
-        record().withField("started", BOOL_SCHEMA).withField("players", PLAYER_SCHEMA.asRef().asArray()).withField("version", VERSION_SCHEMA.asRef())
+        record(ServerStateService.ServerState.CODEC)
+            .withField("started", BOOL_SCHEMA)
+            .withField("players", PLAYER_SCHEMA.asRef().asArray())
+            .withField("version", VERSION_SCHEMA.asRef())
     );
-    public static final Schema RULE_TYPE_SCHEMA = ofEnum(GameRulesService.RuleType::values);
-    public static final SchemaComponent TYPED_GAME_RULE_SCHEMA = registerSchema(
-        "typed_game_rule", record().withField("key", STRING_SCHEMA).withField("value", STRING_SCHEMA).withField("type", RULE_TYPE_SCHEMA)
+    public static final Schema<GameRuleType> RULE_TYPE_SCHEMA = ofEnum(GameRuleType::values);
+    public static final SchemaComponent<GameRulesService.GameRuleUpdate<?>> TYPED_GAME_RULE_SCHEMA = registerSchema(
+        "typed_game_rule",
+        record(GameRulesService.GameRuleUpdate.TYPED_CODEC)
+            .withField("key", STRING_SCHEMA)
+            .withField("value", BOOL_OR_INT_SCHEMA)
+            .withField("type", RULE_TYPE_SCHEMA)
     );
-    public static final SchemaComponent UNTYPED_GAME_RULE_SCHEMA = registerSchema(
-        "untyped_game_rule", record().withField("key", STRING_SCHEMA).withField("value", STRING_SCHEMA)
+    public static final SchemaComponent<GameRulesService.GameRuleUpdate<?>> UNTYPED_GAME_RULE_SCHEMA = registerSchema(
+        "untyped_game_rule", record(GameRulesService.GameRuleUpdate.CODEC).withField("key", STRING_SCHEMA).withField("value", BOOL_OR_INT_SCHEMA)
     );
-    public static final SchemaComponent MESSAGE_SCHEMA = registerSchema(
+    public static final SchemaComponent<Message> MESSAGE_SCHEMA = registerSchema(
         "message",
-        record().withField("literal", STRING_SCHEMA).withField("translatable", STRING_SCHEMA).withField("translatableParams", STRING_SCHEMA.asArray())
+        record(Message.CODEC)
+            .withField("literal", STRING_SCHEMA)
+            .withField("translatable", STRING_SCHEMA)
+            .withField("translatableParams", STRING_SCHEMA.asArray())
     );
-    public static final SchemaComponent SYSTEM_MESSAGE_SCHEMA = registerSchema(
+    public static final SchemaComponent<ServerStateService.SystemMessage> SYSTEM_MESSAGE_SCHEMA = registerSchema(
         "system_message",
-        record().withField("message", MESSAGE_SCHEMA.asRef()).withField("overlay", BOOL_SCHEMA).withField("receivingPlayers", PLAYER_SCHEMA.asRef().asArray())
+        record(ServerStateService.SystemMessage.CODEC)
+            .withField("message", MESSAGE_SCHEMA.asRef())
+            .withField("overlay", BOOL_SCHEMA)
+            .withField("receivingPlayers", PLAYER_SCHEMA.asRef().asArray())
     );
-    public static final SchemaComponent KICK_PLAYER_SCHEMA = registerSchema(
-        "kick_player", record().withField("message", MESSAGE_SCHEMA.asRef()).withField("player", PLAYER_SCHEMA.asRef())
+    public static final SchemaComponent<PlayerService.KickDto> KICK_PLAYER_SCHEMA = registerSchema(
+        "kick_player", record(PlayerService.KickDto.CODEC.codec()).withField("message", MESSAGE_SCHEMA.asRef()).withField("player", PLAYER_SCHEMA.asRef())
     );
-    public static final SchemaComponent OPERATOR_SCHEMA = registerSchema(
-        "operator", record().withField("player", PLAYER_SCHEMA.asRef()).withField("bypassesPlayerLimit", BOOL_SCHEMA).withField("permissionLevel", INT_SCHEMA)
+    public static final SchemaComponent<OperatorService.OperatorDto> OPERATOR_SCHEMA = registerSchema(
+        "operator",
+        record(OperatorService.OperatorDto.CODEC.codec())
+            .withField("player", PLAYER_SCHEMA.asRef())
+            .withField("bypassesPlayerLimit", BOOL_SCHEMA)
+            .withField("permissionLevel", INT_SCHEMA)
     );
-    public static final SchemaComponent INCOMING_IP_BAN_SCHEMA = registerSchema(
+    public static final SchemaComponent<IpBanlistService.IncomingIpBanDto> INCOMING_IP_BAN_SCHEMA = registerSchema(
         "incoming_ip_ban",
-        record()
+        record(IpBanlistService.IncomingIpBanDto.CODEC.codec())
             .withField("player", PLAYER_SCHEMA.asRef())
             .withField("ip", STRING_SCHEMA)
             .withField("reason", STRING_SCHEMA)
             .withField("source", STRING_SCHEMA)
             .withField("expires", STRING_SCHEMA)
     );
-    public static final SchemaComponent IP_BAN_SCHEMA = registerSchema(
+    public static final SchemaComponent<IpBanlistService.IpBanDto> IP_BAN_SCHEMA = registerSchema(
         "ip_ban",
-        record().withField("ip", STRING_SCHEMA).withField("reason", STRING_SCHEMA).withField("source", STRING_SCHEMA).withField("expires", STRING_SCHEMA)
+        record(IpBanlistService.IpBanDto.CODEC.codec())
+            .withField("ip", STRING_SCHEMA)
+            .withField("reason", STRING_SCHEMA)
+            .withField("source", STRING_SCHEMA)
+            .withField("expires", STRING_SCHEMA)
     );
-    public static final SchemaComponent PLAYER_BAN_SCHEMA = registerSchema(
+    public static final SchemaComponent<BanlistService.UserBanDto> PLAYER_BAN_SCHEMA = registerSchema(
         "user_ban",
-        record()
+        record(BanlistService.UserBanDto.CODEC.codec())
             .withField("player", PLAYER_SCHEMA.asRef())
             .withField("reason", STRING_SCHEMA)
             .withField("source", STRING_SCHEMA)
             .withField("expires", STRING_SCHEMA)
     );
 
-    private static SchemaComponent registerSchema(String name, Schema schema) {
-        SchemaComponent schemaComponent = new SchemaComponent(name, ReferenceUtil.createLocalReference(name), schema);
+    public static <T> Codec<Schema<T>> typedCodec() {
+        return (Codec<Schema<T>>)CODEC;
+    }
+
+    public Schema<T> info() {
+        return new Schema<>(
+            this.reference,
+            this.type,
+            this.items.map(Schema::info),
+            this.properties.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> entry.getValue().info())),
+            this.enumValues,
+            this.codec
+        );
+    }
+
+    private static <T> SchemaComponent<T> registerSchema(String name, Schema<T> schema) {
+        SchemaComponent<T> schemaComponent = new SchemaComponent<>(name, ReferenceUtil.createLocalReference(name), schema);
         SCHEMA_REGISTRY.add(schemaComponent);
         return schemaComponent;
     }
 
-    public static List<SchemaComponent> getSchemaRegistry() {
+    public static List<SchemaComponent<?>> getSchemaRegistry() {
         return SCHEMA_REGISTRY;
     }
 
-    public static Schema ofRef(URI reference) {
-        return new Schema(Optional.of(reference), Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+    public static <T> Schema<T> ofRef(URI reference, Codec<T> codec) {
+        return new Schema<>(Optional.of(reference), List.of(), Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    public static Schema ofType(String type) {
-        return new Schema(Optional.empty(), Optional.of(type), Optional.empty(), Optional.empty(), Optional.empty());
+    public static <T> Schema<T> ofType(String type, Codec<T> codec) {
+        return ofTypes(List.of(type), codec);
     }
 
-    public static <E extends Enum<E> & StringRepresentable> Schema ofEnum(Supplier<E[]> enumValues) {
+    public static <T> Schema<T> ofTypes(List<String> types, Codec<T> codec) {
+        return new Schema<>(Optional.empty(), types, Optional.empty(), Map.of(), List.of(), codec);
+    }
+
+    public static <E extends Enum<E> & StringRepresentable> Schema<E> ofEnum(Supplier<E[]> enumValues) {
+        return ofEnum(enumValues, StringRepresentable.fromEnum(enumValues));
+    }
+
+    public static <E extends Enum<E> & StringRepresentable> Schema<E> ofEnum(Supplier<E[]> enumValues, Codec<E> codec) {
         List<String> list = Stream.<Enum>of((Enum[])enumValues.get()).map(object -> ((StringRepresentable)object).getSerializedName()).toList();
-        return ofEnum(list);
+        return ofEnum(list, codec);
     }
 
-    public static Schema ofEnum(List<String> values) {
-        return new Schema(Optional.empty(), Optional.of("string"), Optional.empty(), Optional.empty(), Optional.of(values));
+    public static <T> Schema<T> ofEnum(List<String> enumValues, Codec<T> codec) {
+        return new Schema<>(Optional.empty(), List.of("string"), Optional.empty(), Map.of(), enumValues, codec);
     }
 
-    public static Schema arrayOf(Schema schema) {
-        return new Schema(Optional.empty(), Optional.of("array"), Optional.of(schema), Optional.empty(), Optional.empty());
+    public static <T> Schema<List<T>> arrayOf(Schema<?> schema, Codec<T> codec) {
+        return new Schema<>(Optional.empty(), List.of("array"), Optional.of(schema), Map.of(), List.of(), codec.listOf());
     }
 
-    public static Schema record() {
-        return new Schema(Optional.empty(), Optional.of("object"), Optional.empty(), Optional.empty(), Optional.empty());
+    public static <T> Schema<T> record(Codec<T> codec) {
+        return new Schema<>(Optional.empty(), List.of("object"), Optional.empty(), Map.of(), List.of(), codec);
     }
 
-    public static Schema record(Map<String, Schema> fields) {
-        return new Schema(Optional.empty(), Optional.of("object"), Optional.empty(), Optional.of(fields), Optional.empty());
+    private static <T> Schema<T> record(Map<String, Schema<?>> properties, Codec<T> codec) {
+        return new Schema<>(Optional.empty(), List.of("object"), Optional.empty(), properties, List.of(), codec);
     }
 
-    public Schema withField(String name, Schema schema) {
-        HashMap<String, Schema> hashMap = new HashMap<>();
-        this.properties.ifPresent(hashMap::putAll);
+    public Schema<T> withField(String name, Schema<?> schema) {
+        HashMap<String, Schema<?>> hashMap = new HashMap<>(this.properties);
         hashMap.put(name, schema);
-        return record(hashMap);
+        return record(hashMap, this.codec);
     }
 
-    public Schema asArray() {
-        return arrayOf(this);
+    public Schema<List<T>> asArray() {
+        return arrayOf(this, this.codec);
     }
 }
 

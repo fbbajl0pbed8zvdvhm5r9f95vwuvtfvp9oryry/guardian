@@ -43,6 +43,10 @@ public record PngInfo(int width, int height) {
     public static void validateHeader(ByteBuffer buffer) throws IOException {
         ByteOrder byteOrder = buffer.order();
         buffer.order(ByteOrder.BIG_ENDIAN);
+        if (buffer.limit() < 16) {
+            throw new IOException("PNG header missing");
+        }
+
         if (buffer.getLong(0) != -8552249625308161526L) {
             throw new IOException("Bad PNG Signature");
         }

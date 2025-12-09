@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.entity;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 public class HopperBlockEntity extends RandomizableContainerBlockEntity implements Hopper {
     public static final int MOVE_ITEM_SPEED = 8;
@@ -350,13 +350,11 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return stack;
     }
 
-    @Nullable
-    private static Container getAttachedContainer(Level level, BlockPos pos, HopperBlockEntity blockEntity) {
+    private static @Nullable Container getAttachedContainer(Level level, BlockPos pos, HopperBlockEntity blockEntity) {
         return getContainerAt(level, pos.relative(blockEntity.facing));
     }
 
-    @Nullable
-    private static Container getSourceContainer(Level level, Hopper hopper, BlockPos pos, BlockState state) {
+    private static @Nullable Container getSourceContainer(Level level, Hopper hopper, BlockPos pos, BlockState state) {
         return getContainerAt(level, pos, state, hopper.getLevelX(), hopper.getLevelY() + 1.0, hopper.getLevelZ());
     }
 
@@ -365,13 +363,11 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return level.getEntitiesOfClass(ItemEntity.class, aABB, EntitySelector.ENTITY_STILL_ALIVE);
     }
 
-    @Nullable
-    public static Container getContainerAt(Level level, BlockPos pos) {
+    public static @Nullable Container getContainerAt(Level level, BlockPos pos) {
         return getContainerAt(level, pos, level.getBlockState(pos), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
-    @Nullable
-    private static Container getContainerAt(Level level, BlockPos pos, BlockState state, double x, double y, double z) {
+    private static @Nullable Container getContainerAt(Level level, BlockPos pos, BlockState state, double x, double y, double z) {
         Container container = getBlockContainer(level, pos, state);
         if (container == null) {
             container = getEntityContainer(level, x, y, z);
@@ -380,8 +376,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return container;
     }
 
-    @Nullable
-    private static Container getBlockContainer(Level level, BlockPos pos, BlockState state) {
+    private static @Nullable Container getBlockContainer(Level level, BlockPos pos, BlockState state) {
         Block block = state.getBlock();
         if (block instanceof WorldlyContainerHolder) {
             return ((WorldlyContainerHolder)block).getContainer(state, level, pos);
@@ -398,8 +393,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         }
     }
 
-    @Nullable
-    private static Container getEntityContainer(Level level, double x, double y, double z) {
+    private static @Nullable Container getEntityContainer(Level level, double x, double y, double z) {
         List<Entity> list = level.getEntities(
             (Entity)null, new AABB(x - 0.5, y - 0.5, z - 0.5, x + 0.5, y + 0.5, z + 0.5), EntitySelector.CONTAINER_ENTITY_SELECTOR
         );

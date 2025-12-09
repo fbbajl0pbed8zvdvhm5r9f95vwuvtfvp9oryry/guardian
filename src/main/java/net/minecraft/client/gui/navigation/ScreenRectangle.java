@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.navigation;
 
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ScreenRectangle(ScreenPosition position, int width, int height) {
@@ -66,8 +66,7 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return (this.getBoundInDirection(axis.getPositive()) + this.getBoundInDirection(axis.getNegative())) / 2;
     }
 
-    @Nullable
-    public ScreenRectangle intersection(ScreenRectangle rectangle) {
+    public @Nullable ScreenRectangle intersection(ScreenRectangle rectangle) {
         int i = Math.max(this.left(), rectangle.left());
         int j = Math.max(this.top(), rectangle.top());
         int k = Math.min(this.right(), rectangle.right());
@@ -103,17 +102,17 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return x >= this.left() && x < this.right() && y >= this.top() && y < this.bottom();
     }
 
-    public ScreenRectangle transformAxisAligned(Matrix3x2f pos) {
-        Vector2f vector2f = pos.transformPosition(this.left(), this.top(), new Vector2f());
-        Vector2f vector2f2 = pos.transformPosition(this.right(), this.bottom(), new Vector2f());
+    public ScreenRectangle transformAxisAligned(Matrix3x2fc pose) {
+        Vector2f vector2f = pose.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f vector2f2 = pose.transformPosition(this.right(), this.bottom(), new Vector2f());
         return new ScreenRectangle(Mth.floor(vector2f.x), Mth.floor(vector2f.y), Mth.floor(vector2f2.x - vector2f.x), Mth.floor(vector2f2.y - vector2f.y));
     }
 
-    public ScreenRectangle transformMaxBounds(Matrix3x2f pos) {
-        Vector2f vector2f = pos.transformPosition(this.left(), this.top(), new Vector2f());
-        Vector2f vector2f2 = pos.transformPosition(this.right(), this.top(), new Vector2f());
-        Vector2f vector2f3 = pos.transformPosition(this.left(), this.bottom(), new Vector2f());
-        Vector2f vector2f4 = pos.transformPosition(this.right(), this.bottom(), new Vector2f());
+    public ScreenRectangle transformMaxBounds(Matrix3x2fc pose) {
+        Vector2f vector2f = pose.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f vector2f2 = pose.transformPosition(this.right(), this.top(), new Vector2f());
+        Vector2f vector2f3 = pose.transformPosition(this.left(), this.bottom(), new Vector2f());
+        Vector2f vector2f4 = pose.transformPosition(this.right(), this.bottom(), new Vector2f());
         float f = Math.min(Math.min(vector2f.x(), vector2f3.x()), Math.min(vector2f2.x(), vector2f4.x()));
         float g = Math.max(Math.max(vector2f.x(), vector2f3.x()), Math.max(vector2f2.x(), vector2f4.x()));
         float h = Math.min(Math.min(vector2f.y(), vector2f3.y()), Math.min(vector2f2.y(), vector2f4.y()));

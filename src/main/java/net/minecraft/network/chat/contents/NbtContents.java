@@ -10,7 +10,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.NbtOps;
@@ -25,6 +24,7 @@ import net.minecraft.network.chat.contents.data.DataSource;
 import net.minecraft.network.chat.contents.data.DataSources;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class NbtContents implements ComponentContents {
@@ -42,15 +42,14 @@ public class NbtContents implements ComponentContents {
     private final Optional<Component> separator;
     private final String nbtPathPattern;
     private final DataSource dataSource;
-    @Nullable
-    protected final NbtPathArgument.NbtPath compiledNbtPath;
+    protected final NbtPathArgument.@Nullable NbtPath compiledNbtPath;
 
     public NbtContents(String nbtPathPattern, boolean interpreting, Optional<Component> seperator, DataSource dataSource) {
         this(nbtPathPattern, compileNbtPath(nbtPathPattern), interpreting, seperator, dataSource);
     }
 
     private NbtContents(
-        String nbtPathPattern, @Nullable NbtPathArgument.NbtPath compiledNbtPath, boolean interpreting, Optional<Component> seperator, DataSource dataSource
+        String nbtPathPattern, NbtPathArgument.@Nullable NbtPath compiledNbtPath, boolean interpreting, Optional<Component> seperator, DataSource dataSource
     ) {
         this.nbtPathPattern = nbtPathPattern;
         this.compiledNbtPath = compiledNbtPath;
@@ -59,8 +58,7 @@ public class NbtContents implements ComponentContents {
         this.dataSource = dataSource;
     }
 
-    @Nullable
-    private static NbtPathArgument.NbtPath compileNbtPath(String nbtPathPattern) {
+    private static NbtPathArgument.@Nullable NbtPath compileNbtPath(String nbtPathPattern) {
         try {
             return new NbtPathArgument().parse(new StringReader(nbtPathPattern));
         } catch (CommandSyntaxException commandSyntaxException) {

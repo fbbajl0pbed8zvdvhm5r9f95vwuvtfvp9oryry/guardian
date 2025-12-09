@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 
 public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketListener> {
@@ -13,9 +13,9 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         ServerboundSetJigsawBlockPacket::write, ServerboundSetJigsawBlockPacket::new
     );
     private final BlockPos pos;
-    private final ResourceLocation name;
-    private final ResourceLocation target;
-    private final ResourceLocation pool;
+    private final Identifier name;
+    private final Identifier target;
+    private final Identifier pool;
     private final String finalState;
     private final JigsawBlockEntity.JointType joint;
     private final int selectionPriority;
@@ -23,9 +23,9 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
 
     public ServerboundSetJigsawBlockPacket(
         BlockPos pos,
-        ResourceLocation name,
-        ResourceLocation target,
-        ResourceLocation pool,
+        Identifier name,
+        Identifier target,
+        Identifier pool,
         String finalState,
         JigsawBlockEntity.JointType joint,
         int selectionPriority,
@@ -43,9 +43,9 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
 
     private ServerboundSetJigsawBlockPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
-        this.name = buffer.readResourceLocation();
-        this.target = buffer.readResourceLocation();
-        this.pool = buffer.readResourceLocation();
+        this.name = buffer.readIdentifier();
+        this.target = buffer.readIdentifier();
+        this.pool = buffer.readIdentifier();
         this.finalState = buffer.readUtf();
         this.joint = JigsawBlockEntity.JointType.CODEC.byName(buffer.readUtf(), JigsawBlockEntity.JointType.ALIGNED);
         this.selectionPriority = buffer.readVarInt();
@@ -57,9 +57,9 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
      */
     private void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
-        buffer.writeResourceLocation(this.name);
-        buffer.writeResourceLocation(this.target);
-        buffer.writeResourceLocation(this.pool);
+        buffer.writeIdentifier(this.name);
+        buffer.writeIdentifier(this.target);
+        buffer.writeIdentifier(this.pool);
         buffer.writeUtf(this.finalState);
         buffer.writeUtf(this.joint.getSerializedName());
         buffer.writeVarInt(this.selectionPriority);
@@ -82,15 +82,15 @@ public class ServerboundSetJigsawBlockPacket implements Packet<ServerGamePacketL
         return this.pos;
     }
 
-    public ResourceLocation getName() {
+    public Identifier getName() {
         return this.name;
     }
 
-    public ResourceLocation getTarget() {
+    public Identifier getTarget() {
         return this.target;
     }
 
-    public ResourceLocation getPool() {
+    public Identifier getPool() {
         return this.pool;
     }
 

@@ -1,9 +1,9 @@
 package net.minecraft.network.protocol.login.custom;
 
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record DiscardedQueryPayload(ResourceLocation id) implements CustomQueryPayload {
+public record DiscardedQueryPayload(Identifier id) implements CustomQueryPayload {
     @Override
     public void write(FriendlyByteBuf buffer) {
     }

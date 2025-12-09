@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
     public static final MapCodec<MultifaceBlock> CODEC = simpleCodec(MultifaceBlock::new);
@@ -176,9 +176,8 @@ public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
         return !useContext.getItemInHand().is(this.asItem()) || hasAnyVacantFace(state);
     }
 
-    @Nullable
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
@@ -198,8 +197,7 @@ public class MultifaceBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    @Nullable
-    public BlockState getStateForPlacement(BlockState currentState, BlockGetter level, BlockPos pos, Direction lookingDirection) {
+    public @Nullable BlockState getStateForPlacement(BlockState currentState, BlockGetter level, BlockPos pos, Direction lookingDirection) {
         if (!this.isValidStateForPlacement(level, currentState, pos, lookingDirection)) {
             return null;
         }

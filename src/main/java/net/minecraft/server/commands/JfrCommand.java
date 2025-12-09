@@ -28,7 +28,7 @@ public class JfrCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("jfr")
-                .requires(Commands.hasPermission(4))
+                .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
                 .then(Commands.literal("start").executes(commandContext -> startJfr(commandContext.getSource())))
                 .then(Commands.literal("stop").executes(context -> stopJfr(context.getSource())))
         );

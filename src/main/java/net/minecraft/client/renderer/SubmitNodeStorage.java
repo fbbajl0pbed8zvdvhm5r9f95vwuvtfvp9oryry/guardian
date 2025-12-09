@@ -3,7 +3,6 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -13,9 +12,9 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -26,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SubmitNodeStorage implements SubmitNodeCollector {
@@ -33,11 +33,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     public SubmitNodeCollection order(int i) {
         return this.submitsPerOrder.computeIfAbsent(i, ix -> new SubmitNodeCollection(this));
-    }
-
-    @Override
-    public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
-        this.order(0).submitHitbox(poseStack, entityRenderState, hitboxesRenderState);
     }
 
     @Override
@@ -96,7 +91,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int tintColor,
         @Nullable TextureAtlasSprite sprite,
         int outlineColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.order(0).submitModel(model, renderState, poseStack, renderType, packedLight, packedOverlay, tintColor, sprite, outlineColor, crumblingOverlay);
     }
@@ -112,7 +107,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         boolean sheeted,
         boolean hasFoil,
         int tintColor,
-        ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int outlineColor
     ) {
         this.order(0)
@@ -193,10 +188,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Environment(EnvType.CLIENT)
-    public record HitboxSubmit(Matrix4f pose, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
-    }
-
-    @Environment(EnvType.CLIENT)
     public record ItemSubmit(
         PoseStack.Pose pose,
         ItemDisplayContext displayContext,
@@ -224,7 +215,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         boolean sheeted,
         boolean hasFoil,
         int tintedColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int outlineColor
     ) {
     }
@@ -239,7 +230,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int tintedColor,
         @Nullable TextureAtlasSprite sprite,
         int outlineColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
     }
 

@@ -7,7 +7,6 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -20,10 +19,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public interface BlockGetter extends LevelHeightAccessor {
-    @Nullable
-    BlockEntity getBlockEntity(BlockPos pos);
+    @Nullable BlockEntity getBlockEntity(BlockPos pos);
 
     default <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos pos, BlockEntityType<T> blockEntityType) {
         BlockEntity blockEntity = this.getBlockEntity(pos);
@@ -88,8 +87,7 @@ public interface BlockGetter extends LevelHeightAccessor {
         });
     }
 
-    @Nullable
-    default BlockHitResult clipWithInteractionOverride(Vec3 startVec, Vec3 endVec, BlockPos pos, VoxelShape shape, BlockState state) {
+    default @Nullable BlockHitResult clipWithInteractionOverride(Vec3 startVec, Vec3 endVec, BlockPos pos, VoxelShape shape, BlockState state) {
         BlockHitResult blockHitResult = shape.clip(startVec, endVec, pos);
         if (blockHitResult != null) {
             BlockHitResult blockHitResult2 = state.getInteractionShape(this, pos).clip(startVec, endVec, pos);
@@ -118,7 +116,7 @@ public interface BlockGetter extends LevelHeightAccessor {
         });
     }
 
-    static <T, C> T traverseBlocks(Vec3 from, Vec3 to, C context, BiFunction<C, BlockPos, T> tester, Function<C, T> onFail) {
+    static <T, C> T traverseBlocks(Vec3 from, Vec3 to, C context, BiFunction<C, BlockPos, @Nullable T> tester, Function<C, T> onFail) {
         if (from.equals(to)) {
             return onFail.apply(context);
         }

@@ -15,8 +15,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -62,23 +62,23 @@ public class ItemInput {
         DynamicOps<Tag> dynamicOps = levelRegistries.createSerializationContext(NbtOps.INSTANCE);
         return this.components.entrySet().stream().flatMap(entry -> {
             DataComponentType<?> dataComponentType = entry.getKey();
-            ResourceLocation resourceLocation = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
-            if (resourceLocation == null) {
+            Identifier identifier = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
+            if (identifier == null) {
                 return Stream.empty();
             } else {
                 Optional<?> optional = entry.getValue();
                 if (optional.isPresent()) {
                     TypedDataComponent<?> typedDataComponent = TypedDataComponent.createUnchecked(dataComponentType, optional.get());
-                    return typedDataComponent.encodeValue(dynamicOps).result().stream().map(tag -> resourceLocation.toString() + "=" + tag);
+                    return typedDataComponent.encodeValue(dynamicOps).result().stream().map(tag -> identifier.toString() + "=" + tag);
                 } else {
-                    return Stream.of("!" + resourceLocation.toString());
+                    return Stream.of("!" + identifier.toString());
                 }
             }
         }).collect(Collectors.joining(String.valueOf(',')));
     }
 
     private String getItemName() {
-        return this.item.unwrapKey().map(ResourceKey::location).orElseGet(() -> "unknown[" + this.item + "]").toString();
+        return this.item.unwrapKey().map(ResourceKey::identifier).orElseGet(() -> "unknown[" + this.item + "]").toString();
     }
 }
 

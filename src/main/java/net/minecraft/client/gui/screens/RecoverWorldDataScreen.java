@@ -5,7 +5,8 @@ import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.time.Instant;
-import javax.annotation.Nullable;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -25,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.CommonLinks;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -108,7 +110,7 @@ public class RecoverWorldDataScreen extends Screen {
         MutableComponent mutableComponent = Component.empty();
         Instant instant = level.getFileModificationTime(useFallback);
         MutableComponent mutableComponent2 = instant != null
-            ? Component.literal(WorldSelectionList.DATE_FORMAT.format(instant))
+            ? Component.literal(WorldSelectionList.DATE_FORMAT.format(ZonedDateTime.ofInstant(instant, ZoneId.systemDefault())))
             : Component.translatable("recover_world.state_entry.unknown");
         mutableComponent.append(Component.translatable("recover_world.state_entry", mutableComponent2.withStyle(ChatFormatting.GRAY)));
         if (exception == null) {
@@ -124,8 +126,7 @@ public class RecoverWorldDataScreen extends Screen {
         return mutableComponent;
     }
 
-    @Nullable
-    private Exception collectIssue(LevelStorageSource.LevelStorageAccess level, boolean useFallback) {
+    private @Nullable Exception collectIssue(LevelStorageSource.LevelStorageAccess level, boolean useFallback) {
         try {
             if (!useFallback) {
                 level.getSummary(level.getDataTag());

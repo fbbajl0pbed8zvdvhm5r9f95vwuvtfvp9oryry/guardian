@@ -9,10 +9,9 @@ import net.minecraft.world.item.ItemStack;
 @Environment(EnvType.CLIENT)
 public class HumanoidRenderState extends ArmedEntityRenderState {
     public float swimAmount;
-    public float attackTime;
     public float speedValue = 1.0F;
     public float maxCrossbowChargeDuration;
-    public int ticksUsingItem;
+    public float ticksUsingItem;
     public HumanoidArm attackArm = HumanoidArm.RIGHT;
     public InteractionHand useItemHand = InteractionHand.MAIN_HAND;
     public boolean isCrouching;
@@ -27,5 +26,10 @@ public class HumanoidRenderState extends ArmedEntityRenderState {
     public ItemStack chestEquipment = ItemStack.EMPTY;
     public ItemStack legsEquipment = ItemStack.EMPTY;
     public ItemStack feetEquipment = ItemStack.EMPTY;
+
+    @Override
+    public float ticksUsingItem(HumanoidArm arm) {
+        return this.isUsingItem && this.useItemHand == InteractionHand.MAIN_HAND == (arm == this.mainArm) ? this.ticksUsingItem : 0.0F;
+    }
 }
 

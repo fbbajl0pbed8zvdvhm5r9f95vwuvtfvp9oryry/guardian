@@ -13,7 +13,7 @@ import com.mojang.serialization.DynamicOps;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V1451_6 extends NamespacedSchema {
@@ -33,9 +33,9 @@ public class V1451_6 extends NamespacedSchema {
                             }
 
                             try {
-                                ResourceLocation resourceLocation = ResourceLocation.bySeparator(string.substring(0, i), '.');
-                                ResourceLocation resourceLocation2 = ResourceLocation.bySeparator(string.substring(i + 1), '.');
-                                return Pair.of(resourceLocation.toString(), resourceLocation2.toString());
+                                Identifier identifier = Identifier.bySeparator(string.substring(0, i), '.');
+                                Identifier identifier2 = Identifier.bySeparator(string.substring(i + 1), '.');
+                                return Pair.of(identifier.toString(), identifier2.toString());
                             } catch (Exception exception) {
                                 return Pair.of("_special", string);
                             }
@@ -142,8 +142,8 @@ public class V1451_6 extends NamespacedSchema {
     }
 
     public static String packNamespacedWithDot(String namespace) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(namespace);
-        return resourceLocation != null ? resourceLocation.getNamespace() + "." + resourceLocation.getPath() : namespace;
+        Identifier identifier = Identifier.tryParse(namespace);
+        return identifier != null ? identifier.getNamespace() + "." + identifier.getPath() : namespace;
     }
 }
 

@@ -441,7 +441,19 @@ public class BiomeDefaultFeatures {
 
     public static void commonSpawns(MobSpawnSettings.Builder builder, int skeletonWeight) {
         caveSpawns(builder);
-        monsters(builder, 95, 5, skeletonWeight, false);
+        monsters(builder, 95, 5, 0, skeletonWeight, false);
+    }
+
+    public static void commonSpawnWithZombieHorse(MobSpawnSettings.Builder builder) {
+        caveSpawns(builder);
+        monsters(builder, 90, 5, 5, 100, false);
+    }
+
+    public static void swampSpawns(MobSpawnSettings.Builder builder, int skeletonWeight) {
+        commonSpawns(builder, skeletonWeight);
+        builder.addSpawn(MobCategory.MONSTER, 1, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 1, 1));
+        builder.addSpawn(MobCategory.MONSTER, 30, new MobSpawnSettings.SpawnerData(EntityType.BOGGED, 4, 4));
+        builder.addSpawn(MobCategory.CREATURE, 10, new MobSpawnSettings.SpawnerData(EntityType.FROG, 2, 5));
     }
 
     public static void oceanSpawns(MobSpawnSettings.Builder builder, int squidWeight, int squidMaxCount, int codWeight) {
@@ -463,14 +475,14 @@ public class BiomeDefaultFeatures {
         farmAnimals(builder);
         builder.addSpawn(MobCategory.CREATURE, 5, new MobSpawnSettings.SpawnerData(EntityType.HORSE, 2, 6));
         builder.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.DONKEY, 1, 3));
-        commonSpawns(builder);
+        commonSpawnWithZombieHorse(builder);
     }
 
-    public static void snowySpawns(MobSpawnSettings.Builder builder) {
+    public static void snowySpawns(MobSpawnSettings.Builder builder, boolean notIceSpikes) {
         builder.addSpawn(MobCategory.CREATURE, 10, new MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3));
         builder.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.POLAR_BEAR, 1, 2));
         caveSpawns(builder);
-        monsters(builder, 95, 5, 20, false);
+        monsters(builder, notIceSpikes ? 90 : 95, 5, notIceSpikes ? 5 : 0, 20, false);
         builder.addSpawn(MobCategory.MONSTER, 80, new MobSpawnSettings.SpawnerData(EntityType.STRAY, 4, 4));
     }
 
@@ -478,21 +490,28 @@ public class BiomeDefaultFeatures {
         builder.addSpawn(MobCategory.CREATURE, 12, new MobSpawnSettings.SpawnerData(EntityType.RABBIT, 2, 3));
         builder.addSpawn(MobCategory.CREATURE, 1, new MobSpawnSettings.SpawnerData(EntityType.CAMEL, 1, 1));
         caveSpawns(builder);
-        monsters(builder, 19, 1, 100, false);
+        monsters(builder, 19, 1, 0, 50, false);
         builder.addSpawn(MobCategory.MONSTER, 80, new MobSpawnSettings.SpawnerData(EntityType.HUSK, 4, 4));
+        builder.addSpawn(MobCategory.MONSTER, 50, new MobSpawnSettings.SpawnerData(EntityType.PARCHED, 4, 4));
     }
 
     public static void dripstoneCavesSpawns(MobSpawnSettings.Builder builder) {
         caveSpawns(builder);
         int i = 95;
-        monsters(builder, 95, 5, 100, false);
+        monsters(builder, 95, 5, 0, 100, false);
         builder.addSpawn(MobCategory.MONSTER, 95, new MobSpawnSettings.SpawnerData(EntityType.DROWNED, 4, 4));
     }
 
-    public static void monsters(MobSpawnSettings.Builder builder, int zombieWeight, int zombieVillagerWeight, int skeletonWeight, boolean isUnderwater) {
+    public static void monsters(
+        MobSpawnSettings.Builder builder, int zombieWeight, int zombieVillagerWeight, int zombieHorseWeight, int skeletonWeight, boolean isUnderwater
+    ) {
         builder.addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.SPIDER, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, zombieWeight, new MobSpawnSettings.SpawnerData(isUnderwater ? EntityType.DROWNED : EntityType.ZOMBIE, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, zombieVillagerWeight, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_VILLAGER, 1, 1));
+        if (zombieHorseWeight > 0) {
+            builder.addSpawn(MobCategory.MONSTER, zombieHorseWeight, new MobSpawnSettings.SpawnerData(EntityType.ZOMBIE_HORSE, 1, 1));
+        }
+
         builder.addSpawn(MobCategory.MONSTER, skeletonWeight, new MobSpawnSettings.SpawnerData(EntityType.SKELETON, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.CREEPER, 4, 4));
         builder.addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityType.SLIME, 4, 4));

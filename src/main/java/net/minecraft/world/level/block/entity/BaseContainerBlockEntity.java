@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
@@ -20,14 +19,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class BaseContainerBlockEntity extends BlockEntity implements Container, MenuProvider, Nameable {
     private LockCode lockKey = LockCode.NO_LOCK;
-    @Nullable
-    private Component name;
+    private @Nullable Component name;
 
     protected BaseContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
@@ -57,25 +58,22 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         return this.getName();
     }
 
-    @Nullable
     @Override
-    public Component getCustomName() {
+    public @Nullable Component getCustomName() {
         return this.name;
     }
 
     protected abstract Component getDefaultName();
 
     public boolean canOpen(Player player) {
-        return canUnlock(player, this.lockKey, this.getDisplayName());
+        return this.lockKey.canUnlock(player);
     }
 
-    public static boolean canUnlock(Player player, LockCode code, Component displayName) {
-        if (!player.isSpectator() && !code.unlocksWith(player.getMainHandItem())) {
-            player.displayClientMessage(Component.translatable("container.isLocked", displayName), true);
-            player.playNotifySound(SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);
-            return false;
-        } else {
-            return true;
+    public static void sendChestLockedNotifications(Vec3 pos, Player player, Component displayName) {
+        Level level = player.level();
+        player.displayClientMessage(Component.translatable("container.isLocked", displayName), true);
+        if (!level.isClientSide()) {
+            level.playSound(null, pos.x(), pos.y(), pos.z(), SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -135,10 +133,14 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
         this.getItems().clear();
     }
 
-    @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
-        return this.canOpen(player) ? this.createMenu(containerId, playerInventory) : null;
+    public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+        if (this.canOpen(player)) {
+            return this.createMenu(containerId, playerInventory);
+        }
+
+        sendChestLockedNotifications(this.getBlockPos().getCenter(), player, this.getDisplayName());
+        return null;
     }
 
     protected abstract AbstractContainerMenu createMenu(int containerId, Inventory inventory);

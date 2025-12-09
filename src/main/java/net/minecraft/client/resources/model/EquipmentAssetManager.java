@@ -6,8 +6,8 @@ import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -24,7 +24,7 @@ public class EquipmentAssetManager extends SimpleJsonResourceReloadListener<Equi
         super(EquipmentClientInfo.CODEC, ASSET_LISTER);
     }
 
-    protected void apply(Map<ResourceLocation, EquipmentClientInfo> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(Map<Identifier, EquipmentClientInfo> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         this.equipmentAssets = map.entrySet()
             .stream()
             .collect(Collectors.toUnmodifiableMap(entry -> ResourceKey.create(EquipmentAssets.ROOT_ID, entry.getKey()), Entry::getValue));

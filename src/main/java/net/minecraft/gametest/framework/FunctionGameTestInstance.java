@@ -30,7 +30,7 @@ public class FunctionGameTestInstance extends GameTestInstance {
             .registryAccess()
             .get(this.function)
             .map(Holder.Reference::value)
-            .orElseThrow(() -> new IllegalStateException("Trying to access missing test function: " + this.function.location()))
+            .orElseThrow(() -> new IllegalStateException("Trying to access missing test function: " + this.function.identifier()))
             .accept(helper);
     }
 
@@ -51,7 +51,7 @@ public class FunctionGameTestInstance extends GameTestInstance {
     @Override
     public Component describe() {
         return this.describeType()
-            .append(this.descriptionRow("test_instance.description.function", this.function.location().toString()))
+            .append(this.descriptionRow("test_instance.description.function", this.function.identifier().toString()))
             .append(this.describeInfo());
     }
 }

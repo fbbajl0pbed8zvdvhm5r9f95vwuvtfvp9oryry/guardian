@@ -48,6 +48,9 @@ import net.minecraft.world.entity.ai.behavior.SetLookAndInteract;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetAwayFrom;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromAttackTargetIfTargetOutOfReach;
 import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromLookTarget;
+import net.minecraft.world.entity.ai.behavior.SpearApproach;
+import net.minecraft.world.entity.ai.behavior.SpearAttack;
+import net.minecraft.world.entity.ai.behavior.SpearRetreat;
 import net.minecraft.world.entity.ai.behavior.StartAttacking;
 import net.minecraft.world.entity.ai.behavior.StartCelebratingIfTargetDead;
 import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
@@ -65,7 +68,7 @@ import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -173,6 +176,9 @@ public class PiglinAi {
                 StopAttackingIfTargetInvalid.create((level, entity) -> !isNearestValidAttackTarget(level, piglin, entity)),
                 BehaviorBuilder.triggerIf(PiglinAi::hasCrossbow, BackUpIfTooClose.create(5, 0.75F)),
                 SetWalkTargetFromAttackTargetIfTargetOutOfReach.create(1.0F),
+                new SpearApproach(1.0, 10.0F),
+                new SpearAttack(1.0, 1.0, 10.0F, 2.0F),
+                new SpearRetreat(1.0),
                 MeleeAttack.create(20),
                 new CrossbowAttack(),
                 RememberIfHoglinWasKilled.create(),
@@ -526,7 +532,7 @@ public class PiglinAi {
     public static void angerNearbyPiglins(ServerLevel level, Player player, boolean requireLineOfSight) {
         List<Piglin> list = player.level().getEntitiesOfClass(Piglin.class, player.getBoundingBox().inflate(16.0));
         list.stream().filter(PiglinAi::isIdle).filter(piglin -> !requireLineOfSight || BehaviorUtils.canSee(piglin, player)).forEach(piglin -> {
-            if (level.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
+            if (level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
                 setAngerTargetToNearestTargetablePlayerIfFound(level, piglin, player);
             } else {
                 setAngerTarget(level, piglin, player);
@@ -588,7 +594,7 @@ public class PiglinAi {
         if (!piglin.getBrain().isActive(Activity.AVOID)) {
             if (Sensor.isEntityAttackableIgnoringLineOfSight(level, piglin, entity)) {
                 if (!BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(piglin, entity, 4.0)) {
-                    if (entity.getType() == EntityType.PLAYER && level.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
+                    if (entity.getType() == EntityType.PLAYER && level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
                         setAngerTargetToNearestTargetablePlayerIfFound(level, piglin, entity);
                         broadcastUniversalAnger(level, piglin);
                     } else {
@@ -681,7 +687,7 @@ public class PiglinAi {
                 dontKillAnyMoreHoglinsForAWhile(piglin);
             }
 
-            if (angerTarget.getType() == EntityType.PLAYER && level.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
+            if (angerTarget.getType() == EntityType.PLAYER && level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
                 piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.UNIVERSAL_ANGER, true, 600L);
             }
         }

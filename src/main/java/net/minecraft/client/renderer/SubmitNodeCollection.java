@@ -3,7 +3,6 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -14,12 +13,12 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
 import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
@@ -36,7 +36,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     private final List<SubmitNodeStorage.FlameSubmit> flameSubmits = new ArrayList<>();
     private final NameTagFeatureRenderer.Storage nameTagSubmits = new NameTagFeatureRenderer.Storage();
     private final List<SubmitNodeStorage.TextSubmit> textSubmits = new ArrayList<>();
-    private final List<SubmitNodeStorage.HitboxSubmit> hitboxSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.LeashSubmit> leashSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.BlockSubmit> blockSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.MovingBlockSubmit> movingBlockSubmits = new ArrayList<>();
@@ -51,12 +50,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
 
     public SubmitNodeCollection(SubmitNodeStorage submitNodeStorage) {
         this.submitNodeStorage = submitNodeStorage;
-    }
-
-    @Override
-    public void submitHitbox(PoseStack poseStack, EntityRenderState entityRenderState, HitboxesRenderState hitboxesRenderState) {
-        this.wasUsed = true;
-        this.hitboxSubmits.add(new SubmitNodeStorage.HitboxSubmit(new Matrix4f(poseStack.last().pose()), entityRenderState, hitboxesRenderState));
     }
 
     @Override
@@ -126,7 +119,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         int tintColor,
         @Nullable TextureAtlasSprite sprite,
         int outlineColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         this.wasUsed = true;
         SubmitNodeStorage.ModelSubmit<S> modelSubmit = new SubmitNodeStorage.ModelSubmit<>(
@@ -146,7 +139,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         boolean sheeted,
         boolean hasFoil,
         int tintColor,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int outlineColor
     ) {
         this.wasUsed = true;
@@ -166,7 +159,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         Minecraft.getInstance()
             .getModelManager()
             .specialBlockModelRenderer()
-            .get()
             .renderByBlock(blockState.getBlock(), ItemDisplayContext.NONE, poseStack, this.submitNodeStorage, packedLight, packedOverlay, outlineColor);
     }
 
@@ -234,10 +226,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         return this.textSubmits;
     }
 
-    public List<SubmitNodeStorage.HitboxSubmit> getHitboxSubmits() {
-        return this.hitboxSubmits;
-    }
-
     public List<SubmitNodeStorage.LeashSubmit> getLeashSubmits() {
         return this.leashSubmits;
     }
@@ -283,7 +271,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         this.flameSubmits.clear();
         this.nameTagSubmits.clear();
         this.textSubmits.clear();
-        this.hitboxSubmits.clear();
         this.leashSubmits.clear();
         this.blockSubmits.clear();
         this.movingBlockSubmits.clear();

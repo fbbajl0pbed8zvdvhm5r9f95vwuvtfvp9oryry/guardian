@@ -8,10 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
+import org.jspecify.annotations.Nullable;
 
 public class SlotRanges {
     private static final List<SlotRange> SLOTS = Util.make(new ArrayList<>(), list -> {
@@ -45,7 +45,7 @@ public class SlotRanges {
         addSlotRange(list, "player.crafting.", 500, 4);
     });
     public static final Codec<SlotRange> CODEC = StringRepresentable.fromValues(() -> SLOTS.toArray(SlotRange[]::new));
-    private static final Function<String, SlotRange> NAME_LOOKUP = StringRepresentable.createNameLookup(SLOTS.toArray(SlotRange[]::new));
+    private static final Function<String, @Nullable SlotRange> NAME_LOOKUP = StringRepresentable.createNameLookup(SLOTS.toArray(SlotRange[]::new));
 
     private static SlotRange create(String name, int value) {
         return SlotRange.of(name, IntLists.singleton(value));
@@ -79,8 +79,7 @@ public class SlotRanges {
         list.add(create(name, values));
     }
 
-    @Nullable
-    public static SlotRange nameToIds(String name) {
+    public static @Nullable SlotRange nameToIds(String name) {
         return NAME_LOOKUP.apply(name);
     }
 

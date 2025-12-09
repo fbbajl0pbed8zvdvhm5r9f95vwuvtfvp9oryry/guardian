@@ -4,14 +4,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Map;
 import java.util.Objects;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 public interface DataComponentType<T> {
     Codec<DataComponentType<?>> CODEC = Codec.lazyInitialized(() -> BuiltInRegistries.DATA_COMPONENT_TYPE.byNameCodec());
@@ -29,8 +29,7 @@ public interface DataComponentType<T> {
         return new DataComponentType.Builder<>();
     }
 
-    @Nullable
-    Codec<T> codec();
+    @Nullable Codec<T> codec();
 
     default Codec<T> codecOrThrow() {
         Codec<T> codec = this.codec();
@@ -45,14 +44,15 @@ public interface DataComponentType<T> {
         return this.codec() == null;
     }
 
+    boolean ignoreSwapAnimation();
+
     StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec();
 
     class Builder<T> {
-        @Nullable
-        private Codec<T> codec;
-        @Nullable
-        private StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
+        private @Nullable Codec<T> codec;
+        private @Nullable StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
         private boolean cacheEncoding;
+        private boolean ignoreSwapAnimation;
 
         public DataComponentType.Builder<T> persistent(Codec<T> codec) {
             this.codec = codec;
@@ -74,22 +74,32 @@ public interface DataComponentType<T> {
                 this.streamCodec, () -> ByteBufCodecs.fromCodecWithRegistries(Objects.requireNonNull(this.codec, "Missing Codec for component"))
             );
             Codec<T> codec = this.cacheEncoding && this.codec != null ? DataComponents.ENCODER_CACHE.wrap(this.codec) : this.codec;
-            return new DataComponentType.Builder.SimpleType<>(codec, streamCodec);
+            return new DataComponentType.Builder.SimpleType<>(codec, streamCodec, this.ignoreSwapAnimation);
+        }
+
+        public DataComponentType.Builder<T> ignoreSwapAnimation() {
+            this.ignoreSwapAnimation = true;
+            return this;
         }
 
         static class SimpleType<T> implements DataComponentType<T> {
-            @Nullable
-            private final Codec<T> codec;
+            private final @Nullable Codec<T> codec;
             private final StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec;
+            private final boolean ignoreSwapAnimation;
 
-            SimpleType(@Nullable Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
+            SimpleType(@Nullable Codec<T> codec, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, boolean ignoreSwapAnimation) {
                 this.codec = codec;
                 this.streamCodec = streamCodec;
+                this.ignoreSwapAnimation = ignoreSwapAnimation;
             }
 
-            @Nullable
             @Override
-            public Codec<T> codec() {
+            public boolean ignoreSwapAnimation() {
+                return this.ignoreSwapAnimation;
+            }
+
+            @Override
+            public @Nullable Codec<T> codec() {
                 return this.codec;
             }
 

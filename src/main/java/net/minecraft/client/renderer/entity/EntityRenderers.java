@@ -8,7 +8,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.ClientAvatarEntity;
-import net.minecraft.client.model.SquidModel;
+import net.minecraft.client.model.animal.squid.SquidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -81,6 +81,7 @@ public class EntityRenderers {
         register(EntityType.BREEZE, BreezeRenderer::new);
         register(EntityType.BREEZE_WIND_CHARGE, WindChargeRenderer::new);
         register(EntityType.CAMEL, CamelRenderer::new);
+        register(EntityType.CAMEL_HUSK, CamelHuskRenderer::new);
         register(EntityType.CAT, CatRenderer::new);
         register(EntityType.CAVE_SPIDER, CaveSpiderRenderer::new);
         register(EntityType.CHERRY_BOAT, context -> new BoatRenderer(context, ModelLayers.CHERRY_BOAT));
@@ -154,6 +155,7 @@ public class EntityRenderers {
         register(EntityType.MINECART, context -> new MinecartRenderer(context, ModelLayers.MINECART));
         register(EntityType.MOOSHROOM, MushroomCowRenderer::new);
         register(EntityType.MULE, context -> new DonkeyRenderer<>(context, DonkeyRenderer.Type.MULE));
+        register(EntityType.NAUTILUS, NautilusRenderer::new);
         register(EntityType.OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_BOAT));
         register(EntityType.OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_CHEST_BOAT));
         register(EntityType.OCELOT, OcelotRenderer::new);
@@ -162,6 +164,7 @@ public class EntityRenderers {
         register(EntityType.PALE_OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.PALE_OAK_BOAT));
         register(EntityType.PALE_OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.PALE_OAK_CHEST_BOAT));
         register(EntityType.PANDA, PandaRenderer::new);
+        register(EntityType.PARCHED, ParchedRenderer::new);
         register(EntityType.PARROT, ParrotRenderer::new);
         register(EntityType.PHANTOM, PhantomRenderer::new);
         register(EntityType.PIG, PigRenderer::new);
@@ -228,6 +231,7 @@ public class EntityRenderers {
         register(EntityType.ZOGLIN, ZoglinRenderer::new);
         register(EntityType.ZOMBIE, ZombieRenderer::new);
         register(EntityType.ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context, UndeadHorseRenderer.Type.ZOMBIE));
+        register(EntityType.ZOMBIE_NAUTILUS, ZombieNautilusRenderer::new);
         register(EntityType.ZOMBIE_VILLAGER, ZombieVillagerRenderer::new);
         register(
             EntityType.ZOMBIFIED_PIGLIN,

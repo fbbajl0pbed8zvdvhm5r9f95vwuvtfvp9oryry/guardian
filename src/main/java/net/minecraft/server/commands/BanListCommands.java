@@ -14,7 +14,7 @@ public class BanListCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("banlist")
-                .requires(Commands.hasPermission(3))
+                .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .executes(
                     commandContext -> {
                         PlayerList playerList = commandContext.getSource().getServer().getPlayerList();

@@ -3,7 +3,6 @@ package net.minecraft.commands.arguments.blocks;
 import com.mojang.logging.LogUtils;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -17,14 +16,14 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class BlockInput implements Predicate<BlockInWorld> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockState state;
     private final Set<Property<?>> properties;
-    @Nullable
-    private final CompoundTag tag;
+    private final @Nullable CompoundTag tag;
 
     public BlockInput(BlockState state, Set<Property<?>> properties, @Nullable CompoundTag tag) {
         this.state = state;
@@ -64,7 +63,7 @@ public class BlockInput implements Predicate<BlockInWorld> {
         return this.test(new BlockInWorld(level, pos, false));
     }
 
-    public boolean place(ServerLevel level, BlockPos pos, int flags) {
+    public boolean place(ServerLevel level, BlockPos pos, @Block.UpdateFlags int flags) {
         BlockState blockState = (flags & 16) != 0 ? this.state : Block.updateFromNeighbourShapes(this.state, level, pos);
         if (blockState.isAir()) {
             blockState = this.state;

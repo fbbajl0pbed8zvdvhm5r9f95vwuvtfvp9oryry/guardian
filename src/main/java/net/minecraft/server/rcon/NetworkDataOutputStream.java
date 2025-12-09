@@ -3,6 +3,7 @@ package net.minecraft.server.rcon;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 public class NetworkDataOutputStream {
     private final ByteArrayOutputStream outputStream;
@@ -24,7 +25,7 @@ public class NetworkDataOutputStream {
      * Writes the given String to the output stream
      */
     public void writeString(String data) throws IOException {
-        this.dataOutputStream.writeBytes(data);
+        this.dataOutputStream.write(data.getBytes(StandardCharsets.UTF_8));
         this.dataOutputStream.write(0);
     }
 

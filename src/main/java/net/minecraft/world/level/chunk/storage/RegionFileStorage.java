@@ -5,15 +5,15 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
-import javax.annotation.Nullable;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.util.ExceptionCollector;
+import net.minecraft.util.FileUtil;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Handles reading and writing the {@link net.minecraft.world.level.chunk.storage.RegionFile region files} for a {@link net.minecraft.world.level.Level}.
@@ -50,8 +50,7 @@ public final class RegionFileStorage implements AutoCloseable {
         return regionFile2;
     }
 
-    @Nullable
-    public CompoundTag read(ChunkPos chunkPos) throws IOException {
+    public @Nullable CompoundTag read(ChunkPos chunkPos) throws IOException {
         RegionFile regionFile = this.getRegionFile(chunkPos);
 
         try (DataInputStream dataInputStream = regionFile.getChunkDataInputStream(chunkPos)) {

@@ -43,6 +43,7 @@ import java.util.Base64;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -58,58 +59,63 @@ import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector2f;
+import org.joml.Vector2fc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector3i;
+import org.joml.Vector3ic;
 import org.joml.Vector4f;
+import org.joml.Vector4fc;
+import org.jspecify.annotations.Nullable;
 
 public class ExtraCodecs {
     public static final Codec<JsonElement> JSON = converter(JsonOps.INSTANCE);
     public static final Codec<Object> JAVA = converter(JavaOps.INSTANCE);
     public static final Codec<Tag> NBT = converter(NbtOps.INSTANCE);
-    public static final Codec<Vector2f> VECTOR2F = Codec.FLOAT
+    public static final Codec<Vector2fc> VECTOR2F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.fixedSize((List<Float>)list, 2).map(listx -> new Vector2f((Float)listx.get(0), (Float)listx.get(1))),
-            vector2f -> List.of(vector2f.x(), vector2f.y())
+            vector2fc -> List.of(vector2fc.x(), vector2fc.y())
         );
-    public static final Codec<Vector3f> VECTOR3F = Codec.FLOAT
+    public static final Codec<Vector3fc> VECTOR3F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.fixedSize((List<Float>)list, 3).map(listx -> new Vector3f((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2))),
-            vector3f -> List.of(vector3f.x(), vector3f.y(), vector3f.z())
+            vector3fc -> List.of(vector3fc.x(), vector3fc.y(), vector3fc.z())
         );
-    public static final Codec<Vector3i> VECTOR3I = Codec.INT
+    public static final Codec<Vector3ic> VECTOR3I = Codec.INT
         .listOf()
         .comapFlatMap(
             list -> Util.fixedSize((List<Integer>)list, 3).map(listx -> new Vector3i((Integer)listx.get(0), (Integer)listx.get(1), (Integer)listx.get(2))),
-            vector3i -> List.of(vector3i.x(), vector3i.y(), vector3i.z())
+            vector3ic -> List.of(vector3ic.x(), vector3ic.y(), vector3ic.z())
         );
-    public static final Codec<Vector4f> VECTOR4F = Codec.FLOAT
+    public static final Codec<Vector4fc> VECTOR4F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.fixedSize((List<Float>)list, 4)
                 .map(listx -> new Vector4f((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2), (Float)listx.get(3))),
-            vector4f -> List.of(vector4f.x(), vector4f.y(), vector4f.z(), vector4f.w())
+            vector4fc -> List.of(vector4fc.x(), vector4fc.y(), vector4fc.z(), vector4fc.w())
         );
-    public static final Codec<Quaternionf> QUATERNIONF_COMPONENTS = Codec.FLOAT
+    public static final Codec<Quaternionfc> QUATERNIONF_COMPONENTS = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.fixedSize((List<Float>)list, 4)
                 .map(listx -> new Quaternionf((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2), (Float)listx.get(3)).normalize()),
-            quaternionf -> List.of(quaternionf.x, quaternionf.y, quaternionf.z, quaternionf.w)
+            quaternionfc -> List.of(quaternionfc.x(), quaternionfc.y(), quaternionfc.z(), quaternionfc.w())
         );
     public static final Codec<AxisAngle4f> AXISANGLE4F = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -118,7 +124,7 @@ public class ExtraCodecs {
             )
             .apply(instance, AxisAngle4f::new)
     );
-    public static final Codec<Quaternionf> QUATERNIONF = Codec.withAlternative(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new));
+    public static final Codec<Quaternionfc> QUATERNIONF = Codec.withAlternative(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new));
     public static final Codec<Matrix4fc> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(listx -> {
         Matrix4f matrix4f = new Matrix4f();
 
@@ -136,12 +142,15 @@ public class ExtraCodecs {
 
         return floatList;
     });
+    private static final String HEX_COLOR_PREFIX = "#";
     public static final Codec<Integer> RGB_COLOR_CODEC = Codec.withAlternative(
-        Codec.INT, VECTOR3F, vector3f -> ARGB.colorFromFloat(1.0F, vector3f.x(), vector3f.y(), vector3f.z())
+        Codec.INT, VECTOR3F, vector3fc -> ARGB.colorFromFloat(1.0F, vector3fc.x(), vector3fc.y(), vector3fc.z())
     );
     public static final Codec<Integer> ARGB_COLOR_CODEC = Codec.withAlternative(
-        Codec.INT, VECTOR4F, vector4f -> ARGB.colorFromFloat(vector4f.w(), vector4f.x(), vector4f.y(), vector4f.z())
+        Codec.INT, VECTOR4F, vector4fc -> ARGB.colorFromFloat(vector4fc.w(), vector4fc.x(), vector4fc.y(), vector4fc.z())
     );
+    public static final Codec<Integer> STRING_RGB_COLOR = Codec.withAlternative(hexColor(6).xmap(ARGB::opaque, ARGB::transparent), RGB_COLOR_CODEC);
+    public static final Codec<Integer> STRING_ARGB_COLOR = Codec.withAlternative(hexColor(8), ARGB_COLOR_CODEC);
     public static final Codec<Integer> UNSIGNED_BYTE = Codec.BYTE
         .flatComapMap(
             UnsignedBytes::toInt,
@@ -149,6 +158,8 @@ public class ExtraCodecs {
         );
     public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, integer -> "Value must be non-negative: " + integer);
     public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, integer -> "Value must be positive: " + integer);
+    public static final Codec<Long> NON_NEGATIVE_LONG = longRangeWithMessage(0L, Long.MAX_VALUE, long_ -> "Value must be non-negative: " + long_);
+    public static final Codec<Long> POSITIVE_LONG = longRangeWithMessage(1L, Long.MAX_VALUE, long_ -> "Value must be positive: " + long_);
     public static final Codec<Float> NON_NEGATIVE_FLOAT = floatRangeMinInclusiveWithMessage(
         0.0F, Float.MAX_VALUE, float_ -> "Value must be non-negative: " + float_
     );
@@ -172,9 +183,9 @@ public class ExtraCodecs {
         .comapFlatMap(string -> DataResult.success(StringEscapeUtils.unescapeJava(string)), StringEscapeUtils::escapeJava);
     public static final Codec<ExtraCodecs.TagOrElementLocation> TAG_OR_ELEMENT_ID = Codec.STRING
         .comapFlatMap(
-            value -> value.startsWith("#")
-                ? ResourceLocation.read(value.substring(1)).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, true))
-                : ResourceLocation.read(value).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, false)),
+            string -> string.startsWith("#")
+                ? Identifier.read(string.substring(1)).map(identifier -> new ExtraCodecs.TagOrElementLocation(identifier, true))
+                : Identifier.read(string).map(identifier -> new ExtraCodecs.TagOrElementLocation(identifier, false)),
             ExtraCodecs.TagOrElementLocation::decoratedId
         );
     public static final Function<Optional<Long>, OptionalLong> toOptionalLong = optional -> optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
@@ -183,15 +194,25 @@ public class ExtraCodecs {
         : Optional.empty();
     public static final Codec<BitSet> BIT_SET = Codec.LONG_STREAM
         .xmap(longStream -> BitSet.valueOf(longStream.toArray()), bitSet -> Arrays.stream(bitSet.toLongArray()));
+    public static final int MAX_PROPERTY_NAME_LENGTH = 64;
+    public static final int MAX_PROPERTY_VALUE_LENGTH = 32767;
+    public static final int MAX_PROPERTY_SIGNATURE_LENGTH = 1024;
+    public static final int MAX_PROPERTIES = 16;
     private static final Codec<Property> PROPERTY = RecordCodecBuilder.create(
         instance -> instance.group(
-                Codec.STRING.fieldOf("name").forGetter(Property::name),
-                Codec.STRING.fieldOf("value").forGetter(Property::value),
-                Codec.STRING.lenientOptionalFieldOf("signature").forGetter(property -> Optional.ofNullable(property.signature()))
+                Codec.sizeLimitedString(64).fieldOf("name").forGetter(Property::name),
+                Codec.sizeLimitedString(32767).fieldOf("value").forGetter(Property::value),
+                Codec.sizeLimitedString(1024).optionalFieldOf("signature").forGetter(property -> Optional.ofNullable(property.signature()))
             )
             .apply(instance, (string, string2, optional) -> new Property(string, string2, optional.orElse(null)))
     );
-    public static final Codec<PropertyMap> PROPERTY_MAP = Codec.either(Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()), PROPERTY.listOf())
+    public static final Codec<PropertyMap> PROPERTY_MAP = Codec.either(
+            Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf())
+                .validate(
+                    map -> map.size() > 16 ? DataResult.error(() -> "Cannot have more than 16 properties, but was " + map.size()) : DataResult.success(map)
+                ),
+            PROPERTY.sizeLimitedListOf(16)
+        )
         .xmap(either -> {
             Builder<String, Property> builder = ImmutableMultimap.builder();
             either.ifLeft(map -> map.forEach((string, list) -> {
@@ -207,9 +228,9 @@ public class ExtraCodecs {
         }, propertyMap -> Either.right(propertyMap.values().stream().toList()));
     public static final Codec<String> PLAYER_NAME = Codec.string(0, 16)
         .validate(
-            value -> StringUtil.isValidPlayerName(value)
-                ? DataResult.success(value)
-                : DataResult.error(() -> "Player name contained disallowed characters: '" + value + "'")
+            string -> StringUtil.isValidPlayerName(string)
+                ? DataResult.success(string)
+                : DataResult.error(() -> "Player name contained disallowed characters: '" + string + "'")
         );
     public static final Codec<GameProfile> AUTHLIB_GAME_PROFILE = gameProfileCodec(UUIDUtil.AUTHLIB_CODEC).codec();
     public static final MapCodec<GameProfile> STORED_GAME_PROFILE = gameProfileCodec(UUIDUtil.CODEC);
@@ -221,7 +242,7 @@ public class ExtraCodecs {
     }, Character::toString);
     public static final Codec<String> RESOURCE_PATH_CODEC = Codec.STRING
         .validate(
-            string -> !ResourceLocation.isValidPath(string)
+            string -> !Identifier.isValidPath(string)
                 ? DataResult.error(() -> "Invalid string to use as a resource path element: " + string)
                 : DataResult.success(string)
         );
@@ -245,6 +266,27 @@ public class ExtraCodecs {
 
     public static <T> Codec<T> converter(DynamicOps<T> ops) {
         return Codec.PASSTHROUGH.xmap(data -> data.convert(ops).getValue(), value -> new Dynamic<>(ops, (T)value));
+    }
+
+    private static Codec<Integer> hexColor(int length) {
+        long l = (1L << length * 4) - 1L;
+        return Codec.STRING.comapFlatMap(string -> {
+            if (!string.startsWith("#")) {
+                return DataResult.error(() -> "Hex color must begin with #");
+            }
+
+            int j = string.length() - "#".length();
+            if (j != length) {
+                return DataResult.error(() -> "Hex color is wrong size, expected " + length + " digits but got " + j);
+            }
+
+            try {
+                long m = HexFormat.fromHexDigitsToLong(string, "#".length(), string.length());
+                return m >= 0L && m <= l ? DataResult.success((int)m) : DataResult.error(() -> "Color value out of range: " + string);
+            } catch (NumberFormatException numberFormatException) {
+                return DataResult.error(() -> "Invalid color value: " + string);
+            }
+        }, integer -> "#" + HexFormat.of().toHexDigits(integer.intValue(), length));
     }
 
     public static <P, I> Codec<I> intervalCodec(
@@ -276,7 +318,7 @@ public class ExtraCodecs {
             public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> ops, T input, DataResult<Pair<A, T>> a) {
                 MutableObject<String> mutableObject = new MutableObject<>();
                 Optional<Pair<A, T>> optional = a.resultOrPartial(mutableObject::setValue);
-                return optional.isPresent() ? a : DataResult.error(() -> "(" + mutableObject.getValue() + " -> using default)", Pair.of(value, input));
+                return optional.isPresent() ? a : DataResult.error(() -> "(" + mutableObject.get() + " -> using default)", Pair.of(value, input));
             }
 
             @Override
@@ -291,7 +333,7 @@ public class ExtraCodecs {
         };
     }
 
-    public static <E> Codec<E> idResolverCodec(ToIntFunction<E> encoder, IntFunction<E> decoder, int notFoundValue) {
+    public static <E> Codec<E> idResolverCodec(ToIntFunction<E> encoder, IntFunction<@Nullable E> decoder, int notFoundValue) {
         return Codec.INT
             .flatXmap(
                 integer -> Optional.ofNullable(decoder.apply(integer))
@@ -304,7 +346,7 @@ public class ExtraCodecs {
             );
     }
 
-    public static <I, E> Codec<E> idResolverCodec(Codec<I> idCodec, Function<I, E> idToValue, Function<E, I> valueToId) {
+    public static <I, E> Codec<E> idResolverCodec(Codec<I> idCodec, Function<I, @Nullable E> idToValue, Function<E, @Nullable I> valueToId) {
         return idCodec.flatXmap(object -> {
             E object2 = idToValue.apply((I)object);
             return object2 == null ? DataResult.error(() -> "Unknown element id: " + object) : DataResult.success(object2);
@@ -404,6 +446,19 @@ public class ExtraCodecs {
 
     public static Codec<Integer> intRange(int min, int max) {
         return intRangeWithMessage(min, max, integer -> "Value must be within range [" + min + ";" + max + "]: " + integer);
+    }
+
+    private static Codec<Long> longRangeWithMessage(long min, long max, Function<Long, String> messageGetter) {
+        return Codec.LONG
+            .validate(
+                long_ -> long_.compareTo(min) >= 0L && long_.compareTo(max) <= 0L
+                    ? DataResult.success(long_)
+                    : DataResult.error(() -> messageGetter.apply(long_))
+            );
+    }
+
+    public static Codec<Long> longRange(int min, int max) {
+        return longRangeWithMessage(min, max, long_ -> "Value must be within range [" + min + ";" + max + "]: " + long_);
     }
 
     private static Codec<Float> floatRangeMinInclusiveWithMessage(float min, float max, Function<Float, String> errorMessage) {
@@ -675,7 +730,7 @@ public class ExtraCodecs {
         }
     }
 
-    public record TagOrElementLocation(ResourceLocation id, boolean tag) {
+    public record TagOrElementLocation(Identifier id, boolean tag) {
         @Override
         public String toString() {
             return this.decoratedId();

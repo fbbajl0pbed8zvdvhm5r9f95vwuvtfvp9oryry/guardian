@@ -5,7 +5,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -25,14 +24,15 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsScreen extends Screen {
     private static final Component TITLE = Component.translatable("gui.socialInteractions.title");
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("social_interactions/background");
-    private static final ResourceLocation SEARCH_SPRITE = ResourceLocation.withDefaultNamespace("icon/search");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("social_interactions/background");
+    private static final Identifier SEARCH_SPRITE = Identifier.withDefaultNamespace("icon/search");
     private static final Component TAB_ALL = Component.translatable("gui.socialInteractions.tab_all");
     private static final Component TAB_HIDDEN = Component.translatable("gui.socialInteractions.tab_hidden");
     private static final Component TAB_BLOCKED = Component.translatable("gui.socialInteractions.tab_blocked");
@@ -54,10 +54,8 @@ public class SocialInteractionsScreen extends Screen {
     private static final int BUTTON_HEIGHT = 20;
     private static final int ITEM_HEIGHT = 36;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    @Nullable
-    private final Screen lastScreen;
-    @Nullable
-    SocialInteractionsPlayerList socialInteractionsPlayerList;
+    private final @Nullable Screen lastScreen;
+    @Nullable SocialInteractionsPlayerList socialInteractionsPlayerList;
     EditBox searchBox;
     private String lastSearch = "";
     private SocialInteractionsScreen.Page page = SocialInteractionsScreen.Page.ALL;
@@ -65,8 +63,7 @@ public class SocialInteractionsScreen extends Screen {
     private Button hiddenButton;
     private Button blockedButton;
     private Button blockingHintButton;
-    @Nullable
-    private Component serverLabel;
+    private @Nullable Component serverLabel;
     private int playerCount;
 
     public SocialInteractionsScreen() {
@@ -113,27 +110,29 @@ public class SocialInteractionsScreen extends Screen {
             Button.builder(TAB_BLOCKED, button -> this.showPage(SocialInteractionsScreen.Page.BLOCKED)).bounds(k - i + 1, 45, i, 20).build()
         );
         String string = this.searchBox != null ? this.searchBox.getValue() : "";
-        this.searchBox = new EditBox(this.font, this.marginX() + 28, 74, 200, 15, SEARCH_HINT) {
-            @Override
-            protected MutableComponent createNarrationMessage() {
-                return !SocialInteractionsScreen.this.searchBox.getValue().isEmpty() && SocialInteractionsScreen.this.socialInteractionsPlayerList.isEmpty()
-                    ? super.createNarrationMessage().append(", ").append(SocialInteractionsScreen.EMPTY_SEARCH)
-                    : super.createNarrationMessage();
+        this.searchBox = this.addRenderableWidget(
+            new EditBox(this.font, this.marginX() + 28, 74, 200, 15, SEARCH_HINT) {
+                @Override
+                protected MutableComponent createNarrationMessage() {
+                    return !SocialInteractionsScreen.this.searchBox.getValue().isEmpty()
+                            && SocialInteractionsScreen.this.socialInteractionsPlayerList.isEmpty()
+                        ? super.createNarrationMessage().append(", ").append(SocialInteractionsScreen.EMPTY_SEARCH)
+                        : super.createNarrationMessage();
+                }
             }
-        };
+        );
         this.searchBox.setMaxLength(16);
         this.searchBox.setVisible(true);
         this.searchBox.setTextColor(-1);
         this.searchBox.setValue(string);
         this.searchBox.setHint(SEARCH_HINT);
         this.searchBox.setResponder(this::checkSearchStringUpdate);
-        this.addRenderableWidget(this.searchBox);
-        this.addWidget(this.socialInteractionsPlayerList);
         this.blockingHintButton = this.addRenderableWidget(
             Button.builder(BLOCKING_HINT, ConfirmLinkScreen.confirmLink(this, CommonLinks.BLOCKING_HELP))
                 .bounds(this.width / 2 - 100, 64 + this.windowHeight(), 200, 20)
                 .build()
         );
+        this.addWidget(this.socialInteractionsPlayerList);
         this.showPage(this.page);
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
         this.layout.visitWidgets(guiEventListener -> {

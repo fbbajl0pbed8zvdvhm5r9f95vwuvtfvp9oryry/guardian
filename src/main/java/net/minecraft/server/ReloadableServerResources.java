@@ -12,6 +12,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleReloadInstance;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Unit;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -33,14 +34,14 @@ public class ReloadableServerResources {
         FeatureFlagSet enabledFeatures,
         Commands.CommandSelection commandSelection,
         List<Registry.PendingTags<?>> postponedTags,
-        int functionCompilationLevel
+        PermissionSet functionCompilationPermissions
     ) {
         this.fullRegistryHolder = new ReloadableServerRegistries.Holder(registryAccess.compositeAccess());
         this.postponedTags = postponedTags;
         this.recipes = new RecipeManager(registries);
         this.commands = new Commands(commandSelection, CommandBuildContext.simple(registries, enabledFeatures));
         this.advancements = new ServerAdvancementManager(registries);
-        this.functionLibrary = new ServerFunctionLibrary(functionCompilationLevel, this.commands.getDispatcher());
+        this.functionLibrary = new ServerFunctionLibrary(functionCompilationPermissions, this.commands.getDispatcher());
     }
 
     public ServerFunctionLibrary getFunctionLibrary() {
@@ -73,7 +74,7 @@ public class ReloadableServerResources {
         List<Registry.PendingTags<?>> postponedTags,
         FeatureFlagSet enabledFeatures,
         Commands.CommandSelection commandSelection,
-        int functionCompilationLevel,
+        PermissionSet functionCompilationPermissions,
         Executor backgroundExecutor,
         Executor gameExecutor
     ) {
@@ -81,7 +82,12 @@ public class ReloadableServerResources {
             .thenCompose(
                 loadResult -> {
                     ReloadableServerResources reloadableServerResources = new ReloadableServerResources(
-                        loadResult.layers(), loadResult.lookupWithUpdatedTags(), enabledFeatures, commandSelection, postponedTags, functionCompilationLevel
+                        loadResult.layers(),
+                        loadResult.lookupWithUpdatedTags(),
+                        enabledFeatures,
+                        commandSelection,
+                        postponedTags,
+                        functionCompilationPermissions
                     );
                     return SimpleReloadInstance.create(
                             resourceManager,

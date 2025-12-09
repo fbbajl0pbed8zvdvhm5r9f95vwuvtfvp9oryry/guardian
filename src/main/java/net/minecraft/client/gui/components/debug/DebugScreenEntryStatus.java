@@ -7,7 +7,7 @@ import net.minecraft.util.StringRepresentable;
 @Environment(EnvType.CLIENT)
 public enum DebugScreenEntryStatus implements StringRepresentable {
     ALWAYS_ON("alwaysOn"),
-    IN_F3("inF3"),
+    IN_OVERLAY("inOverlay"),
     NEVER("never");
 
     public static final StringRepresentable.EnumCodec<DebugScreenEntryStatus> CODEC = StringRepresentable.fromEnum(DebugScreenEntryStatus::values);

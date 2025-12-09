@@ -3,7 +3,7 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Registry for {@link LootItemConditionType}.
@@ -34,7 +34,7 @@ public class LootItemConditions {
     public static final LootItemConditionType ENCHANTMENT_ACTIVE_CHECK = register("enchantment_active_check", EnchantmentActiveCheck.CODEC);
 
     private static LootItemConditionType register(String name, MapCodec<? extends LootItemCondition> codec) {
-        return Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, ResourceLocation.withDefaultNamespace(name), new LootItemConditionType(codec));
+        return Registry.register(BuiltInRegistries.LOOT_CONDITION_TYPE, Identifier.withDefaultNamespace(name), new LootItemConditionType(codec));
     }
 }
 

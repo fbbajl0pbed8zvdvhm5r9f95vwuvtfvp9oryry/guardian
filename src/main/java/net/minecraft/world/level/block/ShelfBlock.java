@@ -4,9 +4,9 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -44,6 +44,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContainer, SideChainPartBlock, SimpleWaterloggedBlock {
     public static final MapCodec<ShelfBlock> CODEC = simpleCodec(ShelfBlock::new);
@@ -87,9 +88,8 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
         return pathComputationType == PathComputationType.WATER && state.getFluidState().is(FluidTags.WATER);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ShelfBlockEntity(pos, state);
     }
 
@@ -160,11 +160,11 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
                 return InteractionResult.PASS;
             }
 
+            Inventory inventory = player.getInventory();
             if (level.isClientSide()) {
-                return InteractionResult.SUCCESS;
+                return inventory.getSelectedItem().isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
             }
 
-            Inventory inventory = player.getInventory();
             if (!state.getValue(POWERED)) {
                 boolean bl = swapSingleItem(stack, player, shelfBlockEntity, optionalInt.getAsInt(), inventory);
                 if (bl) {
@@ -200,7 +200,11 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
         ItemStack itemStack2 = player.hasInfiniteMaterials() && itemStack.isEmpty() ? stack.copy() : itemStack;
         inventory.setItem(inventory.getSelectedSlot(), itemStack2);
         inventory.setChanged();
-        shelf.setChanged(GameEvent.ITEM_INTERACT_FINISH);
+        shelf.setChanged(
+            itemStack2.has(DataComponents.USE_EFFECTS) && !itemStack2.get(DataComponents.USE_EFFECTS).interactVibrations()
+                ? null
+                : GameEvent.ITEM_INTERACT_FINISH
+        );
         return !itemStack.isEmpty();
     }
 

@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.effects.SpearAnimations;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
@@ -12,13 +13,17 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Ease;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T> implements ArmedModel<T>, HeadedModel {
@@ -59,10 +64,10 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
     public final ModelPart leftLeg;
 
     public HumanoidModel(ModelPart root) {
-        this(root, RenderType::entityCutoutNoCull);
+        this(root, RenderTypes::entityCutoutNoCull);
     }
 
-    public HumanoidModel(ModelPart root, Function<ResourceLocation, RenderType> renderType) {
+    public HumanoidModel(ModelPart root, Function<Identifier, RenderType> renderType) {
         super(root, renderType);
         this.head = root.getChild("head");
         this.hat = this.head.getChild("hat");
@@ -185,22 +190,32 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         if (humanoidRenderState.isUsingItem) {
             boolean bl3 = humanoidRenderState.useItemHand == InteractionHand.MAIN_HAND;
             if (bl3 == bl2) {
-                this.poseRightArm(humanoidRenderState, armPose2);
+                this.poseRightArm(humanoidRenderState);
+                if (!humanoidRenderState.rightArmPose.affectsOffhandPose()) {
+                    this.poseLeftArm(humanoidRenderState);
+                }
             } else {
-                this.poseLeftArm(humanoidRenderState, armPose);
+                this.poseLeftArm(humanoidRenderState);
+                if (!humanoidRenderState.leftArmPose.affectsOffhandPose()) {
+                    this.poseRightArm(humanoidRenderState);
+                }
             }
         } else {
             boolean bl4 = bl2 ? armPose.isTwoHanded() : armPose2.isTwoHanded();
             if (bl2 != bl4) {
-                this.poseLeftArm(humanoidRenderState, armPose);
-                this.poseRightArm(humanoidRenderState, armPose2);
+                this.poseLeftArm(humanoidRenderState);
+                if (!humanoidRenderState.leftArmPose.affectsOffhandPose()) {
+                    this.poseRightArm(humanoidRenderState);
+                }
             } else {
-                this.poseRightArm(humanoidRenderState, armPose2);
-                this.poseLeftArm(humanoidRenderState, armPose);
+                this.poseRightArm(humanoidRenderState);
+                if (!humanoidRenderState.rightArmPose.affectsOffhandPose()) {
+                    this.poseLeftArm(humanoidRenderState);
+                }
             }
         }
 
-        this.setupAttackAnimation(humanoidRenderState, humanoidRenderState.ageInTicks);
+        this.setupAttackAnimation(humanoidRenderState);
         if (humanoidRenderState.isCrouching) {
             this.body.xRot = 0.5F;
             this.rightArm.xRot += 0.4F;
@@ -224,8 +239,14 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         if (f > 0.0F) {
             float i = g % 26.0F;
             HumanoidArm humanoidArm = humanoidRenderState.attackArm;
-            float j = humanoidArm == HumanoidArm.RIGHT && humanoidRenderState.attackTime > 0.0F ? 0.0F : f;
-            float k = humanoidArm == HumanoidArm.LEFT && humanoidRenderState.attackTime > 0.0F ? 0.0F : f;
+            float j = humanoidRenderState.rightArmPose != HumanoidModel.ArmPose.SPEAR
+                    && (humanoidArm != HumanoidArm.RIGHT || !(humanoidRenderState.attackTime > 0.0F))
+                ? f
+                : 0.0F;
+            float k = humanoidRenderState.leftArmPose != HumanoidModel.ArmPose.SPEAR
+                    && (humanoidArm != HumanoidArm.LEFT || !(humanoidRenderState.attackTime > 0.0F))
+                ? f
+                : 0.0F;
             if (!humanoidRenderState.isUsingItem) {
                 if (i < 14.0F) {
                     this.leftArm.xRot = Mth.rotLerpRad(k, this.leftArm.xRot, 0.0F);
@@ -264,8 +285,8 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         }
     }
 
-    private void poseRightArm(T renderState, HumanoidModel.ArmPose pose) {
-        switch (pose) {
+    private void poseRightArm(T renderState) {
+        switch (renderState.rightArmPose) {
             case EMPTY:
                 this.rightArm.yRot = 0.0F;
                 break;
@@ -282,7 +303,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
                 this.rightArm.xRot = (float) (-Math.PI / 2) + this.head.xRot;
                 this.leftArm.xRot = (float) (-Math.PI / 2) + this.head.xRot;
                 break;
-            case THROW_SPEAR:
+            case THROW_TRIDENT:
                 this.rightArm.xRot = this.rightArm.xRot * 0.5F - (float) Math.PI;
                 this.rightArm.yRot = 0.0F;
                 break;
@@ -303,11 +324,14 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
             case BRUSH:
                 this.rightArm.xRot = this.rightArm.xRot * 0.5F - (float) (Math.PI / 5);
                 this.rightArm.yRot = 0.0F;
+                break;
+            case SPEAR:
+                SpearAnimations.thirdPersonHandUse(this.rightArm, this.head, true, renderState.getUseItemStackForArm(HumanoidArm.RIGHT), renderState);
         }
     }
 
-    private void poseLeftArm(T renderState, HumanoidModel.ArmPose pose) {
-        switch (pose) {
+    private void poseLeftArm(T renderState) {
+        switch (renderState.leftArmPose) {
             case EMPTY:
                 this.leftArm.yRot = 0.0F;
                 break;
@@ -324,7 +348,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
                 this.rightArm.xRot = (float) (-Math.PI / 2) + this.head.xRot;
                 this.leftArm.xRot = (float) (-Math.PI / 2) + this.head.xRot;
                 break;
-            case THROW_SPEAR:
+            case THROW_TRIDENT:
                 this.leftArm.xRot = this.leftArm.xRot * 0.5F - (float) Math.PI;
                 this.leftArm.yRot = 0.0F;
                 break;
@@ -345,6 +369,9 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
             case BRUSH:
                 this.leftArm.xRot = this.leftArm.xRot * 0.5F - (float) (Math.PI / 5);
                 this.leftArm.yRot = 0.0F;
+                break;
+            case SPEAR:
+                SpearAnimations.thirdPersonHandUse(this.leftArm, this.head, false, renderState.getUseItemStackForArm(HumanoidArm.LEFT), renderState);
         }
     }
 
@@ -353,34 +380,37 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         arm.yRot = (isRightArm ? -30.0F : 30.0F) * (float) (Math.PI / 180.0) + Mth.clamp(this.head.yRot, (float) (-Math.PI / 6), (float) (Math.PI / 6));
     }
 
-    protected void setupAttackAnimation(T renderState, float ageInTicks) {
+    protected void setupAttackAnimation(T renderState) {
         float f = renderState.attackTime;
         if (!(f <= 0.0F)) {
-            HumanoidArm humanoidArm = renderState.attackArm;
-            ModelPart modelPart = this.getArm(humanoidArm);
-            float g = f;
-            this.body.yRot = Mth.sin(Mth.sqrt(g) * (float) (Math.PI * 2)) * 0.2F;
-            if (humanoidArm == HumanoidArm.LEFT) {
+            this.body.yRot = Mth.sin(Mth.sqrt(f) * (float) (Math.PI * 2)) * 0.2F;
+            if (renderState.attackArm == HumanoidArm.LEFT) {
                 this.body.yRot *= -1.0F;
             }
 
-            float h = renderState.ageScale;
-            this.rightArm.z = Mth.sin(this.body.yRot) * 5.0F * h;
-            this.rightArm.x = -Mth.cos(this.body.yRot) * 5.0F * h;
-            this.leftArm.z = -Mth.sin(this.body.yRot) * 5.0F * h;
-            this.leftArm.x = Mth.cos(this.body.yRot) * 5.0F * h;
+            float g = renderState.ageScale;
+            this.rightArm.z = Mth.sin(this.body.yRot) * 5.0F * g;
+            this.rightArm.x = -Mth.cos(this.body.yRot) * 5.0F * g;
+            this.leftArm.z = -Mth.sin(this.body.yRot) * 5.0F * g;
+            this.leftArm.x = Mth.cos(this.body.yRot) * 5.0F * g;
             this.rightArm.yRot = this.rightArm.yRot + this.body.yRot;
             this.leftArm.yRot = this.leftArm.yRot + this.body.yRot;
             this.leftArm.xRot = this.leftArm.xRot + this.body.yRot;
-            g = 1.0F - f;
-            g *= g;
-            g *= g;
-            g = 1.0F - g;
-            float i = Mth.sin(g * (float) Math.PI);
-            float j = Mth.sin(f * (float) Math.PI) * -(this.head.xRot - 0.7F) * 0.75F;
-            modelPart.xRot -= i * 1.2F + j;
-            modelPart.yRot = modelPart.yRot + this.body.yRot * 2.0F;
-            modelPart.zRot = modelPart.zRot + Mth.sin(f * (float) Math.PI) * -0.4F;
+            switch (renderState.swingAnimationType) {
+                case WHACK:
+                    float h = Ease.outQuart(f);
+                    float i = Mth.sin(h * (float) Math.PI);
+                    float j = Mth.sin(f * (float) Math.PI) * -(this.head.xRot - 0.7F) * 0.75F;
+                    ModelPart modelPart = this.getArm(renderState.attackArm);
+                    modelPart.xRot -= i * 1.2F + j;
+                    modelPart.yRot = modelPart.yRot + this.body.yRot * 2.0F;
+                    modelPart.zRot = modelPart.zRot + Mth.sin(f * (float) Math.PI) * -0.4F;
+                case NONE:
+                default:
+                    break;
+                case STAB:
+                    SpearAnimations.thirdPersonAttackHand(this, renderState);
+            }
         }
     }
 
@@ -403,7 +433,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         this.getArm(humanoidArm).translateAndRotate(poseStack);
     }
 
-    protected ModelPart getArm(HumanoidArm side) {
+    public ModelPart getArm(HumanoidArm side) {
         return side == HumanoidArm.LEFT ? this.leftArm : this.rightArm;
     }
 
@@ -414,25 +444,40 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
 
     @Environment(EnvType.CLIENT)
     public enum ArmPose {
-        EMPTY(false),
-        ITEM(false),
-        BLOCK(false),
-        BOW_AND_ARROW(true),
-        THROW_SPEAR(false),
-        CROSSBOW_CHARGE(true),
-        CROSSBOW_HOLD(true),
-        SPYGLASS(false),
-        TOOT_HORN(false),
-        BRUSH(false);
+        EMPTY(false, false),
+        ITEM(false, false),
+        BLOCK(false, false),
+        BOW_AND_ARROW(true, true),
+        THROW_TRIDENT(false, true),
+        CROSSBOW_CHARGE(true, true),
+        CROSSBOW_HOLD(true, true),
+        SPYGLASS(false, false),
+        TOOT_HORN(false, false),
+        BRUSH(false, false),
+        SPEAR(false, true) {
+            @Override
+            public <S extends ArmedEntityRenderState> void animateUseItem(S renderState, PoseStack poseStack, float useTime, HumanoidArm arm, ItemStack item) {
+                SpearAnimations.thirdPersonUseItem(renderState, poseStack, useTime, arm, item);
+            }
+        };
 
         private final boolean twoHanded;
+        private final boolean affectsOffhandPose;
 
-        ArmPose(final boolean twoHanded) {
+        ArmPose(final boolean twoHanded, final boolean affectsOffhandPose) {
             this.twoHanded = twoHanded;
+            this.affectsOffhandPose = affectsOffhandPose;
         }
 
         public boolean isTwoHanded() {
             return this.twoHanded;
+        }
+
+        public boolean affectsOffhandPose() {
+            return this.affectsOffhandPose;
+        }
+
+        public <S extends ArmedEntityRenderState> void animateUseItem(S renderState, PoseStack poseStack, float useTime, HumanoidArm arm, ItemStack item) {
         }
     }
 }

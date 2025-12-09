@@ -2,13 +2,13 @@ package net.minecraft.world.phys;
 
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 public class AABB {
     private static final double EPSILON = 1.0E-7;
@@ -404,8 +404,7 @@ public class AABB {
         return Optional.of(from.add(g * d, g * e, g * f));
     }
 
-    @Nullable
-    public static BlockHitResult clip(Iterable<AABB> boxes, Vec3 start, Vec3 end, BlockPos pos) {
+    public static @Nullable BlockHitResult clip(Iterable<AABB> boxes, Vec3 start, Vec3 end, BlockPos pos) {
         double[] ds = new double[]{1.0};
         Direction direction = null;
         double d = end.x - start.x;
@@ -424,13 +423,13 @@ public class AABB {
         return new BlockHitResult(start.add(g * d, g * e, g * f), direction, pos, false);
     }
 
-    @Nullable
-    private static Direction getDirection(AABB aabb, Vec3 start, double[] minDistance, @Nullable Direction facing, double deltaX, double deltaY, double deltaZ) {
+    private static @Nullable Direction getDirection(
+        AABB aabb, Vec3 start, double[] minDistance, @Nullable Direction facing, double deltaX, double deltaY, double deltaZ
+    ) {
         return getDirection(aabb.minX, aabb.minY, aabb.minZ, aabb.maxX, aabb.maxY, aabb.maxZ, start, minDistance, facing, deltaX, deltaY, deltaZ);
     }
 
-    @Nullable
-    private static Direction getDirection(
+    private static @Nullable Direction getDirection(
         double minX,
         double minY,
         double minZ,
@@ -465,8 +464,7 @@ public class AABB {
         return facing;
     }
 
-    @Nullable
-    private static Direction clipPoint(
+    private static @Nullable Direction clipPoint(
         double[] minDistance,
         @Nullable Direction prevDirection,
         double distanceSide,

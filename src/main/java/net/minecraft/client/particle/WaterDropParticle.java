@@ -14,11 +14,11 @@ public class WaterDropParticle extends SingleQuadParticle {
     protected WaterDropParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
         super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
         this.xd *= 0.3F;
-        this.yd = Math.random() * 0.2F + 0.1F;
+        this.yd = this.random.nextFloat() * 0.2F + 0.1F;
         this.zd *= 0.3F;
         this.setSize(0.01F, 0.01F);
         this.gravity = 0.06F;
-        this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
+        this.lifetime = (int)(8.0 / (this.random.nextFloat() * 0.8 + 0.2));
     }
 
     @Override
@@ -40,7 +40,7 @@ public class WaterDropParticle extends SingleQuadParticle {
             this.yd *= 0.98F;
             this.zd *= 0.98F;
             if (this.onGround) {
-                if (Math.random() < 0.5) {
+                if (this.random.nextFloat() < 0.5F) {
                     this.remove();
                 }
 

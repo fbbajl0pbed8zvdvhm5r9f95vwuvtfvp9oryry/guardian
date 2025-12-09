@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -23,6 +22,7 @@ import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.pathfinder.Path;
 import org.apache.commons.lang3.mutable.MutableLong;
+import org.jspecify.annotations.Nullable;
 
 public class AcquirePoi {
     public static final int SCAN_RANGE = 48;
@@ -64,12 +64,12 @@ public class AcquirePoi {
                             return false;
                         }
 
-                        if (mutableLong.getValue() == 0L) {
+                        if (mutableLong.longValue() == 0L) {
                             mutableLong.setValue(level.getGameTime() + level.random.nextInt(20));
                             return false;
                         }
 
-                        if (level.getGameTime() < mutableLong.getValue()) {
+                        if (level.getGameTime() < mutableLong.longValue()) {
                             return false;
                         }
 
@@ -120,8 +120,7 @@ public class AcquirePoi {
             : BehaviorBuilder.create(instance -> instance.group(instance.absent(existingAbsentMemory)).apply(instance, memoryAccessor -> oneShot));
     }
 
-    @Nullable
-    public static Path findPathToPois(Mob mob, Set<Pair<Holder<PoiType>, BlockPos>> poiPositions) {
+    public static @Nullable Path findPathToPois(Mob mob, Set<Pair<Holder<PoiType>, BlockPos>> poiPositions) {
         if (poiPositions.isEmpty()) {
             return null;
         }

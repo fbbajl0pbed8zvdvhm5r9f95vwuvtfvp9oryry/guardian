@@ -12,8 +12,8 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
@@ -30,33 +30,33 @@ public class EquipmentAssetProvider implements DataProvider {
         output.accept(
             EquipmentAssets.LEATHER,
             EquipmentClientInfo.builder()
-                .addHumanoidLayers(ResourceLocation.withDefaultNamespace("leather"), true)
-                .addHumanoidLayers(ResourceLocation.withDefaultNamespace("leather_overlay"), false)
+                .addHumanoidLayers(Identifier.withDefaultNamespace("leather"), true)
+                .addHumanoidLayers(Identifier.withDefaultNamespace("leather_overlay"), false)
                 .addLayers(
-                    EquipmentClientInfo.LayerType.HORSE_BODY, EquipmentClientInfo.Layer.leatherDyeable(ResourceLocation.withDefaultNamespace("leather"), true)
+                    EquipmentClientInfo.LayerType.HORSE_BODY,
+                    EquipmentClientInfo.Layer.leatherDyeable(Identifier.withDefaultNamespace("leather"), true),
+                    EquipmentClientInfo.Layer.leatherDyeable(Identifier.withDefaultNamespace("leather_overlay"), false)
                 )
                 .build()
         );
         output.accept(EquipmentAssets.CHAINMAIL, onlyHumanoid("chainmail"));
-        output.accept(EquipmentAssets.COPPER, humanoidAndHorse("copper"));
-        output.accept(EquipmentAssets.IRON, humanoidAndHorse("iron"));
-        output.accept(EquipmentAssets.GOLD, humanoidAndHorse("gold"));
-        output.accept(EquipmentAssets.DIAMOND, humanoidAndHorse("diamond"));
+        output.accept(EquipmentAssets.COPPER, humanoidAndMountArmor("copper"));
+        output.accept(EquipmentAssets.IRON, humanoidAndMountArmor("iron"));
+        output.accept(EquipmentAssets.GOLD, humanoidAndMountArmor("gold"));
+        output.accept(EquipmentAssets.DIAMOND, humanoidAndMountArmor("diamond"));
         output.accept(
-            EquipmentAssets.TURTLE_SCUTE,
-            EquipmentClientInfo.builder().addMainHumanoidLayer(ResourceLocation.withDefaultNamespace("turtle_scute"), false).build()
+            EquipmentAssets.TURTLE_SCUTE, EquipmentClientInfo.builder().addMainHumanoidLayer(Identifier.withDefaultNamespace("turtle_scute"), false).build()
         );
-        output.accept(EquipmentAssets.NETHERITE, onlyHumanoid("netherite"));
+        output.accept(EquipmentAssets.NETHERITE, humanoidAndMountArmor("netherite"));
         output.accept(
             EquipmentAssets.ARMADILLO_SCUTE,
             EquipmentClientInfo.builder()
                 .addLayers(
-                    EquipmentClientInfo.LayerType.WOLF_BODY,
-                    EquipmentClientInfo.Layer.onlyIfDyed(ResourceLocation.withDefaultNamespace("armadillo_scute"), false)
+                    EquipmentClientInfo.LayerType.WOLF_BODY, EquipmentClientInfo.Layer.onlyIfDyed(Identifier.withDefaultNamespace("armadillo_scute"), false)
                 )
                 .addLayers(
                     EquipmentClientInfo.LayerType.WOLF_BODY,
-                    EquipmentClientInfo.Layer.onlyIfDyed(ResourceLocation.withDefaultNamespace("armadillo_scute_overlay"), true)
+                    EquipmentClientInfo.Layer.onlyIfDyed(Identifier.withDefaultNamespace("armadillo_scute_overlay"), true)
                 )
                 .build()
         );
@@ -64,22 +64,24 @@ public class EquipmentAssetProvider implements DataProvider {
             EquipmentAssets.ELYTRA,
             EquipmentClientInfo.builder()
                 .addLayers(
-                    EquipmentClientInfo.LayerType.WINGS, new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace("elytra"), Optional.empty(), true)
+                    EquipmentClientInfo.LayerType.WINGS, new EquipmentClientInfo.Layer(Identifier.withDefaultNamespace("elytra"), Optional.empty(), true)
                 )
                 .build()
         );
-        EquipmentClientInfo.Layer layer = new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace("saddle"));
+        EquipmentClientInfo.Layer layer = new EquipmentClientInfo.Layer(Identifier.withDefaultNamespace("saddle"));
         output.accept(
             EquipmentAssets.SADDLE,
             EquipmentClientInfo.builder()
                 .addLayers(EquipmentClientInfo.LayerType.PIG_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.STRIDER_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.CAMEL_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.CAMEL_HUSK_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.HORSE_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.DONKEY_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.MULE_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.SKELETON_HORSE_SADDLE, layer)
                 .addLayers(EquipmentClientInfo.LayerType.ZOMBIE_HORSE_SADDLE, layer)
+                .addLayers(EquipmentClientInfo.LayerType.NAUTILUS_SADDLE, layer)
                 .build()
         );
 
@@ -91,7 +93,7 @@ public class EquipmentAssetProvider implements DataProvider {
                 EquipmentClientInfo.builder()
                     .addLayers(
                         EquipmentClientInfo.LayerType.HAPPY_GHAST_BODY,
-                        EquipmentClientInfo.Layer.onlyIfDyed(ResourceLocation.withDefaultNamespace(dyeColor.getSerializedName() + "_harness"), false)
+                        EquipmentClientInfo.Layer.onlyIfDyed(Identifier.withDefaultNamespace(dyeColor.getSerializedName() + "_harness"), false)
                     )
                     .build()
             );
@@ -104,8 +106,7 @@ public class EquipmentAssetProvider implements DataProvider {
                 resourceKey2,
                 EquipmentClientInfo.builder()
                     .addLayers(
-                        EquipmentClientInfo.LayerType.LLAMA_BODY,
-                        new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace(dyeColor2.getSerializedName()))
+                        EquipmentClientInfo.LayerType.LLAMA_BODY, new EquipmentClientInfo.Layer(Identifier.withDefaultNamespace(dyeColor2.getSerializedName()))
                     )
                     .build()
             );
@@ -114,19 +115,20 @@ public class EquipmentAssetProvider implements DataProvider {
         output.accept(
             EquipmentAssets.TRADER_LLAMA,
             EquipmentClientInfo.builder()
-                .addLayers(EquipmentClientInfo.LayerType.LLAMA_BODY, new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace("trader_llama")))
+                .addLayers(EquipmentClientInfo.LayerType.LLAMA_BODY, new EquipmentClientInfo.Layer(Identifier.withDefaultNamespace("trader_llama")))
                 .build()
         );
     }
 
     private static EquipmentClientInfo onlyHumanoid(String name) {
-        return EquipmentClientInfo.builder().addHumanoidLayers(ResourceLocation.withDefaultNamespace(name)).build();
+        return EquipmentClientInfo.builder().addHumanoidLayers(Identifier.withDefaultNamespace(name)).build();
     }
 
-    private static EquipmentClientInfo humanoidAndHorse(String name) {
+    private static EquipmentClientInfo humanoidAndMountArmor(String name) {
         return EquipmentClientInfo.builder()
-            .addHumanoidLayers(ResourceLocation.withDefaultNamespace(name))
-            .addLayers(EquipmentClientInfo.LayerType.HORSE_BODY, EquipmentClientInfo.Layer.leatherDyeable(ResourceLocation.withDefaultNamespace(name), false))
+            .addHumanoidLayers(Identifier.withDefaultNamespace(name))
+            .addLayers(EquipmentClientInfo.LayerType.HORSE_BODY, EquipmentClientInfo.Layer.leatherDyeable(Identifier.withDefaultNamespace(name), false))
+            .addLayers(EquipmentClientInfo.LayerType.NAUTILUS_BODY, EquipmentClientInfo.Layer.leatherDyeable(Identifier.withDefaultNamespace(name), false))
             .build();
     }
 

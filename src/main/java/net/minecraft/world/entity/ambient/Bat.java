@@ -1,8 +1,5 @@
 package net.minecraft.world.entity.ambient;
 
-import java.time.LocalDate;
-import java.time.temporal.ChronoField;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -29,6 +26,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class Bat extends AmbientCreature {
     public static final float FLAP_LENGTH_SECONDS = 0.5F;
@@ -39,8 +37,7 @@ public class Bat extends AmbientCreature {
     private static final byte DEFAULT_FLAGS = 0;
     public final AnimationState flyAnimationState = new AnimationState();
     public final AnimationState restAnimationState = new AnimationState();
-    @Nullable
-    private BlockPos targetPosition;
+    private @Nullable BlockPos targetPosition;
 
     public Bat(EntityType<? extends Bat> entityType, Level level) {
         super(entityType, level);
@@ -76,9 +73,8 @@ public class Bat extends AmbientCreature {
         return super.getVoicePitch() * 0.95F;
     }
 
-    @Nullable
     @Override
-    public SoundEvent getAmbientSound() {
+    public @Nullable SoundEvent getAmbientSound() {
         return this.isResting() && this.random.nextInt(4) != 0 ? null : SoundEvents.BAT_AMBIENT;
     }
 
@@ -241,30 +237,15 @@ public class Bat extends AmbientCreature {
     ) {
         if (pos.getY() >= level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, pos).getY()) {
             return false;
-        }
-
-        int i = level.getMaxLocalRawBrightness(pos);
-        int j = 4;
-        if (isHalloween()) {
-            j = 7;
         } else if (randomSource.nextBoolean()) {
             return false;
-        }
-
-        if (i > randomSource.nextInt(j)) {
+        } else if (level.getMaxLocalRawBrightness(pos) > randomSource.nextInt(4)) {
             return false;
         } else {
             return !level.getBlockState(pos.below()).is(BlockTags.BATS_SPAWNABLE_ON)
                 ? false
                 : checkMobSpawnRules(entityType, level, spawnReason, pos, randomSource);
         }
-    }
-
-    private static boolean isHalloween() {
-        LocalDate localDate = LocalDate.now();
-        int i = localDate.get(ChronoField.DAY_OF_MONTH);
-        int j = localDate.get(ChronoField.MONTH_OF_YEAR);
-        return j == 10 && i >= 20 || j == 11 && i <= 3;
     }
 
     private void setupAnimationStates() {

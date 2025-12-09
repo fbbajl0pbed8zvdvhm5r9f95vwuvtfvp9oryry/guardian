@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import java.util.stream.IntStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSignEditScreen extends Screen {
@@ -40,8 +40,7 @@ public abstract class AbstractSignEditScreen extends Screen {
      * The index of the line that is being edited.
      */
     private int line;
-    @Nullable
-    private TextFieldHelper signField;
+    private @Nullable TextFieldHelper signField;
 
     public AbstractSignEditScreen(SignBlockEntity sign, boolean isFrontText, boolean isFiltered) {
         this(sign, isFrontText, isFiltered, Component.translatable("sign.edit"));
@@ -79,10 +78,7 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     private boolean isValid() {
-        return this.minecraft != null
-            && this.minecraft.player != null
-            && !this.sign.isRemoved()
-            && !this.sign.playerIsTooFarAwayToEdit(this.minecraft.player.getUUID());
+        return this.minecraft.player != null && !this.sign.isRemoved() && !this.sign.playerIsTooFarAwayToEdit(this.minecraft.player.getUUID());
     }
 
     @Override
@@ -201,7 +197,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    guiGraphics.textHighlight(y, m, z, m + this.sign.getTextLineHeight());
+                    guiGraphics.textHighlight(y, m, z, m + this.sign.getTextLineHeight(), true);
                 }
             }
         }

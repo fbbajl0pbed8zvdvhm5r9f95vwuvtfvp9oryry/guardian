@@ -6,9 +6,10 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.PaintingRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -16,15 +17,15 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.AtlasIds;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.decoration.Painting;
-import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.decoration.painting.Painting;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
 public class PaintingRenderer extends EntityRenderer<Painting, PaintingRenderState> {
-    private static final ResourceLocation BACK_SPRITE_LOCATION = ResourceLocation.withDefaultNamespace("back");
+    private static final Identifier BACK_SPRITE_LOCATION = Identifier.withDefaultNamespace("back");
     private final TextureAtlas paintingsAtlas;
 
     public PaintingRenderer(EntityRendererProvider.Context context) {
@@ -44,7 +45,7 @@ public class PaintingRenderer extends EntityRenderer<Painting, PaintingRenderSta
             this.renderPainting(
                 poseStack,
                 submitNodeCollector,
-                RenderType.entitySolidZOffsetForward(textureAtlasSprite2.atlasLocation()),
+                RenderTypes.entitySolidZOffsetForward(textureAtlasSprite2.atlasLocation()),
                 paintingRenderState.lightCoordsPerBlock,
                 paintingVariant.width(),
                 paintingVariant.height(),
@@ -106,13 +107,13 @@ public class PaintingRenderer extends EntityRenderer<Painting, PaintingRenderSta
         PoseStack poseStack,
         SubmitNodeCollector nodeCollector,
         RenderType renderType,
-        int[] packedLightPerBlock,
+        int[] lightCoordsPerBlock,
         int width,
         int height,
         TextureAtlasSprite frontSprite,
         TextureAtlasSprite backSprite
     ) {
-        nodeCollector.submitCustomGeometry(poseStack, renderType, (pose, vertexConsumer) -> {
+        nodeCollector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> {
             float f = -width / 2.0F;
             float g = -height / 2.0F;
             float h = 0.03125F;
@@ -137,35 +138,35 @@ public class PaintingRenderer extends EntityRenderer<Painting, PaintingRenderSta
                     float z = f + w;
                     float ab = g + (x + 1);
                     float bb = g + x;
-                    int cb = packedLightPerBlock[w + x * width];
+                    int cb = lightCoordsPerBlock[w + x * width];
                     float db = frontSprite.getU((float)(d * (width - w)));
                     float eb = frontSprite.getU((float)(d * (width - (w + 1))));
                     float fb = frontSprite.getV((float)(e * (height - x)));
                     float gb = frontSprite.getV((float)(e * (height - (x + 1))));
-                    this.vertex(pose, vertexConsumer, y, bb, eb, fb, -0.03125F, 0, 0, -1, cb);
-                    this.vertex(pose, vertexConsumer, z, bb, db, fb, -0.03125F, 0, 0, -1, cb);
-                    this.vertex(pose, vertexConsumer, z, ab, db, gb, -0.03125F, 0, 0, -1, cb);
-                    this.vertex(pose, vertexConsumer, y, ab, eb, gb, -0.03125F, 0, 0, -1, cb);
-                    this.vertex(pose, vertexConsumer, y, ab, l, m, 0.03125F, 0, 0, 1, cb);
-                    this.vertex(pose, vertexConsumer, z, ab, k, m, 0.03125F, 0, 0, 1, cb);
-                    this.vertex(pose, vertexConsumer, z, bb, k, n, 0.03125F, 0, 0, 1, cb);
-                    this.vertex(pose, vertexConsumer, y, bb, l, n, 0.03125F, 0, 0, 1, cb);
-                    this.vertex(pose, vertexConsumer, y, ab, o, q, -0.03125F, 0, 1, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, ab, p, q, -0.03125F, 0, 1, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, ab, p, r, 0.03125F, 0, 1, 0, cb);
-                    this.vertex(pose, vertexConsumer, y, ab, o, r, 0.03125F, 0, 1, 0, cb);
-                    this.vertex(pose, vertexConsumer, y, bb, o, q, 0.03125F, 0, -1, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, bb, p, q, 0.03125F, 0, -1, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, bb, p, r, -0.03125F, 0, -1, 0, cb);
-                    this.vertex(pose, vertexConsumer, y, bb, o, r, -0.03125F, 0, -1, 0, cb);
-                    this.vertex(pose, vertexConsumer, y, ab, t, u, 0.03125F, -1, 0, 0, cb);
-                    this.vertex(pose, vertexConsumer, y, bb, t, v, 0.03125F, -1, 0, 0, cb);
-                    this.vertex(pose, vertexConsumer, y, bb, s, v, -0.03125F, -1, 0, 0, cb);
-                    this.vertex(pose, vertexConsumer, y, ab, s, u, -0.03125F, -1, 0, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, ab, t, u, -0.03125F, 1, 0, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, bb, t, v, -0.03125F, 1, 0, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, bb, s, v, 0.03125F, 1, 0, 0, cb);
-                    this.vertex(pose, vertexConsumer, z, ab, s, u, 0.03125F, 1, 0, 0, cb);
+                    this.vertex(pose, consumer, y, bb, eb, fb, -0.03125F, 0, 0, -1, cb);
+                    this.vertex(pose, consumer, z, bb, db, fb, -0.03125F, 0, 0, -1, cb);
+                    this.vertex(pose, consumer, z, ab, db, gb, -0.03125F, 0, 0, -1, cb);
+                    this.vertex(pose, consumer, y, ab, eb, gb, -0.03125F, 0, 0, -1, cb);
+                    this.vertex(pose, consumer, y, ab, l, m, 0.03125F, 0, 0, 1, cb);
+                    this.vertex(pose, consumer, z, ab, k, m, 0.03125F, 0, 0, 1, cb);
+                    this.vertex(pose, consumer, z, bb, k, n, 0.03125F, 0, 0, 1, cb);
+                    this.vertex(pose, consumer, y, bb, l, n, 0.03125F, 0, 0, 1, cb);
+                    this.vertex(pose, consumer, y, ab, o, q, -0.03125F, 0, 1, 0, cb);
+                    this.vertex(pose, consumer, z, ab, p, q, -0.03125F, 0, 1, 0, cb);
+                    this.vertex(pose, consumer, z, ab, p, r, 0.03125F, 0, 1, 0, cb);
+                    this.vertex(pose, consumer, y, ab, o, r, 0.03125F, 0, 1, 0, cb);
+                    this.vertex(pose, consumer, y, bb, o, q, 0.03125F, 0, -1, 0, cb);
+                    this.vertex(pose, consumer, z, bb, p, q, 0.03125F, 0, -1, 0, cb);
+                    this.vertex(pose, consumer, z, bb, p, r, -0.03125F, 0, -1, 0, cb);
+                    this.vertex(pose, consumer, y, bb, o, r, -0.03125F, 0, -1, 0, cb);
+                    this.vertex(pose, consumer, y, ab, t, u, 0.03125F, -1, 0, 0, cb);
+                    this.vertex(pose, consumer, y, bb, t, v, 0.03125F, -1, 0, 0, cb);
+                    this.vertex(pose, consumer, y, bb, s, v, -0.03125F, -1, 0, 0, cb);
+                    this.vertex(pose, consumer, y, ab, s, u, -0.03125F, -1, 0, 0, cb);
+                    this.vertex(pose, consumer, z, ab, t, u, -0.03125F, 1, 0, 0, cb);
+                    this.vertex(pose, consumer, z, bb, t, v, -0.03125F, 1, 0, 0, cb);
+                    this.vertex(pose, consumer, z, bb, s, v, 0.03125F, 1, 0, 0, cb);
+                    this.vertex(pose, consumer, z, ab, s, u, 0.03125F, 1, 0, 0, cb);
                 }
             }
         });

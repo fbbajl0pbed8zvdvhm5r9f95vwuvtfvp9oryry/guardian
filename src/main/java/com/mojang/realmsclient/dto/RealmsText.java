@@ -5,21 +5,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.realmsclient.util.JsonUtils;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsText {
     private static final String TRANSLATION_KEY = "translationKey";
     private static final String ARGS = "args";
     private final String translationKey;
-    @Nullable
-    private final String[] args;
+    private final String @Nullable [] args;
 
-    private RealmsText(String translationKey, @Nullable String[] args) {
+    private RealmsText(String translationKey, String @Nullable [] args) {
         this.translationKey = translationKey;
         this.args = args;
     }
@@ -28,8 +27,7 @@ public class RealmsText {
         return Objects.requireNonNullElse(this.createComponent(), defaultValue);
     }
 
-    @Nullable
-    public Component createComponent() {
+    public @Nullable Component createComponent() {
         if (!I18n.exists(this.translationKey)) {
             return null;
         } else {

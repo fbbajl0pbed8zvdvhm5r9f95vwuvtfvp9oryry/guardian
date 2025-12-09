@@ -17,14 +17,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.FileUtil;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PathPackResources extends AbstractPackResources {
@@ -37,9 +37,8 @@ public class PathPackResources extends AbstractPackResources {
         this.root = root;
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... elements) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... elements) {
         FileUtil.validatePath(elements);
         Path path = FileUtil.resolvePath(this.root, List.of(elements));
         return Files.exists(path) ? IoSupplier.create(path) : null;
@@ -62,15 +61,13 @@ public class PathPackResources extends AbstractPackResources {
         }
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, Identifier location) {
         Path path = this.root.resolve(packType.getDirectory()).resolve(location.getNamespace());
         return getResource(location, path);
     }
 
-    @Nullable
-    public static IoSupplier<InputStream> getResource(ResourceLocation location, Path path) {
+    public static @Nullable IoSupplier<InputStream> getResource(Identifier location, Path path) {
         return FileUtil.decomposePath(location.getPath()).mapOrElse(elements -> {
             Path path2 = FileUtil.resolvePath(path, (List<String>)elements);
             return returnFileIfExists(path2);
@@ -80,8 +77,7 @@ public class PathPackResources extends AbstractPackResources {
         });
     }
 
-    @Nullable
-    private static IoSupplier<InputStream> returnFileIfExists(Path path) {
+    private static @Nullable IoSupplier<InputStream> returnFileIfExists(Path path) {
         return Files.exists(path) && validatePath(path) ? IoSupplier.create(path) : null;
     }
 
@@ -99,11 +95,11 @@ public class PathPackResources extends AbstractPackResources {
         try (Stream<Path> stream = Files.find(path, Integer.MAX_VALUE, PathPackResources::isRegularFile)) {
             stream.forEach(path2 -> {
                 String string2 = PATH_JOINER.join(namespacePath.relativize(path2));
-                ResourceLocation resourceLocation = ResourceLocation.tryBuild(namespace, string2);
-                if (resourceLocation == null) {
+                Identifier identifier = Identifier.tryBuild(namespace, string2);
+                if (identifier == null) {
                     Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", namespace, string2));
                 } else {
-                    resourceOutput.accept(resourceLocation, IoSupplier.create(path2));
+                    resourceOutput.accept(identifier, IoSupplier.create(path2));
                 }
             });
         } catch (NoSuchFileException | NotDirectoryException var10) {
@@ -126,7 +122,7 @@ public class PathPackResources extends AbstractPackResources {
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
             for (Path path2 : directoryStream) {
                 String string = path2.getFileName().toString();
-                if (ResourceLocation.isValidNamespace(string)) {
+                if (Identifier.isValidNamespace(string)) {
                     set.add(string);
                 } else {
                     LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string, this.root);

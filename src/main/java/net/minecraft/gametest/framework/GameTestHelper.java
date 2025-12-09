@@ -14,8 +14,6 @@ import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.LongStream;
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -68,6 +66,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class GameTestHelper {
     private final GameTestInfo testInfo;
@@ -158,6 +157,10 @@ public class GameTestHelper {
     }
 
     public <E extends Entity> E spawn(EntityType<E> type, Vec3 pos) {
+        return this.spawn(type, pos, null);
+    }
+
+    public <E extends Entity> E spawn(EntityType<E> type, Vec3 pos, @Nullable EntitySpawnReason reason) {
         ServerLevel serverLevel = this.getLevel();
         E entity = type.create(serverLevel, EntitySpawnReason.STRUCTURE);
         if (entity == null) {
@@ -173,8 +176,16 @@ public class GameTestHelper {
         entity.snapTo(vec3.x, vec3.y, vec3.z, f, entity.getXRot());
         entity.setYBodyRot(f);
         entity.setYHeadRot(f);
-        serverLevel.addFreshEntity(entity);
+        if (reason != null && entity instanceof Mob mob2) {
+            mob2.finalizeSpawn(this.getLevel(), this.getLevel().getCurrentDifficultyAt(mob2.blockPosition()), reason, null);
+        }
+
+        serverLevel.addFreshEntityWithPassengers(entity);
         return entity;
+    }
+
+    public <E extends Mob> E spawn(EntityType<E> type, int x, int y, int z, EntitySpawnReason reason) {
+        return this.spawn(type, new Vec3(x, y, z), reason);
     }
 
     public void hurt(Entity entity, DamageSource damageSource, float amount) {
@@ -308,7 +319,6 @@ public class GameTestHelper {
 
     public Player makeMockPlayer(final GameType gameType) {
         return new Player(this.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
-            @Nonnull
             @Override
             public GameType gameMode() {
                 return gameType;
@@ -390,14 +400,6 @@ public class GameTestHelper {
         }
 
         this.getLevel().setBlock(this.absolutePos(pos), blockState, 3);
-    }
-
-    public void setNight() {
-        this.setDayTime(13000);
-    }
-
-    public void setDayTime(int time) {
-        this.getLevel().setDayTime(time);
     }
 
     public void assertBlockPresent(Block block, int x, int y, int z) {
@@ -518,6 +520,13 @@ public class GameTestHelper {
         AABB aABB = this.absoluteAABB(box);
         if (!this.getLevel().hasEntities(type, aABB, Entity::isAlive)) {
             throw this.assertionException(BlockPos.containing(box.getCenter()), "test.error.expected_entity", type.getDescription());
+        }
+    }
+
+    public void assertEntityPresent(EntityType<?> type, AABB box, Component message) {
+        AABB aABB = this.absoluteAABB(box);
+        if (!this.getLevel().hasEntities(type, aABB, Entity::isAlive)) {
+            throw this.assertionException(BlockPos.containing(box.getCenter()), message);
         }
     }
 
@@ -671,17 +680,20 @@ public class GameTestHelper {
         }
     }
 
-    public <E extends Entity, T> void assertEntityData(BlockPos pos, EntityType<E> type, Function<? super E, T> entityDataGetter, @Nullable T testEntityData) {
-        BlockPos blockPos = this.absolutePos(pos);
-        List<E> list = this.getLevel().getEntities(type, new AABB(blockPos), Entity::isAlive);
+    public <E extends Entity, T> void assertEntityData(BlockPos pos, EntityType<E> type, Function<? super E, T> entityDataGetter, @Nullable T expectedValue) {
+        this.assertEntityData(new AABB(pos), type, entityDataGetter, expectedValue);
+    }
+
+    public <E extends Entity, T> void assertEntityData(AABB area, EntityType<E> type, Function<? super E, T> entityDataGetter, @Nullable T expectedValue) {
+        List<E> list = this.getLevel().getEntities(type, this.absoluteAABB(area), Entity::isAlive);
         if (list.isEmpty()) {
-            throw this.assertionException(pos, "test.error.expected_entity", type.getDescription());
+            throw this.assertionException(BlockPos.containing(area.getBottomCenter()), "test.error.expected_entity", type.getDescription());
         }
 
         for (E entity : list) {
             T object = entityDataGetter.apply(entity);
-            if (!Objects.equals(object, testEntityData)) {
-                throw this.assertionException(pos, "test.error.expected_entity_data", testEntityData, object);
+            if (!Objects.equals(object, expectedValue)) {
+                throw this.assertionException(BlockPos.containing(area.getBottomCenter()), "test.error.expected_entity_data", expectedValue, object);
             }
         }
     }
@@ -769,12 +781,6 @@ public class GameTestHelper {
 
     public <E extends Entity, T> void succeedWhenEntityData(BlockPos pos, EntityType<E> type, Function<E, T> entityDataGetter, T testEntityData) {
         this.succeedWhen(() -> this.assertEntityData(pos, type, entityDataGetter, testEntityData));
-    }
-
-    public void assertEntityPosition(Entity entity, AABB boundingBox, Component message) {
-        if (!boundingBox.contains(this.relativeVec(entity.position()))) {
-            throw this.assertionException(message);
-        }
     }
 
     public <E extends Entity> void assertEntityProperty(E entity, Predicate<E> predicate, Component message) {
@@ -955,10 +961,22 @@ public class GameTestHelper {
         return this.testInfo.getRotation().rotate(Direction.SOUTH);
     }
 
+    public Direction getAbsoluteDirection(Direction direction) {
+        return this.getTestRotation().rotate(direction);
+    }
+
     public void assertTrue(boolean condition, Component message) {
         if (!condition) {
             throw this.assertionException(message);
         }
+    }
+
+    public void assertTrue(boolean condition, String message) {
+        this.assertTrue(condition, Component.literal(message));
+    }
+
+    public <N> void assertValueEqual(N expected, N actual, String name) {
+        this.assertValueEqual(expected, actual, Component.literal(name));
     }
 
     public <N> void assertValueEqual(N expected, N actual, Component name) {
@@ -971,6 +989,10 @@ public class GameTestHelper {
         this.assertTrue(!condition, message);
     }
 
+    public void assertFalse(boolean condition, String message) {
+        this.assertFalse(condition, Component.literal(message));
+    }
+
     public long getTick() {
         return this.testInfo.getTick();
     }
@@ -979,7 +1001,7 @@ public class GameTestHelper {
         return this.testInfo.getStructureBounds();
     }
 
-    private AABB getRelativeBounds() {
+    public AABB getRelativeBounds() {
         AABB aABB = this.testInfo.getStructureBounds();
         Rotation rotation = this.testInfo.getRotation();
         switch (rotation) {

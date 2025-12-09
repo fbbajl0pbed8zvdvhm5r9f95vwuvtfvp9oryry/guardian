@@ -8,13 +8,13 @@ import java.util.function.Function;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.CommandStorage;
 
 public class StorageDataAccessor implements DataAccessor {
@@ -24,7 +24,7 @@ public class StorageDataAccessor implements DataAccessor {
     public static final Function<String, DataCommands.DataProvider> PROVIDER = argumentName -> new DataCommands.DataProvider() {
         @Override
         public DataAccessor access(CommandContext<CommandSourceStack> context) {
-            return new StorageDataAccessor(StorageDataAccessor.getGlobalTags(context), ResourceLocationArgument.getId(context, argumentName));
+            return new StorageDataAccessor(StorageDataAccessor.getGlobalTags(context), IdentifierArgument.getId(context, argumentName));
         }
 
         @Override
@@ -33,18 +33,18 @@ public class StorageDataAccessor implements DataAccessor {
         ) {
             return builder.then(
                 Commands.literal("storage")
-                    .then(action.apply(Commands.argument(argumentName, ResourceLocationArgument.id()).suggests(StorageDataAccessor.SUGGEST_STORAGE)))
+                    .then(action.apply(Commands.argument(argumentName, IdentifierArgument.id()).suggests(StorageDataAccessor.SUGGEST_STORAGE)))
             );
         }
     };
     private final CommandStorage storage;
-    private final ResourceLocation id;
+    private final Identifier id;
 
     static CommandStorage getGlobalTags(CommandContext<CommandSourceStack> context) {
         return context.getSource().getServer().getCommandStorage();
     }
 
-    StorageDataAccessor(CommandStorage storage, ResourceLocation id) {
+    StorageDataAccessor(CommandStorage storage, Identifier id) {
         this.storage = storage;
         this.id = id;
     }

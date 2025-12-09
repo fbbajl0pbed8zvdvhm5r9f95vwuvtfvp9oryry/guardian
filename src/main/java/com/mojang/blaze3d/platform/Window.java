@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BiConsumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -21,6 +20,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.client.main.SilentInitException;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.IoSupplier;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.Callbacks;
 import org.lwjgl.glfw.GLFW;
@@ -478,8 +478,7 @@ public final class Window implements AutoCloseable {
         return this.guiScale;
     }
 
-    @Nullable
-    public Monitor findBestMonitor() {
+    public @Nullable Monitor findBestMonitor() {
         return this.screenManager.findBestMonitor(this);
     }
 
@@ -508,6 +507,10 @@ public final class Window implements AutoCloseable {
             this.currentCursor = cursorType;
             cursorType.select(this);
         }
+    }
+
+    public float getAppropriateLineWidth() {
+        return Math.max(2.5F, this.getWidth() / 1920.0F * 2.5F);
     }
 
     @Environment(EnvType.CLIENT)

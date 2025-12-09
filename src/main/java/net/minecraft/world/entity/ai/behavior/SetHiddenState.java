@@ -17,7 +17,7 @@ public class SetHiddenState {
                 .apply(instance, (hidingPlace, heardBellTime) -> (level, entity, gameTime) -> {
                     long l = instance.<Long>get(heardBellTime);
                     boolean bl = l + 300L <= gameTime;
-                    if (mutableInt.getValue() <= i && !bl) {
+                    if (mutableInt.intValue() <= i && !bl) {
                         BlockPos blockPos = instance.get(hidingPlace).pos();
                         if (blockPos.closerThan(entity.blockPosition(), closeEnoughDist)) {
                             mutableInt.increment();
@@ -27,7 +27,7 @@ public class SetHiddenState {
                     } else {
                         heardBellTime.erase();
                         hidingPlace.erase();
-                        entity.getBrain().updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
+                        entity.getBrain().updateActivityFromSchedule(level.environmentAttributes(), level.getGameTime(), entity.position());
                         mutableInt.setValue(0);
                         return true;
                     }

@@ -1,6 +1,8 @@
 package net.minecraft.server.jsonrpc.methods;
 
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 
@@ -133,12 +135,12 @@ public class ServerSettingsService {
         return api.serverSettingsService().setStatusHeartbeatInterval(statusHeartbeatInterval, clientInfo);
     }
 
-    public static int operatorUserPermissionLevel(MinecraftApi api) {
-        return api.serverSettingsService().getOperatorUserPermissionLevel();
+    public static PermissionLevel operatorUserPermissionLevel(MinecraftApi api) {
+        return api.serverSettingsService().getOperatorUserPermissions().level();
     }
 
-    public static int setOperatorUserPermissionLevel(MinecraftApi api, int operatorUserPermissionLevel, ClientInfo clientInfo) {
-        return api.serverSettingsService().setOperatorUserPermissionLevel(operatorUserPermissionLevel, clientInfo);
+    public static PermissionLevel setOperatorUserPermissionLevel(MinecraftApi api, PermissionLevel operatorPermissionLevel, ClientInfo clientInfo) {
+        return api.serverSettingsService().setOperatorUserPermissions(LevelBasedPermissionSet.forLevel(operatorPermissionLevel), clientInfo).level();
     }
 
     public static boolean hidesOnlinePlayers(MinecraftApi api) {

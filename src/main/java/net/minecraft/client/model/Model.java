@@ -7,23 +7,23 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public abstract class Model<S> {
     protected final ModelPart root;
-    protected final Function<ResourceLocation, RenderType> renderType;
+    protected final Function<Identifier, RenderType> renderType;
     private final List<ModelPart> allParts;
 
-    public Model(ModelPart root, Function<ResourceLocation, RenderType> renderType) {
+    public Model(ModelPart root, Function<Identifier, RenderType> renderType) {
         this.root = root;
         this.renderType = renderType;
         this.allParts = root.getAllParts();
     }
 
-    public final RenderType renderType(ResourceLocation location) {
+    public final RenderType renderType(Identifier location) {
         return this.renderType.apply(location);
     }
 
@@ -55,7 +55,7 @@ public abstract class Model<S> {
 
     @Environment(EnvType.CLIENT)
     public static class Simple extends Model<Unit> {
-        public Simple(ModelPart root, Function<ResourceLocation, RenderType> renderType) {
+        public Simple(ModelPart root, Function<Identifier, RenderType> renderType) {
             super(root, renderType);
         }
 

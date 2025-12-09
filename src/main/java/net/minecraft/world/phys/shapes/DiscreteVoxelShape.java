@@ -3,6 +3,7 @@ package net.minecraft.world.phys.shapes;
 import com.mojang.math.OctahedralGroup;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.Direction;
+import org.joml.Vector3i;
 
 public abstract class DiscreteVoxelShape {
     private static final Direction.Axis[] AXIS_VALUES = Direction.Axis.values();
@@ -25,34 +26,37 @@ public abstract class DiscreteVoxelShape {
             return this;
         }
 
-        Direction.Axis axis = octahedralGroup.permute(Direction.Axis.X);
-        Direction.Axis axis2 = octahedralGroup.permute(Direction.Axis.Y);
-        Direction.Axis axis3 = octahedralGroup.permute(Direction.Axis.Z);
-        int i = axis.choose(this.xSize, this.ySize, this.zSize);
-        int j = axis2.choose(this.xSize, this.ySize, this.zSize);
-        int k = axis3.choose(this.xSize, this.ySize, this.zSize);
-        boolean bl = octahedralGroup.inverts(axis);
-        boolean bl2 = octahedralGroup.inverts(axis2);
-        boolean bl3 = octahedralGroup.inverts(axis3);
-        boolean bl4 = axis.choose(bl, bl2, bl3);
-        boolean bl5 = axis2.choose(bl, bl2, bl3);
-        boolean bl6 = axis3.choose(bl, bl2, bl3);
-        DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(i, j, k);
+        Vector3i vector3i = octahedralGroup.rotate(new Vector3i(this.xSize, this.ySize, this.zSize));
+        int i = fixupCoordinate(vector3i, 0);
+        int j = fixupCoordinate(vector3i, 1);
+        int k = fixupCoordinate(vector3i, 2);
+        DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(vector3i.x, vector3i.y, vector3i.z);
 
         for (int l = 0; l < this.xSize; l++) {
             for (int m = 0; m < this.ySize; m++) {
                 for (int n = 0; n < this.zSize; n++) {
                     if (this.isFull(l, m, n)) {
-                        int o = axis.choose(l, m, n);
-                        int p = axis2.choose(l, m, n);
-                        int q = axis3.choose(l, m, n);
-                        discreteVoxelShape.fill(bl4 ? i - 1 - o : o, bl5 ? j - 1 - p : p, bl6 ? k - 1 - q : q);
+                        Vector3i vector3i2 = octahedralGroup.rotate(vector3i.set(l, m, n));
+                        int o = i + vector3i2.x;
+                        int p = j + vector3i2.y;
+                        int q = k + vector3i2.z;
+                        discreteVoxelShape.fill(o, p, q);
                     }
                 }
             }
         }
 
         return discreteVoxelShape;
+    }
+
+    private static int fixupCoordinate(Vector3i coordinate, int axis) {
+        int i = coordinate.get(axis);
+        if (i < 0) {
+            coordinate.setComponent(axis, -i);
+            return -i - 1;
+        } else {
+            return 0;
+        }
     }
 
     public boolean isFullWide(AxisCycle axis, int x, int y, int z) {

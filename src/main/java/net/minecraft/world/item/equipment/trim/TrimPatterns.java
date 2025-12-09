@@ -1,11 +1,11 @@
 package net.minecraft.world.item.equipment.trim;
 
-import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 
 public class TrimPatterns {
     public static final ResourceKey<TrimPattern> SENTRY = registryKey("sentry");
@@ -49,16 +49,16 @@ public class TrimPatterns {
     }
 
     public static void register(BootstrapContext<TrimPattern> context, ResourceKey<TrimPattern> key) {
-        TrimPattern trimPattern = new TrimPattern(defaultAssetId(key), Component.translatable(Util.makeDescriptionId("trim_pattern", key.location())), false);
+        TrimPattern trimPattern = new TrimPattern(defaultAssetId(key), Component.translatable(Util.makeDescriptionId("trim_pattern", key.identifier())), false);
         context.register(key, trimPattern);
     }
 
     private static ResourceKey<TrimPattern> registryKey(String name) {
-        return ResourceKey.create(Registries.TRIM_PATTERN, ResourceLocation.withDefaultNamespace(name));
+        return ResourceKey.create(Registries.TRIM_PATTERN, Identifier.withDefaultNamespace(name));
     }
 
-    public static ResourceLocation defaultAssetId(ResourceKey<TrimPattern> key) {
-        return key.location();
+    public static Identifier defaultAssetId(ResourceKey<TrimPattern> key) {
+        return key.identifier();
     }
 }
 

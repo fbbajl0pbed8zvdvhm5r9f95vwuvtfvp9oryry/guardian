@@ -1,7 +1,7 @@
 package net.minecraft.util.debug;
 
-import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
+import org.jspecify.annotations.Nullable;
 
 public interface DebugValueSource {
     void registerDebugValues(ServerLevel level, DebugValueSource.Registration registration);
@@ -11,8 +11,7 @@ public interface DebugValueSource {
     }
 
     interface ValueGetter<T> {
-        @Nullable
-        T get();
+        @Nullable T get();
     }
 }
 

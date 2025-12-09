@@ -3,25 +3,22 @@ package net.minecraft.world.level.chunk;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.IOException;
 import java.util.function.BooleanSupplier;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+import org.jspecify.annotations.Nullable;
 
 public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
-    @Nullable
-    public LevelChunk getChunk(int chunkX, int chunkZ, boolean load) {
+    public @Nullable LevelChunk getChunk(int chunkX, int chunkZ, boolean load) {
         return (LevelChunk)this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, load);
     }
 
-    @Nullable
-    public LevelChunk getChunkNow(int chunkX, int chunkZ) {
+    public @Nullable LevelChunk getChunkNow(int chunkX, int chunkZ) {
         return this.getChunk(chunkX, chunkZ, false);
     }
 
-    @Nullable
     @Override
-    public LightChunk getChunkForLighting(int chunkX, int chunkZ) {
+    public @Nullable LightChunk getChunkForLighting(int chunkX, int chunkZ) {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.EMPTY, false);
     }
 
@@ -32,8 +29,7 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
         return this.getChunk(chunkX, chunkZ, ChunkStatus.FULL, false) != null;
     }
 
-    @Nullable
-    public abstract ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk);
+    public abstract @Nullable ChunkAccess getChunk(int x, int z, ChunkStatus chunkStatus, boolean requireChunk);
 
     public abstract void tick(BooleanSupplier hasTimeLeft, boolean tickChunks);
 

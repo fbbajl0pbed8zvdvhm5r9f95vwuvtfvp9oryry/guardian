@@ -6,7 +6,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.network.protocol.login.custom.CustomQueryPayload;
 import net.minecraft.network.protocol.login.custom.DiscardedQueryPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record ClientboundCustomQueryPacket(int transactionId, CustomQueryPayload payload) implements Packet<ClientLoginPacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundCustomQueryPacket> STREAM_CODEC = Packet.codec(
@@ -15,14 +15,14 @@ public record ClientboundCustomQueryPacket(int transactionId, CustomQueryPayload
     private static final int MAX_PAYLOAD_SIZE = 1048576;
 
     private ClientboundCustomQueryPacket(FriendlyByteBuf buffer) {
-        this(buffer.readVarInt(), readPayload(buffer.readResourceLocation(), buffer));
+        this(buffer.readVarInt(), readPayload(buffer.readIdentifier(), buffer));
     }
 
-    private static CustomQueryPayload readPayload(ResourceLocation id, FriendlyByteBuf buffer) {
+    private static CustomQueryPayload readPayload(Identifier id, FriendlyByteBuf buffer) {
         return readUnknownPayload(id, buffer);
     }
 
-    private static DiscardedQueryPayload readUnknownPayload(ResourceLocation id, FriendlyByteBuf buffer) {
+    private static DiscardedQueryPayload readUnknownPayload(Identifier id, FriendlyByteBuf buffer) {
         int i = buffer.readableBytes();
         if (i >= 0 && i <= 1048576) {
             buffer.skipBytes(i);
@@ -37,7 +37,7 @@ public record ClientboundCustomQueryPacket(int transactionId, CustomQueryPayload
      */
     private void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.transactionId);
-        buffer.writeResourceLocation(this.payload.id());
+        buffer.writeIdentifier(this.payload.id());
         this.payload.write(buffer);
     }
 

@@ -5,18 +5,18 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SkullModelBase;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.object.skull.SkullModelBase;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.SkullBlock;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
@@ -44,7 +44,7 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> output) {
+    public void getExtents(Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
@@ -56,11 +56,11 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(SkullBlock.Type kind, Optional<ResourceLocation> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(SkullBlock.Type kind, Optional<Identifier> textureOverride, float animation) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<SkullSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     SkullBlock.Type.CODEC.fieldOf("kind").forGetter(SkullSpecialRenderer.Unbaked::kind),
-                    ResourceLocation.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride),
+                    Identifier.CODEC.optionalFieldOf("texture").forGetter(SkullSpecialRenderer.Unbaked::textureOverride),
                     Codec.FLOAT.optionalFieldOf("animation", 0.0F).forGetter(SkullSpecialRenderer.Unbaked::animation)
                 )
                 .apply(instance, SkullSpecialRenderer.Unbaked::new)
@@ -75,18 +75,17 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
             return MAP_CODEC;
         }
 
-        @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
+        public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context) {
             SkullModelBase skullModelBase = SkullBlockRenderer.createModel(context.entityModelSet(), this.kind);
-            ResourceLocation resourceLocation = this.textureOverride
-                .<ResourceLocation>map(location -> location.withPath(name -> "textures/entity/" + name + ".png"))
+            Identifier identifier = this.textureOverride
+                .<Identifier>map(location -> location.withPath(name -> "textures/entity/" + name + ".png"))
                 .orElse(null);
             if (skullModelBase == null) {
                 return null;
             }
 
-            RenderType renderType = SkullBlockRenderer.getSkullRenderType(this.kind, resourceLocation);
+            RenderType renderType = SkullBlockRenderer.getSkullRenderType(this.kind, identifier);
             return new SkullSpecialRenderer(skullModelBase, this.animation, renderType);
         }
     }

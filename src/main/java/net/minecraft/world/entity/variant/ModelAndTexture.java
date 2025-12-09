@@ -6,10 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record ModelAndTexture<T>(T model, ClientAsset.ResourceTexture asset) {
-    public ModelAndTexture(T model, ResourceLocation assetId) {
+    public ModelAndTexture(T model, Identifier assetId) {
         this(model, new ClientAsset.ResourceTexture(assetId));
     }
 

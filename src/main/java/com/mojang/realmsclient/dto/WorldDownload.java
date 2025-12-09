@@ -9,25 +9,22 @@ import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldDownload extends ValueObject {
+public record WorldDownload(String downloadLink, String resourcePackUrl, String resourcePackHash) {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public String downloadLink;
-    public String resourcePackUrl;
-    public String resourcePackHash;
 
     public static WorldDownload parse(String json) {
         JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
-        WorldDownload worldDownload = new WorldDownload();
 
         try {
-            worldDownload.downloadLink = JsonUtils.getStringOr("downloadLink", jsonObject, "");
-            worldDownload.resourcePackUrl = JsonUtils.getStringOr("resourcePackUrl", jsonObject, "");
-            worldDownload.resourcePackHash = JsonUtils.getStringOr("resourcePackHash", jsonObject, "");
+            return new WorldDownload(
+                JsonUtils.getStringOr("downloadLink", jsonObject, ""),
+                JsonUtils.getStringOr("resourcePackUrl", jsonObject, ""),
+                JsonUtils.getStringOr("resourcePackHash", jsonObject, "")
+            );
         } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldDownload: {}", exception.getMessage());
+            LOGGER.error("Could not parse WorldDownload", exception);
+            return new WorldDownload("", "", "");
         }
-
-        return worldDownload;
     }
 }
 

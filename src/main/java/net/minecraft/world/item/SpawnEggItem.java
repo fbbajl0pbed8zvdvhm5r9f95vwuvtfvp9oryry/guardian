@@ -5,13 +5,13 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -34,6 +34,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class SpawnEggItem extends Item {
     private static final Map<EntityType<?>, SpawnEggItem> BY_ID = Maps.newIdentityHashMap();
@@ -65,7 +66,7 @@ public class SpawnEggItem extends Item {
                     return InteractionResult.FAIL;
                 }
 
-                if (!serverLevel.getServer().isSpawnerBlockEnabled()) {
+                if (!serverLevel.isSpawnerBlockEnabled()) {
                     if (context.getPlayer() instanceof ServerPlayer serverPlayer) {
                         serverPlayer.sendSystemMessage(Component.translatable("advMode.notEnabled.spawner"));
                     }
@@ -144,8 +145,7 @@ public class SpawnEggItem extends Item {
         return Objects.equals(this.getType(stack), entityType);
     }
 
-    @Nullable
-    public static SpawnEggItem byId(@Nullable EntityType<?> type) {
+    public static @Nullable SpawnEggItem byId(@Nullable EntityType<?> type) {
         return BY_ID.get(type);
     }
 
@@ -153,8 +153,7 @@ public class SpawnEggItem extends Item {
         return Iterables.unmodifiableIterable(BY_ID.values());
     }
 
-    @Nullable
-    public EntityType<?> getType(ItemStack stack) {
+    public @Nullable EntityType<?> getType(ItemStack stack) {
         TypedEntityData<EntityType<?>> typedEntityData = stack.get(DataComponents.ENTITY_DATA);
         return typedEntityData != null ? typedEntityData.type() : null;
     }
@@ -199,7 +198,7 @@ public class SpawnEggItem extends Item {
 
     @Override
     public boolean shouldPrintOpWarning(ItemStack stack, @Nullable Player player) {
-        if (player != null && player.getPermissionLevel() >= 2) {
+        if (player != null && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             TypedEntityData<EntityType<?>> typedEntityData = stack.get(DataComponents.ENTITY_DATA);
             if (typedEntityData != null) {
                 return typedEntityData.type().onlyOpCanSetNbt();

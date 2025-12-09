@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -30,11 +30,11 @@ public record LootItemEntityPropertyCondition(Optional<EntityPredicate> predicat
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return Set.of(LootContextParams.ORIGIN, this.entityTarget.getParam());
+        return Set.of(LootContextParams.ORIGIN, this.entityTarget.contextParam());
     }
 
     public boolean test(LootContext context) {
-        Entity entity = context.getOptionalParameter(this.entityTarget.getParam());
+        Entity entity = context.getOptionalParameter(this.entityTarget.contextParam());
         Vec3 vec3 = context.getOptionalParameter(LootContextParams.ORIGIN);
         return this.predicate.isEmpty() || this.predicate.get().matches(context.getLevel(), vec3, entity);
     }
@@ -43,12 +43,12 @@ public record LootItemEntityPropertyCondition(Optional<EntityPredicate> predicat
         return hasProperties(target, EntityPredicate.Builder.entity());
     }
 
-    public static LootItemCondition.Builder hasProperties(LootContext.EntityTarget target, EntityPredicate.Builder predicateBuilder) {
-        return () -> new LootItemEntityPropertyCondition(Optional.of(predicateBuilder.build()), target);
+    public static LootItemCondition.Builder hasProperties(LootContext.EntityTarget target, EntityPredicate.Builder predicate) {
+        return () -> new LootItemEntityPropertyCondition(Optional.of(predicate.build()), target);
     }
 
-    public static LootItemCondition.Builder hasProperties(LootContext.EntityTarget target, EntityPredicate entityPredicate) {
-        return () -> new LootItemEntityPropertyCondition(Optional.of(entityPredicate), target);
+    public static LootItemCondition.Builder hasProperties(LootContext.EntityTarget target, EntityPredicate predicate) {
+        return () -> new LootItemEntityPropertyCondition(Optional.of(predicate), target);
     }
 }
 

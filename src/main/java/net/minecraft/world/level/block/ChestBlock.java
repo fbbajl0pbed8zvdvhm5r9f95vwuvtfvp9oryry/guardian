@@ -8,12 +8,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stat;
@@ -24,7 +23,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.animal.Cat;
+import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -36,6 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -53,9 +53,11 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements SimpleWaterloggedBlock {
     public static final MapCodec<ChestBlock> CODEC = RecordCodecBuilder.mapCodec(
@@ -91,14 +93,17 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         public Optional<MenuProvider> acceptDouble(final ChestBlockEntity chestBlockEntity, final ChestBlockEntity chestBlockEntity2) {
             final Container container = new CompoundContainer(chestBlockEntity, chestBlockEntity2);
             return Optional.of(new MenuProvider() {
-                @Nullable
                 @Override
-                public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
+                public @Nullable AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
                     if (chestBlockEntity.canOpen(player) && chestBlockEntity2.canOpen(player)) {
                         chestBlockEntity.unpackLootTable(playerInventory.player);
                         chestBlockEntity2.unpackLootTable(playerInventory.player);
                         return ChestMenu.sixRows(containerId, playerInventory, container);
                     } else {
+                        Direction direction = ChestBlock.getConnectedDirection(chestBlockEntity.getBlockState());
+                        Vec3 vec3 = chestBlockEntity.getBlockPos().getCenter();
+                        Vec3 vec32 = vec3.add(direction.getStepX() / 2.0, 0.0, direction.getStepZ() / 2.0);
+                        BaseContainerBlockEntity.sendChestLockedNotifications(vec32, player, this.getDisplayName());
                         return null;
                     }
                 }
@@ -239,8 +244,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    @Nullable
-    private Direction candidatePartnerFacing(Level level, BlockPos pos, Direction direction) {
+    private @Nullable Direction candidatePartnerFacing(Level level, BlockPos pos, Direction direction) {
         BlockState blockState = level.getBlockState(pos.relative(direction));
         return this.chestCanConnectTo(blockState) && blockState.getValue(TYPE) == ChestType.SINGLE ? blockState.getValue(FACING) : null;
     }
@@ -264,7 +268,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return InteractionResult.SUCCESS;
     }
 
-    protected Stat<ResourceLocation> getOpenChestStat() {
+    protected Stat<Identifier> getOpenChestStat() {
         return Stats.CUSTOM.get(Stats.OPEN_CHEST);
     }
 
@@ -272,8 +276,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return this.blockEntityType.get();
     }
 
-    @Nullable
-    public static Container getContainer(ChestBlock chest, BlockState state, Level level, BlockPos pos, boolean override) {
+    public static @Nullable Container getContainer(ChestBlock chest, BlockState state, Level level, BlockPos pos, boolean override) {
         return chest.combine(state, level, pos, override).apply(CHEST_COMBINER).orElse(null);
     }
 
@@ -291,9 +294,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         );
     }
 
-    @Nullable
     @Override
-    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+    protected @Nullable MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return this.combine(state, level, pos, false).apply(MENU_PROVIDER_COMBINER).orElse(null);
     }
 
@@ -318,9 +320,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return new ChestBlockEntity(pos, state);
     }
 
-    @Nullable
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return level.isClientSide() ? createTickerHelper(blockEntityType, this.blockEntityType(), ChestBlockEntity::lidAnimateTick) : null;
     }
 

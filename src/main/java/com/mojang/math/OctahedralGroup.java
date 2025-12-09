@@ -1,18 +1,16 @@
 package com.mojang.math;
 
-import com.mojang.datafixers.util.Pair;
-import it.unimi.dsi.fastutil.booleans.BooleanArrayList;
-import it.unimi.dsi.fastutil.booleans.BooleanList;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import org.joml.Matrix3f;
 import org.joml.Matrix3fc;
+import org.joml.Vector3i;
+import org.jspecify.annotations.Nullable;
 
 public enum OctahedralGroup implements StringRepresentable {
     IDENTITY("identity", SymmetricGroup3.P123, false, false, false),
@@ -64,63 +62,48 @@ public enum OctahedralGroup implements StringRepresentable {
     ROT_90_REF_Z_NEG("rot_90_ref_z_neg", SymmetricGroup3.P213, false, true, true),
     ROT_90_REF_Z_POS("rot_90_ref_z_pos", SymmetricGroup3.P213, true, false, true);
 
-    private static final Direction.Axis[] AXES = Direction.Axis.values();
+    public static final OctahedralGroup BLOCK_ROT_X_270 = ROT_90_X_POS;
+    public static final OctahedralGroup BLOCK_ROT_X_180 = ROT_180_FACE_YZ;
+    public static final OctahedralGroup BLOCK_ROT_X_90 = ROT_90_X_NEG;
+    public static final OctahedralGroup BLOCK_ROT_Y_270 = ROT_90_Y_POS;
+    public static final OctahedralGroup BLOCK_ROT_Y_180 = ROT_180_FACE_XZ;
+    public static final OctahedralGroup BLOCK_ROT_Y_90 = ROT_90_Y_NEG;
+    public static final OctahedralGroup BLOCK_ROT_Z_270 = ROT_90_Z_POS;
+    public static final OctahedralGroup BLOCK_ROT_Z_180 = ROT_180_FACE_XY;
+    public static final OctahedralGroup BLOCK_ROT_Z_90 = ROT_90_Z_NEG;
     private final Matrix3fc transformation;
     private final String name;
-    @Nullable
-    private Map<Direction, Direction> rotatedDirections;
+    private @Nullable Map<Direction, Direction> rotatedDirections;
     private final boolean invertX;
     private final boolean invertY;
     private final boolean invertZ;
     private final SymmetricGroup3 permutation;
     private static final OctahedralGroup[][] CAYLEY_TABLE = Util.make(
-        new OctahedralGroup[values().length][values().length],
-        octahedralGroups -> {
-            Map<Pair<SymmetricGroup3, BooleanList>, OctahedralGroup> map = Arrays.stream(values())
-                .collect(
-                    Collectors.toMap(
-                        octahedralGroupx -> Pair.of(octahedralGroupx.permutation, octahedralGroupx.packInversions()), octahedralGroupx -> octahedralGroupx
-                    )
-                );
+        () -> {
+            OctahedralGroup[] octahedralGroups = values();
+            OctahedralGroup[][] octahedralGroups2 = new OctahedralGroup[octahedralGroups.length][octahedralGroups.length];
+            Map<Integer, OctahedralGroup> map = Arrays.stream(octahedralGroups)
+                .collect(Collectors.toMap(OctahedralGroup::trace, octahedralGroupx -> octahedralGroupx));
 
-            for (OctahedralGroup octahedralGroup : values()) {
-                for (OctahedralGroup octahedralGroup2 : values()) {
-                    BooleanList booleanList = octahedralGroup.packInversions();
-                    BooleanList booleanList2 = octahedralGroup2.packInversions();
+            for (OctahedralGroup octahedralGroup : octahedralGroups) {
+                for (OctahedralGroup octahedralGroup2 : octahedralGroups) {
                     SymmetricGroup3 symmetricGroup3 = octahedralGroup2.permutation.compose(octahedralGroup.permutation);
-                    BooleanArrayList booleanArrayList = new BooleanArrayList(3);
-
-                    for (int i = 0; i < 3; i++) {
-                        booleanArrayList.add(booleanList.getBoolean(i) ^ booleanList2.getBoolean(octahedralGroup.permutation.permutation(i)));
-                    }
-
-                    octahedralGroups[octahedralGroup.ordinal()][octahedralGroup2.ordinal()] = map.get(Pair.of(symmetricGroup3, booleanArrayList));
+                    boolean bl = octahedralGroup.inverts(Direction.Axis.X)
+                        ^ octahedralGroup2.inverts(octahedralGroup.permutation.permuteAxis(Direction.Axis.X));
+                    boolean bl2 = octahedralGroup.inverts(Direction.Axis.Y)
+                        ^ octahedralGroup2.inverts(octahedralGroup.permutation.permuteAxis(Direction.Axis.Y));
+                    boolean bl3 = octahedralGroup.inverts(Direction.Axis.Z)
+                        ^ octahedralGroup2.inverts(octahedralGroup.permutation.permuteAxis(Direction.Axis.Z));
+                    octahedralGroups2[octahedralGroup.ordinal()][octahedralGroup2.ordinal()] = map.get(trace(bl, bl2, bl3, symmetricGroup3));
                 }
             }
+
+            return octahedralGroups2;
         }
     );
     private static final OctahedralGroup[] INVERSE_TABLE = Arrays.stream(values())
-        .map(group -> Arrays.stream(values()).filter(octahedralGroup2 -> group.compose(octahedralGroup2) == IDENTITY).findAny().get())
+        .map(octahedralGroup -> Arrays.stream(values()).filter(octahedralGroup2 -> octahedralGroup.compose(octahedralGroup2) == IDENTITY).findAny().get())
         .toArray(OctahedralGroup[]::new);
-    private static final OctahedralGroup[][] XY_TABLE = Util.make(
-        new OctahedralGroup[Quadrant.values().length][Quadrant.values().length], octahedralGroups -> {
-            for (Quadrant quadrant : Quadrant.values()) {
-                for (Quadrant quadrant2 : Quadrant.values()) {
-                    OctahedralGroup octahedralGroup = IDENTITY;
-
-                    for (int i = 0; i < quadrant2.shift; i++) {
-                        octahedralGroup = octahedralGroup.compose(ROT_90_Y_NEG);
-                    }
-
-                    for (int j = 0; j < quadrant.shift; j++) {
-                        octahedralGroup = octahedralGroup.compose(ROT_90_X_NEG);
-                    }
-
-                    octahedralGroups[quadrant.ordinal()][quadrant2.ordinal()] = octahedralGroup;
-                }
-            }
-        }
-    );
 
     OctahedralGroup(final String name, final SymmetricGroup3 permutation, final boolean invertX, final boolean invertY, final boolean invertZ) {
         this.name = name;
@@ -128,13 +111,16 @@ public enum OctahedralGroup implements StringRepresentable {
         this.invertY = invertY;
         this.invertZ = invertZ;
         this.permutation = permutation;
-        Matrix3f matrix3f = new Matrix3f().scaling(invertX ? -1.0F : 1.0F, invertY ? -1.0F : 1.0F, invertZ ? -1.0F : 1.0F);
-        matrix3f.mul(permutation.transformation());
-        this.transformation = matrix3f;
+        this.transformation = new Matrix3f().scaling(invertX ? -1.0F : 1.0F, invertY ? -1.0F : 1.0F, invertZ ? -1.0F : 1.0F).mul(permutation.transformation());
     }
 
-    private BooleanList packInversions() {
-        return new BooleanArrayList(new boolean[]{this.invertX, this.invertY, this.invertZ});
+    private static int trace(boolean invertX, boolean invertY, boolean invertZ, SymmetricGroup3 permutation) {
+        int i = (invertZ ? 4 : 0) + (invertY ? 2 : 0) + (invertX ? 1 : 0);
+        return permutation.ordinal() << 3 | i;
+    }
+
+    private int trace() {
+        return trace(this.invertX, this.invertY, this.invertZ, this.permutation);
     }
 
     public OctahedralGroup compose(OctahedralGroup other) {
@@ -164,13 +150,21 @@ public enum OctahedralGroup implements StringRepresentable {
             this.rotatedDirections = Util.makeEnumMap(Direction.class, directionx -> {
                 Direction.Axis axis = directionx.getAxis();
                 Direction.AxisDirection axisDirection = directionx.getAxisDirection();
-                Direction.Axis axis2 = this.permute(axis);
+                Direction.Axis axis2 = this.permutation.inverse().permuteAxis(axis);
                 Direction.AxisDirection axisDirection2 = this.inverts(axis2) ? axisDirection.opposite() : axisDirection;
                 return Direction.fromAxisAndDirection(axis2, axisDirection2);
             });
         }
 
         return this.rotatedDirections.get(direction);
+    }
+
+    public Vector3i rotate(Vector3i rotation) {
+        this.permutation.permuteVector(rotation);
+        rotation.x = rotation.x * (this.invertX ? -1 : 1);
+        rotation.y = rotation.y * (this.invertY ? -1 : 1);
+        rotation.z = rotation.z * (this.invertZ ? -1 : 1);
+        return rotation;
     }
 
     public boolean inverts(Direction.Axis axis) {
@@ -181,16 +175,12 @@ public enum OctahedralGroup implements StringRepresentable {
         };
     }
 
-    public Direction.Axis permute(Direction.Axis axis) {
-        return AXES[this.permutation.permutation(axis.ordinal())];
+    public SymmetricGroup3 permutation() {
+        return this.permutation;
     }
 
     public FrontAndTop rotate(FrontAndTop frontAndTop) {
         return FrontAndTop.fromFrontAndTop(this.rotate(frontAndTop.front()), this.rotate(frontAndTop.top()));
-    }
-
-    public static OctahedralGroup fromXYAngles(Quadrant x, Quadrant y) {
-        return XY_TABLE[x.ordinal()][y.ordinal()];
     }
 }
 

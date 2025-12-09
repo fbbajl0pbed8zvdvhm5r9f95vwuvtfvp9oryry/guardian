@@ -8,7 +8,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicReferenceArray;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.server.MinecraftServer;
@@ -20,6 +19,7 @@ import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.status.ChunkStep;
+import org.jspecify.annotations.Nullable;
 
 public abstract class GenerationChunkHolder {
     private static final List<ChunkStatus> CHUNK_STATUSES = ChunkStatus.getStatusList();
@@ -27,17 +27,16 @@ public abstract class GenerationChunkHolder {
     public static final ChunkResult<ChunkAccess> UNLOADED_CHUNK = ChunkResult.error("Unloaded chunk");
     public static final CompletableFuture<ChunkResult<ChunkAccess>> UNLOADED_CHUNK_FUTURE = CompletableFuture.completedFuture(UNLOADED_CHUNK);
     protected final ChunkPos pos;
-    @Nullable
-    private volatile ChunkStatus highestAllowedStatus;
-    private final AtomicReference<ChunkStatus> startedWork = new AtomicReference<>();
-    private final AtomicReferenceArray<CompletableFuture<ChunkResult<ChunkAccess>>> futures = new AtomicReferenceArray<>(CHUNK_STATUSES.size());
-    private final AtomicReference<ChunkGenerationTask> task = new AtomicReference<>();
+    private volatile @Nullable ChunkStatus highestAllowedStatus;
+    private final AtomicReference<@Nullable ChunkStatus> startedWork = new AtomicReference<>();
+    private final AtomicReferenceArray<@Nullable CompletableFuture<ChunkResult<ChunkAccess>>> futures = new AtomicReferenceArray<>(CHUNK_STATUSES.size());
+    private final AtomicReference<@Nullable ChunkGenerationTask> task = new AtomicReference<>();
     private final AtomicInteger generationRefCount = new AtomicInteger();
     private volatile CompletableFuture<Void> generationSaveSyncFuture = CompletableFuture.completedFuture(null);
 
     public GenerationChunkHolder(ChunkPos pos) {
         this.pos = pos;
-        if (pos.getChessboardDistance(ChunkPos.ZERO) > ChunkPos.MAX_COORDINATE_VALUE) {
+        if (!pos.isValid()) {
             throw new IllegalStateException("Trying to create chunk out of reasonable bounds: " + pos);
         }
     }
@@ -191,8 +190,7 @@ public abstract class GenerationChunkHolder {
         }
     }
 
-    @Nullable
-    private ChunkStatus findHighestStatusWithPendingFuture(@Nullable ChunkStatus generationStatus) {
+    private @Nullable ChunkStatus findHighestStatusWithPendingFuture(@Nullable ChunkStatus generationStatus) {
         if (generationStatus == null) {
             return null;
         }
@@ -253,19 +251,16 @@ public abstract class GenerationChunkHolder {
         }
     }
 
-    @Nullable
-    public ChunkAccess getChunkIfPresentUnchecked(ChunkStatus status) {
+    public @Nullable ChunkAccess getChunkIfPresentUnchecked(ChunkStatus status) {
         CompletableFuture<ChunkResult<ChunkAccess>> completableFuture = this.futures.get(status.getIndex());
         return completableFuture == null ? null : completableFuture.getNow(NOT_DONE_YET).orElse(null);
     }
 
-    @Nullable
-    public ChunkAccess getChunkIfPresent(ChunkStatus status) {
+    public @Nullable ChunkAccess getChunkIfPresent(ChunkStatus status) {
         return this.isStatusDisallowed(status) ? null : this.getChunkIfPresentUnchecked(status);
     }
 
-    @Nullable
-    public ChunkAccess getLatestChunk() {
+    public @Nullable ChunkAccess getLatestChunk() {
         ChunkStatus chunkStatus = this.startedWork.get();
         if (chunkStatus == null) {
             return null;
@@ -275,8 +270,7 @@ public abstract class GenerationChunkHolder {
         return chunkAccess != null ? chunkAccess : this.getChunkIfPresentUnchecked(chunkStatus.getParent());
     }
 
-    @Nullable
-    public ChunkStatus getPersistedStatus() {
+    public @Nullable ChunkStatus getPersistedStatus() {
         CompletableFuture<ChunkResult<ChunkAccess>> completableFuture = this.futures.get(ChunkStatus.EMPTY.getIndex());
         ChunkAccess chunkAccess = completableFuture == null ? null : completableFuture.getNow(NOT_DONE_YET).orElse(null);
         return chunkAccess == null ? null : chunkAccess.getPersistedStatus();
@@ -295,7 +289,7 @@ public abstract class GenerationChunkHolder {
     public abstract int getQueueLevel();
 
     @VisibleForDebug
-    public List<Pair<ChunkStatus, CompletableFuture<ChunkResult<ChunkAccess>>>> getAllFutures() {
+    public List<Pair<ChunkStatus, @Nullable CompletableFuture<ChunkResult<ChunkAccess>>>> getAllFutures() {
         List<Pair<ChunkStatus, CompletableFuture<ChunkResult<ChunkAccess>>>> list = new ArrayList<>();
 
         for (int i = 0; i < CHUNK_STATUSES.size(); i++) {
@@ -305,9 +299,8 @@ public abstract class GenerationChunkHolder {
         return list;
     }
 
-    @Nullable
     @VisibleForDebug
-    public ChunkStatus getLatestStatus() {
+    public @Nullable ChunkStatus getLatestStatus() {
         ChunkStatus chunkStatus = this.startedWork.get();
         if (chunkStatus == null) {
             return null;

@@ -14,7 +14,7 @@ import net.minecraft.server.players.IpBanListEntry;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpListEntry;
 import net.minecraft.server.players.UserBanListEntry;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRule;
 
 public class JsonRpcNotificationService implements NotificationService {
     private final ManagementServer managementServer;
@@ -53,6 +53,11 @@ public class JsonRpcNotificationService implements NotificationService {
     @Override
     public void serverSaveCompleted() {
         this.broadcastNotification(OutgoingRpcMethods.SERVER_SAVE_COMPLETED);
+    }
+
+    @Override
+    public void serverActivityOccured() {
+        this.broadcastNotification(OutgoingRpcMethods.SERVER_ACTIVITY_OCCURRED);
     }
 
     @Override
@@ -96,8 +101,8 @@ public class JsonRpcNotificationService implements NotificationService {
     }
 
     @Override
-    public void onGameRuleChanged(String gamerule, GameRules.Value<?> value) {
-        this.broadcastNotification(OutgoingRpcMethods.GAMERULE_CHANGED, GameRulesService.getTypedRule(this.minecraftApi, gamerule, value));
+    public <T> void onGameRuleChanged(GameRule<T> gameRule, T value) {
+        this.broadcastNotification(OutgoingRpcMethods.GAMERULE_CHANGED, GameRulesService.getTypedRule(this.minecraftApi, gameRule, value));
     }
 
     @Override

@@ -13,13 +13,13 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.Anchor> {
     private static final Collection<String> EXAMPLES = Arrays.asList("eyes", "feet");
@@ -74,8 +74,7 @@ public class EntityAnchorArgument implements ArgumentType<EntityAnchorArgument.A
             this.transform = transform;
         }
 
-        @Nullable
-        public static EntityAnchorArgument.Anchor getByName(String name) {
+        public static EntityAnchorArgument.@Nullable Anchor getByName(String name) {
             return BY_NAME.get(name);
         }
 

@@ -16,9 +16,9 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -55,6 +55,7 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -73,10 +74,13 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.KineticWeapon;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.TooltipProvider;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.component.UseCooldown;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.component.WrittenBookContent;
@@ -92,8 +96,10 @@ import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.gameevent.GameEvent;
 import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class ItemStack implements DataComponentHolder {
@@ -103,6 +109,7 @@ public final class ItemStack implements DataComponentHolder {
         Component.translatable("item.op_warning.line3").withStyle(ChatFormatting.RED)
     );
     private static final Component UNBREAKABLE_TOOLTIP = Component.translatable("item.unbreakable").withStyle(ChatFormatting.BLUE);
+    private static final Component INTANGIBLE_TOOLTIP = Component.translatable("item.intangible").withStyle(ChatFormatting.GRAY);
     public static final MapCodec<ItemStack> MAP_CODEC = MapCodec.recursive(
         "ItemStack",
         codec -> RecordCodecBuilder.mapCodec(
@@ -160,14 +167,12 @@ public final class ItemStack implements DataComponentHolder {
     private int count;
     private int popTime;
     @Deprecated
-    @Nullable
-    private final Item item;
+    private final @Nullable Item item;
     final PatchedDataComponentMap components;
     /**
      * The entity the item is attached to, like an Item Frame.
      */
-    @Nullable
-    private Entity entityRepresentation;
+    private @Nullable Entity entityRepresentation;
 
     public static DataResult<ItemStack> validateStrict(ItemStack stack) {
         DataResult<Unit> dataResult = validateComponents(stack.getComponents());
@@ -683,6 +688,42 @@ public final class ItemStack implements DataComponentHolder {
         }
     }
 
+    public static boolean matchesIgnoringComponents(ItemStack stack, ItemStack other, Predicate<DataComponentType<?>> shouldIgnore) {
+        if (stack == other) {
+            return true;
+        }
+
+        if (stack.getCount() != other.getCount()) {
+            return false;
+        }
+
+        if (!stack.is(other.getItem())) {
+            return false;
+        }
+
+        if (stack.isEmpty() && other.isEmpty()) {
+            return true;
+        }
+
+        if (stack.components.size() != other.components.size()) {
+            return false;
+        }
+
+        for (DataComponentType<?> dataComponentType : stack.components.keySet()) {
+            Object object = stack.components.get(dataComponentType);
+            Object object2 = other.components.get(dataComponentType);
+            if (object == null || object2 == null) {
+                return false;
+            }
+
+            if (!Objects.equals(object, object2) && !shouldIgnore.test(dataComponentType)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static MapCodec<ItemStack> lenientOptionalFieldOf(String fieldName) {
         return CODEC.lenientOptionalFieldOf(fieldName)
             .xmap(optional -> optional.orElse(EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
@@ -753,17 +794,22 @@ public final class ItemStack implements DataComponentHolder {
         }
     }
 
+    public void causeUseVibration(Entity entity, Holder.Reference<GameEvent> gameEvent) {
+        UseEffects useEffects = this.get(DataComponents.USE_EFFECTS);
+        if (useEffects != null && useEffects.interactVibrations()) {
+            entity.gameEvent(gameEvent);
+        }
+    }
+
     public boolean useOnRelease() {
         return this.getItem().useOnRelease(this);
     }
 
-    @Nullable
-    public <T> T set(DataComponentType<T> component, @Nullable T value) {
+    public <T> @Nullable T set(DataComponentType<T> component, @Nullable T value) {
         return this.components.set(component, value);
     }
 
-    @Nullable
-    public <T> T set(TypedDataComponent<T> component) {
+    public <T> @Nullable T set(TypedDataComponent<T> component) {
         return this.components.set(component);
     }
 
@@ -771,19 +817,16 @@ public final class ItemStack implements DataComponentHolder {
         this.set(componentType, componentGetter.get(componentType));
     }
 
-    @Nullable
-    public <T, U> T update(DataComponentType<T> component, T defaultValue, U updateValue, BiFunction<T, U, T> updater) {
+    public <T, U> @Nullable T update(DataComponentType<T> component, T defaultValue, U updateValue, BiFunction<T, U, T> updater) {
         return this.set(component, updater.apply(this.getOrDefault(component, defaultValue), updateValue));
     }
 
-    @Nullable
-    public <T> T update(DataComponentType<T> component, T defaultValue, UnaryOperator<T> updater) {
+    public <T> @Nullable T update(DataComponentType<T> component, T defaultValue, UnaryOperator<T> updater) {
         T object = this.getOrDefault(component, defaultValue);
         return this.set(component, updater.apply(object));
     }
 
-    @Nullable
-    public <T> T remove(DataComponentType<? extends T> component) {
+    public <T> @Nullable T remove(DataComponentType<? extends T> component) {
         return this.components.remove(component);
     }
 
@@ -810,8 +853,7 @@ public final class ItemStack implements DataComponentHolder {
         return component != null ? component : this.getItemName();
     }
 
-    @Nullable
-    public Component getCustomName() {
+    public @Nullable Component getCustomName() {
         Component component = this.get(DataComponents.CUSTOM_NAME);
         if (component != null) {
             return component;
@@ -888,10 +930,8 @@ public final class ItemStack implements DataComponentHolder {
         this.addToTooltip(DataComponents.PROFILE, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.LORE, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addAttributeTooltips(tooltipAdder, tooltipDisplay, player);
-        if (this.has(DataComponents.UNBREAKABLE) && tooltipDisplay.shows(DataComponents.UNBREAKABLE)) {
-            tooltipAdder.accept(UNBREAKABLE_TOOLTIP);
-        }
-
+        this.addUnitComponentToTooltip(DataComponents.INTANGIBLE_PROJECTILE, INTANGIBLE_TOOLTIP, tooltipDisplay, tooltipAdder);
+        this.addUnitComponentToTooltip(DataComponents.UNBREAKABLE, UNBREAKABLE_TOOLTIP, tooltipDisplay, tooltipAdder);
         this.addToTooltip(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.SUSPICIOUS_STEW_EFFECTS, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.BLOCK_STATE, context, tooltipDisplay, tooltipAdder, tooltipFlag);
@@ -934,6 +974,12 @@ public final class ItemStack implements DataComponentHolder {
         boolean bl = this.getItem().shouldPrintOpWarning(this, player);
         if (bl) {
             OP_NBT_WARNING.forEach(tooltipAdder);
+        }
+    }
+
+    private void addUnitComponentToTooltip(DataComponentType<?> component, Component tooltip, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder) {
+        if (this.has(component) && tooltipDisplay.shows(component)) {
+            tooltipAdder.accept(tooltip);
         }
     }
 
@@ -1022,16 +1068,14 @@ public final class ItemStack implements DataComponentHolder {
     /**
      * Return the item frame this stack is on. Returns null if not on an item frame.
      */
-    @Nullable
-    public ItemFrame getFrame() {
+    public @Nullable ItemFrame getFrame() {
         return this.entityRepresentation instanceof ItemFrame ? (ItemFrame)this.getEntityRepresentation() : null;
     }
 
     /**
      * For example, it'll return an {@code ItemFrameEntity} if it is in an itemframe.
      */
-    @Nullable
-    public Entity getEntityRepresentation() {
+    public @Nullable Entity getEntityRepresentation() {
         return !this.isEmpty() ? this.entityRepresentation : null;
     }
 
@@ -1064,6 +1108,10 @@ public final class ItemStack implements DataComponentHolder {
         }
 
         return mutableComponent2;
+    }
+
+    public SwingAnimation getSwingAnimation() {
+        return this.getOrDefault(DataComponents.SWING_ANIMATION, SwingAnimation.DEFAULT);
     }
 
     public boolean canPlaceOnBlockInAdventureMode(BlockInWorld block) {
@@ -1127,7 +1175,12 @@ public final class ItemStack implements DataComponentHolder {
             consumable.emitParticlesAndSounds(livingEntity.getRandom(), livingEntity, this, 5);
         }
 
-        this.getItem().onUseTick(level, livingEntity, this, remainingUseDuration);
+        KineticWeapon kineticWeapon = this.get(DataComponents.KINETIC_WEAPON);
+        if (kineticWeapon != null && !level.isClientSide()) {
+            kineticWeapon.damageEntities(this, remainingUseDuration, livingEntity, livingEntity.getUsedItemHand().asEquipmentSlot());
+        } else {
+            this.getItem().onUseTick(level, livingEntity, this, remainingUseDuration);
+        }
     }
 
     public void onDestroyed(ItemEntity itemEntity) {
@@ -1146,6 +1199,14 @@ public final class ItemStack implements DataComponentHolder {
 
     public boolean canDestroyBlock(BlockState state, Level level, BlockPos pos, Player player) {
         return this.getItem().canDestroyBlock(this, state, level, pos, player);
+    }
+
+    public DamageSource getDamageSource(LivingEntity attacker, Supplier<DamageSource> defaultGetter) {
+        return Optional.ofNullable(this.get(DataComponents.DAMAGE_TYPE))
+            .flatMap(eitherHolder -> eitherHolder.unwrap(attacker.registryAccess()))
+            .map(holder -> new DamageSource((Holder<DamageType>)holder, attacker))
+            .or(() -> Optional.ofNullable(this.getItem().getItemDamageSource(attacker)))
+            .orElseGet(defaultGetter);
     }
 }
 

@@ -1,16 +1,17 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.util.debug.DebugGoalInfo;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -22,11 +23,9 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        BlockPos blockPos = BlockPos.containing(camera.getPosition().x, 0.0, camera.getPosition().z);
+        BlockPos blockPos = BlockPos.containing(camera.position().x, 0.0, camera.position().z);
         debugValueAccess.forEachEntity(DebugSubscriptions.GOAL_SELECTORS, (entity, debugGoalInfo) -> {
             if (blockPos.closerThan(entity.blockPosition(), 160.0)) {
                 for (int i = 0; i < debugGoalInfo.goals().size(); i++) {
@@ -35,7 +34,7 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
                     double e = entity.getY() + 2.0 + i * 0.25;
                     double f = entity.getBlockZ() + 0.5;
                     int j = debugGoal.isRunning() ? -16711936 : -3355444;
-                    DebugRenderer.renderFloatingText(poseStack, bufferSource, debugGoal.name(), d, e, f, j);
+                    Gizmos.billboardText(debugGoal.name(), new Vec3(d, e, f), TextGizmo.Style.forColorAndCentered(j));
                 }
             }
         });

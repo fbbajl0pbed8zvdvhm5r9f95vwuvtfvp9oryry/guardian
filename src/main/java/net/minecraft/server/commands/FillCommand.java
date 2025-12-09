@@ -10,7 +10,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,11 +20,12 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jspecify.annotations.Nullable;
 
 public class FillCommand {
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
@@ -37,7 +37,7 @@ public class FillCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(
             Commands.literal("fill")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("from", BlockPosArgument.blockPos())
                         .then(
@@ -175,7 +175,7 @@ public class FillCommand {
         CommandSourceStack source, BoundingBox box, BlockInput block, FillCommand.Mode mode, @Nullable Predicate<BlockInWorld> filter, boolean strict
     ) throws CommandSyntaxException {
         int i = box.getXSpan() * box.getYSpan() * box.getZSpan();
-        int j = source.getLevel().getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
+        int j = source.getLevel().getGameRules().get(GameRules.MAX_BLOCK_MODIFICATIONS);
         if (i > j) {
             throw ERROR_AREA_TOO_LARGE.create(j, i);
         }
@@ -242,8 +242,7 @@ public class FillCommand {
     public interface Filter {
         FillCommand.Filter NOOP = (box, pos, block, level) -> block;
 
-        @Nullable
-        BlockInput filter(BoundingBox box, BlockPos pos, BlockInput block, ServerLevel level);
+        @Nullable BlockInput filter(BoundingBox box, BlockPos pos, BlockInput block, ServerLevel level);
     }
 
     enum Mode {
@@ -283,8 +282,7 @@ public class FillCommand {
 
     @FunctionalInterface
     interface NullableCommandFunction<T, R> {
-        @Nullable
-        R apply(T context) throws CommandSyntaxException;
+        @Nullable R apply(T context) throws CommandSyntaxException;
     }
 }
 

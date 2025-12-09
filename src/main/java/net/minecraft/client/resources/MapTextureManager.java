@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -25,7 +25,7 @@ public class MapTextureManager implements AutoCloseable {
         this.getOrCreateMapInstance(id, data).forceUpload();
     }
 
-    public ResourceLocation prepareMapTexture(MapId id, MapItemSavedData data) {
+    public Identifier prepareMapTexture(MapId id, MapItemSavedData data) {
         MapTextureManager.MapInstance mapInstance = this.getOrCreateMapInstance(id, data);
         mapInstance.updateTextureIfNeeded();
         return mapInstance.location;
@@ -60,12 +60,12 @@ public class MapTextureManager implements AutoCloseable {
         private MapItemSavedData data;
         private final DynamicTexture texture;
         private boolean requiresUpload = true;
-        final ResourceLocation location;
+        final Identifier location;
 
         MapInstance(final int id, final MapItemSavedData data) {
             this.data = data;
             this.texture = new DynamicTexture(() -> "Map " + id, 128, 128, true);
-            this.location = ResourceLocation.withDefaultNamespace("map/" + id);
+            this.location = Identifier.withDefaultNamespace("map/" + id);
             MapTextureManager.this.textureManager.register(this.location, this.texture);
         }
 

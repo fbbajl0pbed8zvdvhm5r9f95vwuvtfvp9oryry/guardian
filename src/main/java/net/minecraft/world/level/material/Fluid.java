@@ -1,7 +1,6 @@
 package net.minecraft.world.level.material;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Fluid {
     public static final IdMapper<FluidState> FLUID_STATE_REGISTRY = new IdMapper<>();
@@ -66,8 +66,7 @@ public abstract class Fluid {
     protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
     }
 
-    @Nullable
-    protected ParticleOptions getDripParticle() {
+    protected @Nullable ParticleOptions getDripParticle() {
         return null;
     }
 
@@ -108,8 +107,7 @@ public abstract class Fluid {
 
     public abstract VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos);
 
-    @Nullable
-    public AABB getAABB(FluidState state, BlockGetter level, BlockPos pos) {
+    public @Nullable AABB getAABB(FluidState state, BlockGetter level, BlockPos pos) {
         if (this.isEmpty()) {
             return null;
         }

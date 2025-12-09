@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
-import javax.annotation.Nullable;
 import net.minecraft.Optionull;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -32,7 +31,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.ShortTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -71,6 +70,7 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import net.minecraft.world.ticks.SavedTick;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public record SerializableChunkData(
@@ -80,13 +80,13 @@ public record SerializableChunkData(
     long lastUpdateTime,
     long inhabitedTime,
     ChunkStatus chunkStatus,
-    @Nullable BlendingData.Packed blendingData,
+    BlendingData.@Nullable Packed blendingData,
     @Nullable BelowZeroRetrogen belowZeroRetrogen,
     UpgradeData upgradeData,
-    @Nullable long[] carvingMask,
+    long @Nullable [] carvingMask,
     Map<Heightmap.Types, long[]> heightmaps,
     ChunkAccess.PackedTicks packedTicks,
-    ShortList[] postProcessingSections,
+    @Nullable ShortList[] postProcessingSections,
     boolean lightCorrect,
     List<SerializableChunkData.SectionData> sectionData,
     List<CompoundTag> entities,
@@ -107,7 +107,6 @@ public record SerializableChunkData(
     public static final String BLOCK_LIGHT_TAG = "BlockLight";
     public static final String SKY_LIGHT_TAG = "SkyLight";
 
-    @Nullable
     public static SerializableChunkData parse(LevelHeightAccessor levelHeightAccessor, PalettedContainerFactory palettedContainerFactory, CompoundTag tag) {
         if (tag.getString("Status").isEmpty()) {
             return null;
@@ -137,14 +136,16 @@ public record SerializableChunkData(
         ShortList[] shortLists = new ShortList[listTag.size()];
 
         for (int i = 0; i < listTag.size(); i++) {
-            ListTag listTag2 = listTag.getListOrEmpty(i);
-            ShortList shortList = new ShortArrayList(listTag2.size());
+            ListTag listTag2 = listTag.getList(i).orElse(null);
+            if (listTag2 != null && !listTag2.isEmpty()) {
+                ShortList shortList = new ShortArrayList(listTag2.size());
 
-            for (int j = 0; j < listTag2.size(); j++) {
-                shortList.add(listTag2.getShortOr(j, (short)0));
+                for (int j = 0; j < listTag2.size(); j++) {
+                    shortList.add(listTag2.getShortOr(j, (short)0));
+                }
+
+                shortLists[i] = shortList;
             }
-
-            shortLists[i] = shortList;
         }
 
         List<CompoundTag> list3 = tag.getList("entities").stream().flatMap(ListTag::compoundStream).toList();
@@ -306,7 +307,10 @@ public record SerializableChunkData(
         chunkAccess.setAllReferences(unpackStructureReferences(level.registryAccess(), pos, this.structureData));
 
         for (int j = 0; j < this.postProcessingSections.length; j++) {
-            chunkAccess.addPackedPostProcess(this.postProcessingSections[j], j);
+            ShortList shortList = this.postProcessingSections[j];
+            if (shortList != null) {
+                chunkAccess.addPackedPostProcess(shortList, j);
+            }
         }
 
         if (chunkType == ChunkType.LEVELCHUNK) {
@@ -388,7 +392,7 @@ public record SerializableChunkData(
 
         ChunkAccess.PackedTicks packedTicks = chunk.getTicksForSerialization(level.getGameTime());
         ShortList[] shortLists = Arrays.stream(chunk.getPostProcessing())
-            .map(shortList -> shortList != null ? new ShortArrayList(shortList) : null)
+            .map(shortList -> shortList != null && !shortList.isEmpty() ? new ShortArrayList(shortList) : null)
             .toArray(ShortList[]::new);
         CompoundTag compoundTag2 = packStructureData(
             StructurePieceSerializationContext.fromLevel(level), chunkPos, chunk.getAllStarts(), chunk.getAllReferences()
@@ -490,8 +494,7 @@ public record SerializableChunkData(
         return tag != null ? tag.read("Status", ChunkStatus.CODEC).orElse(ChunkStatus.EMPTY) : ChunkStatus.EMPTY;
     }
 
-    @Nullable
-    private static LevelChunk.PostLoadProcessor postLoadChunk(ServerLevel level, List<CompoundTag> entities, List<CompoundTag> blockEntities) {
+    private static LevelChunk.@Nullable PostLoadProcessor postLoadChunk(ServerLevel level, List<CompoundTag> entities, List<CompoundTag> blockEntities) {
         return entities.isEmpty() && blockEntities.isEmpty()
             ? null
             : levelChunk -> {
@@ -528,8 +531,8 @@ public record SerializableChunkData(
         Registry<Structure> registry = context.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 
         for (Entry<Structure, StructureStart> entry : structureStarts.entrySet()) {
-            ResourceLocation resourceLocation = registry.getKey(entry.getKey());
-            compoundTag2.put(resourceLocation.toString(), entry.getValue().createTag(context, pos));
+            Identifier identifier = registry.getKey(entry.getKey());
+            compoundTag2.put(identifier.toString(), entry.getValue().createTag(context, pos));
         }
 
         compoundTag.put("starts", compoundTag2);
@@ -537,8 +540,8 @@ public record SerializableChunkData(
 
         for (Entry<Structure, LongSet> entry2 : references.entrySet()) {
             if (!entry2.getValue().isEmpty()) {
-                ResourceLocation resourceLocation2 = registry.getKey(entry2.getKey());
-                compoundTag3.putLongArray(resourceLocation2.toString(), entry2.getValue().toLongArray());
+                Identifier identifier2 = registry.getKey(entry2.getKey());
+                compoundTag3.putLongArray(identifier2.toString(), entry2.getValue().toLongArray());
             }
         }
 
@@ -552,10 +555,10 @@ public record SerializableChunkData(
         CompoundTag compoundTag = tag.getCompoundOrEmpty("starts");
 
         for (String string : compoundTag.keySet()) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            Structure structure = registry.getValue(resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            Structure structure = registry.getValue(identifier);
             if (structure == null) {
-                LOGGER.error("Unknown structure start: {}", resourceLocation);
+                LOGGER.error("Unknown structure start: {}", identifier);
             } else {
                 StructureStart structureStart = StructureStart.loadStaticStart(context, compoundTag.getCompoundOrEmpty(string), seed);
                 if (structureStart != null) {
@@ -572,17 +575,17 @@ public record SerializableChunkData(
         Registry<Structure> registry = registries.lookupOrThrow(Registries.STRUCTURE);
         CompoundTag compoundTag = tag.getCompoundOrEmpty("References");
         compoundTag.forEach((string, tagx) -> {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            Structure structure = registry.getValue(resourceLocation);
+            Identifier identifier = Identifier.tryParse(string);
+            Structure structure = registry.getValue(identifier);
             if (structure == null) {
-                LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", resourceLocation, pos);
+                LOGGER.warn("Found reference to unknown structure '{}' in chunk {}, discarding", identifier, pos);
             } else {
                 Optional<long[]> optional = tagx.asLongArray();
                 if (!optional.isEmpty()) {
                     map.put(structure, new LongOpenHashSet(Arrays.stream(optional.get()).filter(l -> {
                         ChunkPos chunkPos2 = new ChunkPos(l);
                         if (chunkPos2.getChessboardDistance(pos) > 8) {
-                            LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", resourceLocation, chunkPos2, pos);
+                            LOGGER.warn("Found invalid structure reference [ {} @ {} ] for chunk {}.", identifier, chunkPos2, pos);
                             return false;
                         } else {
                             return true;
@@ -594,7 +597,7 @@ public record SerializableChunkData(
         return map;
     }
 
-    private static ListTag packOffsets(ShortList[] offsets) {
+    private static ListTag packOffsets(@Nullable ShortList[] offsets) {
         ListTag listTag = new ListTag();
 
         for (ShortList shortList : offsets) {

@@ -1,11 +1,11 @@
 package net.minecraft.world.item;
 
 import java.util.Map;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
 
 public class BlockItem extends Item {
     @Deprecated
@@ -99,8 +100,7 @@ public class BlockItem extends Item {
         return state.getSoundType().getPlaceSound();
     }
 
-    @Nullable
-    public BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
+    public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
         return context;
     }
 
@@ -116,8 +116,7 @@ public class BlockItem extends Item {
         return updateCustomBlockEntityTag(level, player, pos, stack);
     }
 
-    @Nullable
-    protected BlockState getPlacementState(BlockPlaceContext context) {
+    protected @Nullable BlockState getPlacementState(BlockPlaceContext context) {
         BlockState blockState = this.getBlock().getStateForPlacement(context);
         return blockState != null && this.canPlace(context, blockState) ? blockState : null;
     }
@@ -177,7 +176,7 @@ public class BlockItem extends Item {
 
     @Override
     public boolean shouldPrintOpWarning(ItemStack stack, @Nullable Player player) {
-        if (player != null && player.getPermissionLevel() >= 2) {
+        if (player != null && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
             TypedEntityData<BlockEntityType<?>> typedEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
             if (typedEntityData != null) {
                 return typedEntityData.type().onlyOpCanSetNbt();

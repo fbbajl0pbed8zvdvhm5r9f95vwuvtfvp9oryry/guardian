@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -20,6 +19,7 @@ import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 class SwitchGrid {
@@ -119,10 +119,8 @@ class SwitchGrid {
         private final Component label;
         private final BooleanSupplier stateSupplier;
         private final Consumer<Boolean> onClicked;
-        @Nullable
-        private Component info;
-        @Nullable
-        private BooleanSupplier isActiveCondition;
+        private @Nullable Component info;
+        private @Nullable BooleanSupplier isActiveCondition;
         private final int buttonWidth;
 
         SwitchBuilder(Component label, BooleanSupplier stateSupplier, Consumer<Boolean> onClicked, int buttonWidth) {

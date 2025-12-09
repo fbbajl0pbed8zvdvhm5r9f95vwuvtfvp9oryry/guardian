@@ -3,6 +3,7 @@ package net.minecraft.client.gui.components;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.ParseResults;
@@ -25,7 +26,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -46,6 +46,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CommandSuggestions {
@@ -70,12 +71,9 @@ public class CommandSuggestions {
     private final List<FormattedCharSequence> commandUsage = Lists.newArrayList();
     private int commandUsagePosition;
     private int commandUsageWidth;
-    @Nullable
-    private ParseResults<ClientSuggestionProvider> currentParse;
-    @Nullable
-    private CompletableFuture<Suggestions> pendingSuggestions;
-    @Nullable
-    private CommandSuggestions.SuggestionsList suggestions;
+    private @Nullable ParseResults<ClientSuggestionProvider> currentParse;
+    private @Nullable CompletableFuture<Suggestions> pendingSuggestions;
+    private CommandSuggestions.@Nullable SuggestionsList suggestions;
     private boolean allowSuggestions;
     boolean keepSuggestions;
     private boolean allowHiding = true;
@@ -331,13 +329,11 @@ public class CommandSuggestions {
         }
     }
 
-    @Nullable
-    private FormattedCharSequence formatChat(String command, int maxLength) {
+    private @Nullable FormattedCharSequence formatChat(String command, int maxLength) {
         return this.currentParse != null ? formatText(this.currentParse, command, maxLength) : null;
     }
 
-    @Nullable
-    static String calculateSuggestionSuffix(String inputText, String suggestionText) {
+    static @Nullable String calculateSuggestionSuffix(String inputText, String suggestionText) {
         return suggestionText.startsWith(inputText) ? suggestionText.substring(inputText.length()) : null;
     }
 
@@ -513,6 +509,10 @@ public class CommandSuggestions {
                 if (message != null) {
                     guiGraphics.setTooltipForNextFrame(CommandSuggestions.this.font, ComponentUtils.fromMessage(message), mouseX, mouseY);
                 }
+            }
+
+            if (this.rect.contains(mouseX, mouseY)) {
+                guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
             }
         }
 

@@ -51,11 +51,12 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
             ItemStack itemStack = this.getTheItem();
             if (!itemStack.isEmpty()) {
                 this.removeTheItem();
-                Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandom(this.level.random, 0.7F);
+                Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandomXZ(this.level.random, 0.7F);
                 ItemStack itemStack2 = itemStack.copy();
                 ItemEntity itemEntity = new ItemEntity(this.level, vec3.x(), vec3.y(), vec3.z(), itemStack2);
                 itemEntity.setDefaultPickUpDelay();
                 this.level.addFreshEntity(itemEntity);
+                this.onSongChanged();
             }
         }
     }

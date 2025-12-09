@@ -21,8 +21,8 @@ import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 
 public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKeyArgument.Result<T>> {
@@ -54,15 +54,15 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
 
             try {
                 reader.skip();
-                ResourceLocation resourceLocation = ResourceLocation.read(reader);
-                return new ResourceOrTagKeyArgument.TagResult<>(TagKey.create(this.registryKey, resourceLocation));
+                Identifier identifier = Identifier.read(reader);
+                return new ResourceOrTagKeyArgument.TagResult<>(TagKey.create(this.registryKey, identifier));
             } catch (CommandSyntaxException commandSyntaxException) {
                 reader.setCursor(i);
                 throw commandSyntaxException;
             }
         } else {
-            ResourceLocation resourceLocation2 = ResourceLocation.read(reader);
-            return new ResourceOrTagKeyArgument.ResourceResult<>(ResourceKey.create(this.registryKey, resourceLocation2));
+            Identifier identifier2 = Identifier.read(reader);
+            return new ResourceOrTagKeyArgument.ResourceResult<>(ResourceKey.create(this.registryKey, identifier2));
         }
     }
 
@@ -86,7 +86,7 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
         }
 
         public void serializeToJson(ResourceOrTagKeyArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+            jsonObject.addProperty("registry", template.registryKey.identifier().toString());
         }
 
         public ResourceOrTagKeyArgument.Info<T>.Template unpack(ResourceOrTagKeyArgument<T> resourceOrTagKeyArgument) {
@@ -128,7 +128,7 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
 
         @Override
         public String asPrintable() {
-            return this.key.location().toString();
+            return this.key.identifier().toString();
         }
     }
 

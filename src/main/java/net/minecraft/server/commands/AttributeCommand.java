@@ -12,12 +12,12 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -46,7 +46,7 @@ public class AttributeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("attribute")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
@@ -127,7 +127,7 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("add")
                                                 .then(
-                                                    Commands.argument("id", ResourceLocationArgument.id())
+                                                    Commands.argument("id", IdentifierArgument.id())
                                                         .then(
                                                             Commands.argument("value", DoubleArgumentType.doubleArg())
                                                                 .then(
@@ -137,7 +137,7 @@ public class AttributeCommand {
                                                                                 (CommandSourceStack)contextx.getSource(),
                                                                                 EntityArgument.getEntity(contextx, "target"),
                                                                                 ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                                ResourceLocationArgument.getId(contextx, "id"),
+                                                                                IdentifierArgument.getId(contextx, "id"),
                                                                                 DoubleArgumentType.getDouble(contextx, "value"),
                                                                                 AttributeModifier.Operation.ADD_VALUE
                                                                             )
@@ -150,7 +150,7 @@ public class AttributeCommand {
                                                                                 (CommandSourceStack)contextx.getSource(),
                                                                                 EntityArgument.getEntity(contextx, "target"),
                                                                                 ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                                ResourceLocationArgument.getId(contextx, "id"),
+                                                                                IdentifierArgument.getId(contextx, "id"),
                                                                                 DoubleArgumentType.getDouble(contextx, "value"),
                                                                                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE
                                                                             )
@@ -163,7 +163,7 @@ public class AttributeCommand {
                                                                                 (CommandSourceStack)contextx.getSource(),
                                                                                 EntityArgument.getEntity(contextx, "target"),
                                                                                 ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                                ResourceLocationArgument.getId(contextx, "id"),
+                                                                                IdentifierArgument.getId(contextx, "id"),
                                                                                 DoubleArgumentType.getDouble(contextx, "value"),
                                                                                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
                                                                             )
@@ -175,7 +175,7 @@ public class AttributeCommand {
                                         .then(
                                             Commands.literal("remove")
                                                 .then(
-                                                    Commands.argument("id", ResourceLocationArgument.id())
+                                                    Commands.argument("id", IdentifierArgument.id())
                                                         .suggests(
                                                             (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
                                                                 getAttributeModifiers(
@@ -190,7 +190,7 @@ public class AttributeCommand {
                                                                 (CommandSourceStack)contextx.getSource(),
                                                                 EntityArgument.getEntity(contextx, "target"),
                                                                 ResourceArgument.getAttribute(contextx, "attribute"),
-                                                                ResourceLocationArgument.getId(contextx, "id")
+                                                                IdentifierArgument.getId(contextx, "id")
                                                             )
                                                         )
                                                 )
@@ -200,7 +200,7 @@ public class AttributeCommand {
                                                 .then(
                                                     Commands.literal("get")
                                                         .then(
-                                                            Commands.argument("id", ResourceLocationArgument.id())
+                                                            Commands.argument("id", IdentifierArgument.id())
                                                                 .suggests(
                                                                     (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
                                                                         getAttributeModifiers(
@@ -215,7 +215,7 @@ public class AttributeCommand {
                                                                         commandContext.getSource(),
                                                                         EntityArgument.getEntity(commandContext, "target"),
                                                                         ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                        ResourceLocationArgument.getId(commandContext, "id"),
+                                                                        IdentifierArgument.getId(commandContext, "id"),
                                                                         1.0
                                                                     )
                                                                 )
@@ -226,7 +226,7 @@ public class AttributeCommand {
                                                                                 commandContext.getSource(),
                                                                                 EntityArgument.getEntity(commandContext, "target"),
                                                                                 ResourceArgument.getAttribute(commandContext, "attribute"),
-                                                                                ResourceLocationArgument.getId(commandContext, "id"),
+                                                                                IdentifierArgument.getId(commandContext, "id"),
                                                                                 DoubleArgumentType.getDouble(commandContext, "scale")
                                                                             )
                                                                         )
@@ -282,7 +282,7 @@ public class AttributeCommand {
         return (int)(d * scale);
     }
 
-    private static int getAttributeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, ResourceLocation id, double scale) throws CommandSyntaxException {
+    private static int getAttributeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, Identifier id, double scale) throws CommandSyntaxException {
         LivingEntity livingEntity = getEntityWithAttribute(entity, attribute);
         AttributeMap attributeMap = livingEntity.getAttributes();
         if (!attributeMap.hasModifier(attribute, id)) {
@@ -299,7 +299,7 @@ public class AttributeCommand {
         return (int)(d * scale);
     }
 
-    private static Stream<ResourceLocation> getAttributeModifiers(Entity entity, Holder<Attribute> attribute) throws CommandSyntaxException {
+    private static Stream<Identifier> getAttributeModifiers(Entity entity, Holder<Attribute> attribute) throws CommandSyntaxException {
         AttributeInstance attributeInstance = getAttributeInstance(entity, attribute);
         return attributeInstance.getModifiers().stream().map(AttributeModifier::id);
     }
@@ -326,7 +326,7 @@ public class AttributeCommand {
     }
 
     private static int addModifier(
-        CommandSourceStack source, Entity entity, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation operation
+        CommandSourceStack source, Entity entity, Holder<Attribute> attribute, Identifier id, double amount, AttributeModifier.Operation operation
     ) throws CommandSyntaxException {
         AttributeInstance attributeInstance = getAttributeInstance(entity, attribute);
         AttributeModifier attributeModifier = new AttributeModifier(id, amount, operation);
@@ -344,7 +344,7 @@ public class AttributeCommand {
         return 1;
     }
 
-    private static int removeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, ResourceLocation id) throws CommandSyntaxException {
+    private static int removeModifier(CommandSourceStack source, Entity entity, Holder<Attribute> attribute, Identifier id) throws CommandSyntaxException {
         AttributeInstance attributeInstance = getAttributeInstance(entity, attribute);
         if (attributeInstance.removeModifier(id)) {
             source.sendSuccess(

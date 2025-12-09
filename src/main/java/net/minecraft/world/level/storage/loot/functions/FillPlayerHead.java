@@ -37,12 +37,12 @@ public class FillPlayerHead extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return Set.of(this.entityTarget.getParam());
+        return Set.of(this.entityTarget.contextParam());
     }
 
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        if (stack.is(Items.PLAYER_HEAD) && context.getOptionalParameter(this.entityTarget.getParam()) instanceof Player player) {
+        if (stack.is(Items.PLAYER_HEAD) && context.getOptionalParameter(this.entityTarget.contextParam()) instanceof Player player) {
             stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(player.getGameProfile()));
         }
 

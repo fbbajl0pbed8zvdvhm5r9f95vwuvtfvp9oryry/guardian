@@ -11,7 +11,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
@@ -19,10 +18,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -38,6 +38,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -58,12 +59,12 @@ import net.minecraft.world.entity.ai.sensing.Sensing;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.vehicle.AbstractBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -71,12 +72,12 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -89,6 +90,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.ContainerSingleItem;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Mob extends LivingEntity implements EquipmentUser, Leashable, Targeting {
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
@@ -112,7 +114,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     private static final boolean DEFAULT_PERSISTENCE_REQUIRED = false;
     private static final boolean DEFAULT_LEFT_HANDED = false;
     private static final boolean DEFAULT_NO_AI = false;
-    protected static final ResourceLocation RANDOM_SPAWN_BONUS_ID = ResourceLocation.withDefaultNamespace("random_spawn_bonus");
+    protected static final Identifier RANDOM_SPAWN_BONUS_ID = Identifier.withDefaultNamespace("random_spawn_bonus");
     public static final String TAG_DROP_CHANCES = "drop_chances";
     public static final String TAG_LEFT_HANDED = "LeftHanded";
     public static final String TAG_CAN_PICK_UP_LOOT = "CanPickUpLoot";
@@ -126,8 +128,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     protected PathNavigation navigation;
     protected final GoalSelector goalSelector;
     protected final GoalSelector targetSelector;
-    @Nullable
-    private LivingEntity target;
+    private @Nullable LivingEntity target;
     private final Sensing sensing;
     private DropChances dropChances = DropChances.DEFAULT;
     private boolean canPickUpLoot = false;
@@ -135,8 +136,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     private final Map<PathType, Float> pathfindingMalus = Maps.newEnumMap(PathType.class);
     private Optional<ResourceKey<LootTable>> lootTable = Optional.empty();
     private long lootTableSeed;
-    @Nullable
-    private Leashable.LeashData leashData;
+    private Leashable.@Nullable LeashData leashData;
     private BlockPos homePosition = BlockPos.ZERO;
     private int homeRadius = -1;
 
@@ -212,9 +212,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.getControlledVehicle() instanceof Mob mob ? mob.getNavigation() : this.navigation;
     }
 
-    @Nullable
     @Override
-    public LivingEntity getControllingPassenger() {
+    public @Nullable LivingEntity getControllingPassenger() {
         Entity entity = this.getFirstPassenger();
         return !this.isNoAi() && entity instanceof Mob mob && entity.canControlVehicle() ? mob : null;
     }
@@ -226,14 +225,12 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     /**
      * Gets the active target the Goal system uses for tracking
      */
-    @Nullable
     @Override
-    public LivingEntity getTarget() {
+    public @Nullable LivingEntity getTarget() {
         return this.target;
     }
 
-    @Nullable
-    protected final LivingEntity getTargetFromBrain() {
+    protected final @Nullable LivingEntity getTargetFromBrain() {
         return this.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
     }
 
@@ -249,7 +246,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return type != EntityType.GHAST;
     }
 
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeapon) {
+    public boolean canUseNonMeleeWeapon(ItemStack stack) {
         return false;
     }
 
@@ -373,8 +370,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.bodyRotationControl.clientTick();
     }
 
-    @Nullable
-    protected SoundEvent getAmbientSound() {
+    protected @Nullable SoundEvent getAmbientSound() {
         return null;
     }
 
@@ -471,13 +467,17 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void aiStep() {
         super.aiStep();
+        if (this.getType().is(EntityTypeTags.BURN_IN_DAYLIGHT)) {
+            this.burnUndead();
+        }
+
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("looting");
         if (this.level() instanceof ServerLevel serverLevel
             && this.canPickUpLoot()
             && this.isAlive()
             && !this.dead
-            && serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            && serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
             Vec3i vec3i = this.getPickupReach();
 
             for (ItemEntity itemEntity : this.level()
@@ -492,6 +492,42 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
 
         profilerFiller.pop();
+    }
+
+    protected EquipmentSlot sunProtectionSlot() {
+        return EquipmentSlot.HEAD;
+    }
+
+    private void burnUndead() {
+        if (this.isAlive() && this.isSunBurnTick()) {
+            EquipmentSlot equipmentSlot = this.sunProtectionSlot();
+            ItemStack itemStack = this.getItemBySlot(equipmentSlot);
+            if (!itemStack.isEmpty()) {
+                if (itemStack.isDamageableItem()) {
+                    Item item = itemStack.getItem();
+                    itemStack.setDamageValue(itemStack.getDamageValue() + this.random.nextInt(2));
+                    if (itemStack.getDamageValue() >= itemStack.getMaxDamage()) {
+                        this.onEquippedItemBroken(item, equipmentSlot);
+                        this.setItemSlot(equipmentSlot, ItemStack.EMPTY);
+                    }
+                }
+            } else {
+                this.igniteForSeconds(8.0F);
+            }
+        }
+    }
+
+    private boolean isSunBurnTick() {
+        if (!this.level().isClientSide() && this.level().environmentAttributes().getValue(EnvironmentAttributes.MONSTERS_BURN, this.position())) {
+            float f = this.getLightLevelDependentMagicValue();
+            BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
+            boolean bl = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level().canSeeSky(blockPos)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected Vec3i getPickupReach() {
@@ -599,7 +635,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     private double getApproximateAttributeWith(ItemStack item, Holder<Attribute> attribute, EquipmentSlot slot) {
         double d = this.getAttributes().hasAttribute(attribute) ? this.getAttributeBaseValue(attribute) : 0.0;
         ItemAttributeModifiers itemAttributeModifiers = item.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        return itemAttributeModifiers.compute(d, slot);
+        return itemAttributeModifiers.compute(attribute, d, slot);
     }
 
     public boolean canReplaceEqualItem(ItemStack candidate, ItemStack existing) {
@@ -622,8 +658,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.canHoldItem(stack);
     }
 
-    @Nullable
-    public TagKey<Item> getPreferredWeaponType() {
+    public @Nullable TagKey<Item> getPreferredWeaponType() {
         return null;
     }
 
@@ -855,7 +890,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
             @Override
             public boolean stillValid(Player player) {
-                return player.getVehicle() == Mob.this || player.canInteractWithEntity(Mob.this, 4.0);
+                return player.getVehicle() == Mob.this || player.isWithinEntityInteractionRange(Mob.this, 4.0);
             }
         };
     }
@@ -963,8 +998,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
     }
 
-    @Nullable
-    public static Item getEquipmentForSlot(EquipmentSlot slot, int chance) {
+    public static @Nullable Item getEquipmentForSlot(EquipmentSlot slot, int chance) {
         switch (slot) {
             case HEAD:
                 if (chance == 0) {
@@ -1053,8 +1087,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
     }
 
-    @Nullable
-    public SpawnGroupData finalizeSpawn(
+    public @Nullable SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         RandomSource randomSource = level.getRandom();
@@ -1103,7 +1136,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public final InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand) {
         if (!this.isAlive()) {
             return InteractionResult.PASS;
         } else {
@@ -1137,9 +1170,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             }
         }
 
-        if (itemStack.getItem() instanceof SpawnEggItem) {
+        if (itemStack.getItem() instanceof SpawnEggItem spawnEggItem) {
             if (this.level() instanceof ServerLevel) {
-                SpawnEggItem spawnEggItem = (SpawnEggItem)itemStack.getItem();
                 Optional<Mob> optional = spawnEggItem.spawnOffspringFromSpawnEgg(
                     player, this, (EntityType<? extends Mob>)this.getType(), (ServerLevel)this.level(), this.position(), itemStack
                 );
@@ -1205,8 +1237,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.homeRadius != -1;
     }
 
-    @Nullable
-    public <T extends Mob> T convertTo(
+    public <T extends Mob> @Nullable T convertTo(
         EntityType<T> entityType, ConversionParams conversionParams, EntitySpawnReason spawnReason, ConversionParams.AfterConversion<T> afterConversion
     ) {
         if (this.isRemoved()) {
@@ -1231,14 +1262,14 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return mob;
     }
 
-    @Nullable
-    public <T extends Mob> T convertTo(EntityType<T> entityType, ConversionParams conversionParams, ConversionParams.AfterConversion<T> afterConversion) {
+    public <T extends Mob> @Nullable T convertTo(
+        EntityType<T> entityType, ConversionParams conversionParams, ConversionParams.AfterConversion<T> afterConversion
+    ) {
         return this.convertTo(entityType, conversionParams, EntitySpawnReason.CONVERSION, afterConversion);
     }
 
-    @Nullable
     @Override
-    public Leashable.LeashData getLeashData() {
+    public Leashable.@Nullable LeashData getLeashData() {
         return this.leashData;
     }
 
@@ -1249,7 +1280,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public void setLeashData(@Nullable Leashable.LeashData leashData) {
+    public void setLeashData(Leashable.@Nullable LeashData leashData) {
         this.leashData = leashData;
     }
 
@@ -1334,10 +1365,22 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     public boolean isWithinMeleeAttackRange(LivingEntity entity) {
-        return this.getAttackBoundingBox().intersects(entity.getHitbox());
+        AttackRange attackRange = this.getActiveItem().get(DataComponents.ATTACK_RANGE);
+        double d;
+        double e;
+        if (attackRange == null) {
+            d = DEFAULT_ATTACK_REACH;
+            e = 0.0;
+        } else {
+            d = attackRange.effectiveMaxRange(this);
+            e = attackRange.effectiveMinRange(this);
+        }
+
+        AABB aABB = entity.getHitbox();
+        return this.getAttackBoundingBox(d).intersects(aABB) && (e <= 0.0 || !this.getAttackBoundingBox(e).intersects(aABB));
     }
 
-    protected AABB getAttackBoundingBox() {
+    protected AABB getAttackBoundingBox(double range) {
         Entity entity = this.getVehicle();
         AABB aABB3;
         if (entity != null) {
@@ -1355,26 +1398,22 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             aABB3 = this.getBoundingBox();
         }
 
-        return aABB3.inflate(DEFAULT_ATTACK_REACH, 0.0, DEFAULT_ATTACK_REACH);
+        return aABB3.inflate(range, 0.0, range);
     }
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity source) {
         float f = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
         ItemStack itemStack = this.getWeaponItem();
-        DamageSource damageSource = Optional.ofNullable(itemStack.getItem().getDamageSource(this)).orElse(this.damageSources().mobAttack(this));
+        DamageSource damageSource = itemStack.getDamageSource(this, () -> this.damageSources().mobAttack(this));
         f = EnchantmentHelper.modifyDamage(level, itemStack, source, damageSource, f);
         f += itemStack.getItem().getAttackDamageBonus(source, f, damageSource);
+        Vec3 vec3 = source.getDeltaMovement();
         boolean bl = source.hurtServer(level, damageSource, f);
         if (bl) {
-            float g = this.getKnockback(source, damageSource);
-            if (g > 0.0F && source instanceof LivingEntity livingEntity) {
-                livingEntity.knockback(g * 0.5F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)));
-                this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
-            }
-
-            if (source instanceof LivingEntity livingEntity2) {
-                itemStack.hurtEnemy(livingEntity2, this);
+            this.causeExtraKnockback(source, this.getKnockback(source, damageSource), vec3);
+            if (source instanceof LivingEntity livingEntity) {
+                itemStack.hurtEnemy(livingEntity, this);
             }
 
             EnchantmentHelper.doPostAttackEffects(level, source, damageSource);
@@ -1382,23 +1421,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
             this.playAttackSound();
         }
 
+        this.lungeForwardMaybe();
         return bl;
-    }
-
-    protected void playAttackSound() {
-    }
-
-    protected boolean isSunBurnTick() {
-        if (this.level().isBrightOutside() && !this.level().isClientSide()) {
-            float f = this.getLightLevelDependentMagicValue();
-            BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
-            boolean bl = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;
-            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level().canSeeSky(blockPos)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     @Override
@@ -1432,9 +1456,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
     }
 
-    @Nullable
     @Override
-    public ItemStack getPickResult() {
+    public @Nullable ItemStack getPickResult() {
         SpawnEggItem spawnEggItem = SpawnEggItem.byId(this.getType());
         return spawnEggItem == null ? null : new ItemStack(spawnEggItem);
     }
@@ -1469,6 +1492,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         if (!this.brain.isBrainDead()) {
             registration.register(DebugSubscriptions.BRAINS, () -> DebugBrainDump.takeBrainDump(level, this));
         }
+    }
+
+    public float chargeSpeedModifier() {
+        return 1.0F;
     }
 }
 

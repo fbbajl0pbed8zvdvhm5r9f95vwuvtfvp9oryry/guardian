@@ -10,9 +10,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The ChannelAccess class provides access to channels for playing audio data using a given library and executor.
@@ -82,8 +82,7 @@ public class ChannelAccess {
      */
     @Environment(EnvType.CLIENT)
     public class ChannelHandle {
-        @Nullable
-        Channel channel;
+        @Nullable Channel channel;
         private boolean stopped;
 
         /**

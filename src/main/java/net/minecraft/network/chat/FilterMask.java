@@ -4,12 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.BitSet;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 
 public class FilterMask {
     public static final Codec<FilterMask> CODEC = StringRepresentable.fromEnum(FilterMask.Type::values).dispatch(FilterMask::type, FilterMask.Type::codec);
@@ -68,8 +68,7 @@ public class FilterMask {
         this.mask.set(bitIndex);
     }
 
-    @Nullable
-    public String apply(String text) {
+    public @Nullable String apply(String text) {
         return switch (this.type) {
             case PASS_THROUGH -> text;
             case FULLY_FILTERED -> null;
@@ -87,8 +86,7 @@ public class FilterMask {
         };
     }
 
-    @Nullable
-    public Component applyWithFormatting(String text) {
+    public @Nullable Component applyWithFormatting(String text) {
         return switch (this.type) {
             case PASS_THROUGH -> Component.literal(text);
             case FULLY_FILTERED -> null;

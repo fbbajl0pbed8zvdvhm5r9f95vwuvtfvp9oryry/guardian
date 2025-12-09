@@ -7,16 +7,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -32,9 +32,10 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.entity.player.StackedItemContents;
@@ -50,13 +51,14 @@ import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements Renderable, GuiEventListener, NarratableEntry {
     public static final WidgetSprites RECIPE_BUTTON_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("recipe_book/button"), ResourceLocation.withDefaultNamespace("recipe_book/button_highlighted")
+        Identifier.withDefaultNamespace("recipe_book/button"), Identifier.withDefaultNamespace("recipe_book/button_highlighted")
     );
-    protected static final ResourceLocation RECIPE_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/recipe_book.png");
+    protected static final Identifier RECIPE_BOOK_LOCATION = Identifier.withDefaultNamespace("textures/gui/recipe_book.png");
     private static final int BACKGROUND_TEXTURE_WIDTH = 256;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
     private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint").withStyle(EditBox.SEARCH_HINT_STYLE);
@@ -70,32 +72,26 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     private int width;
     private int height;
     private float time;
-    @Nullable
-    private RecipeDisplayId lastPlacedRecipe;
+    private @Nullable RecipeDisplayId lastPlacedRecipe;
     private final GhostSlots ghostSlots;
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
-    @Nullable
-    private RecipeBookTabButton selectedTab;
-    protected StateSwitchingButton filterButton;
+    private @Nullable RecipeBookTabButton selectedTab;
+    protected CycleButton<Boolean> filterButton;
     protected final T menu;
     protected Minecraft minecraft;
-    @Nullable
-    private EditBox searchBox;
+    private @Nullable EditBox searchBox;
     private String lastSearch = "";
     private final List<RecipeBookComponent.TabInfo> tabInfos;
     private ClientRecipeBook book;
     private final RecipeBookPage recipeBookPage;
-    @Nullable
-    private RecipeDisplayId lastRecipe;
-    @Nullable
-    private RecipeCollection lastRecipeCollection;
+    private @Nullable RecipeDisplayId lastRecipe;
+    private @Nullable RecipeCollection lastRecipeCollection;
     private final StackedItemContents stackedContents = new StackedItemContents();
     private int timesInventoryChanged;
     private boolean ignoreTextInput;
     private boolean visible;
     private boolean widthTooNarrow;
-    @Nullable
-    private ScreenRectangle magnifierIconPlacement;
+    private @Nullable ScreenRectangle magnifierIconPlacement;
 
     public RecipeBookComponent(T menu, List<RecipeBookComponent.TabInfo> tabInfos) {
         this.menu = menu;
@@ -137,24 +133,34 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
             ScreenAxis.HORIZONTAL, i + 8, this.searchBox.getY(), this.searchBox.getX() - this.getXOrigin(), this.searchBox.getHeight()
         );
         this.recipeBookPage.init(this.minecraft, i, j);
-        this.filterButton = new StateSwitchingButton(i + 110, j + 12, 26, 16, bl);
-        this.updateFilterButtonTooltip();
-        this.initFilterButtonTextures();
+        this.filterButton = CycleButton.booleanBuilder(this.getRecipeFilterName(), ALL_RECIPES_TOOLTIP, bl)
+            .withTooltip(boolean_ -> boolean_ ? Tooltip.create(this.getRecipeFilterName()) : Tooltip.create(ALL_RECIPES_TOOLTIP))
+            .withSprite((cycleButton, boolean_) -> this.getFilterButtonTextures().get(boolean_, cycleButton.isHoveredOrFocused()))
+            .displayState(CycleButton.DisplayState.HIDE)
+            .create(i + 110, j + 12, 26, 16, CommonComponents.EMPTY, (cycleButton, boolean_) -> {
+                this.toggleFiltering();
+                this.sendUpdateSettings();
+                this.updateCollections(false, boolean_);
+            });
         this.tabButtons.clear();
 
         for (RecipeBookComponent.TabInfo tabInfo : this.tabInfos) {
-            this.tabButtons.add(new RecipeBookTabButton(tabInfo));
+            this.tabButtons.add(new RecipeBookTabButton(0, 0, tabInfo, this::onTabButtonPress));
         }
 
         if (this.selectedTab != null) {
-            this.selectedTab = this.tabButtons.stream().filter(button -> button.getCategory().equals(this.selectedTab.getCategory())).findFirst().orElse(null);
+            this.selectedTab = this.tabButtons
+                .stream()
+                .filter(recipeBookTabButton -> recipeBookTabButton.getCategory().equals(this.selectedTab.getCategory()))
+                .findFirst()
+                .orElse(null);
         }
 
         if (this.selectedTab == null) {
             this.selectedTab = this.tabButtons.get(0);
         }
 
-        this.selectedTab.setStateTriggered(true);
+        this.selectedTab.select();
         this.selectMatchingRecipes();
         this.updateTabs(bl);
         this.updateCollections(false, bl);
@@ -168,11 +174,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         return (this.width - 147) / 2 - this.xOffset;
     }
 
-    private void updateFilterButtonTooltip() {
-        this.filterButton.setTooltip(this.filterButton.isStateTriggered() ? Tooltip.create(this.getRecipeFilterName()) : Tooltip.create(ALL_RECIPES_TOOLTIP));
-    }
-
-    protected abstract void initFilterButtonTextures();
+    protected abstract WidgetSprites getFilterButtonTextures();
 
     public int updateScreenPosition(int width, int imageWidth) {
         int i;
@@ -364,26 +366,11 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 }
 
                 if (this.filterButton.mouseClicked(event, isDoubleClick)) {
-                    boolean bl2 = this.toggleFiltering();
-                    this.filterButton.setStateTriggered(bl2);
-                    this.updateFilterButtonTooltip();
-                    this.sendUpdateSettings();
-                    this.updateCollections(false, bl2);
                     return true;
                 }
 
                 for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
                     if (recipeBookTabButton.mouseClicked(event, isDoubleClick)) {
-                        if (this.selectedTab != recipeBookTabButton) {
-                            if (this.selectedTab != null) {
-                                this.selectedTab.setStateTriggered(false);
-                            }
-
-                            this.selectedTab = recipeBookTabButton;
-                            this.selectedTab.setStateTriggered(true);
-                            this.updateCollections(true, this.isFiltering());
-                        }
-
                         return true;
                     }
                 }
@@ -411,11 +398,26 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         return true;
     }
 
-    private boolean toggleFiltering() {
+    private void onTabButtonPress(Button button) {
+        if (this.selectedTab != button && button instanceof RecipeBookTabButton recipeBookTabButton) {
+            this.replaceSelected(recipeBookTabButton);
+            this.updateCollections(true, this.isFiltering());
+        }
+    }
+
+    private void replaceSelected(RecipeBookTabButton tab) {
+        if (this.selectedTab != null) {
+            this.selectedTab.unselect();
+        }
+
+        tab.select();
+        this.selectedTab = tab;
+    }
+
+    private void toggleFiltering() {
         RecipeBookType recipeBookType = this.menu.getRecipeBookType();
         boolean bl = !this.book.isFiltering(recipeBookType);
         this.book.setFiltering(recipeBookType, bl);
-        return bl;
     }
 
     public boolean hasClickedOutside(double x, double y, int left, int top, int width, int height) {

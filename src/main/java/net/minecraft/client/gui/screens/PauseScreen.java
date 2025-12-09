@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens;
 import java.net.URI;
 import java.util.Optional;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -29,17 +28,18 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.Dialogs;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DialogTags;
 import net.minecraft.util.CommonLinks;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PauseScreen extends Screen {
-    private static final ResourceLocation DRAFT_REPORT_SPRITE = ResourceLocation.withDefaultNamespace("icon/draft_report");
+    private static final Identifier DRAFT_REPORT_SPRITE = Identifier.withDefaultNamespace("icon/draft_report");
     private static final int COLUMNS = 2;
     private static final int MENU_PADDING_TOP = 50;
     private static final int BUTTON_PADDING = 4;
@@ -58,8 +58,7 @@ public class PauseScreen extends Screen {
     private static final Component PAUSED = Component.translatable("menu.paused");
     private static final Tooltip CUSTOM_OPTIONS_TOOLTIP = Tooltip.create(Component.translatable("menu.custom_options.tooltip"));
     private final boolean showPauseMenu;
-    @Nullable
-    private Button disconnectButton;
+    private @Nullable Button disconnectButton;
 
     public PauseScreen(boolean showPauseMenu) {
         super(showPauseMenu ? GAME : PAUSED);
@@ -176,7 +175,7 @@ public class PauseScreen extends Screen {
             NowPlayingToast.renderToast(guiGraphics, this.font);
         }
 
-        if (this.showPauseMenu && this.minecraft != null && this.minecraft.getReportingContext().hasDraftReport() && this.disconnectButton != null) {
+        if (this.showPauseMenu && this.minecraft.getReportingContext().hasDraftReport() && this.disconnectButton != null) {
             guiGraphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_SPRITE,
@@ -197,7 +196,7 @@ public class PauseScreen extends Screen {
 
     public boolean rendersNowPlayingToast() {
         Options options = this.minecraft.options;
-        return options.showNowPlayingToast().get() && options.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F && this.showPauseMenu;
+        return options.musicToast().get().renderInPauseScreen() && options.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F && this.showPauseMenu;
     }
 
     private Button openScreenButton(Component message, Supplier<Screen> screenSupplier) {

@@ -5,7 +5,7 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class EntityMinecartIdentifiersFix extends EntityRenameFix {
     public EntityMinecartIdentifiersFix(Schema outputSchema) {

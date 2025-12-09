@@ -3,33 +3,25 @@ package net.minecraft.client;
 import com.mojang.serialization.Codec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.OptionEnum;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringRepresentable;
 
 @Environment(EnvType.CLIENT)
-public enum InactivityFpsLimit implements OptionEnum, StringRepresentable {
-    MINIMIZED(0, "minimized", "options.inactivityFpsLimit.minimized"),
-    AFK(1, "afk", "options.inactivityFpsLimit.afk");
+public enum InactivityFpsLimit implements StringRepresentable {
+    MINIMIZED("minimized", "options.inactivityFpsLimit.minimized"),
+    AFK("afk", "options.inactivityFpsLimit.afk");
 
     public static final Codec<InactivityFpsLimit> CODEC = StringRepresentable.fromEnum(InactivityFpsLimit::values);
-    private final int id;
     private final String serializedName;
-    private final String key;
+    private final Component caption;
 
-    InactivityFpsLimit(final int id, final String serializedName, final String key) {
-        this.id = id;
+    InactivityFpsLimit(final String serializedName, final String caption) {
         this.serializedName = serializedName;
-        this.key = key;
+        this.caption = Component.translatable(caption);
     }
 
-    @Override
-    public int getId() {
-        return this.id;
-    }
-
-    @Override
-    public String getKey() {
-        return this.key;
+    public Component caption() {
+        return this.caption;
     }
 
     @Override

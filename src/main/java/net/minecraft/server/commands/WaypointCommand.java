@@ -1,6 +1,7 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import java.util.HexFormat;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -12,7 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ColorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.WaypointArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -32,7 +33,7 @@ public class WaypointCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(
             Commands.literal("waypoint")
-                .requires(Commands.hasPermission(2))
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("list").executes(commandContext -> listWaypoints(commandContext.getSource())))
                 .then(
                     Commands.literal("modify")
@@ -81,14 +82,12 @@ public class WaypointCommand {
                                         .then(
                                             Commands.literal("set")
                                                 .then(
-                                                    Commands.argument("style", ResourceLocationArgument.id())
+                                                    Commands.argument("style", IdentifierArgument.id())
                                                         .executes(
                                                             context -> setWaypointStyle(
                                                                 context.getSource(),
                                                                 WaypointArgument.getWaypoint(context, "waypoint"),
-                                                                ResourceKey.create(
-                                                                    WaypointStyleAssets.ROOT_ID, ResourceLocationArgument.getId(context, "style")
-                                                                )
+                                                                ResourceKey.create(WaypointStyleAssets.ROOT_ID, IdentifierArgument.getId(context, "style"))
                                                             )
                                                         )
                                                 )
@@ -114,7 +113,9 @@ public class WaypointCommand {
     private static int setWaypointColor(CommandSourceStack source, WaypointTransmitter waypoint, Integer color) {
         mutateIcon(source, waypoint, icon -> icon.color = Optional.of(color));
         source.sendSuccess(
-            () -> Component.translatable("commands.waypoint.modify.color", Component.literal(String.format("%06X", ARGB.color(0, color))).withColor(color)),
+            () -> Component.translatable(
+                "commands.waypoint.modify.color", Component.literal(HexFormat.of().withUpperCase().toHexDigits(ARGB.color(0, color), 6)).withColor(color)
+            ),
             false
         );
         return 0;
@@ -129,7 +130,7 @@ public class WaypointCommand {
     private static int listWaypoints(CommandSourceStack source) {
         ServerLevel serverLevel = source.getLevel();
         Set<WaypointTransmitter> set = serverLevel.getWaypointManager().transmitters();
-        String string = serverLevel.dimension().location().toString();
+        String string = serverLevel.dimension().identifier().toString();
         if (set.isEmpty()) {
             source.sendSuccess(() -> Component.translatable("commands.waypoint.list.empty", string), false);
             return 0;

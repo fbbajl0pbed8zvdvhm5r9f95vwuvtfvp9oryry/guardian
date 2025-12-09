@@ -1,12 +1,11 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -33,6 +32,7 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
 public class NoteBlock extends Block {
     public static final MapCodec<NoteBlock> CODEC = simpleCodec(NoteBlock::new);
@@ -150,12 +150,12 @@ public class NoteBlock extends Block {
 
         Holder<SoundEvent> holder;
         if (noteBlockInstrument.hasCustomSound()) {
-            ResourceLocation resourceLocation = this.getCustomSoundId(level, pos);
-            if (resourceLocation == null) {
+            Identifier identifier = this.getCustomSoundId(level, pos);
+            if (identifier == null) {
                 return false;
             }
 
-            holder = Holder.direct(SoundEvent.createVariableRangeEvent(resourceLocation));
+            holder = Holder.direct(SoundEvent.createVariableRangeEvent(identifier));
         } else {
             holder = noteBlockInstrument.getSoundEvent();
         }
@@ -164,8 +164,7 @@ public class NoteBlock extends Block {
         return true;
     }
 
-    @Nullable
-    private ResourceLocation getCustomSoundId(Level level, BlockPos pos) {
+    private @Nullable Identifier getCustomSoundId(Level level, BlockPos pos) {
         return level.getBlockEntity(pos.above()) instanceof SkullBlockEntity skullBlockEntity ? skullBlockEntity.getNoteBlockSound() : null;
     }
 

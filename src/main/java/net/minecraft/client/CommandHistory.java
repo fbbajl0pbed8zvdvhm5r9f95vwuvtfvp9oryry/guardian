@@ -1,10 +1,10 @@
 package net.minecraft.client;
 
-import com.google.common.base.Charsets;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -24,7 +24,7 @@ public class CommandHistory {
     public CommandHistory(Path path) {
         this.commandsPath = path.resolve("command_history.txt");
         if (Files.exists(this.commandsPath)) {
-            try (BufferedReader bufferedReader = Files.newBufferedReader(this.commandsPath, Charsets.UTF_8)) {
+            try (BufferedReader bufferedReader = Files.newBufferedReader(this.commandsPath, StandardCharsets.UTF_8)) {
                 this.lastCommands.addAll(bufferedReader.lines().toList());
             } catch (Exception exception) {
                 LOGGER.error("Failed to read {}, command history will be missing", "command_history.txt", exception);
@@ -44,7 +44,7 @@ public class CommandHistory {
     }
 
     private void save() {
-        try (BufferedWriter bufferedWriter = Files.newBufferedWriter(this.commandsPath, Charsets.UTF_8)) {
+        try (BufferedWriter bufferedWriter = Files.newBufferedWriter(this.commandsPath, StandardCharsets.UTF_8)) {
             for (String string : this.lastCommands) {
                 bufferedWriter.write(string);
                 bufferedWriter.newLine();

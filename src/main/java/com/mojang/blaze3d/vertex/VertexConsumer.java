@@ -1,24 +1,25 @@
 package com.mojang.blaze3d.vertex;
 
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.util.ARGB;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public interface VertexConsumer {
     VertexConsumer addVertex(float x, float y, float z);
 
     VertexConsumer setColor(int red, int green, int blue, int alpha);
+
+    VertexConsumer setColor(int color);
 
     VertexConsumer setUv(float u, float v);
 
@@ -27,6 +28,8 @@ public interface VertexConsumer {
     VertexConsumer setUv2(int u, int v);
 
     VertexConsumer setNormal(float normalX, float normalY, float normalZ);
+
+    VertexConsumer setLineWidth(float lineWidth);
 
     default void addVertex(
         float x, float y, float z, int color, float u, float v, int packedOverlay, int packedLight, float normalX, float normalY, float normalZ
@@ -41,10 +44,6 @@ public interface VertexConsumer {
 
     default VertexConsumer setColor(float red, float green, float blue, float alpha) {
         return this.setColor((int)(red * 255.0F), (int)(green * 255.0F), (int)(blue * 255.0F), (int)(alpha * 255.0F));
-    }
-
-    default VertexConsumer setColor(int color) {
-        return this.setColor(ARGB.red(color), ARGB.green(color), ARGB.blue(color), ARGB.alpha(color));
     }
 
     default VertexConsumer setLight(int packedLight) {
@@ -65,69 +64,32 @@ public interface VertexConsumer {
             blue,
             alpha,
             new int[]{packedLight, packedLight, packedLight, packedLight},
-            packedOverlay,
-            false
+            packedOverlay
         );
     }
 
     default void putBulkData(
-        PoseStack.Pose pose,
-        BakedQuad quad,
-        float[] brightness,
-        float red,
-        float green,
-        float blue,
-        float alpha,
-        int[] lightmap,
-        int packedOverlay,
-        boolean readExistingColor
+        PoseStack.Pose pose, BakedQuad quad, float[] brightness, float red, float green, float blue, float alpha, int[] lightmap, int packedOverlay
     ) {
-        int[] is = quad.vertices();
         Vector3fc vector3fc = quad.direction().getUnitVec3f();
         Matrix4f matrix4f = pose.pose();
         Vector3f vector3f = pose.transformNormal(vector3fc, new Vector3f());
-        int i = 8;
-        int j = is.length / 8;
-        int k = (int)(alpha * 255.0F);
-        int l = quad.lightEmission();
+        int i = quad.lightEmission();
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());
-            IntBuffer intBuffer = byteBuffer.asIntBuffer();
-
-            for (int m = 0; m < j; m++) {
-                intBuffer.clear();
-                intBuffer.put(is, m * 8, 8);
-                float f = byteBuffer.getFloat(0);
-                float g = byteBuffer.getFloat(4);
-                float h = byteBuffer.getFloat(8);
-                float q;
-                float r;
-                float s;
-                if (readExistingColor) {
-                    float n = byteBuffer.get(12) & 0xFF;
-                    float o = byteBuffer.get(13) & 0xFF;
-                    float p = byteBuffer.get(14) & 0xFF;
-                    q = n * brightness[m] * red;
-                    r = o * brightness[m] * green;
-                    s = p * brightness[m] * blue;
-                } else {
-                    q = brightness[m] * red * 255.0F;
-                    r = brightness[m] * green * 255.0F;
-                    s = brightness[m] * blue * 255.0F;
-                }
-
-                int w = ARGB.color(k, (int)q, (int)r, (int)s);
-                int x = LightTexture.lightCoordsWithEmission(lightmap[m], l);
-                float y = byteBuffer.getFloat(16);
-                float z = byteBuffer.getFloat(20);
-                Vector3f vector3f2 = matrix4f.transformPosition(f, g, h, new Vector3f());
-                this.addVertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), w, y, z, packedOverlay, x, vector3f.x(), vector3f.y(), vector3f.z());
-            }
+        for (int j = 0; j < 4; j++) {
+            Vector3fc vector3fc2 = quad.position(j);
+            long l = quad.packedUV(j);
+            float f = brightness[j];
+            int k = ARGB.colorFromFloat(alpha, f * red, f * green, f * blue);
+            int m = LightTexture.lightCoordsWithEmission(lightmap[j], i);
+            Vector3f vector3f2 = matrix4f.transformPosition(vector3fc2, new Vector3f());
+            float g = UVPair.unpackU(l);
+            float h = UVPair.unpackV(l);
+            this.addVertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), k, g, h, packedOverlay, m, vector3f.x(), vector3f.y(), vector3f.z());
         }
     }
 
-    default VertexConsumer addVertex(Vector3f pos) {
+    default VertexConsumer addVertex(Vector3fc pos) {
         return this.addVertex(pos.x(), pos.y(), pos.z());
     }
 
@@ -139,12 +101,12 @@ public interface VertexConsumer {
         return this.addVertex(pose.pose(), x, y, z);
     }
 
-    default VertexConsumer addVertex(Matrix4f pose, float x, float y, float z) {
+    default VertexConsumer addVertex(Matrix4fc pose, float x, float y, float z) {
         Vector3f vector3f = pose.transformPosition(x, y, z, new Vector3f());
         return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer addVertexWith2DPose(Matrix3x2f pose, float x, float y) {
+    default VertexConsumer addVertexWith2DPose(Matrix3x2fc pose, float x, float y) {
         Vector2f vector2f = pose.transformPosition(x, y, new Vector2f());
         return this.addVertex(vector2f.x(), vector2f.y(), 0.0F);
     }

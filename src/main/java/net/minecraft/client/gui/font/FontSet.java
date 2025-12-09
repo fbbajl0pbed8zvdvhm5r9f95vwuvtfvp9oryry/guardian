@@ -17,7 +17,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GlyphSource;
@@ -27,6 +26,7 @@ import net.minecraft.client.gui.font.glyphs.SpecialGlyphs;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class FontSet implements AutoCloseable {
@@ -37,9 +37,8 @@ public class FontSet implements AutoCloseable {
             return SpecialGlyphs.MISSING;
         }
 
-        @Nullable
         @Override
-        public TextRenderable createGlyph(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
+        public TextRenderable.@Nullable Styled createGlyph(float x, float y, int color, int shadowColor, Style style, float boldOffset, float shadowOffset) {
             return null;
         }
     };
@@ -63,8 +62,7 @@ public class FontSet implements AutoCloseable {
     BakedGlyph missingGlyph = INVISIBLE_MISSING_GLYPH;
     private final Supplier<BakedGlyph> missingGlyphGetter = () -> this.missingGlyph;
     private final FontSet.SelectedGlyphs missingSelectedGlyphs = new FontSet.SelectedGlyphs(this.missingGlyphGetter, this.missingGlyphGetter);
-    @Nullable
-    private EffectGlyph whiteGlyph;
+    private @Nullable EffectGlyph whiteGlyph;
     private final GlyphSource anyGlyphs = new FontSet.Source(false);
     private final GlyphSource nonFishyGlyphs = new FontSet.Source(true);
 
@@ -176,8 +174,7 @@ public class FontSet implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     class DelayedBake implements Supplier<BakedGlyph> {
         final UnbakedGlyph unbaked;
-        @Nullable
-        private BakedGlyph baked;
+        private @Nullable BakedGlyph baked;
 
         DelayedBake(final UnbakedGlyph unbaked) {
             this.unbaked = unbaked;

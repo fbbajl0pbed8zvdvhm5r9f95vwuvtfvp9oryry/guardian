@@ -15,12 +15,16 @@ public class VersionCommand {
     private static final Component UNSTABLE = Component.translatable("commands.version.stable.no");
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, boolean isDedicatedServer) {
-        dispatcher.register(Commands.literal("version").requires(Commands.hasPermission(isDedicatedServer ? 2 : 0)).executes(commandContext -> {
-            CommandSourceStack commandSourceStack = commandContext.getSource();
-            commandSourceStack.sendSystemMessage(HEADER);
-            dumpVersion(commandSourceStack::sendSystemMessage);
-            return 1;
-        }));
+        dispatcher.register(
+            Commands.literal("version")
+                .requires(Commands.hasPermission(isDedicatedServer ? Commands.LEVEL_GAMEMASTERS : Commands.LEVEL_ALL))
+                .executes(commandContext -> {
+                    CommandSourceStack commandSourceStack = commandContext.getSource();
+                    commandSourceStack.sendSystemMessage(HEADER);
+                    dumpVersion(commandSourceStack::sendSystemMessage);
+                    return 1;
+                })
+        );
     }
 
     public static void dumpVersion(Consumer<Component> output) {

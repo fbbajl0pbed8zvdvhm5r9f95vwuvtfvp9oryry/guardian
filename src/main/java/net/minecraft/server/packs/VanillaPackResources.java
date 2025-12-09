@@ -11,13 +11,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
-import net.minecraft.FileUtil;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.FileUtil;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class VanillaPackResources implements PackResources {
@@ -38,9 +38,8 @@ public class VanillaPackResources implements PackResources {
         this.pathsForType = pathsForType;
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getRootResource(String... elements) {
+    public @Nullable IoSupplier<InputStream> getRootResource(String... elements) {
         FileUtil.validatePath(elements);
         List<String> list = List.of(elements);
 
@@ -54,7 +53,7 @@ public class VanillaPackResources implements PackResources {
         return null;
     }
 
-    public void listRawPaths(PackType packType, ResourceLocation packLocation, Consumer<Path> output) {
+    public void listRawPaths(PackType packType, Identifier packLocation, Consumer<Path> output) {
         FileUtil.decomposePath(packLocation.getPath()).ifSuccess(elements -> {
             String string = packLocation.getNamespace();
 
@@ -73,7 +72,7 @@ public class VanillaPackResources implements PackResources {
             if (i == 1) {
                 getResources(resourceOutput, namespace, list.get(0), (List<String>)paths);
             } else if (i > 1) {
-                Map<ResourceLocation, IoSupplier<InputStream>> map = new HashMap<>();
+                Map<Identifier, IoSupplier<InputStream>> map = new HashMap<>();
 
                 for (int j = 0; j < i - 1; j++) {
                     getResources(map::putIfAbsent, namespace, list.get(j), (List<String>)paths);
@@ -95,9 +94,8 @@ public class VanillaPackResources implements PackResources {
         PathPackResources.listPath(namespace, path, paths, resourceOutput);
     }
 
-    @Nullable
     @Override
-    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation location) {
+    public @Nullable IoSupplier<InputStream> getResource(PackType packType, Identifier location) {
         return FileUtil.decomposePath(location.getPath()).mapOrElse(paths -> {
             String string = location.getNamespace();
 
@@ -120,9 +118,8 @@ public class VanillaPackResources implements PackResources {
         return this.namespaces;
     }
 
-    @Nullable
     @Override
-    public <T> T getMetadataSection(MetadataSectionType<T> type) {
+    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> type) {
         IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
         if (ioSupplier != null) {
             try (InputStream inputStream = ioSupplier.get()) {

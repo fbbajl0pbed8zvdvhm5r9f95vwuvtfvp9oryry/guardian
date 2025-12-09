@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -16,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.PngInfo;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -26,15 +26,13 @@ public class ServerData {
     public String ip;
     public Component status;
     public Component motd;
-    @Nullable
-    public ServerStatus.Players players;
+    public ServerStatus.@Nullable Players players;
     public long ping;
     public int protocol = SharedConstants.getCurrentVersion().protocolVersion();
     public Component version = Component.literal(SharedConstants.getCurrentVersion().name());
     public List<Component> playerList = Collections.emptyList();
     private ServerData.ServerPackStatus packStatus = ServerData.ServerPackStatus.PROMPT;
-    @Nullable
-    private byte[] iconBytes;
+    private byte @Nullable [] iconBytes;
     private ServerData.Type type;
     private int acceptedCodeOfConduct;
     private ServerData.State state = ServerData.State.INITIAL;
@@ -80,12 +78,11 @@ public class ServerData {
         return serverData;
     }
 
-    @Nullable
-    public byte[] getIconBytes() {
+    public byte @Nullable [] getIconBytes() {
         return this.iconBytes;
     }
 
-    public void setIconBytes(@Nullable byte[] iconBytes) {
+    public void setIconBytes(byte @Nullable [] iconBytes) {
         this.iconBytes = iconBytes;
     }
 
@@ -136,8 +133,7 @@ public class ServerData {
         this.state = state;
     }
 
-    @Nullable
-    public static byte[] validateIcon(@Nullable byte[] icon) {
+    public static byte @Nullable [] validateIcon(byte @Nullable [] icon) {
         if (icon != null) {
             try {
                 PngInfo pngInfo = PngInfo.fromBytes(icon);

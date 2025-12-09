@@ -6,19 +6,19 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKeySet;
 
 /**
  * Registry for {@link LootContextParamSet}s.
  */
 public class LootContextParamSets {
-    private static final BiMap<ResourceLocation, ContextKeySet> REGISTRY = HashBiMap.create();
-    public static final Codec<ContextKeySet> CODEC = ResourceLocation.CODEC
+    private static final BiMap<Identifier, ContextKeySet> REGISTRY = HashBiMap.create();
+    public static final Codec<ContextKeySet> CODEC = Identifier.CODEC
         .comapFlatMap(
-            resourceLocation -> Optional.ofNullable(REGISTRY.get(resourceLocation))
+            identifier -> Optional.ofNullable(REGISTRY.get(identifier))
                 .map(DataResult::success)
-                .orElseGet(() -> DataResult.error(() -> "No parameter set exists with id: '" + resourceLocation + "'")),
+                .orElseGet(() -> DataResult.error(() -> "No parameter set exists with id: '" + identifier + "'")),
             REGISTRY.inverse()::get
         );
     public static final ContextKeySet EMPTY = register("empty", builder -> {});
@@ -139,10 +139,10 @@ public class LootContextParamSets {
         ContextKeySet.Builder builder = new ContextKeySet.Builder();
         constructor.accept(builder);
         ContextKeySet contextKeySet = builder.build();
-        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(name);
-        ContextKeySet contextKeySet2 = REGISTRY.put(resourceLocation, contextKeySet);
+        Identifier identifier = Identifier.withDefaultNamespace(name);
+        ContextKeySet contextKeySet2 = REGISTRY.put(identifier, contextKeySet);
         if (contextKeySet2 != null) {
-            throw new IllegalStateException("Loot table parameter set " + resourceLocation + " is already registered");
+            throw new IllegalStateException("Loot table parameter set " + identifier + " is already registered");
         } else {
             return contextKeySet;
         }

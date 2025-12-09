@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,6 +19,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -31,13 +31,11 @@ public class DialogBodyHandlers {
         HANDLERS.put(codec, handler);
     }
 
-    @Nullable
-    private static <B extends DialogBody> DialogBodyHandler<B> getHandler(B body) {
+    private static <B extends DialogBody> @Nullable DialogBodyHandler<B> getHandler(B body) {
         return (DialogBodyHandler<B>)HANDLERS.get(body.mapCodec());
     }
 
-    @Nullable
-    public static <B extends DialogBody> LayoutElement createBodyElement(DialogScreen<?> screen, B body) {
+    public static <B extends DialogBody> @Nullable LayoutElement createBodyElement(DialogScreen<?> screen, B body) {
         DialogBodyHandler<B> dialogBodyHandler = getHandler(body);
         if (dialogBodyHandler == null) {
             LOGGER.warn("Unrecognized dialog body {}", body);
@@ -81,10 +79,12 @@ public class DialogBodyHandlers {
                 );
                 linearLayout.addChild(itemDisplayWidget);
                 linearLayout.addChild(
-                    new FocusableTextWidget(
-                            plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, FocusableTextWidget.BackgroundFill.NEVER, 4
-                        )
-                        .configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
+                    FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
+                        .maxWidth(plainMessage.width())
+                        .alwaysShowBorder(false)
+                        .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
+                        .build()
+                        .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
                 );
                 return linearLayout;
             } else {
@@ -106,11 +106,13 @@ public class DialogBodyHandlers {
     @Environment(EnvType.CLIENT)
     static class PlainMessageHandler implements DialogBodyHandler<PlainMessage> {
         public LayoutElement createControls(DialogScreen<?> dialogScreen, PlainMessage plainMessage) {
-            return new FocusableTextWidget(
-                    plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, FocusableTextWidget.BackgroundFill.NEVER, 4
-                )
-                .configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
-                .setCentered(true);
+            return FocusableTextWidget.builder(plainMessage.contents(), dialogScreen.getFont())
+                .maxWidth(plainMessage.width())
+                .alwaysShowBorder(false)
+                .backgroundFill(FocusableTextWidget.BackgroundFill.NEVER)
+                .build()
+                .setCentered(true)
+                .setComponentClickHandler(style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style));
         }
     }
 }

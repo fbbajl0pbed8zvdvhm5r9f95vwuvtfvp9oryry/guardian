@@ -11,7 +11,6 @@ import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import net.minecraft.SharedConstants;
 import net.minecraft.SuppressForbidden;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.data.advancements.packs.VanillaAdvancementProvider;
@@ -45,6 +44,7 @@ import net.minecraft.data.tags.PaintingVariantTagsProvider;
 import net.minecraft.data.tags.PoiTypeTagsProvider;
 import net.minecraft.data.tags.StructureTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.data.tags.TimelineTagsProvider;
 import net.minecraft.data.tags.TradeRebalanceEnchantmentTagsProvider;
 import net.minecraft.data.tags.VanillaBlockTagsProvider;
 import net.minecraft.data.tags.VanillaEnchantmentTagsProvider;
@@ -53,6 +53,7 @@ import net.minecraft.data.tags.WorldPresetTagsProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.jsonrpc.dataprovider.JsonRpcApiSchema;
+import net.minecraft.util.Util;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
@@ -86,6 +87,7 @@ public class Main {
             DataGenerator dataGenerator = new DataGenerator(path, SharedConstants.getCurrentVersion(), true);
             addServerProviders(dataGenerator, collection, bl2, bl3, bl4);
             dataGenerator.run();
+            Util.shutdownExecutors();
         } else {
             optionParser.printHelpOn(System.out);
         }
@@ -122,6 +124,7 @@ public class Main {
         packGenerator2.addProvider(bindRegistries(PoiTypeTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(WorldPresetTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(VanillaEnchantmentTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(TimelineTagsProvider::new, completableFuture));
         packGenerator2 = dataGenerator.getVanillaPack(dev);
         packGenerator2.addProvider(packOutput -> new NbtToSnbt(packOutput, paths));
         packGenerator2 = dataGenerator.getVanillaPack(reports);

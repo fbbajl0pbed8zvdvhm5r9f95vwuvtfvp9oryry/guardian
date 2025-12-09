@@ -1,22 +1,21 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -30,11 +29,8 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         LevelAccessor levelAccessor = this.minecraft.level;
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.debugFilledBox());
         BlockPos blockPos = BlockPos.containing(camX, 0.0, camZ);
 
         for (int i = -2; i <= 2; i++) {
@@ -50,20 +46,10 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
                         for (int l = 0; l < 16; l++) {
                             int m = SectionPos.sectionToBlockCoord(chunkPos.x, k);
                             int n = SectionPos.sectionToBlockCoord(chunkPos.z, l);
-                            float f = (float)(levelAccessor.getHeight(types, m, n) + types.ordinal() * 0.09375F - camY);
-                            ShapeRenderer.addChainedFilledBoxVertices(
-                                poseStack,
-                                vertexConsumer,
-                                m + 0.25F - camX,
-                                f,
-                                n + 0.25F - camZ,
-                                m + 0.75F - camX,
-                                f + 0.09375F,
-                                n + 0.75F - camZ,
-                                vector3f.x(),
-                                vector3f.y(),
-                                vector3f.z(),
-                                1.0F
+                            float f = levelAccessor.getHeight(types, m, n) + types.ordinal() * 0.09375F;
+                            Gizmos.cuboid(
+                                new AABB(m + 0.25F, f, n + 0.25F, m + 0.75F, f + 0.09375F, n + 0.75F),
+                                GizmoStyle.fill(ARGB.colorFromFloat(1.0F, vector3f.x(), vector3f.y(), vector3f.z()))
                             );
                         }
                     }

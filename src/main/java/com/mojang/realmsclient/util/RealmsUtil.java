@@ -3,22 +3,22 @@ package com.mojang.realmsclient.util;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import java.util.Date;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.component.ResolvableProfile;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -49,8 +49,8 @@ public class RealmsUtil {
         }
     }
 
-    public static Component convertToAgePresentationFromInstant(Date date) {
-        return convertToAgePresentation(System.currentTimeMillis() - date.getTime());
+    public static Component convertToAgePresentationFromInstant(Instant instant) {
+        return convertToAgePresentation(System.currentTimeMillis() - instant.toEpochMilli());
     }
 
     public static void renderPlayerFace(GuiGraphics guiGraphics, int x, int y, int size, UUID playerUuid) {
@@ -86,11 +86,11 @@ public class RealmsUtil {
 
     public static Consumer<RealmsServiceException> openScreenOnFailure(Function<RealmsServiceException, Screen> screenSupplier) {
         Minecraft minecraft = Minecraft.getInstance();
-        return realmsServiceException -> minecraft.execute(() -> minecraft.setScreen(screenSupplier.apply(realmsServiceException)));
+        return exception -> minecraft.execute(() -> minecraft.setScreen(screenSupplier.apply(exception)));
     }
 
     public static Consumer<RealmsServiceException> openScreenAndLogOnFailure(Function<RealmsServiceException, Screen> screenSupplier, String errorMessage) {
-        return openScreenOnFailure(screenSupplier).andThen(realmsServiceException -> LOGGER.error(errorMessage, realmsServiceException));
+        return openScreenOnFailure(screenSupplier).andThen(exception -> LOGGER.error(errorMessage, exception));
     }
 
     @FunctionalInterface

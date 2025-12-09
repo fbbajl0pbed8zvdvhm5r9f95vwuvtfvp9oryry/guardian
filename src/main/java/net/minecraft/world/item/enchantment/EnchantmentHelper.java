@@ -11,8 +11,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
@@ -24,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -44,6 +43,7 @@ import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class EnchantmentHelper {
     public static int getItemEnchantmentLevel(Holder<Enchantment> enchantment, ItemStack stack) {
@@ -203,6 +203,17 @@ public class EnchantmentHelper {
             doPostAttackEffectsWithItemSource(level, entity, damageSource, livingEntity.getWeaponItem());
         } else {
             doPostAttackEffectsWithItemSource(level, entity, damageSource, null);
+        }
+    }
+
+    public static void doLungeEffects(ServerLevel level, Entity entity) {
+        if (entity instanceof LivingEntity livingEntity) {
+            runIterationOnItem(
+                entity.getWeaponItem(),
+                EquipmentSlot.MAINHAND,
+                livingEntity,
+                (holder, i, enchantedItemInUse) -> holder.value().doLunge(level, i, enchantedItemInUse, entity)
+            );
         }
     }
 
@@ -441,18 +452,17 @@ public class EnchantmentHelper {
         }
     }
 
-    @Nullable
     public static <T> Pair<T, Integer> getHighestLevel(ItemStack stack, DataComponentType<T> componentType) {
         MutableObject<Pair<T, Integer>> mutableObject = new MutableObject<>();
         runIterationOnItem(stack, (holder, i) -> {
-            if (mutableObject.getValue() == null || mutableObject.getValue().getSecond() < i) {
+            if (mutableObject.get() == null || mutableObject.get().getSecond() < i) {
                 T object = holder.value().effects().get(componentType);
                 if (object != null) {
                     mutableObject.setValue(Pair.of(object, i));
                 }
             }
         });
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
     public static Optional<EnchantedItemInUse> getRandomItemWith(DataComponentType<?> componentType, LivingEntity entity, Predicate<ItemStack> filter) {
@@ -537,7 +547,7 @@ public class EnchantmentHelper {
 
             while (random.nextInt(50) <= level) {
                 if (!list.isEmpty()) {
-                    filterCompatibleEnchantments(list2, Util.lastOf(list));
+                    filterCompatibleEnchantments(list2, list.getLast());
                 }
 
                 if (list2.isEmpty()) {

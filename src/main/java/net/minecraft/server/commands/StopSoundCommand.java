@@ -3,18 +3,18 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import java.util.Collection;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import org.jspecify.annotations.Nullable;
 
 public class StopSoundCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -23,11 +23,11 @@ public class StopSoundCommand {
             .then(
                 Commands.literal("*")
                     .then(
-                        Commands.argument("sound", ResourceLocationArgument.id())
+                        Commands.argument("sound", IdentifierArgument.id())
                             .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
                             .executes(
                                 context -> stopSound(
-                                    context.getSource(), EntityArgument.getPlayers(context, "targets"), null, ResourceLocationArgument.getId(context, "sound")
+                                    context.getSource(), EntityArgument.getPlayers(context, "targets"), null, IdentifierArgument.getId(context, "sound")
                                 )
                             )
                     )
@@ -38,24 +38,21 @@ public class StopSoundCommand {
                 Commands.literal(soundSource.getName())
                     .executes(context -> stopSound(context.getSource(), EntityArgument.getPlayers(context, "targets"), soundSource, null))
                     .then(
-                        Commands.argument("sound", ResourceLocationArgument.id())
+                        Commands.argument("sound", IdentifierArgument.id())
                             .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
                             .executes(
                                 context -> stopSound(
-                                    context.getSource(),
-                                    EntityArgument.getPlayers(context, "targets"),
-                                    soundSource,
-                                    ResourceLocationArgument.getId(context, "sound")
+                                    context.getSource(), EntityArgument.getPlayers(context, "targets"), soundSource, IdentifierArgument.getId(context, "sound")
                                 )
                             )
                     )
             );
         }
 
-        dispatcher.register(Commands.literal("stopsound").requires(Commands.hasPermission(2)).then(requiredArgumentBuilder));
+        dispatcher.register(Commands.literal("stopsound").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(requiredArgumentBuilder));
     }
 
-    private static int stopSound(CommandSourceStack source, Collection<ServerPlayer> targets, @Nullable SoundSource category, @Nullable ResourceLocation sound) {
+    private static int stopSound(CommandSourceStack source, Collection<ServerPlayer> targets, @Nullable SoundSource category, @Nullable Identifier sound) {
         ClientboundStopSoundPacket clientboundStopSoundPacket = new ClientboundStopSoundPacket(sound, category);
 
         for (ServerPlayer serverPlayer : targets) {

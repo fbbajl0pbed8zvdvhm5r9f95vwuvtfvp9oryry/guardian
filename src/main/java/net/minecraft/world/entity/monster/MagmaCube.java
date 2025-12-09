@@ -79,7 +79,7 @@ public class MagmaCube extends Slime {
         Vec3 vec3 = this.getDeltaMovement();
         float f = this.getSize() * 0.1F;
         this.setDeltaMovement(vec3.x, this.getJumpPower() + f, vec3.z);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     @Override
@@ -87,7 +87,7 @@ public class MagmaCube extends Slime {
         if (fluidTag == FluidTags.LAVA) {
             Vec3 vec3 = this.getDeltaMovement();
             this.setDeltaMovement(vec3.x, 0.22F + this.getSize() * 0.05F, vec3.z);
-            this.hasImpulse = true;
+            this.needsSync = true;
         } else {
             super.jumpInLiquid(fluidTag);
         }

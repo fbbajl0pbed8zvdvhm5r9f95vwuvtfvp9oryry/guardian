@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
@@ -93,10 +93,10 @@ public interface ClickEvent {
         }
     }
 
-    record Custom(ResourceLocation id, Optional<Tag> payload) implements ClickEvent {
+    record Custom(Identifier id, Optional<Tag> payload) implements ClickEvent {
         public static final MapCodec<ClickEvent.Custom> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("id").forGetter(ClickEvent.Custom::id),
+                    Identifier.CODEC.fieldOf("id").forGetter(ClickEvent.Custom::id),
                     ExtraCodecs.NBT.optionalFieldOf("payload").forGetter(ClickEvent.Custom::payload)
                 )
                 .apply(instance, ClickEvent.Custom::new)

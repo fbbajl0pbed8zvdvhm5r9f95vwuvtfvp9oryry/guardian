@@ -1,11 +1,12 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -17,10 +18,10 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
-    private static final ResourceLocation DISABLED_SLOT_LOCATION_SPRITE = ResourceLocation.withDefaultNamespace("container/crafter/disabled_slot");
-    private static final ResourceLocation POWERED_REDSTONE_LOCATION_SPRITE = ResourceLocation.withDefaultNamespace("container/crafter/powered_redstone");
-    private static final ResourceLocation UNPOWERED_REDSTONE_LOCATION_SPRITE = ResourceLocation.withDefaultNamespace("container/crafter/unpowered_redstone");
-    private static final ResourceLocation CONTAINER_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/crafter.png");
+    private static final Identifier DISABLED_SLOT_LOCATION_SPRITE = Identifier.withDefaultNamespace("container/crafter/disabled_slot");
+    private static final Identifier POWERED_REDSTONE_LOCATION_SPRITE = Identifier.withDefaultNamespace("container/crafter/powered_redstone");
+    private static final Identifier UNPOWERED_REDSTONE_LOCATION_SPRITE = Identifier.withDefaultNamespace("container/crafter/unpowered_redstone");
+    private static final Identifier CONTAINER_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/crafter.png");
     private static final Component DISABLED_SLOT_TOOLTIP = Component.translatable("gui.togglable_slot");
     private final Player player;
 
@@ -73,11 +74,21 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
     }
 
     @Override
-    public void renderSlot(GuiGraphics guiGraphics, Slot slot) {
-        if (slot instanceof CrafterSlot crafterSlot && this.menu.isSlotDisabled(slot.index)) {
-            this.renderDisabledSlot(guiGraphics, crafterSlot);
+    public void renderSlot(GuiGraphics guiGraphics, Slot slot, int mouseX, int mouseY) {
+        if (slot instanceof CrafterSlot crafterSlot) {
+            if (this.menu.isSlotDisabled(slot.index)) {
+                this.renderDisabledSlot(guiGraphics, crafterSlot);
+            } else {
+                super.renderSlot(guiGraphics, slot, mouseX, mouseY);
+            }
+
+            int i = this.leftPos + crafterSlot.x - 2;
+            int j = this.topPos + crafterSlot.y - 2;
+            if (mouseX > i && mouseY > j && mouseX < i + 19 && mouseY < j + 19) {
+                guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+            }
         } else {
-            super.renderSlot(guiGraphics, slot);
+            super.renderSlot(guiGraphics, slot, mouseX, mouseY);
         }
     }
 
@@ -102,14 +113,14 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
     private void renderRedstone(GuiGraphics guiGraphics) {
         int i = this.width / 2 + 9;
         int j = this.height / 2 - 48;
-        ResourceLocation resourceLocation;
+        Identifier identifier;
         if (this.menu.isPowered()) {
-            resourceLocation = POWERED_REDSTONE_LOCATION_SPRITE;
+            identifier = POWERED_REDSTONE_LOCATION_SPRITE;
         } else {
-            resourceLocation = UNPOWERED_REDSTONE_LOCATION_SPRITE;
+            identifier = UNPOWERED_REDSTONE_LOCATION_SPRITE;
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 16, 16);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, i, j, 16, 16);
     }
 
     @Override

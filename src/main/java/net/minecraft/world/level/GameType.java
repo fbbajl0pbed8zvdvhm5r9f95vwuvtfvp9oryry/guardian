@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.function.IntFunction;
-import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,6 +11,7 @@ import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Abilities;
 import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.Nullable;
 
 public enum GameType implements StringRepresentable {
     SURVIVAL(0, "survival"),
@@ -123,9 +123,8 @@ public enum GameType implements StringRepresentable {
         return byName(gamemodeName, SURVIVAL);
     }
 
-    @Nullable
     @Contract("_,!null->!null;_,null->_")
-    public static GameType byName(String targetName, @Nullable GameType fallback) {
+    public static @Nullable GameType byName(String targetName, @Nullable GameType fallback) {
         GameType gameType = CODEC.byName(targetName);
         return gameType != null ? gameType : fallback;
     }
@@ -134,8 +133,7 @@ public enum GameType implements StringRepresentable {
         return gameType != null ? gameType.id : -1;
     }
 
-    @Nullable
-    public static GameType byNullableId(int id) {
+    public static @Nullable GameType byNullableId(int id) {
         return id == -1 ? null : byId(id);
     }
 

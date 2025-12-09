@@ -3,7 +3,6 @@ package net.minecraft.world.entity.projectile;
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -20,13 +19,14 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -34,19 +34,18 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public abstract class Projectile extends Entity implements TraceableEntity {
     private static final boolean DEFAULT_LEFT_OWNER = false;
     private static final boolean DEFAULT_HAS_BEEN_SHOT = false;
-    @Nullable
-    protected EntityReference<Entity> owner;
+    protected @Nullable EntityReference<Entity> owner;
     private boolean leftOwner = false;
     private boolean leftOwnerChecked;
     private boolean hasBeenShot = false;
-    @Nullable
-    private Entity lastDeflectedBy;
+    private @Nullable Entity lastDeflectedBy;
 
-    Projectile(EntityType<? extends Projectile> entityType, Level level) {
+    protected Projectile(EntityType<? extends Projectile> entityType, Level level) {
         super(entityType, level);
     }
 
@@ -58,9 +57,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         this.setOwner(EntityReference.of(owner));
     }
 
-    @Nullable
     @Override
-    public Entity getOwner() {
+    public @Nullable Entity getOwner() {
         return EntityReference.getEntity(this.owner, this.level());
     }
 
@@ -149,7 +147,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     public void shoot(double x, double y, double z, float velocity, float inaccuracy) {
         Vec3 vec3 = this.getMovementToShoot(x, y, z, velocity, inaccuracy);
         this.setDeltaMovement(vec3);
-        this.hasImpulse = true;
+        this.needsSync = true;
         double d = vec3.horizontalDistance();
         this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
         this.setXRot((float)(Mth.atan2(vec3.y, d) * 180.0F / (float)Math.PI));
@@ -355,11 +353,11 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     @Override
     public boolean mayInteract(ServerLevel level, BlockPos pos) {
         Entity entity = this.getOwner();
-        return entity instanceof Player ? entity.mayInteract(level, pos) : entity == null || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
+        return entity instanceof Player ? entity.mayInteract(level, pos) : entity == null || level.getGameRules().get(GameRules.MOB_GRIEFING);
     }
 
     public boolean mayBreak(ServerLevel level) {
-        return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().getBoolean(GameRules.RULE_PROJECTILESCANBREAKBLOCKS);
+        return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().get(GameRules.PROJECTILES_CAN_BREAK_BLOCKS);
     }
 
     @Override

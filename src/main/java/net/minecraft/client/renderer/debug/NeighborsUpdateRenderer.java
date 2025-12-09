@@ -1,27 +1,24 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.debug.DebugValueAccess;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRenderer {
     @Override
-    public void render(
-        PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum
-    ) {
+    public void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValueAccess, Frustum frustum, float partialTick) {
         int i = DebugSubscriptions.NEIGHBOR_UPDATES.expireAfterTicks();
         double d = 1.0 / (i * 2);
         Map<BlockPos, NeighborsUpdateRenderer.LastUpdate> map = new HashMap<>();
@@ -30,27 +27,18 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
             NeighborsUpdateRenderer.LastUpdate lastUpdate = map.getOrDefault(blockPos, NeighborsUpdateRenderer.LastUpdate.NONE);
             map.put(blockPos, lastUpdate.tryCount((int)l));
         });
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
 
         for (Entry<BlockPos, NeighborsUpdateRenderer.LastUpdate> entry : map.entrySet()) {
             BlockPos blockPos = entry.getKey();
             NeighborsUpdateRenderer.LastUpdate lastUpdate = entry.getValue();
-            AABB aABB = new AABB(BlockPos.ZERO)
-                .inflate(0.002)
-                .deflate(d * lastUpdate.age)
-                .move(blockPos.getX(), blockPos.getY(), blockPos.getZ())
-                .move(-camX, -camY, -camZ);
-            ShapeRenderer.renderLineBox(
-                poseStack.last(), vertexConsumer, aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, 1.0F, 1.0F, 1.0F, 1.0F
-            );
+            AABB aABB = new AABB(blockPos).inflate(0.002).deflate(d * lastUpdate.age);
+            Gizmos.cuboid(aABB, GizmoStyle.stroke(-1));
         }
 
         for (Entry<BlockPos, NeighborsUpdateRenderer.LastUpdate> entry2 : map.entrySet()) {
             BlockPos blockPos2 = entry2.getKey();
             NeighborsUpdateRenderer.LastUpdate lastUpdate2 = entry2.getValue();
-            DebugRenderer.renderFloatingText(
-                poseStack, bufferSource, String.valueOf(lastUpdate2.count), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1
-            );
+            Gizmos.billboardText(String.valueOf(lastUpdate2.count), Vec3.atCenterOf(blockPos2), TextGizmo.Style.whiteAndCentered());
         }
     }
 

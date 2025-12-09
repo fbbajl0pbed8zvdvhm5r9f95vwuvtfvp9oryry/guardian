@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class SnbtPrinterTagVisitor implements TagVisitor {
     private static final Map<String, List<String>> KEY_ORDER = Util.make(Maps.newHashMap(), map -> {

@@ -1,9 +1,5 @@
 package net.minecraft.world.level.saveddata;
 
-import java.util.Objects;
-import javax.annotation.Nullable;
-import net.minecraft.server.level.ServerLevel;
-
 public abstract class SavedData {
     private boolean dirty;
 
@@ -26,16 +22,6 @@ public abstract class SavedData {
      */
     public boolean isDirty() {
         return this.dirty;
-    }
-
-    public record Context(@Nullable ServerLevel level, long worldSeed) {
-        public Context(ServerLevel level) {
-            this(level, level.getSeed());
-        }
-
-        public ServerLevel levelOrThrow() {
-            return Objects.requireNonNull(this.level);
-        }
     }
 }
 

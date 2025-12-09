@@ -1,23 +1,15 @@
 package net.minecraft.world.entity;
 
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 public interface SlotAccess {
-    SlotAccess NULL = new SlotAccess() {
-        @Override
-        public ItemStack get() {
-            return ItemStack.EMPTY;
-        }
+    ItemStack get();
 
-        @Override
-        public boolean set(ItemStack carried) {
-            return false;
-        }
-    };
+    boolean set(ItemStack item);
 
     static SlotAccess of(final Supplier<ItemStack> getter, final Consumer<ItemStack> setter) {
         return new SlotAccess() {
@@ -27,34 +19,11 @@ public interface SlotAccess {
             }
 
             @Override
-            public boolean set(ItemStack carried) {
-                setter.accept(carried);
+            public boolean set(ItemStack item) {
+                setter.accept(item);
                 return true;
             }
         };
-    }
-
-    static SlotAccess forContainer(final Container inventory, final int slot, final Predicate<ItemStack> stackFilter) {
-        return new SlotAccess() {
-            @Override
-            public ItemStack get() {
-                return inventory.getItem(slot);
-            }
-
-            @Override
-            public boolean set(ItemStack carried) {
-                if (!stackFilter.test(carried)) {
-                    return false;
-                }
-
-                inventory.setItem(slot, carried);
-                return true;
-            }
-        };
-    }
-
-    static SlotAccess forContainer(Container inventory, int slot) {
-        return forContainer(inventory, slot, stack -> true);
     }
 
     static SlotAccess forEquipmentSlot(final LivingEntity entity, final EquipmentSlot slot, final Predicate<ItemStack> stackFilter) {
@@ -65,23 +34,34 @@ public interface SlotAccess {
             }
 
             @Override
-            public boolean set(ItemStack carried) {
-                if (!stackFilter.test(carried)) {
+            public boolean set(ItemStack item) {
+                if (!stackFilter.test(item)) {
                     return false;
                 }
 
-                entity.setItemSlot(slot, carried);
+                entity.setItemSlot(slot, item);
                 return true;
             }
         };
     }
 
     static SlotAccess forEquipmentSlot(LivingEntity entity, EquipmentSlot slot) {
-        return forEquipmentSlot(entity, slot, stack -> true);
+        return forEquipmentSlot(entity, slot, itemStack -> true);
     }
 
-    ItemStack get();
+    static SlotAccess forListElement(final List<ItemStack> items, final int index) {
+        return new SlotAccess() {
+            @Override
+            public ItemStack get() {
+                return items.get(index);
+            }
 
-    boolean set(ItemStack carried);
+            @Override
+            public boolean set(ItemStack item) {
+                items.set(index, item);
+                return true;
+            }
+        };
+    }
 }
 

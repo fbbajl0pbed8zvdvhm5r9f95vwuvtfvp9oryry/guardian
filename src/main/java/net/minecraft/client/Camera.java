@@ -7,13 +7,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.attribute.EnvironmentAttributeProbe;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.vehicle.Minecart;
-import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.entity.vehicle.minecart.Minecart;
+import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -23,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.waypoints.TrackedWaypoint;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class Camera implements TrackedWaypoint.Camera {
@@ -31,7 +33,7 @@ public class Camera implements TrackedWaypoint.Camera {
     private static final Vector3f UP = new Vector3f(0.0F, 1.0F, 0.0F);
     private static final Vector3f LEFT = new Vector3f(-1.0F, 0.0F, 0.0F);
     private boolean initialized;
-    private BlockGetter level;
+    private Level level;
     private Entity entity;
     private Vec3 position = Vec3.ZERO;
     private final BlockPos.MutableBlockPos blockPosition = new BlockPos.MutableBlockPos();
@@ -45,13 +47,14 @@ public class Camera implements TrackedWaypoint.Camera {
     private float eyeHeight;
     private float eyeHeightOld;
     private float partialTickTime;
+    private final EnvironmentAttributeProbe attributeProbe = new EnvironmentAttributeProbe();
 
-    public void setup(BlockGetter level, Entity entity, boolean detached, boolean thirdPersonReverse, float partialTick) {
+    public void setup(Level level, Entity entity, boolean detached, boolean mirror, float partialTickTime) {
         this.initialized = true;
         this.level = level;
         this.entity = entity;
         this.detached = detached;
-        this.partialTickTime = partialTick;
+        this.partialTickTime = partialTickTime;
         if (entity.isPassenger()
             && entity.getVehicle() instanceof Minecart minecart
             && minecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior
@@ -59,20 +62,20 @@ public class Camera implements TrackedWaypoint.Camera {
             Vec3 vec3 = minecart.getPassengerRidingPosition(entity)
                 .subtract(minecart.position())
                 .subtract(entity.getVehicleAttachmentPoint(minecart))
-                .add(new Vec3(0.0, Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight), 0.0));
-            this.setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
-            this.setPosition(newMinecartBehavior.getCartLerpPosition(partialTick).add(vec3));
+                .add(new Vec3(0.0, Mth.lerp(partialTickTime, this.eyeHeightOld, this.eyeHeight), 0.0));
+            this.setRotation(entity.getViewYRot(partialTickTime), entity.getViewXRot(partialTickTime));
+            this.setPosition(newMinecartBehavior.getCartLerpPosition(partialTickTime).add(vec3));
         } else {
-            this.setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
+            this.setRotation(entity.getViewYRot(partialTickTime), entity.getViewXRot(partialTickTime));
             this.setPosition(
-                Mth.lerp(partialTick, entity.xo, entity.getX()),
-                Mth.lerp(partialTick, entity.yo, entity.getY()) + Mth.lerp(partialTick, this.eyeHeightOld, this.eyeHeight),
-                Mth.lerp(partialTick, entity.zo, entity.getZ())
+                Mth.lerp(partialTickTime, entity.xo, entity.getX()),
+                Mth.lerp(partialTickTime, entity.yo, entity.getY()) + Mth.lerp(partialTickTime, this.eyeHeightOld, this.eyeHeight),
+                Mth.lerp(partialTickTime, entity.zo, entity.getZ())
             );
         }
 
         if (detached) {
-            if (thirdPersonReverse) {
+            if (mirror) {
                 this.setRotation(this.yRot + 180.0F, -this.xRot);
             }
 
@@ -102,6 +105,7 @@ public class Camera implements TrackedWaypoint.Camera {
         if (this.entity != null) {
             this.eyeHeightOld = this.eyeHeight;
             this.eyeHeight = this.eyeHeight + (this.entity.getEyeHeight() - this.eyeHeight) * 0.5F;
+            this.attributeProbe.tick(this.level, this.position);
         }
     }
 
@@ -152,27 +156,33 @@ public class Camera implements TrackedWaypoint.Camera {
         this.blockPosition.set(pos.x, pos.y, pos.z);
     }
 
-    public Vec3 getPosition() {
+    @Override
+    public Vec3 position() {
         return this.position;
     }
 
-    public BlockPos getBlockPosition() {
+    public BlockPos blockPosition() {
         return this.blockPosition;
     }
 
-    public float getXRot() {
+    public float xRot() {
         return this.xRot;
     }
 
-    public float getYRot() {
+    public float yRot() {
         return this.yRot;
+    }
+
+    @Override
+    public float yaw() {
+        return Mth.wrapDegrees(this.yRot());
     }
 
     public Quaternionf rotation() {
         return this.rotation;
     }
 
-    public Entity getEntity() {
+    public Entity entity() {
         return this.entity;
     }
 
@@ -182,6 +192,10 @@ public class Camera implements TrackedWaypoint.Camera {
 
     public boolean isDetached() {
         return this.detached;
+    }
+
+    public EnvironmentAttributeProbe attributeProbe() {
+        return this.attributeProbe;
     }
 
     public Camera.NearPlane getNearPlane() {
@@ -228,36 +242,27 @@ public class Camera implements TrackedWaypoint.Camera {
         return FogType.NONE;
     }
 
-    public final Vector3f getLookVector() {
+    public Vector3fc forwardVector() {
         return this.forwards;
     }
 
-    public final Vector3f getUpVector() {
+    public Vector3fc upVector() {
         return this.up;
     }
 
-    public final Vector3f getLeftVector() {
+    public Vector3fc leftVector() {
         return this.left;
     }
 
     public void reset() {
         this.level = null;
         this.entity = null;
+        this.attributeProbe.reset();
         this.initialized = false;
     }
 
     public float getPartialTickTime() {
         return this.partialTickTime;
-    }
-
-    @Override
-    public float yaw() {
-        return Mth.wrapDegrees(this.getYRot());
-    }
-
-    @Override
-    public Vec3 position() {
-        return this.getPosition();
     }
 
     @Environment(EnvType.CLIENT)

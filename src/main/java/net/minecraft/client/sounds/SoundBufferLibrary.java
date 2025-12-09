@@ -11,10 +11,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.resources.sounds.Sound;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.Util;
 
 /**
  * The {@linkplain SoundBufferLibrary} class provides a cache containing instances of {@linkplain SoundBuffer} and {@linkplain AudioStream} for use in Minecraft sound handling.
@@ -25,7 +25,7 @@ public class SoundBufferLibrary {
      * The {@linkplain ResourceProvider} used for loading sound resources.
      */
     private final ResourceProvider resourceManager;
-    private final Map<ResourceLocation, CompletableFuture<SoundBuffer>> cache = Maps.newHashMap();
+    private final Map<Identifier, CompletableFuture<SoundBuffer>> cache = Maps.newHashMap();
 
     public SoundBufferLibrary(ResourceProvider resourceManager) {
         this.resourceManager = resourceManager;
@@ -36,10 +36,10 @@ public class SoundBufferLibrary {
      * 
      * @param soundID the {@linkplain ResourceLocation} of the sound
      */
-    public CompletableFuture<SoundBuffer> getCompleteBuffer(ResourceLocation soundID) {
-        return this.cache.computeIfAbsent(soundID, resourceLocation -> CompletableFuture.supplyAsync(() -> {
+    public CompletableFuture<SoundBuffer> getCompleteBuffer(Identifier soundID) {
+        return this.cache.computeIfAbsent(soundID, identifier -> CompletableFuture.supplyAsync(() -> {
             try (
-                InputStream inputStream = this.resourceManager.open(resourceLocation);
+                InputStream inputStream = this.resourceManager.open(identifier);
                 FiniteAudioStream finiteAudioStream = new JOrbisAudioStream(inputStream);
             ) {
                 ByteBuffer byteBuffer = finiteAudioStream.readAll();
@@ -56,7 +56,7 @@ public class SoundBufferLibrary {
      * @param resourceLocation the {@linkplain ResourceLocation} of the sound
      * @param isWrapper whether the {@linkplain AudioStream} should be a {@linkplain LoopingAudioStream}
      */
-    public CompletableFuture<AudioStream> getStream(ResourceLocation resourceLocation, boolean isWrapper) {
+    public CompletableFuture<AudioStream> getStream(Identifier resourceLocation, boolean isWrapper) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 InputStream inputStream = this.resourceManager.open(resourceLocation);

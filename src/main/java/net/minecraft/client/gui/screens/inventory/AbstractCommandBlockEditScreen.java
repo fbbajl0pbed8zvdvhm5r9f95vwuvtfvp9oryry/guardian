@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommandSuggestions;
@@ -62,8 +61,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.previousEdit.setValue("-");
         this.addWidget(this.previousEdit);
         this.outputButton = this.addRenderableWidget(
-            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"))
-                .withInitialValue(bl)
+            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"), bl)
                 .displayOnlyValue()
                 .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (cycleButton, boolean_) -> {
                     BaseCommandBlock baseCommandBlock = this.getCommandBlock();
@@ -98,9 +96,9 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public void resize(Minecraft minecraft, int width, int height) {
+    public void resize(int width, int height) {
         String string = this.commandEdit.getValue();
-        this.init(minecraft, width, height);
+        this.init(width, height);
         this.commandEdit.setValue(string);
         this.commandSuggestions.updateCommandInfo();
     }
@@ -110,8 +108,8 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     protected void onDone() {
+        this.populateAndSendPacket();
         BaseCommandBlock baseCommandBlock = this.getCommandBlock();
-        this.populateAndSendPacket(baseCommandBlock);
         if (!baseCommandBlock.isTrackOutput()) {
             baseCommandBlock.setLastOutput(null);
         }
@@ -119,7 +117,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.minecraft.setScreen(null);
     }
 
-    protected abstract void populateAndSendPacket(BaseCommandBlock commandBlock);
+    protected abstract void populateAndSendPacket();
 
     private void onEdited(String command) {
         this.commandSuggestions.updateCommandInfo();

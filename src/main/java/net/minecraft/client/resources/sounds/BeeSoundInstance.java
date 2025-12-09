@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.bee.Bee;
 
 @Environment(EnvType.CLIENT)
 public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {

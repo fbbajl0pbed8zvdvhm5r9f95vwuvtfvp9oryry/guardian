@@ -6,7 +6,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
 import io.netty.handler.codec.CorruptedFrameException;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Counterpart to {@link Varint21LengthFieldPrepender}. Decodes each frame ("packet") by first reading its length and then its data.
@@ -14,8 +14,7 @@ import javax.annotation.Nullable;
 public class Varint21FrameDecoder extends ByteToMessageDecoder {
     private static final int MAX_VARINT21_BYTES = 3;
     private final ByteBuf helperBuf = Unpooled.directBuffer(3);
-    @Nullable
-    private final BandwidthDebugMonitor monitor;
+    private final @Nullable BandwidthDebugMonitor monitor;
 
     public Varint21FrameDecoder(@Nullable BandwidthDebugMonitor monitor) {
         this.monitor = monitor;

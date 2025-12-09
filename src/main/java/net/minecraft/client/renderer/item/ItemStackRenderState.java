@@ -6,13 +6,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.ItemTransform;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.RandomSource;
@@ -21,6 +20,7 @@ import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ItemStackRenderState {
@@ -28,8 +28,7 @@ public class ItemStackRenderState {
     private int activeLayerCount;
     private boolean animated;
     private boolean oversizedInGui;
-    @Nullable
-    private AABB cachedModelBoundingBox;
+    private @Nullable AABB cachedModelBoundingBox;
     private ItemStackRenderState.LayerRenderState[] layers = new ItemStackRenderState.LayerRenderState[]{new ItemStackRenderState.LayerRenderState()};
 
     public void ensureCapacity(int expectedSize) {
@@ -85,8 +84,7 @@ public class ItemStackRenderState {
         return this.firstLayer().usesBlockLight;
     }
 
-    @Nullable
-    public TextureAtlasSprite pickParticleIcon(RandomSource random) {
+    public @Nullable TextureAtlasSprite pickParticleIcon(RandomSource random) {
         return this.activeLayerCount == 0 ? null : this.layers[random.nextInt(this.activeLayerCount)].particleIcon;
     }
 
@@ -98,10 +96,10 @@ public class ItemStackRenderState {
             ItemStackRenderState.LayerRenderState layerRenderState = this.layers[i];
             layerRenderState.transform.apply(this.displayContext.leftHand(), pose);
             Matrix4f matrix4f = pose.pose();
-            Vector3f[] vector3fs = layerRenderState.extents.get();
+            Vector3fc[] vector3fcs = layerRenderState.extents.get();
 
-            for (Vector3f vector3f2 : vector3fs) {
-                visitor.accept(vector3f.set(vector3f2).mulPosition(matrix4f));
+            for (Vector3fc vector3fc : vector3fcs) {
+                visitor.accept(vector3f.set(vector3fc).mulPosition(matrix4f));
             }
 
             pose.setIdentity();
@@ -143,22 +141,18 @@ public class ItemStackRenderState {
 
     @Environment(EnvType.CLIENT)
     public class LayerRenderState {
-        private static final Vector3f[] NO_EXTENTS = new Vector3f[0];
-        public static final Supplier<Vector3f[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
+        private static final Vector3fc[] NO_EXTENTS = new Vector3fc[0];
+        public static final Supplier<Vector3fc[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
         private final List<BakedQuad> quads = new ArrayList<>();
         boolean usesBlockLight;
-        @Nullable
-        TextureAtlasSprite particleIcon;
+        @Nullable TextureAtlasSprite particleIcon;
         ItemTransform transform = ItemTransform.NO_TRANSFORM;
-        @Nullable
-        private RenderType renderType;
+        private @Nullable RenderType renderType;
         private ItemStackRenderState.FoilType foilType = ItemStackRenderState.FoilType.NONE;
         private int[] tintLayers = new int[0];
-        @Nullable
-        private SpecialModelRenderer<Object> specialRenderer;
-        @Nullable
-        private Object argumentForSpecialRendering;
-        Supplier<Vector3f[]> extents = NO_EXTENTS_SUPPLIER;
+        private @Nullable SpecialModelRenderer<Object> specialRenderer;
+        private @Nullable Object argumentForSpecialRendering;
+        Supplier<Vector3fc[]> extents = NO_EXTENTS_SUPPLIER;
 
         public void clear() {
             this.quads.clear();
@@ -185,7 +179,7 @@ public class ItemStackRenderState {
             this.usesBlockLight = usesBlockLight;
         }
 
-        public void setExtents(Supplier<Vector3f[]> extents) {
+        public void setExtents(Supplier<Vector3fc[]> extents) {
             this.extents = extents;
         }
 

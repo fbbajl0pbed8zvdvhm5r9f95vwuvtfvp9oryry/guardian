@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.ai.village;
 
 import com.mojang.logging.LogUtils;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -9,11 +8,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class VillageSiege implements CustomSpawner {
@@ -29,8 +29,8 @@ public class VillageSiege implements CustomSpawner {
     @Override
     public void tick(ServerLevel level, boolean spawnEnemies) {
         if (!level.isBrightOutside() && spawnEnemies) {
-            float f = level.getTimeOfDay(0.0F);
-            if (f == 0.5) {
+            long l = level.getDayTime() % 24000L;
+            if (l == 18000L) {
                 this.siegeState = level.random.nextInt(10) == 0 ? VillageSiege.State.SIEGE_TONIGHT : VillageSiege.State.SIEGE_DONE;
             }
 
@@ -103,8 +103,7 @@ public class VillageSiege implements CustomSpawner {
         }
     }
 
-    @Nullable
-    private Vec3 findRandomSpawnPos(ServerLevel level, BlockPos pos) {
+    private @Nullable Vec3 findRandomSpawnPos(ServerLevel level, BlockPos pos) {
         for (int i = 0; i < 10; i++) {
             int j = pos.getX() + level.random.nextInt(16) - 8;
             int k = pos.getZ() + level.random.nextInt(16) - 8;

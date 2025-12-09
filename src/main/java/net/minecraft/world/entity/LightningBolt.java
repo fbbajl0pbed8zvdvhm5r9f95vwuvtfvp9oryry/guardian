@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.LightningRodBlock;
@@ -26,6 +25,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class LightningBolt extends Entity {
     private static final int START_LIFE = 2;
@@ -35,8 +35,7 @@ public class LightningBolt extends Entity {
     public long seed;
     private int flashes;
     private boolean visualOnly;
-    @Nullable
-    private ServerPlayer cause;
+    private @Nullable ServerPlayer cause;
     private final Set<Entity> hitEntities = Sets.newHashSet();
     private int blocksSetOnFire;
 
@@ -56,8 +55,7 @@ public class LightningBolt extends Entity {
         return SoundSource.WEATHER;
     }
 
-    @Nullable
-    public ServerPlayer getCause() {
+    public @Nullable ServerPlayer getCause() {
         return this.cause;
     }
 
@@ -171,20 +169,22 @@ public class LightningBolt extends Entity {
     }
 
     private void spawnFire(int extraIgnitions) {
-        if (!this.visualOnly && this.level() instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+        if (!this.visualOnly && this.level() instanceof ServerLevel serverLevel) {
             BlockPos blockPos = this.blockPosition();
-            BlockState blockState = BaseFireBlock.getState(this.level(), blockPos);
-            if (this.level().getBlockState(blockPos).isAir() && blockState.canSurvive(this.level(), blockPos)) {
-                this.level().setBlockAndUpdate(blockPos, blockState);
-                this.blocksSetOnFire++;
-            }
-
-            for (int i = 0; i < extraIgnitions; i++) {
-                BlockPos blockPos2 = blockPos.offset(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                blockState = BaseFireBlock.getState(this.level(), blockPos2);
-                if (this.level().getBlockState(blockPos2).isAir() && blockState.canSurvive(this.level(), blockPos2)) {
-                    this.level().setBlockAndUpdate(blockPos2, blockState);
+            if (serverLevel.canSpreadFireAround(blockPos)) {
+                BlockState blockState = BaseFireBlock.getState(serverLevel, blockPos);
+                if (serverLevel.getBlockState(blockPos).isAir() && blockState.canSurvive(serverLevel, blockPos)) {
+                    serverLevel.setBlockAndUpdate(blockPos, blockState);
                     this.blocksSetOnFire++;
+                }
+
+                for (int i = 0; i < extraIgnitions; i++) {
+                    BlockPos blockPos2 = blockPos.offset(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
+                    blockState = BaseFireBlock.getState(serverLevel, blockPos2);
+                    if (serverLevel.getBlockState(blockPos2).isAir() && blockState.canSurvive(serverLevel, blockPos2)) {
+                        serverLevel.setBlockAndUpdate(blockPos2, blockState);
+                        this.blocksSetOnFire++;
+                    }
                 }
             }
         }
@@ -192,8 +192,13 @@ public class LightningBolt extends Entity {
 
     private static void clearCopperOnLightningStrike(Level level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos);
-        if (blockState.getBlock() instanceof WeatheringCopper) {
-            level.setBlockAndUpdate(pos, WeatheringCopper.getFirst(level.getBlockState(pos)));
+        boolean bl = HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()) != null;
+        boolean bl2 = blockState.getBlock() instanceof WeatheringCopper;
+        if (bl2 || bl) {
+            if (bl2) {
+                level.setBlockAndUpdate(pos, WeatheringCopper.getFirst(level.getBlockState(pos)));
+            }
+
             BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
             int i = level.random.nextInt(3) + 3;
 

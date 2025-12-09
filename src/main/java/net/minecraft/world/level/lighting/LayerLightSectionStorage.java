@@ -10,12 +10,12 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
+import org.jspecify.annotations.Nullable;
 
 public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>> {
     private final LightLayer layer;
@@ -50,18 +50,15 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         return this.getDataLayer(sectionPos, true) != null;
     }
 
-    @Nullable
-    protected DataLayer getDataLayer(long sectionPos, boolean cached) {
+    protected @Nullable DataLayer getDataLayer(long sectionPos, boolean cached) {
         return this.getDataLayer(cached ? this.updatingSectionData : this.visibleSectionData, sectionPos);
     }
 
-    @Nullable
-    protected DataLayer getDataLayer(M map, long sectionPos) {
+    protected @Nullable DataLayer getDataLayer(M map, long sectionPos) {
         return map.getLayer(sectionPos);
     }
 
-    @Nullable
-    protected DataLayer getDataLayerToWrite(long sectionPos) {
+    protected @Nullable DataLayer getDataLayerToWrite(long sectionPos) {
         DataLayer dataLayer = this.updatingSectionData.getLayer(sectionPos);
         if (dataLayer == null) {
             return null;
@@ -76,8 +73,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         return dataLayer;
     }
 
-    @Nullable
-    public DataLayer getDataLayerData(long sectionPos) {
+    public @Nullable DataLayer getDataLayerData(long sectionPos) {
         DataLayer dataLayer = this.queuedSections.get(sectionPos);
         return dataLayer != null ? dataLayer : this.getDataLayer(sectionPos, false);
     }

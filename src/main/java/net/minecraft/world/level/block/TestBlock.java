@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -25,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
 public class TestBlock extends BaseEntityBlock implements GameMasterBlock {
     public static final MapCodec<TestBlock> CODEC = simpleCodec(TestBlock::new);
@@ -34,9 +34,8 @@ public class TestBlock extends BaseEntityBlock implements GameMasterBlock {
         super(properties);
     }
 
-    @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new TestBlockEntity(pos, state);
     }
 
@@ -101,8 +100,7 @@ public class TestBlock extends BaseEntityBlock implements GameMasterBlock {
         }
     }
 
-    @Nullable
-    private static TestBlockEntity getServerTestBlockEntity(Level level, BlockPos pos) {
+    private static @Nullable TestBlockEntity getServerTestBlockEntity(Level level, BlockPos pos) {
         return level instanceof ServerLevel serverLevel && serverLevel.getBlockEntity(pos) instanceof TestBlockEntity testBlockEntity ? testBlockEntity : null;
     }
 

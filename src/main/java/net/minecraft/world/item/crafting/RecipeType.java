@@ -2,7 +2,7 @@ package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface RecipeType<T extends Recipe<?>> {
     RecipeType<CraftingRecipe> CRAFTING = register("crafting");
@@ -14,7 +14,7 @@ public interface RecipeType<T extends Recipe<?>> {
     RecipeType<SmithingRecipe> SMITHING = register("smithing");
 
     static <T extends Recipe<?>> RecipeType<T> register(final String identifier) {
-        return Registry.register(BuiltInRegistries.RECIPE_TYPE, ResourceLocation.withDefaultNamespace(identifier), new RecipeType<T>() {
+        return Registry.register(BuiltInRegistries.RECIPE_TYPE, Identifier.withDefaultNamespace(identifier), new RecipeType<T>() {
             @Override
             public String toString() {
                 return identifier;

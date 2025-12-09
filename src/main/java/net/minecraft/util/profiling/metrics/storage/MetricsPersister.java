@@ -16,9 +16,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.CsvOutput;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import net.minecraft.util.profiling.metrics.MetricSampler;
@@ -72,7 +72,7 @@ public class MetricsPersister {
     }
 
     private void saveCategory(MetricCategory category, List<MetricSampler> samplers, Path path) {
-        Path path2 = path.resolve(Util.sanitizeName(category.getDescription(), ResourceLocation::validPathChar) + ".csv");
+        Path path2 = path.resolve(Util.sanitizeName(category.getDescription(), Identifier::validPathChar) + ".csv");
         Writer writer = null;
 
         try {
@@ -111,7 +111,7 @@ public class MetricsPersister {
             (metricSampler, list) -> list.forEach(
                 recordedDeviation -> {
                     String string = dateTimeFormatter.format(recordedDeviation.timestamp);
-                    Path path2 = path.resolve(Util.sanitizeName(metricSampler.getName(), ResourceLocation::validPathChar))
+                    Path path2 = path.resolve(Util.sanitizeName(metricSampler.getName(), Identifier::validPathChar))
                         .resolve(String.format(Locale.ROOT, "%d@%s.txt", recordedDeviation.tick, string));
                     recordedDeviation.profilerResultAtTick.saveResults(path2);
                 }

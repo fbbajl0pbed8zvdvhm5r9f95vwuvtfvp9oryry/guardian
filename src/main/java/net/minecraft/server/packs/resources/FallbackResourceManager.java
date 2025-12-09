@@ -22,10 +22,10 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class FallbackResourceManager implements ResourceManager {
@@ -43,15 +43,15 @@ public class FallbackResourceManager implements ResourceManager {
         this.pushInternal(resources.packId(), resources, null);
     }
 
-    public void push(PackResources resources, Predicate<ResourceLocation> filter) {
+    public void push(PackResources resources, Predicate<Identifier> filter) {
         this.pushInternal(resources.packId(), resources, filter);
     }
 
-    public void pushFilterOnly(String name, Predicate<ResourceLocation> filter) {
+    public void pushFilterOnly(String name, Predicate<Identifier> filter) {
         this.pushInternal(name, null, filter);
     }
 
-    private void pushInternal(String name, @Nullable PackResources resources, @Nullable Predicate<ResourceLocation> filter) {
+    private void pushInternal(String name, @Nullable PackResources resources, @Nullable Predicate<Identifier> filter) {
         this.fallbacks.add(new FallbackResourceManager.PackEntry(name, resources, filter));
     }
 
@@ -61,7 +61,7 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     @Override
-    public Optional<Resource> getResource(ResourceLocation location) {
+    public Optional<Resource> getResource(Identifier location) {
         for (int i = this.fallbacks.size() - 1; i >= 0; i--) {
             FallbackResourceManager.PackEntry packEntry = this.fallbacks.get(i);
             PackResources packResources = packEntry.resources;
@@ -83,20 +83,20 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     private static Resource createResource(
-        PackResources source, ResourceLocation location, IoSupplier<InputStream> streamSupplier, IoSupplier<ResourceMetadata> metadataSupplier
+        PackResources source, Identifier location, IoSupplier<InputStream> streamSupplier, IoSupplier<ResourceMetadata> metadataSupplier
     ) {
         return new Resource(source, wrapForDebug(location, source, streamSupplier), metadataSupplier);
     }
 
-    private static IoSupplier<InputStream> wrapForDebug(ResourceLocation location, PackResources packResources, IoSupplier<InputStream> stream) {
+    private static IoSupplier<InputStream> wrapForDebug(Identifier location, PackResources packResources, IoSupplier<InputStream> stream) {
         return LOGGER.isDebugEnabled()
             ? () -> new FallbackResourceManager.LeakedResourceWarningInputStream(stream.get(), location, packResources.packId())
             : stream;
     }
 
     @Override
-    public List<Resource> getResourceStack(ResourceLocation location) {
-        ResourceLocation resourceLocation = getMetadataLocation(location);
+    public List<Resource> getResourceStack(Identifier location) {
+        Identifier identifier = getMetadataLocation(location);
         List<Resource> list = new ArrayList<>();
         boolean bl = false;
         String string = null;
@@ -112,7 +112,7 @@ public class FallbackResourceManager implements ResourceManager {
                         ioSupplier2 = ResourceMetadata.EMPTY_SUPPLIER;
                     } else {
                         ioSupplier2 = () -> {
-                            IoSupplier<InputStream> ioSupplierx = packResources.getResource(this.type, resourceLocation);
+                            IoSupplier<InputStream> ioSupplierx = packResources.getResource(this.type, identifier);
                             return ioSupplierx != null ? parseMetadata(ioSupplierx) : ResourceMetadata.EMPTY;
                         };
                     }
@@ -126,7 +126,7 @@ public class FallbackResourceManager implements ResourceManager {
                 break;
             }
 
-            if (packEntry.isFiltered(resourceLocation)) {
+            if (packEntry.isFiltered(identifier)) {
                 bl = true;
             }
         }
@@ -138,26 +138,26 @@ public class FallbackResourceManager implements ResourceManager {
         return Lists.reverse(list);
     }
 
-    private static boolean isMetadata(ResourceLocation location) {
+    private static boolean isMetadata(Identifier location) {
         return location.getPath().endsWith(".mcmeta");
     }
 
-    private static ResourceLocation getResourceLocationFromMetadata(ResourceLocation metadataResourceLocation) {
-        String string = metadataResourceLocation.getPath().substring(0, metadataResourceLocation.getPath().length() - ".mcmeta".length());
-        return metadataResourceLocation.withPath(string);
+    private static Identifier getIdentifierFromMetadata(Identifier location) {
+        String string = location.getPath().substring(0, location.getPath().length() - ".mcmeta".length());
+        return location.withPath(string);
     }
 
-    static ResourceLocation getMetadataLocation(ResourceLocation location) {
+    static Identifier getMetadataLocation(Identifier location) {
         return location.withPath(location.getPath() + ".mcmeta");
     }
 
     @Override
-    public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
+    public Map<Identifier, Resource> listResources(String path, Predicate<Identifier> filter) {
         record ResourceWithSourceAndIndex(PackResources packResources, IoSupplier<InputStream> resource, int packIndex) {
         }
 
-        Map<ResourceLocation, ResourceWithSourceAndIndex> map = new HashMap<>();
-        Map<ResourceLocation, ResourceWithSourceAndIndex> map2 = new HashMap<>();
+        Map<Identifier, ResourceWithSourceAndIndex> map = new HashMap<>();
+        Map<Identifier, ResourceWithSourceAndIndex> map2 = new HashMap<>();
         int i = this.fallbacks.size();
 
         for (int j = 0; j < i; j++) {
@@ -169,7 +169,7 @@ public class FallbackResourceManager implements ResourceManager {
                 int k = j;
                 packResources.listResources(this.type, this.namespace, path, (pathx, inputStream) -> {
                     if (isMetadata(pathx)) {
-                        if (filter.test(getResourceLocationFromMetadata(pathx))) {
+                        if (filter.test(getIdentifierFromMetadata(pathx))) {
                             map2.put(pathx, new ResourceWithSourceAndIndex(packResources, inputStream, k));
                         }
                     } else if (filter.test(pathx)) {
@@ -179,10 +179,10 @@ public class FallbackResourceManager implements ResourceManager {
             }
         }
 
-        Map<ResourceLocation, Resource> map3 = Maps.newTreeMap();
+        Map<Identifier, Resource> map3 = Maps.newTreeMap();
         map.forEach((pathx, resource) -> {
-            ResourceLocation resourceLocation = getMetadataLocation(pathx);
-            ResourceWithSourceAndIndex resourceWithSourceAndIndex = map2.get(resourceLocation);
+            Identifier identifier = getMetadataLocation(pathx);
+            ResourceWithSourceAndIndex resourceWithSourceAndIndex = map2.get(identifier);
             IoSupplier<ResourceMetadata> ioSupplier;
             if (resourceWithSourceAndIndex != null && resourceWithSourceAndIndex.packIndex >= resource.packIndex) {
                 ioSupplier = convertToMetadata(resourceWithSourceAndIndex.resource);
@@ -195,21 +195,21 @@ public class FallbackResourceManager implements ResourceManager {
         return map3;
     }
 
-    private IoSupplier<ResourceMetadata> createStackMetadataFinder(ResourceLocation location, int fallbackIndex) {
+    private IoSupplier<ResourceMetadata> createStackMetadataFinder(Identifier location, int fallbackIndex) {
         return () -> {
-            ResourceLocation resourceLocation2 = getMetadataLocation(location);
+            Identifier identifier2 = getMetadataLocation(location);
 
             for (int j = this.fallbacks.size() - 1; j >= fallbackIndex; j--) {
                 FallbackResourceManager.PackEntry packEntry = this.fallbacks.get(j);
                 PackResources packResources = packEntry.resources;
                 if (packResources != null) {
-                    IoSupplier<InputStream> ioSupplier = packResources.getResource(this.type, resourceLocation2);
+                    IoSupplier<InputStream> ioSupplier = packResources.getResource(this.type, identifier2);
                     if (ioSupplier != null) {
                         return parseMetadata(ioSupplier);
                     }
                 }
 
-                if (packEntry.isFiltered(resourceLocation2)) {
+                if (packEntry.isFiltered(identifier2)) {
                     break;
                 }
             }
@@ -229,7 +229,7 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     private static void applyPackFiltersToExistingResources(
-        FallbackResourceManager.PackEntry packEntry, Map<ResourceLocation, FallbackResourceManager.EntryStack> resources
+        FallbackResourceManager.PackEntry packEntry, Map<Identifier, FallbackResourceManager.EntryStack> resources
     ) {
         for (FallbackResourceManager.EntryStack entryStack : resources.values()) {
             if (packEntry.isFiltered(entryStack.fileLocation)) {
@@ -241,10 +241,7 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     private void listPackResources(
-        FallbackResourceManager.PackEntry entry,
-        String path,
-        Predicate<ResourceLocation> filter,
-        Map<ResourceLocation, FallbackResourceManager.EntryStack> output
+        FallbackResourceManager.PackEntry entry, String path, Predicate<Identifier> filter, Map<Identifier, FallbackResourceManager.EntryStack> output
     ) {
         PackResources packResources = entry.resources;
         if (packResources != null) {
@@ -254,12 +251,12 @@ public class FallbackResourceManager implements ResourceManager {
                 path,
                 (pathx, inputStream) -> {
                     if (isMetadata(pathx)) {
-                        ResourceLocation resourceLocation = getResourceLocationFromMetadata(pathx);
-                        if (!filter.test(resourceLocation)) {
+                        Identifier identifier = getIdentifierFromMetadata(pathx);
+                        if (!filter.test(identifier)) {
                             return;
                         }
 
-                        output.computeIfAbsent(resourceLocation, FallbackResourceManager.EntryStack::new).metaSources.put(packResources, inputStream);
+                        output.computeIfAbsent(identifier, FallbackResourceManager.EntryStack::new).metaSources.put(packResources, inputStream);
                     } else {
                         if (!filter.test(pathx)) {
                             return;
@@ -275,15 +272,15 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     @Override
-    public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
-        Map<ResourceLocation, FallbackResourceManager.EntryStack> map = Maps.newHashMap();
+    public Map<Identifier, List<Resource>> listResourceStacks(String path, Predicate<Identifier> filter) {
+        Map<Identifier, FallbackResourceManager.EntryStack> map = Maps.newHashMap();
 
         for (FallbackResourceManager.PackEntry packEntry : this.fallbacks) {
             applyPackFiltersToExistingResources(packEntry, map);
             this.listPackResources(packEntry, path, filter, map);
         }
 
-        TreeMap<ResourceLocation, List<Resource>> treeMap = Maps.newTreeMap();
+        TreeMap<Identifier, List<Resource>> treeMap = Maps.newTreeMap();
 
         for (FallbackResourceManager.EntryStack entryStack : map.values()) {
             if (!entryStack.fileSources.isEmpty()) {
@@ -309,12 +306,12 @@ public class FallbackResourceManager implements ResourceManager {
     }
 
     record EntryStack(
-        ResourceLocation fileLocation,
-        ResourceLocation metadataLocation,
+        Identifier fileLocation,
+        Identifier metadataLocation,
         List<FallbackResourceManager.ResourceWithSource> fileSources,
         Map<PackResources, IoSupplier<InputStream>> metaSources
     ) {
-        EntryStack(ResourceLocation fileLocation) {
+        EntryStack(Identifier fileLocation) {
             this(fileLocation, FallbackResourceManager.getMetadataLocation(fileLocation), new ArrayList<>(), new Object2ObjectArrayMap<>());
         }
     }
@@ -323,7 +320,7 @@ public class FallbackResourceManager implements ResourceManager {
         private final Supplier<String> message;
         private boolean closed;
 
-        public LeakedResourceWarningInputStream(InputStream inputStream, ResourceLocation resourceLocation, String packName) {
+        public LeakedResourceWarningInputStream(InputStream inputStream, Identifier resourceLocation, String packName) {
             super(inputStream);
             Exception exception = new Exception("Stacktrace");
             this.message = () -> {
@@ -349,14 +346,14 @@ public class FallbackResourceManager implements ResourceManager {
         }
     }
 
-    record PackEntry(String name, @Nullable PackResources resources, @Nullable Predicate<ResourceLocation> filter) {
-        public void filterAll(Collection<ResourceLocation> locations) {
+    record PackEntry(String name, @Nullable PackResources resources, @Nullable Predicate<Identifier> filter) {
+        public void filterAll(Collection<Identifier> locations) {
             if (this.filter != null) {
                 locations.removeIf(this.filter);
             }
         }
 
-        public boolean isFiltered(ResourceLocation location) {
+        public boolean isFiltered(Identifier location) {
             return this.filter != null && this.filter.test(location);
         }
     }

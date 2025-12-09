@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
@@ -22,6 +21,8 @@ import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;
+import net.minecraft.server.permissions.Permissions;
+import org.jspecify.annotations.Nullable;
 
 public class MessageArgument implements SignedArgument<MessageArgument.Message> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Hello world!", "foo", "@e", "Hello @p :)");
@@ -89,7 +90,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
 
     public record Message(String text, MessageArgument.Part[] parts) {
         Component resolveComponent(CommandSourceStack source) throws CommandSyntaxException {
-            return this.toComponent(source, EntitySelectorParser.allowSelectors(source));
+            return this.toComponent(source, source.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS));
         }
 
         /**

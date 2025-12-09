@@ -9,6 +9,7 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
@@ -23,7 +24,7 @@ public class Lighting implements AutoCloseable {
     private static final Vector3f INVENTORY_DIFFUSE_LIGHT_1 = new Vector3f(-0.2F, -1.0F, 0.0F).normalize();
     public static final int UBO_SIZE = new Std140SizeCalculator().putVec3().putVec3().get();
     private final GpuBuffer buffer;
-    private final int paddedSize;
+    private final long paddedSize;
 
     public Lighting() {
         GpuDevice gpuDevice = RenderSystem.getDevice();
@@ -53,11 +54,13 @@ public class Lighting implements AutoCloseable {
         );
     }
 
-    public void updateLevel(boolean nether) {
-        if (nether) {
-            this.updateBuffer(Lighting.Entry.LEVEL, NETHER_DIFFUSE_LIGHT_0, NETHER_DIFFUSE_LIGHT_1);
-        } else {
-            this.updateBuffer(Lighting.Entry.LEVEL, DIFFUSE_LIGHT_0, DIFFUSE_LIGHT_1);
+    public void updateLevel(DimensionType.CardinalLightType type) {
+        switch (type) {
+            case DEFAULT:
+                this.updateBuffer(Lighting.Entry.LEVEL, DIFFUSE_LIGHT_0, DIFFUSE_LIGHT_1);
+                break;
+            case NETHER:
+                this.updateBuffer(Lighting.Entry.LEVEL, NETHER_DIFFUSE_LIGHT_0, NETHER_DIFFUSE_LIGHT_1);
         }
     }
 

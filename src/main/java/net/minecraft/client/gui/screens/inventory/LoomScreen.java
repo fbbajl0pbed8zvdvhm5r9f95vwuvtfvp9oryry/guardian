@@ -1,16 +1,16 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.model.BannerFlagModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.object.banner.BannerFlagModel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -18,7 +18,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,19 +30,20 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
-    private static final ResourceLocation BANNER_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/banner");
-    private static final ResourceLocation DYE_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/dye");
-    private static final ResourceLocation PATTERN_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/slot/banner_pattern");
-    private static final ResourceLocation SCROLLER_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/scroller");
-    private static final ResourceLocation SCROLLER_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/scroller_disabled");
-    private static final ResourceLocation PATTERN_SELECTED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern_selected");
-    private static final ResourceLocation PATTERN_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern_highlighted");
-    private static final ResourceLocation PATTERN_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/pattern");
-    private static final ResourceLocation ERROR_SPRITE = ResourceLocation.withDefaultNamespace("container/loom/error");
-    private static final ResourceLocation BG_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/loom.png");
+    private static final Identifier BANNER_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/banner");
+    private static final Identifier DYE_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/dye");
+    private static final Identifier PATTERN_SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot/banner_pattern");
+    private static final Identifier SCROLLER_SPRITE = Identifier.withDefaultNamespace("container/loom/scroller");
+    private static final Identifier SCROLLER_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/loom/scroller_disabled");
+    private static final Identifier PATTERN_SELECTED_SPRITE = Identifier.withDefaultNamespace("container/loom/pattern_selected");
+    private static final Identifier PATTERN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("container/loom/pattern_highlighted");
+    private static final Identifier PATTERN_SPRITE = Identifier.withDefaultNamespace("container/loom/pattern");
+    private static final Identifier ERROR_SPRITE = Identifier.withDefaultNamespace("container/loom/error");
+    private static final Identifier BG_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/loom.png");
     private static final int PATTERN_COLUMNS = 4;
     private static final int PATTERN_ROWS = 4;
     private static final int SCROLLER_WIDTH = 12;
@@ -55,8 +56,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final float BANNER_PATTERN_WIDTH = 21.0F;
     private static final float BANNER_PATTERN_HEIGHT = 40.0F;
     private BannerFlagModel flag;
-    @Nullable
-    private BannerPatternLayers resultBannerPatterns;
+    private @Nullable BannerPatternLayers resultBannerPatterns;
     private ItemStack bannerStack = ItemStack.EMPTY;
     private ItemStack dyeStack = ItemStack.EMPTY;
     private ItemStack patternStack = ItemStack.EMPTY;
@@ -111,49 +111,56 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         }
 
         int k = (int)(41.0F * this.scrollOffs);
-        ResourceLocation resourceLocation = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + 119, j + 13 + k, 12, 15);
+        Identifier identifier = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
+        int l = i + 119;
+        int m = j + 13 + k;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, l, m, 12, 15);
+        if (mouseX >= l && mouseX < l + 12 && mouseY >= m && mouseY < m + 15) {
+            guiGraphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        }
+
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             DyeColor dyeColor = ((BannerItem)slot4.getItem().getItem()).getColor();
-            int l = i + 141;
-            int m = j + 8;
-            guiGraphics.submitBannerPatternRenderState(this.flag, dyeColor, this.resultBannerPatterns, l, m, l + 20, m + 40);
+            int n = i + 141;
+            int o = j + 8;
+            guiGraphics.submitBannerPatternRenderState(this.flag, dyeColor, this.resultBannerPatterns, n, o, n + 20, o + 40);
         } else if (this.hasMaxPatterns) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, i + slot4.x - 5, j + slot4.y - 5, 26, 26);
         }
 
         if (this.displayPatterns) {
-            int n = i + 60;
-            int o = j + 13;
+            int p = i + 60;
+            int q = j + 13;
             List<Holder<BannerPattern>> list = this.menu.getSelectablePatterns();
 
-            label64:
-            for (int p = 0; p < 4; p++) {
-                for (int q = 0; q < 4; q++) {
-                    int r = p + this.startRow;
-                    int s = r * 4 + q;
-                    if (s >= list.size()) {
-                        break label64;
+            label79:
+            for (int r = 0; r < 4; r++) {
+                for (int s = 0; s < 4; s++) {
+                    int t = r + this.startRow;
+                    int u = t * 4 + s;
+                    if (u >= list.size()) {
+                        break label79;
                     }
 
-                    int t = n + q * 14;
-                    int u = o + p * 14;
-                    Holder<BannerPattern> holder = list.get(s);
-                    boolean bl = mouseX >= t && mouseY >= u && mouseX < t + 14 && mouseY < u + 14;
-                    ResourceLocation resourceLocation2;
-                    if (s == this.menu.getSelectedBannerPatternIndex()) {
-                        resourceLocation2 = PATTERN_SELECTED_SPRITE;
+                    int v = p + s * 14;
+                    int w = q + r * 14;
+                    Holder<BannerPattern> holder = list.get(u);
+                    boolean bl = mouseX >= v && mouseY >= w && mouseX < v + 14 && mouseY < w + 14;
+                    Identifier identifier2;
+                    if (u == this.menu.getSelectedBannerPatternIndex()) {
+                        identifier2 = PATTERN_SELECTED_SPRITE;
                     } else if (bl) {
-                        resourceLocation2 = PATTERN_HIGHLIGHTED_SPRITE;
+                        identifier2 = PATTERN_HIGHLIGHTED_SPRITE;
                         DyeColor dyeColor2 = ((DyeItem)this.dyeStack.getItem()).getDyeColor();
                         guiGraphics.setTooltipForNextFrame(Component.translatable(holder.value().translationKey() + "." + dyeColor2.getName()), mouseX, mouseY);
+                        guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
                     } else {
-                        resourceLocation2 = PATTERN_SPRITE;
+                        identifier2 = PATTERN_SPRITE;
                     }
 
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, t, u, 14, 14);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, identifier2, v, w, 14, 14);
                     TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(Sheets.getBannerMaterial(holder));
-                    this.renderBannerOnButton(guiGraphics, t, u, textureAtlasSprite);
+                    this.renderBannerOnButton(guiGraphics, v, w, textureAtlasSprite);
                 }
             }
         }
@@ -178,7 +185,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        this.scrolling = false;
         if (this.displayPatterns) {
             int i = this.leftPos + 60;
             int j = this.topPos + 13;
@@ -220,6 +226,12 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         } else {
             return super.mouseDragged(event, mouseX, mouseY);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        this.scrolling = false;
+        return super.mouseReleased(event);
     }
 
     @Override

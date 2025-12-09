@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,7 +15,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.recipebook.PlaceRecipeHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
@@ -27,10 +26,11 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OverlayRecipeComponent implements Renderable, GuiEventListener {
-    private static final ResourceLocation OVERLAY_RECIPE_SPRITE = ResourceLocation.withDefaultNamespace("recipe_book/overlay_recipe");
+    private static final Identifier OVERLAY_RECIPE_SPRITE = Identifier.withDefaultNamespace("recipe_book/overlay_recipe");
     private static final int MAX_ROW = 4;
     private static final int MAX_ROW_LARGE = 5;
     private static final float ITEM_RENDER_SCALE = 0.375F;
@@ -40,8 +40,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
     private int x;
     private int y;
     private RecipeCollection collection = RecipeCollection.EMPTY;
-    @Nullable
-    private RecipeDisplayId lastRecipeClicked;
+    private @Nullable RecipeDisplayId lastRecipeClicked;
     final SlotSelectTime slotSelectTime;
     private final boolean isFurnaceMenu;
 
@@ -102,8 +101,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
         return this.collection;
     }
 
-    @Nullable
-    public RecipeDisplayId getLastRecipeClicked() {
+    public @Nullable RecipeDisplayId getLastRecipeClicked() {
         return this.lastRecipeClicked;
     }
 
@@ -162,12 +160,10 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
     @Environment(EnvType.CLIENT)
     class OverlayCraftingRecipeButton extends OverlayRecipeComponent.OverlayRecipeButton {
-        private static final ResourceLocation ENABLED_SPRITE = ResourceLocation.withDefaultNamespace("recipe_book/crafting_overlay");
-        private static final ResourceLocation HIGHLIGHTED_ENABLED_SPRITE = ResourceLocation.withDefaultNamespace("recipe_book/crafting_overlay_highlighted");
-        private static final ResourceLocation DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("recipe_book/crafting_overlay_disabled");
-        private static final ResourceLocation HIGHLIGHTED_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace(
-            "recipe_book/crafting_overlay_disabled_highlighted"
-        );
+        private static final Identifier ENABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/crafting_overlay");
+        private static final Identifier HIGHLIGHTED_ENABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/crafting_overlay_highlighted");
+        private static final Identifier DISABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/crafting_overlay_disabled");
+        private static final Identifier HIGHLIGHTED_DISABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/crafting_overlay_disabled_highlighted");
         private static final int GRID_WIDTH = 3;
         private static final int GRID_HEIGHT = 3;
 
@@ -214,7 +210,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
         }
 
         @Override
-        protected ResourceLocation getSprite(boolean enabled) {
+        protected Identifier getSprite(boolean enabled) {
             if (enabled) {
                 return this.isHoveredOrFocused() ? HIGHLIGHTED_ENABLED_SPRITE : ENABLED_SPRITE;
             } else {
@@ -242,7 +238,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
             return new OverlayRecipeComponent.OverlayRecipeButton.Pos(3 + x * 7, 3 + y * 7, possibleItems);
         }
 
-        protected abstract ResourceLocation getSprite(boolean enabled);
+        protected abstract Identifier getSprite(boolean enabled);
 
         @Override
         public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
@@ -281,12 +277,10 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
     @Environment(EnvType.CLIENT)
     class OverlaySmeltingRecipeButton extends OverlayRecipeComponent.OverlayRecipeButton {
-        private static final ResourceLocation ENABLED_SPRITE = ResourceLocation.withDefaultNamespace("recipe_book/furnace_overlay");
-        private static final ResourceLocation HIGHLIGHTED_ENABLED_SPRITE = ResourceLocation.withDefaultNamespace("recipe_book/furnace_overlay_highlighted");
-        private static final ResourceLocation DISABLED_SPRITE = ResourceLocation.withDefaultNamespace("recipe_book/furnace_overlay_disabled");
-        private static final ResourceLocation HIGHLIGHTED_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace(
-            "recipe_book/furnace_overlay_disabled_highlighted"
-        );
+        private static final Identifier ENABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/furnace_overlay");
+        private static final Identifier HIGHLIGHTED_ENABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/furnace_overlay_highlighted");
+        private static final Identifier DISABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/furnace_overlay_disabled");
+        private static final Identifier HIGHLIGHTED_DISABLED_SPRITE = Identifier.withDefaultNamespace("recipe_book/furnace_overlay_disabled_highlighted");
 
         public OverlaySmeltingRecipeButton(
             final int x, final int y, final RecipeDisplayId recipe, final RecipeDisplay recipeDisplay, final ContextMap contextMap, final boolean isCraftable
@@ -306,7 +300,7 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
         }
 
         @Override
-        protected ResourceLocation getSprite(boolean enabled) {
+        protected Identifier getSprite(boolean enabled) {
             if (enabled) {
                 return this.isHoveredOrFocused() ? HIGHLIGHTED_ENABLED_SPRITE : ENABLED_SPRITE;
             } else {

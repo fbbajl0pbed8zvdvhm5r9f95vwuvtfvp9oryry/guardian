@@ -19,7 +19,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -55,25 +54,23 @@ import net.minecraft.world.level.lighting.ChunkSkyLightSources;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.ticks.SavedTick;
 import net.minecraft.world.ticks.TickContainerAccess;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, LightChunk, StructureAccess {
     public static final int NO_FILLED_SECTION = -1;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final LongSet EMPTY_REFERENCE_SET = new LongOpenHashSet();
-    protected final ShortList[] postProcessing;
+    protected final @Nullable ShortList[] postProcessing;
     private volatile boolean unsaved;
     private volatile boolean isLightCorrect;
     protected final ChunkPos chunkPos;
     private long inhabitedTime;
-    @Nullable
     @Deprecated
-    private BiomeGenerationSettings carverBiomeSettings;
-    @Nullable
-    protected NoiseChunk noiseChunk;
+    private @Nullable BiomeGenerationSettings carverBiomeSettings;
+    protected @Nullable NoiseChunk noiseChunk;
     protected final UpgradeData upgradeData;
-    @Nullable
-    protected BlendingData blendingData;
+    protected @Nullable BlendingData blendingData;
     protected final Map<Heightmap.Types, Heightmap> heightmaps = Maps.newEnumMap(Heightmap.Types.class);
     protected ChunkSkyLightSources skyLightSources;
     private final Map<Structure, StructureStart> structureStarts = Maps.newHashMap();
@@ -89,7 +86,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         LevelHeightAccessor levelHeightAccessor,
         PalettedContainerFactory palettedContainerFactory,
         long inhabitedTime,
-        @Nullable LevelChunkSection[] sections,
+        LevelChunkSection @Nullable [] sections,
         @Nullable BlendingData blendingData
     ) {
         this.chunkPos = chunkPos;
@@ -123,13 +120,11 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return GameEventListenerRegistry.NOOP;
     }
 
-    @Nullable
-    public BlockState setBlockState(BlockPos pos, BlockState state) {
+    public @Nullable BlockState setBlockState(BlockPos pos, BlockState state) {
         return this.setBlockState(pos, state, 3);
     }
 
-    @Nullable
-    public abstract BlockState setBlockState(BlockPos pos, BlockState state, int flags);
+    public abstract @Nullable BlockState setBlockState(BlockPos pos, BlockState state, @Block.UpdateFlags int flags);
 
     public abstract void setBlockEntity(BlockEntity blockEntity);
 
@@ -202,9 +197,8 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return this.chunkPos;
     }
 
-    @Nullable
     @Override
-    public StructureStart getStartForStructure(Structure structure) {
+    public @Nullable StructureStart getStartForStructure(Structure structure) {
         return this.structureStarts.get(structure);
     }
 
@@ -301,7 +295,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         LOGGER.warn("Trying to mark a block for PostProcessing @ {}, but this operation is not supported.", pos);
     }
 
-    public ShortList[] getPostProcessing() {
+    public @Nullable ShortList[] getPostProcessing() {
         return this.postProcessing;
     }
 
@@ -316,13 +310,11 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         }
     }
 
-    @Nullable
-    public CompoundTag getBlockEntityNbt(BlockPos pos) {
+    public @Nullable CompoundTag getBlockEntityNbt(BlockPos pos) {
         return this.pendingBlockEntities.get(pos);
     }
 
-    @Nullable
-    public abstract CompoundTag getBlockEntityNbtForSaving(BlockPos pos, HolderLookup.Provider registries);
+    public abstract @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos pos, HolderLookup.Provider registries);
 
     @Override
     public final void findBlockLightSources(BiConsumer<BlockPos, BlockState> output) {
@@ -369,8 +361,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return this.blendingData != null;
     }
 
-    @Nullable
-    public BlendingData getBlendingData() {
+    public @Nullable BlendingData getBlendingData() {
         return this.blendingData;
     }
 
@@ -386,12 +377,14 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         this.inhabitedTime = inhabitedTime;
     }
 
-    public static ShortList getOrCreateOffsetList(ShortList[] packedPositions, int index) {
-        if (packedPositions[index] == null) {
-            packedPositions[index] = new ShortArrayList();
+    public static ShortList getOrCreateOffsetList(@Nullable ShortList[] packedPositions, int index) {
+        ShortList shortList = packedPositions[index];
+        if (shortList == null) {
+            shortList = new ShortArrayList();
+            packedPositions[index] = shortList;
         }
 
-        return packedPositions[index];
+        return shortList;
     }
 
     public boolean isLightCorrect() {
@@ -463,8 +456,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return !this.getAllReferences().isEmpty();
     }
 
-    @Nullable
-    public BelowZeroRetrogen getBelowZeroRetrogen() {
+    public @Nullable BelowZeroRetrogen getBelowZeroRetrogen() {
         return null;
     }
 

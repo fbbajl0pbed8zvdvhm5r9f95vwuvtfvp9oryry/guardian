@@ -18,11 +18,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
-import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportType;
 import net.minecraft.SystemReport;
-import net.minecraft.Util;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceSelectorArgument;
 import net.minecraft.core.BlockPos;
@@ -32,6 +30,8 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gizmos.GizmoCollector;
+import net.minecraft.gizmos.Gizmos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.Services;
@@ -41,10 +41,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.notifications.EmptyNotificationService;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.server.players.UserNameToIdResolver;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
@@ -52,18 +55,19 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class GameTestServer extends MinecraftServer {
@@ -82,8 +86,7 @@ public class GameTestServer extends MinecraftServer {
     private List<GameTestBatch> testBatches = new ArrayList<>();
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
     private static final WorldOptions WORLD_OPTIONS = new WorldOptions(0L, false, false);
-    @Nullable
-    private MultipleTestTracker testTracker;
+    private @Nullable MultipleTestTracker testTracker;
 
     public static GameTestServer create(
         Thread serverThread, LevelStorageSource.LevelStorageAccess storageSource, PackRepository packRepository, Optional<String> testSelection, boolean verify
@@ -97,7 +100,7 @@ public class GameTestServer extends MinecraftServer {
             "Test Level", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(ENABLED_FEATURES), worldDataConfiguration
         );
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration, false, true);
-        WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, 4);
+        WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, LevelBasedPermissionSet.OWNER);
 
         try {
             LOGGER.debug("Starting resource loading");
@@ -159,6 +162,7 @@ public class GameTestServer extends MinecraftServer {
     @Override
     public boolean initServer() {
         this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {});
+        Gizmos.withCollector(GizmoCollector.NOOP);
         this.loadLevel();
         ServerLevel serverLevel = this.overworld();
         this.testBatches = this.evaluateTestsToRun(serverLevel);
@@ -305,13 +309,13 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public int operatorUserPermissionLevel() {
-        return 0;
+    public LevelBasedPermissionSet operatorUserPermissions() {
+        return LevelBasedPermissionSet.ALL;
     }
 
     @Override
-    public int getFunctionCompilationLevel() {
-        return 4;
+    public PermissionSet getFunctionCompilationPermissions() {
+        return LevelBasedPermissionSet.OWNER;
     }
 
     @Override
@@ -330,18 +334,8 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isEpollEnabled() {
+    public boolean useNativeTransport() {
         return false;
-    }
-
-    @Override
-    public boolean isCommandBlockEnabled() {
-        return true;
-    }
-
-    @Override
-    public boolean isSpawnerBlockEnabled() {
-        return true;
     }
 
     @Override

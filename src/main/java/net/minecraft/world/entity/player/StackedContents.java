@@ -10,7 +10,7 @@ import it.unimi.dsi.fastutil.objects.Reference2IntMap.Entry;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public class StackedContents<T> {
     public final Reference2IntOpenHashMap<T> amounts = new Reference2IntOpenHashMap<>();
@@ -30,11 +30,11 @@ public class StackedContents<T> {
         this.amounts.addTo(item, amount);
     }
 
-    public boolean tryPick(List<? extends StackedContents.IngredientInfo<T>> ingredients, int amount, @Nullable StackedContents.Output<T> output) {
+    public boolean tryPick(List<? extends StackedContents.IngredientInfo<T>> ingredients, int amount, StackedContents.@Nullable Output<T> output) {
         return new StackedContents.RecipePicker(ingredients).tryPick(amount, output);
     }
 
-    public int tryPickAll(List<? extends StackedContents.IngredientInfo<T>> ingredients, int amount, @Nullable StackedContents.Output<T> output) {
+    public int tryPickAll(List<? extends StackedContents.IngredientInfo<T>> ingredients, int amount, StackedContents.@Nullable Output<T> output) {
         return new StackedContents.RecipePicker(ingredients).tryPickAll(amount, output);
     }
 
@@ -140,7 +140,7 @@ public class StackedContents<T> {
             }
         }
 
-        public boolean tryPick(int amount, @Nullable StackedContents.Output<T> output) {
+        public boolean tryPick(int amount, StackedContents.@Nullable Output<T> output) {
             if (amount <= 0) {
                 return true;
             }
@@ -196,8 +196,7 @@ public class StackedContents<T> {
             return (index & 1) == 0;
         }
 
-        @Nullable
-        private IntList tryAssigningNewItem(int amount) {
+        private @Nullable IntList tryAssigningNewItem(int amount) {
             this.clearAllVisited();
 
             for (int i = 0; i < this.itemCount; i++) {
@@ -212,8 +211,7 @@ public class StackedContents<T> {
             return null;
         }
 
-        @Nullable
-        private IntList findNewItemAssignmentPath(int amount) {
+        private @Nullable IntList findNewItemAssignmentPath(int amount) {
             this.path.clear();
             this.visitItem(amount);
             this.path.add(amount);
@@ -383,7 +381,7 @@ public class StackedContents<T> {
             this.data.clear(offset, offset + count);
         }
 
-        public int tryPickAll(int amount, @Nullable StackedContents.Output<T> output) {
+        public int tryPickAll(int amount, StackedContents.@Nullable Output<T> output) {
             int i = 0;
             int j = Math.min(amount, StackedContents.this.getResultUpperBound(this.ingredients)) + 1;
 

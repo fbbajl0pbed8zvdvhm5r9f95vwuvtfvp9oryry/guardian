@@ -16,18 +16,14 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -57,20 +53,24 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.util.FileUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.DataPackConfig;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.gamerules.GameRuleMap;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -83,6 +83,7 @@ import net.minecraft.world.level.storage.PrimaryLevelData;
 import net.minecraft.world.level.storage.WorldData;
 import net.minecraft.world.level.validation.DirectoryValidator;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -98,7 +99,7 @@ public class CreateWorldScreen extends Screen {
     private static final Component PREPARING_WORLD_DATA = Component.translatable("createWorld.preparing");
     private static final int HORIZONTAL_BUTTON_SPACING = 10;
     private static final int VERTICAL_BUTTON_SPACING = 8;
-    public static final ResourceLocation TAB_HEADER_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/tab_header_background.png");
+    public static final Identifier TAB_HEADER_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/tab_header_background.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     final WorldCreationUiState uiState;
     private final TabManager tabManager = new TabManager(listener -> {
@@ -108,12 +109,9 @@ public class CreateWorldScreen extends Screen {
     private final DirectoryValidator packValidator;
     private final CreateWorldCallback createWorldCallback;
     private final Runnable onClose;
-    @Nullable
-    private Path tempDataPackDir;
-    @Nullable
-    private PackRepository tempDataPackRepository;
-    @Nullable
-    private TabNavigationBar tabNavigationBar;
+    private @Nullable Path tempDataPackDir;
+    private @Nullable PackRepository tempDataPackRepository;
+    private @Nullable TabNavigationBar tabNavigationBar;
 
     public static void openFresh(Minecraft minecraft, Runnable onClose) {
         openFresh(
@@ -142,7 +140,7 @@ public class CreateWorldScreen extends Screen {
             dataPackReloadCookie.dataConfiguration(),
             new InitialWorldCreationOptions(
                 WorldCreationUiState.SelectedGameMode.CREATIVE,
-                Set.of(GameRules.RULE_DAYLIGHT, GameRules.RULE_WEATHER_CYCLE, GameRules.RULE_DOMOBSPAWNING),
+                new GameRuleMap.Builder().set(GameRules.ADVANCE_TIME, false).set(GameRules.ADVANCE_WEATHER, false).set(GameRules.SPAWN_MOBS, false).build(),
                 FlatLevelGeneratorPresets.REDSTONE_READY
             )
         );
@@ -205,7 +203,7 @@ public class CreateWorldScreen extends Screen {
         createWorldScreen.uiState.setName(levelSettings.levelName());
         createWorldScreen.uiState.setAllowCommands(levelSettings.allowCommands());
         createWorldScreen.uiState.setDifficulty(levelSettings.difficulty());
-        createWorldScreen.uiState.getGameRules().assignFrom(levelSettings.gameRules(), null);
+        createWorldScreen.uiState.getGameRules().setAll(levelSettings.gameRules(), null);
         if (levelSettings.hardcore()) {
             createWorldScreen.uiState.setGameMode(WorldCreationUiState.SelectedGameMode.HARDCORE);
         } else if (levelSettings.gameType().isSurvival()) {
@@ -322,7 +320,7 @@ public class CreateWorldScreen extends Screen {
         String string = this.uiState.getName().trim();
         if (debug) {
             GameRules gameRules = new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures());
-            gameRules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+            gameRules.set(GameRules.ADVANCE_TIME, false, null);
             return new LevelSettings(string, GameType.SPECTATOR, false, Difficulty.PEACEFUL, true, gameRules, WorldDataConfiguration.DEFAULT);
         } else {
             return new LevelSettings(
@@ -375,8 +373,7 @@ public class CreateWorldScreen extends Screen {
         this.renderMenuBackground(partialTick, 0, this.layout.getHeaderHeight(), this.width, this.height);
     }
 
-    @Nullable
-    private Path getOrCreateTempDataPackDir() {
+    private @Nullable Path getOrCreateTempDataPackDir() {
         if (this.tempDataPackDir == null) {
             try {
                 this.tempDataPackDir = Files.createTempDirectory("mcworld-");
@@ -516,7 +513,7 @@ public class CreateWorldScreen extends Screen {
 
     private static WorldLoader.InitConfig createDefaultLoadConfig(PackRepository packRepository, WorldDataConfiguration initialDataConfig) {
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, initialDataConfig, false, true);
-        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, 2);
+        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
     }
 
     private void removeTempDataPackDir() {
@@ -569,13 +566,12 @@ public class CreateWorldScreen extends Screen {
         return Optional.empty();
     }
 
-    @Nullable
     public static Path createTempDataPackDirFromExistingWorld(Path datapackDir, Minecraft minecraft) {
         MutableObject<Path> mutableObject = new MutableObject<>();
 
         try (Stream<Path> stream = Files.walk(datapackDir)) {
             stream.filter(path2 -> !path2.equals(datapackDir)).forEach(path2 -> {
-                Path path3 = mutableObject.getValue();
+                Path path3 = mutableObject.get();
                 if (path3 == null) {
                     try {
                         path3 = Files.createTempDirectory("mcworld-");
@@ -595,11 +591,10 @@ public class CreateWorldScreen extends Screen {
             return null;
         }
 
-        return mutableObject.getValue();
+        return mutableObject.get();
     }
 
-    @Nullable
-    private Pair<Path, PackRepository> getDataPackSelectionSettings(WorldDataConfiguration worldDataConfiguration) {
+    private @Nullable Pair<Path, PackRepository> getDataPackSelectionSettings(WorldDataConfiguration worldDataConfiguration) {
         Path path = this.getOrCreateTempDataPackDir();
         if (path != null) {
             if (this.tempDataPackRepository == null) {
@@ -644,7 +639,9 @@ public class CreateWorldScreen extends Screen {
                 rowHelper.newCellSettings().alignHorizontallyCenter()
             );
             CycleButton<WorldCreationUiState.SelectedGameMode> cycleButton = rowHelper.addChild(
-                CycleButton.<WorldCreationUiState.SelectedGameMode>builder(selectedGameMode -> selectedGameMode.displayName)
+                CycleButton.<WorldCreationUiState.SelectedGameMode>builder(
+                        selectedGameMode -> selectedGameMode.displayName, CreateWorldScreen.this.uiState.getGameMode()
+                    )
                     .withValues(
                         WorldCreationUiState.SelectedGameMode.SURVIVAL,
                         WorldCreationUiState.SelectedGameMode.HARDCORE,
@@ -666,7 +663,7 @@ public class CreateWorldScreen extends Screen {
                 cycleButton.setTooltip(Tooltip.create(worldCreationUiState.getGameMode().getInfo()));
             });
             CycleButton<Difficulty> cycleButton2 = rowHelper.addChild(
-                CycleButton.builder(Difficulty::getDisplayName)
+                CycleButton.builder(Difficulty::getDisplayName, CreateWorldScreen.this.uiState.getDifficulty())
                     .withValues(Difficulty.values())
                     .create(
                         0,
@@ -684,7 +681,7 @@ public class CreateWorldScreen extends Screen {
                 cycleButton2.setTooltip(Tooltip.create(CreateWorldScreen.this.uiState.getDifficulty().getInfo()));
             });
             CycleButton<Boolean> cycleButton3 = rowHelper.addChild(
-                CycleButton.onOffBuilder()
+                CycleButton.onOffBuilder(CreateWorldScreen.this.uiState.isAllowCommands())
                     .withTooltip(boolean_ -> Tooltip.create(CreateWorldScreen.ALLOW_COMMANDS_INFO))
                     .create(0, 0, 210, 20, ALLOW_COMMANDS, (cycleButtonx, boolean_) -> CreateWorldScreen.this.uiState.setAllowCommands(boolean_))
             );
@@ -764,7 +761,7 @@ public class CreateWorldScreen extends Screen {
             super(TITLE);
             GridLayout.RowHelper rowHelper = this.layout.columnSpacing(10).rowSpacing(8).createRowHelper(2);
             CycleButton<WorldCreationUiState.WorldTypeEntry> cycleButton = rowHelper.addChild(
-                CycleButton.builder(WorldCreationUiState.WorldTypeEntry::describePreset)
+                CycleButton.builder(WorldCreationUiState.WorldTypeEntry::describePreset, CreateWorldScreen.this.uiState.getWorldType())
                     .withValues(this.createWorldTypeValueSupplier())
                     .withCustomNarration(CreateWorldScreen.WorldTab::createTypeButtonNarration)
                     .create(

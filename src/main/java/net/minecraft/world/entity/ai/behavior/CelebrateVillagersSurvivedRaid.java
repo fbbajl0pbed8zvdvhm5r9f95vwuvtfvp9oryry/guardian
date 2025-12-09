@@ -3,13 +3,12 @@ package net.minecraft.world.entity.ai.behavior;
 import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.raid.Raid;
@@ -18,41 +17,43 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
+import org.jspecify.annotations.Nullable;
 
 public class CelebrateVillagersSurvivedRaid extends Behavior<Villager> {
-    @Nullable
-    private Raid currentRaid;
+    private @Nullable Raid currentRaid;
 
     public CelebrateVillagersSurvivedRaid(int minDuration, int maxDuration) {
         super(ImmutableMap.of(), minDuration, maxDuration);
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
-        BlockPos blockPos = owner.blockPosition();
-        this.currentRaid = level.getRaidAt(blockPos);
-        return this.currentRaid != null && this.currentRaid.isVictory() && MoveToSkySeeingSpot.hasNoBlocksAbove(level, owner, blockPos);
+    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
+        BlockPos blockPos = villager.blockPosition();
+        this.currentRaid = serverLevel.getRaidAt(blockPos);
+        return this.currentRaid != null && this.currentRaid.isVictory() && MoveToSkySeeingSpot.hasNoBlocksAbove(serverLevel, villager, blockPos);
     }
 
-    protected boolean canStillUse(ServerLevel level, Villager entity, long gameTime) {
+    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
         return this.currentRaid != null && !this.currentRaid.isStopped();
     }
 
-    protected void stop(ServerLevel level, Villager entity, long gameTime) {
+    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
         this.currentRaid = null;
-        entity.getBrain().updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
+        villager.getBrain().updateActivityFromSchedule(serverLevel.environmentAttributes(), serverLevel.getGameTime(), villager.position());
     }
 
-    protected void tick(ServerLevel level, Villager owner, long gameTime) {
-        RandomSource randomSource = owner.getRandom();
+    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
+        RandomSource randomSource = villager.getRandom();
         if (randomSource.nextInt(100) == 0) {
-            owner.playCelebrateSound();
+            villager.playCelebrateSound();
         }
 
-        if (randomSource.nextInt(200) == 0 && MoveToSkySeeingSpot.hasNoBlocksAbove(level, owner, owner.blockPosition())) {
+        if (randomSource.nextInt(200) == 0 && MoveToSkySeeingSpot.hasNoBlocksAbove(serverLevel, villager, villager.blockPosition())) {
             DyeColor dyeColor = Util.getRandom(DyeColor.values(), randomSource);
             int i = randomSource.nextInt(3);
             ItemStack itemStack = this.getFirework(dyeColor, i);
-            Projectile.spawnProjectile(new FireworkRocketEntity(owner.level(), owner, owner.getX(), owner.getEyeY(), owner.getZ(), itemStack), level, itemStack);
+            Projectile.spawnProjectile(
+                new FireworkRocketEntity(villager.level(), villager, villager.getX(), villager.getEyeY(), villager.getZ(), itemStack), serverLevel, itemStack
+            );
         }
     }
 

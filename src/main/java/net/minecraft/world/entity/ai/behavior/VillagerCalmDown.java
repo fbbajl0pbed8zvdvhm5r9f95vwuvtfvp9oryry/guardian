@@ -23,7 +23,7 @@ public class VillagerCalmDown {
                         if (!bl) {
                             hurtBy.erase();
                             hurtByEntity.erase();
-                            entity.getBrain().updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
+                            entity.getBrain().updateActivityFromSchedule(level.environmentAttributes(), level.getGameTime(), entity.position());
                         }
 
                         return true;

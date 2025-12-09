@@ -19,26 +19,26 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PostChain implements AutoCloseable {
-    public static final ResourceLocation MAIN_TARGET_ID = ResourceLocation.withDefaultNamespace("main");
+    public static final Identifier MAIN_TARGET_ID = Identifier.withDefaultNamespace("main");
     private final List<PostPass> passes;
-    private final Map<ResourceLocation, PostChainConfig.InternalTarget> internalTargets;
-    private final Set<ResourceLocation> externalTargets;
-    private final Map<ResourceLocation, RenderTarget> persistentTargets = new HashMap<>();
+    private final Map<Identifier, PostChainConfig.InternalTarget> internalTargets;
+    private final Set<Identifier> externalTargets;
+    private final Map<Identifier, RenderTarget> persistentTargets = new HashMap<>();
     private final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer;
 
     private PostChain(
         List<PostPass> passes,
-        Map<ResourceLocation, PostChainConfig.InternalTarget> internalTargets,
-        Set<ResourceLocation> externalTargets,
+        Map<Identifier, PostChainConfig.InternalTarget> internalTargets,
+        Set<Identifier> externalTargets,
         CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer
     ) {
         this.passes = passes;
@@ -50,13 +50,13 @@ public class PostChain implements AutoCloseable {
     public static PostChain load(
         PostChainConfig config,
         TextureManager textureManager,
-        Set<ResourceLocation> externalTargets,
-        ResourceLocation name,
+        Set<Identifier> externalTargets,
+        Identifier name,
         CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer
     ) throws ShaderManager.CompilationException {
-        Stream<ResourceLocation> stream = config.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
-        Set<ResourceLocation> set = stream.filter(location -> !config.internalTargets().containsKey(location)).collect(Collectors.toSet());
-        Set<ResourceLocation> set2 = Sets.difference(set, externalTargets);
+        Stream<Identifier> stream = config.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
+        Set<Identifier> set = stream.filter(location -> !config.internalTargets().containsKey(location)).collect(Collectors.toSet());
+        Set<Identifier> set2 = Sets.difference(set, externalTargets);
         if (!set2.isEmpty()) {
             throw new ShaderManager.CompilationException("Referenced external targets are not available in this context: " + set2);
         }
@@ -71,7 +71,7 @@ public class PostChain implements AutoCloseable {
         return new PostChain(builder.build(), config.internalTargets(), set, projectionMatrixBuffer);
     }
 
-    private static PostPass createPass(TextureManager textureManager, PostChainConfig.Pass pass, ResourceLocation location) throws ShaderManager.CompilationException {
+    private static PostPass createPass(TextureManager textureManager, PostChainConfig.Pass pass, Identifier location) throws ShaderManager.CompilationException {
         RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
             .withFragmentShader(pass.fragmentShaderId())
             .withVertexShader(pass.vertexShaderId())
@@ -92,13 +92,12 @@ public class PostChain implements AutoCloseable {
 
         for (PostChainConfig.Input input2 : pass.inputs()) {
             switch (input2) {
-                case PostChainConfig.TextureInput(String string2, ResourceLocation resourceLocation, int i, int j, boolean bl):
-                    AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation.withPath(string -> "textures/effect/" + string + ".png"));
-                    abstractTexture.setFilter(bl, false);
-                    list.add(new PostPass.TextureInput(string2, abstractTexture, i, j));
+                case PostChainConfig.TextureInput(String string2, Identifier identifier, int i, int j, boolean bl):
+                    AbstractTexture abstractTexture = textureManager.getTexture(identifier.withPath(string -> "textures/effect/" + string + ".png"));
+                    list.add(new PostPass.TextureInput(string2, abstractTexture, i, j, bl));
                     break;
-                case PostChainConfig.TargetInput(String string3, ResourceLocation resourceLocation2, boolean bl2, boolean bl3):
-                    list.add(new PostPass.TargetInput(string3, resourceLocation2, bl2, bl3));
+                case PostChainConfig.TargetInput(String string3, Identifier identifier2, boolean bl2, boolean bl3):
+                    list.add(new PostPass.TargetInput(string3, identifier2, bl2, bl3));
                     break;
                 default:
                     throw new MatchException(null, null);
@@ -110,23 +109,23 @@ public class PostChain implements AutoCloseable {
 
     public void addToFrame(FrameGraphBuilder frameGraphBuilder, int width, int height, PostChain.TargetBundle targetBundle) {
         GpuBufferSlice gpuBufferSlice = this.projectionMatrixBuffer.getBuffer(width, height);
-        Map<ResourceLocation, ResourceHandle<RenderTarget>> map = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
+        Map<Identifier, ResourceHandle<RenderTarget>> map = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
 
-        for (ResourceLocation resourceLocation : this.externalTargets) {
-            map.put(resourceLocation, targetBundle.getOrThrow(resourceLocation));
+        for (Identifier identifier : this.externalTargets) {
+            map.put(identifier, targetBundle.getOrThrow(identifier));
         }
 
-        for (Entry<ResourceLocation, PostChainConfig.InternalTarget> entry : this.internalTargets.entrySet()) {
-            ResourceLocation resourceLocation2 = entry.getKey();
+        for (Entry<Identifier, PostChainConfig.InternalTarget> entry : this.internalTargets.entrySet()) {
+            Identifier identifier2 = entry.getKey();
             PostChainConfig.InternalTarget internalTarget = entry.getValue();
             RenderTargetDescriptor renderTargetDescriptor = new RenderTargetDescriptor(
                 internalTarget.width().orElse(width), internalTarget.height().orElse(height), true, internalTarget.clearColor()
             );
             if (internalTarget.persistent()) {
-                RenderTarget renderTarget = this.getOrCreatePersistentTarget(resourceLocation2, renderTargetDescriptor);
-                map.put(resourceLocation2, frameGraphBuilder.importExternal(resourceLocation2.toString(), renderTarget));
+                RenderTarget renderTarget = this.getOrCreatePersistentTarget(identifier2, renderTargetDescriptor);
+                map.put(identifier2, frameGraphBuilder.importExternal(identifier2.toString(), renderTarget));
             } else {
-                map.put(resourceLocation2, frameGraphBuilder.createInternal(resourceLocation2.toString(), renderTargetDescriptor));
+                map.put(identifier2, frameGraphBuilder.createInternal(identifier2.toString(), renderTargetDescriptor));
             }
         }
 
@@ -134,8 +133,8 @@ public class PostChain implements AutoCloseable {
             postPass.addToFrame(frameGraphBuilder, map, gpuBufferSlice);
         }
 
-        for (ResourceLocation resourceLocation3 : this.externalTargets) {
-            targetBundle.replace(resourceLocation3, map.get(resourceLocation3));
+        for (Identifier identifier3 : this.externalTargets) {
+            targetBundle.replace(identifier3, map.get(identifier3));
         }
     }
 
@@ -147,7 +146,7 @@ public class PostChain implements AutoCloseable {
         frameGraphBuilder.execute(graphicsResourceAllocator);
     }
 
-    private RenderTarget getOrCreatePersistentTarget(ResourceLocation name, RenderTargetDescriptor descriptor) {
+    private RenderTarget getOrCreatePersistentTarget(Identifier name, RenderTargetDescriptor descriptor) {
         RenderTarget renderTarget = this.persistentTargets.get(name);
         if (renderTarget == null || renderTarget.width != descriptor.width() || renderTarget.height != descriptor.height()) {
             if (renderTarget != null) {
@@ -174,12 +173,12 @@ public class PostChain implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public interface TargetBundle {
-        static PostChain.TargetBundle of(final ResourceLocation id, final ResourceHandle<RenderTarget> handle) {
+        static PostChain.TargetBundle of(final Identifier id, final ResourceHandle<RenderTarget> handle) {
             return new PostChain.TargetBundle() {
                 private ResourceHandle<RenderTarget> handle = handle;
 
                 @Override
-                public void replace(ResourceLocation idx, ResourceHandle<RenderTarget> handlex) {
+                public void replace(Identifier idx, ResourceHandle<RenderTarget> handlex) {
                     if (id.equals(id)) {
                         this.handle = handle;
                     } else {
@@ -187,20 +186,18 @@ public class PostChain implements AutoCloseable {
                     }
                 }
 
-                @Nullable
                 @Override
-                public ResourceHandle<RenderTarget> get(ResourceLocation idx) {
+                public @Nullable ResourceHandle<RenderTarget> get(Identifier idx) {
                     return id.equals(id) ? this.handle : null;
                 }
             };
         }
 
-        void replace(ResourceLocation id, ResourceHandle<RenderTarget> handle);
+        void replace(Identifier id, ResourceHandle<RenderTarget> handle);
 
-        @Nullable
-        ResourceHandle<RenderTarget> get(ResourceLocation id);
+        @Nullable ResourceHandle<RenderTarget> get(Identifier id);
 
-        default ResourceHandle<RenderTarget> getOrThrow(ResourceLocation id) {
+        default ResourceHandle<RenderTarget> getOrThrow(Identifier id) {
             ResourceHandle<RenderTarget> resourceHandle = this.get(id);
             if (resourceHandle == null) {
                 throw new IllegalArgumentException("Missing target with id " + id);

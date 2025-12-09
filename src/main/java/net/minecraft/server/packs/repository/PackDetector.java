@@ -7,9 +7,9 @@ import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.validation.DirectoryValidator;
 import net.minecraft.world.level.validation.ForbiddenSymlinkInfo;
+import org.jspecify.annotations.Nullable;
 
 public abstract class PackDetector<T> {
     private final DirectoryValidator validator;
@@ -18,8 +18,7 @@ public abstract class PackDetector<T> {
         this.validator = validator;
     }
 
-    @Nullable
-    public T detectPackResources(Path path, List<ForbiddenSymlinkInfo> forbiddenSymlinkInfos) throws IOException {
+    public @Nullable T detectPackResources(Path path, List<ForbiddenSymlinkInfo> forbiddenSymlinkInfos) throws IOException {
         Path path2 = path;
 
         BasicFileAttributes basicFileAttributes;
@@ -51,10 +50,8 @@ public abstract class PackDetector<T> {
         }
     }
 
-    @Nullable
-    protected abstract T createZipPack(Path path) throws IOException;
+    protected abstract @Nullable T createZipPack(Path path) throws IOException;
 
-    @Nullable
-    protected abstract T createDirectoryPack(Path path) throws IOException;
+    protected abstract @Nullable T createDirectoryPack(Path path) throws IOException;
 }
 

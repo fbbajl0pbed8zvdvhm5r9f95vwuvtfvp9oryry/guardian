@@ -3,25 +3,25 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.WitherSkullRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.projectile.WitherSkull;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
 
 @Environment(EnvType.CLIENT)
 public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkullRenderState> {
-    private static final ResourceLocation WITHER_INVULNERABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither_invulnerable.png");
-    private static final ResourceLocation WITHER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither.png");
+    private static final Identifier WITHER_INVULNERABLE_LOCATION = Identifier.withDefaultNamespace("textures/entity/wither/wither_invulnerable.png");
+    private static final Identifier WITHER_LOCATION = Identifier.withDefaultNamespace("textures/entity/wither/wither.png");
     private final SkullModel model;
 
     public WitherSkullRenderer(EntityRendererProvider.Context context) {
@@ -36,7 +36,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    protected int getBlockLightLevel(WitherSkull entity, BlockPos pos) {
+    protected int getBlockLightLevel(WitherSkull witherSkull, BlockPos blockPos) {
         return 15;
     }
 
@@ -59,7 +59,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
         super.submit(witherSkullRenderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 
-    private ResourceLocation getTextureLocation(WitherSkullRenderState renderState) {
+    private Identifier getTextureLocation(WitherSkullRenderState renderState) {
         return renderState.isDangerous ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 

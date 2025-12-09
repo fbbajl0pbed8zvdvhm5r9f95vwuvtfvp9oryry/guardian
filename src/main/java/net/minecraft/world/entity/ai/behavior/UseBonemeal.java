@@ -9,7 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,20 +28,20 @@ public class UseBonemeal extends Behavior<Villager> {
         super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
-        if (owner.tickCount % 10 == 0 && (this.lastBonemealingSession == 0L || this.lastBonemealingSession + 160L <= owner.tickCount)) {
-            if (owner.getInventory().countItem(Items.BONE_MEAL) <= 0) {
+    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
+        if (villager.tickCount % 10 == 0 && (this.lastBonemealingSession == 0L || this.lastBonemealingSession + 160L <= villager.tickCount)) {
+            if (villager.getInventory().countItem(Items.BONE_MEAL) <= 0) {
                 return false;
             }
 
-            this.cropPos = this.pickNextTarget(level, owner);
+            this.cropPos = this.pickNextTarget(serverLevel, villager);
             return this.cropPos.isPresent();
         } else {
             return false;
         }
     }
 
-    protected boolean canStillUse(ServerLevel level, Villager entity, long gameTime) {
+    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
         return this.timeWorkedSoFar < 80 && this.cropPos.isPresent();
     }
 
@@ -70,31 +70,31 @@ public class UseBonemeal extends Behavior<Villager> {
         return block instanceof CropBlock && !((CropBlock)block).isMaxAge(blockState);
     }
 
-    protected void start(ServerLevel level, Villager entity, long gameTime) {
-        this.setCurrentCropAsTarget(entity);
-        entity.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BONE_MEAL));
-        this.nextWorkCycleTime = gameTime;
+    protected void start(ServerLevel serverLevel, Villager villager, long l) {
+        this.setCurrentCropAsTarget(villager);
+        villager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BONE_MEAL));
+        this.nextWorkCycleTime = l;
         this.timeWorkedSoFar = 0;
     }
 
     private void setCurrentCropAsTarget(Villager villager) {
-        this.cropPos.ifPresent(pos -> {
-            BlockPosTracker blockPosTracker = new BlockPosTracker(pos);
+        this.cropPos.ifPresent(blockPos -> {
+            BlockPosTracker blockPosTracker = new BlockPosTracker(blockPos);
             villager.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, blockPosTracker);
             villager.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(blockPosTracker, 0.5F, 1));
         });
     }
 
-    protected void stop(ServerLevel level, Villager entity, long gameTime) {
-        entity.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        this.lastBonemealingSession = entity.tickCount;
+    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
+        villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        this.lastBonemealingSession = villager.tickCount;
     }
 
-    protected void tick(ServerLevel level, Villager owner, long gameTime) {
+    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
         BlockPos blockPos = this.cropPos.get();
-        if (gameTime >= this.nextWorkCycleTime && blockPos.closerToCenterThan(owner.position(), 1.0)) {
+        if (l >= this.nextWorkCycleTime && blockPos.closerToCenterThan(villager.position(), 1.0)) {
             ItemStack itemStack = ItemStack.EMPTY;
-            SimpleContainer simpleContainer = owner.getInventory();
+            SimpleContainer simpleContainer = villager.getInventory();
             int i = simpleContainer.getContainerSize();
 
             for (int j = 0; j < i; j++) {
@@ -105,11 +105,11 @@ public class UseBonemeal extends Behavior<Villager> {
                 }
             }
 
-            if (!itemStack.isEmpty() && BoneMealItem.growCrop(itemStack, level, blockPos)) {
-                level.levelEvent(1505, blockPos, 15);
-                this.cropPos = this.pickNextTarget(level, owner);
-                this.setCurrentCropAsTarget(owner);
-                this.nextWorkCycleTime = gameTime + 40L;
+            if (!itemStack.isEmpty() && BoneMealItem.growCrop(itemStack, serverLevel, blockPos)) {
+                serverLevel.levelEvent(1505, blockPos, 15);
+                this.cropPos = this.pickNextTarget(serverLevel, villager);
+                this.setCurrentCropAsTarget(villager);
+                this.nextWorkCycleTime = l + 40L;
             }
 
             this.timeWorkedSoFar++;

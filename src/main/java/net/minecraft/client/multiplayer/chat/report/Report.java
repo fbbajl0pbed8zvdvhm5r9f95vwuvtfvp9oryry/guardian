@@ -5,12 +5,12 @@ import com.mojang.authlib.minecraft.report.AbuseReportLimits;
 import com.mojang.datafixers.util.Either;
 import java.time.Instant;
 import java.util.UUID;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class Report {
@@ -18,8 +18,7 @@ public abstract class Report {
     protected final Instant createdAt;
     protected final UUID reportedProfileId;
     protected String comments = "";
-    @Nullable
-    protected ReportReason reason;
+    protected @Nullable ReportReason reason;
     protected boolean attested;
 
     public Report(UUID reportId, Instant createdAt, UUID reportedProfileId) {
@@ -66,8 +65,7 @@ public abstract class Report {
             this.report.comments = comments;
         }
 
-        @Nullable
-        public ReportReason reason() {
+        public @Nullable ReportReason reason() {
             return this.report.reason;
         }
 
@@ -81,8 +79,7 @@ public abstract class Report {
 
         public abstract boolean hasContent();
 
-        @Nullable
-        public Report.CannotBuildReason checkBuildable() {
+        public Report.@Nullable CannotBuildReason checkBuildable() {
             return !this.report().attested ? Report.CannotBuildReason.NOT_ATTESTED : null;
         }
 

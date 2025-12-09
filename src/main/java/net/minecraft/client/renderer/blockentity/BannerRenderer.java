@@ -2,20 +2,19 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.BannerFlagModel;
-import net.minecraft.client.model.BannerModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.model.object.banner.BannerFlagModel;
+import net.minecraft.client.model.object.banner.BannerModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BannerRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -32,7 +31,8 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, BannerRenderState> {
@@ -69,7 +69,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         BannerRenderState bannerRenderState,
         float f,
         Vec3 vec3,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         BlockEntityRenderer.super.extractRenderState(bannerBlockEntity, bannerRenderState, f, vec3, crumblingOverlay);
         bannerRenderState.baseColor = bannerBlockEntity.getBaseColor();
@@ -149,12 +149,12 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         int packedLight,
         int packedOverlay,
         float rotation,
-        BannerModel model,
-        BannerFlagModel flag,
-        float sway,
+        BannerModel standingModel,
+        BannerFlagModel standingFlagModel,
+        float phase,
         DyeColor baseColor,
         BannerPatternLayers patterns,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
         int outlineColor
     ) {
         poseStack.pushPose();
@@ -163,16 +163,16 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         Material material = ModelBakery.BANNER_BASE;
         nodeCollector.submitModel(
-            model,
+            standingModel,
             Unit.INSTANCE,
             poseStack,
-            material.renderType(RenderType::entitySolid),
+            material.renderType(RenderTypes::entitySolid),
             packedLight,
             packedOverlay,
             -1,
             materials.get(material),
             outlineColor,
-            crumblingOverlay
+            breakProgress
         );
         submitPatterns(
             materials,
@@ -180,14 +180,14 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
             nodeCollector,
             packedLight,
             packedOverlay,
-            flag,
-            sway,
+            standingFlagModel,
+            phase,
             material,
             true,
             baseColor,
             patterns,
             false,
-            crumblingOverlay,
+            breakProgress,
             outlineColor
         );
         poseStack.popPose();
@@ -206,14 +206,14 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         DyeColor baseColor,
         BannerPatternLayers patterns,
         boolean withGlint,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         int outlineColor
     ) {
         nodeCollector.submitModel(
             flag,
             renderState,
             poseStack,
-            material.renderType(RenderType::entitySolid),
+            material.renderType(RenderTypes::entitySolid),
             packedLight,
             packedOverlay,
             -1,
@@ -223,7 +223,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         );
         if (withGlint) {
             nodeCollector.submitModel(
-                flag, renderState, poseStack, RenderType.entityGlint(), packedLight, packedOverlay, -1, materials.get(material), 0, crumblingOverlay
+                flag, renderState, poseStack, RenderTypes.entityGlint(), packedLight, packedOverlay, -1, materials.get(material), 0, crumblingOverlay
             );
         }
 
@@ -257,14 +257,14 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         S sway,
         Material material,
         DyeColor color,
-        @Nullable ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         int i = color.getTextureDiffuseColor();
         nodeCollector.submitModel(
             flagModel,
             sway,
             poseStack,
-            material.renderType(RenderType::entityNoOutline),
+            material.renderType(RenderTypes::entityNoOutline),
             packedLight,
             packedOverlay,
             i,
@@ -274,7 +274,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         );
     }
 
-    public void getExtents(Set<Vector3f> output) {
+    public void getExtents(Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);

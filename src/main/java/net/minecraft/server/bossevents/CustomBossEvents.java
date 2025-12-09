@@ -5,29 +5,26 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.Map;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CustomBossEvents {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Codec<Map<ResourceLocation, CustomBossEvent.Packed>> EVENTS_CODEC = Codec.unboundedMap(
-        ResourceLocation.CODEC, CustomBossEvent.Packed.CODEC
-    );
-    private final Map<ResourceLocation, CustomBossEvent> events = Maps.newHashMap();
+    private static final Codec<Map<Identifier, CustomBossEvent.Packed>> EVENTS_CODEC = Codec.unboundedMap(Identifier.CODEC, CustomBossEvent.Packed.CODEC);
+    private final Map<Identifier, CustomBossEvent> events = Maps.newHashMap();
 
-    @Nullable
-    public CustomBossEvent get(ResourceLocation id) {
+    public @Nullable CustomBossEvent get(Identifier id) {
         return this.events.get(id);
     }
 
-    public CustomBossEvent create(ResourceLocation id, Component name) {
+    public CustomBossEvent create(Identifier id, Component name) {
         CustomBossEvent customBossEvent = new CustomBossEvent(id, name);
         this.events.put(id, customBossEvent);
         return customBossEvent;
@@ -37,7 +34,7 @@ public class CustomBossEvents {
         this.events.remove(bossbar.getTextId());
     }
 
-    public Collection<ResourceLocation> getIds() {
+    public Collection<Identifier> getIds() {
         return this.events.keySet();
     }
 
@@ -46,15 +43,15 @@ public class CustomBossEvents {
     }
 
     public CompoundTag save(HolderLookup.Provider levelRegistry) {
-        Map<ResourceLocation, CustomBossEvent.Packed> map = Util.mapValues(this.events, CustomBossEvent::pack);
+        Map<Identifier, CustomBossEvent.Packed> map = Util.mapValues(this.events, CustomBossEvent::pack);
         return (CompoundTag)EVENTS_CODEC.encodeStart(levelRegistry.createSerializationContext(NbtOps.INSTANCE), map).getOrThrow();
     }
 
     public void load(CompoundTag tag, HolderLookup.Provider levelRegistry) {
-        Map<ResourceLocation, CustomBossEvent.Packed> map = EVENTS_CODEC.parse(levelRegistry.createSerializationContext(NbtOps.INSTANCE), tag)
+        Map<Identifier, CustomBossEvent.Packed> map = EVENTS_CODEC.parse(levelRegistry.createSerializationContext(NbtOps.INSTANCE), tag)
             .resultOrPartial(string -> LOGGER.error("Failed to parse boss bar events: {}", string))
             .orElse(Map.of());
-        map.forEach((resourceLocation, packed) -> this.events.put(resourceLocation, CustomBossEvent.load(resourceLocation, packed)));
+        map.forEach((identifier, packed) -> this.events.put(identifier, CustomBossEvent.load(identifier, packed)));
     }
 
     public void onPlayerConnect(ServerPlayer player) {

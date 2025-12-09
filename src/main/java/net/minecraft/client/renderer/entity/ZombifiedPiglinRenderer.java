@@ -2,16 +2,16 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ZombifiedPiglinModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.monster.piglin.ZombifiedPiglinModel;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ZombifiedPiglinRenderState;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.monster.ZombifiedPiglin;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 
 @Environment(EnvType.CLIENT)
 public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin, ZombifiedPiglinRenderState, ZombifiedPiglinModel> {
-    private static final ResourceLocation ZOMBIFIED_PIGLIN_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png");
+    private static final Identifier ZOMBIFIED_PIGLIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png");
 
     public ZombifiedPiglinRenderer(
         EntityRendererProvider.Context context,
@@ -37,7 +37,7 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
         );
     }
 
-    public ResourceLocation getTextureLocation(ZombifiedPiglinRenderState zombifiedPiglinRenderState) {
+    public Identifier getTextureLocation(ZombifiedPiglinRenderState zombifiedPiglinRenderState) {
         return ZOMBIFIED_PIGLIN_LOCATION;
     }
 

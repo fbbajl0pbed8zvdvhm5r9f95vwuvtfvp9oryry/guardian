@@ -14,6 +14,9 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class LecternScreen extends BookViewScreen implements MenuAccess<LecternMenu> {
+    private static final int MENU_BUTTON_MARGIN = 4;
+    private static final int MENU_BUTTON_SIZE = 98;
+    private static final Component TAKE_BOOK_LABEL = Component.translatable("lectern.take_book");
     private final LecternMenu menu;
     private final ContainerListener listener = new ContainerListener() {
         @Override
@@ -58,10 +61,10 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
     @Override
     protected void createMenuControls() {
         if (this.minecraft.player.mayBuild()) {
-            this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(this.width / 2 - 100, 196, 98, 20).build());
-            this.addRenderableWidget(
-                Button.builder(Component.translatable("lectern.take_book"), button -> this.sendButtonClick(3)).bounds(this.width / 2 + 2, 196, 98, 20).build()
-            );
+            int i = this.menuControlsTop();
+            int j = this.width / 2;
+            this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).pos(j - 98 - 2, i).width(98).build());
+            this.addRenderableWidget(Button.builder(TAKE_BOOK_LABEL, button -> this.sendButtonClick(3)).pos(j + 2, i).width(98).build());
         } else {
             super.createMenuControls();
         }

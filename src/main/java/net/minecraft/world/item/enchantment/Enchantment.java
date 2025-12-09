@@ -13,7 +13,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -29,13 +28,14 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFixedCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -187,9 +187,9 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
     public static Component getFullname(Holder<Enchantment> enchantment, int level) {
         MutableComponent mutableComponent = enchantment.value().description.copy();
         if (enchantment.is(EnchantmentTags.CURSE)) {
-            ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.RED));
+            mutableComponent = ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.RED));
         } else {
-            ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
+            mutableComponent = ComponentUtils.mergeStyles(mutableComponent, Style.EMPTY.withColor(ChatFormatting.GRAY));
         }
 
         if (level != 1 || enchantment.value().getMaxLevel() != 1) {
@@ -332,6 +332,14 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         }
     }
 
+    public void doLunge(ServerLevel level, int enchantmentLevel, EnchantedItemInUse item, Entity entity) {
+        applyEffects(
+            this.getEffects(EnchantmentEffectComponents.POST_PIERCING_ATTACK),
+            entityContext(level, enchantmentLevel, entity, entity.position()),
+            enchantmentEntityEffect -> enchantmentEntityEffect.apply(level, enchantmentLevel, item, entity, entity.position())
+        );
+    }
+
     public void modifyProjectileCount(ServerLevel level, int enchantmentLevel, ItemStack tool, Entity entity, MutableFloat projectileCount) {
         this.modifyEntityFilteredValue(EnchantmentEffectComponents.PROJECTILE_COUNT, level, enchantmentLevel, tool, entity, projectileCount);
     }
@@ -385,7 +393,7 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         applyEffects(
             this.getEffects(componentType),
             itemContext(level, enchantmentLevel, tool),
-            enchantmentValueEffect -> value.setValue(enchantmentValueEffect.process(enchantmentLevel, level.getRandom(), value.getValue()))
+            enchantmentValueEffect -> value.setValue(enchantmentValueEffect.process(enchantmentLevel, level.getRandom(), value.floatValue()))
         );
     }
 
@@ -484,7 +492,9 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
             if (!this.matchingSlot(equipmentSlot)) {
                 Set<EnchantmentLocationBasedEffect> set = map.remove(this);
                 if (set != null) {
-                    set.forEach(effect -> effect.onDeactivated(item, entity, entity.position(), enchantmentLevel));
+                    set.forEach(
+                        enchantmentLocationBasedEffectx -> enchantmentLocationBasedEffectx.onDeactivated(item, entity, entity.position(), enchantmentLevel)
+                    );
                 }
             } else {
                 Set<EnchantmentLocationBasedEffect> set2 = map.get(this);
@@ -597,7 +607,7 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
             });
         }
 
-        public Enchantment build(ResourceLocation location) {
+        public Enchantment build(Identifier location) {
             return new Enchantment(
                 Component.translatable(Util.makeDescriptionId("enchantment", location)), this.definition, this.exclusiveSet, this.effectMapBuilder.build()
             );

@@ -5,7 +5,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.npc.villager.Villager;
 import org.apache.commons.lang3.mutable.MutableLong;
 
 public class StrollToPoiList {
@@ -23,20 +23,20 @@ public class StrollToPoiList {
                 )
                 .apply(
                     instance,
-                    (walkTarget, poiList, mustBeCloseTo) -> (level, villager, gameTime) -> {
+                    (walkTarget, poiList, mustBeCloseTo) -> (serverLevel, villager, l) -> {
                         List<GlobalPos> list = instance.get(poiList);
                         GlobalPos globalPos = instance.get(mustBeCloseTo);
                         if (list.isEmpty()) {
                             return false;
                         }
 
-                        GlobalPos globalPos2 = list.get(level.getRandom().nextInt(list.size()));
+                        GlobalPos globalPos2 = list.get(serverLevel.getRandom().nextInt(list.size()));
                         if (globalPos2 != null
-                            && level.dimension() == globalPos2.dimension()
+                            && serverLevel.dimension() == globalPos2.dimension()
                             && globalPos.pos().closerToCenterThan(villager.position(), maxDistFromPoi)) {
-                            if (gameTime > mutableLong.getValue()) {
+                            if (l > mutableLong.longValue()) {
                                 walkTarget.set(new WalkTarget(globalPos2.pos(), speedModifier, closeEnoughDist));
-                                mutableLong.setValue(gameTime + 100L);
+                                mutableLong.setValue(l + 100L);
                             }
 
                             return true;

@@ -1,10 +1,11 @@
 package net.minecraft.client.renderer.item;
 
+import com.google.common.base.Suppliers;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashSet;
 import java.util.Set;
-import javax.annotation.Nullable;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,20 +15,27 @@ import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpecialModelWrapper<T> implements ItemModel {
     private final SpecialModelRenderer<T> specialRenderer;
     private final ModelRenderProperties properties;
+    private final Supplier<Vector3fc[]> extents;
 
     public SpecialModelWrapper(SpecialModelRenderer<T> specialRenderer, ModelRenderProperties properties) {
         this.specialRenderer = specialRenderer;
         this.properties = properties;
+        this.extents = Suppliers.memoize(() -> {
+            Set<Vector3fc> set = new HashSet<>();
+            specialRenderer.getExtents(set::add);
+            return set.toArray(new Vector3fc[0]);
+        });
     }
 
     @Override
@@ -50,11 +58,7 @@ public class SpecialModelWrapper<T> implements ItemModel {
         }
 
         T object = this.specialRenderer.extractArgument(stack);
-        layerRenderState.setExtents(() -> {
-            Set<Vector3f> set = new HashSet<>();
-            this.specialRenderer.getExtents(set);
-            return set.toArray(new Vector3f[0]);
-        });
+        layerRenderState.setExtents(this.extents);
         layerRenderState.setupSpecialModel(this.specialRenderer, object);
         if (object != null) {
             renderState.appendModelIdentityElement(object);
@@ -64,10 +68,10 @@ public class SpecialModelWrapper<T> implements ItemModel {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(ResourceLocation base, SpecialModelRenderer.Unbaked specialModel) implements ItemModel.Unbaked {
+    public record Unbaked(Identifier base, SpecialModelRenderer.Unbaked specialModel) implements ItemModel.Unbaked {
         public static final MapCodec<SpecialModelWrapper.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("base").forGetter(SpecialModelWrapper.Unbaked::base),
+                    Identifier.CODEC.fieldOf("base").forGetter(SpecialModelWrapper.Unbaked::base),
                     SpecialModelRenderers.CODEC.fieldOf("model").forGetter(SpecialModelWrapper.Unbaked::specialModel)
                 )
                 .apply(instance, SpecialModelWrapper.Unbaked::new)

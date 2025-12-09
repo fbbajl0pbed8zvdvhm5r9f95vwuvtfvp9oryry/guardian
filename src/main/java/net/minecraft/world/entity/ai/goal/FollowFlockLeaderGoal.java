@@ -3,7 +3,7 @@ package net.minecraft.world.entity.ai.goal;
 import com.mojang.datafixers.DataFixUtils;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.world.entity.animal.AbstractSchoolingFish;
+import net.minecraft.world.entity.animal.fish.AbstractSchoolingFish;
 
 public class FollowFlockLeaderGoal extends Goal {
     private static final int INTERVAL_TICKS = 200;
@@ -11,13 +11,13 @@ public class FollowFlockLeaderGoal extends Goal {
     private int timeToRecalcPath;
     private int nextStartTick;
 
-    public FollowFlockLeaderGoal(AbstractSchoolingFish fish) {
-        this.mob = fish;
-        this.nextStartTick = this.nextStartTick(fish);
+    public FollowFlockLeaderGoal(AbstractSchoolingFish mob) {
+        this.mob = mob;
+        this.nextStartTick = this.nextStartTick(mob);
     }
 
-    protected int nextStartTick(AbstractSchoolingFish taskOwner) {
-        return reducedTickDelay(200 + taskOwner.getRandom().nextInt(200) % 20);
+    protected int nextStartTick(AbstractSchoolingFish mob) {
+        return reducedTickDelay(200 + mob.getRandom().nextInt(200) % 20);
     }
 
     /**
@@ -34,12 +34,13 @@ public class FollowFlockLeaderGoal extends Goal {
             return false;
         } else {
             this.nextStartTick = this.nextStartTick(this.mob);
-            Predicate<AbstractSchoolingFish> predicate = fish -> fish.canBeFollowed() || !fish.isFollower();
+            Predicate<AbstractSchoolingFish> predicate = abstractSchoolingFishx -> abstractSchoolingFishx.canBeFollowed()
+                || !abstractSchoolingFishx.isFollower();
             List<? extends AbstractSchoolingFish> list = this.mob
                 .level()
                 .getEntitiesOfClass((Class<? extends AbstractSchoolingFish>)this.mob.getClass(), this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0), predicate);
             AbstractSchoolingFish abstractSchoolingFish = DataFixUtils.orElse(list.stream().filter(AbstractSchoolingFish::canBeFollowed).findAny(), this.mob);
-            abstractSchoolingFish.addFollowers(list.stream().filter(fish -> !fish.isFollower()));
+            abstractSchoolingFish.addFollowers(list.stream().filter(abstractSchoolingFishx -> !abstractSchoolingFishx.isFollower()));
             return this.mob.isFollower();
         }
     }

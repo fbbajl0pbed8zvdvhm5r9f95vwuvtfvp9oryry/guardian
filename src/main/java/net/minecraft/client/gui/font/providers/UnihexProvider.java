@@ -23,15 +23,15 @@ import java.nio.IntBuffer;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.FastBufferedInputStream;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -50,9 +50,8 @@ public class UnihexProvider implements GlyphProvider {
         this.glyphs = glyph;
     }
 
-    @Nullable
     @Override
-    public UnbakedGlyph getGlyph(int character) {
+    public @Nullable UnbakedGlyph getGlyph(int character) {
         return this.glyphs.get(character);
     }
 
@@ -196,15 +195,15 @@ public class UnihexProvider implements GlyphProvider {
     public static class Definition implements GlyphProviderDefinition {
         public static final MapCodec<UnihexProvider.Definition> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("hex_file").forGetter(definition -> definition.hexFile),
+                    Identifier.CODEC.fieldOf("hex_file").forGetter(definition -> definition.hexFile),
                     UnihexProvider.OverrideRange.CODEC.listOf().optionalFieldOf("size_overrides", List.of()).forGetter(definition -> definition.sizeOverrides)
                 )
                 .apply(instance, UnihexProvider.Definition::new)
         );
-        private final ResourceLocation hexFile;
+        private final Identifier hexFile;
         private final List<UnihexProvider.OverrideRange> sizeOverrides;
 
-        private Definition(ResourceLocation hexFile, List<UnihexProvider.OverrideRange> sizeOverrides) {
+        private Definition(Identifier hexFile, List<UnihexProvider.OverrideRange> sizeOverrides) {
             this.hexFile = hexFile;
             this.sizeOverrides = sizeOverrides;
         }

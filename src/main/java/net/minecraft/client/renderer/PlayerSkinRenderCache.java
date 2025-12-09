@@ -9,17 +9,18 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.GlyphRenderTypes;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.SkinManager;
 import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.component.ResolvableProfile;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSkinRenderCache {
@@ -90,12 +91,9 @@ public class PlayerSkinRenderCache {
     public final class RenderInfo {
         private final GameProfile gameProfile;
         private final PlayerSkin playerSkin;
-        @Nullable
-        private RenderType itemRenderType;
-        @Nullable
-        private GpuTextureView textureView;
-        @Nullable
-        private GlyphRenderTypes glyphRenderTypes;
+        private @Nullable RenderType itemRenderType;
+        private @Nullable GpuTextureView textureView;
+        private @Nullable GlyphRenderTypes glyphRenderTypes;
 
         public RenderInfo(final GameProfile gameProfile, final PlayerSkin playerSkin, final PlayerSkin.Patch patch) {
             this.gameProfile = gameProfile;

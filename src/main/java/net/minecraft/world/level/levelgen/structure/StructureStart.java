@@ -2,13 +2,12 @@ package net.minecraft.world.level.levelgen.structure;
 
 import com.mojang.logging.LogUtils;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -17,6 +16,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public final class StructureStart {
@@ -27,8 +27,7 @@ public final class StructureStart {
     private final PiecesContainer pieceContainer;
     private final ChunkPos chunkPos;
     private int references;
-    @Nullable
-    private volatile BoundingBox cachedBoundingBox;
+    private volatile @Nullable BoundingBox cachedBoundingBox;
 
     public StructureStart(Structure structure, ChunkPos chunkPos, int references, PiecesContainer pieceContainer) {
         this.structure = structure;
@@ -37,15 +36,14 @@ public final class StructureStart {
         this.pieceContainer = pieceContainer;
     }
 
-    @Nullable
-    public static StructureStart loadStaticStart(StructurePieceSerializationContext context, CompoundTag tag, long seed) {
+    public static @Nullable StructureStart loadStaticStart(StructurePieceSerializationContext context, CompoundTag tag, long seed) {
         String string = tag.getStringOr("id", "");
         if ("INVALID".equals(string)) {
             return INVALID_START;
         }
 
         Registry<Structure> registry = context.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-        Structure structure = registry.getValue(ResourceLocation.parse(string));
+        Structure structure = registry.getValue(Identifier.parse(string));
         if (structure == null) {
             LOGGER.error("Unknown stucture id: {}", string);
             return null;

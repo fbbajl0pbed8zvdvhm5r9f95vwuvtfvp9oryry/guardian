@@ -9,11 +9,11 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.openal.AL;
 import org.lwjgl.openal.AL10;
 import org.lwjgl.openal.ALC;
@@ -33,12 +33,10 @@ public class Library {
     private long currentDevice;
     private long context;
     private boolean supportsDisconnections;
-    @Nullable
-    private String defaultDeviceName;
+    private @Nullable String defaultDeviceName;
     private static final Library.ChannelPool EMPTY = new Library.ChannelPool() {
-        @Nullable
         @Override
-        public Channel acquire() {
+        public @Nullable Channel acquire() {
             return null;
         }
 
@@ -167,10 +165,9 @@ public class Library {
     }
 
     /**
-     * {@return the name of the currently selected audio device, or {@code Unknown} if it cannot be determined}
+     * {@return the name of the currently selected audio device, or {@code null} if it cannot be determined}
      */
-    @Nullable
-    public static String getDefaultDeviceName() {
+    public static @Nullable String getDefaultDeviceName() {
         if (!ALC10.alcIsExtensionPresent(0L, "ALC_ENUMERATE_ALL_EXT")) {
             return null;
         }
@@ -180,7 +177,7 @@ public class Library {
     }
 
     /**
-     * {@return the name of the default audio device, or {@code null} if it cannot be determined}
+     * {@return the name of the default audio device, or {@code Unknown} if it cannot be determined}
      */
     public String getCurrentDeviceName() {
         String string = ALC10.alcGetString(this.currentDevice, 4115);
@@ -269,8 +266,7 @@ public class Library {
     /**
      * Acquires a sound channel based on the given mode.
      */
-    @Nullable
-    public Channel acquireChannel(Library.Pool pool) {
+    public @Nullable Channel acquireChannel(Library.Pool pool) {
         return (pool == Library.Pool.STREAMING ? this.streamingChannels : this.staticChannels).acquire();
     }
 
@@ -311,8 +307,7 @@ public class Library {
 
     @Environment(EnvType.CLIENT)
     interface ChannelPool {
-        @Nullable
-        Channel acquire();
+        @Nullable Channel acquire();
 
         boolean release(Channel channel);
 
@@ -332,9 +327,8 @@ public class Library {
             this.limit = limit;
         }
 
-        @Nullable
         @Override
-        public Channel acquire() {
+        public @Nullable Channel acquire() {
             if (this.activeChannels.size() >= this.limit) {
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
                     Library.LOGGER.warn("Maximum sound pool size {} reached", this.limit);

@@ -2,7 +2,6 @@ package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Function;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 public class PanicGoal extends Goal {
     public static final int WATER_CHECK_DISTANCE_VERTICAL = 1;
@@ -106,8 +106,7 @@ public class PanicGoal extends Goal {
         return !this.mob.getNavigation().isDone();
     }
 
-    @Nullable
-    protected BlockPos lookForWater(BlockGetter level, Entity entity, int range) {
+    protected @Nullable BlockPos lookForWater(BlockGetter level, Entity entity, int range) {
         BlockPos blockPos = entity.blockPosition();
         return !level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty()
             ? null

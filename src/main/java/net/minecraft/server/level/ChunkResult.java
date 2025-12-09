@@ -3,7 +3,7 @@ package net.minecraft.server.level;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 public interface ChunkResult<T> {
     static <T> ChunkResult<T> of(T value) {
@@ -20,17 +20,14 @@ public interface ChunkResult<T> {
 
     boolean isSuccess();
 
-    @Nullable
-    T orElse(@Nullable T value);
+    @Nullable T orElse(@Nullable T value);
 
-    @Nullable
-    static <R> R orElse(ChunkResult<? extends R> chunkResult, @Nullable R orElse) {
+    static <R> @Nullable R orElse(ChunkResult<? extends R> chunkResult, @Nullable R orElse) {
         R object = (R)chunkResult.orElse(null);
         return object != null ? object : orElse;
     }
 
-    @Nullable
-    String getError();
+    @Nullable String getError();
 
     ChunkResult<T> ifSuccess(Consumer<T> action);
 
@@ -44,9 +41,8 @@ public interface ChunkResult<T> {
             return false;
         }
 
-        @Nullable
         @Override
-        public T orElse(@Nullable T value) {
+        public @Nullable T orElse(@Nullable T value) {
             return value;
         }
 
@@ -82,9 +78,8 @@ public interface ChunkResult<T> {
             return this.value;
         }
 
-        @Nullable
         @Override
-        public String getError() {
+        public @Nullable String getError() {
             return null;
         }
 

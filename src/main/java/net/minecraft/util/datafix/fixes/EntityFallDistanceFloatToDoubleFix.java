@@ -8,7 +8,7 @@ import com.mojang.datafixers.DSL.TypeReference;
 import com.mojang.datafixers.schemas.Schema;
 
 public class EntityFallDistanceFloatToDoubleFix extends DataFix {
-    private TypeReference type;
+    private final TypeReference type;
 
     public EntityFallDistanceFloatToDoubleFix(Schema outputSchema, TypeReference type) {
         super(outputSchema, false);

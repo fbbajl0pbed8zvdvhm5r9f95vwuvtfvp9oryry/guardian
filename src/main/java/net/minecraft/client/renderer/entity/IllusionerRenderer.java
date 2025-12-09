@@ -4,21 +4,21 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.IllagerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.monster.illager.IllagerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.IllusionerRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.monster.Illusioner;
+import net.minecraft.world.entity.monster.illager.Illusioner;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRenderState> {
-    private static final ResourceLocation ILLUSIONER = ResourceLocation.withDefaultNamespace("textures/entity/illager/illusioner.png");
+    private static final Identifier ILLUSIONER = Identifier.withDefaultNamespace("textures/entity/illager/illusioner.png");
 
     public IllusionerRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerModel<>(context.bakeLayer(ModelLayers.ILLUSIONER)), 0.5F);
@@ -36,7 +36,7 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
         this.model.getHat().visible = true;
     }
 
-    public ResourceLocation getTextureLocation(IllusionerRenderState illusionerRenderState) {
+    public Identifier getTextureLocation(IllusionerRenderState illusionerRenderState) {
         return ILLUSIONER;
     }
 

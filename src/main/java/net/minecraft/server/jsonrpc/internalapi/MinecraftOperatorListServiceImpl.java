@@ -5,6 +5,8 @@ import java.util.Optional;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.jsonrpc.JsonRpcLogger;
 import net.minecraft.server.jsonrpc.methods.ClientInfo;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.ServerOpListEntry;
 
@@ -23,9 +25,9 @@ public class MinecraftOperatorListServiceImpl implements MinecraftOperatorListSe
     }
 
     @Override
-    public void op(NameAndId nameAndId, Optional<Integer> permissionLevel, Optional<Boolean> canBypassPlayerLimit, ClientInfo clientInfo) {
+    public void op(NameAndId nameAndId, Optional<PermissionLevel> permissionLevel, Optional<Boolean> canBypassPlayerLimit, ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Op '{}'", nameAndId);
-        this.minecraftServer.getPlayerList().op(nameAndId, permissionLevel, canBypassPlayerLimit);
+        this.minecraftServer.getPlayerList().op(nameAndId, permissionLevel.map(LevelBasedPermissionSet::forLevel), canBypassPlayerLimit);
     }
 
     @Override

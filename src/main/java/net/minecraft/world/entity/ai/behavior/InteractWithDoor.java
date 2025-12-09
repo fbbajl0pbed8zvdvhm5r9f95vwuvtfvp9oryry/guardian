@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.jspecify.annotations.Nullable;
 
 public class InteractWithDoor {
     private static final int COOLDOWN_BEFORE_RERUNNING_IN_SAME_NODE = 20;
@@ -30,7 +30,7 @@ public class InteractWithDoor {
     private static final double MAX_DISTANCE_TO_HOLD_DOOR_OPEN_FOR_OTHER_MOBS = 2.0;
 
     public static BehaviorControl<LivingEntity> create() {
-        MutableObject<Node> mutableObject = new MutableObject<>(null);
+        MutableObject<Node> mutableObject = new MutableObject<>();
         MutableInt mutableInt = new MutableInt(0);
         return BehaviorBuilder.create(
             instance -> instance.group(
@@ -44,7 +44,7 @@ public class InteractWithDoor {
                         Path path = instance.get(navigationPath);
                         Optional<Set<GlobalPos>> optional = instance.tryGet(doorsToClose);
                         if (!path.notStarted() && !path.isDone()) {
-                            if (Objects.equals(mutableObject.getValue(), path.getNextNode())) {
+                            if (Objects.equals(mutableObject.get(), path.getNextNode())) {
                                 mutableInt.setValue(20);
                             } else if (mutableInt.decrementAndGet() > 0) {
                                 return false;

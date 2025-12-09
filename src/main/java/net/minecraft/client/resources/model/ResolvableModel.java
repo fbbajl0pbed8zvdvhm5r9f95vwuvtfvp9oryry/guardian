@@ -2,7 +2,7 @@ package net.minecraft.client.resources.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public interface ResolvableModel {
@@ -10,7 +10,7 @@ public interface ResolvableModel {
 
     @Environment(EnvType.CLIENT)
     interface Resolver {
-        void markDependency(ResourceLocation dependency);
+        void markDependency(Identifier dependency);
     }
 }
 

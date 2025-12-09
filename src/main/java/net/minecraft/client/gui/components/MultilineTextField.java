@@ -218,7 +218,7 @@ public class MultilineTextField {
                 this.insertText("\n");
                 return true;
             case 259:
-                if (event.hasControlDown()) {
+                if (event.hasControlDownWithQuirk()) {
                     MultilineTextField.StringView stringView3 = this.getPreviousWord();
                     this.deleteText(stringView3.beginIndex - this.cursor);
                 } else {
@@ -227,7 +227,7 @@ public class MultilineTextField {
 
                 return true;
             case 261:
-                if (event.hasControlDown()) {
+                if (event.hasControlDownWithQuirk()) {
                     MultilineTextField.StringView stringView4 = this.getNextWord();
                     this.deleteText(stringView4.beginIndex - this.cursor);
                 } else {
@@ -236,7 +236,7 @@ public class MultilineTextField {
 
                 return true;
             case 262:
-                if (event.hasControlDown()) {
+                if (event.hasControlDownWithQuirk()) {
                     MultilineTextField.StringView stringView2 = this.getNextWord();
                     this.seekCursor(Whence.ABSOLUTE, stringView2.beginIndex);
                 } else {
@@ -245,7 +245,7 @@ public class MultilineTextField {
 
                 return true;
             case 263:
-                if (event.hasControlDown()) {
+                if (event.hasControlDownWithQuirk()) {
                     MultilineTextField.StringView stringView = this.getPreviousWord();
                     this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex);
                 } else {
@@ -254,13 +254,13 @@ public class MultilineTextField {
 
                 return true;
             case 264:
-                if (!event.hasControlDown()) {
+                if (!event.hasControlDownWithQuirk()) {
                     this.seekCursorLine(1);
                 }
 
                 return true;
             case 265:
-                if (!event.hasControlDown()) {
+                if (!event.hasControlDownWithQuirk()) {
                     this.seekCursorLine(-1);
                 }
 
@@ -272,7 +272,7 @@ public class MultilineTextField {
                 this.seekCursor(Whence.END, 0);
                 return true;
             case 268:
-                if (event.hasControlDown()) {
+                if (event.hasControlDownWithQuirk()) {
                     this.seekCursor(Whence.ABSOLUTE, 0);
                 } else {
                     this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().beginIndex);
@@ -280,7 +280,7 @@ public class MultilineTextField {
 
                 return true;
             case 269:
-                if (event.hasControlDown()) {
+                if (event.hasControlDownWithQuirk()) {
                     this.seekCursor(Whence.END, 0);
                 } else {
                     this.seekCursor(Whence.ABSOLUTE, this.getCursorLineView().endIndex);

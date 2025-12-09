@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import javax.annotation.Nullable;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.util.ClassTreeIdRegistry;
 import org.apache.commons.lang3.ObjectUtils;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -94,8 +94,7 @@ public class SynchedEntityData {
     /**
      * Gets all data entries which have changed since the last check and clears their dirty flag.
      */
-    @Nullable
-    public List<SynchedEntityData.DataValue<?>> packDirty() {
+    public @Nullable List<SynchedEntityData.DataValue<?>> packDirty() {
         if (!this.isDirty) {
             return null;
         }
@@ -113,8 +112,7 @@ public class SynchedEntityData {
         return list;
     }
 
-    @Nullable
-    public List<SynchedEntityData.DataValue<?>> getNonDefaultValues() {
+    public @Nullable List<SynchedEntityData.DataValue<?>> getNonDefaultValues() {
         List<SynchedEntityData.DataValue<?>> list = null;
 
         for (SynchedEntityData.DataItem<?> dataItem : this.itemsById) {
@@ -164,7 +162,7 @@ public class SynchedEntityData {
 
     public static class Builder {
         private final SyncedDataHolder entity;
-        private final SynchedEntityData.DataItem<?>[] itemsById;
+        private final SynchedEntityData.@Nullable DataItem<?>[] itemsById;
 
         public Builder(SyncedDataHolder entity) {
             this.entity = entity;
