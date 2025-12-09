@@ -88,7 +88,7 @@ public class ConnectScreen extends Screen {
                 connectScreen.setStatus(Text.translatable("connect.transferring"));
             }
 
-            client.method_76797(false);
+            client.disconnectWithProgressScreen(false);
             client.loadBlockList();
             client.ensureAbuseReportContext(ReporterEnvironment.ofThirdPartyServer(info.address));
             client.getQuickPlayLogger().setWorld(QuickPlayLogger.WorldType.MULTIPLAYER, info.address, info.name);

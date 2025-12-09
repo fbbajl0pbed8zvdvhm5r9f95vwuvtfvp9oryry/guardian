@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.util.ClosableFactory;
-import net.minecraft.client.util.ObjectAllocator;
+import net.minecraft.client.util.memory.ObjectAllocator;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)

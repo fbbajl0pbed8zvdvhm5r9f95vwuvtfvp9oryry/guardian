@@ -11,7 +11,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -69,7 +69,7 @@ public class WindChargeEntity extends AbstractWindChargeEntity {
                 World.ExplosionSourceType.TRIGGER,
                 ParticleTypes.GUST_EMITTER_SMALL,
                 ParticleTypes.GUST_EMITTER_LARGE,
-                Pool.empty(),
+                WeightedPool.empty(),
                 SoundEvents.ENTITY_WIND_CHARGE_WIND_BURST
             );
     }

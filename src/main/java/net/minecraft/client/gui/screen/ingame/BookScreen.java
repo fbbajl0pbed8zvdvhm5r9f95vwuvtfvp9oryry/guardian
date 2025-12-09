@@ -40,7 +40,7 @@ public class BookScreen extends Screen {
     private static final int field_52807 = 256;
     private static final int field_52808 = 256;
     private static final Text TITLE_TEXT = Text.translatable("book.view.title");
-    private static final Style field_63908 = Style.EMPTY.withoutShadow().withColor(Colors.BLACK);
+    private static final Style STYLE = Style.EMPTY.withoutShadow().withColor(Colors.BLACK);
     public static final BookScreen.Contents EMPTY_PROVIDER = new BookScreen.Contents(List.of());
     public static final Identifier BOOK_TEXTURE = Identifier.ofVanilla("textures/gui/book.png");
     protected static final int MAX_TEXT_WIDTH = 114;
@@ -109,18 +109,18 @@ public class BookScreen extends Screen {
     }
 
     private Text getPageIndicatorText() {
-        return Text.translatable("book.pageIndicator", this.pageIndex + 1, Math.max(this.getPageCount(), 1)).fillStyle(field_63908);
+        return Text.translatable("book.pageIndicator", this.pageIndex + 1, Math.max(this.getPageCount(), 1)).fillStyle(STYLE);
     }
 
     protected void addCloseButton() {
         this.addDrawableChild(
-            ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).position((this.width - 200) / 2, this.method_75832()).width(200).build()
+            ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).position((this.width - 200) / 2, this.getCloseButtonY()).width(200).build()
         );
     }
 
     protected void addPageButtons() {
-        int i = this.method_75833();
-        int j = this.method_75834();
+        int i = this.getLeft();
+        int j = this.getTop();
         this.nextPageButton = this.addDrawableChild(new PageTurnWidget(i + 116, j + 157, true, button -> this.goToNextPage(), this.pageTurnSound));
         this.previousPageButton = this.addDrawableChild(new PageTurnWidget(i + 43, j + 157, false, button -> this.goToPreviousPage(), this.pageTurnSound));
         this.updatePageButtons();
@@ -173,20 +173,20 @@ public class BookScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.method_75835(context.getTextConsumer(DrawContext.HoverType.TOOLTIP_AND_CURSOR), false);
+        this.render(context.getTextConsumer(DrawContext.HoverType.TOOLTIP_AND_CURSOR), false);
     }
 
-    private void method_75835(DrawnTextConsumer drawer, boolean bl) {
+    private void render(DrawnTextConsumer drawer, boolean click) {
         if (this.cachedPageIndex != this.pageIndex) {
-            StringVisitable stringVisitable = Texts.withStyle(this.contents.getPage(this.pageIndex), field_63908);
+            StringVisitable stringVisitable = Texts.withStyle(this.contents.getPage(this.pageIndex), STYLE);
             this.cachedPage = this.textRenderer.wrapLines(stringVisitable, 114);
             this.pageIndexText = this.getPageIndicatorText();
             this.cachedPageIndex = this.pageIndex;
         }
 
-        int i = this.method_75833();
-        int j = this.method_75834();
-        if (!bl) {
+        int i = this.getLeft();
+        int j = this.getTop();
+        if (!click) {
             drawer.text(Alignment.RIGHT, i + 148, j + 16, this.pageIndexText);
         }
 
@@ -201,26 +201,26 @@ public class BookScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.renderBackground(context, mouseX, mouseY, deltaTicks);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, this.method_75833(), this.method_75834(), 0.0F, 0.0F, 192, 192, 256, 256);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, this.getLeft(), this.getTop(), 0.0F, 0.0F, 192, 192, 256, 256);
     }
 
-    private int method_75833() {
+    private int getLeft() {
         return (this.width - 192) / 2;
     }
 
-    private int method_75834() {
+    private int getTop() {
         return 2;
     }
 
-    protected int method_75832() {
-        return this.method_75834() + 192 + 2;
+    protected int getCloseButtonY() {
+        return this.getTop() + 192 + 2;
     }
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         if (click.button() == 0) {
             DrawnTextConsumer.ClickHandler clickHandler = new DrawnTextConsumer.ClickHandler(this.textRenderer, (int)click.x(), (int)click.y());
-            this.method_75835(clickHandler, true);
+            this.render(clickHandler, true);
             Style style = clickHandler.getStyle();
             if (style != null && this.handleClickEvent(style.getClickEvent())) {
                 return true;

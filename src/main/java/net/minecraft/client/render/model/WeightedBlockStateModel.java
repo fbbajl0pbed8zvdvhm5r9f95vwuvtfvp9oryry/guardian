@@ -4,15 +4,15 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public class WeightedBlockStateModel implements BlockStateModel {
-    private final Pool<BlockStateModel> models;
+    private final WeightedPool<BlockStateModel> models;
     private final Sprite particleSprite;
 
-    public WeightedBlockStateModel(Pool<BlockStateModel> models) {
+    public WeightedBlockStateModel(WeightedPool<BlockStateModel> models) {
         this.models = models;
         BlockStateModel blockStateModel = models.getEntries().getFirst().value();
         this.particleSprite = blockStateModel.particleSprite();
@@ -29,7 +29,7 @@ public class WeightedBlockStateModel implements BlockStateModel {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(Pool<BlockStateModel.Unbaked> entries) implements BlockStateModel.Unbaked {
+    public record Unbaked(WeightedPool<BlockStateModel.Unbaked> entries) implements BlockStateModel.Unbaked {
         @Override
         public BlockStateModel bake(Baker baker) {
             return new WeightedBlockStateModel(this.entries.transform(model -> model.bake(baker)));

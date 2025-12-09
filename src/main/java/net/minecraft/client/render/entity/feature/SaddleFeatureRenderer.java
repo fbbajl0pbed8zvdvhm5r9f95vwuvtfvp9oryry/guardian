@@ -22,7 +22,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
     private final Function<S, ItemStack> saddleStackGetter;
     private final EM adultModel;
     private final @Nullable EM babyModel;
-    private final int field_61938;
+    private final int initialQueueOrder;
 
     public SaddleFeatureRenderer(
         FeatureRendererContext<S, RM> context,
@@ -31,7 +31,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         Function<S, ItemStack> saddleStackGetter,
         EM adultModel,
         @Nullable EM babyModel,
-        int i
+        int initialQueueOrder
     ) {
         super(context);
         this.equipmentRenderer = equipmentRenderer;
@@ -39,18 +39,18 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
         this.saddleStackGetter = saddleStackGetter;
         this.adultModel = adultModel;
         this.babyModel = babyModel;
-        this.field_61938 = i;
+        this.initialQueueOrder = initialQueueOrder;
     }
 
     public SaddleFeatureRenderer(
         FeatureRendererContext<S, RM> context,
         EquipmentRenderer equipmentRenderer,
         EquipmentModel.LayerType layerType,
-        Function<S, ItemStack> function,
-        EM entityModel,
-        @Nullable EM entityModel2
+        Function<S, ItemStack> saddleStackGetter,
+        EM adultModel,
+        @Nullable EM babyModel
     ) {
-        this(context, equipmentRenderer, layerType, function, entityModel, entityModel2, 0);
+        this(context, equipmentRenderer, layerType, saddleStackGetter, adultModel, babyModel, 0);
     }
 
     public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
@@ -70,7 +70,7 @@ public class SaddleFeatureRenderer<S extends LivingEntityRenderState, RM extends
                     i,
                     null,
                     livingEntityRenderState.outlineColor,
-                    this.field_61938
+                    this.initialQueueOrder
                 );
         }
     }

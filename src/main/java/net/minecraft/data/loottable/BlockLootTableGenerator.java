@@ -720,8 +720,8 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
             : dropsNothing();
     }
 
-    protected static LootTable.Builder candleCakeDrops(Block candleCake) {
-        return LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(candleCake)));
+    protected static LootTable.Builder candleCakeDrops(Block candle) {
+        return LootTable.builder().pool(LootPool.builder().rolls(ConstantLootNumberProvider.create(1.0F)).with(ItemEntry.builder(candle)));
     }
 
     public static LootTable.Builder dropsNothing() {

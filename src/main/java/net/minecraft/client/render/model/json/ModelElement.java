@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_789$class_12353;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.Direction;
 import org.joml.Vector3f;
@@ -22,39 +21,39 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record ModelElement(
-    Vector3fc from, Vector3fc to, Map<Direction, ModelElementFace> faces, @Nullable ModelRotation rotation, boolean shade, int lightEmission
+    Vector3fc from, Vector3fc to, Map<Direction, ModelElementFace> faces, @Nullable ModelElementRotation rotation, boolean shade, int lightEmission
 ) {
     private static final boolean field_32785 = false;
     private static final float field_32786 = -16.0F;
     private static final float field_32787 = 32.0F;
 
-    public ModelElement(Vector3fc vector3fc, Vector3fc vector3fc2, Map<Direction, ModelElementFace> faces) {
-        this(vector3fc, vector3fc2, faces, null, true, 0);
+    public ModelElement(Vector3fc from, Vector3fc to, Map<Direction, ModelElementFace> faces) {
+        this(from, to, faces, null, true, 0);
     }
 
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<ModelElement> {
         private static final boolean DEFAULT_SHADE = true;
         private static final int field_53160 = 0;
-        private static final String field_64573 = "shade";
-        private static final String field_64574 = "light_emission";
-        private static final String field_64575 = "rotation";
-        private static final String field_64576 = "origin";
-        private static final String field_64577 = "angle";
-        private static final String field_64578 = "x";
-        private static final String field_64579 = "y";
-        private static final String field_64580 = "z";
-        private static final String field_64581 = "axis";
-        private static final String field_64582 = "rescale";
-        private static final String field_64583 = "faces";
-        private static final String field_64584 = "to";
-        private static final String field_64585 = "from";
+        private static final String SHADE_KEY = "shade";
+        private static final String LIGHT_EMISSION_KEY = "light_emission";
+        private static final String ROTATION_KEY = "rotation";
+        private static final String ORIGIN_KEY = "origin";
+        private static final String ANGLE_KEY = "angle";
+        private static final String X_KEY = "x";
+        private static final String Y_KEY = "y";
+        private static final String Z_KEY = "z";
+        private static final String AXIS_KEY = "axis";
+        private static final String RESCALE_KEY = "rescale";
+        private static final String FACES_KEY = "faces";
+        private static final String TO_KEY = "to";
+        private static final String FROM_KEY = "from";
 
         public ModelElement deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
-            Vector3f vector3f = method_76650(jsonObject, "from");
-            Vector3f vector3f2 = method_76650(jsonObject, "to");
-            ModelRotation modelRotation = this.deserializeRotation(jsonObject);
+            Vector3f vector3f = deserializeFromTo(jsonObject, "from");
+            Vector3f vector3f2 = deserializeFromTo(jsonObject, "to");
+            ModelElementRotation modelElementRotation = this.deserializeRotation(jsonObject);
             Map<Direction, ModelElementFace> map = this.deserializeFacesValidating(jsonDeserializationContext, jsonObject);
             if (jsonObject.has("shade") && !JsonHelper.hasBoolean(jsonObject, "shade")) {
                 throw new JsonParseException("Expected 'shade' to be a Boolean");
@@ -73,10 +72,10 @@ public record ModelElement(
                 }
             }
 
-            return new ModelElement(vector3f, vector3f2, map, modelRotation, bl, i);
+            return new ModelElement(vector3f, vector3f2, map, modelElementRotation, bl, i);
         }
 
-        private @Nullable ModelRotation deserializeRotation(JsonObject object) {
+        private @Nullable ModelElementRotation deserializeRotation(JsonObject object) {
             if (!object.has("rotation")) {
                 return null;
             }
@@ -84,7 +83,7 @@ public record ModelElement(
             JsonObject jsonObject = JsonHelper.getObject(object, "rotation");
             Vector3f vector3f = deserializeVec3f(jsonObject, "origin");
             vector3f.mul(0.0625F);
-            class_789$class_12353 lvt4;
+            ModelElementRotation.RotationValue rotationValue2;
             if (!jsonObject.has("axis") && !jsonObject.has("angle")) {
                 if (!jsonObject.has("x") && !jsonObject.has("y") && !jsonObject.has("z")) {
                     throw new JsonParseException("Missing rotation value, expected either 'axis' and 'angle' or 'x', 'y' and 'z'");
@@ -93,15 +92,15 @@ public record ModelElement(
                 float g = JsonHelper.getFloat(jsonObject, "x", 0.0F);
                 float h = JsonHelper.getFloat(jsonObject, "y", 0.0F);
                 float i = JsonHelper.getFloat(jsonObject, "z", 0.0F);
-                lvt4 = new ModelRotation.class_12352(g, h, i);
+                rotationValue2 = new ModelElementRotation.OfEuler(g, h, i);
             } else {
                 Direction.Axis axis = this.deserializeAxis(jsonObject);
                 float f = JsonHelper.getFloat(jsonObject, "angle");
-                lvt4 = new ModelRotation.class_12354(axis, f);
+                rotationValue2 = new ModelElementRotation.OfAxisAngle(axis, f);
             }
 
             boolean bl = JsonHelper.getBoolean(jsonObject, "rescale", false);
-            return new ModelRotation(vector3f, lvt4, bl);
+            return new ModelElementRotation(vector3f, rotationValue2, bl);
         }
 
         private Direction.Axis deserializeAxis(JsonObject object) {
@@ -144,8 +143,8 @@ public record ModelElement(
             }
         }
 
-        private static Vector3f method_76650(JsonObject jsonObject, String string) {
-            Vector3f vector3f = deserializeVec3f(jsonObject, string);
+        private static Vector3f deserializeFromTo(JsonObject json, String key) {
+            Vector3f vector3f = deserializeVec3f(json, key);
             if (!(vector3f.x() < -16.0F)
                 && !(vector3f.y() < -16.0F)
                 && !(vector3f.z() < -16.0F)
@@ -154,20 +153,20 @@ public record ModelElement(
                 && !(vector3f.z() > 32.0F)) {
                 return vector3f;
             } else {
-                throw new JsonParseException("'" + string + "' specifier exceeds the allowed boundaries: " + vector3f);
+                throw new JsonParseException("'" + key + "' specifier exceeds the allowed boundaries: " + vector3f);
             }
         }
 
-        private static Vector3f deserializeVec3f(JsonObject jsonObject, String string) {
-            JsonArray jsonArray = JsonHelper.getArray(jsonObject, string);
+        private static Vector3f deserializeVec3f(JsonObject json, String key) {
+            JsonArray jsonArray = JsonHelper.getArray(json, key);
             if (jsonArray.size() != 3) {
-                throw new JsonParseException("Expected 3 " + string + " values, found: " + jsonArray.size());
+                throw new JsonParseException("Expected 3 " + key + " values, found: " + jsonArray.size());
             }
 
             float[] fs = new float[3];
 
             for (int i = 0; i < fs.length; i++) {
-                fs[i] = JsonHelper.asFloat(jsonArray.get(i), string + "[" + i + "]");
+                fs[i] = JsonHelper.asFloat(jsonArray.get(i), key + "[" + i + "]");
             }
 
             return new Vector3f(fs[0], fs[1], fs[2]);

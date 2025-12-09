@@ -2,20 +2,22 @@ package net.minecraft.util.math.intprovider;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.collection.Pool;
 import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 
 public class WeightedListIntProvider extends IntProvider {
     public static final MapCodec<WeightedListIntProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Pool.createNonEmptyCodec(IntProvider.VALUE_CODEC).fieldOf("distribution").forGetter(provider -> provider.weightedList))
+        instance -> instance.group(
+                WeightedPool.createNonEmptyCodec(IntProvider.VALUE_CODEC).fieldOf("distribution").forGetter(provider -> provider.weightedList)
+            )
             .apply(instance, WeightedListIntProvider::new)
     );
-    private final Pool<IntProvider> weightedList;
+    private final WeightedPool<IntProvider> weightedList;
     private final int min;
     private final int max;
 
-    public WeightedListIntProvider(Pool<IntProvider> weightedList) {
+    public WeightedListIntProvider(WeightedPool<IntProvider> weightedList) {
         this.weightedList = weightedList;
         int i = Integer.MAX_VALUE;
         int j = Integer.MIN_VALUE;

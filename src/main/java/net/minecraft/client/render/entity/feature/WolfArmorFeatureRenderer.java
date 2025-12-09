@@ -67,26 +67,12 @@ public class WolfArmorFeatureRenderer extends FeatureRenderer<WolfEntityRenderSt
     }
 
     private void renderCracks(
-        MatrixStack matrices,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int light,
-        ItemStack stack,
-        Model<WolfEntityRenderState> model,
-        WolfEntityRenderState wolfEntityRenderState
+        MatrixStack matrices, OrderedRenderCommandQueue queue, int light, ItemStack stack, Model<WolfEntityRenderState> model, WolfEntityRenderState state
     ) {
         Cracks.CrackLevel crackLevel = Cracks.WOLF_ARMOR.getCrackLevel(stack);
         if (crackLevel != Cracks.CrackLevel.NONE) {
             Identifier identifier = CRACK_TEXTURES.get(crackLevel);
-            orderedRenderCommandQueue.submitModel(
-                model,
-                wolfEntityRenderState,
-                matrices,
-                RenderLayers.armorTranslucent(identifier),
-                light,
-                OverlayTexture.DEFAULT_UV,
-                wolfEntityRenderState.outlineColor,
-                null
-            );
+            queue.submitModel(model, state, matrices, RenderLayers.armorTranslucent(identifier), light, OverlayTexture.DEFAULT_UV, state.outlineColor, null);
         }
     }
 }

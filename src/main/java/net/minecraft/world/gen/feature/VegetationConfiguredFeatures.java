@@ -17,7 +17,7 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Range;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -191,7 +191,9 @@ public class VegetationConfiguredFeatures {
             PATCH_TAIGA_GRASS,
             Feature.RANDOM_PATCH,
             createRandomPatchFeatureConfig(
-                new WeightedBlockStateProvider(Pool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 1).add(Blocks.FERN.getDefaultState(), 4)),
+                new WeightedBlockStateProvider(
+                    WeightedPool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 1).add(Blocks.FERN.getDefaultState(), 4)
+                ),
                 32
             )
         );
@@ -226,7 +228,7 @@ public class VegetationConfiguredFeatures {
                     Feature.SIMPLE_BLOCK,
                     new SimpleBlockFeatureConfig(
                         new WeightedBlockStateProvider(
-                            Pool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 3).add(Blocks.FERN.getDefaultState(), 1)
+                            WeightedPool.<BlockState>builder().add(Blocks.SHORT_GRASS.getDefaultState(), 3).add(Blocks.FERN.getDefaultState(), 1)
                         )
                     ),
                     BlockPredicate.bothOf(BlockPredicate.IS_AIR, BlockPredicate.not(BlockPredicate.matchingBlocks(Direction.DOWN.getVector(), Blocks.PODZOL)))
@@ -248,7 +250,7 @@ public class VegetationConfiguredFeatures {
             Feature.RANDOM_PATCH,
             createRandomPatchFeatureConfig(
                 new WeightedBlockStateProvider(
-                    Pool.<BlockState>builder().add(Blocks.SHORT_DRY_GRASS.getDefaultState(), 1).add(Blocks.TALL_DRY_GRASS.getDefaultState(), 1)
+                    WeightedPool.<BlockState>builder().add(Blocks.SHORT_DRY_GRASS.getDefaultState(), 1).add(Blocks.TALL_DRY_GRASS.getDefaultState(), 1)
                 ),
                 64
             )
@@ -311,7 +313,7 @@ public class VegetationConfiguredFeatures {
                             BlockColumnFeatureConfig.createLayer(BiasedToBottomIntProvider.create(1, 3), BlockStateProvider.of(Blocks.CACTUS)),
                             BlockColumnFeatureConfig.createLayer(
                                 new WeightedListIntProvider(
-                                    Pool.<IntProvider>builder().add(ConstantIntProvider.create(0), 3).add(ConstantIntProvider.create(1), 1).build()
+                                    WeightedPool.<IntProvider>builder().add(ConstantIntProvider.create(0), 3).add(ConstantIntProvider.create(1), 1).build()
                                 ),
                                 BlockStateProvider.of(Blocks.CACTUS_FLOWER)
                             )
@@ -354,7 +356,9 @@ public class VegetationConfiguredFeatures {
             FLOWER_DEFAULT,
             Feature.FLOWER,
             createRandomPatchFeatureConfig(
-                new WeightedBlockStateProvider(Pool.<BlockState>builder().add(Blocks.POPPY.getDefaultState(), 2).add(Blocks.DANDELION.getDefaultState(), 1)),
+                new WeightedBlockStateProvider(
+                    WeightedPool.<BlockState>builder().add(Blocks.POPPY.getDefaultState(), 2).add(Blocks.DANDELION.getDefaultState(), 1)
+                ),
                 64
             )
         );
@@ -578,7 +582,7 @@ public class VegetationConfiguredFeatures {
             Feature.SIMPLE_BLOCK,
             new SimpleBlockFeatureConfig(
                 new WeightedBlockStateProvider(
-                    Pool.<BlockState>builder()
+                    WeightedPool.<BlockState>builder()
                         .add(Blocks.PALE_MOSS_CARPET.getDefaultState(), 25)
                         .add(Blocks.SHORT_GRASS.getDefaultState(), 25)
                         .add(Blocks.TALL_GRASS.getDefaultState(), 10)
@@ -813,16 +817,18 @@ public class VegetationConfiguredFeatures {
         );
     }
 
-    private static Pool.Builder<BlockState> flowerbed(Block flowerbed) {
+    private static WeightedPool.Builder<BlockState> flowerbed(Block flowerbed) {
         return segmentedBlock(flowerbed, 1, 4, FlowerbedBlock.FLOWER_AMOUNT, FlowerbedBlock.HORIZONTAL_FACING);
     }
 
-    public static Pool.Builder<BlockState> leafLitter(int min, int max) {
+    public static WeightedPool.Builder<BlockState> leafLitter(int min, int max) {
         return segmentedBlock(Blocks.LEAF_LITTER, min, max, LeafLitterBlock.SEGMENT_AMOUNT, LeafLitterBlock.HORIZONTAL_FACING);
     }
 
-    private static Pool.Builder<BlockState> segmentedBlock(Block block, int min, int max, IntProperty amountProperty, EnumProperty<Direction> facingProperty) {
-        Pool.Builder<BlockState> builder = Pool.builder();
+    private static WeightedPool.Builder<BlockState> segmentedBlock(
+        Block block, int min, int max, IntProperty amountProperty, EnumProperty<Direction> facingProperty
+    ) {
+        WeightedPool.Builder<BlockState> builder = WeightedPool.builder();
 
         for (int i = min; i <= max; i++) {
             for (Direction direction : Direction.Type.HORIZONTAL) {

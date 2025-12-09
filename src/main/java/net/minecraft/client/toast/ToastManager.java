@@ -67,7 +67,7 @@ public class ToastManager {
                 this.occupiedSpaces.set(j, j + i);
                 SoundEvent soundEvent = toast.getSoundEvent();
                 if (soundEvent != null && this.queuedToastSounds.add(soundEvent)) {
-                    this.client.getSoundManager().play(PositionedSoundInstance.master(soundEvent, 1.0F, 1.0F));
+                    this.client.getSoundManager().play(PositionedSoundInstance.ui(soundEvent, 1.0F, 1.0F));
                 }
 
                 return true;

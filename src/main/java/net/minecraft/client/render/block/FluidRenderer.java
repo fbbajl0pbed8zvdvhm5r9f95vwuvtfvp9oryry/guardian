@@ -33,9 +33,9 @@ public class FluidRenderer {
     private final Sprite waterOverlaySprite;
 
     public FluidRenderer(SpriteHolder spriteHolder) {
-        this.field_64568 = spriteHolder.getSprite(ModelBaker.field_64594);
+        this.field_64568 = spriteHolder.getSprite(ModelBaker.LAVA_STILL);
         this.field_64569 = spriteHolder.getSprite(ModelBaker.LAVA_FLOW);
-        this.field_64570 = spriteHolder.getSprite(ModelBaker.field_64595);
+        this.field_64570 = spriteHolder.getSprite(ModelBaker.WATER_STILL);
         this.field_64571 = spriteHolder.getSprite(ModelBaker.WATER_FLOW);
         this.waterOverlaySprite = spriteHolder.getSprite(ModelBaker.WATER_OVERLAY);
     }

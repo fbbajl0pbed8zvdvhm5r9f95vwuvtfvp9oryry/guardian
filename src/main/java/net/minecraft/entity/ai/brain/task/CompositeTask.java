@@ -12,14 +12,14 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.collection.WeightedList;
+import net.minecraft.util.collection.ShufflingList;
 
 public class CompositeTask<E extends LivingEntity> implements Task<E> {
     private final Map<MemoryModuleType<?>, MemoryModuleState> requiredMemoryState;
     private final Set<MemoryModuleType<?>> memoriesToForgetWhenStopped;
     private final CompositeTask.Order order;
     private final CompositeTask.RunMode runMode;
-    private final WeightedList<Task<? super E>> tasks = new WeightedList<>();
+    private final ShufflingList<Task<? super E>> tasks = new ShufflingList<>();
     private MultiTickTask.Status status = MultiTickTask.Status.STOPPED;
 
     public CompositeTask(
@@ -93,15 +93,15 @@ public class CompositeTask<E extends LivingEntity> implements Task<E> {
 
     public enum Order {
         ORDERED(list -> {}),
-        SHUFFLED(WeightedList::shuffle);
+        SHUFFLED(ShufflingList::shuffle);
 
-        private final Consumer<WeightedList<?>> listModifier;
+        private final Consumer<ShufflingList<?>> listModifier;
 
-        Order(final Consumer<WeightedList<?>> listModifier) {
+        Order(final Consumer<ShufflingList<?>> listModifier) {
             this.listModifier = listModifier;
         }
 
-        public void apply(WeightedList<?> list) {
+        public void apply(ShufflingList<?> list) {
             this.listModifier.accept(list);
         }
     }

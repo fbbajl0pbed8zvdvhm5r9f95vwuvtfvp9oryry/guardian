@@ -101,7 +101,7 @@ public enum GraphicsMode implements StringIdentifiable {
                 this.applyOption(gameOptionsScreen, client.options.getImprovedTransparency(), Util.getOperatingSystem() != Util.OperatingSystem.OSX);
                 this.applyOption(gameOptionsScreen, client.options.getWeatherRadius(), 10);
                 this.applyOption(gameOptionsScreen, client.options.getMaxAnisotropy(), 2);
-                if (GpuDeviceInfo.get(gpuDevice).method_76745()) {
+                if (GpuDeviceInfo.get(gpuDevice).shouldUseRgssOnFabulous()) {
                     this.applyOption(gameOptionsScreen, client.options.getTextureFiltering(), TextureFilteringMode.RGSS);
                 } else {
                     this.applyOption(gameOptionsScreen, client.options.getTextureFiltering(), TextureFilteringMode.ANISOTROPIC);

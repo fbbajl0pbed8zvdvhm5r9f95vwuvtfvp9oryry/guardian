@@ -1154,7 +1154,7 @@ public abstract class Entity implements DataTracked, DebugTrackable, Nameable, H
         this.queuedCollisionChecks.clear();
     }
 
-    public boolean method_76798() {
+    public boolean isMovingHorizontally() {
         return Math.abs(this.movement.horizontalLength()) > 1.0E-5F;
     }
 

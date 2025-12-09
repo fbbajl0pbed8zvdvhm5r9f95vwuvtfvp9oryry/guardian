@@ -23,15 +23,15 @@ public class PiglinEntityRenderer extends BipedEntityRenderer<AbstractPiglinEnti
         EntityRendererFactory.Context ctx,
         EntityModelLayer mainLayer,
         EntityModelLayer babyMainLayer,
-        EquipmentModelData<EntityModelLayer> equipmentModelData,
-        EquipmentModelData<EntityModelLayer> equipmentModelData2
+        EquipmentModelData<EntityModelLayer> adultModel,
+        EquipmentModelData<EntityModelLayer> babyModel
     ) {
         super(ctx, new PiglinEntityModel(ctx.getPart(mainLayer)), new PiglinEntityModel(ctx.getPart(babyMainLayer)), 0.5F, HEAD_TRANSFORMATION);
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,
-                EquipmentModelData.mapToEntityModel(equipmentModelData, ctx.getEntityModels(), PiglinEntityModel::new),
-                EquipmentModelData.mapToEntityModel(equipmentModelData2, ctx.getEntityModels(), PiglinEntityModel::new),
+                EquipmentModelData.mapToEntityModel(adultModel, ctx.getEntityModels(), PiglinEntityModel::new),
+                EquipmentModelData.mapToEntityModel(babyModel, ctx.getEntityModels(), PiglinEntityModel::new),
                 ctx.getEquipmentRenderer()
             )
         );

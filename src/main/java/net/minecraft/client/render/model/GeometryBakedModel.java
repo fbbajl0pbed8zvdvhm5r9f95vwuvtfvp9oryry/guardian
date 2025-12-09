@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public record GeometryBakedModel(BakedGeometry quads, boolean useAmbientOcclusion, Sprite particleSprite) implements BlockModelPart {
-    private static final Logger field_64586 = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     public static BlockModelPart create(Baker baker, Identifier id, ModelBakeSettings bakeSettings) {
         BakedSimpleModel bakedSimpleModel = baker.getModel(id);
@@ -37,8 +37,8 @@ public record GeometryBakedModel(BakedGeometry quads, boolean useAmbientOcclusio
         }
 
         if (multimap != null) {
-            field_64586.warn("Rejecting block model {}, since it contains sprites from outside of supported atlas: {}", id, multimap);
-            return baker.method_76673();
+            LOGGER.warn("Rejecting block model {}, since it contains sprites from outside of supported atlas: {}", id, multimap);
+            return baker.getBlockPart();
         } else {
             return new GeometryBakedModel(bakedGeometry, bl, sprite);
         }

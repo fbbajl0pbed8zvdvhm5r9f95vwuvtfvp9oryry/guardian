@@ -4,7 +4,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.world.gen.stateprovider.BlockStateProvider;
 import net.minecraft.world.gen.stateprovider.PillarBlockStateProvider;
 import net.minecraft.world.gen.stateprovider.WeightedBlockStateProvider;
@@ -27,7 +27,9 @@ public class PileConfiguredFeatures {
             PILE_ICE,
             Feature.BLOCK_PILE,
             new BlockPileFeatureConfig(
-                new WeightedBlockStateProvider(Pool.<BlockState>builder().add(Blocks.BLUE_ICE.getDefaultState(), 1).add(Blocks.PACKED_ICE.getDefaultState(), 5))
+                new WeightedBlockStateProvider(
+                    WeightedPool.<BlockState>builder().add(Blocks.BLUE_ICE.getDefaultState(), 1).add(Blocks.PACKED_ICE.getDefaultState(), 5)
+                )
             )
         );
         ConfiguredFeatures.register(
@@ -36,7 +38,7 @@ public class PileConfiguredFeatures {
             Feature.BLOCK_PILE,
             new BlockPileFeatureConfig(
                 new WeightedBlockStateProvider(
-                    Pool.<BlockState>builder().add(Blocks.PUMPKIN.getDefaultState(), 19).add(Blocks.JACK_O_LANTERN.getDefaultState(), 1)
+                    WeightedPool.<BlockState>builder().add(Blocks.PUMPKIN.getDefaultState(), 19).add(Blocks.JACK_O_LANTERN.getDefaultState(), 1)
                 )
             )
         );

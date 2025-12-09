@@ -55,15 +55,17 @@ public interface CollisionView extends BlockView {
     }
 
     default boolean isSpaceEmpty(@Nullable Entity entity, Box box, boolean checkFluid) {
-        return this.method_76791(entity, box, checkFluid) && this.method_76792(entity, box) && this.method_76793(entity, box);
+        return this.isBlockSpaceEmpty(entity, box, checkFluid)
+            && this.doesNotCollideWithEntities(entity, box)
+            && this.doesNotCollideWithWorldBorder(entity, box);
     }
 
     default boolean isBlockSpaceEmpty(@Nullable Entity entity, Box box) {
-        return this.method_76791(entity, box, false);
+        return this.isBlockSpaceEmpty(entity, box, false);
     }
 
-    default boolean method_76791(@Nullable Entity entity, Box box, boolean bl) {
-        for (VoxelShape voxelShape : bl ? this.getBlockOrFluidCollisions(entity, box) : this.getBlockCollisions(entity, box)) {
+    default boolean isBlockSpaceEmpty(@Nullable Entity entity, Box box, boolean blockOrFluid) {
+        for (VoxelShape voxelShape : blockOrFluid ? this.getBlockOrFluidCollisions(entity, box) : this.getBlockCollisions(entity, box)) {
             if (!voxelShape.isEmpty()) {
                 return false;
             }
@@ -72,11 +74,11 @@ public interface CollisionView extends BlockView {
         return true;
     }
 
-    default boolean method_76792(@Nullable Entity entity, Box box) {
+    default boolean doesNotCollideWithEntities(@Nullable Entity entity, Box box) {
         return this.getEntityCollisions(entity, box).isEmpty();
     }
 
-    default boolean method_76793(@Nullable Entity entity, Box box) {
+    default boolean doesNotCollideWithWorldBorder(@Nullable Entity entity, Box box) {
         if (entity == null) {
             return true;
         }

@@ -22,8 +22,8 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 public record PlacedFeature(RegistryEntry<ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placementModifiers) {
     public static final Codec<PlacedFeature> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                ConfiguredFeature.REGISTRY_CODEC.fieldOf("feature").forGetter(placedFeature -> placedFeature.feature),
-                PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(placedFeature -> placedFeature.placementModifiers)
+                ConfiguredFeature.REGISTRY_CODEC.fieldOf("feature").forGetter(feature -> feature.feature),
+                PlacementModifier.CODEC.listOf().fieldOf("placement").forGetter(feature -> feature.placementModifiers)
             )
             .apply(instance, PlacedFeature::new)
     );

@@ -73,20 +73,20 @@ public class EntityRenderManager implements SynchronousResourceReloader {
         AtlasManager atlasManager,
         TextRenderer textRenderer,
         GameOptions gameOptions,
-        Supplier<LoadedEntityModels> supplier,
+        Supplier<LoadedEntityModels> entityModelsGetter,
         EquipmentModelLoader equipmentModelLoader,
-        PlayerSkinCache playerSkinCache
+        PlayerSkinCache skinCache
     ) {
         this.textureManager = textureManager;
         this.itemModelManager = itemModelManager;
         this.mapRenderer = mapRenderer;
         this.atlasManager = atlasManager;
-        this.skinCache = playerSkinCache;
+        this.skinCache = skinCache;
         this.heldItemRenderer = new HeldItemRenderer(client, this, itemModelManager);
         this.blockRenderManager = blockRenderManager;
         this.textRenderer = textRenderer;
         this.gameOptions = gameOptions;
-        this.entityModelsGetter = supplier;
+        this.entityModelsGetter = entityModelsGetter;
         this.equipmentModelLoader = equipmentModelLoader;
     }
 
@@ -151,43 +151,35 @@ public class EntityRenderManager implements SynchronousResourceReloader {
     }
 
     public <S extends EntityRenderState> void render(
-        S renderState,
-        CameraRenderState cameraRenderState,
-        double d,
-        double e,
-        double f,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue
+        S renderState, CameraRenderState cameraState, double offsetX, double offsetY, double offsetZ, MatrixStack matrices, OrderedRenderCommandQueue queue
     ) {
         EntityRenderer<?, ? super S> entityRenderer = this.getRenderer(renderState);
 
         try {
             Vec3d vec3d = entityRenderer.getPositionOffset(renderState);
-            double g = d + vec3d.getX();
-            double h = e + vec3d.getY();
-            double i = f + vec3d.getZ();
-            matrixStack.push();
-            matrixStack.translate(g, h, i);
-            entityRenderer.render(renderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
+            double d = offsetX + vec3d.getX();
+            double e = offsetY + vec3d.getY();
+            double f = offsetZ + vec3d.getZ();
+            matrices.push();
+            matrices.translate(d, e, f);
+            entityRenderer.render(renderState, matrices, queue, cameraState);
             if (renderState.onFire) {
-                orderedRenderCommandQueue.submitFire(
-                    matrixStack, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, cameraRenderState.orientation, new Quaternionf())
-                );
+                queue.submitFire(matrices, renderState, MathHelper.rotateAround(MathHelper.Y_AXIS, cameraState.orientation, new Quaternionf()));
             }
 
             if (renderState instanceof PlayerEntityRenderState) {
-                matrixStack.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
+                matrices.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
             }
 
             if (!renderState.shadowPieces.isEmpty()) {
-                orderedRenderCommandQueue.submitShadowPieces(matrixStack, renderState.shadowRadius, renderState.shadowPieces);
+                queue.submitShadowPieces(matrices, renderState.shadowRadius, renderState.shadowPieces);
             }
 
             if (!(renderState instanceof PlayerEntityRenderState)) {
-                matrixStack.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
+                matrices.translate(-vec3d.getX(), -vec3d.getY(), -vec3d.getZ());
             }
 
-            matrixStack.pop();
+            matrices.pop();
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Rendering entity in world");
             CrashReportSection crashReportSection = crashReport.addElement("EntityRenderState being rendered");

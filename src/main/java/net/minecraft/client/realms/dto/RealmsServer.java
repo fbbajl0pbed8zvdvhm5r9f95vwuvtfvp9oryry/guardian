@@ -235,7 +235,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
             .isEquals();
     }
 
-    public RealmsServer method_25067() {
+    public RealmsServer copy() {
         RealmsServer realmsServer = new RealmsServer();
         realmsServer.id = this.id;
         realmsServer.remoteSubscriptionId = this.remoteSubscriptionId;
@@ -244,7 +244,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         realmsServer.state = this.state;
         realmsServer.owner = this.owner;
         realmsServer.players = this.players;
-        realmsServer.emptySlots = this.emptySlots.stream().map(RealmsSlot::method_71181).toList();
+        realmsServer.emptySlots = this.emptySlots.stream().map(RealmsSlot::copy).toList();
         realmsServer.slots = this.cloneSlots(this.slots);
         realmsServer.expired = this.expired;
         realmsServer.expiredTrial = this.expiredTrial;
@@ -261,7 +261,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         realmsServer.parentWorldId = this.parentWorldId;
         realmsServer.activeVersion = this.activeVersion;
         realmsServer.compatibility = this.compatibility;
-        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.method_71188() : null;
+        realmsServer.regionSelectionPreference = this.regionSelectionPreference != null ? this.regionSelectionPreference.copy() : null;
         return realmsServer;
     }
 
@@ -269,7 +269,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         Map<Integer, RealmsSlot> map = Maps.newHashMap();
 
         for (Entry<Integer, RealmsSlot> entry : slots.entrySet()) {
-            map.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.method_25083(), entry.getValue().settings));
+            map.put(entry.getKey(), new RealmsSlot(entry.getKey(), entry.getValue().options.copy(), entry.getValue().settings));
         }
 
         return map;
@@ -352,15 +352,15 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
         INSPIRATION("inspiration"),
         UNKNOWN("unknown");
 
-        private static final String field_63823 = "mco.backup.entry.worldType.";
-        private final Text field_63824;
+        private static final String TRANSLATION_KEY_PREFIX = "mco.backup.entry.worldType.";
+        private final Text text;
 
-        WorldType(final String string) {
-            this.field_63824 = Text.translatable("mco.backup.entry.worldType." + string);
+        WorldType(final String id) {
+            this.text = Text.translatable("mco.backup.entry.worldType." + id);
         }
 
-        public Text method_75753() {
-            return this.field_63824;
+        public Text getText() {
+            return this.text;
         }
     }
 }

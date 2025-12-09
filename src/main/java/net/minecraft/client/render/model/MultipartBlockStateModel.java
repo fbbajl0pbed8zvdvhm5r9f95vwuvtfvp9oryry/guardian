@@ -143,8 +143,8 @@ public class MultipartBlockStateModel implements BlockStateModel {
 
     @Environment(EnvType.CLIENT)
     public record Selector<T>(Predicate<BlockState> condition, T model) {
-        public <S> MultipartBlockStateModel.Selector<S> build(S object) {
-            return new MultipartBlockStateModel.Selector<>(this.condition, object);
+        public <S> MultipartBlockStateModel.Selector<S> build(S model) {
+            return new MultipartBlockStateModel.Selector<>(this.condition, model);
         }
     }
 }

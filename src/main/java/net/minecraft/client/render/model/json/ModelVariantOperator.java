@@ -11,7 +11,7 @@ import net.minecraft.util.math.AxisRotation;
 public interface ModelVariantOperator extends UnaryOperator<ModelVariant> {
     ModelVariantOperator.Settings<AxisRotation> ROTATION_X = ModelVariant::withRotationX;
     ModelVariantOperator.Settings<AxisRotation> ROTATION_Y = ModelVariant::withRotationY;
-    ModelVariantOperator.Settings<AxisRotation> field_64587 = ModelVariant::method_76657;
+    ModelVariantOperator.Settings<AxisRotation> ROTATION_Z = ModelVariant::withRotationZ;
     ModelVariantOperator.Settings<Identifier> MODEL = ModelVariant::withModel;
     ModelVariantOperator.Settings<Boolean> UV_LOCK = ModelVariant::withUVLock;
 

@@ -33,11 +33,11 @@ public class DragonFireballEntityRenderer extends EntityRenderer<DragonFireballE
         matrices.push();
         matrices.scale(2.0F, 2.0F, 2.0F);
         matrices.multiply(cameraState.orientation);
-        queue.submitCustom(matrices, LAYER, (entry, vertexConsumer) -> {
-            produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 0, 0, 1);
-            produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 0, 1, 1);
-            produceVertex(vertexConsumer, entry, renderState.light, 1.0F, 1, 1, 0);
-            produceVertex(vertexConsumer, entry, renderState.light, 0.0F, 1, 0, 0);
+        queue.submitCustom(matrices, LAYER, (matricesEntry, vertexConsumer) -> {
+            produceVertex(vertexConsumer, matricesEntry, renderState.light, 0.0F, 0, 0, 1);
+            produceVertex(vertexConsumer, matricesEntry, renderState.light, 1.0F, 0, 1, 1);
+            produceVertex(vertexConsumer, matricesEntry, renderState.light, 1.0F, 1, 1, 0);
+            produceVertex(vertexConsumer, matricesEntry, renderState.light, 0.0F, 1, 0, 0);
         });
         matrices.pop();
         super.render(renderState, matrices, queue, cameraState);

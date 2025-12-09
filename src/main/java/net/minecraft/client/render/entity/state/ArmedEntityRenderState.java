@@ -35,7 +35,7 @@ public class ArmedEntityRenderState extends LivingEntityRenderState {
         return arm == Arm.RIGHT ? this.rightHandItem : this.leftHandItem;
     }
 
-    public float method_75468(Arm arm) {
+    public float getItemUseTime(Arm arm) {
         return 0.0F;
     }
 

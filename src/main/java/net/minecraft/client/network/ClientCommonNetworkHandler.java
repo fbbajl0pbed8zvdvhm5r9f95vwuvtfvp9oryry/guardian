@@ -354,7 +354,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     @Override
     public void onDisconnected(DisconnectionInfo info) {
         this.worldSession.onUnload();
-        this.client.method_76795(this.createDisconnectedScreen(info), this.transferring);
+        this.client.disconnect(this.createDisconnectedScreen(info), this.transferring);
         LOGGER.warn("Client disconnected with reason: {}", info.reason().getString());
     }
 

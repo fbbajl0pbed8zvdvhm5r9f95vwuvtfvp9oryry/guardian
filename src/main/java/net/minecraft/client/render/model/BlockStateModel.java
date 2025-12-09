@@ -13,8 +13,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.model.json.ModelVariant;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.util.collection.Pool;
 import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.random.Random;
 
@@ -74,8 +74,8 @@ public interface BlockStateModel {
         );
         Codec<WeightedBlockStateModel.Unbaked> WEIGHTED_CODEC = Codecs.nonEmptyList(WEIGHTED_VARIANT_CODEC.listOf())
             .flatComapMap(
-                list -> new WeightedBlockStateModel.Unbaked(
-                    Pool.of(Lists.transform((List<Weighted<ModelVariant>>)list, weighted -> weighted.transform(SimpleBlockStateModel.Unbaked::new)))
+                variants -> new WeightedBlockStateModel.Unbaked(
+                    WeightedPool.of(Lists.transform((List<Weighted<ModelVariant>>)variants, weighted -> weighted.transform(SimpleBlockStateModel.Unbaked::new)))
                 ),
                 unbaked -> {
                     List<Weighted<BlockStateModel.Unbaked>> list = unbaked.entries().getEntries();

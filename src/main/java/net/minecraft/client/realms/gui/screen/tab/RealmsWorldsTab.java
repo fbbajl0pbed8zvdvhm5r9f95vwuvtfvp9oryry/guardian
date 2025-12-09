@@ -55,7 +55,7 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
             ButtonWidget.builder(
                     Text.translatable("mco.configure.world.buttons.options"),
                     button -> client.setScreen(
-                        new RealmsSlotOptionsScreen(screen, server.slots.get(server.activeSlot).method_71181(), server.worldType, server.activeSlot)
+                        new RealmsSlotOptionsScreen(screen, server.slots.get(server.activeSlot).copy(), server.worldType, server.activeSlot)
                     )
                 )
                 .dimensions(0, 0, 150, 20)
@@ -64,7 +64,7 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
         this.backupButton = adder3.add(
             ButtonWidget.builder(
                     Text.translatable("mco.configure.world.backup"),
-                    button -> client.setScreen(new RealmsBackupScreen(screen, server.method_25067(), server.activeSlot))
+                    button -> client.setScreen(new RealmsBackupScreen(screen, server.copy(), server.activeSlot))
                 )
                 .dimensions(0, 0, 150, 20)
                 .build()
@@ -87,7 +87,7 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
             this.client
                 .setScreen(
                     RealmsCreateWorldScreen.resetWorld(
-                        this.screen, this.server.method_25067(), () -> this.client.execute(() -> this.client.setScreen(this.screen.getNewScreen()))
+                        this.screen, this.server.copy(), () -> this.client.execute(() -> this.client.setScreen(this.screen.getNewScreen()))
                     )
                 );
         }

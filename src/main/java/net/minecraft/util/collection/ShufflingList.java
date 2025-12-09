@@ -13,40 +13,40 @@ import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.util.math.random.Random;
 
-public class WeightedList<U> implements Iterable<U> {
-    protected final List<WeightedList.Entry<U>> entries;
+public class ShufflingList<U> implements Iterable<U> {
+    protected final List<ShufflingList.Entry<U>> entries;
     private final Random random = Random.create();
 
-    public WeightedList() {
+    public ShufflingList() {
         this.entries = Lists.newArrayList();
     }
 
-    private WeightedList(List<WeightedList.Entry<U>> list) {
+    private ShufflingList(List<ShufflingList.Entry<U>> list) {
         this.entries = Lists.newArrayList(list);
     }
 
-    public static <U> Codec<WeightedList<U>> createCodec(Codec<U> codec) {
-        return WeightedList.Entry.createCodec(codec).listOf().xmap(WeightedList::new, weightedList -> weightedList.entries);
+    public static <U> Codec<ShufflingList<U>> createCodec(Codec<U> codec) {
+        return ShufflingList.Entry.createCodec(codec).listOf().xmap(ShufflingList::new, weightedList -> weightedList.entries);
     }
 
-    public WeightedList<U> add(U data, int weight) {
-        this.entries.add(new WeightedList.Entry<>(data, weight));
+    public ShufflingList<U> add(U data, int weight) {
+        this.entries.add(new ShufflingList.Entry<>(data, weight));
         return this;
     }
 
-    public WeightedList<U> shuffle() {
+    public ShufflingList<U> shuffle() {
         this.entries.forEach(entry -> entry.setShuffledOrder(this.random.nextFloat()));
-        this.entries.sort(Comparator.comparingDouble(WeightedList.Entry::getShuffledOrder));
+        this.entries.sort(Comparator.comparingDouble(ShufflingList.Entry::getShuffledOrder));
         return this;
     }
 
     public Stream<U> stream() {
-        return this.entries.stream().map(WeightedList.Entry::getElement);
+        return this.entries.stream().map(ShufflingList.Entry::getElement);
     }
 
     @Override
     public Iterator<U> iterator() {
-        return Iterators.transform(this.entries.iterator(), WeightedList.Entry::getElement);
+        return Iterators.transform(this.entries.iterator(), ShufflingList.Entry::getElement);
     }
 
     @Override
@@ -85,18 +85,18 @@ public class WeightedList<U> implements Iterable<U> {
             return this.weight + ":" + this.data;
         }
 
-        public static <E> Codec<WeightedList.Entry<E>> createCodec(final Codec<E> codec) {
-            return new Codec<WeightedList.Entry<E>>() {
+        public static <E> Codec<ShufflingList.Entry<E>> createCodec(final Codec<E> codec) {
+            return new Codec<ShufflingList.Entry<E>>() {
                 @Override
-                public <T> DataResult<Pair<WeightedList.Entry<E>, T>> decode(DynamicOps<T> ops, T data) {
+                public <T> DataResult<Pair<ShufflingList.Entry<E>, T>> decode(DynamicOps<T> ops, T data) {
                     Dynamic<T> dynamic = new Dynamic<>(ops, data);
                     return dynamic.get("data")
                         .flatMap(codec::parse)
-                        .map(datax -> new WeightedList.Entry<>(datax, dynamic.get("weight").asInt(1)))
-                        .map(entry -> Pair.of((WeightedList.Entry<E>)entry, ops.empty()));
+                        .map(datax -> new ShufflingList.Entry<>(datax, dynamic.get("weight").asInt(1)))
+                        .map(entry -> Pair.of((ShufflingList.Entry<E>)entry, ops.empty()));
                 }
 
-                public <T> DataResult<T> encode(WeightedList.Entry<E> entry, DynamicOps<T> dynamicOps, T object) {
+                public <T> DataResult<T> encode(ShufflingList.Entry<E> entry, DynamicOps<T> dynamicOps, T object) {
                     return dynamicOps.mapBuilder()
                         .add("weight", dynamicOps.createInt(entry.weight))
                         .add("data", codec.encodeStart(dynamicOps, entry.data))

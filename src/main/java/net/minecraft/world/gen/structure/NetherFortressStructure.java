@@ -7,13 +7,13 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.structure.NetherFortressGenerator;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.StructurePiecesCollector;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.biome.SpawnSettings;
 
 public class NetherFortressStructure extends Structure {
-    public static final Pool<SpawnSettings.SpawnEntry> MONSTER_SPAWNS = Pool.<SpawnSettings.SpawnEntry>builder()
+    public static final WeightedPool<SpawnSettings.SpawnEntry> MONSTER_SPAWNS = WeightedPool.<SpawnSettings.SpawnEntry>builder()
         .add(new SpawnSettings.SpawnEntry(EntityType.BLAZE, 2, 3), 10)
         .add(new SpawnSettings.SpawnEntry(EntityType.ZOMBIFIED_PIGLIN, 4, 4), 5)
         .add(new SpawnSettings.SpawnEntry(EntityType.WITHER_SKELETON, 5, 5), 8)

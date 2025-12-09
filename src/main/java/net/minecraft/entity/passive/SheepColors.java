@@ -3,7 +3,7 @@ package net.minecraft.entity.passive;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.util.DyeColor;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.biome.Biome;
 
@@ -59,7 +59,7 @@ public class SheepColors {
         }
     }
 
-    private static SheepColors.ColorSelector createCombinedSelector(Pool<SheepColors.ColorSelector> pool) {
+    private static SheepColors.ColorSelector createCombinedSelector(WeightedPool<SheepColors.ColorSelector> pool) {
         if (pool.isEmpty()) {
             throw new IllegalArgumentException("List must be non-empty");
         } else {
@@ -71,8 +71,8 @@ public class SheepColors {
         return random -> color;
     }
 
-    private static Pool.Builder<SheepColors.ColorSelector> poolBuilder() {
-        return Pool.builder();
+    private static WeightedPool.Builder<SheepColors.ColorSelector> poolBuilder() {
+        return WeightedPool.builder();
     }
 
     @FunctionalInterface

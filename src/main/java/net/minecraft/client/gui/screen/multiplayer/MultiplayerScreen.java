@@ -27,9 +27,9 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class MultiplayerScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int field_41850 = 100;
-    private static final int field_41851 = 74;
-    private final ThreePartsLayoutWidget field_62178 = new ThreePartsLayoutWidget(this, 33, 60);
+    private static final int FIRST_ROW_BUTTON_WIDTH = 100;
+    private static final int SECOND_ROW_BUTTON_WIDTH = 74;
+    private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, 33, 60);
     private final MultiplayerServerListPinger serverListPinger = new MultiplayerServerListPinger();
     private final Screen parent;
     protected MultiplayerServerListWidget serverListWidget;
@@ -48,7 +48,7 @@ public class MultiplayerScreen extends Screen {
 
     @Override
     protected void init() {
-        this.field_62178.addHeader(this.title, this.textRenderer);
+        this.layout.addHeader(this.title, this.textRenderer);
         this.serverList = new ServerList(this.client);
         this.serverList.loadFile();
         this.lanServers = new LanServerQueryManager.LanServerEntryList();
@@ -60,12 +60,10 @@ public class MultiplayerScreen extends Screen {
             LOGGER.warn("Unable to start LAN server detection: {}", exception.getMessage());
         }
 
-        this.serverListWidget = this.field_62178
-            .addBody(
-                new MultiplayerServerListWidget(this, this.client, this.width, this.field_62178.getContentHeight(), this.field_62178.getHeaderHeight(), 36)
-            );
+        this.serverListWidget = this.layout
+            .addBody(new MultiplayerServerListWidget(this, this.client, this.width, this.layout.getContentHeight(), this.layout.getHeaderHeight(), 36));
         this.serverListWidget.setServers(this.serverList);
-        DirectionalLayoutWidget directionalLayoutWidget = this.field_62178.addFooter(DirectionalLayoutWidget.vertical().spacing(4));
+        DirectionalLayoutWidget directionalLayoutWidget = this.layout.addFooter(DirectionalLayoutWidget.vertical().spacing(4));
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         DirectionalLayoutWidget directionalLayoutWidget2 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
         DirectionalLayoutWidget directionalLayoutWidget3 = directionalLayoutWidget.add(DirectionalLayoutWidget.horizontal().spacing(4));
@@ -107,7 +105,7 @@ public class MultiplayerScreen extends Screen {
         }).width(74).build());
         directionalLayoutWidget3.add(ButtonWidget.builder(Text.translatable("selectServer.refresh"), button -> this.refresh()).width(74).build());
         directionalLayoutWidget3.add(ButtonWidget.builder(ScreenTexts.BACK, button -> this.close()).width(74).build());
-        this.field_62178.forEachChild(element -> {
+        this.layout.forEachChild(element -> {
             ClickableWidget var10000 = this.addDrawableChild(element);
         });
         this.refreshWidgetPositions();
@@ -116,9 +114,9 @@ public class MultiplayerScreen extends Screen {
 
     @Override
     protected void refreshWidgetPositions() {
-        this.field_62178.refreshPositions();
+        this.layout.refreshPositions();
         if (this.serverListWidget != null) {
-            this.serverListWidget.position(this.width, this.field_62178);
+            this.serverListWidget.position(this.width, this.layout);
         }
     }
 

@@ -92,8 +92,8 @@ import net.minecraft.state.property.Property;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.collection.Pool;
 import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.AxisRotation;
 import net.minecraft.util.math.Direction;
 import org.jspecify.annotations.Nullable;
@@ -255,11 +255,11 @@ public class BlockStateModelGenerator {
     }
 
     static WeightedVariant createWeightedVariant(ModelVariant variant) {
-        return new WeightedVariant(Pool.of(variant));
+        return new WeightedVariant(WeightedPool.of(variant));
     }
 
     private static WeightedVariant createWeightedVariant(ModelVariant... variants) {
-        return new WeightedVariant(Pool.of(Arrays.stream(variants).map(variant -> new Weighted<>(variant, 1)).toList()));
+        return new WeightedVariant(WeightedPool.of(Arrays.stream(variants).map(variant -> new Weighted<>(variant, 1)).toList()));
     }
 
     static WeightedVariant createWeightedVariant(Identifier id) {
@@ -1331,7 +1331,7 @@ public class BlockStateModelGenerator {
     private static WeightedVariant getBambooBlockStateVariants(int age) {
         String string = "_age" + age;
         return new WeightedVariant(
-            Pool.of(
+            WeightedPool.of(
                 IntStream.range(1, 5)
                     .mapToObj(i -> new Weighted<>(createModelVariant(ModelIds.getBlockSubModelId(Blocks.BAMBOO, i + string)), 1))
                     .collect(Collectors.toList())
@@ -1942,7 +1942,7 @@ public class BlockStateModelGenerator {
                     .with(
                         createMultipartConditionBuilder().put(Properties.NORTH, false),
                         new WeightedVariant(
-                            Pool.of(
+                            WeightedPool.of(
                                 new Weighted<>(modelVariant, 2),
                                 new Weighted<>(modelVariant2, 1),
                                 new Weighted<>(modelVariant3, 1),
@@ -1953,7 +1953,7 @@ public class BlockStateModelGenerator {
                     .with(
                         createMultipartConditionBuilder().put(Properties.EAST, false),
                         new WeightedVariant(
-                            Pool.of(
+                            WeightedPool.of(
                                 new Weighted<>(modelVariant6.with(ROTATE_Y_90), 1),
                                 new Weighted<>(modelVariant7.with(ROTATE_Y_90), 1),
                                 new Weighted<>(modelVariant8.with(ROTATE_Y_90), 1),
@@ -1964,7 +1964,7 @@ public class BlockStateModelGenerator {
                     .with(
                         createMultipartConditionBuilder().put(Properties.SOUTH, false),
                         new WeightedVariant(
-                            Pool.of(
+                            WeightedPool.of(
                                 new Weighted<>(modelVariant7.with(ROTATE_Y_180), 1),
                                 new Weighted<>(modelVariant8.with(ROTATE_Y_180), 1),
                                 new Weighted<>(modelVariant5.with(ROTATE_Y_180), 2),
@@ -1975,7 +1975,7 @@ public class BlockStateModelGenerator {
                     .with(
                         createMultipartConditionBuilder().put(Properties.WEST, false),
                         new WeightedVariant(
-                            Pool.of(
+                            WeightedPool.of(
                                 new Weighted<>(modelVariant8.with(ROTATE_Y_270), 1),
                                 new Weighted<>(modelVariant5.with(ROTATE_Y_270), 2),
                                 new Weighted<>(modelVariant6.with(ROTATE_Y_270), 1),
@@ -1986,7 +1986,7 @@ public class BlockStateModelGenerator {
                     .with(
                         createMultipartConditionBuilder().put(Properties.UP, false),
                         new WeightedVariant(
-                            Pool.of(
+                            WeightedPool.of(
                                 new Weighted<>(modelVariant5.with(ROTATE_X_270), 2),
                                 new Weighted<>(modelVariant8.with(ROTATE_X_270), 1),
                                 new Weighted<>(modelVariant6.with(ROTATE_X_270), 1),
@@ -1997,7 +1997,7 @@ public class BlockStateModelGenerator {
                     .with(
                         createMultipartConditionBuilder().put(Properties.DOWN, false),
                         new WeightedVariant(
-                            Pool.of(
+                            WeightedPool.of(
                                 new Weighted<>(modelVariant8.with(ROTATE_X_90), 1),
                                 new Weighted<>(modelVariant7.with(ROTATE_X_90), 1),
                                 new Weighted<>(modelVariant6.with(ROTATE_X_90), 1),

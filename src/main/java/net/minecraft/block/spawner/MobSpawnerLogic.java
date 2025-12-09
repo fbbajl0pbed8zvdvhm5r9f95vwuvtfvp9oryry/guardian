@@ -18,7 +18,7 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.TypeFilter;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -42,7 +42,7 @@ public abstract class MobSpawnerLogic {
     private static final int DEFAULT_REQUIRED_PLAYER_RANGE = 16;
     private static final int DEFAULT_SPAWN_RANGE = 4;
     private int spawnDelay = 20;
-    private Pool<MobSpawnerEntry> spawnPotentials = Pool.empty();
+    private WeightedPool<MobSpawnerEntry> spawnPotentials = WeightedPool.empty();
     private @Nullable MobSpawnerEntry spawnEntry;
     private double rotation;
     private double lastRotation;
@@ -202,7 +202,7 @@ public abstract class MobSpawnerLogic {
         this.spawnDelay = view.getShort("Delay", (short)20);
         view.read("SpawnData", MobSpawnerEntry.CODEC).ifPresent(mobSpawnerEntry -> this.setSpawnEntry(world, pos, mobSpawnerEntry));
         this.spawnPotentials = view.read("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC)
-            .orElseGet(() -> Pool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry()));
+            .orElseGet(() -> WeightedPool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry()));
         this.minSpawnDelay = view.getInt("MinSpawnDelay", 200);
         this.maxSpawnDelay = view.getInt("MaxSpawnDelay", 800);
         this.spawnCount = view.getInt("SpawnCount", 4);

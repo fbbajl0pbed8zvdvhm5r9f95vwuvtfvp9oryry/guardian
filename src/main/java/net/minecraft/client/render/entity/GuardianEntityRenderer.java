@@ -88,55 +88,55 @@ public class GuardianEntityRenderer extends MobEntityRenderer<GuardianEntity, Gu
         }
     }
 
-    private static void renderBeam(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, Vec3d vec3d, float beamTicks, float f, float g) {
-        float h = (float)(vec3d.length() + 1.0);
-        vec3d = vec3d.normalize();
-        float i = (float)Math.acos(vec3d.y);
-        float j = (float) (Math.PI / 2) - (float)Math.atan2(vec3d.z, vec3d.x);
-        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(j * (180.0F / (float)Math.PI)));
-        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(i * (180.0F / (float)Math.PI)));
-        float k = beamTicks * 0.05F * -1.5F;
-        float l = f * f;
-        int m = 64 + (int)(l * 191.0F);
-        int n = 32 + (int)(l * 191.0F);
-        int o = 128 - (int)(l * 64.0F);
-        float p = 0.2F;
-        float q = 0.282F;
-        float r = MathHelper.cos(k + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
-        float s = MathHelper.sin(k + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
-        float t = MathHelper.cos(k + (float) (Math.PI / 4)) * 0.282F;
-        float u = MathHelper.sin(k + (float) (Math.PI / 4)) * 0.282F;
-        float v = MathHelper.cos(k + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
-        float w = MathHelper.sin(k + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
-        float x = MathHelper.cos(k + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
-        float y = MathHelper.sin(k + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
-        float z = MathHelper.cos(k + (float) Math.PI) * 0.2F;
-        float ab = MathHelper.sin(k + (float) Math.PI) * 0.2F;
-        float bb = MathHelper.cos(k + 0.0F) * 0.2F;
-        float cb = MathHelper.sin(k + 0.0F) * 0.2F;
-        float db = MathHelper.cos(k + (float) (Math.PI / 2)) * 0.2F;
-        float eb = MathHelper.sin(k + (float) (Math.PI / 2)) * 0.2F;
-        float fb = MathHelper.cos(k + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
-        float gb = MathHelper.sin(k + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
-        float hb = h;
-        float ib = 0.0F;
-        float jb = 0.4999F;
-        float kb = -1.0F + g;
-        float lb = kb + h * 2.5F;
-        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
-            vertex(vertexConsumer, entry, z, hb, ab, m, n, o, 0.4999F, lb);
-            vertex(vertexConsumer, entry, z, 0.0F, ab, m, n, o, 0.4999F, kb);
-            vertex(vertexConsumer, entry, bb, 0.0F, cb, m, n, o, 0.0F, kb);
-            vertex(vertexConsumer, entry, bb, hb, cb, m, n, o, 0.0F, lb);
-            vertex(vertexConsumer, entry, db, hb, eb, m, n, o, 0.4999F, lb);
-            vertex(vertexConsumer, entry, db, 0.0F, eb, m, n, o, 0.4999F, kb);
-            vertex(vertexConsumer, entry, fb, 0.0F, gb, m, n, o, 0.0F, kb);
-            vertex(vertexConsumer, entry, fb, hb, gb, m, n, o, 0.0F, lb);
+    private static void renderBeam(MatrixStack matrices, OrderedRenderCommandQueue queue, Vec3d offset, float beamTicks, float beamProgress, float f) {
+        float g = (float)(offset.length() + 1.0);
+        offset = offset.normalize();
+        float h = (float)Math.acos(offset.y);
+        float i = (float) (Math.PI / 2) - (float)Math.atan2(offset.z, offset.x);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * (180.0F / (float)Math.PI)));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(h * (180.0F / (float)Math.PI)));
+        float j = beamTicks * 0.05F * -1.5F;
+        float k = beamProgress * beamProgress;
+        int l = 64 + (int)(k * 191.0F);
+        int m = 32 + (int)(k * 191.0F);
+        int n = 128 - (int)(k * 64.0F);
+        float o = 0.2F;
+        float p = 0.282F;
+        float q = MathHelper.cos(j + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+        float r = MathHelper.sin(j + (float) (Math.PI * 3.0 / 4.0)) * 0.282F;
+        float s = MathHelper.cos(j + (float) (Math.PI / 4)) * 0.282F;
+        float t = MathHelper.sin(j + (float) (Math.PI / 4)) * 0.282F;
+        float u = MathHelper.cos(j + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+        float v = MathHelper.sin(j + ((float) Math.PI * 5.0F / 4.0F)) * 0.282F;
+        float w = MathHelper.cos(j + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+        float x = MathHelper.sin(j + ((float) Math.PI * 7.0F / 4.0F)) * 0.282F;
+        float y = MathHelper.cos(j + (float) Math.PI) * 0.2F;
+        float z = MathHelper.sin(j + (float) Math.PI) * 0.2F;
+        float ab = MathHelper.cos(j + 0.0F) * 0.2F;
+        float bb = MathHelper.sin(j + 0.0F) * 0.2F;
+        float cb = MathHelper.cos(j + (float) (Math.PI / 2)) * 0.2F;
+        float db = MathHelper.sin(j + (float) (Math.PI / 2)) * 0.2F;
+        float eb = MathHelper.cos(j + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+        float fb = MathHelper.sin(j + (float) (Math.PI * 3.0 / 2.0)) * 0.2F;
+        float gb = g;
+        float hb = 0.0F;
+        float ib = 0.4999F;
+        float jb = -1.0F + f;
+        float kb = jb + g * 2.5F;
+        queue.submitCustom(matrices, LAYER, (matricesEntry, vertexConsumer) -> {
+            vertex(vertexConsumer, matricesEntry, y, gb, z, l, m, n, 0.4999F, kb);
+            vertex(vertexConsumer, matricesEntry, y, 0.0F, z, l, m, n, 0.4999F, jb);
+            vertex(vertexConsumer, matricesEntry, ab, 0.0F, bb, l, m, n, 0.0F, jb);
+            vertex(vertexConsumer, matricesEntry, ab, gb, bb, l, m, n, 0.0F, kb);
+            vertex(vertexConsumer, matricesEntry, cb, gb, db, l, m, n, 0.4999F, kb);
+            vertex(vertexConsumer, matricesEntry, cb, 0.0F, db, l, m, n, 0.4999F, jb);
+            vertex(vertexConsumer, matricesEntry, eb, 0.0F, fb, l, m, n, 0.0F, jb);
+            vertex(vertexConsumer, matricesEntry, eb, gb, fb, l, m, n, 0.0F, kb);
             float cbx = MathHelper.floor(beamTicks) % 2 == 0 ? 0.5F : 0.0F;
-            vertex(vertexConsumer, entry, r, hb, s, m, n, o, 0.5F, cbx + 0.5F);
-            vertex(vertexConsumer, entry, t, hb, u, m, n, o, 1.0F, cbx + 0.5F);
-            vertex(vertexConsumer, entry, x, hb, y, m, n, o, 1.0F, cbx);
-            vertex(vertexConsumer, entry, v, hb, w, m, n, o, 0.5F, cbx);
+            vertex(vertexConsumer, matricesEntry, q, gb, r, l, m, n, 0.5F, cbx + 0.5F);
+            vertex(vertexConsumer, matricesEntry, s, gb, t, l, m, n, 1.0F, cbx + 0.5F);
+            vertex(vertexConsumer, matricesEntry, w, gb, x, l, m, n, 1.0F, cbx);
+            vertex(vertexConsumer, matricesEntry, u, gb, v, l, m, n, 0.5F, cbx);
         });
     }
 

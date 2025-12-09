@@ -85,15 +85,15 @@ public class ClientDebugSubscriptionManager {
         });
     }
 
-    private void onSubscriptionsChanged(Set<DebugSubscriptionType<?>> set) {
-        this.valuesBySubscription.keySet().retainAll(set);
-        this.method_76759(set);
-        this.networkHandler.sendPacket(new DebugSubscriptionRequestC2SPacket(set));
+    private void onSubscriptionsChanged(Set<DebugSubscriptionType<?>> subscriptions) {
+        this.valuesBySubscription.keySet().retainAll(subscriptions);
+        this.clearSubscriptions(subscriptions);
+        this.networkHandler.sendPacket(new DebugSubscriptionRequestC2SPacket(subscriptions));
     }
 
-    private void method_76759(Set<DebugSubscriptionType<?>> set) {
-        for (DebugSubscriptionType<?> debugSubscriptionType : set) {
-            this.valuesBySubscription.computeIfAbsent(debugSubscriptionType, debugSubscriptionTypex -> new ClientDebugSubscriptionManager.TrackableValueMap());
+    private void clearSubscriptions(Set<DebugSubscriptionType<?>> subscriptions) {
+        for (DebugSubscriptionType<?> debugSubscriptionType : subscriptions) {
+            this.valuesBySubscription.computeIfAbsent(debugSubscriptionType, type -> new ClientDebugSubscriptionManager.TrackableValueMap());
         }
     }
 
@@ -206,7 +206,7 @@ public class ClientDebugSubscriptionManager {
 
     public void clearValues() {
         this.valuesBySubscription.clear();
-        this.method_76759(this.clientSubscriptions);
+        this.clearSubscriptions(this.clientSubscriptions);
     }
 
     public void removeChunk(ChunkPos pos) {
@@ -245,8 +245,8 @@ public class ClientDebugSubscriptionManager {
             this.trackableValues.values().removeIf(predicate);
         }
 
-        public void removeUUID(K object) {
-            this.trackableValues.remove(object);
+        public void removeUUID(K key) {
+            this.trackableValues.remove(key);
         }
 
         public void removeKeys(Predicate<K> predicate) {
@@ -258,17 +258,17 @@ public class ClientDebugSubscriptionManager {
             return valueWithExpiry != null ? valueWithExpiry.value() : null;
         }
 
-        public void apply(long l, K object, DebugSubscriptionType.OptionalValue<V> value) {
+        public void apply(long time, K key, DebugSubscriptionType.OptionalValue<V> value) {
             if (value.value().isPresent()) {
                 this.trackableValues
-                    .put(object, new ClientDebugSubscriptionManager.ValueWithExpiry<>(value.value().get(), l + value.subscription().getExpiry()));
+                    .put(key, new ClientDebugSubscriptionManager.ValueWithExpiry<>(value.value().get(), time + value.subscription().getExpiry()));
             } else {
-                this.trackableValues.remove(object);
+                this.trackableValues.remove(key);
             }
         }
 
-        public void forEach(BiConsumer<K, V> biConsumer) {
-            this.trackableValues.forEach((object, valueWithExpiry) -> biConsumer.accept((K)object, valueWithExpiry.value()));
+        public void forEach(BiConsumer<K, V> action) {
+            this.trackableValues.forEach((k, v) -> action.accept((K)k, v.value()));
         }
     }
 

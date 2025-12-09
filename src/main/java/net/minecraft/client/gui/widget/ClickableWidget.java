@@ -174,7 +174,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     }
 
     public static void playClickSound(SoundManager soundManager) {
-        soundManager.play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        soundManager.play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     @Override

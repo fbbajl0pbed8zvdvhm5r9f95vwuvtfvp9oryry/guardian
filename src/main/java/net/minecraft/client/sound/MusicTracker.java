@@ -30,7 +30,7 @@ public class MusicTracker {
     }
 
     public void tick() {
-        float f = this.client.method_75759();
+        float f = this.client.getMusicVolume();
         if (this.current != null && this.volume != f) {
             boolean bl = this.canFadeTowardsVolume(f);
             if (!bl) {
@@ -43,7 +43,7 @@ public class MusicTracker {
             this.timeUntilNextSong = Math.max(this.timeUntilNextSong, 100);
         } else {
             if (this.current != null) {
-                if (method_75844(musicSound, this.current)) {
+                if (shouldReplace(musicSound, this.current)) {
                     this.client.getSoundManager().stop(this.current);
                     this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, musicSound.minDelay() / 2);
                 }
@@ -61,12 +61,12 @@ public class MusicTracker {
         }
     }
 
-    private static boolean method_75844(MusicSound musicSound, SoundInstance soundInstance) {
-        return musicSound.replaceCurrentMusic() && !musicSound.sound().value().id().equals(soundInstance.getId());
+    private static boolean shouldReplace(MusicSound newSound, SoundInstance currentSound) {
+        return newSound.replaceCurrentMusic() && !newSound.sound().value().id().equals(currentSound.getId());
     }
 
-    public void play(MusicSound musicSound) {
-        SoundEvent soundEvent = musicSound.sound().value();
+    public void play(MusicSound sound) {
+        SoundEvent soundEvent = sound.sound().value();
         this.current = PositionedSoundInstance.music(soundEvent);
         switch (this.client.getSoundManager().play(this.current)) {
             case STARTED:

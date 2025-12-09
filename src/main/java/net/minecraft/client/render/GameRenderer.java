@@ -58,9 +58,9 @@ import net.minecraft.client.render.state.WorldRenderState;
 import net.minecraft.client.texture.AtlasManager;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.TextureSetup;
-import net.minecraft.client.util.Pool;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.util.memory.ObjectPool;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -140,7 +140,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private @Nullable CameraOverride cameraOverride;
     protected final CubeMapRenderer panoramaRenderer = new CubeMapRenderer(Identifier.ofVanilla("textures/gui/title/background/panorama"));
     protected final RotatingCubeMapRenderer rotatingPanoramaRenderer = new RotatingCubeMapRenderer(this.panoramaRenderer);
-    private final Pool pool = new Pool(3);
+    private final ObjectPool pool = new ObjectPool(3);
     private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
     final GuiRenderState guiState;
@@ -344,7 +344,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         if (entity != null) {
             if (this.client.world != null && this.client.player != null) {
                 Profilers.get().push("pick");
-                this.client.crosshairTarget = this.client.player.method_76762(tickProgress, entity);
+                this.client.crosshairTarget = this.client.player.getCrosshairTarget(tickProgress, entity);
                 this.client.targetedEntity = this.client.crosshairTarget instanceof EntityHitResult entityHitResult ? entityHitResult.getEntity() : null;
                 Profilers.get().pop();
             }
@@ -493,7 +493,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         if (!this.client.skipGameRender) {
             Profiler profiler = Profilers.get();
             profiler.push("camera");
-            this.method_76295(tickCounter);
+            this.updateCamera(tickCounter);
             profiler.pop();
             this.globalSettings
                 .set(
@@ -722,8 +722,8 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         return bl;
     }
 
-    public void method_76295(RenderTickCounter renderTickCounter) {
-        float f = renderTickCounter.getTickProgress(true);
+    public void updateCamera(RenderTickCounter tickCounter) {
+        float f = tickCounter.getTickProgress(true);
         ClientPlayerEntity clientPlayerEntity = this.client.player;
         if (clientPlayerEntity != null && this.client.world != null) {
             if (this.client.getCameraEntity() == null) {

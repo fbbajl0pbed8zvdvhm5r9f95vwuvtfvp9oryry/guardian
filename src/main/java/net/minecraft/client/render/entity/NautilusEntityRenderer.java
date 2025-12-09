@@ -15,8 +15,8 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class NautilusEntityRenderer<T extends AbstractNautilusEntity> extends AgeableMobEntityRenderer<T, NautilusEntityRenderState, NautilusEntityModel> {
-    private static final Identifier field_64455 = Identifier.ofVanilla("textures/entity/nautilus/nautilus.png");
-    private static final Identifier field_64456 = Identifier.ofVanilla("textures/entity/nautilus/nautilus_baby.png");
+    private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/nautilus/nautilus.png");
+    private static final Identifier BABY_TEXTURE = Identifier.ofVanilla("textures/entity/nautilus/nautilus_baby.png");
 
     public NautilusEntityRenderer(EntityRendererFactory.Context context) {
         super(
@@ -48,7 +48,7 @@ public class NautilusEntityRenderer<T extends AbstractNautilusEntity> extends Ag
     }
 
     public Identifier getTexture(NautilusEntityRenderState nautilusEntityRenderState) {
-        return nautilusEntityRenderState.baby ? field_64456 : field_64455;
+        return nautilusEntityRenderState.baby ? BABY_TEXTURE : TEXTURE;
     }
 
     public NautilusEntityRenderState createRenderState() {

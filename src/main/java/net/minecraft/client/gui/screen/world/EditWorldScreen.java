@@ -77,10 +77,10 @@ public class EditWorldScreen extends Screen {
         );
         directionalLayoutWidget.add(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.close()).width(98).build());
         this.nameFieldWidget.setChangedListener(name -> buttonWidget.active = !StringHelper.isBlank(name));
-        this.layout.add(ButtonWidget.builder(RESET_ICON_TEXT, buttonWidgetx -> {
-            session.getIconFile().ifPresent(path -> FileUtils.deleteQuietly(path.toFile()));
-            buttonWidgetx.active = false;
-        }).width(200).build()).active = session.getIconFile().filter(path -> Files.isRegularFile(path)).isPresent();
+        this.layout.add(ButtonWidget.builder(RESET_ICON_TEXT, button -> {
+            session.getIconFile().ifPresent(iconFile -> FileUtils.deleteQuietly(iconFile.toFile()));
+            button.active = false;
+        }).width(200).build()).active = session.getIconFile().filter(iconFile -> Files.isRegularFile(iconFile)).isPresent();
         this.layout
             .add(ButtonWidget.builder(OPEN_FOLDER_TEXT, button -> Util.getOperatingSystem().open(session.getDirectory(WorldSavePath.ROOT))).width(200).build());
         this.layout.add(ButtonWidget.builder(BACKUP_TEXT, button -> {

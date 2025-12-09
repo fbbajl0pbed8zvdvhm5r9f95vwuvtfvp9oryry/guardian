@@ -21,7 +21,7 @@ public record MultipartModelComponent(Optional<MultipartModelCondition> selector
     );
 
     public <O, S extends State<O, S>> Predicate<S> init(StateManager<O, S> value) {
-        return this.selector.<Predicate<S>>map(multipartModelCondition -> multipartModelCondition.instantiate(value)).orElse(state -> true);
+        return this.selector.<Predicate<S>>map(condition -> condition.instantiate(value)).orElse(state -> true);
     }
 }
 

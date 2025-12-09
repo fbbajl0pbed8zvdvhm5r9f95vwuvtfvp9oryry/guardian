@@ -16,51 +16,51 @@ import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.random.Random;
 import org.jspecify.annotations.Nullable;
 
-public final class Pool<E> {
+public final class WeightedPool<E> {
     private static final int FLATTENED_CONTENT_THRESHOLD = 64;
     private final int totalWeight;
     private final List<Weighted<E>> entries;
-    private final Pool.@Nullable Content<E> content;
+    private final WeightedPool.@Nullable Content<E> content;
 
-    Pool(List<? extends Weighted<E>> entries) {
+    WeightedPool(List<? extends Weighted<E>> entries) {
         this.entries = List.copyOf(entries);
         this.totalWeight = Weighting.getWeightSum(entries, Weighted::weight);
         if (this.totalWeight == 0) {
             this.content = null;
         } else if (this.totalWeight < 64) {
-            this.content = new Pool.FlattenedContent<>(this.entries, this.totalWeight);
+            this.content = new WeightedPool.FlattenedContent<>(this.entries, this.totalWeight);
         } else {
-            this.content = new Pool.WrappedContent<>(this.entries);
+            this.content = new WeightedPool.WrappedContent<>(this.entries);
         }
     }
 
-    public static <E> Pool<E> empty() {
-        return new Pool<>(List.of());
+    public static <E> WeightedPool<E> empty() {
+        return new WeightedPool<>(List.of());
     }
 
-    public static <E> Pool<E> of(E entry) {
-        return new Pool<>(List.of(new Weighted<>(entry, 1)));
+    public static <E> WeightedPool<E> of(E entry) {
+        return new WeightedPool<>(List.of(new Weighted<>(entry, 1)));
     }
 
     @SafeVarargs
-    public static <E> Pool<E> of(Weighted<E>... entries) {
-        return new Pool<>(List.of(entries));
+    public static <E> WeightedPool<E> of(Weighted<E>... entries) {
+        return new WeightedPool<>(List.of(entries));
     }
 
-    public static <E> Pool<E> of(List<Weighted<E>> entries) {
-        return new Pool<>(entries);
+    public static <E> WeightedPool<E> of(List<Weighted<E>> entries) {
+        return new WeightedPool<>(entries);
     }
 
-    public static <E> Pool.Builder<E> builder() {
-        return new Pool.Builder<>();
+    public static <E> WeightedPool.Builder<E> builder() {
+        return new WeightedPool.Builder<>();
     }
 
     public boolean isEmpty() {
         return this.entries.isEmpty();
     }
 
-    public <T> Pool<T> transform(Function<E, T> function) {
-        return new Pool(Lists.transform(this.entries, entry -> entry.transform((Function<E, E>)function)));
+    public <T> WeightedPool<T> transform(Function<E, T> function) {
+        return new WeightedPool(Lists.transform(this.entries, entry -> entry.transform((Function<E, E>)function)));
     }
 
     public Optional<E> getOrEmpty(Random random) {
@@ -85,24 +85,24 @@ public final class Pool<E> {
         return this.entries;
     }
 
-    public static <E> Codec<Pool<E>> createCodec(Codec<E> entryCodec) {
-        return Weighted.createCodec(entryCodec).listOf().xmap(Pool::of, Pool::getEntries);
+    public static <E> Codec<WeightedPool<E>> createCodec(Codec<E> entryCodec) {
+        return Weighted.createCodec(entryCodec).listOf().xmap(WeightedPool::of, WeightedPool::getEntries);
     }
 
-    public static <E> Codec<Pool<E>> createCodec(MapCodec<E> entryCodec) {
-        return Weighted.createCodec(entryCodec).listOf().xmap(Pool::of, Pool::getEntries);
+    public static <E> Codec<WeightedPool<E>> createCodec(MapCodec<E> entryCodec) {
+        return Weighted.createCodec(entryCodec).listOf().xmap(WeightedPool::of, WeightedPool::getEntries);
     }
 
-    public static <E> Codec<Pool<E>> createNonEmptyCodec(Codec<E> entryCodec) {
-        return Codecs.nonEmptyList(Weighted.createCodec(entryCodec).listOf()).xmap(Pool::of, Pool::getEntries);
+    public static <E> Codec<WeightedPool<E>> createNonEmptyCodec(Codec<E> entryCodec) {
+        return Codecs.nonEmptyList(Weighted.createCodec(entryCodec).listOf()).xmap(WeightedPool::of, WeightedPool::getEntries);
     }
 
-    public static <E> Codec<Pool<E>> createNonEmptyCodec(MapCodec<E> entryCodec) {
-        return Codecs.nonEmptyList(Weighted.createCodec(entryCodec).listOf()).xmap(Pool::of, Pool::getEntries);
+    public static <E> Codec<WeightedPool<E>> createNonEmptyCodec(MapCodec<E> entryCodec) {
+        return Codecs.nonEmptyList(Weighted.createCodec(entryCodec).listOf()).xmap(WeightedPool::of, WeightedPool::getEntries);
     }
 
-    public static <E, B extends ByteBuf> PacketCodec<B, Pool<E>> createPacketCodec(PacketCodec<B, E> entryCodec) {
-        return Weighted.createPacketCodec(entryCodec).collect(PacketCodecs.toList()).xmap(Pool::of, Pool::getEntries);
+    public static <E, B extends ByteBuf> PacketCodec<B, WeightedPool<E>> createPacketCodec(PacketCodec<B, E> entryCodec) {
+        return Weighted.createPacketCodec(entryCodec).collect(PacketCodecs.toList()).xmap(WeightedPool::of, WeightedPool::getEntries);
     }
 
     public boolean contains(E value) {
@@ -120,7 +120,9 @@ public final class Pool<E> {
         if (this == o) {
             return true;
         } else {
-            return !(o instanceof Pool<?> pool) ? false : this.totalWeight == pool.totalWeight && Objects.equals(this.entries, pool.entries);
+            return !(o instanceof WeightedPool<?> weightedPool)
+                ? false
+                : this.totalWeight == weightedPool.totalWeight && Objects.equals(this.entries, weightedPool.entries);
         }
     }
 
@@ -133,17 +135,17 @@ public final class Pool<E> {
     public static class Builder<E> {
         private final ImmutableList.Builder<Weighted<E>> entries = ImmutableList.builder();
 
-        public Pool.Builder<E> add(E object) {
+        public WeightedPool.Builder<E> add(E object) {
             return this.add(object, 1);
         }
 
-        public Pool.Builder<E> add(E object, int weight) {
+        public WeightedPool.Builder<E> add(E object, int weight) {
             this.entries.add(new Weighted<>(object, weight));
             return this;
         }
 
-        public Pool<E> build() {
-            return new Pool<>(this.entries.build());
+        public WeightedPool<E> build() {
+            return new WeightedPool<>(this.entries.build());
         }
     }
 
@@ -151,7 +153,7 @@ public final class Pool<E> {
         E get(int i);
     }
 
-    static class FlattenedContent<E> implements Pool.Content<E> {
+    static class FlattenedContent<E> implements WeightedPool.Content<E> {
         private final Object[] entries;
 
         FlattenedContent(List<Weighted<E>> entries, int totalWeight) {
@@ -171,7 +173,7 @@ public final class Pool<E> {
         }
     }
 
-    static class WrappedContent<E> implements Pool.Content<E> {
+    static class WrappedContent<E> implements WeightedPool.Content<E> {
         private final Weighted<?>[] entries;
 
         WrappedContent(List<Weighted<E>> entries) {

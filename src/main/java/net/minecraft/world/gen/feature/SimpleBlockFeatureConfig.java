@@ -8,7 +8,7 @@ public record SimpleBlockFeatureConfig(BlockStateProvider toPlace, boolean sched
     public static final Codec<SimpleBlockFeatureConfig> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 BlockStateProvider.TYPE_CODEC.fieldOf("to_place").forGetter(config -> config.toPlace),
-                Codec.BOOL.optionalFieldOf("schedule_tick", false).forGetter(simpleBlockFeatureConfig -> simpleBlockFeatureConfig.scheduleTick)
+                Codec.BOOL.optionalFieldOf("schedule_tick", false).forGetter(config -> config.scheduleTick)
             )
             .apply(instance, SimpleBlockFeatureConfig::new)
     );

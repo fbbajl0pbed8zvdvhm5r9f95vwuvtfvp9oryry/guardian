@@ -1601,12 +1601,12 @@ public class ServerPlayerEntity extends PlayerEntity {
                 this.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
             }
 
-            this.method_76789(oldPlayer);
+            this.copyInventoryAndExperienceFrom(oldPlayer);
             this.portalManager = oldPlayer.portalManager;
         } else {
             this.setHealth(this.getMaxHealth());
             if (this.getEntityWorld().getGameRules().getValue(GameRules.KEEP_INVENTORY) || oldPlayer.isSpectator()) {
-                this.method_76789(oldPlayer);
+                this.copyInventoryAndExperienceFrom(oldPlayer);
             }
         }
 
@@ -1624,15 +1624,15 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.setLeftShoulderNbt(oldPlayer.getLeftShoulderNbt());
         this.setRightShoulderNbt(oldPlayer.getRightShoulderNbt());
         this.setLastDeathPos(oldPlayer.getLastDeathPos());
-        this.getWaypointConfig().method_76794(oldPlayer.getWaypointConfig());
+        this.getWaypointConfig().copyFrom(oldPlayer.getWaypointConfig());
     }
 
-    private void method_76789(PlayerEntity playerEntity) {
-        this.getInventory().clone(playerEntity.getInventory());
-        this.experienceLevel = playerEntity.experienceLevel;
-        this.totalExperience = playerEntity.totalExperience;
-        this.experienceProgress = playerEntity.experienceProgress;
-        this.setScore(playerEntity.getScore());
+    private void copyInventoryAndExperienceFrom(PlayerEntity other) {
+        this.getInventory().clone(other.getInventory());
+        this.experienceLevel = other.experienceLevel;
+        this.totalExperience = other.totalExperience;
+        this.experienceProgress = other.experienceProgress;
+        this.setScore(other.getScore());
     }
 
     @Override

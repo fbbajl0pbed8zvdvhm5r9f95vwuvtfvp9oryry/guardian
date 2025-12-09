@@ -39,13 +39,15 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
     private RealmsWorldOptions() {
     }
 
-    public RealmsWorldOptions(int i, int j, int spawnProtection, boolean bl, String string, String string2, RealmsServer.Compatibility compatibility) {
-        this.spawnProtection = i;
-        this.difficulty = j;
-        this.gameMode = spawnProtection;
-        this.forceGameMode = bl;
-        this.slotName = string;
-        this.version = string2;
+    public RealmsWorldOptions(
+        int spawnProtection, int difficulty, int gameMode, boolean forceGameMode, String slotName, String version, RealmsServer.Compatibility compatibility
+    ) {
+        this.spawnProtection = spawnProtection;
+        this.difficulty = difficulty;
+        this.gameMode = gameMode;
+        this.forceGameMode = forceGameMode;
+        this.slotName = slotName;
+        this.version = version;
         this.compatibility = compatibility;
     }
 
@@ -53,17 +55,17 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
         return new RealmsWorldOptions();
     }
 
-    public static RealmsWorldOptions create(GameMode gameMode, Difficulty difficulty, boolean bl, String string, String string2) {
+    public static RealmsWorldOptions create(GameMode gameMode, Difficulty difficulty, boolean hardcore, String version, String slotName) {
         RealmsWorldOptions realmsWorldOptions = getDefaults();
         realmsWorldOptions.difficulty = difficulty.getId();
         realmsWorldOptions.gameMode = gameMode.getIndex();
-        realmsWorldOptions.slotName = string2;
-        realmsWorldOptions.version = string;
+        realmsWorldOptions.slotName = slotName;
+        realmsWorldOptions.version = version;
         return realmsWorldOptions;
     }
 
-    public static RealmsWorldOptions create(LevelInfo levelInfo, String string) {
-        return create(levelInfo.getGameMode(), levelInfo.getDifficulty(), levelInfo.isHardcore(), string, levelInfo.getLevelName());
+    public static RealmsWorldOptions create(LevelInfo levelInfo, String slotName) {
+        return create(levelInfo.getGameMode(), levelInfo.getDifficulty(), levelInfo.isHardcore(), slotName, levelInfo.getLevelName());
     }
 
     public static RealmsWorldOptions getEmptyDefaults() {
@@ -112,7 +114,7 @@ public class RealmsWorldOptions extends ValueObject implements RealmsSerializabl
         return I18n.translate("mco.configure.world.slot", index);
     }
 
-    public RealmsWorldOptions method_25083() {
+    public RealmsWorldOptions copy() {
         return new RealmsWorldOptions(this.spawnProtection, this.difficulty, this.gameMode, this.forceGameMode, this.slotName, this.version, this.compatibility);
     }
 }

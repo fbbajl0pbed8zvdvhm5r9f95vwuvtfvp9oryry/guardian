@@ -18,12 +18,12 @@ import org.jspecify.annotations.Nullable;
 public record ModelElementFace(@Nullable Direction cullFace, int tintIndex, String textureId, ModelElementFace.@Nullable UV uvs, AxisRotation rotation) {
     public static final int field_32789 = -1;
 
-    public static float getUValue(ModelElementFace.UV uV, AxisRotation axisRotation, int i) {
-        return uV.getUVertices(axisRotation.rotate(i)) / 16.0F;
+    public static float getUValue(ModelElementFace.UV uv, AxisRotation rotation, int index) {
+        return uv.getUVertices(rotation.rotate(index)) / 16.0F;
     }
 
-    public static float getVValue(ModelElementFace.UV uV, AxisRotation axisRotation, int i) {
-        return uV.getVVertices(axisRotation.rotate(i)) / 16.0F;
+    public static float getVValue(ModelElementFace.UV uv, AxisRotation rotation, int index) {
+        return uv.getVVertices(rotation.rotate(index)) / 16.0F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -41,30 +41,30 @@ public record ModelElementFace(@Nullable Direction cullFace, int tintIndex, Stri
             return new ModelElementFace(direction, i, string, uV, axisRotation);
         }
 
-        private static int deserializeTintIndex(JsonObject jsonObject) {
-            return JsonHelper.getInt(jsonObject, "tintindex", -1);
+        private static int deserializeTintIndex(JsonObject json) {
+            return JsonHelper.getInt(json, "tintindex", -1);
         }
 
-        private static String deserializeTexture(JsonObject jsonObject) {
-            return JsonHelper.getString(jsonObject, "texture");
+        private static String deserializeTexture(JsonObject json) {
+            return JsonHelper.getString(json, "texture");
         }
 
-        private static @Nullable Direction deserializeCullFace(JsonObject jsonObject) {
-            String string = JsonHelper.getString(jsonObject, "cullface", "");
+        private static @Nullable Direction deserializeCullFace(JsonObject json) {
+            String string = JsonHelper.getString(json, "cullface", "");
             return Direction.byId(string);
         }
 
-        private static AxisRotation getRotation(JsonObject jsonObject) {
-            int i = JsonHelper.getInt(jsonObject, "rotation", 0);
+        private static AxisRotation getRotation(JsonObject json) {
+            int i = JsonHelper.getInt(json, "rotation", 0);
             return AxisRotation.fromDegrees(i);
         }
 
-        private static ModelElementFace.@Nullable UV getUV(JsonObject jsonObject) {
-            if (!jsonObject.has("uv")) {
+        private static ModelElementFace.@Nullable UV getUV(JsonObject json) {
+            if (!json.has("uv")) {
                 return null;
             }
 
-            JsonArray jsonArray = JsonHelper.getArray(jsonObject, "uv");
+            JsonArray jsonArray = JsonHelper.getArray(json, "uv");
             if (jsonArray.size() != 4) {
                 throw new JsonParseException("Expected 4 uv values, found: " + jsonArray.size());
             }

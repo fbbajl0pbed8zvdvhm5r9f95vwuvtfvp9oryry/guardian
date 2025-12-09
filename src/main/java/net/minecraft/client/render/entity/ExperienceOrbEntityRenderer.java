@@ -54,11 +54,11 @@ public class ExperienceOrbEntityRenderer extends EntityRenderer<ExperienceOrbEnt
         matrixStack.multiply(cameraRenderState.orientation);
         float s = 0.3F;
         matrixStack.scale(0.3F, 0.3F, 0.3F);
-        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (entry, vertexConsumer) -> {
-            vertex(vertexConsumer, entry, -0.5F, -0.25F, p, 255, r, f, j, experienceOrbEntityRenderState.light);
-            vertex(vertexConsumer, entry, 0.5F, -0.25F, p, 255, r, g, j, experienceOrbEntityRenderState.light);
-            vertex(vertexConsumer, entry, 0.5F, 0.75F, p, 255, r, g, h, experienceOrbEntityRenderState.light);
-            vertex(vertexConsumer, entry, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbEntityRenderState.light);
+        orderedRenderCommandQueue.submitCustom(matrixStack, LAYER, (matricesEntry, vertexConsumer) -> {
+            vertex(vertexConsumer, matricesEntry, -0.5F, -0.25F, p, 255, r, f, j, experienceOrbEntityRenderState.light);
+            vertex(vertexConsumer, matricesEntry, 0.5F, -0.25F, p, 255, r, g, j, experienceOrbEntityRenderState.light);
+            vertex(vertexConsumer, matricesEntry, 0.5F, 0.75F, p, 255, r, g, h, experienceOrbEntityRenderState.light);
+            vertex(vertexConsumer, matricesEntry, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbEntityRenderState.light);
         });
         matrixStack.pop();
         super.render(experienceOrbEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);

@@ -1,7 +1,8 @@
-package net.minecraft.client.util;
+package net.minecraft.client.util.memory;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.util.ClosableFactory;
 
 @Environment(EnvType.CLIENT)
 public interface ObjectAllocator {

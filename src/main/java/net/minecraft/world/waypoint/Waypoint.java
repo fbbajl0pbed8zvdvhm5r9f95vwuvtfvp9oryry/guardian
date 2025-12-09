@@ -74,9 +74,9 @@ public interface Waypoint {
             return registryKey == this.style && optional.isEmpty() ? this : new Waypoint.Config(registryKey, optional);
         }
 
-        public void method_76794(Waypoint.Config config) {
-            this.color = config.color;
-            this.style = config.style;
+        public void copyFrom(Waypoint.Config other) {
+            this.color = other.color;
+            this.style = other.style;
         }
 
         private RegistryKey<WaypointStyle> getStyle() {

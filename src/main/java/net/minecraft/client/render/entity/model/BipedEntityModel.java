@@ -396,15 +396,15 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
         arm.yaw = (rightArm ? -30.0F : 30.0F) * (float) (Math.PI / 180.0) + MathHelper.clamp(this.head.yaw, (float) (-Math.PI / 6), (float) (Math.PI / 6));
     }
 
-    protected void animateArms(T bipedEntityRenderState) {
-        float f = bipedEntityRenderState.handSwingProgress;
+    protected void animateArms(T state) {
+        float f = state.handSwingProgress;
         if (!(f <= 0.0F)) {
             this.body.yaw = MathHelper.sin(MathHelper.sqrt(f) * (float) (Math.PI * 2)) * 0.2F;
-            if (bipedEntityRenderState.preferredArm == Arm.LEFT) {
+            if (state.preferredArm == Arm.LEFT) {
                 this.body.yaw *= -1.0F;
             }
 
-            float g = bipedEntityRenderState.ageScale;
+            float g = state.ageScale;
             this.rightArm.originZ = MathHelper.sin(this.body.yaw) * 5.0F * g;
             this.rightArm.originX = -MathHelper.cos(this.body.yaw) * 5.0F * g;
             this.leftArm.originZ = -MathHelper.sin(this.body.yaw) * 5.0F * g;
@@ -412,12 +412,12 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
             this.rightArm.yaw = this.rightArm.yaw + this.body.yaw;
             this.leftArm.yaw = this.leftArm.yaw + this.body.yaw;
             this.leftArm.pitch = this.leftArm.pitch + this.body.yaw;
-            switch (bipedEntityRenderState.swingAnimationType) {
+            switch (state.swingAnimationType) {
                 case WHACK:
                     float h = Easing.outQuart(f);
                     float i = MathHelper.sin(h * (float) Math.PI);
                     float j = MathHelper.sin(f * (float) Math.PI) * -(this.head.pitch - 0.7F) * 0.75F;
-                    ModelPart modelPart = this.getArm(bipedEntityRenderState.preferredArm);
+                    ModelPart modelPart = this.getArm(state.preferredArm);
                     modelPart.pitch -= i * 1.2F + j;
                     modelPart.yaw = modelPart.yaw + this.body.yaw * 2.0F;
                     modelPart.roll = modelPart.roll + MathHelper.sin(f * (float) Math.PI) * -0.4F;
@@ -425,7 +425,7 @@ public class BipedEntityModel<T extends BipedEntityRenderState> extends EntityMo
                 default:
                     break;
                 case STAB:
-                    Lancing.method_75393(this, bipedEntityRenderState);
+                    Lancing.method_75393(this, state);
             }
         }
     }

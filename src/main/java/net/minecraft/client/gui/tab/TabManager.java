@@ -58,7 +58,7 @@ public class TabManager {
             }
 
             if (clickSound) {
-                MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
 
             this.tabUnloadTabConsumer.accept(tab2);

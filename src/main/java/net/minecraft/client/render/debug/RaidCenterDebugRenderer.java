@@ -27,8 +27,8 @@ public class RaidCenterDebugRenderer implements DebugRenderer.Renderer {
     @Override
     public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         BlockPos blockPos = this.getCamera().getBlockPos();
-        store.forEachChunkData(DebugSubscriptionTypes.RAIDS, (chunkPos, list) -> {
-            for (BlockPos blockPos2 : list) {
+        store.forEachChunkData(DebugSubscriptionTypes.RAIDS, (chunkPos, positions) -> {
+            for (BlockPos blockPos2 : positions) {
                 if (blockPos.isWithinDistance(blockPos2, 160.0)) {
                     drawRaidCenter(blockPos2);
                 }

@@ -27,7 +27,7 @@ public final class SoundPreviewer {
                 default -> SoundEvents.INTENTIONALLY_EMPTY;
             };
             if (soundEvent != SoundEvents.INTENTIONALLY_EMPTY) {
-                currentSoundPreview = PositionedSoundInstance.master(soundEvent, 1.0F, volume);
+                currentSoundPreview = PositionedSoundInstance.ui(soundEvent, 1.0F, volume);
                 manager.play(currentSoundPreview);
             }
         }

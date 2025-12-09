@@ -7,7 +7,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.IntProvider;
@@ -74,11 +74,11 @@ public class PlacedFeatures {
             throw new IllegalStateException("Chance data cannot be represented as list weight");
         }
 
-        Pool<IntProvider> pool = Pool.<IntProvider>builder()
+        WeightedPool<IntProvider> weightedPool = WeightedPool.<IntProvider>builder()
             .add(ConstantIntProvider.create(count), (int)f - 1)
             .add(ConstantIntProvider.create(count + extraCount), 1)
             .build();
-        return CountPlacementModifier.of(new WeightedListIntProvider(pool));
+        return CountPlacementModifier.of(new WeightedListIntProvider(weightedPool));
     }
 
     public static AbstractConditionalPlacementModifier isAir() {

@@ -587,7 +587,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 int i = (int)click.x() - this.getContentX();
                 int j = (int)click.y() - this.getContentY();
                 if (doubled || this.isInside(i, j, 32) && this.parent.worldListType == WorldListWidget.WorldListType.SINGLEPLAYER) {
-                    this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                     Consumer<WorldListWidget.WorldEntry> consumer = this.parent.confirmationCallback;
                     if (consumer != null) {
                         consumer.accept(this);
@@ -602,7 +602,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         @Override
         public boolean keyPressed(KeyInput input) {
             if (input.isEnterOrSpace() && this.allowConfirmationByKeyboard()) {
-                this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 Consumer<WorldListWidget.WorldEntry> consumer = this.parent.confirmationCallback;
                 if (consumer != null) {
                     consumer.accept(this);

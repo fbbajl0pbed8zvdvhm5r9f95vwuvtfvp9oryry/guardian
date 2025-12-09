@@ -33,8 +33,8 @@ public final class RealmsSlot implements RealmsSerializable {
         return new RealmsSlot(slotId, RealmsWorldOptions.getEmptyDefaults(), List.of(RealmsSettingDto.ofHardcore(false)));
     }
 
-    public RealmsSlot method_71181() {
-        return new RealmsSlot(this.slotId, this.options.method_25083(), new ArrayList<>(this.settings));
+    public RealmsSlot copy() {
+        return new RealmsSlot(this.slotId, this.options.copy(), new ArrayList<>(this.settings));
     }
 
     public boolean isHardcore() {

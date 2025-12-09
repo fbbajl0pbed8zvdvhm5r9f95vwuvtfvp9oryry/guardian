@@ -20,7 +20,7 @@ import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.Handle;
-import net.minecraft.client.util.ObjectAllocator;
+import net.minecraft.client.util.memory.ObjectAllocator;
 import net.minecraft.util.Identifier;
 import org.jspecify.annotations.Nullable;
 

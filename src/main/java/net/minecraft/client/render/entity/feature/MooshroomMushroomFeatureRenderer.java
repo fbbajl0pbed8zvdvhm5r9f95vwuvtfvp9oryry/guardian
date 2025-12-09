@@ -67,20 +67,20 @@ public class MooshroomMushroomFeatureRenderer extends FeatureRenderer<MooshroomE
 
     private void renderMushroom(
         MatrixStack matrices,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        OrderedRenderCommandQueue queue,
         int light,
         boolean renderAsModel,
-        int i,
-        BlockState blockState,
-        int j,
-        BlockStateModel blockStateModel
+        int outlineColor,
+        BlockState mushroom,
+        int overlay,
+        BlockStateModel mushroomModel
     ) {
         if (renderAsModel) {
-            orderedRenderCommandQueue.submitBlockStateModel(
-                matrices, RenderLayers.outlineNoCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE), blockStateModel, 0.0F, 0.0F, 0.0F, light, j, i
+            queue.submitBlockStateModel(
+                matrices, RenderLayers.outlineNoCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE), mushroomModel, 0.0F, 0.0F, 0.0F, light, overlay, outlineColor
             );
         } else {
-            orderedRenderCommandQueue.submitBlock(matrices, blockState, light, j, i);
+            queue.submitBlock(matrices, mushroom, light, overlay, outlineColor);
         }
     }
 }

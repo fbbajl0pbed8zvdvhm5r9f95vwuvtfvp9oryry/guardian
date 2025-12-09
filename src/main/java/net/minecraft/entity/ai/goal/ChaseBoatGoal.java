@@ -21,14 +21,14 @@ public class ChaseBoatGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.passenger != null && this.passenger.method_76798()) {
+        if (this.passenger != null && this.passenger.isMovingHorizontally()) {
             return true;
         }
 
         for (AbstractBoatEntity abstractBoatEntity : this.mob
             .getEntityWorld()
             .getNonSpectatingEntities(AbstractBoatEntity.class, this.mob.getBoundingBox().expand(5.0))) {
-            if (abstractBoatEntity.getControllingPassenger() instanceof PlayerEntity playerEntity && playerEntity.method_76798()) {
+            if (abstractBoatEntity.getControllingPassenger() instanceof PlayerEntity playerEntity && playerEntity.isMovingHorizontally()) {
                 return true;
             }
         }
@@ -43,7 +43,7 @@ public class ChaseBoatGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.passenger != null && this.passenger.hasVehicle() && this.passenger.method_76798();
+        return this.passenger != null && this.passenger.hasVehicle() && this.passenger.isMovingHorizontally();
     }
 
     @Override

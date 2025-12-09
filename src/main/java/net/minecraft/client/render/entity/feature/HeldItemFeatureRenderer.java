@@ -43,32 +43,26 @@ public class HeldItemFeatureRenderer<S extends ArmedEntityRenderState, M extends
     }
 
     protected void renderItem(
-        S entityState,
-        ItemRenderState itemRenderState,
-        ItemStack itemStack,
-        Arm arm,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int i
+        S entityState, ItemRenderState itemState, ItemStack stack, Arm arm, MatrixStack matrices, OrderedRenderCommandQueue queue, int light
     ) {
-        if (!itemRenderState.isEmpty()) {
-            matrixStack.push();
-            this.getContextModel().setArmAngle(entityState, arm, matrixStack);
-            matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
-            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+        if (!itemState.isEmpty()) {
+            matrices.push();
+            this.getContextModel().setArmAngle(entityState, arm, matrices);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-90.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
             boolean bl = arm == Arm.LEFT;
-            matrixStack.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
+            matrices.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
             if (entityState.handSwingProgress > 0.0F && entityState.mainArm == arm && entityState.swingAnimationType == SwingAnimationType.STAB) {
-                Lancing.method_75395(entityState, matrixStack);
+                Lancing.method_75395(entityState, matrices);
             }
 
-            float f = entityState.method_75468(arm);
+            float f = entityState.getItemUseTime(arm);
             if (f != 0.0F) {
-                (arm == Arm.RIGHT ? entityState.rightArmPose : entityState.leftArmPose).method_75382(entityState, matrixStack, f, arm, itemStack);
+                (arm == Arm.RIGHT ? entityState.rightArmPose : entityState.leftArmPose).method_75382(entityState, matrices, f, arm, stack);
             }
 
-            itemRenderState.render(matrixStack, orderedRenderCommandQueue, i, OverlayTexture.DEFAULT_UV, entityState.outlineColor);
-            matrixStack.pop();
+            itemState.render(matrices, queue, light, OverlayTexture.DEFAULT_UV, entityState.outlineColor);
+            matrices.pop();
         }
     }
 }

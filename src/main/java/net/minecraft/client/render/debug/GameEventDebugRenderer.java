@@ -26,26 +26,26 @@ public class GameEventDebugRenderer implements DebugRenderer.Renderer {
 
     @Override
     public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
-        this.forEachEventData(store, (vec3d, i) -> {
-            double d = i * 2.0;
-            GizmoDrawing.box(Box.of(vec3d, d, d, d), DrawStyle.filled(ColorHelper.fromFloats(0.35F, 1.0F, 1.0F, 0.0F)));
+        this.forEachEventData(store, (pos, radius) -> {
+            double d = radius * 2.0;
+            GizmoDrawing.box(Box.of(pos, d, d, d), DrawStyle.filled(ColorHelper.fromFloats(0.35F, 1.0F, 1.0F, 0.0F)));
         });
         this.forEachEventData(
             store,
-            (vec3d, i) -> GizmoDrawing.box(
-                Box.of(vec3d, 0.5, 1.0, 0.5).offset(0.0, 0.5, 0.0), DrawStyle.filled(ColorHelper.fromFloats(0.35F, 1.0F, 1.0F, 0.0F))
+            (pos, radius) -> GizmoDrawing.box(
+                Box.of(pos, 0.5, 1.0, 0.5).offset(0.0, 0.5, 0.0), DrawStyle.filled(ColorHelper.fromFloats(0.35F, 1.0F, 1.0F, 0.0F))
             )
         );
-        this.forEachEventData(store, (vec3d, i) -> {
-            GizmoDrawing.text("Listener Origin", vec3d.add(0.0, 1.8, 0.0), TextGizmo.Style.left().scaled(0.4F));
-            GizmoDrawing.text(BlockPos.ofFloored(vec3d).toString(), vec3d.add(0.0, 1.5, 0.0), TextGizmo.Style.left(-6959665).scaled(0.4F));
+        this.forEachEventData(store, (pos, radius) -> {
+            GizmoDrawing.text("Listener Origin", pos.add(0.0, 1.8, 0.0), TextGizmo.Style.left().scaled(0.4F));
+            GizmoDrawing.text(BlockPos.ofFloored(pos).toString(), pos.add(0.0, 1.5, 0.0), TextGizmo.Style.left(-6959665).scaled(0.4F));
         });
-        store.forEachEvent(DebugSubscriptionTypes.GAME_EVENTS, (gameEventDebugData, i, j) -> {
-            Vec3d vec3d = gameEventDebugData.pos();
+        store.forEachEvent(DebugSubscriptionTypes.GAME_EVENTS, (data, remainingTime, expiry) -> {
+            Vec3d vec3d = data.pos();
             double d = 0.4;
             Box box = Box.of(vec3d.add(0.0, 0.5, 0.0), 0.4, 0.9, 0.4);
             GizmoDrawing.box(box, DrawStyle.filled(ColorHelper.fromFloats(0.2F, 1.0F, 1.0F, 1.0F)));
-            GizmoDrawing.text(gameEventDebugData.event().getIdAsString(), vec3d.add(0.0, 0.85, 0.0), TextGizmo.Style.left(-7564911).scaled(0.12F));
+            GizmoDrawing.text(data.event().getIdAsString(), vec3d.add(0.0, 0.85, 0.0), TextGizmo.Style.left(-7564911).scaled(0.12F));
         });
     }
 

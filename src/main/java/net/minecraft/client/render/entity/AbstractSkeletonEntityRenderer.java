@@ -15,16 +15,14 @@ import net.minecraft.util.Arm;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSkeletonEntityRenderer<T extends AbstractSkeletonEntity, S extends SkeletonEntityRenderState>
     extends BipedEntityRenderer<T, S, SkeletonEntityModel<S>> {
-    public AbstractSkeletonEntityRenderer(
-        EntityRendererFactory.Context context, EntityModelLayer layer, EquipmentModelData<EntityModelLayer> equipmentModelData
-    ) {
-        this(context, equipmentModelData, new SkeletonEntityModel<>(context.getPart(layer)));
+    public AbstractSkeletonEntityRenderer(EntityRendererFactory.Context context, EntityModelLayer layer, EquipmentModelData<EntityModelLayer> model) {
+        this(context, model, new SkeletonEntityModel<>(context.getPart(layer)));
     }
 
     public AbstractSkeletonEntityRenderer(
-        EntityRendererFactory.Context context, EquipmentModelData<EntityModelLayer> equipmentModelData, SkeletonEntityModel<S> skeletonEntityModel
+        EntityRendererFactory.Context context, EquipmentModelData<EntityModelLayer> equipmentModelData, SkeletonEntityModel<S> model
     ) {
-        super(context, skeletonEntityModel, 0.5F);
+        super(context, model, 0.5F);
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,

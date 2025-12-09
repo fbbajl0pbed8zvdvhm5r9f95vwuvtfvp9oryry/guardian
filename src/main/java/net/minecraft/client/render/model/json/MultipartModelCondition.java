@@ -32,22 +32,15 @@ public interface MultipartModelCondition {
 
                     Entry<MultipartModelCombinedCondition.LogicalOperator, List<MultipartModelCondition>> entry = map.entrySet().iterator().next();
                     return DataResult.success(new MultipartModelCombinedCondition(entry.getKey(), entry.getValue()));
-                }, multipartModelCombinedCondition -> Map.of(multipartModelCombinedCondition.operation(), multipartModelCombinedCondition.terms()));
+                }, condition -> Map.of(condition.operation(), condition.terms()));
             return Codec.either(codec, SimpleMultipartModelSelector.CODEC)
-                .flatComapMap(
-                    either -> either.map(
-                        multipartModelCombinedCondition -> multipartModelCombinedCondition, simpleMultipartModelSelector -> simpleMultipartModelSelector
-                    ),
-                    multipartModelCondition -> {
-                        return switch (multipartModelCondition) {
-                            case MultipartModelCombinedCondition multipartModelCombinedCondition -> DataResult.success(
-                                Either.left(multipartModelCombinedCondition)
-                            );
-                            case SimpleMultipartModelSelector simpleMultipartModelSelector -> DataResult.success(Either.right(simpleMultipartModelSelector));
-                            default -> DataResult.error(() -> "Unrecognized condition");
-                        };
-                    }
-                );
+                .flatComapMap(either -> either.map(condition -> condition, selector -> selector), condition -> {
+                    return switch (condition) {
+                        case MultipartModelCombinedCondition multipartModelCombinedCondition -> DataResult.success(Either.left(multipartModelCombinedCondition));
+                        case SimpleMultipartModelSelector simpleMultipartModelSelector -> DataResult.success(Either.right(simpleMultipartModelSelector));
+                        default -> DataResult.error(() -> "Unrecognized condition");
+                    };
+                });
         }
     );
 

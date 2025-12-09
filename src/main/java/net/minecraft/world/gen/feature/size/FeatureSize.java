@@ -21,7 +21,7 @@ public abstract class FeatureSize {
                 minClippedHeight -> minClippedHeight.map(OptionalInt::of).orElse(OptionalInt.empty()),
                 minClippedHeight -> minClippedHeight.isPresent() ? Optional.of(minClippedHeight.getAsInt()) : Optional.empty()
             )
-            .forGetter(featureSize -> featureSize.minClippedHeight);
+            .forGetter(size -> size.minClippedHeight);
     }
 
     public FeatureSize(OptionalInt minClippedHeight) {

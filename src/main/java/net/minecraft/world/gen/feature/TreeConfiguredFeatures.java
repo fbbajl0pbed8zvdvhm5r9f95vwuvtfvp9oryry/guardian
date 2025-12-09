@@ -15,7 +15,7 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.intprovider.ConstantIntProvider;
 import net.minecraft.util.math.intprovider.IntProvider;
@@ -160,7 +160,7 @@ public class TreeConfiguredFeatures {
                     new AttachedToLogsTreeDecorator(
                         0.1F,
                         new WeightedBlockStateProvider(
-                            Pool.<BlockState>builder().add(Blocks.RED_MUSHROOM.getDefaultState(), 2).add(Blocks.BROWN_MUSHROOM.getDefaultState(), 1)
+                            WeightedPool.<BlockState>builder().add(Blocks.RED_MUSHROOM.getDefaultState(), 2).add(Blocks.BROWN_MUSHROOM.getDefaultState(), 1)
                         ),
                         List.of(Direction.UP)
                     )
@@ -199,7 +199,7 @@ public class TreeConfiguredFeatures {
                     1,
                     0,
                     new WeightedListIntProvider(
-                        Pool.<IntProvider>builder()
+                        WeightedPool.<IntProvider>builder()
                             .add(ConstantIntProvider.create(1), 1)
                             .add(ConstantIntProvider.create(2), 1)
                             .add(ConstantIntProvider.create(3), 1)
@@ -541,7 +541,9 @@ public class TreeConfiguredFeatures {
                     BlockStateProvider.of(Blocks.OAK_LOG),
                     new BendingTrunkPlacer(4, 2, 0, 3, UniformIntProvider.create(1, 2)),
                     new WeightedBlockStateProvider(
-                        Pool.<BlockState>builder().add(Blocks.AZALEA_LEAVES.getDefaultState(), 3).add(Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState(), 1)
+                        WeightedPool.<BlockState>builder()
+                            .add(Blocks.AZALEA_LEAVES.getDefaultState(), 3)
+                            .add(Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState(), 1)
                     ),
                     new RandomSpreadFoliagePlacer(ConstantIntProvider.create(3), ConstantIntProvider.create(0), ConstantIntProvider.create(2), 50),
                     new TwoLayersFeatureSize(1, 0, 1)

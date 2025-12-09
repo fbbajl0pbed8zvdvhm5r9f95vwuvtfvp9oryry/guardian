@@ -1095,12 +1095,12 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         private void play() {
-            RealmsMainScreen.this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            RealmsMainScreen.this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             RealmsMainScreen.play(this.server, RealmsMainScreen.this);
         }
 
         private void createRealm() {
-            RealmsMainScreen.this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            RealmsMainScreen.this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             RealmsCreateRealmScreen realmsCreateRealmScreen = new RealmsCreateRealmScreen(RealmsMainScreen.this, this.server, this.server.isPrerelease());
             RealmsMainScreen.this.client.setScreen(realmsCreateRealmScreen);
         }
@@ -1204,7 +1204,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         private void showPopup() {
-            RealmsMainScreen.this.client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            RealmsMainScreen.this.client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             RealmsMainScreen.this.client
                 .setScreen(
                     new PopupScreen.Builder(RealmsMainScreen.this, Text.translatable("mco.snapshot.createSnapshotPopup.title"))

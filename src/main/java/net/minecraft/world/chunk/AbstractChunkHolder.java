@@ -36,7 +36,7 @@ public abstract class AbstractChunkHolder {
 
     public AbstractChunkHolder(ChunkPos pos) {
         this.pos = pos;
-        if (!pos.method_76802()) {
+        if (!pos.isLoadable()) {
             throw new IllegalStateException("Trying to create chunk out of reasonable bounds: " + pos);
         }
     }

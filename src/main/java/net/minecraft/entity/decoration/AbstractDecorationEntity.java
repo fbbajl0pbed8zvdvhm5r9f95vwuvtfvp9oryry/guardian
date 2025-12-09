@@ -80,7 +80,7 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
 
     @Override
     public boolean canStayAttached() {
-        if (this.method_76790(this.method_74963())) {
+        if (this.shouldPopOff(this.calculatePopOffCheckBoundingBox())) {
             return false;
         }
 
@@ -101,15 +101,15 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
             boolean bl3 = entity.getHorizontalFacing() == this.getHorizontalFacing();
             return entity != this && (bl2 || bl3);
         };
-        return !this.getEntityWorld().hasEntities(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.method_74963(), predicate);
+        return !this.getEntityWorld().hasEntities(TypeFilter.instanceOf(AbstractDecorationEntity.class), this.calculatePopOffCheckBoundingBox(), predicate);
     }
 
-    protected boolean method_76790(Box box) {
+    protected boolean shouldPopOff(Box checkBoundingBox) {
         World world = this.getEntityWorld();
-        return !world.isBlockSpaceEmpty(this, box) || !world.method_76793(this, box);
+        return !world.isBlockSpaceEmpty(this, checkBoundingBox) || !world.doesNotCollideWithWorldBorder(this, checkBoundingBox);
     }
 
-    protected Box method_74963() {
+    protected Box calculatePopOffCheckBoundingBox() {
         return this.getBoundingBox();
     }
 

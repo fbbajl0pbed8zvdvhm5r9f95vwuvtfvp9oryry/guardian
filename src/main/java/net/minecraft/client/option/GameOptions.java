@@ -528,7 +528,7 @@ public class GameOptions {
         "options.directionalAudio", value -> value ? Tooltip.of(DIRECTIONAL_AUDIO_ON_TOOLTIP) : Tooltip.of(DIRECTIONAL_AUDIO_OFF_TOOLTIP), false, value -> {
             SoundManager soundManager = MinecraftClient.getInstance().getSoundManager();
             soundManager.reloadSounds();
-            soundManager.play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            soundManager.play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     );
     private final SimpleOption<Boolean> backgroundForChatOnly = new SimpleOption<>(
@@ -1000,7 +1000,7 @@ public class GameOptions {
         value -> {
             SoundManager soundManager = MinecraftClient.getInstance().getSoundManager();
             soundManager.reloadSounds();
-            soundManager.play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            soundManager.play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     );
     public boolean onboardAccessibility = true;

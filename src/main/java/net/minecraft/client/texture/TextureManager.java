@@ -100,7 +100,7 @@ public class TextureManager implements ResourceReloader, AutoCloseable {
         return resourceTexture;
     }
 
-    public void method_76322() {
+    public void tick() {
         for (TextureTickListener textureTickListener : this.tickListeners) {
             textureTickListener.tick();
         }

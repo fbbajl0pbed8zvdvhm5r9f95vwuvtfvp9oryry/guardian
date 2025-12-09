@@ -40,13 +40,13 @@ public class GpuDeviceInfo {
     private final WeakReference<GpuDevice> device;
     private final boolean requiresRecreateOnUploadToBuffer;
     private final boolean shouldDisableArbDirectAccess;
-    private final boolean field_64657;
+    private final boolean useRgssOnFabulous;
 
     private GpuDeviceInfo(GpuDevice device) {
         this.device = new WeakReference<>(device);
         this.requiresRecreateOnUploadToBuffer = requiresRecreateOnUploadToBuffer(device);
         this.shouldDisableArbDirectAccess = shouldDisableArbDirectAccess(device);
-        this.field_64657 = method_76746(device);
+        this.useRgssOnFabulous = shouldUseRgssOnFabulous(device);
     }
 
     public static GpuDeviceInfo get(GpuDevice device) {
@@ -66,8 +66,8 @@ public class GpuDeviceInfo {
         return this.shouldDisableArbDirectAccess;
     }
 
-    public boolean method_76745() {
-        return this.field_64657;
+    public boolean shouldUseRgssOnFabulous() {
+        return this.useRgssOnFabulous;
     }
 
     private static boolean requiresRecreateOnUploadToBuffer(GpuDevice device) {
@@ -92,8 +92,8 @@ public class GpuDeviceInfo {
         return bl || device.getRenderer().startsWith("D3D12");
     }
 
-    private static boolean method_76746(GpuDevice gpuDevice) {
-        return gpuDevice.getRenderer().contains("AMD");
+    private static boolean shouldUseRgssOnFabulous(GpuDevice device) {
+        return device.getRenderer().contains("AMD");
     }
 }
 

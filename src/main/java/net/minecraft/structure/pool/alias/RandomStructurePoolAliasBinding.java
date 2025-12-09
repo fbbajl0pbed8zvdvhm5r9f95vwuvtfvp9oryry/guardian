@@ -7,15 +7,16 @@ import java.util.stream.Stream;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.pool.StructurePool;
-import net.minecraft.util.collection.Pool;
 import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 
-public record RandomStructurePoolAliasBinding(RegistryKey<StructurePool> alias, Pool<RegistryKey<StructurePool>> targets) implements StructurePoolAliasBinding {
+public record RandomStructurePoolAliasBinding(RegistryKey<StructurePool> alias, WeightedPool<RegistryKey<StructurePool>> targets)
+    implements StructurePoolAliasBinding {
     static MapCodec<RandomStructurePoolAliasBinding> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 RegistryKey.createCodec(RegistryKeys.TEMPLATE_POOL).fieldOf("alias").forGetter(RandomStructurePoolAliasBinding::alias),
-                Pool.createNonEmptyCodec(RegistryKey.createCodec(RegistryKeys.TEMPLATE_POOL))
+                WeightedPool.createNonEmptyCodec(RegistryKey.createCodec(RegistryKeys.TEMPLATE_POOL))
                     .fieldOf("targets")
                     .forGetter(RandomStructurePoolAliasBinding::targets)
             )

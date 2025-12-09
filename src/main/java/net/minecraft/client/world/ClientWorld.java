@@ -74,7 +74,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.CuboidBlockIterator;
 import net.minecraft.util.Util;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -990,7 +990,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         World.ExplosionSourceType explosionSourceType,
         ParticleEffect smallParticle,
         ParticleEffect largeParticle,
-        Pool<BlockParticleEffect> blockParticles,
+        WeightedPool<BlockParticleEffect> blockParticles,
         RegistryEntry<SoundEvent> soundEvent
     ) {
     }
@@ -1010,7 +1010,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         this.networkHandler.registerForCleaning(dataCache);
     }
 
-    public void addBlockParticleEffects(Vec3d center, float radius, int blockCount, Pool<BlockParticleEffect> particles) {
+    public void addBlockParticleEffects(Vec3d center, float radius, int blockCount, WeightedPool<BlockParticleEffect> particles) {
         this.blockParticlesManager.scheduleBlockParticles(center, radius, blockCount, particles);
     }
 

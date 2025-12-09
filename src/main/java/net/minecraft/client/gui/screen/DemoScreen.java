@@ -42,7 +42,7 @@ public class DemoScreen extends Screen {
         GameOptions gameOptions = this.client.options;
         this.movementText = MultilineText.create(
             this.textRenderer,
-            this.method_75827(
+            this.styleHelp(
                 Text.translatable(
                     "demo.help.movementShort",
                     gameOptions.forwardKey.getBoundKeyLocalizedText(),
@@ -51,15 +51,15 @@ public class DemoScreen extends Screen {
                     gameOptions.rightKey.getBoundKeyLocalizedText()
                 )
             ),
-            this.method_75827(Text.translatable("demo.help.movementMouse")),
-            this.method_75827(Text.translatable("demo.help.jump", gameOptions.jumpKey.getBoundKeyLocalizedText())),
-            this.method_75827(Text.translatable("demo.help.inventory", gameOptions.inventoryKey.getBoundKeyLocalizedText()))
+            this.styleHelp(Text.translatable("demo.help.movementMouse")),
+            this.styleHelp(Text.translatable("demo.help.jump", gameOptions.jumpKey.getBoundKeyLocalizedText())),
+            this.styleHelp(Text.translatable("demo.help.inventory", gameOptions.inventoryKey.getBoundKeyLocalizedText()))
         );
         this.fullWrappedText = MultilineText.create(this.textRenderer, Text.translatable("demo.help.fullWrapped").withoutShadow().withColor(-14737633), 218);
     }
 
-    private Text method_75827(MutableText mutableText) {
-        return mutableText.withoutShadow().withColor(-11579569);
+    private Text styleHelp(MutableText text) {
+        return text.withoutShadow().withColor(-11579569);
     }
 
     @Override

@@ -45,26 +45,11 @@ public class LlamaDecorFeatureRenderer extends FeatureRenderer<LlamaEntityRender
     }
 
     private void render(
-        MatrixStack matrices,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        LlamaEntityRenderState state,
-        ItemStack stack,
-        RegistryKey<EquipmentAsset> registryKey,
-        int light
+        MatrixStack matrices, OrderedRenderCommandQueue queue, LlamaEntityRenderState state, ItemStack stack, RegistryKey<EquipmentAsset> assetKey, int light
     ) {
         LlamaEntityModel llamaEntityModel = state.baby ? this.babyModel : this.model;
         this.equipmentRenderer
-            .render(
-                EquipmentModel.LayerType.LLAMA_BODY,
-                registryKey,
-                llamaEntityModel,
-                state,
-                stack,
-                matrices,
-                orderedRenderCommandQueue,
-                light,
-                state.outlineColor
-            );
+            .render(EquipmentModel.LayerType.LLAMA_BODY, assetKey, llamaEntityModel, state, stack, matrices, queue, light, state.outlineColor);
     }
 }
 

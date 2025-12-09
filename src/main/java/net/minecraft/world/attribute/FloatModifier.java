@@ -17,9 +17,7 @@ public interface FloatModifier<Argument> extends EnvironmentAttributeModifier<Fl
 
         @Override
         public Interpolator<BlendArgument> argumentKeyframeLerp(EnvironmentAttribute<Float> attribute) {
-            return (f, blendArgument, blendArgument2) -> new BlendArgument(
-                MathHelper.lerp(f, blendArgument.value(), blendArgument2.value()), MathHelper.lerp(f, blendArgument.alpha(), blendArgument2.alpha())
-            );
+            return (t, a, b) -> new BlendArgument(MathHelper.lerp(t, a.value(), b.value()), MathHelper.lerp(t, a.alpha(), b.alpha()));
         }
     };
     FloatModifier<Float> ADD = Float::sum;

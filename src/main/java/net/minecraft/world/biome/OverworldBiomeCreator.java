@@ -793,10 +793,8 @@ public class OverworldBiomeCreator {
         }
     }
 
-    private static Biome.Builder method_75848(
-        RegistryEntryLookup<PlacedFeature> registryEntryLookup, RegistryEntryLookup<ConfiguredCarver<?>> registryEntryLookup2
-    ) {
-        GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(registryEntryLookup, registryEntryLookup2);
+    private static Biome.Builder createColdPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
+        GenerationSettings.LookupBackedBuilder lookupBackedBuilder = new GenerationSettings.LookupBackedBuilder(featureLookup, carverLookup);
         SpawnSettings.Builder builder = new SpawnSettings.Builder();
         builder.spawn(SpawnGroup.CREATURE, 5, new SpawnSettings.SpawnEntry(EntityType.GOAT, 1, 3));
         DefaultBiomeFeatures.addCaveAndMonsters(builder);
@@ -813,13 +811,13 @@ public class OverworldBiomeCreator {
     }
 
     public static Biome createFrozenPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
-        return method_75848(featureLookup, carverLookup)
+        return createColdPeaks(featureLookup, carverLookup)
             .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_FROZEN_PEAKS))
             .build();
     }
 
     public static Biome createJaggedPeaks(RegistryEntryLookup<PlacedFeature> featureLookup, RegistryEntryLookup<ConfiguredCarver<?>> carverLookup) {
-        return method_75848(featureLookup, carverLookup)
+        return createColdPeaks(featureLookup, carverLookup)
             .setEnvironmentAttribute(EnvironmentAttributes.BACKGROUND_MUSIC_AUDIO, new BackgroundMusic(SoundEvents.MUSIC_OVERWORLD_JAGGED_PEAKS))
             .build();
     }

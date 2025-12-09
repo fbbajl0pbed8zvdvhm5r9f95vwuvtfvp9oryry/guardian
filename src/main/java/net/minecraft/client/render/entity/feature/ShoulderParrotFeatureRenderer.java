@@ -39,7 +39,7 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
 
     private void render(
         MatrixStack matrices,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
+        OrderedRenderCommandQueue queue,
         int light,
         PlayerEntityRenderState state,
         ParrotEntity.Variant parrotVariant,
@@ -56,7 +56,7 @@ public class ShoulderParrotFeatureRenderer extends FeatureRenderer<PlayerEntityR
         parrotEntityRenderState.limbSwingAmplitude = state.limbSwingAmplitude;
         parrotEntityRenderState.relativeHeadYaw = headYaw;
         parrotEntityRenderState.pitch = headPitch;
-        orderedRenderCommandQueue.submitModel(
+        queue.submitModel(
             this.model,
             parrotEntityRenderState,
             matrices,

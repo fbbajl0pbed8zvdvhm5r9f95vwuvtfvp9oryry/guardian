@@ -18,16 +18,16 @@ public class ModelRotation implements ModelBakeSettings {
         DirectionTransformation.class, ModelRotation::new
     );
     public static final ModelRotation IDENTITY = fromDirectionTransformation(DirectionTransformation.IDENTITY);
-    final DirectionTransformation field_64679;
+    final DirectionTransformation transformation;
     final AffineTransformation rotation;
     final Map<Direction, Matrix4fc> faces = new EnumMap<>(Direction.class);
     final Map<Direction, Matrix4fc> invertedFaces = new EnumMap<>(Direction.class);
     private final ModelRotation.UVModel uvModel = new ModelRotation.UVModel(this);
 
-    private ModelRotation(DirectionTransformation directionTransformation) {
-        this.field_64679 = directionTransformation;
-        if (directionTransformation != DirectionTransformation.IDENTITY) {
-            this.rotation = new AffineTransformation(new Matrix4f(directionTransformation.getMatrix()));
+    private ModelRotation(DirectionTransformation transformation) {
+        this.transformation = transformation;
+        if (transformation != DirectionTransformation.IDENTITY) {
+            this.rotation = new AffineTransformation(new Matrix4f(transformation.getMatrix()));
         } else {
             this.rotation = AffineTransformation.identity();
         }
@@ -54,7 +54,7 @@ public class ModelRotation implements ModelBakeSettings {
 
     @Override
     public String toString() {
-        return "simple[" + this.field_64679.asString() + "]";
+        return "simple[" + this.transformation.asString() + "]";
     }
 
     @Environment(EnvType.CLIENT)
@@ -76,7 +76,7 @@ public class ModelRotation implements ModelBakeSettings {
 
         @Override
         public String toString() {
-            return "uvLocked[" + this.parent.field_64679.asString() + "]";
+            return "uvLocked[" + this.parent.transformation.asString() + "]";
         }
     }
 }

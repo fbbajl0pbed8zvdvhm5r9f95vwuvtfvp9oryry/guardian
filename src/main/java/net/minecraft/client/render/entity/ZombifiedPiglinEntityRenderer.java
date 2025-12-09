@@ -18,8 +18,8 @@ public class ZombifiedPiglinEntityRenderer extends BipedEntityRenderer<Zombified
         EntityRendererFactory.Context context,
         EntityModelLayer mainLayer,
         EntityModelLayer babyMainLayer,
-        EquipmentModelData<EntityModelLayer> equipmentModelData,
-        EquipmentModelData<EntityModelLayer> equipmentModelData2
+        EquipmentModelData<EntityModelLayer> adultModel,
+        EquipmentModelData<EntityModelLayer> babyModel
     ) {
         super(
             context,
@@ -31,8 +31,8 @@ public class ZombifiedPiglinEntityRenderer extends BipedEntityRenderer<Zombified
         this.addFeature(
             new ArmorFeatureRenderer<>(
                 this,
-                EquipmentModelData.mapToEntityModel(equipmentModelData, context.getEntityModels(), ZombifiedPiglinEntityModel::new),
-                EquipmentModelData.mapToEntityModel(equipmentModelData2, context.getEntityModels(), ZombifiedPiglinEntityModel::new),
+                EquipmentModelData.mapToEntityModel(adultModel, context.getEntityModels(), ZombifiedPiglinEntityModel::new),
+                EquipmentModelData.mapToEntityModel(babyModel, context.getEntityModels(), ZombifiedPiglinEntityModel::new),
                 context.getEquipmentRenderer()
             )
         );

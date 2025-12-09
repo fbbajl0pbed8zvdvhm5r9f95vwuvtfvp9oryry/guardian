@@ -31,20 +31,20 @@ public class BreezeDebugRenderer implements DebugRenderer.Renderer {
         ClientWorld clientWorld = this.client.world;
         store.forEachEntityData(
             DebugSubscriptionTypes.BREEZES,
-            (entity, breezeDebugData) -> {
-                breezeDebugData.attackTarget()
+            (entity, data) -> {
+                data.attackTarget()
                     .map(clientWorld::getEntityById)
-                    .map(entityx -> entityx.getLerpedPos(this.client.getRenderTickCounter().getTickProgress(true)))
-                    .ifPresent(vec3d -> {
-                        GizmoDrawing.arrow(entity.getEntityPos(), vec3d, LIGHT_BLUE);
-                        Vec3d vec3d2 = vec3d.add(0.0, 0.01F, 0.0);
-                        GizmoDrawing.circle(vec3d2, 4.0F, DrawStyle.stroked(GREEN));
-                        GizmoDrawing.circle(vec3d2, 8.0F, DrawStyle.stroked(ORANGE));
-                        GizmoDrawing.circle(vec3d2, 24.0F, DrawStyle.stroked(RED));
+                    .map(target -> target.getLerpedPos(this.client.getRenderTickCounter().getTickProgress(true)))
+                    .ifPresent(targetPos -> {
+                        GizmoDrawing.arrow(entity.getEntityPos(), targetPos, LIGHT_BLUE);
+                        Vec3d vec3d = targetPos.add(0.0, 0.01F, 0.0);
+                        GizmoDrawing.circle(vec3d, 4.0F, DrawStyle.stroked(GREEN));
+                        GizmoDrawing.circle(vec3d, 8.0F, DrawStyle.stroked(ORANGE));
+                        GizmoDrawing.circle(vec3d, 24.0F, DrawStyle.stroked(RED));
                     });
-                breezeDebugData.jumpTarget().ifPresent(blockPos -> {
-                    GizmoDrawing.arrow(entity.getEntityPos(), blockPos.toCenterPos(), PINK);
-                    GizmoDrawing.box(Box.from(Vec3d.of(blockPos)), DrawStyle.filled(ColorHelper.fromFloats(1.0F, 1.0F, 0.0F, 0.0F)));
+                data.jumpTarget().ifPresent(jumpTarget -> {
+                    GizmoDrawing.arrow(entity.getEntityPos(), jumpTarget.toCenterPos(), PINK);
+                    GizmoDrawing.box(Box.from(Vec3d.of(jumpTarget)), DrawStyle.filled(ColorHelper.fromFloats(1.0F, 1.0F, 0.0F, 0.0F)));
                 });
             }
         );

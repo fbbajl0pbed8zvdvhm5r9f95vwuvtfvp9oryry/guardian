@@ -14,8 +14,8 @@ import net.minecraft.world.debug.gizmo.GizmoDrawing;
 public class VillageSectionsDebugRenderer implements DebugRenderer.Renderer {
     @Override
     public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
-        store.forEachBlockData(DebugSubscriptionTypes.VILLAGE_SECTIONS, (blockPos, unit) -> {
-            ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(blockPos);
+        store.forEachBlockData(DebugSubscriptionTypes.VILLAGE_SECTIONS, (pos, sections) -> {
+            ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(pos);
             GizmoDrawing.box(chunkSectionPos.getCenterPos(), DrawStyle.filled(ColorHelper.fromFloats(0.15F, 0.2F, 1.0F, 0.2F)));
         });
     }

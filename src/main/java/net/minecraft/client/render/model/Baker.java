@@ -2,18 +2,19 @@ package net.minecraft.client.render.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_7775$class_12356;
 import net.minecraft.util.Identifier;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public interface Baker {
     BakedSimpleModel getModel(Identifier id);
 
-    BlockModelPart method_76673();
+    BlockModelPart getBlockPart();
 
     ErrorCollectingSpriteGetter getSpriteGetter();
 
-    class_7775$class_12356 method_76674();
+    Baker.Vec3fInterner getVec3fInterner();
 
     <T> T compute(Baker.ResolvableCacheKey<T> key);
 
@@ -21,6 +22,15 @@ public interface Baker {
     @Environment(EnvType.CLIENT)
     interface ResolvableCacheKey<T> {
         T compute(Baker baker);
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface Vec3fInterner {
+        default Vector3fc intern(float x, float y, float z) {
+            return this.intern(new Vector3f(x, y, z));
+        }
+
+        Vector3fc intern(Vector3fc vec);
     }
 }
 

@@ -48,7 +48,7 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
         }
     }
 
-    private void renderSpyglass(S playerEntityRenderState, Arm arm, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {
+    private void renderSpyglass(S state, Arm arm, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
         matrices.push();
         this.getContextModel().getRootPart().applyTransform(matrices);
         ModelPart modelPart = this.getContextModel().getHead();
@@ -59,8 +59,7 @@ public class PlayerHeldItemFeatureRenderer<S extends PlayerEntityRenderState, M 
         HeadFeatureRenderer.translate(matrices, HeadFeatureRenderer.HeadTransformation.DEFAULT);
         boolean bl = arm == Arm.LEFT;
         matrices.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        playerEntityRenderState.spyglassState
-            .render(matrices, orderedRenderCommandQueue, light, OverlayTexture.DEFAULT_UV, playerEntityRenderState.outlineColor);
+        state.spyglassState.render(matrices, queue, light, OverlayTexture.DEFAULT_UV, state.outlineColor);
         matrices.pop();
     }
 }

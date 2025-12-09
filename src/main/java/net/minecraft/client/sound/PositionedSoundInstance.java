@@ -16,15 +16,15 @@ public class PositionedSoundInstance extends AbstractSoundInstance {
         this(sound, category, volume, pitch, random, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
     }
 
-    public static PositionedSoundInstance master(SoundEvent sound, float pitch) {
-        return master(sound, pitch, 0.25F);
+    public static PositionedSoundInstance ui(SoundEvent sound, float pitch) {
+        return ui(sound, pitch, 0.25F);
     }
 
-    public static PositionedSoundInstance master(RegistryEntry<SoundEvent> sound, float pitch) {
-        return master(sound.value(), pitch);
+    public static PositionedSoundInstance ui(RegistryEntry<SoundEvent> sound, float pitch) {
+        return ui(sound.value(), pitch);
     }
 
-    public static PositionedSoundInstance master(SoundEvent sound, float pitch, float volume) {
+    public static PositionedSoundInstance ui(SoundEvent sound, float pitch, float volume) {
         return new PositionedSoundInstance(
             sound.id(), SoundCategory.UI, volume, pitch, SoundInstance.createRandom(), false, 0, SoundInstance.AttenuationType.NONE, 0.0, 0.0, 0.0, true
         );

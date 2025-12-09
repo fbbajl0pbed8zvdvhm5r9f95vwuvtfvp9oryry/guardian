@@ -111,8 +111,8 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
             this.textWidget.render(context, mouseX, mouseY, deltaTicks);
         }
 
-        int method_75301(int i) {
-            return i + this.textWidget.getMArgin() * 2;
+        int getHeight(int innerHeight) {
+            return innerHeight + this.textWidget.getMargin() * 2;
         }
 
         @Override
@@ -141,7 +141,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
 
         private void addEntries(RealmsServer serverData) {
             RealmsPlayerTab.HeaderEntry headerEntry = RealmsPlayerTab.this.new HeaderEntry();
-            this.addEntry(headerEntry, headerEntry.method_75301(9));
+            this.addEntry(headerEntry, headerEntry.getHeight(9));
 
             for (RealmsPlayerTab.InvitedObjectSelectionListEntry invitedObjectSelectionListEntry : serverData.players
                 .stream()

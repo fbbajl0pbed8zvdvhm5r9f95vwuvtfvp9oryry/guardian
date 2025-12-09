@@ -196,7 +196,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
                     int m = k + this.visibleTopRow;
                     int n = m * 4 + l;
                     if (d >= 0.0 && e >= 0.0 && d < 14.0 && e < 14.0 && this.handler.onButtonClick(this.client.player, n)) {
-                        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_LOOM_SELECT_PATTERN, 1.0F));
+                        MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_LOOM_SELECT_PATTERN, 1.0F));
                         this.client.interactionManager.clickButton(this.handler.syncId, n);
                         return true;
                     }

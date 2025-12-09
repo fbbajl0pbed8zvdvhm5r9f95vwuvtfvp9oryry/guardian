@@ -38,7 +38,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     private static final Text WORLD_NAME_TEXT = Text.translatable("mco.configure.world.name");
     private static final Text DESCRIPTION_TEXT = Text.translatable("mco.configure.world.description");
     private static final Text REGION_PREFERENCE_TEXT = Text.translatable("mco.configure.world.region_preference");
-    private static final Tooltip field_63459 = Tooltip.of(Text.translatable("mco.configure.world.name.validation.whitespace"));
+    private static final Tooltip WORLD_NAME_VALIDATION_TOOLTIP = Tooltip.of(Text.translatable("mco.configure.world.name.validation.whitespace"));
     private final RealmsConfigureWorldScreen screen;
     private final MinecraftClient client;
     private RealmsServer server;
@@ -50,22 +50,20 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     private final IconWidget serviceQualityIcon;
     private RealmsSettingsTab.Region region;
 
-    RealmsSettingsTab(
-        RealmsConfigureWorldScreen screen, MinecraftClient minecraftClient, RealmsServer realmsServer, Map<RealmsRegion, ServiceQuality> availableRegions
-    ) {
+    RealmsSettingsTab(RealmsConfigureWorldScreen screen, MinecraftClient client, RealmsServer server, Map<RealmsRegion, ServiceQuality> availableRegions) {
         super(TITLE_TEXT);
         this.screen = screen;
-        this.client = minecraftClient;
-        this.server = realmsServer;
+        this.client = client;
+        this.server = server;
         this.availableRegions = availableRegions;
         GridWidget.Adder adder = this.grid.setRowSpacing(6).createAdder(1);
         adder.add(new TextWidget(WORLD_NAME_TEXT, screen.getTextRenderer()));
-        this.worldNameTextField = new TextFieldWidget(minecraftClient.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.name"));
+        this.worldNameTextField = new TextFieldWidget(client.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.name"));
         this.worldNameTextField.setMaxLength(32);
-        this.worldNameTextField.setChangedListener(string -> {
-            if (!this.method_75303()) {
+        this.worldNameTextField.setChangedListener(name -> {
+            if (!this.isWorldNameValid()) {
                 this.worldNameTextField.setEditableColor(-2142128);
-                this.worldNameTextField.setTooltip(field_63459);
+                this.worldNameTextField.setTooltip(WORLD_NAME_VALIDATION_TOOLTIP);
             } else {
                 this.worldNameTextField.setTooltip(null);
                 this.worldNameTextField.setEditableColor(-2039584);
@@ -74,7 +72,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         adder.add(this.worldNameTextField);
         adder.add(EmptyWidget.ofHeight(2));
         adder.add(new TextWidget(DESCRIPTION_TEXT, screen.getTextRenderer()));
-        this.descriptionTextField = new TextFieldWidget(minecraftClient.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.description"));
+        this.descriptionTextField = new TextFieldWidget(client.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.description"));
         this.descriptionTextField.setMaxLength(32);
         adder.add(this.descriptionTextField);
         adder.add(EmptyWidget.ofHeight(2));
@@ -92,14 +90,14 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         this.switchStateButton = adder.add(
             ButtonWidget.builder(
                     Text.empty(),
-                    buttonWidget -> {
-                        if (realmsServer.state == RealmsServer.State.OPEN) {
-                            minecraftClient.setScreen(
+                    button -> {
+                        if (server.state == RealmsServer.State.OPEN) {
+                            client.setScreen(
                                 RealmsPopups.createCustomPopup(
                                     screen,
                                     Text.translatable("mco.configure.world.close.question.title"),
                                     Text.translatable("mco.configure.world.close.question.line1"),
-                                    popupScreen -> {
+                                    popup -> {
                                         this.saveSettings();
                                         screen.closeTheWorld();
                                     }
@@ -115,7 +113,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
                 .build()
         );
         this.switchStateButton.active = false;
-        this.update(realmsServer);
+        this.update(server);
     }
 
     private static MutableText getRegionText(RealmsSettingsTab.Region region) {
@@ -134,7 +132,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         }
     }
 
-    private boolean method_75303() {
+    private boolean isWorldNameValid() {
         String string = this.worldNameTextField.getText();
         String string2 = string.trim();
         return !string2.isEmpty() && string.length() == string2.length();

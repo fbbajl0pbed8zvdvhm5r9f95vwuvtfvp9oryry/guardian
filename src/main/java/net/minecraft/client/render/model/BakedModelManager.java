@@ -55,13 +55,13 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BakedModelManager implements ResourceReloader {
-    public static final Identifier field_64468 = Identifier.ofVanilla("block_or_item");
+    public static final Identifier BLOCK_OR_ITEM = Identifier.ofVanilla("block_or_item");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceFinder MODELS_FINDER = ResourceFinder.json("models");
     private Map<Identifier, ItemModel> bakedItemModels = Map.of();
     private Map<Identifier, ItemAsset.Properties> itemProperties = Map.of();
-    private final AtlasManager field_61870;
-    private final PlayerSkinCache field_62266;
+    private final AtlasManager atlasManager;
+    private final PlayerSkinCache skinCache;
     private final BlockModels blockModelCache;
     private final BlockColors colorMap;
     private LoadedEntityModels entityModels = LoadedEntityModels.EMPTY;
@@ -69,10 +69,10 @@ public class BakedModelManager implements ResourceReloader {
     private ModelBaker.BlockItemModels missingModels;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
-    public BakedModelManager(BlockColors blockColors, AtlasManager atlasManager, PlayerSkinCache playerSkinCache) {
-        this.colorMap = blockColors;
-        this.field_61870 = atlasManager;
-        this.field_62266 = playerSkinCache;
+    public BakedModelManager(BlockColors colorMap, AtlasManager atlasManager, PlayerSkinCache skinCache) {
+        this.colorMap = colorMap;
+        this.atlasManager = atlasManager;
+        this.skinCache = skinCache;
         this.blockModelCache = new BlockModels(this);
     }
 
@@ -99,9 +99,7 @@ public class BakedModelManager implements ResourceReloader {
         ResourceManager resourceManager = store.getResourceManager();
         CompletableFuture<LoadedEntityModels> completableFuture = CompletableFuture.supplyAsync(LoadedEntityModels::copy, prepareExecutor);
         CompletableFuture<LoadedBlockEntityModels> completableFuture2 = completableFuture.thenApplyAsync(
-            loadedEntityModels -> LoadedBlockEntityModels.fromModels(
-                new SpecialModelRenderer.BakeContext.Simple(loadedEntityModels, this.field_61870, this.field_62266)
-            ),
+            entityModels -> LoadedBlockEntityModels.fromModels(new SpecialModelRenderer.BakeContext.Simple(entityModels, this.atlasManager, this.skinCache)),
             prepareExecutor
         );
         CompletableFuture<Map<Identifier, UnbakedModel>> completableFuture3 = reloadModels(resourceManager, prepareExecutor);
@@ -127,7 +125,7 @@ public class BakedModelManager implements ResourceReloader {
                 completableFuture3
             )
             .thenComposeAsync(
-                void_ -> {
+                v -> {
                     SpriteLoader.StitchResult stitchResult = completableFuture8.join();
                     SpriteLoader.StitchResult stitchResult2 = completableFuture9.join();
                     BakedModelManager.Models models = completableFuture6.join();
@@ -139,8 +137,8 @@ public class BakedModelManager implements ResourceReloader {
 
                     ModelBaker modelBaker = new ModelBaker(
                         completableFuture.join(),
-                        this.field_61870,
-                        this.field_62266,
+                        this.atlasManager,
+                        this.skinCache,
                         completableFuture4.join().models(),
                         completableFuture5.join().contents(),
                         models.models(),
@@ -192,48 +190,48 @@ public class BakedModelManager implements ResourceReloader {
     }
 
     private static CompletableFuture<BakedModelManager.BakingResult> bake(
-        final SpriteLoader.StitchResult stitchResult,
-        final SpriteLoader.StitchResult stitchResult2,
-        ModelBaker modelBaker,
-        Object2IntMap<BlockState> object2IntMap,
-        LoadedEntityModels loadedEntityModels,
-        LoadedBlockEntityModels loadedBlockEntityModels,
+        final SpriteLoader.StitchResult blocksResult,
+        final SpriteLoader.StitchResult itemsResult,
+        ModelBaker baker,
+        Object2IntMap<BlockState> groups,
+        LoadedEntityModels entityModels,
+        LoadedBlockEntityModels blockEntityModels,
         Executor executor
     ) {
         final Multimap<String, SpriteIdentifier> multimap = Multimaps.synchronizedMultimap(HashMultimap.create());
         final Multimap<String, String> multimap2 = Multimaps.synchronizedMultimap(HashMultimap.create());
-        return modelBaker.bake(new ErrorCollectingSpriteGetter() {
-                private final Sprite missingSprite = stitchResult.missing();
-                private final Sprite field_64470 = stitchResult2.missing();
+        return baker.bake(new ErrorCollectingSpriteGetter() {
+                private final Sprite missingBlockSprite = blocksResult.missing();
+                private final Sprite missingItemSprite = itemsResult.missing();
 
                 @Override
                 public Sprite get(SpriteIdentifier id, SimpleModel model) {
                     Identifier identifier = id.getAtlasId();
-                    boolean bl = identifier.equals(BakedModelManager.field_64468);
+                    boolean bl = identifier.equals(BakedModelManager.BLOCK_OR_ITEM);
                     boolean bl2 = identifier.equals(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE);
                     boolean bl3 = identifier.equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
                     if (bl || bl2) {
-                        Sprite sprite = stitchResult2.getSprite(id.getTextureId());
+                        Sprite sprite = itemsResult.getSprite(id.getTextureId());
                         if (sprite != null) {
                             return sprite;
                         }
                     }
 
                     if (bl || bl3) {
-                        Sprite sprite2 = stitchResult.getSprite(id.getTextureId());
+                        Sprite sprite2 = blocksResult.getSprite(id.getTextureId());
                         if (sprite2 != null) {
                             return sprite2;
                         }
                     }
 
                     multimap.put(model.name(), id);
-                    return bl2 ? this.field_64470 : this.missingSprite;
+                    return bl2 ? this.missingItemSprite : this.missingBlockSprite;
                 }
 
                 @Override
                 public Sprite getMissing(String name, SimpleModel model) {
                     multimap2.put(model.name(), name);
-                    return this.missingSprite;
+                    return this.missingBlockSprite;
                 }
             }, executor)
             .thenApply(
@@ -254,11 +252,11 @@ public class BakedModelManager implements ResourceReloader {
                             (modelName, textureIds) -> LOGGER.warn(
                                 "Missing texture references in model {}:\n{}",
                                 modelName,
-                                textureIds.stream().sorted().map(string -> "    " + string).collect(Collectors.joining("\n"))
+                                textureIds.stream().sorted().map(textureId -> "    " + textureId).collect(Collectors.joining("\n"))
                             )
                         );
                     Map<BlockState, BlockStateModel> map = toStateMap(bakedModels.blockStateModels(), bakedModels.missingModels().block());
-                    return new BakedModelManager.BakingResult(bakedModels, object2IntMap, map, loadedEntityModels, loadedBlockEntityModels);
+                    return new BakedModelManager.BakingResult(bakedModels, groups, map, entityModels, blockEntityModels);
                 }
             );
     }

@@ -40,9 +40,9 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BasicItemModel implements ItemModel {
-    private static final Function<ItemStack, RenderLayer> field_64459 = itemStack -> TexturedRenderLayers.getItemTranslucentCull();
-    private static final Function<ItemStack, RenderLayer> field_64460 = itemStack -> {
-        if (itemStack.getItem() instanceof BlockItem blockItem) {
+    private static final Function<ItemStack, RenderLayer> ITEMS_ATLAS_RENDER_LAYER_GETTER = stack -> TexturedRenderLayers.getItemTranslucentCull();
+    private static final Function<ItemStack, RenderLayer> BLOCKS_ATLAS_RENDER_LAYER_GETTER = stack -> {
+        if (stack.getItem() instanceof BlockItem blockItem) {
             BlockRenderLayer blockRenderLayer = BlockRenderLayers.getBlockLayer(blockItem.getBlock().getDefaultState());
             if (blockRenderLayer != BlockRenderLayer.TRANSLUCENT) {
                 return TexturedRenderLayers.getEntityCutout();
@@ -56,13 +56,13 @@ public class BasicItemModel implements ItemModel {
     private final Supplier<Vector3fc[]> vector;
     private final ModelSettings settings;
     private final boolean animated;
-    private final Function<ItemStack, RenderLayer> field_64461;
+    private final Function<ItemStack, RenderLayer> renderLayerGetter;
 
-    BasicItemModel(List<TintSource> tints, List<BakedQuad> quads, ModelSettings settings, Function<ItemStack, RenderLayer> function) {
+    BasicItemModel(List<TintSource> tints, List<BakedQuad> quads, ModelSettings settings, Function<ItemStack, RenderLayer> renderLayerGetter) {
         this.tints = tints;
         this.quads = quads;
         this.settings = settings;
-        this.field_64461 = function;
+        this.renderLayerGetter = renderLayerGetter;
         this.vector = Suppliers.memoize(() -> bakeQuads(this.quads));
         boolean bl = false;
 
@@ -117,7 +117,7 @@ public class BasicItemModel implements ItemModel {
         }
 
         layerRenderState.setVertices(this.vector);
-        layerRenderState.setRenderLayer(this.field_64461.apply(stack));
+        layerRenderState.setRenderLayer(this.renderLayerGetter.apply(stack));
         this.settings.addSettings(layerRenderState, displayContext);
         layerRenderState.getQuads().addAll(this.quads);
         if (this.animated) {
@@ -125,10 +125,10 @@ public class BasicItemModel implements ItemModel {
         }
     }
 
-    static Function<ItemStack, RenderLayer> method_76558(List<BakedQuad> list) {
-        Iterator<BakedQuad> iterator = list.iterator();
+    static Function<ItemStack, RenderLayer> findRenderLayerGetter(List<BakedQuad> quads) {
+        Iterator<BakedQuad> iterator = quads.iterator();
         if (!iterator.hasNext()) {
-            return field_64459;
+            return ITEMS_ATLAS_RENDER_LAYER_GETTER;
         }
 
         Identifier identifier = iterator.next().sprite().getAtlasId();
@@ -142,9 +142,9 @@ public class BasicItemModel implements ItemModel {
         }
 
         if (identifier.equals(SpriteAtlasTexture.ITEMS_ATLAS_TEXTURE)) {
-            return field_64459;
+            return ITEMS_ATLAS_RENDER_LAYER_GETTER;
         } else if (identifier.equals(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE)) {
-            return field_64460;
+            return BLOCKS_ATLAS_RENDER_LAYER_GETTER;
         } else {
             throw new IllegalArgumentException("Atlas " + identifier + " can't be usef for item models");
         }
@@ -176,7 +176,7 @@ public class BasicItemModel implements ItemModel {
             ModelTextures modelTextures = bakedSimpleModel.getTextures();
             List<BakedQuad> list = bakedSimpleModel.bakeGeometry(modelTextures, baker, ModelRotation.IDENTITY).getAllQuads();
             ModelSettings modelSettings = ModelSettings.resolveSettings(baker, bakedSimpleModel, modelTextures);
-            Function<ItemStack, RenderLayer> function = BasicItemModel.method_76558(list);
+            Function<ItemStack, RenderLayer> function = BasicItemModel.findRenderLayerGetter(list);
             return new BasicItemModel(this.tints, list, modelSettings, function);
         }
 

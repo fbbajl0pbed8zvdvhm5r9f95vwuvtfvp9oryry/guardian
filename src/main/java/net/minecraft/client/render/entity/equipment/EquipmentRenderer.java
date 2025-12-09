@@ -42,58 +42,59 @@ public class EquipmentRenderer {
         EquipmentModel.LayerType layerType,
         RegistryKey<EquipmentAsset> assetKey,
         Model<? super S> model,
-        S object,
-        ItemStack itemStack,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int i,
-        int j
+        S state,
+        ItemStack stack,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        int light,
+        int outlineColor
     ) {
-        this.render(layerType, assetKey, model, object, itemStack, matrixStack, orderedRenderCommandQueue, i, null, j, 1);
+        this.render(layerType, assetKey, model, state, stack, matrices, queue, light, null, outlineColor, 1);
     }
 
     public <S> void render(
         EquipmentModel.LayerType layerType,
         RegistryKey<EquipmentAsset> assetKey,
         Model<? super S> model,
-        S object,
-        ItemStack itemStack,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int i,
-        @Nullable Identifier identifier,
-        int j,
-        int k
+        S state,
+        ItemStack stack,
+        MatrixStack matrices,
+        OrderedRenderCommandQueue queue,
+        int light,
+        @Nullable Identifier textureId,
+        int outlineColor,
+        int initialOrder
     ) {
         List<EquipmentModel.Layer> list = this.equipmentModelLoader.get(assetKey).getLayers(layerType);
         if (!list.isEmpty()) {
-            int l = DyedColorComponent.getColor(itemStack, 0);
-            boolean bl = itemStack.hasGlint();
-            int m = k;
+            int i = DyedColorComponent.getColor(stack, 0);
+            boolean bl = stack.hasGlint();
+            int j = initialOrder;
 
             for (EquipmentModel.Layer layer : list) {
-                int n = getDyeColor(layer, l);
-                if (n != 0) {
-                    Identifier identifier2 = layer.usePlayerTexture() && identifier != null
-                        ? identifier
+                int k = getDyeColor(layer, i);
+                if (k != 0) {
+                    Identifier identifier = layer.usePlayerTexture() && textureId != null
+                        ? textureId
                         : this.layerTextures.apply(new EquipmentRenderer.LayerTextureKey(layerType, layer));
-                    orderedRenderCommandQueue.getBatchingQueue(m++)
-                        .submitModel(model, object, matrixStack, RenderLayers.armorCutoutNoCull(identifier2), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
+                    queue.getBatchingQueue(j++)
+                        .submitModel(
+                            model, state, matrices, RenderLayers.armorCutoutNoCull(identifier), light, OverlayTexture.DEFAULT_UV, k, null, outlineColor, null
+                        );
                     if (bl) {
-                        orderedRenderCommandQueue.getBatchingQueue(m++)
-                            .submitModel(model, object, matrixStack, RenderLayers.armorEntityGlint(), i, OverlayTexture.DEFAULT_UV, n, null, j, null);
+                        queue.getBatchingQueue(j++)
+                            .submitModel(model, state, matrices, RenderLayers.armorEntityGlint(), light, OverlayTexture.DEFAULT_UV, k, null, outlineColor, null);
                     }
 
                     bl = false;
                 }
             }
 
-            ArmorTrim armorTrim = itemStack.get(DataComponentTypes.TRIM);
+            ArmorTrim armorTrim = stack.get(DataComponentTypes.TRIM);
             if (armorTrim != null) {
                 Sprite sprite = this.trimSprites.apply(new EquipmentRenderer.TrimSpriteKey(armorTrim, layerType, assetKey));
                 RenderLayer renderLayer = TexturedRenderLayers.getArmorTrims(armorTrim.pattern().value().decal());
-                orderedRenderCommandQueue.getBatchingQueue(m++)
-                    .submitModel(model, object, matrixStack, renderLayer, i, OverlayTexture.DEFAULT_UV, -1, sprite, j, null);
+                queue.getBatchingQueue(j++).submitModel(model, state, matrices, renderLayer, light, OverlayTexture.DEFAULT_UV, -1, sprite, outlineColor, null);
             }
         }
     }

@@ -97,7 +97,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.Util;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.ReportType;
@@ -1292,7 +1292,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         World.ExplosionSourceType explosionSourceType,
         ParticleEffect smallParticle,
         ParticleEffect largeParticle,
-        Pool<BlockParticleEffect> blockParticles,
+        WeightedPool<BlockParticleEffect> blockParticles,
         RegistryEntry<SoundEvent> soundEvent
     ) {
         Explosion.DestructionType destructionType = switch (explosionSourceType) {

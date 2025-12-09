@@ -39,8 +39,8 @@ public class LightningEntityRenderer extends EntityRenderer<LightningEntity, Lig
 
         float h = f;
         float j = g;
-        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayers.lightning(), (entry, vertexConsumer) -> {
-            Matrix4f matrix4f = entry.getPositionMatrix();
+        orderedRenderCommandQueue.submitCustom(matrixStack, RenderLayers.lightning(), (matricesEntry, vertexConsumer) -> {
+            Matrix4f matrix4f = matricesEntry.getPositionMatrix();
 
             for (int i = 0; i < 4; i++) {
                 Random randomx = Random.create(lightningEntityRenderState.seed);

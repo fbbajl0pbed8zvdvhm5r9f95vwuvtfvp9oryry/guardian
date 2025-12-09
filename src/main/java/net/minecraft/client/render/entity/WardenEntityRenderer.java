@@ -27,18 +27,13 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
         WardenEntityModel wardenEntityModel4 = new WardenEntityModel(context.getPart(EntityModelLayers.WARDEN_HEART));
         this.addFeature(
             new EmissiveFeatureRenderer<>(
-                this,
-                wardenEntityRenderState -> BIOLUMINESCENT_LAYER_TEXTURE,
-                (state, tickProgress) -> 1.0F,
-                wardenEntityModel,
-                RenderLayers::entityTranslucentEmissive,
-                false
+                this, state -> BIOLUMINESCENT_LAYER_TEXTURE, (state, tickProgress) -> 1.0F, wardenEntityModel, RenderLayers::entityTranslucentEmissive, false
             )
         );
         this.addFeature(
             new EmissiveFeatureRenderer<>(
                 this,
-                wardenEntityRenderState -> PULSATING_SPOTS_1_TEXTURE,
+                state -> PULSATING_SPOTS_1_TEXTURE,
                 (state, tickProgress) -> Math.max(0.0F, MathHelper.cos(tickProgress * 0.045F) * 0.25F),
                 wardenEntityModel2,
                 RenderLayers::entityTranslucentEmissive,
@@ -48,7 +43,7 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
         this.addFeature(
             new EmissiveFeatureRenderer<>(
                 this,
-                wardenEntityRenderState -> PULSATING_SPOTS_2_TEXTURE,
+                state -> PULSATING_SPOTS_2_TEXTURE,
                 (state, tickProgress) -> Math.max(0.0F, MathHelper.cos(tickProgress * 0.045F + (float) Math.PI) * 0.25F),
                 wardenEntityModel2,
                 RenderLayers::entityTranslucentEmissive,
@@ -57,22 +52,12 @@ public class WardenEntityRenderer extends MobEntityRenderer<WardenEntity, Warden
         );
         this.addFeature(
             new EmissiveFeatureRenderer<>(
-                this,
-                wardenEntityRenderState -> TEXTURE,
-                (state, tickProgress) -> state.tendrilAlpha,
-                wardenEntityModel3,
-                RenderLayers::entityTranslucentEmissive,
-                false
+                this, state -> TEXTURE, (state, tickProgress) -> state.tendrilAlpha, wardenEntityModel3, RenderLayers::entityTranslucentEmissive, false
             )
         );
         this.addFeature(
             new EmissiveFeatureRenderer<>(
-                this,
-                wardenEntityRenderState -> HEART_TEXTURE,
-                (state, tickProgress) -> state.heartAlpha,
-                wardenEntityModel4,
-                RenderLayers::entityTranslucentEmissive,
-                false
+                this, state -> HEART_TEXTURE, (state, tickProgress) -> state.heartAlpha, wardenEntityModel4, RenderLayers::entityTranslucentEmissive, false
             )
         );
     }

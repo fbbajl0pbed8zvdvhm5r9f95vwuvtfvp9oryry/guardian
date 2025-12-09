@@ -24,7 +24,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -133,7 +133,7 @@ public class SalmonEntity extends SchoolingFishEntity {
 
     @Override
     public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        Pool.Builder<SalmonEntity.Variant> builder = Pool.builder();
+        WeightedPool.Builder<SalmonEntity.Variant> builder = WeightedPool.builder();
         builder.add(SalmonEntity.Variant.SMALL, 30);
         builder.add(SalmonEntity.Variant.MEDIUM, 50);
         builder.add(SalmonEntity.Variant.LARGE, 15);

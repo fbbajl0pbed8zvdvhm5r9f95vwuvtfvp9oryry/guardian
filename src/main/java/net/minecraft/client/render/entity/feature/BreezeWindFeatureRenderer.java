@@ -18,11 +18,9 @@ public class BreezeWindFeatureRenderer extends FeatureRenderer<BreezeEntityRende
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/breeze/breeze_wind.png");
     private final BreezeEntityModel model;
 
-    public BreezeWindFeatureRenderer(
-        FeatureRendererContext<BreezeEntityRenderState, BreezeEntityModel> featureRendererContext, LoadedEntityModels loadedEntityModels
-    ) {
-        super(featureRendererContext);
-        this.model = new BreezeEntityModel(loadedEntityModels.getModelPart(EntityModelLayers.BREEZE_WIND));
+    public BreezeWindFeatureRenderer(FeatureRendererContext<BreezeEntityRenderState, BreezeEntityModel> context, LoadedEntityModels entityModels) {
+        super(context);
+        this.model = new BreezeEntityModel(entityModels.getModelPart(EntityModelLayers.BREEZE_WIND));
     }
 
     public void render(

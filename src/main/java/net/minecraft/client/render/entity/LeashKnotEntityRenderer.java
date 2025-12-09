@@ -15,11 +15,11 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, EntityRenderState> {
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/lead_knot.png");
-    private final LeashKnotEntityModel field_53192;
+    private final LeashKnotEntityModel model;
 
     public LeashKnotEntityRenderer(EntityRendererFactory.Context context) {
         super(context);
-        this.field_53192 = new LeashKnotEntityModel(context.getPart(EntityModelLayers.LEASH_KNOT));
+        this.model = new LeashKnotEntityModel(context.getPart(EntityModelLayers.LEASH_KNOT));
     }
 
     @Override
@@ -27,14 +27,7 @@ public class LeashKnotEntityRenderer extends EntityRenderer<LeashKnotEntity, Ent
         matrices.push();
         matrices.scale(-1.0F, -1.0F, 1.0F);
         queue.submitModel(
-            this.field_53192,
-            renderState,
-            matrices,
-            this.field_53192.getLayer(TEXTURE),
-            renderState.light,
-            OverlayTexture.DEFAULT_UV,
-            renderState.outlineColor,
-            null
+            this.model, renderState, matrices, this.model.getLayer(TEXTURE), renderState.light, OverlayTexture.DEFAULT_UV, renderState.outlineColor, null
         );
         matrices.pop();
         super.render(renderState, matrices, queue, cameraState);

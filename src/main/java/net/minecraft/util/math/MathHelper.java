@@ -174,20 +174,20 @@ public class MathHelper {
         }
     }
 
-    public static int method_76800(int i, int j) {
-        return Math.max(Math.abs(i), Math.abs(j));
+    public static int absMax(int a, int b) {
+        return Math.max(Math.abs(a), Math.abs(b));
     }
 
-    public static float method_76799(float f, float g) {
-        return Math.max(Math.abs(f), Math.abs(g));
+    public static float absMax(float a, float b) {
+        return Math.max(Math.abs(a), Math.abs(b));
     }
 
     public static double absMax(double a, double b) {
         return Math.max(Math.abs(a), Math.abs(b));
     }
 
-    public static int method_76801(int i, int j, int k, int l) {
-        return method_76800(k - i, l - j);
+    public static int getChebyshevDistance(int x1, int y1, int x2, int y2) {
+        return absMax(x2 - x1, y2 - y1);
     }
 
     public static int floorDiv(int dividend, int divisor) {

@@ -14,7 +14,7 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Codecs;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -22,14 +22,14 @@ import org.slf4j.Logger;
 public class SpawnSettings {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final float field_30983 = 0.1F;
-    public static final Pool<SpawnSettings.SpawnEntry> EMPTY_ENTRY_POOL = Pool.empty();
+    public static final WeightedPool<SpawnSettings.SpawnEntry> EMPTY_ENTRY_POOL = WeightedPool.empty();
     public static final SpawnSettings INSTANCE = new SpawnSettings.Builder().build();
     public static final MapCodec<SpawnSettings> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 Codec.floatRange(0.0F, 0.9999999F).optionalFieldOf("creature_spawn_probability", 0.1F).forGetter(settings -> settings.creatureSpawnProbability),
                 Codec.simpleMap(
                         SpawnGroup.CODEC,
-                        Pool.createCodec(SpawnSettings.SpawnEntry.CODEC).promotePartial(Util.addPrefix("Spawn data: ", LOGGER::error)),
+                        WeightedPool.createCodec(SpawnSettings.SpawnEntry.CODEC).promotePartial(Util.addPrefix("Spawn data: ", LOGGER::error)),
                         StringIdentifiable.toKeyable(SpawnGroup.values())
                     )
                     .fieldOf("spawners")
@@ -41,18 +41,20 @@ public class SpawnSettings {
             .apply(instance, SpawnSettings::new)
     );
     private final float creatureSpawnProbability;
-    private final Map<SpawnGroup, Pool<SpawnSettings.SpawnEntry>> spawners;
+    private final Map<SpawnGroup, WeightedPool<SpawnSettings.SpawnEntry>> spawners;
     private final Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts;
 
     SpawnSettings(
-        float creatureSpawnProbability, Map<SpawnGroup, Pool<SpawnSettings.SpawnEntry>> spawners, Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts
+        float creatureSpawnProbability,
+        Map<SpawnGroup, WeightedPool<SpawnSettings.SpawnEntry>> spawners,
+        Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts
     ) {
         this.creatureSpawnProbability = creatureSpawnProbability;
         this.spawners = ImmutableMap.copyOf(spawners);
         this.spawnCosts = ImmutableMap.copyOf(spawnCosts);
     }
 
-    public Pool<SpawnSettings.SpawnEntry> getSpawnEntries(SpawnGroup spawnGroup) {
+    public WeightedPool<SpawnSettings.SpawnEntry> getSpawnEntries(SpawnGroup spawnGroup) {
         return this.spawners.getOrDefault(spawnGroup, EMPTY_ENTRY_POOL);
     }
 
@@ -65,7 +67,7 @@ public class SpawnSettings {
     }
 
     public static class Builder {
-        private final Map<SpawnGroup, Pool.Builder<SpawnSettings.SpawnEntry>> spawners = Util.mapEnum(SpawnGroup.class, group -> Pool.builder());
+        private final Map<SpawnGroup, WeightedPool.Builder<SpawnSettings.SpawnEntry>> spawners = Util.mapEnum(SpawnGroup.class, group -> WeightedPool.builder());
         private final Map<EntityType<?>, SpawnSettings.SpawnDensity> spawnCosts = Maps.newLinkedHashMap();
         private float creatureSpawnProbability = 0.1F;
 

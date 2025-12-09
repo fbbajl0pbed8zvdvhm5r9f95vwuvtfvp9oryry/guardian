@@ -38,7 +38,7 @@ import net.minecraft.client.sound.AmbientSoundPlayer;
 import net.minecraft.client.sound.BiomeEffectSoundPlayer;
 import net.minecraft.client.sound.BubbleColumnSoundPlayer;
 import net.minecraft.client.sound.ElytraSoundInstance;
-import net.minecraft.client.sound.HappyGhastRidingSoundInstance;
+import net.minecraft.client.sound.EntityRidingSoundInstance;
 import net.minecraft.client.sound.MinecartInsideSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.ClientPlayerTickable;
@@ -200,7 +200,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.client
                 .getSoundManager()
                 .play(
-                    new HappyGhastRidingSoundInstance(
+                    new EntityRidingSoundInstance(
                         this, happyGhastEntity, false, SoundEvents.ENTITY_HAPPY_GHAST_RIDING, happyGhastEntity.getSoundCategory(), 0.0F, 1.0F, 5.0F
                     )
                 );
@@ -208,7 +208,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.client
                 .getSoundManager()
                 .play(
-                    new HappyGhastRidingSoundInstance(
+                    new EntityRidingSoundInstance(
                         this, abstractNautilusEntity, true, SoundEvents.ENTITY_NAUTILUS_RIDING, abstractNautilusEntity.getSoundCategory(), 0.0F, 1.0F, 5.0F
                     )
                 );
@@ -235,7 +235,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void tick() {
-        if (this.networkHandler.method_76760()) {
+        if (this.networkHandler.isLoaded()) {
             this.itemDropCooldown.tick();
             super.tick();
             if (!this.lastPlayerInput.equals(this.input.playerInput)) {
@@ -1239,53 +1239,53 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         return this.lastPlayerInput;
     }
 
-    public HitResult method_76762(float f, Entity entity) {
+    public HitResult getCrosshairTarget(float tickProgress, Entity cameraEntity) {
         ItemStack itemStack = this.getActiveOrMainHandStack();
         AttackRangeComponent attackRangeComponent = itemStack.get(DataComponentTypes.ATTACK_RANGE);
         double d = this.getBlockInteractionRange();
         HitResult hitResult = null;
         if (attackRangeComponent != null) {
-            hitResult = attackRangeComponent.getHitResult(entity, f, EntityPredicates.CAN_HIT);
+            hitResult = attackRangeComponent.getHitResult(cameraEntity, tickProgress, EntityPredicates.CAN_HIT);
             if (hitResult instanceof BlockHitResult) {
-                hitResult = method_76764(hitResult, entity.getCameraPosVec(f), d);
+                hitResult = checkCrosshairTargetRange(hitResult, cameraEntity.getCameraPosVec(tickProgress), d);
             }
         }
 
         if (hitResult == null || hitResult.getType() == HitResult.Type.MISS) {
             double e = this.getEntityInteractionRange();
-            hitResult = method_76763(entity, d, e, f);
+            hitResult = getCrosshairTarget(cameraEntity, d, e, tickProgress);
         }
 
         return hitResult;
     }
 
-    private static HitResult method_76763(Entity entity, double d, double e, float f) {
-        double g = Math.max(d, e);
-        double h = MathHelper.square(g);
-        Vec3d vec3d = entity.getCameraPosVec(f);
-        HitResult hitResult = entity.raycast(g, f, false);
-        double i = hitResult.getPos().squaredDistanceTo(vec3d);
+    private static HitResult getCrosshairTarget(Entity cameraEntity, double blockInteractionRange, double entityInteractionRange, float tickProgress) {
+        double d = Math.max(blockInteractionRange, entityInteractionRange);
+        double e = MathHelper.square(d);
+        Vec3d vec3d = cameraEntity.getCameraPosVec(tickProgress);
+        HitResult hitResult = cameraEntity.raycast(d, tickProgress, false);
+        double f = hitResult.getPos().squaredDistanceTo(vec3d);
         if (hitResult.getType() != HitResult.Type.MISS) {
-            h = i;
-            g = Math.sqrt(h);
+            e = f;
+            d = Math.sqrt(e);
         }
 
-        Vec3d vec3d2 = entity.getRotationVec(f);
-        Vec3d vec3d3 = vec3d.add(vec3d2.x * g, vec3d2.y * g, vec3d2.z * g);
-        float j = 1.0F;
-        Box box = entity.getBoundingBox().stretch(vec3d2.multiply(g)).expand(1.0, 1.0, 1.0);
-        EntityHitResult entityHitResult = ProjectileUtil.raycast(entity, vec3d, vec3d3, box, EntityPredicates.CAN_HIT, h);
-        return entityHitResult != null && entityHitResult.getPos().squaredDistanceTo(vec3d) < i
-            ? method_76764(entityHitResult, vec3d, e)
-            : method_76764(hitResult, vec3d, d);
+        Vec3d vec3d2 = cameraEntity.getRotationVec(tickProgress);
+        Vec3d vec3d3 = vec3d.add(vec3d2.x * d, vec3d2.y * d, vec3d2.z * d);
+        float g = 1.0F;
+        Box box = cameraEntity.getBoundingBox().stretch(vec3d2.multiply(d)).expand(1.0, 1.0, 1.0);
+        EntityHitResult entityHitResult = ProjectileUtil.raycast(cameraEntity, vec3d, vec3d3, box, EntityPredicates.CAN_HIT, e);
+        return entityHitResult != null && entityHitResult.getPos().squaredDistanceTo(vec3d) < f
+            ? checkCrosshairTargetRange(entityHitResult, vec3d, entityInteractionRange)
+            : checkCrosshairTargetRange(hitResult, vec3d, blockInteractionRange);
     }
 
-    private static HitResult method_76764(HitResult hitResult, Vec3d vec3d, double d) {
-        Vec3d vec3d2 = hitResult.getPos();
-        if (!vec3d2.isInRange(vec3d, d)) {
-            Vec3d vec3d3 = hitResult.getPos();
-            Direction direction = Direction.getFacing(vec3d3.x - vec3d.x, vec3d3.y - vec3d.y, vec3d3.z - vec3d.z);
-            return BlockHitResult.createMissed(vec3d3, direction, BlockPos.ofFloored(vec3d3));
+    private static HitResult checkCrosshairTargetRange(HitResult hitResult, Vec3d cameraPos, double range) {
+        Vec3d vec3d = hitResult.getPos();
+        if (!vec3d.isInRange(cameraPos, range)) {
+            Vec3d vec3d2 = hitResult.getPos();
+            Direction direction = Direction.getFacing(vec3d2.x - cameraPos.x, vec3d2.y - cameraPos.y, vec3d2.z - cameraPos.z);
+            return BlockHitResult.createMissed(vec3d2, direction, BlockPos.ofFloored(vec3d2));
         } else {
             return hitResult;
         }

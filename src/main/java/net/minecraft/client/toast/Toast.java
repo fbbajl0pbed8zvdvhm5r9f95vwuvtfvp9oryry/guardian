@@ -66,7 +66,7 @@ public interface Toast {
         }
 
         public void playSound(SoundManager soundManager) {
-            soundManager.play(PositionedSoundInstance.master(this.sound, 1.0F, 1.0F));
+            soundManager.play(PositionedSoundInstance.ui(this.sound, 1.0F, 1.0F));
         }
     }
 }

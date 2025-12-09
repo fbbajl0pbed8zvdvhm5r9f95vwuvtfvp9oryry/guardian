@@ -85,7 +85,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     protected Vec3d applySlowdown(Vec3d velocity) {
         Vec3d vec3d;
         if (this.pushVec.lengthSquared() > 1.0E-7) {
-            this.pushVec = this.method_64276(velocity);
+            this.pushVec = this.calcNextPushVec(velocity);
             vec3d = velocity.multiply(0.8, 0.0, 0.8).add(this.pushVec);
             if (this.isTouchingWater()) {
                 vec3d = vec3d.multiply(0.1);
@@ -97,7 +97,7 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
         return super.applySlowdown(vec3d);
     }
 
-    private Vec3d method_64276(Vec3d velocity) {
+    private Vec3d calcNextPushVec(Vec3d velocity) {
         double d = 1.0E-4;
         double e = 0.001;
         return this.pushVec.horizontalLengthSquared() > 1.0E-4 && velocity.horizontalLengthSquared() > 0.001

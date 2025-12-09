@@ -73,7 +73,7 @@ public record SimpleMultipartModelSelector(Map<String, SimpleMultipartModelSelec
         private static final Joiner JOINER = Joiner.on('|');
         private static final Splitter SPLITTER = Splitter.on('|');
         private static final Codec<String> CODEC = Codec.either(Codec.INT, Codec.BOOL)
-            .flatComapMap(either -> either.map(String::valueOf, String::valueOf), string -> DataResult.error(() -> "This codec can't be used for encoding"));
+            .flatComapMap(either -> either.map(String::valueOf, String::valueOf), v -> DataResult.error(() -> "This codec can't be used for encoding"));
         public static final Codec<SimpleMultipartModelSelector.Terms> VALUE_CODEC = Codec.withAlternative(Codec.STRING, CODEC)
             .comapFlatMap(SimpleMultipartModelSelector.Terms::tryParse, SimpleMultipartModelSelector.Terms::toString);
 

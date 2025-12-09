@@ -75,10 +75,10 @@ public abstract class TrunkPlacer {
         Random random,
         BlockPos pos,
         TreeFeatureConfig config,
-        Function<BlockState, BlockState> function
+        Function<BlockState, BlockState> mapper
     ) {
         if (this.canReplace(world, pos)) {
-            replacer.accept(pos, function.apply(config.trunkProvider.get(random, pos)));
+            replacer.accept(pos, mapper.apply(config.trunkProvider.get(random, pos)));
             return true;
         } else {
             return false;

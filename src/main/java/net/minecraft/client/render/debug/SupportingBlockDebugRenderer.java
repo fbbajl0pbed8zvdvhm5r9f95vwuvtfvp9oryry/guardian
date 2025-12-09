@@ -51,14 +51,14 @@ public class SupportingBlockDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    private void renderBlockHighlights(Entity entity, DoubleSupplier doubleSupplier, int i) {
-        entity.supportingBlockPos.ifPresent(blockPos -> {
-            double d = doubleSupplier.getAsDouble();
-            BlockPos blockPos2 = entity.getSteppingPos();
-            this.renderBlockHighlight(blockPos2, 0.02 + d, i);
-            BlockPos blockPos3 = entity.getLandingPos();
-            if (!blockPos3.equals(blockPos2)) {
-                this.renderBlockHighlight(blockPos3, 0.04 + d, -16711681);
+    private void renderBlockHighlights(Entity entity, DoubleSupplier dilationSupplier, int colr) {
+        entity.supportingBlockPos.ifPresent(pos -> {
+            double d = dilationSupplier.getAsDouble();
+            BlockPos blockPos = entity.getSteppingPos();
+            this.renderBlockHighlight(blockPos, 0.02 + d, colr);
+            BlockPos blockPos2 = entity.getLandingPos();
+            if (!blockPos2.equals(blockPos)) {
+                this.renderBlockHighlight(blockPos2, 0.04 + d, -16711681);
             }
         });
     }

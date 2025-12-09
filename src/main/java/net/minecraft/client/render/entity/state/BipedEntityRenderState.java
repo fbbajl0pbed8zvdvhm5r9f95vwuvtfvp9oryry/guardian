@@ -28,7 +28,7 @@ public class BipedEntityRenderState extends ArmedEntityRenderState {
     public ItemStack equippedFeetStack = ItemStack.EMPTY;
 
     @Override
-    public float method_75468(Arm arm) {
+    public float getItemUseTime(Arm arm) {
         return this.isUsingItem && this.activeHand == Hand.MAIN_HAND == (arm == this.mainArm) ? this.itemUseTime : 0.0F;
     }
 }

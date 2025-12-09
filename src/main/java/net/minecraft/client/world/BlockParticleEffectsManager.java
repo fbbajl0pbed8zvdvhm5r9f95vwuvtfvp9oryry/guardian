@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.particle.BlockParticleEffect;
 import net.minecraft.particle.ParticlesMode;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -18,7 +18,7 @@ public class BlockParticleEffectsManager {
     private static final int field_62022 = 512;
     private final List<BlockParticleEffectsManager.Entry> pool = new ArrayList<>();
 
-    public void scheduleBlockParticles(Vec3d center, float radius, int blockCount, Pool<BlockParticleEffect> particles) {
+    public void scheduleBlockParticles(Vec3d center, float radius, int blockCount, WeightedPool<BlockParticleEffect> particles) {
         if (!particles.isEmpty()) {
             this.pool.add(new BlockParticleEffectsManager.Entry(center, radius, blockCount, particles));
         }
@@ -57,7 +57,7 @@ public class BlockParticleEffectsManager {
     }
 
     @Environment(EnvType.CLIENT)
-    record Entry(Vec3d center, float radius, int blockCount, Pool<BlockParticleEffect> blockParticles) {
+    record Entry(Vec3d center, float radius, int blockCount, WeightedPool<BlockParticleEffect> blockParticles) {
     }
 }
 

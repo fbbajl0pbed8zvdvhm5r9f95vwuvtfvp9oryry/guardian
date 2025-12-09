@@ -13,7 +13,7 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.Vec3d;
 
 /**
@@ -32,7 +32,7 @@ public record ExplosionS2CPacket(
     Optional<Vec3d> playerKnockback,
     ParticleEffect explosionParticle,
     RegistryEntry<SoundEvent> explosionSound,
-    Pool<BlockParticleEffect> blockParticles
+    WeightedPool<BlockParticleEffect> blockParticles
 ) implements Packet<ClientPlayPacketListener> {
     public static final PacketCodec<RegistryByteBuf, ExplosionS2CPacket> CODEC = PacketCodec.tuple(
         Vec3d.PACKET_CODEC,
@@ -47,7 +47,7 @@ public record ExplosionS2CPacket(
         ExplosionS2CPacket::explosionParticle,
         SoundEvent.ENTRY_PACKET_CODEC,
         ExplosionS2CPacket::explosionSound,
-        Pool.createPacketCodec(BlockParticleEffect.PACKET_CODEC),
+        WeightedPool.createPacketCodec(BlockParticleEffect.PACKET_CODEC),
         ExplosionS2CPacket::blockParticles,
         ExplosionS2CPacket::new
     );

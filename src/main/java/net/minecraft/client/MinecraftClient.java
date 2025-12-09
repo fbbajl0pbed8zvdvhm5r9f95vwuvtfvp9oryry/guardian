@@ -1354,7 +1354,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             profiler.push("tick");
             if (i > 0 && this.shouldTick()) {
                 profiler.push("textures");
-                this.textureManager.method_76322();
+                this.textureManager.tick();
                 profiler.pop();
             }
 
@@ -2199,7 +2199,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public void joinWorld(ClientWorld world) {
         this.world = world;
-        this.method_76796(world);
+        this.setWorld(world);
     }
 
     public void disconnect(Text reasonText) {
@@ -2226,22 +2226,22 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public void disconnectWithSavingScreen() {
-        this.method_76795(new MessageScreen(SAVING_LEVEL_TEXT), false);
+        this.disconnect(new MessageScreen(SAVING_LEVEL_TEXT), false);
     }
 
     public void disconnectWithProgressScreen() {
-        this.method_76797(true);
+        this.disconnectWithProgressScreen(true);
     }
 
-    public void method_76797(boolean bl) {
-        this.disconnect(new ProgressScreen(true), false, bl);
+    public void disconnectWithProgressScreen(boolean stopSounds) {
+        this.disconnect(new ProgressScreen(true), false, stopSounds);
     }
 
-    public void method_76795(Screen screen, boolean bl) {
-        this.disconnect(screen, bl, true);
+    public void disconnect(Screen disconnectionScreen, boolean transferring) {
+        this.disconnect(disconnectionScreen, transferring, true);
     }
 
-    public void disconnect(Screen disconnectionScreen, boolean transferring, boolean bl) {
+    public void disconnect(Screen disconnectionScreen, boolean transferring, boolean stopSounds) {
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
         if (clientPlayNetworkHandler != null) {
             this.cancelTasks();
@@ -2283,7 +2283,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.setScreenAndRender(disconnectionScreen);
             this.integratedServerRunning = false;
             this.world = null;
-            this.setWorld(null, bl);
+            this.setWorld(null, stopSounds);
             this.player = null;
         } finally {
             this.disconnecting = false;
@@ -2314,7 +2314,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.setScreenAndRender(reconfigurationScreen);
             this.inGameHud.clear();
             this.world = null;
-            this.method_76796(null);
+            this.setWorld(null);
             this.player = null;
         } finally {
             this.disconnecting = false;
@@ -2328,12 +2328,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    private void method_76796(@Nullable ClientWorld clientWorld) {
-        this.setWorld(clientWorld, true);
+    private void setWorld(@Nullable ClientWorld world) {
+        this.setWorld(world, true);
     }
 
-    private void setWorld(@Nullable ClientWorld world, boolean bl) {
-        if (bl) {
+    private void setWorld(@Nullable ClientWorld world, boolean stopSounds) {
+        if (stopSounds) {
             this.soundManager.stopAll();
         }
 
@@ -2665,7 +2665,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    public float method_75759() {
+    public float getMusicVolume() {
         if (this.currentScreen != null && this.currentScreen.getMusic() != null) {
             return 1.0F;
         }
@@ -2842,7 +2842,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
                 this.player.lastYaw = this.player.getYaw();
                 this.player.lastPitch = this.player.getPitch();
-                this.gameRenderer.method_76295(RenderTickCounter.ONE);
+                this.gameRenderer.updateCamera(RenderTickCounter.ONE);
                 this.gameRenderer.renderWorld(RenderTickCounter.ONE);
 
                 try {

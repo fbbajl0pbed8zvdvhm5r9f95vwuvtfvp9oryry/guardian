@@ -43,7 +43,7 @@ public class BookEditScreen extends Screen {
     private static final int field_63902 = 16;
     private static final int field_63903 = 148;
     private static final Text TITLE_TEXT = Text.translatable("book.edit.title");
-    private static final Text field_63896 = Text.translatable("book.signButton");
+    private static final Text SIGN_BUTTON_TEXT = Text.translatable("book.signButton");
     private final PlayerEntity player;
     private final ItemStack stack;
     private final BookSigningScreen signingScreen;
@@ -74,8 +74,8 @@ public class BookEditScreen extends Screen {
 
     @Override
     protected void init() {
-        int i = this.method_75831();
-        int j = this.method_75828();
+        int i = this.getLeft();
+        int j = this.getTop();
         int k = 8;
         this.editBox = EditBoxWidget.builder()
             .hasOverlay(false)
@@ -95,28 +95,28 @@ public class BookEditScreen extends Screen {
         this.previousPageButton = this.addDrawableChild(new PageTurnWidget(i + 43, j + 157, false, button -> this.openPreviousPage(), true));
         this.nextPageButton = this.addDrawableChild(new PageTurnWidget(i + 116, j + 157, true, button -> this.openNextPage(), true));
         this.addDrawableChild(
-            ButtonWidget.builder(field_63896, button -> this.client.setScreen(this.signingScreen))
-                .position(this.width / 2 - 98 - 2, this.method_75829())
+            ButtonWidget.builder(SIGN_BUTTON_TEXT, button -> this.client.setScreen(this.signingScreen))
+                .position(this.width / 2 - 98 - 2, this.getDoneButtonY())
                 .width(98)
                 .build()
         );
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> {
             this.client.setScreen(null);
             this.finalizeBook();
-        }).position(this.width / 2 + 2, this.method_75829()).width(98).build());
+        }).position(this.width / 2 + 2, this.getDoneButtonY()).width(98).build());
         this.updatePreviousPageButtonVisibility();
     }
 
-    private int method_75831() {
+    private int getLeft() {
         return (this.width - 192) / 2;
     }
 
-    private int method_75828() {
+    private int getTop() {
         return 2;
     }
 
-    private int method_75829() {
-        return this.method_75828() + 192 + 2;
+    private int getDoneButtonY() {
+        return this.getTop() + 192 + 2;
     }
 
     @Override
@@ -212,19 +212,19 @@ public class BookEditScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.method_75830(context.getTextConsumer());
+        this.render(context.getTextConsumer());
     }
 
-    private void method_75830(DrawnTextConsumer drawnTextConsumer) {
-        int i = this.method_75831();
-        int j = this.method_75828();
-        drawnTextConsumer.text(Alignment.RIGHT, i + 148, j + 16, this.pageIndicatorText);
+    private void render(DrawnTextConsumer textConsumer) {
+        int i = this.getLeft();
+        int j = this.getTop();
+        textConsumer.text(Alignment.RIGHT, i + 148, j + 16, this.pageIndicatorText);
     }
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.renderBackground(context, mouseX, mouseY, deltaTicks);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, BookScreen.BOOK_TEXTURE, this.method_75831(), this.method_75828(), 0.0F, 0.0F, 192, 192, 256, 256);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, BookScreen.BOOK_TEXTURE, this.getLeft(), this.getTop(), 0.0F, 0.0F, 192, 192, 256, 256);
     }
 }
 

@@ -9,7 +9,7 @@ import net.minecraft.entity.EquipmentTable;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.dynamic.Range;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
@@ -24,7 +24,7 @@ public record MobSpawnerEntry(NbtCompound entity, Optional<MobSpawnerEntry.Custo
             )
             .apply(instance, MobSpawnerEntry::new)
     );
-    public static final Codec<Pool<MobSpawnerEntry>> DATA_POOL_CODEC = Pool.createCodec(CODEC);
+    public static final Codec<WeightedPool<MobSpawnerEntry>> DATA_POOL_CODEC = WeightedPool.createCodec(CODEC);
 
     public MobSpawnerEntry() {
         this(new NbtCompound(), Optional.empty(), Optional.empty());

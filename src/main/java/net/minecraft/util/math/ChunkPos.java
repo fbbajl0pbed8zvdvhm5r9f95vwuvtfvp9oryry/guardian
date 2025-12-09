@@ -82,12 +82,12 @@ public class ChunkPos {
         return new ChunkPos((x << 5) + 31, (z << 5) + 31);
     }
 
-    public boolean method_76802() {
-        return method_76803(this.x, this.z);
+    public boolean isLoadable() {
+        return isLoadable(this.x, this.z);
     }
 
-    public static boolean method_76803(int i, int j) {
-        return MathHelper.method_76800(i, j) <= MAX_COORDINATE;
+    public static boolean isLoadable(int x, int z) {
+        return MathHelper.absMax(x, z) <= MAX_COORDINATE;
     }
 
     /**
@@ -221,7 +221,7 @@ public class ChunkPos {
     }
 
     public int getChebyshevDistance(int x, int z) {
-        return MathHelper.method_76801(x, z, this.x, this.z);
+        return MathHelper.getChebyshevDistance(x, z, this.x, this.z);
     }
 
     public int getSquaredDistance(ChunkPos pos) {

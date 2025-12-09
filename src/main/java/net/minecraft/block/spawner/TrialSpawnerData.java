@@ -30,7 +30,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
@@ -51,7 +51,7 @@ public class TrialSpawnerData {
     Optional<MobSpawnerEntry> spawnData = Optional.empty();
     Optional<RegistryKey<LootTable>> rewardLootTable = Optional.empty();
     private @Nullable Entity displayEntity;
-    private @Nullable Pool<ItemStack> itemsToDropWhenOminous;
+    private @Nullable WeightedPool<ItemStack> itemsToDropWhenOminous;
     double displayEntityRotation;
     double lastDisplayEntityRotation;
 
@@ -225,8 +225,8 @@ public class TrialSpawnerData {
             return this.spawnData.get();
         }
 
-        Pool<MobSpawnerEntry> pool = logic.getConfig().spawnPotentials();
-        Optional<MobSpawnerEntry> optional = pool.isEmpty() ? this.spawnData : pool.getOrEmpty(random);
+        WeightedPool<MobSpawnerEntry> weightedPool = logic.getConfig().spawnPotentials();
+        Optional<MobSpawnerEntry> optional = weightedPool.isEmpty() ? this.spawnData : weightedPool.getOrEmpty(random);
         this.spawnData = Optional.of(optional.orElseGet(MobSpawnerEntry::new));
         logic.updateListeners();
         return this.spawnData.get();
@@ -265,7 +265,7 @@ public class TrialSpawnerData {
         return this.lastDisplayEntityRotation;
     }
 
-    Pool<ItemStack> getItemsToDropWhenOminous(ServerWorld world, TrialSpawnerConfig config, BlockPos pos) {
+    WeightedPool<ItemStack> getItemsToDropWhenOminous(ServerWorld world, TrialSpawnerConfig config, BlockPos pos) {
         if (this.itemsToDropWhenOminous != null) {
             return this.itemsToDropWhenOminous;
         }
@@ -275,10 +275,10 @@ public class TrialSpawnerData {
         long l = getLootSeed(world, pos);
         ObjectArrayList<ItemStack> objectArrayList = lootTable.generateLoot(lootWorldContext, l);
         if (objectArrayList.isEmpty()) {
-            return Pool.empty();
+            return WeightedPool.empty();
         }
 
-        Pool.Builder<ItemStack> builder = Pool.builder();
+        WeightedPool.Builder<ItemStack> builder = WeightedPool.builder();
 
         for (ItemStack itemStack : objectArrayList) {
             builder.add(itemStack.copyWithCount(1), itemStack.getCount());

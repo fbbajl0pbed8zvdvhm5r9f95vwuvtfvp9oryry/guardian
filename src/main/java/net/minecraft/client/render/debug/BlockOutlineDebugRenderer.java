@@ -39,20 +39,20 @@ public class BlockOutlineDebugRenderer implements DebugRenderer.Renderer {
                     int i = -2130771968;
                     Vec3d vec3d = box2.getMinPos();
                     Vec3d vec3d2 = box2.getMaxPos();
-                    method_75450(blockPos2, blockState, blockView, Direction.WEST, vec3d, vec3d2, -2130771968);
-                    method_75450(blockPos2, blockState, blockView, Direction.SOUTH, vec3d, vec3d2, -2130771968);
-                    method_75450(blockPos2, blockState, blockView, Direction.EAST, vec3d, vec3d2, -2130771968);
-                    method_75450(blockPos2, blockState, blockView, Direction.NORTH, vec3d, vec3d2, -2130771968);
-                    method_75450(blockPos2, blockState, blockView, Direction.DOWN, vec3d, vec3d2, -2130771968);
-                    method_75450(blockPos2, blockState, blockView, Direction.UP, vec3d, vec3d2, -2130771968);
+                    drawFace(blockPos2, blockState, blockView, Direction.WEST, vec3d, vec3d2, -2130771968);
+                    drawFace(blockPos2, blockState, blockView, Direction.SOUTH, vec3d, vec3d2, -2130771968);
+                    drawFace(blockPos2, blockState, blockView, Direction.EAST, vec3d, vec3d2, -2130771968);
+                    drawFace(blockPos2, blockState, blockView, Direction.NORTH, vec3d, vec3d2, -2130771968);
+                    drawFace(blockPos2, blockState, blockView, Direction.DOWN, vec3d, vec3d2, -2130771968);
+                    drawFace(blockPos2, blockState, blockView, Direction.UP, vec3d, vec3d2, -2130771968);
                 }
             }
         }
     }
 
-    private static void method_75450(BlockPos blockPos, BlockState blockState, BlockView blockView, Direction direction, Vec3d vec3d, Vec3d vec3d2, int i) {
-        if (blockState.isSideSolidFullSquare(blockView, blockPos, direction)) {
-            GizmoDrawing.face(vec3d, vec3d2, direction, DrawStyle.filled(i));
+    private static void drawFace(BlockPos pos, BlockState state, BlockView world, Direction direction, Vec3d minPos, Vec3d maxPos, int color) {
+        if (state.isSideSolidFullSquare(world, pos, direction)) {
+            GizmoDrawing.face(minPos, maxPos, direction, DrawStyle.filled(color));
         }
     }
 }

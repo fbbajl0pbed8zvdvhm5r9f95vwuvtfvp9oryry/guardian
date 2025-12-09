@@ -20,7 +20,7 @@ public class CreakingEntityRenderer<T extends CreakingEntity> extends MobEntityR
         this.addFeature(
             new EmissiveFeatureRenderer<>(
                 this,
-                creakingEntityRenderState -> EYES_TEXTURE,
+                state -> EYES_TEXTURE,
                 (state, tickProgress) -> state.glowingEyes ? 1.0F : 0.0F,
                 new CreakingEntityModel(context.getPart(EntityModelLayers.CREAKING_EYES)),
                 RenderLayers::eyes,

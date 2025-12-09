@@ -112,30 +112,30 @@ public class CreateWorldScreen extends Screen {
     private boolean recreated;
     private final SymlinkFinder symlinkFinder;
     private final CreateWorldCallback callback;
-    private final Runnable field_62186;
+    private final Runnable onClosed;
     private @Nullable Path dataPackTempDir;
     private @Nullable ResourcePackManager packManager;
     private @Nullable TabNavigationWidget tabNavigation;
 
-    public static void show(MinecraftClient client, Runnable runnable) {
+    public static void show(MinecraftClient client, Runnable onClosed) {
         show(
             client,
-            runnable,
+            onClosed,
             (screen, combinedDynamicRegistries, levelProperties, dataPackTempDir) -> screen.startServer(combinedDynamicRegistries, levelProperties)
         );
     }
 
-    public static void show(MinecraftClient client, Runnable runnable, CreateWorldCallback callback) {
+    public static void show(MinecraftClient client, Runnable onClosed, CreateWorldCallback callback) {
         GeneratorOptionsFactory generatorOptionsFactory = (dataPackContents, dynamicRegistries, settings) -> new GeneratorOptionsHolder(
             settings.worldGenSettings(), dynamicRegistries, dataPackContents, settings.dataConfiguration()
         );
         Function<SaveLoading.LoadContextSupplierContext, WorldGenSettings> function = context -> new WorldGenSettings(
             GeneratorOptions.createRandom(), WorldPresets.createDemoOptions(context.worldGenRegistryManager())
         );
-        show(client, runnable, function, generatorOptionsFactory, WorldPresets.DEFAULT, callback);
+        show(client, onClosed, function, generatorOptionsFactory, WorldPresets.DEFAULT, callback);
     }
 
-    public static void showTestWorld(MinecraftClient client, Runnable runnable) {
+    public static void showTestWorld(MinecraftClient client, Runnable onClosed) {
         GeneratorOptionsFactory generatorOptionsFactory = (dataPackContents, dynamicRegistries, settings) -> new GeneratorOptionsHolder(
             settings.worldGenSettings().generatorOptions(),
             settings.worldGenSettings().dimensionOptionsRegistryHolder(),
@@ -157,7 +157,7 @@ public class CreateWorldScreen extends Screen {
         );
         show(
             client,
-            runnable,
+            onClosed,
             function,
             generatorOptionsFactory,
             WorldPresets.FLAT,
@@ -167,7 +167,7 @@ public class CreateWorldScreen extends Screen {
 
     private static void show(
         MinecraftClient client,
-        Runnable runnable,
+        Runnable onClosed,
         Function<SaveLoading.LoadContextSupplierContext, WorldGenSettings> settingsSupplier,
         GeneratorOptionsFactory generatorOptionsFactory,
         RegistryKey<WorldPreset> presetKey,
@@ -192,15 +192,15 @@ public class CreateWorldScreen extends Screen {
             client
         );
         client.runTasks(completableFuture::isDone);
-        client.setScreen(new CreateWorldScreen(client, runnable, completableFuture.join(), Optional.of(presetKey), OptionalLong.empty(), callback));
+        client.setScreen(new CreateWorldScreen(client, onClosed, completableFuture.join(), Optional.of(presetKey), OptionalLong.empty(), callback));
     }
 
     public static CreateWorldScreen create(
-        MinecraftClient client, Runnable runnable, LevelInfo levelInfo, GeneratorOptionsHolder generatorOptionsHolder, @Nullable Path dataPackTempDir
+        MinecraftClient client, Runnable onClosed, LevelInfo levelInfo, GeneratorOptionsHolder generatorOptionsHolder, @Nullable Path dataPackTempDir
     ) {
         CreateWorldScreen createWorldScreen = new CreateWorldScreen(
             client,
-            runnable,
+            onClosed,
             generatorOptionsHolder,
             WorldPresets.getWorldPreset(generatorOptionsHolder.selectedDimensions()),
             OptionalLong.of(generatorOptionsHolder.generatorOptions().getSeed()),
@@ -225,14 +225,14 @@ public class CreateWorldScreen extends Screen {
 
     private CreateWorldScreen(
         MinecraftClient client,
-        Runnable runnable,
+        Runnable onClosed,
         GeneratorOptionsHolder generatorOptionsHolder,
         Optional<RegistryKey<WorldPreset>> defaultWorldType,
         OptionalLong seed,
         CreateWorldCallback callback
     ) {
         super(Text.translatable("selectWorld.create"));
-        this.field_62186 = runnable;
+        this.onClosed = onClosed;
         this.symlinkFinder = client.getSymlinkFinder();
         this.callback = callback;
         this.worldCreator = new WorldCreator(client.getLevelStorage().getSavesDirectory(), generatorOptionsHolder, defaultWorldType, seed);
@@ -363,7 +363,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     public void onCloseScreen() {
-        this.field_62186.run();
+        this.onClosed.run();
         this.clearDataPackTempDir();
     }
 

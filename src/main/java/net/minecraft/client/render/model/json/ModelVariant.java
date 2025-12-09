@@ -9,6 +9,7 @@ import net.minecraft.client.render.model.Baker;
 import net.minecraft.client.render.model.BlockModelPart;
 import net.minecraft.client.render.model.GeometryBakedModel;
 import net.minecraft.client.render.model.ModelBakeSettings;
+import net.minecraft.client.render.model.ModelRotation;
 import net.minecraft.client.render.model.ResolvableModel;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.AxisRotation;
@@ -35,8 +36,8 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
         return this.setState(this.modelState.setRotationY(amount));
     }
 
-    public ModelVariant method_76657(AxisRotation axisRotation) {
-        return this.setState(this.modelState.method_76658(axisRotation));
+    public ModelVariant withRotationZ(AxisRotation amount) {
+        return this.setState(this.modelState.setRotationZ(amount));
     }
 
     public ModelVariant withUVLock(boolean uvLock) {
@@ -79,9 +80,7 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
         public static final ModelVariant.ModelState DEFAULT = new ModelVariant.ModelState(AxisRotation.R0, AxisRotation.R0, AxisRotation.R0, false);
 
         public ModelBakeSettings asModelBakeSettings() {
-            net.minecraft.client.render.model.ModelRotation modelRotation = net.minecraft.client.render.model.ModelRotation.fromDirectionTransformation(
-                AxisRotation.method_76600(this.x, this.y, this.z)
-            );
+            ModelRotation modelRotation = ModelRotation.fromDirectionTransformation(AxisRotation.method_76600(this.x, this.y, this.z));
             return this.uvLock ? modelRotation.getUVModel() : modelRotation;
         }
 
@@ -93,8 +92,8 @@ public record ModelVariant(Identifier modelId, ModelVariant.ModelState modelStat
             return new ModelVariant.ModelState(this.x, amount, this.z, this.uvLock);
         }
 
-        public ModelVariant.ModelState method_76658(AxisRotation axisRotation) {
-            return new ModelVariant.ModelState(this.x, this.y, axisRotation, this.uvLock);
+        public ModelVariant.ModelState setRotationZ(AxisRotation amount) {
+            return new ModelVariant.ModelState(this.x, this.y, amount, this.uvLock);
         }
 
         public ModelVariant.ModelState setUVLock(boolean uvLock) {

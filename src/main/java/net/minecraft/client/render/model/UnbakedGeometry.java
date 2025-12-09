@@ -17,9 +17,7 @@ public record UnbakedGeometry(List<ModelElement> elements) implements Geometry {
         return bakeGeometry(this.elements, textures, baker, settings, model);
     }
 
-    public static BakedGeometry bakeGeometry(
-        List<ModelElement> elements, ModelTextures modelTextures, Baker baker, ModelBakeSettings settings, SimpleModel simpleModel
-    ) {
+    public static BakedGeometry bakeGeometry(List<ModelElement> elements, ModelTextures textures, Baker baker, ModelBakeSettings settings, SimpleModel model) {
         BakedGeometry.Builder builder = new BakedGeometry.Builder();
 
         for (ModelElement modelElement : elements) {
@@ -54,9 +52,9 @@ public record UnbakedGeometry(List<ModelElement> elements) implements Geometry {
                         case Z -> bl3;
                     };
                     if (bl4) {
-                        Sprite sprite = baker.getSpriteGetter().get(modelTextures, modelElementFace.textureId(), simpleModel);
+                        Sprite sprite = baker.getSpriteGetter().get(textures, modelElementFace.textureId(), model);
                         BakedQuad bakedQuad = BakedQuadFactory.bake(
-                            baker.method_76674(),
+                            baker.getVec3fInterner(),
                             vector3fc,
                             vector3fc2,
                             modelElementFace,

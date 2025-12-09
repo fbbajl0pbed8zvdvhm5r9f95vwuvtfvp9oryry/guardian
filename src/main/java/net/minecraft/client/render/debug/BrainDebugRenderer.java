@@ -63,71 +63,68 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
         }
     }
 
-    private void draw(DebugDataStore debugDataStore) {
-        debugDataStore.forEachEntityData(DebugSubscriptionTypes.BRAINS, (entity, brainDebugData) -> {
+    private void draw(DebugDataStore store) {
+        store.forEachEntityData(DebugSubscriptionTypes.BRAINS, (entity, brain) -> {
             if (this.client.player.isInRange(entity, 30.0)) {
-                this.drawBrain(entity, brainDebugData);
+                this.drawBrain(entity, brain);
             }
         });
     }
 
-    private void drawBrain(Entity entity, BrainDebugData brainDebugData) {
+    private void drawBrain(Entity entity, BrainDebugData brain) {
         boolean bl = this.isTargeted(entity);
         int i = 0;
-        GizmoDrawing.entityLabel(entity, i, brainDebugData.name(), -1, 0.48F);
+        GizmoDrawing.entityLabel(entity, i, brain.name(), -1, 0.48F);
         i++;
         if (bl) {
-            GizmoDrawing.entityLabel(entity, i, brainDebugData.profession() + " " + brainDebugData.xp() + " xp", -1, 0.32F);
+            GizmoDrawing.entityLabel(entity, i, brain.profession() + " " + brain.xp() + " xp", -1, 0.32F);
             i++;
         }
 
         if (bl) {
-            int j = brainDebugData.health() < brainDebugData.maxHealth() ? -23296 : -1;
+            int j = brain.health() < brain.maxHealth() ? -23296 : -1;
             GizmoDrawing.entityLabel(
                 entity,
                 i,
-                "health: "
-                    + String.format(Locale.ROOT, "%.1f", brainDebugData.health())
-                    + " / "
-                    + String.format(Locale.ROOT, "%.1f", brainDebugData.maxHealth()),
+                "health: " + String.format(Locale.ROOT, "%.1f", brain.health()) + " / " + String.format(Locale.ROOT, "%.1f", brain.maxHealth()),
                 j,
                 0.32F
             );
             i++;
         }
 
-        if (bl && !brainDebugData.inventory().equals("")) {
-            GizmoDrawing.entityLabel(entity, i, brainDebugData.inventory(), -98404, 0.32F);
+        if (bl && !brain.inventory().equals("")) {
+            GizmoDrawing.entityLabel(entity, i, brain.inventory(), -98404, 0.32F);
             i++;
         }
 
         if (bl) {
-            for (String string : brainDebugData.behaviors()) {
+            for (String string : brain.behaviors()) {
                 GizmoDrawing.entityLabel(entity, i, string, -16711681, 0.32F);
                 i++;
             }
         }
 
         if (bl) {
-            for (String string2 : brainDebugData.activities()) {
+            for (String string2 : brain.activities()) {
                 GizmoDrawing.entityLabel(entity, i, string2, -16711936, 0.32F);
                 i++;
             }
         }
 
-        if (brainDebugData.wantsGolem()) {
+        if (brain.wantsGolem()) {
             GizmoDrawing.entityLabel(entity, i, "Wants Golem", -23296, 0.32F);
             i++;
         }
 
-        if (bl && brainDebugData.angerLevel() != -1) {
-            GizmoDrawing.entityLabel(entity, i, "Anger Level: " + brainDebugData.angerLevel(), -98404, 0.32F);
+        if (bl && brain.angerLevel() != -1) {
+            GizmoDrawing.entityLabel(entity, i, "Anger Level: " + brain.angerLevel(), -98404, 0.32F);
             i++;
         }
 
         if (bl) {
-            for (String string3 : brainDebugData.gossips()) {
-                if (string3.startsWith(brainDebugData.name())) {
+            for (String string3 : brain.gossips()) {
+                if (string3.startsWith(brain.name())) {
                     GizmoDrawing.entityLabel(entity, i, string3, -1, 0.32F);
                 } else {
                     GizmoDrawing.entityLabel(entity, i, string3, -23296, 0.32F);
@@ -138,7 +135,7 @@ public class BrainDebugRenderer implements DebugRenderer.Renderer {
         }
 
         if (bl) {
-            for (String string4 : Lists.reverse(brainDebugData.memories())) {
+            for (String string4 : Lists.reverse(brain.memories())) {
                 GizmoDrawing.entityLabel(entity, i, string4, -3355444, 0.32F);
                 i++;
             }

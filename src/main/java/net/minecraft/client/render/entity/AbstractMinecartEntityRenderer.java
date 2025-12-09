@@ -168,8 +168,8 @@ public abstract class AbstractMinecartEntityRenderer<T extends AbstractMinecartE
         }
     }
 
-    protected void renderBlock(S state, BlockState blockState, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {
-        orderedRenderCommandQueue.submitBlock(matrices, blockState, light, OverlayTexture.DEFAULT_UV, state.outlineColor);
+    protected void renderBlock(S state, BlockState blockState, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+        queue.submitBlock(matrices, blockState, light, OverlayTexture.DEFAULT_UV, state.outlineColor);
     }
 
     protected Box getBoundingBox(T abstractMinecartEntity) {

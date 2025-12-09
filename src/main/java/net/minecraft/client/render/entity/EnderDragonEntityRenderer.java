@@ -140,13 +140,11 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         super.render(enderDragonEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
-    private static void renderDeathAnimation(
-        MatrixStack matrices, float animationProgress, OrderedRenderCommandQueue orderedRenderCommandQueue, RenderLayer renderLayer
-    ) {
-        orderedRenderCommandQueue.submitCustom(
+    private static void renderDeathAnimation(MatrixStack matrices, float animationProgress, OrderedRenderCommandQueue queue, RenderLayer renderLayer) {
+        queue.submitCustom(
             matrices,
             renderLayer,
-            (entry, vertexConsumer) -> {
+            (matricesEntry, vertexConsumer) -> {
                 float g = Math.min(animationProgress > 0.8F ? (animationProgress - 0.8F) / 0.2F : 0.0F, 1.0F);
                 int i = ColorHelper.fromFloats(1.0F - g, 1.0F, 1.0F, 1.0F);
                 int j = 16711935;
@@ -167,29 +165,27 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                             random.nextFloat() * (float) (Math.PI * 2),
                             random.nextFloat() * (float) (Math.PI * 2) + animationProgress * (float) (Math.PI / 2)
                         );
-                    entry.rotate(quaternionf);
+                    matricesEntry.rotate(quaternionf);
                     float h = random.nextFloat() * 20.0F + 5.0F + g * 10.0F;
                     float m = random.nextFloat() * 2.0F + 1.0F + g * 2.0F;
                     vector3f2.set(-HALF_SQRT_3 * m, h, -0.5F * m);
                     vector3f3.set(HALF_SQRT_3 * m, h, -0.5F * m);
                     vector3f4.set(0.0F, h, m);
-                    vertexConsumer.vertex(entry, vector3f).color(i);
-                    vertexConsumer.vertex(entry, vector3f2).color(16711935);
-                    vertexConsumer.vertex(entry, vector3f3).color(16711935);
-                    vertexConsumer.vertex(entry, vector3f).color(i);
-                    vertexConsumer.vertex(entry, vector3f3).color(16711935);
-                    vertexConsumer.vertex(entry, vector3f4).color(16711935);
-                    vertexConsumer.vertex(entry, vector3f).color(i);
-                    vertexConsumer.vertex(entry, vector3f4).color(16711935);
-                    vertexConsumer.vertex(entry, vector3f2).color(16711935);
+                    vertexConsumer.vertex(matricesEntry, vector3f).color(i);
+                    vertexConsumer.vertex(matricesEntry, vector3f2).color(16711935);
+                    vertexConsumer.vertex(matricesEntry, vector3f3).color(16711935);
+                    vertexConsumer.vertex(matricesEntry, vector3f).color(i);
+                    vertexConsumer.vertex(matricesEntry, vector3f3).color(16711935);
+                    vertexConsumer.vertex(matricesEntry, vector3f4).color(16711935);
+                    vertexConsumer.vertex(matricesEntry, vector3f).color(i);
+                    vertexConsumer.vertex(matricesEntry, vector3f4).color(16711935);
+                    vertexConsumer.vertex(matricesEntry, vector3f2).color(16711935);
                 }
             }
         );
     }
 
-    public static void renderCrystalBeam(
-        float dx, float dy, float dz, float tickProgress, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light
-    ) {
+    public static void renderCrystalBeam(float dx, float dy, float dz, float tickProgress, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
         float f = MathHelper.sqrt(dx * dx + dz * dz);
         float g = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
         matrices.push();
@@ -198,10 +194,10 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
         matrices.multiply(RotationAxis.POSITIVE_X.rotation((float)(-Math.atan2(f, dy)) - (float) (Math.PI / 2)));
         float h = 0.0F - tickProgress * 0.01F;
         float i = g / 32.0F - tickProgress * 0.01F;
-        orderedRenderCommandQueue.submitCustom(
+        queue.submitCustom(
             matrices,
             CRYSTAL_BEAM_LAYER,
-            (entry, vertexConsumer) -> {
+            (matricesEntry, vertexConsumer) -> {
                 int j = 8;
                 float k = 0.0F;
                 float l = 0.75F;
@@ -211,30 +207,30 @@ public class EnderDragonEntityRenderer extends EntityRenderer<EnderDragonEntity,
                     float o = MathHelper.sin(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
                     float p = MathHelper.cos(n * (float) (Math.PI * 2) / 8.0F) * 0.75F;
                     float q = n / 8.0F;
-                    vertexConsumer.vertex(entry, k * 0.2F, l * 0.2F, 0.0F)
+                    vertexConsumer.vertex(matricesEntry, k * 0.2F, l * 0.2F, 0.0F)
                         .color(Colors.BLACK)
                         .texture(m, h)
                         .overlay(OverlayTexture.DEFAULT_UV)
                         .light(light)
-                        .normal(entry, 0.0F, -1.0F, 0.0F);
-                    vertexConsumer.vertex(entry, k, l, g)
+                        .normal(matricesEntry, 0.0F, -1.0F, 0.0F);
+                    vertexConsumer.vertex(matricesEntry, k, l, g)
                         .color(Colors.WHITE)
                         .texture(m, i)
                         .overlay(OverlayTexture.DEFAULT_UV)
                         .light(light)
-                        .normal(entry, 0.0F, -1.0F, 0.0F);
-                    vertexConsumer.vertex(entry, o, p, g)
+                        .normal(matricesEntry, 0.0F, -1.0F, 0.0F);
+                    vertexConsumer.vertex(matricesEntry, o, p, g)
                         .color(Colors.WHITE)
                         .texture(q, i)
                         .overlay(OverlayTexture.DEFAULT_UV)
                         .light(light)
-                        .normal(entry, 0.0F, -1.0F, 0.0F);
-                    vertexConsumer.vertex(entry, o * 0.2F, p * 0.2F, 0.0F)
+                        .normal(matricesEntry, 0.0F, -1.0F, 0.0F);
+                    vertexConsumer.vertex(matricesEntry, o * 0.2F, p * 0.2F, 0.0F)
                         .color(Colors.BLACK)
                         .texture(q, h)
                         .overlay(OverlayTexture.DEFAULT_UV)
                         .light(light)
-                        .normal(entry, 0.0F, -1.0F, 0.0F);
+                        .normal(matricesEntry, 0.0F, -1.0F, 0.0F);
                     k = o;
                     l = p;
                     m = q;

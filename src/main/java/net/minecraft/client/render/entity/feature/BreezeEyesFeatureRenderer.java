@@ -16,13 +16,11 @@ import net.minecraft.util.Identifier;
 @Environment(EnvType.CLIENT)
 public class BreezeEyesFeatureRenderer extends FeatureRenderer<BreezeEntityRenderState, BreezeEntityModel> {
     private static final RenderLayer TEXTURE = RenderLayers.entityTranslucentEmissiveNoOutline(Identifier.ofVanilla("textures/entity/breeze/breeze_eyes.png"));
-    private final BreezeEntityModel field_61803;
+    private final BreezeEntityModel breezeModel;
 
-    public BreezeEyesFeatureRenderer(
-        FeatureRendererContext<BreezeEntityRenderState, BreezeEntityModel> featureRendererContext, LoadedEntityModels loadedEntityModels
-    ) {
-        super(featureRendererContext);
-        this.field_61803 = new BreezeEntityModel(loadedEntityModels.getModelPart(EntityModelLayers.BREEZE_EYES));
+    public BreezeEyesFeatureRenderer(FeatureRendererContext<BreezeEntityRenderState, BreezeEntityModel> context, LoadedEntityModels entityModels) {
+        super(context);
+        this.breezeModel = new BreezeEntityModel(entityModels.getModelPart(EntityModelLayers.BREEZE_EYES));
     }
 
     public void render(
@@ -30,7 +28,7 @@ public class BreezeEyesFeatureRenderer extends FeatureRenderer<BreezeEntityRende
     ) {
         orderedRenderCommandQueue.getBatchingQueue(1)
             .submitModel(
-                this.field_61803,
+                this.breezeModel,
                 breezeEntityRenderState,
                 matrixStack,
                 TEXTURE,

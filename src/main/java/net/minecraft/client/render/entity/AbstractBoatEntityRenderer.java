@@ -59,7 +59,7 @@ public abstract class AbstractBoatEntityRenderer extends EntityRenderer<Abstract
         super.render(boatEntityRenderState, matrixStack, orderedRenderCommandQueue, cameraRenderState);
     }
 
-    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int light) {
+    protected void renderWaterMask(BoatEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
     }
 
     protected abstract EntityModel<BoatEntityRenderState> getModel();

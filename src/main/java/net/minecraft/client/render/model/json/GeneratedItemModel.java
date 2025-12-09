@@ -80,70 +80,70 @@ public class GeneratedItemModel implements UnbakedModel {
         return list;
     }
 
-    private static List<ModelElement> addSubComponents(SpriteContents spriteContents, String string, int i) {
-        float f = 16.0F / spriteContents.getWidth();
-        float g = 16.0F / spriteContents.getHeight();
+    private static List<ModelElement> addSubComponents(SpriteContents sprite, String textureId, int tintIndex) {
+        float f = 16.0F / sprite.getWidth();
+        float g = 16.0F / sprite.getHeight();
         List<ModelElement> list = new ArrayList<>();
 
-        for (GeneratedItemModel.class_12295 record : getFrames(spriteContents)) {
+        for (GeneratedItemModel.class_12295 record : getFrames(sprite)) {
             float h = record.x();
-            float j = record.y();
+            float i = record.y();
             GeneratedItemModel.Side side = record.facing();
-            float k = h + 0.1F;
-            float l = h + 1.0F - 0.1F;
+            float j = h + 0.1F;
+            float k = h + 1.0F - 0.1F;
+            float l;
             float m;
-            float n;
             if (side.isVertical()) {
-                m = j + 0.1F;
-                n = j + 1.0F - 0.1F;
+                l = i + 0.1F;
+                m = i + 1.0F - 0.1F;
             } else {
-                m = j + 1.0F - 0.1F;
-                n = j + 0.1F;
+                l = i + 1.0F - 0.1F;
+                m = i + 0.1F;
             }
 
-            float q = h;
-            float r = j;
-            float s = h;
-            float t = j;
+            float p = h;
+            float q = i;
+            float r = h;
+            float s = i;
             switch (side) {
                 case UP:
-                    s++;
+                    r++;
                     break;
                 case DOWN:
-                    s++;
                     r++;
-                    t++;
-                    break;
-                case LEFT:
-                    t++;
-                    break;
-                case RIGHT:
                     q++;
                     s++;
-                    t++;
+                    break;
+                case LEFT:
+                    s++;
+                    break;
+                case RIGHT:
+                    p++;
+                    r++;
+                    s++;
             }
 
-            q *= f;
-            s *= f;
-            r *= g;
-            t *= g;
-            r = 16.0F - r;
-            t = 16.0F - t;
+            p *= f;
+            r *= f;
+            q *= g;
+            s *= g;
+            q = 16.0F - q;
+            s = 16.0F - s;
             Map<Direction, ModelElementFace> map = Map.of(
-                side.getDirection(), new ModelElementFace(null, i, string, new ModelElementFace.UV(k * f, m * f, l * g, n * g), AxisRotation.R0)
+                side.getDirection(), new ModelElementFace(null, tintIndex, textureId, new ModelElementFace.UV(j * f, l * f, k * g, m * g), AxisRotation.R0)
             );
             switch (side) {
                 case UP:
-                    list.add(new ModelElement(new Vector3f(q, r, 7.5F), new Vector3f(s, r, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(p, q, 7.5F), new Vector3f(r, q, 8.5F), map));
                     break;
                 case DOWN:
-                    list.add(new ModelElement(new Vector3f(q, t, 7.5F), new Vector3f(s, t, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(p, s, 7.5F), new Vector3f(r, s, 8.5F), map));
                     break;
                 case LEFT:
-                    list.add(new ModelElement(new Vector3f(q, r, 7.5F), new Vector3f(q, t, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(p, q, 7.5F), new Vector3f(p, s, 8.5F), map));
                     break;
                 case RIGHT:
-                    list.add(new ModelElement(new Vector3f(s, r, 7.5F), new Vector3f(s, t, 8.5F), map));
+                    list.add(new ModelElement(new Vector3f(r, q, 7.5F), new Vector3f(r, s, 8.5F), map));
             }
         }
 

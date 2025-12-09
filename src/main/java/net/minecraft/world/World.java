@@ -49,7 +49,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.TypeFilter;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -96,7 +96,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
     public static final int field_30968 = 15;
     public static final int MAX_Y = 20000000;
     public static final int MIN_Y = -20000000;
-    private static final Pool<BlockParticleEffect> EXPLOSION_BLOCK_PARTICLES = Pool.<BlockParticleEffect>builder()
+    private static final WeightedPool<BlockParticleEffect> EXPLOSION_BLOCK_PARTICLES = WeightedPool.<BlockParticleEffect>builder()
         .add(new BlockParticleEffect(ParticleTypes.POOF, 0.5F, 1.0F))
         .add(new BlockParticleEffect(ParticleTypes.SMOKE, 1.0F, 1.0F))
         .build();
@@ -177,8 +177,8 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return !this.isOutOfHeightLimit(pos) && isValidHorizontally(pos);
     }
 
-    public boolean method_76805(BlockPos blockPos) {
-        return !this.isOutOfHeightLimit(blockPos) && method_76804(blockPos);
+    public boolean isInLoadLimit(BlockPos pos) {
+        return !this.isOutOfHeightLimit(pos) && isChunkLoadable(pos);
     }
 
     /**
@@ -205,10 +205,10 @@ public abstract class World implements WorldAccess, AutoCloseable {
         return pos.getX() >= -30000000 && pos.getZ() >= -30000000 && pos.getX() < 30000000 && pos.getZ() < 30000000;
     }
 
-    private static boolean method_76804(BlockPos blockPos) {
-        int i = ChunkSectionPos.getSectionCoord(blockPos.getX());
-        int j = ChunkSectionPos.getSectionCoord(blockPos.getZ());
-        return ChunkPos.method_76803(i, j);
+    private static boolean isChunkLoadable(BlockPos pos) {
+        int i = ChunkSectionPos.getSectionCoord(pos.getX());
+        int j = ChunkSectionPos.getSectionCoord(pos.getZ());
+        return ChunkPos.isLoadable(i, j);
     }
 
     private static boolean isInvalidVertically(int y) {
@@ -243,7 +243,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public boolean setBlockState(BlockPos pos, BlockState state, @Block.SetBlockStateFlag int flags, int maxUpdateDepth) {
-        if (!this.method_76805(pos)) {
+        if (!this.isInLoadLimit(pos)) {
             return false;
         }
 
@@ -395,7 +395,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public BlockState getBlockState(BlockPos pos) {
-        if (!this.method_76805(pos)) {
+        if (!this.isInLoadLimit(pos)) {
             return Blocks.VOID_AIR.getDefaultState();
         }
 
@@ -405,7 +405,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public FluidState getFluidState(BlockPos pos) {
-        if (!this.method_76805(pos)) {
+        if (!this.isInLoadLimit(pos)) {
             return Fluids.EMPTY.getDefaultState();
         }
 
@@ -714,7 +714,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         World.ExplosionSourceType explosionSourceType,
         ParticleEffect smallParticle,
         ParticleEffect largeParticle,
-        Pool<BlockParticleEffect> blockParticles,
+        WeightedPool<BlockParticleEffect> blockParticles,
         RegistryEntry<SoundEvent> soundEvent
     );
 
@@ -722,7 +722,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     @Override
     public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
-        if (!this.method_76805(pos)) {
+        if (!this.isInLoadLimit(pos)) {
             return null;
         } else {
             return !this.isClient() && Thread.currentThread() != this.thread
@@ -733,25 +733,25 @@ public abstract class World implements WorldAccess, AutoCloseable {
 
     public void addBlockEntity(BlockEntity blockEntity) {
         BlockPos blockPos = blockEntity.getPos();
-        if (this.method_76805(blockPos)) {
+        if (this.isInLoadLimit(blockPos)) {
             this.getWorldChunk(blockPos).addBlockEntity(blockEntity);
         }
     }
 
     public void removeBlockEntity(BlockPos pos) {
-        if (this.method_76805(pos)) {
+        if (this.isInLoadLimit(pos)) {
             this.getWorldChunk(pos).removeBlockEntity(pos);
         }
     }
 
     public boolean isPosLoaded(BlockPos pos) {
-        return !this.method_76805(pos)
+        return !this.isInLoadLimit(pos)
             ? false
             : this.getChunkManager().isChunkLoaded(ChunkSectionPos.getSectionCoord(pos.getX()), ChunkSectionPos.getSectionCoord(pos.getZ()));
     }
 
     public boolean isDirectionSolid(BlockPos pos, Entity entity, Direction direction) {
-        if (!this.method_76805(pos)) {
+        if (!this.isInLoadLimit(pos)) {
             return false;
         }
 

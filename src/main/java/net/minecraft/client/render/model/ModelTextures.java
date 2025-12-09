@@ -53,16 +53,16 @@ public class ModelTextures {
         return builder.build();
     }
 
-    private static void add(String string, String string2, ModelTextures.Textures.Builder builder) {
-        if (isTextureReference(string2)) {
-            builder.addTextureReference(string, string2.substring(1));
+    private static void add(String textureId, String spriteId, ModelTextures.Textures.Builder builder) {
+        if (isTextureReference(spriteId)) {
+            builder.addTextureReference(textureId, spriteId.substring(1));
         } else {
-            Identifier identifier = Identifier.tryParse(string2);
+            Identifier identifier = Identifier.tryParse(spriteId);
             if (identifier == null) {
-                throw new JsonParseException(string2 + " is not valid resource location");
+                throw new JsonParseException(spriteId + " is not valid resource location");
             }
 
-            builder.addSprite(string, new SpriteIdentifier(BakedModelManager.field_64468, identifier));
+            builder.addSprite(textureId, new SpriteIdentifier(BakedModelManager.BLOCK_OR_ITEM, identifier));
         }
     }
 

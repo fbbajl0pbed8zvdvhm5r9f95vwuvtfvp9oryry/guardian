@@ -8,13 +8,15 @@ import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.structure.pool.StructurePool;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.random.Random;
 
-public record RandomGroupStructurePoolAliasBinding(Pool<List<StructurePoolAliasBinding>> groups) implements StructurePoolAliasBinding {
+public record RandomGroupStructurePoolAliasBinding(WeightedPool<List<StructurePoolAliasBinding>> groups) implements StructurePoolAliasBinding {
     static MapCodec<RandomGroupStructurePoolAliasBinding> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                Pool.createNonEmptyCodec(Codec.list(StructurePoolAliasBinding.CODEC)).fieldOf("groups").forGetter(RandomGroupStructurePoolAliasBinding::groups)
+                WeightedPool.createNonEmptyCodec(Codec.list(StructurePoolAliasBinding.CODEC))
+                    .fieldOf("groups")
+                    .forGetter(RandomGroupStructurePoolAliasBinding::groups)
             )
             .apply(instance, RandomGroupStructurePoolAliasBinding::new)
     );

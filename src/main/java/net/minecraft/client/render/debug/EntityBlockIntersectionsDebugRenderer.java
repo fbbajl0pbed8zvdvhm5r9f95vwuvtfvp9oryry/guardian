@@ -15,8 +15,7 @@ public class EntityBlockIntersectionsDebugRenderer implements DebugRenderer.Rend
     @Override
     public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         store.forEachBlockData(
-            DebugSubscriptionTypes.ENTITY_BLOCK_INTERSECTIONS,
-            (blockPos, entityBlockIntersectionType) -> GizmoDrawing.box(blockPos, 0.02F, DrawStyle.filled(entityBlockIntersectionType.getColor()))
+            DebugSubscriptionTypes.ENTITY_BLOCK_INTERSECTIONS, (pos, type) -> GizmoDrawing.box(pos, 0.02F, DrawStyle.filled(type.getColor()))
         );
     }
 }

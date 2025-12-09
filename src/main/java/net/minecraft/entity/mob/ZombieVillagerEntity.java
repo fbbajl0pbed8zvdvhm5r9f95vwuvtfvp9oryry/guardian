@@ -67,7 +67,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     private static final int field_30522 = 4;
     private static final int DEFAULT_CONVERSION_TIME = -1;
     private static final int DEFAULT_EXPERIENCE = 0;
-    private static final Set<SpawnReason> field_64691 = EnumSet.of(
+    private static final Set<SpawnReason> KEEP_BIOME = EnumSet.of(
         SpawnReason.LOAD, SpawnReason.DIMENSION_TRAVEL, SpawnReason.CONVERSION, SpawnReason.SPAWN_ITEM_USE, SpawnReason.SPAWNER, SpawnReason.TRIAL_SPAWNER
     );
     private int conversionTimer;
@@ -118,7 +118,7 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
 
     @Override
     public @Nullable EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        if (!field_64691.contains(spawnReason)) {
+        if (!KEEP_BIOME.contains(spawnReason)) {
             this.setVillagerData(this.getVillagerData().withType(world.getRegistryManager(), VillagerType.forBiome(world.getBiome(this.getBlockPos()))));
         }
 

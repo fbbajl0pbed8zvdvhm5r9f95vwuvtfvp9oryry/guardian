@@ -176,7 +176,7 @@ public class WorldEnvironmentAttributeAccess implements EnvironmentAttributeAcce
         }
 
         private <Value> WorldEnvironmentAttributeAccess.Builder addModification(EnvironmentAttribute<Value> attribute, EnvironmentAttributeFunction<Value> mod) {
-            this.modifications.computeIfAbsent(attribute, environmentAttribute -> new ArrayList<>()).add(mod);
+            this.modifications.computeIfAbsent(attribute, attr -> new ArrayList<>()).add(mod);
             return this;
         }
 

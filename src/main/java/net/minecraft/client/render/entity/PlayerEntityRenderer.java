@@ -53,9 +53,7 @@ public class PlayerEntityRenderer<AvatarlikeEntity extends PlayerLikeEntity & Cl
             new ArmorFeatureRenderer<>(
                 this,
                 EquipmentModelData.mapToEntityModel(
-                    slim ? EntityModelLayers.PLAYER_SLIM : EntityModelLayers.PLAYER_EQUIPMENT,
-                    ctx.getEntityModels(),
-                    modelPart -> new PlayerEntityModel(modelPart, slim)
+                    slim ? EntityModelLayers.PLAYER_SLIM : EntityModelLayers.PLAYER_EQUIPMENT, ctx.getEntityModels(), root -> new PlayerEntityModel(root, slim)
                 ),
                 ctx.getEquipmentRenderer()
             )

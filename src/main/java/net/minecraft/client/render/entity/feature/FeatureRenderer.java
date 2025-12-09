@@ -21,36 +21,22 @@ public abstract class FeatureRenderer<S extends EntityRenderState, M extends Ent
     }
 
     protected static <S extends LivingEntityRenderState> void render(
-        Model<? super S> model,
-        Identifier texture,
-        MatrixStack matrices,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int light,
-        S state,
-        int color,
-        int i
+        Model<? super S> model, Identifier texture, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, S state, int color, int queueOrder
     ) {
         if (!state.invisible) {
-            renderModel(model, texture, matrices, orderedRenderCommandQueue, light, state, color, i);
+            renderModel(model, texture, matrices, queue, light, state, color, queueOrder);
         }
     }
 
     protected static <S extends LivingEntityRenderState> void renderModel(
-        Model<? super S> model,
-        Identifier identifier,
-        MatrixStack matrixStack,
-        OrderedRenderCommandQueue orderedRenderCommandQueue,
-        int light,
-        S state,
-        int color,
-        int i
+        Model<? super S> model, Identifier texture, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, S state, int color, int queueOrder
     ) {
-        orderedRenderCommandQueue.getBatchingQueue(i)
+        queue.getBatchingQueue(queueOrder)
             .submitModel(
                 model,
                 state,
-                matrixStack,
-                RenderLayers.entityCutoutNoCull(identifier),
+                matrices,
+                RenderLayers.entityCutoutNoCull(texture),
                 light,
                 LivingEntityRenderer.getOverlay(state, 0.0F),
                 color,

@@ -39,17 +39,15 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
     private final Object2ObjectMap<RegistryKey<VillagerProfession>, VillagerResourceMetadata.HatType> professionToHat = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
     private final String entityType;
-    private final M field_61809;
-    private final M field_61810;
+    private final M adultModel;
+    private final M babyModel;
 
-    public VillagerClothingFeatureRenderer(
-        FeatureRendererContext<S, M> context, ResourceManager resourceManager, String entityType, M entityModel, M entityModel2
-    ) {
+    public VillagerClothingFeatureRenderer(FeatureRendererContext<S, M> context, ResourceManager resourceManager, String entityType, M adultModel, M babyModel) {
         super(context);
         this.resourceManager = resourceManager;
         this.entityType = entityType;
-        this.field_61809 = entityModel;
-        this.field_61810 = entityModel2;
+        this.adultModel = adultModel;
+        this.babyModel = babyModel;
     }
 
     public void render(MatrixStack matrixStack, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, S livingEntityRenderState, float f, float g) {
@@ -64,7 +62,7 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
                 Identifier identifier = this.getTexture("type", registryEntry);
                 boolean bl = hatType2 == VillagerResourceMetadata.HatType.NONE
                     || hatType2 == VillagerResourceMetadata.HatType.PARTIAL && hatType != VillagerResourceMetadata.HatType.FULL;
-                M entityModel2 = livingEntityRenderState.baby ? this.field_61810 : this.field_61809;
+                M entityModel2 = livingEntityRenderState.baby ? this.babyModel : this.adultModel;
                 renderModel(bl ? entityModel : entityModel2, identifier, matrixStack, orderedRenderCommandQueue, i, livingEntityRenderState, -1, 1);
                 if (!registryEntry2.matchesKey(VillagerProfession.NONE) && !livingEntityRenderState.baby) {
                     Identifier identifier2 = this.getTexture("profession", registryEntry2);
@@ -95,7 +93,7 @@ public class VillagerClothingFeatureRenderer<S extends LivingEntityRenderState &
         return registryKey == null
             ? VillagerResourceMetadata.HatType.NONE
             : metadataMap.computeIfAbsent(
-                registryKey, object -> this.resourceManager.getResource(this.getTexture(keyType, registryKey.getValue())).flatMap(resource -> {
+                registryKey, key -> this.resourceManager.getResource(this.getTexture(keyType, registryKey.getValue())).flatMap(resource -> {
                     try {
                         return resource.getMetadata().decode(VillagerResourceMetadata.SERIALIZER).map(VillagerResourceMetadata::hatType);
                     } catch (IOException iOException) {

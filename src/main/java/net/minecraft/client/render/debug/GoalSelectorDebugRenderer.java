@@ -26,10 +26,10 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.Renderer {
     public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         Camera camera = this.client.gameRenderer.getCamera();
         BlockPos blockPos = BlockPos.ofFloored(camera.getCameraPos().x, 0.0, camera.getCameraPos().z);
-        store.forEachEntityData(DebugSubscriptionTypes.GOAL_SELECTORS, (entity, goalSelectorDebugData) -> {
+        store.forEachEntityData(DebugSubscriptionTypes.GOAL_SELECTORS, (entity, data) -> {
             if (blockPos.isWithinDistance(entity.getBlockPos(), 160.0)) {
-                for (int i = 0; i < goalSelectorDebugData.goals().size(); i++) {
-                    GoalSelectorDebugData.Goal goal = goalSelectorDebugData.goals().get(i);
+                for (int i = 0; i < data.goals().size(); i++) {
+                    GoalSelectorDebugData.Goal goal = data.goals().get(i);
                     double d = entity.getBlockX() + 0.5;
                     double e = entity.getY() + 2.0 + i * 0.25;
                     double f = entity.getBlockZ() + 0.5;

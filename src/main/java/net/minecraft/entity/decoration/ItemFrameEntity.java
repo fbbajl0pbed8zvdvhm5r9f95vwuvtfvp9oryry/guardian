@@ -102,20 +102,20 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     protected Box calculateBoundingBox(BlockPos pos, Direction side) {
-        return this.method_74964(pos, side, this.containsMap());
+        return this.calculateBoundingBox(pos, side, this.containsMap());
     }
 
     @Override
-    protected Box method_74963() {
-        return this.method_74964(this.attachedBlockPos, this.getHorizontalFacing(), false);
+    protected Box calculatePopOffCheckBoundingBox() {
+        return this.calculateBoundingBox(this.attachedBlockPos, this.getHorizontalFacing(), false);
     }
 
-    private Box method_74964(BlockPos blockPos, Direction direction, boolean bl) {
+    private Box calculateBoundingBox(BlockPos pos, Direction side, boolean map) {
         float f = 0.46875F;
-        Vec3d vec3d = Vec3d.ofCenter(blockPos).offset(direction, -0.46875);
-        float g = bl ? 1.0F : 0.75F;
-        float h = bl ? 1.0F : 0.75F;
-        Direction.Axis axis = direction.getAxis();
+        Vec3d vec3d = Vec3d.ofCenter(pos).offset(side, -0.46875);
+        float g = map ? 1.0F : 0.75F;
+        float h = map ? 1.0F : 0.75F;
+        Direction.Axis axis = side.getAxis();
         double d = axis == Direction.Axis.X ? 0.0625 : g;
         double e = axis == Direction.Axis.Y ? 0.0625 : h;
         double i = axis == Direction.Axis.Z ? 0.0625 : g;
@@ -128,7 +128,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             return true;
         }
 
-        if (this.method_76790(this.method_74963())) {
+        if (this.shouldPopOff(this.calculatePopOffCheckBoundingBox())) {
             return false;
         }
 

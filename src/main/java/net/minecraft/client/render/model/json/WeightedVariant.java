@@ -6,11 +6,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.BlockStateModel;
 import net.minecraft.client.render.model.SimpleBlockStateModel;
 import net.minecraft.client.render.model.WeightedBlockStateModel;
-import net.minecraft.util.collection.Pool;
 import net.minecraft.util.collection.Weighted;
+import net.minecraft.util.collection.WeightedPool;
 
 @Environment(EnvType.CLIENT)
-public record WeightedVariant(Pool<ModelVariant> variants) {
+public record WeightedVariant(WeightedPool<ModelVariant> variants) {
     public WeightedVariant {
         if (variants.isEmpty()) {
             throw new IllegalArgumentException("Variant list must contain at least one element");

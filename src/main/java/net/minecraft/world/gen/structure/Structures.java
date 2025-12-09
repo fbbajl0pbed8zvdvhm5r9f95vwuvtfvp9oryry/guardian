@@ -25,7 +25,7 @@ import net.minecraft.structure.TrailRuinsGenerator;
 import net.minecraft.structure.TrialChamberData;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureSpawns;
 import net.minecraft.world.biome.Biome;
@@ -47,7 +47,7 @@ public class Structures {
                     .spawnOverrides(
                         Map.of(
                             SpawnGroup.MONSTER,
-                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.PILLAGER, 1, 1)))
+                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, WeightedPool.of(new SpawnSettings.SpawnEntry(EntityType.PILLAGER, 1, 1)))
                         )
                     )
                     .terrainAdaptation(StructureTerrainAdaptation.BEARD_THIN)
@@ -105,9 +105,9 @@ public class Structures {
                     .spawnOverrides(
                         Map.of(
                             SpawnGroup.MONSTER,
-                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.WITCH, 1, 1))),
+                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, WeightedPool.of(new SpawnSettings.SpawnEntry(EntityType.WITCH, 1, 1))),
                             SpawnGroup.CREATURE,
-                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.CAT, 1, 1)))
+                            new StructureSpawns(StructureSpawns.BoundingBox.PIECE, WeightedPool.of(new SpawnSettings.SpawnEntry(EntityType.CAT, 1, 1)))
                         )
                     )
                     .build()
@@ -128,7 +128,7 @@ public class Structures {
                     .spawnOverrides(
                         Map.of(
                             SpawnGroup.MONSTER,
-                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, Pool.of(new SpawnSettings.SpawnEntry(EntityType.GUARDIAN, 2, 4))),
+                            new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, WeightedPool.of(new SpawnSettings.SpawnEntry(EntityType.GUARDIAN, 2, 4))),
                             SpawnGroup.UNDERGROUND_WATER_CREATURE,
                             new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, SpawnSettings.EMPTY_ENTRY_POOL),
                             SpawnGroup.AXOLOTLS,
@@ -325,7 +325,7 @@ public class Structures {
                             .collect(
                                 Collectors.toMap(
                                     spawnGroup -> (SpawnGroup)spawnGroup,
-                                    spawnGroup -> new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, Pool.empty())
+                                    spawnGroup -> new StructureSpawns(StructureSpawns.BoundingBox.STRUCTURE, WeightedPool.empty())
                                 )
                             )
                     )
@@ -368,7 +368,8 @@ public class Structures {
                         Arrays.stream(SpawnGroup.values())
                             .collect(
                                 Collectors.toMap(
-                                    spawnGroup -> (SpawnGroup)spawnGroup, spawnGroup -> new StructureSpawns(StructureSpawns.BoundingBox.PIECE, Pool.empty())
+                                    spawnGroup -> (SpawnGroup)spawnGroup,
+                                    spawnGroup -> new StructureSpawns(StructureSpawns.BoundingBox.PIECE, WeightedPool.empty())
                                 )
                             )
                     )

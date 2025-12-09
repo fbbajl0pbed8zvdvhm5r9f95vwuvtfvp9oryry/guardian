@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.brain.task;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.collection.WeightedList;
+import net.minecraft.util.collection.ShufflingList;
 
 /**
  * Contains task-related utility methods.
@@ -28,14 +28,14 @@ public class Tasks {
     public static <E extends LivingEntity> SingleTickTask<E> weighted(
         List<Pair<? extends TaskRunnable<? super E>, Integer>> weightedTasks, CompositeTask.Order order, CompositeTask.RunMode runMode
     ) {
-        WeightedList<TaskRunnable<? super E>> weightedList = new WeightedList<>();
-        weightedTasks.forEach(task -> weightedList.add(task.getFirst(), task.getSecond()));
+        ShufflingList<TaskRunnable<? super E>> shufflingList = new ShufflingList<>();
+        weightedTasks.forEach(task -> shufflingList.add(task.getFirst(), task.getSecond()));
         return TaskTriggerer.task(context -> context.point((world, entity, time) -> {
             if (order == CompositeTask.Order.SHUFFLED) {
-                weightedList.shuffle();
+                shufflingList.shuffle();
             }
 
-            for (TaskRunnable<? super E> taskRunnable : weightedList) {
+            for (TaskRunnable<? super E> taskRunnable : shufflingList) {
                 if (taskRunnable.trigger(world, entity, time) && runMode == CompositeTask.RunMode.RUN_ONE) {
                     break;
                 }

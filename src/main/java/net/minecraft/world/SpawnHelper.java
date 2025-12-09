@@ -29,7 +29,7 @@ import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.annotation.Debug;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -295,7 +295,7 @@ public final class SpawnHelper {
         return getSpawnEntries(world, structureAccessor, chunkGenerator, spawnGroup, pos, null).contains(spawnEntry);
     }
 
-    private static Pool<SpawnSettings.SpawnEntry> getSpawnEntries(
+    private static WeightedPool<SpawnSettings.SpawnEntry> getSpawnEntries(
         ServerWorld world,
         StructureAccessor structureAccessor,
         ChunkGenerator chunkGenerator,
@@ -340,13 +340,13 @@ public final class SpawnHelper {
 
     public static void populateEntities(ServerWorldAccess world, RegistryEntry<Biome> biomeEntry, ChunkPos chunkPos, Random random) {
         SpawnSettings spawnSettings = biomeEntry.value().getSpawnSettings();
-        Pool<SpawnSettings.SpawnEntry> pool = spawnSettings.getSpawnEntries(SpawnGroup.CREATURE);
-        if (!pool.isEmpty() && world.toServerWorld().getGameRules().getValue(GameRules.DO_MOB_SPAWNING)) {
+        WeightedPool<SpawnSettings.SpawnEntry> weightedPool = spawnSettings.getSpawnEntries(SpawnGroup.CREATURE);
+        if (!weightedPool.isEmpty() && world.toServerWorld().getGameRules().getValue(GameRules.DO_MOB_SPAWNING)) {
             int i = chunkPos.getStartX();
             int j = chunkPos.getStartZ();
 
             while (random.nextFloat() < spawnSettings.getCreatureSpawnProbability()) {
-                Optional<SpawnSettings.SpawnEntry> optional = pool.getOrEmpty(random);
+                Optional<SpawnSettings.SpawnEntry> optional = weightedPool.getOrEmpty(random);
                 if (!optional.isEmpty()) {
                     SpawnSettings.SpawnEntry spawnEntry = optional.get();
                     int k = spawnEntry.minGroupSize() + random.nextInt(1 + spawnEntry.maxGroupSize() - spawnEntry.minGroupSize());

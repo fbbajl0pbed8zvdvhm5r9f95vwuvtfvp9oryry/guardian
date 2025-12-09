@@ -41,9 +41,7 @@ public class TntMinecartEntityRenderer extends AbstractMinecartEntityRenderer<Tn
      * Renders a given block state into the given buffers either normally or with a bright white overlay.
      * Used for rendering primed TNT either standalone or as part of a TNT minecart.
      */
-    public static void renderFlashingBlock(
-        BlockState state, MatrixStack matrices, OrderedRenderCommandQueue orderedRenderCommandQueue, int i, boolean bl, int j
-    ) {
+    public static void renderFlashingBlock(BlockState state, MatrixStack matrices, OrderedRenderCommandQueue queue, int i, boolean bl, int j) {
         int k;
         if (bl) {
             k = OverlayTexture.packUv(OverlayTexture.getU(1.0F), 10);
@@ -51,7 +49,7 @@ public class TntMinecartEntityRenderer extends AbstractMinecartEntityRenderer<Tn
             k = OverlayTexture.DEFAULT_UV;
         }
 
-        orderedRenderCommandQueue.submitBlock(matrices, state, i, k, j);
+        queue.submitBlock(matrices, state, i, k, j);
     }
 
     public TntMinecartEntityRenderState createRenderState() {

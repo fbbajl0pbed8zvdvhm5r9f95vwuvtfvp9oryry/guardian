@@ -425,7 +425,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private final ClientWaypointHandler waypointHandler = new ClientWaypointHandler();
     private final SearchManager searchManager = new SearchManager();
     private final List<WeakReference<DataCache<?, ?>>> cachedData = new ArrayList<>();
-    private boolean field_64674;
+    private boolean loaded;
 
     public ClientPlayNetworkHandler(MinecraftClient client, ClientConnection clientConnection, ClientConnectionState clientConnectionState) {
         super(client, clientConnection, clientConnectionState);
@@ -523,7 +523,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             }
         }
 
-        this.method_76761(false);
+        this.setLoaded(false);
         this.debugSubscriptionManager.clearAllSubscriptions();
         this.client.worldRenderer.debugRenderer.initRenderers();
         this.client.player.init();
@@ -1295,7 +1295,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                 .createPlayer(this.world, clientPlayerEntity.getStatHandler(), clientPlayerEntity.getRecipeBook());
         }
 
-        this.method_76761(false);
+        this.setLoaded(false);
         this.startWorldLoading(clientPlayerEntity2, this.world, worldEntryReason);
         clientPlayerEntity2.setId(clientPlayerEntity.getId());
         this.client.player = clientPlayerEntity2;
@@ -2780,9 +2780,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private void setPlayerLoaded() {
-        if (!this.method_76760()) {
+        if (!this.isLoaded()) {
             this.connection.send(new PlayerLoadedC2SPacket());
-            this.method_76761(true);
+            this.setLoaded(true);
         }
     }
 
@@ -2858,12 +2858,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return this.debugSubscriptionManager.createDebugDataStore(this.world);
     }
 
-    public boolean method_76760() {
-        return this.field_64674;
+    public boolean isLoaded() {
+        return this.loaded;
     }
 
-    private void method_76761(boolean bl) {
-        this.field_64674 = bl;
+    private void setLoaded(boolean loaded) {
+        this.loaded = loaded;
     }
 
     @Environment(EnvType.CLIENT)

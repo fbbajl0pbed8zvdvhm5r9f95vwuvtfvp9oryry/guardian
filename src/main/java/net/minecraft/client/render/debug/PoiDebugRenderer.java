@@ -29,60 +29,60 @@ public class PoiDebugRenderer implements DebugRenderer.Renderer {
     @Override
     public void render(double cameraX, double cameraY, double cameraZ, DebugDataStore store, Frustum frustum, float tickProgress) {
         BlockPos blockPos = BlockPos.ofFloored(cameraX, cameraY, cameraZ);
-        store.forEachBlockData(DebugSubscriptionTypes.POIS, (blockPos2, poiDebugData) -> {
-            if (blockPos.isWithinDistance(blockPos2, 30.0)) {
-                accentuatePoi(blockPos2);
-                this.drawPoiInfo(poiDebugData, store);
+        store.forEachBlockData(DebugSubscriptionTypes.POIS, (pos, data) -> {
+            if (blockPos.isWithinDistance(pos, 30.0)) {
+                accentuatePoi(pos);
+                this.drawPoiInfo(data, store);
             }
         });
-        this.brainDebugRenderer.getGhostPointsOfInterest(store).forEach((blockPos2, list) -> {
-            if (store.getBlockData(DebugSubscriptionTypes.POIS, blockPos2) == null) {
-                if (blockPos.isWithinDistance(blockPos2, 30.0)) {
-                    this.drawGhostPoi(blockPos2, (List<String>)list);
+        this.brainDebugRenderer.getGhostPointsOfInterest(store).forEach((pos, ghostPois) -> {
+            if (store.getBlockData(DebugSubscriptionTypes.POIS, pos) == null) {
+                if (blockPos.isWithinDistance(pos, 30.0)) {
+                    this.drawGhostPoi(pos, (List<String>)ghostPois);
                 }
             }
         });
     }
 
-    private static void accentuatePoi(BlockPos blockPos) {
+    private static void accentuatePoi(BlockPos pos) {
         float f = 0.05F;
-        GizmoDrawing.box(blockPos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
+        GizmoDrawing.box(pos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
     }
 
-    private void drawGhostPoi(BlockPos blockPos, List<String> list) {
+    private void drawGhostPoi(BlockPos pos, List<String> ghostPois) {
         float f = 0.05F;
-        GizmoDrawing.box(blockPos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
-        GizmoDrawing.blockLabel(list.toString(), blockPos, 0, -256, 0.32F);
-        GizmoDrawing.blockLabel("Ghost POI", blockPos, 1, -65536, 0.32F);
+        GizmoDrawing.box(pos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.2F, 0.2F, 1.0F)));
+        GizmoDrawing.blockLabel(ghostPois.toString(), pos, 0, -256, 0.32F);
+        GizmoDrawing.blockLabel("Ghost POI", pos, 1, -65536, 0.32F);
     }
 
-    private void drawPoiInfo(PoiDebugData poiDebugData, DebugDataStore debugDataStore) {
+    private void drawPoiInfo(PoiDebugData data, DebugDataStore store) {
         int i = 0;
         if (SharedConstants.BRAIN) {
-            List<String> list = this.getTicketHolders(poiDebugData, false, debugDataStore);
+            List<String> list = this.getTicketHolders(data, false, store);
             if (list.size() < 4) {
-                drawTextOverPoi("Owners: " + list, poiDebugData, i, -256);
+                drawTextOverPoi("Owners: " + list, data, i, -256);
             } else {
-                drawTextOverPoi(list.size() + " ticket holders", poiDebugData, i, -256);
+                drawTextOverPoi(list.size() + " ticket holders", data, i, -256);
             }
 
             i++;
-            List<String> list2 = this.getTicketHolders(poiDebugData, true, debugDataStore);
+            List<String> list2 = this.getTicketHolders(data, true, store);
             if (list2.size() < 4) {
-                drawTextOverPoi("Candidates: " + list2, poiDebugData, i, -23296);
+                drawTextOverPoi("Candidates: " + list2, data, i, -23296);
             } else {
-                drawTextOverPoi(list2.size() + " potential owners", poiDebugData, i, -23296);
+                drawTextOverPoi(list2.size() + " potential owners", data, i, -23296);
             }
 
             i++;
         }
 
-        drawTextOverPoi("Free tickets: " + poiDebugData.freeTicketCount(), poiDebugData, i, -256);
-        drawTextOverPoi(poiDebugData.poiType().getIdAsString(), poiDebugData, ++i, -1);
+        drawTextOverPoi("Free tickets: " + data.freeTicketCount(), data, i, -256);
+        drawTextOverPoi(data.poiType().getIdAsString(), data, ++i, -1);
     }
 
-    private static void drawTextOverPoi(String string, PoiDebugData poiDebugData, int i, int j) {
-        GizmoDrawing.blockLabel(string, poiDebugData.pos(), i, j, 0.32F);
+    private static void drawTextOverPoi(String string, PoiDebugData data, int yOffset, int color) {
+        GizmoDrawing.blockLabel(string, data.pos(), yOffset, color, 0.32F);
     }
 
     private List<String> getTicketHolders(PoiDebugData poiData, boolean potential, DebugDataStore store) {

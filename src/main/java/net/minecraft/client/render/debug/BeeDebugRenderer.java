@@ -105,10 +105,10 @@ public class BeeDebugRenderer implements DebugRenderer.Renderer {
                 map.computeIfAbsent(data.flowerPos().get(), flower -> new HashSet<>()).add(entity.getUuid());
             }
         });
-        map.forEach((flowerPos, set) -> {
-            Set<String> set2 = set.stream().map(NameGenerator::name).collect(Collectors.toSet());
+        map.forEach((flowerPos, uuids) -> {
+            Set<String> set = uuids.stream().map(NameGenerator::name).collect(Collectors.toSet());
             int i = 1;
-            GizmoDrawing.blockLabel(set2.toString(), flowerPos, i++, -256, 0.32F);
+            GizmoDrawing.blockLabel(set.toString(), flowerPos, i++, -256, 0.32F);
             GizmoDrawing.blockLabel("Flower", flowerPos, i++, -1, 0.32F);
             GizmoDrawing.box(flowerPos, 0.05F, DrawStyle.filled(ColorHelper.fromFloats(0.3F, 0.8F, 0.8F, 0.0F)));
         });

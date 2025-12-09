@@ -20,7 +20,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.collection.Pool;
+import net.minecraft.util.collection.WeightedPool;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.AdvancedExplosionBehavior;
@@ -37,7 +37,7 @@ public record ExplodeEnchantmentEffect(
     World.ExplosionSourceType blockInteraction,
     ParticleEffect smallParticle,
     ParticleEffect largeParticle,
-    Pool<BlockParticleEffect> blockParticles,
+    WeightedPool<BlockParticleEffect> blockParticles,
     RegistryEntry<SoundEvent> sound
 ) implements EnchantmentEntityEffect {
     public static final MapCodec<ExplodeEnchantmentEffect> CODEC = RecordCodecBuilder.mapCodec(
@@ -52,8 +52,8 @@ public record ExplodeEnchantmentEffect(
                 World.ExplosionSourceType.CODEC.fieldOf("block_interaction").forGetter(ExplodeEnchantmentEffect::blockInteraction),
                 ParticleTypes.TYPE_CODEC.fieldOf("small_particle").forGetter(ExplodeEnchantmentEffect::smallParticle),
                 ParticleTypes.TYPE_CODEC.fieldOf("large_particle").forGetter(ExplodeEnchantmentEffect::largeParticle),
-                Pool.createCodec(BlockParticleEffect.CODEC)
-                    .optionalFieldOf("block_particles", Pool.empty())
+                WeightedPool.createCodec(BlockParticleEffect.CODEC)
+                    .optionalFieldOf("block_particles", WeightedPool.empty())
                     .forGetter(ExplodeEnchantmentEffect::blockParticles),
                 SoundEvent.ENTRY_CODEC.fieldOf("sound").forGetter(ExplodeEnchantmentEffect::sound)
             )

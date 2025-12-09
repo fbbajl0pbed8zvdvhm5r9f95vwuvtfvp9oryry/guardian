@@ -20,14 +20,10 @@ public abstract class ZombieBaseEntityRenderer<T extends ZombieEntity, S extends
     private static final Identifier TEXTURE = Identifier.ofVanilla("textures/entity/zombie/zombie.png");
 
     protected ZombieBaseEntityRenderer(
-        EntityRendererFactory.Context context,
-        M mainModel,
-        M babyMainModel,
-        EquipmentModelData<M> equipmentModelData,
-        EquipmentModelData<M> equipmentModelData2
+        EntityRendererFactory.Context context, M mainModel, M babyMainModel, EquipmentModelData<M> adultModel, EquipmentModelData<M> babyModel
     ) {
         super(context, mainModel, babyMainModel, 0.5F);
-        this.addFeature(new ArmorFeatureRenderer<>(this, equipmentModelData, equipmentModelData2, context.getEquipmentRenderer()));
+        this.addFeature(new ArmorFeatureRenderer<>(this, adultModel, babyModel, context.getEquipmentRenderer()));
     }
 
     public Identifier getTexture(S zombieEntityRenderState) {

@@ -110,12 +110,12 @@ public class ItemModelGenerator {
         this.output.accept(item, ItemModels.tinted(identifier, UNTINTED, tint));
     }
 
-    private void method_76755(Item item, int i) {
+    private void registerWithTintedOverlay(Item item, int tint) {
         Identifier identifier = TextureMap.getId(item);
         Identifier identifier2 = TextureMap.getSubId(item, "_overlay");
         Identifier identifier3 = ModelIds.getItemModelId(item);
         Models.GENERATED_TWO_LAYERS.upload(identifier3, TextureMap.layered(identifier, identifier2), this.modelCollector);
-        this.output.accept(item, ItemModels.tinted(identifier3, new DyeTintSource(i)));
+        this.output.accept(item, ItemModels.tinted(identifier3, new DyeTintSource(tint)));
     }
 
     private List<RangeDispatchItemModel.Entry> createCompassRangeDispatchEntries(Item item) {
@@ -702,7 +702,7 @@ public class ItemModelGenerator {
         this.registerArmor(Items.NETHERITE_CHESTPLATE, EquipmentAssetKeys.NETHERITE, CHESTPLATE_TRIM_ID_PREFIX, false);
         this.registerArmor(Items.NETHERITE_LEGGINGS, EquipmentAssetKeys.NETHERITE, LEGGINGS_TRIM_ID_PREFIX, false);
         this.registerArmor(Items.NETHERITE_BOOTS, EquipmentAssetKeys.NETHERITE, BOOTS_TRIM_ID_PREFIX, false);
-        this.method_76755(Items.LEATHER_HORSE_ARMOR, -6265536);
+        this.registerWithTintedOverlay(Items.LEATHER_HORSE_ARMOR, -6265536);
         this.register(Items.ANGLER_POTTERY_SHERD, Models.GENERATED);
         this.register(Items.ARCHER_POTTERY_SHERD, Models.GENERATED);
         this.register(Items.ARMS_UP_POTTERY_SHERD, Models.GENERATED);

@@ -89,7 +89,7 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
         return this.height;
     }
 
-    public int getMArgin() {
+    public int getMargin() {
         return this.margin;
     }
 

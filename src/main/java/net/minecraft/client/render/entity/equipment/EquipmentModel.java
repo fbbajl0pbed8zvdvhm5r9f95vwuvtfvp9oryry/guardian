@@ -56,7 +56,7 @@ public record EquipmentModel(Map<EquipmentModel.LayerType, List<EquipmentModel.L
         }
 
         public EquipmentModel.Builder addLayers(EquipmentModel.LayerType layerType, EquipmentModel.Layer... layers) {
-            Collections.addAll(this.layers.computeIfAbsent(layerType, layerTypex -> new ArrayList<>()), layers);
+            Collections.addAll(this.layers.computeIfAbsent(layerType, type -> new ArrayList<>()), layers);
             return this;
         }
 

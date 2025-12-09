@@ -17,12 +17,12 @@ public class RealmsRegionSelectionPreference implements RealmsSerializable {
     @JsonAdapter(RealmsRegion.RegionTypeAdapter.class)
     public @Nullable RealmsRegion preferredRegion;
 
-    public RealmsRegionSelectionPreference(RegionSelectionMethod regionSelectionMethod, @Nullable RealmsRegion realmsRegion) {
-        this.selectionMethod = regionSelectionMethod;
-        this.preferredRegion = realmsRegion;
+    public RealmsRegionSelectionPreference(RegionSelectionMethod selectionMethod, @Nullable RealmsRegion preferredRegion) {
+        this.selectionMethod = selectionMethod;
+        this.preferredRegion = preferredRegion;
     }
 
-    public RealmsRegionSelectionPreference method_71188() {
+    public RealmsRegionSelectionPreference copy() {
         return new RealmsRegionSelectionPreference(this.selectionMethod, this.preferredRegion);
     }
 }
