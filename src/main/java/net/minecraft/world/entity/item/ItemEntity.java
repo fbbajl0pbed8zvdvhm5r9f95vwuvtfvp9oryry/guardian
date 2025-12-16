@@ -58,7 +58,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     public ItemEntity(final Level level, final double x, final double y, final double z, final ItemStack itemStack) {
-        this(level, x, y, z, itemStack, level.random.nextDouble() * 0.2 - 0.1, 0.2, level.random.nextDouble() * 0.2 - 0.1);
+        this(level, x, y, z, itemStack, level.getRandom().nextDouble() * 0.2 - 0.1, 0.2, level.getRandom().nextDouble() * 0.2 - 0.1);
     }
 
     public ItemEntity(

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -335,6 +336,8 @@ public class WorldBorder extends SavedData {
         private double previousSize;
 
         private MovingBorderExtent(final double from, final double to, final long duration, final long gameTime) {
+            Objects.requireNonNull(WorldBorder.this);
+            super();
             this.from = from;
             this.to = to;
             this.lerpDuration = duration;
@@ -505,6 +508,8 @@ public class WorldBorder extends SavedData {
         private VoxelShape shape;
 
         public StaticBorderExtent(final double size) {
+            Objects.requireNonNull(WorldBorder.this);
+            super();
             this.size = size;
             this.updateBox();
         }

@@ -20,6 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -28,7 +29,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -123,9 +123,8 @@ public class PackSelectionScreen extends Screen {
                 .build()
         );
         this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        PackSelectionScreen var3 = this;
+        this.layout.visitWidgets(x$0 -> var3.addRenderableWidget(x$0));
         this.repositionElements();
         this.reload();
     }
@@ -245,6 +244,10 @@ public class PackSelectionScreen extends Screen {
                             List<Path> packCandidates = new ArrayList<>(files.size());
                             Set<Path> leftoverPacks = new HashSet<>(files);
                             PackDetector<Path> packDetector = new PackDetector<Path>(this.minecraft.directoryValidator()) {
+                                {
+                                    Objects.requireNonNull(PackSelectionScreen.this);
+                                }
+
                                 protected Path createZipPack(final Path content) {
                                     return content;
                                 }

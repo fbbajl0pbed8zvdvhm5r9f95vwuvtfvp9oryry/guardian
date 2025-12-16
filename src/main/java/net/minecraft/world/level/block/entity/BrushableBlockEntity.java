@@ -137,7 +137,7 @@ public class BrushableBlockEntity extends BlockEntity {
             double xo = dropPos.getX() + 0.5 * centerRange + halfSize;
             double yo = dropPos.getY() + 0.5 + EntityType.ITEM.getHeight() / 2.0F;
             double zo = dropPos.getZ() + 0.5 * centerRange + halfSize;
-            ItemEntity entity = new ItemEntity(level, xo, yo, zo, this.item.split(level.random.nextInt(21) + 10));
+            ItemEntity entity = new ItemEntity(level, xo, yo, zo, this.item.split(level.getRandom().nextInt(21) + 10));
             entity.setDeltaMovement(Vec3.ZERO);
             level.addFreshEntity(entity);
             this.item = ItemStack.EMPTY;

@@ -17,6 +17,7 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -119,6 +120,7 @@ import net.minecraft.server.commands.StopCommand;
 import net.minecraft.server.commands.StopSoundCommand;
 import net.minecraft.server.commands.StopwatchCommand;
 import net.minecraft.server.commands.SummonCommand;
+import net.minecraft.server.commands.SwingCommand;
 import net.minecraft.server.commands.TagCommand;
 import net.minecraft.server.commands.TeamCommand;
 import net.minecraft.server.commands.TeamMsgCommand;
@@ -218,6 +220,7 @@ public class Commands {
         LocateCommand.register(this.dispatcher, context);
         LootCommand.register(this.dispatcher, context);
         MsgCommand.register(this.dispatcher);
+        SwingCommand.register(this.dispatcher);
         ParticleCommand.register(this.dispatcher, context);
         PlaceCommand.register(this.dispatcher);
         PlaySoundCommand.register(this.dispatcher);
@@ -495,6 +498,10 @@ public class Commands {
 
             private <T> HolderLookup.RegistryLookup.Delegate<T> createLookup(final HolderLookup.RegistryLookup<T> original) {
                 return new HolderLookup.RegistryLookup.Delegate<T>() {
+                    {
+                        Objects.requireNonNull(<VAR_NAMELESS_ENCLOSURE>);
+                    }
+
                     @Override
                     public HolderLookup.RegistryLookup<T> parent() {
                         return original;

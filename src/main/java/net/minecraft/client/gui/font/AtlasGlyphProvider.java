@@ -6,6 +6,7 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -46,6 +47,10 @@ public class AtlasGlyphProvider {
     private GlyphSource createSprite(final TextureAtlasSprite sprite) {
         return new SingleSpriteSource(
             new BakedGlyph() {
+                {
+                    Objects.requireNonNull(AtlasGlyphProvider.this);
+                }
+
                 @Override
                 public GlyphInfo info() {
                     return AtlasGlyphProvider.GLYPH_INFO;

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.equine;
 
+import java.util.Objects;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -111,6 +112,10 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     @Override
     public @Nullable SlotAccess getSlot(final int slot) {
         return slot == 499 ? new SlotAccess() {
+            {
+                Objects.requireNonNull(AbstractChestedHorse.this);
+            }
+
             @Override
             public ItemStack get() {
                 return AbstractChestedHorse.this.hasChest() ? new ItemStack(Items.CHEST) : ItemStack.EMPTY;

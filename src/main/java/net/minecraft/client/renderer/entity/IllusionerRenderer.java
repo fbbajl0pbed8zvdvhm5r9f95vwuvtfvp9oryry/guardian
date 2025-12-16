@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -24,6 +25,10 @@ public class IllusionerRenderer extends IllagerRenderer<Illusioner, IllusionerRe
         super(context, new IllagerModel<>(context.bakeLayer(ModelLayers.ILLUSIONER)), 0.5F);
         this.addLayer(
             new ItemInHandLayer<IllusionerRenderState, IllagerModel<IllusionerRenderState>>(this) {
+                {
+                    Objects.requireNonNull(IllusionerRenderer.this);
+                }
+
                 public void submit(
                     final PoseStack poseStack,
                     final SubmitNodeCollector submitNodeCollector,

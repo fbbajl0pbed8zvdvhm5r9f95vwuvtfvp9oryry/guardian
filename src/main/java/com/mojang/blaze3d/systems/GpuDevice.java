@@ -73,5 +73,11 @@ public interface GpuDevice {
     int getMaxSupportedAnisotropy();
 
     void close();
+
+    void setVsync(boolean enabled);
+
+    void presentFrame();
+
+    boolean isZZeroToOne();
 }
 

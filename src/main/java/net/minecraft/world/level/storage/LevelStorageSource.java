@@ -402,9 +402,12 @@ public class LevelStorageSource {
         private final DirectoryLock lock;
         private final LevelStorageSource.LevelDirectory levelDirectory;
         private final String levelId;
-        private final Map<LevelResource, Path> resources = Maps.newHashMap();
+        private final Map<LevelResource, Path> resources;
 
         private LevelStorageAccess(final String levelId, final Path path) throws IOException {
+            Objects.requireNonNull(LevelStorageSource.this);
+            super();
+            this.resources = Maps.newHashMap();
             this.levelId = levelId;
             this.levelDirectory = new LevelStorageSource.LevelDirectory(path);
             this.lock = DirectoryLock.create(path);
@@ -520,6 +523,10 @@ public class LevelStorageSource {
 
                 try {
                     Files.walkFileTree(this.levelDirectory.path(), new SimpleFileVisitor<Path>() {
+                        {
+                            Objects.requireNonNull(LevelStorageAccess.this);
+                        }
+
                         public FileVisitResult visitFile(final Path file, final BasicFileAttributes attrs) throws IOException {
                             if (!file.equals(lockPath)) {
                                 LevelStorageSource.LOGGER.debug("Deleting {}", file);
@@ -593,6 +600,10 @@ public class LevelStorageSource {
             try (final ZipOutputStream stream = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(zipFilePath)))) {
                 final Path rootPath = Paths.get(this.levelId);
                 Files.walkFileTree(this.levelDirectory.path(), new SimpleFileVisitor<Path>() {
+                    {
+                        Objects.requireNonNull(LevelStorageAccess.this);
+                    }
+
                     public FileVisitResult visitFile(final Path path, final BasicFileAttributes attrs) throws IOException {
                         if (path.endsWith("session.lock")) {
                             return FileVisitResult.CONTINUE;

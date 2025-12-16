@@ -90,9 +90,7 @@ public class ParticleFeatureRenderer implements AutoCloseable {
     private void prepareRenderPass(final RenderPass renderPass) {
         renderPass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
         renderPass.setUniform("Fog", RenderSystem.getShaderFog());
-        renderPass.bindTexture(
-            "Sampler2", Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
-        );
+        renderPass.bindTexture("Sampler2", Minecraft.getInstance().gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
     }
 
     @Override

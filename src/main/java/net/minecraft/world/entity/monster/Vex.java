@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -213,6 +214,8 @@ public class Vex extends Monster implements TraceableEntity {
 
     private class VexChargeAttackGoal extends Goal {
         public VexChargeAttackGoal() {
+            Objects.requireNonNull(Vex.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -270,10 +273,12 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     private class VexCopyOwnerTargetGoal extends TargetGoal {
-        private final TargetingConditions copyOwnerTargeting = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
+        private final TargetingConditions copyOwnerTargeting;
 
         public VexCopyOwnerTargetGoal(final PathfinderMob mob) {
+            Objects.requireNonNull(Vex.this);
             super(mob, false);
+            this.copyOwnerTargeting = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
         }
 
         @Override
@@ -292,6 +297,7 @@ public class Vex extends Monster implements TraceableEntity {
 
     private class VexMoveControl extends MoveControl {
         public VexMoveControl(final Vex vex) {
+            Objects.requireNonNull(Vex.this);
             super(vex);
         }
 
@@ -322,6 +328,8 @@ public class Vex extends Monster implements TraceableEntity {
 
     private class VexRandomMoveGoal extends Goal {
         public VexRandomMoveGoal() {
+            Objects.requireNonNull(Vex.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 

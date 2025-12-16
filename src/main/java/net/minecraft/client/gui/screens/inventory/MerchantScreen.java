@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -57,8 +58,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     private boolean isDragging;
 
     public MerchantScreen(final MerchantMenu menu, final Inventory inventory, final Component title) {
-        super(menu, inventory, title);
-        this.imageWidth = 276;
+        super(menu, inventory, title, 276, 166);
         this.inventoryLabelX = 107;
     }
 
@@ -217,8 +217,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                 button.visible = button.index < this.menu.getOffers().size();
             }
         }
-
-        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     private void renderButtonArrows(final GuiGraphics graphics, final MerchantOffer offer, final int xo, final int decorHeight) {
@@ -303,6 +301,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         final int index;
 
         public TradeOfferButton(final int x, final int y, final int index, final Button.OnPress onPress) {
+            Objects.requireNonNull(MerchantScreen.this);
             super(x, y, 88, 20, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
             this.index = index;
             this.visible = false;

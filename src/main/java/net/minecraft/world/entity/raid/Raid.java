@@ -654,12 +654,12 @@ public class Raid {
         int secondsRemaining = this.raidCooldownTicks / 20;
         float howFar = 0.22F * secondsRemaining - 0.24F;
         BlockPos.MutableBlockPos spawnPos = new BlockPos.MutableBlockPos();
-        float startAngle = level.random.nextFloat() * (float) (Math.PI * 2);
+        float startAngle = this.random.nextFloat() * (float) (Math.PI * 2);
 
         for (int i = 0; i < maxTries; i++) {
             float angle = startAngle + (float) Math.PI * i / 8.0F;
-            int spawnX = this.center.getX() + Mth.floor(Mth.cos(angle) * 32.0F * howFar) + level.random.nextInt(3) * Mth.floor(howFar);
-            int spawnZ = this.center.getZ() + Mth.floor(Mth.sin(angle) * 32.0F * howFar) + level.random.nextInt(3) * Mth.floor(howFar);
+            int spawnX = this.center.getX() + Mth.floor(Mth.cos(angle) * 32.0F * howFar) + this.random.nextInt(3) * Mth.floor(howFar);
+            int spawnZ = this.center.getZ() + Mth.floor(Mth.sin(angle) * 32.0F * howFar) + this.random.nextInt(3) * Mth.floor(howFar);
             int spawnY = level.getHeight(Heightmap.Types.WORLD_SURFACE, spawnX, spawnZ);
             if (Mth.abs(spawnY - this.center.getY()) <= 96) {
                 spawnPos.set(spawnX, spawnY, spawnZ);

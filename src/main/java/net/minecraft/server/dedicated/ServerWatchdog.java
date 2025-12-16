@@ -7,6 +7,7 @@ import java.lang.management.ThreadInfo;
 import java.lang.management.ThreadMXBean;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.stream.Collectors;
@@ -98,6 +99,10 @@ public class ServerWatchdog implements Runnable {
         try {
             Timer timer = new Timer();
             timer.schedule(new TimerTask() {
+                {
+                    Objects.requireNonNull(ServerWatchdog.this);
+                }
+
                 @Override
                 public void run() {
                     Runtime.getRuntime().halt(1);

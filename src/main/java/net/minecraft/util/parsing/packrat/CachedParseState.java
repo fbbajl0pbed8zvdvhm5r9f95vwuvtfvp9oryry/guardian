@@ -1,5 +1,6 @@
 package net.minecraft.util.parsing.packrat;
 
+import java.util.Objects;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
@@ -157,7 +158,13 @@ public abstract class CachedParseState<S> implements ParseState<S> {
     }
 
     private class Silent implements ParseState<S> {
-        private final ErrorCollector<S> silentCollector = new ErrorCollector.Nop<>();
+        private final ErrorCollector<S> silentCollector;
+
+        private Silent() {
+            Objects.requireNonNull(CachedParseState.this);
+            super();
+            this.silentCollector = new ErrorCollector.Nop<>();
+        }
 
         @Override
         public ErrorCollector<S> errorCollector() {

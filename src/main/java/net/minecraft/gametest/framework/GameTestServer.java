@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -47,6 +48,7 @@ import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.server.players.ProfileResolver;
 import net.minecraft.server.players.UserNameToIdResolver;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.debugchart.LocalSampleLogger;
@@ -83,6 +85,7 @@ public class GameTestServer extends MinecraftServer {
     private final LocalSampleLogger sampleLogger = new LocalSampleLogger(4);
     private final Optional<String> testSelection;
     private final boolean verify;
+    private final int repeatCount;
     private List<GameTestBatch> testBatches = new ArrayList<>();
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
     private static final WorldOptions WORLD_OPTIONS = new WorldOptions(0L, false, false);
@@ -93,7 +96,8 @@ public class GameTestServer extends MinecraftServer {
         final LevelStorageSource.LevelStorageAccess levelStorageSource,
         final PackRepository packRepository,
         final Optional<String> testSelection,
-        final boolean verify
+        final boolean verify,
+        final int repeatCount
     ) {
         packRepository.reload();
         ArrayList<String> enabledPacks = new ArrayList<>(packRepository.getAvailableIds());
@@ -133,7 +137,7 @@ public class GameTestServer extends MinecraftServer {
                 .get();
             stopwatch.stop();
             LOGGER.debug("Finished resource loading after {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-            return new GameTestServer(serverThread, levelStorageSource, packRepository, worldStem, testSelection, verify);
+            return new GameTestServer(serverThread, levelStorageSource, packRepository, worldStem, testSelection, verify, repeatCount);
         } catch (Exception e) {
             LOGGER.warn("Failed to load vanilla datapack, bit oops", e);
             System.exit(-1);
@@ -147,7 +151,8 @@ public class GameTestServer extends MinecraftServer {
         final PackRepository packRepository,
         final WorldStem worldStem,
         final Optional<String> testSelection,
-        final boolean verify
+        final boolean verify,
+        final int repeatCount
     ) {
         super(
             serverThread,
@@ -160,12 +165,17 @@ public class GameTestServer extends MinecraftServer {
             LoggingLevelLoadListener.forDedicatedServer()
         );
         this.testSelection = testSelection;
+        this.repeatCount = repeatCount;
         this.verify = verify;
     }
 
     @Override
     protected boolean initServer() {
-        this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {});
+        this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, new EmptyNotificationService()) {
+            {
+                Objects.requireNonNull(GameTestServer.this);
+            }
+        });
         Gizmos.withCollector(GizmoCollector.NOOP);
         this.loadLevel();
         ServerLevel level = this.overworld();
@@ -180,9 +190,19 @@ public class GameTestServer extends MinecraftServer {
         GameTestBatchFactory.TestDecorator decorator;
         if (this.testSelection.isPresent()) {
             tests = getTestsForSelection(level.registryAccess(), this.testSelection.get()).filter(test -> !test.value().manualOnly()).toList();
+            if (tests.isEmpty()) {
+                LOGGER.warn("Test selection matcher ({}) found no tests", this.testSelection.get());
+                System.exit(-1);
+            }
+
             if (this.verify) {
                 decorator = GameTestServer::rotateAndMultiply;
                 LOGGER.info("Verify requested. Will run each test that matches {} {} times", this.testSelection.get(), 100 * Rotation.values().length);
+            } else if (this.repeatCount > 0) {
+                decorator = this::multiplyTest;
+                LOGGER.info(
+                    "Each test that matches {} will be run {} times (total: {})", this.testSelection.get(), this.repeatCount, tests.size() * this.repeatCount
+                );
             } else {
                 decorator = GameTestBatchFactory.DIRECT;
                 LOGGER.info("Will run tests matching {} ({} tests)", this.testSelection.get(), tests.size());
@@ -209,6 +229,16 @@ public class GameTestServer extends MinecraftServer {
 
     public static Stream<Holder.Reference<GameTestInstance>> getTestsForSelection(final RegistryAccess registries, final String selection) {
         return ResourceSelectorArgument.parse(new StringReader(selection), registries.lookupOrThrow(Registries.TEST_INSTANCE)).stream();
+    }
+
+    private Stream<GameTestInfo> multiplyTest(final Holder.Reference<GameTestInstance> test, final ServerLevel level) {
+        Builder<GameTestInfo> builder = Stream.builder();
+
+        for (int i = 0; i < this.repeatCount; i++) {
+            builder.add(new GameTestInfo(test, Rotation.NONE, level, RetryOptions.noRetries()));
+        }
+
+        return builder.build();
     }
 
     @Override
@@ -290,9 +320,8 @@ public class GameTestServer extends MinecraftServer {
     }
 
     private void startTests(final ServerLevel level) {
-        BlockPos startPos = new BlockPos(
-            level.random.nextIntBetweenInclusive(-14999992, 14999992), -59, level.random.nextIntBetweenInclusive(-14999992, 14999992)
-        );
+        RandomSource random = level.getRandom();
+        BlockPos startPos = new BlockPos(random.nextIntBetweenInclusive(-14999992, 14999992), -59, random.nextIntBetweenInclusive(-14999992, 14999992));
         level.setRespawnData(LevelData.RespawnData.of(level.dimension(), startPos, 0.0F, 0.0F));
         GameTestRunner runner = GameTestRunner.Builder.fromBatches(this.testBatches, level)
             .newStructureSpawner(new StructureGridSpawner(startPos, 8, false))

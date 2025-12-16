@@ -3,6 +3,7 @@ package net.minecraft.gametest.framework;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 
@@ -112,7 +113,13 @@ public class GameTestSequence {
 
     public class Condition {
         private static final int NOT_TRIGGERED = -1;
-        private int triggerTime = -1;
+        private int triggerTime;
+
+        public Condition() {
+            Objects.requireNonNull(GameTestSequence.this);
+            super();
+            this.triggerTime = -1;
+        }
 
         void trigger(final int time) {
             if (this.triggerTime != -1) {

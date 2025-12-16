@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Objects;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -13,6 +14,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.SpawnUtil;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
@@ -150,9 +152,10 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
         SoundEvent sound = SOUND_BY_LEVEL.get(this.warningLevel);
         if (sound != null) {
             BlockPos pos = this.getBlockPos();
-            int x = pos.getX() + Mth.randomBetweenInclusive(level.random, -10, 10);
-            int y = pos.getY() + Mth.randomBetweenInclusive(level.random, -10, 10);
-            int z = pos.getZ() + Mth.randomBetweenInclusive(level.random, -10, 10);
+            RandomSource random = level.getRandom();
+            int x = pos.getX() + Mth.randomBetweenInclusive(random, -10, 10);
+            int y = pos.getY() + Mth.randomBetweenInclusive(random, -10, 10);
+            int z = pos.getZ() + Mth.randomBetweenInclusive(random, -10, 10);
             level.playSound(null, x, y, z, sound, SoundSource.HOSTILE, 5.0F, 1.0F);
         }
     }
@@ -172,9 +175,12 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
 
     private class VibrationUser implements VibrationSystem.User {
         private static final int LISTENER_RADIUS = 8;
-        private final PositionSource positionSource = new BlockPositionSource(SculkShriekerBlockEntity.this.worldPosition);
+        private final PositionSource positionSource;
 
         public VibrationUser() {
+            Objects.requireNonNull(SculkShriekerBlockEntity.this);
+            super();
+            this.positionSource = new BlockPositionSource(SculkShriekerBlockEntity.this.worldPosition);
         }
 
         @Override

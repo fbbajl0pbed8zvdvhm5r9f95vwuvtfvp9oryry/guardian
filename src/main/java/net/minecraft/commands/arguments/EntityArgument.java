@@ -12,6 +12,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -186,6 +187,8 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
             private final boolean playersOnly;
 
             private Template(final boolean single, final boolean playersOnly) {
+                Objects.requireNonNull(Info.this);
+                super();
                 this.single = single;
                 this.playersOnly = playersOnly;
             }

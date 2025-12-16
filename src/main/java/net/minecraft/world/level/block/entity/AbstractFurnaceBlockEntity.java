@@ -6,6 +6,7 @@ import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap.Entry;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -64,6 +65,10 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     private int cookingTimer;
     private int cookingTotalTime;
     protected final ContainerData dataAccess = new ContainerData() {
+        {
+            Objects.requireNonNull(AbstractFurnaceBlockEntity.this);
+        }
+
         @Override
         public int get(final int dataId) {
             switch (dataId) {
@@ -375,7 +380,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     private static void createExperience(final ServerLevel level, final Vec3 position, final int amount, final float value) {
         int xpReward = Mth.floor(amount * value);
         float xpFraction = Mth.frac(amount * value);
-        if (xpFraction != 0.0F && level.random.nextFloat() < xpFraction) {
+        if (xpFraction != 0.0F && level.getRandom().nextFloat() < xpFraction) {
             xpReward++;
         }
 

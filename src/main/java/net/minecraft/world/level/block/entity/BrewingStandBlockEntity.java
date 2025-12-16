@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import java.util.Arrays;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -43,6 +44,10 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     private Item ingredient;
     private int fuel;
     protected final ContainerData dataAccess = new ContainerData() {
+        {
+            Objects.requireNonNull(BrewingStandBlockEntity.this);
+        }
+
         @Override
         public int get(final int dataId) {
             return switch (dataId) {

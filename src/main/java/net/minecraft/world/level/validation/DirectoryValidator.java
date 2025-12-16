@@ -11,6 +11,7 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class DirectoryValidator {
     private final PathMatcher symlinkTargetAllowList;
@@ -61,6 +62,10 @@ public class DirectoryValidator {
 
     public void validateKnownDirectory(final Path directory, final List<ForbiddenSymlinkInfo> issues) throws IOException {
         Files.walkFileTree(directory, new SimpleFileVisitor<Path>() {
+            {
+                Objects.requireNonNull(DirectoryValidator.this);
+            }
+
             private void validateSymlink(final Path path, final BasicFileAttributes attrs) throws IOException {
                 if (attrs.isSymbolicLink()) {
                     DirectoryValidator.this.validateSymlink(path, issues);

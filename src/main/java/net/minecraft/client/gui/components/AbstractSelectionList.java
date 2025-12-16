@@ -43,7 +43,7 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     private @Nullable E hovered;
 
     public AbstractSelectionList(final Minecraft minecraft, final int width, final int height, final int y, final int defaultEntryHeight) {
-        super(0, y, width, height, CommonComponents.EMPTY);
+        super(0, y, width, height, CommonComponents.EMPTY, AbstractScrollArea.defaultSettings(defaultEntryHeight / 2));
         this.minecraft = minecraft;
         this.defaultEntryHeight = defaultEntryHeight;
     }
@@ -283,26 +283,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     @Override
-    protected double scrollRate() {
-        return this.defaultEntryHeight / 2.0;
-    }
-
-    @Override
     protected int scrollBarX() {
-        return this.getRowRight() + 6 + 2;
+        return this.getRowRight() + this.scrollbarWidth() + 2;
     }
 
     @Override
     public Optional<GuiEventListener> getChildAt(final double x, final double y) {
         return Optional.ofNullable(this.getEntryAtPosition(x, y));
-    }
-
-    @Override
-    public void setFocused(final boolean focused) {
-        super.setFocused(focused);
-        if (!focused) {
-            this.setFocused(null);
-        }
     }
 
     @Override
@@ -549,7 +536,13 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
 
     @Environment(EnvType.CLIENT)
     private class TrackedList extends AbstractList<E> {
-        private final List<E> delegate = Lists.newArrayList();
+        private final List<E> delegate;
+
+        private TrackedList() {
+            Objects.requireNonNull(AbstractSelectionList.this);
+            super();
+            this.delegate = Lists.newArrayList();
+        }
 
         public E get(final int index) {
             return this.delegate.get(index);

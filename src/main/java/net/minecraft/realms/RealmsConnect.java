@@ -41,6 +41,10 @@ public class RealmsConnect {
         final String hostname = hostAndPort.getHost();
         final int port = hostAndPort.getPort();
         (new Thread("Realms-connect-task") {
+                {
+                    Objects.requireNonNull(RealmsConnect.this);
+                }
+
                 @Override
                 public void run() {
                     InetSocketAddress address = null;

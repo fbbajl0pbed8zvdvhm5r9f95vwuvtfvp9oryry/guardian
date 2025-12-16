@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
@@ -106,6 +107,10 @@ public class MultiPartModel implements BlockStateModel {
         private final ModelBaker.SharedOperationKey<MultiPartModel.SharedBakedState> sharedStateKey = new ModelBaker.SharedOperationKey<MultiPartModel.SharedBakedState>(
             
         ) {
+            {
+                Objects.requireNonNull(Unbaked.this);
+            }
+
             public MultiPartModel.SharedBakedState compute(final ModelBaker modelBakery) {
                 Builder<MultiPartModel.Selector<BlockStateModel>> selectors = ImmutableList.builderWithExpectedSize(Unbaked.this.selectors.size());
 

@@ -235,7 +235,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public float xxa;
     public float yya;
     public float zza;
-    protected InterpolationHandler interpolation = new InterpolationHandler(this);
+    protected final InterpolationHandler interpolation = new InterpolationHandler(this);
     protected double lerpYHeadRot;
     protected int lerpHeadSteps;
     private boolean effectsDirty = true;
@@ -307,7 +307,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.hurtServer(level, this.damageSources().genericKill(), Float.MAX_VALUE);
     }
 
-    public boolean canAttackType(final EntityType<?> targetType) {
+    public boolean canAttack(final Entity target) {
         return true;
     }
 
@@ -381,7 +381,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public boolean canBreatheUnderwater() {
-        return this.getType().is(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
+        return this.is(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
     }
 
     public float getSwimAmount(final float a) {
@@ -915,12 +915,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
         if (targetingEntity != null) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
-            EntityType<?> type = targetingEntity.getType();
-            if (type == EntityType.SKELETON && itemStack.is(Items.SKELETON_SKULL)
-                || type == EntityType.ZOMBIE && itemStack.is(Items.ZOMBIE_HEAD)
-                || type == EntityType.PIGLIN && itemStack.is(Items.PIGLIN_HEAD)
-                || type == EntityType.PIGLIN_BRUTE && itemStack.is(Items.PIGLIN_HEAD)
-                || type == EntityType.CREEPER && itemStack.is(Items.CREEPER_HEAD)) {
+            if (targetingEntity.is(EntityType.SKELETON) && itemStack.is(Items.SKELETON_SKULL)
+                || targetingEntity.is(EntityType.ZOMBIE) && itemStack.is(Items.ZOMBIE_HEAD)
+                || targetingEntity.is(EntityType.PIGLIN) && itemStack.is(Items.PIGLIN_HEAD)
+                || targetingEntity.is(EntityType.PIGLIN_BRUTE) && itemStack.is(Items.PIGLIN_HEAD)
+                || targetingEntity.is(EntityType.CREEPER) && itemStack.is(Items.CREEPER_HEAD)) {
                 visibilityPercent *= 0.5;
             }
         }
@@ -1016,14 +1015,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public boolean canBeAffected(final MobEffectInstance newEffect) {
-        if (this.getType().is(EntityTypeTags.IMMUNE_TO_INFESTED)) {
+        if (this.is(EntityTypeTags.IMMUNE_TO_INFESTED)) {
             return !newEffect.is(MobEffects.INFESTED);
-        } else if (this.getType().is(EntityTypeTags.IMMUNE_TO_OOZING)) {
+        } else if (this.is(EntityTypeTags.IMMUNE_TO_OOZING)) {
             return !newEffect.is(MobEffects.OOZING);
         } else {
-            return !this.getType().is(EntityTypeTags.IGNORES_POISON_AND_REGEN)
-                ? true
-                : !newEffect.is(MobEffects.REGENERATION) && !newEffect.is(MobEffects.POISON);
+            return !this.is(EntityTypeTags.IGNORES_POISON_AND_REGEN) ? true : !newEffect.is(MobEffects.REGENERATION) && !newEffect.is(MobEffects.POISON);
         }
     }
 
@@ -1040,7 +1037,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public boolean isInvertedHealAndHarm() {
-        return this.getType().is(EntityTypeTags.INVERTED_HEALING_AND_HARM);
+        return this.is(EntityTypeTags.INVERTED_HEALING_AND_HARM);
     }
 
     public final @Nullable MobEffectInstance removeEffectNoUpdate(final Holder<MobEffect> effect) {
@@ -1185,7 +1182,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         float damageBlocked = this.applyItemBlocking(level, source, damage);
         damage -= damageBlocked;
         boolean blocked = damageBlocked > 0.0F;
-        if (source.is(DamageTypeTags.IS_FREEZING) && this.getType().is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES)) {
+        if (source.is(DamageTypeTags.IS_FREEZING) && this.is(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES)) {
             damage *= 5.0F;
         }
 
@@ -1335,7 +1332,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     protected void resolveMobResponsibleForDamage(final DamageSource source) {
         if (source.getEntity() instanceof LivingEntity livingSource
             && !source.is(DamageTypeTags.NO_ANGER)
-            && (!source.is(DamageTypes.WIND_CHARGE) || !this.getType().is(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
+            && (!source.is(DamageTypes.WIND_CHARGE) || !this.is(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE))) {
             this.setLastHurtByMob(livingSource);
         }
     }
@@ -1421,14 +1418,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             if (breakSound != null && !this.isSilent()) {
                 this.level()
                     .playLocalSound(
-                        this.getX(),
-                        this.getY(),
-                        this.getZ(),
-                        breakSound.value(),
-                        this.getSoundSource(),
-                        0.8F,
-                        0.8F + this.level().random.nextFloat() * 0.4F,
-                        false
+                        this.getX(), this.getY(), this.getZ(), breakSound.value(), this.getSoundSource(), 0.8F, 0.8F + this.random.nextFloat() * 0.4F, false
                     );
             }
 
@@ -1684,9 +1674,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return this.activeLocationDependentEnchantments.computeIfAbsent(slot, s -> new Reference2ObjectArrayMap<>());
     }
 
-    public void lungeForwardMaybe() {
+    public void postPiercingAttack() {
         if (this.level() instanceof ServerLevel serverLevel) {
-            EnchantmentHelper.doLungeEffects(serverLevel, this);
+            EnchantmentHelper.doPostPiercingAttackEffects(serverLevel, this);
         }
     }
 
@@ -1781,7 +1771,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected int calculateFallDamage(final double fallDistance, final float damageModifier) {
-        if (this.getType().is(EntityTypeTags.FALL_DAMAGE_IMMUNE)) {
+        if (this.is(EntityTypeTags.FALL_DAMAGE_IMMUNE)) {
             return 0;
         }
 
@@ -2475,7 +2465,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     private void floatInWaterWhileRidden() {
-        boolean canEntityFloatInWater = this.getType().is(EntityTypeTags.CAN_FLOAT_WHILE_RIDDEN);
+        boolean canEntityFloatInWater = this.is(EntityTypeTags.CAN_FLOAT_WHILE_RIDDEN);
         if (canEntityFloatInWater && this.isVehicle() && this.getFluidHeight(FluidTags.WATER) > this.getFluidJumpThreshold()) {
             this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.04F, 0.0));
         }
@@ -2947,7 +2937,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         double dx = movement.x;
         double dy = movement.y;
         double dz = movement.z;
-        if (this.getType().equals(EntityType.PLAYER)) {
+        if (this.is(EntityType.PLAYER)) {
             if (movement.horizontalDistanceSqr() < 9.0E-6) {
                 dx = 0.0;
                 dz = 0.0;
@@ -3756,7 +3746,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
             if (equippable != null && equippable.dispensable()) {
                 EquipmentSlot slot = equippable.slot();
-                return this.canUseSlot(slot) && equippable.canBeEquippedBy(this.getType())
+                return this.canUseSlot(slot) && equippable.canBeEquippedBy(this.typeHolder())
                     ? this.getItemBySlot(slot).isEmpty() && this.canDispenserEquipIntoSlot(slot)
                     : false;
             } else {
@@ -3780,7 +3770,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         return equippable == null
             ? slot == EquipmentSlot.MAINHAND && this.canUseSlot(EquipmentSlot.MAINHAND)
-            : slot == equippable.slot() && this.canUseSlot(equippable.slot()) && equippable.canBeEquippedBy(this.getType());
+            : slot == equippable.slot() && this.canUseSlot(equippable.slot()) && equippable.canBeEquippedBy(this.typeHolder());
     }
 
     private static SlotAccess createEquipmentSlotAccess(final LivingEntity entity, final EquipmentSlot equipmentSlot) {

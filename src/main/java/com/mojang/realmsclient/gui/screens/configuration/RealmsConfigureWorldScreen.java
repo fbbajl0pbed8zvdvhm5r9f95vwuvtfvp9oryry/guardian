@@ -23,10 +23,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.LoadingTab;
@@ -57,17 +57,20 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private final Map<RealmsRegion, ServiceQuality> regionServiceQuality = new LinkedHashMap<>();
     private final long serverId;
     private boolean stateChanged;
-    private final TabManager tabManager = new TabManager(x$0 -> {
-        AbstractWidget var10000 = this.addRenderableWidget(x$0);
-    }, x$0 -> this.removeWidget(x$0), this::onTabSelected, this::onTabDeselected);
+    private final TabManager tabManager;
     private @Nullable Button playButton;
     private @Nullable TabNavigationBar tabNavigationBar;
-    final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    final HeaderAndFooterLayout layout;
 
     public RealmsConfigureWorldScreen(
         final RealmsMainScreen lastScreen, final long serverId, final @Nullable RealmsServer serverData, final @Nullable PreferredRegionsDto regions
     ) {
         super(Component.empty());
+        RealmsConfigureWorldScreen var6 = this;
+        Consumer var10003 = x$0 -> var6.addRenderableWidget(x$0);
+        var6 = this;
+        this.tabManager = new TabManager(var10003, x$0 -> var6.removeWidget(x$0), this::onTabSelected, this::onTabDeselected);
+        this.layout = new HeaderAndFooterLayout(this);
         this.lastScreen = lastScreen;
         this.serverId = serverId;
         this.serverData = serverData;
@@ -148,8 +151,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.setWidth(this.width);
-            this.tabNavigationBar.arrangeElements();
+            this.tabNavigationBar.updateWidth(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabManager.setTabArea(tabArea);

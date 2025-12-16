@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.WorldVersion;
@@ -68,6 +69,8 @@ public class DataGenerator {
         private final PackOutput output;
 
         private PackGenerator(final boolean toRun, final String providerPrefix, final PackOutput output) {
+            Objects.requireNonNull(DataGenerator.this);
+            super();
             this.toRun = toRun;
             this.providerPrefix = providerPrefix;
             this.output = output;

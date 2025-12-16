@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -115,6 +116,10 @@ public class ClientDebugSubscriber {
 
     public DebugValueAccess createDebugValueAccess(final Level level) {
         return new DebugValueAccess() {
+            {
+                Objects.requireNonNull(ClientDebugSubscriber.this);
+            }
+
             @Override
             public <T> void forEachChunk(final DebugSubscription<T> subscription, final BiConsumer<ChunkPos, T> consumer) {
                 ClientDebugSubscriber.this.forEachValue(subscription, ClientDebugSubscriber.chunks(), consumer);

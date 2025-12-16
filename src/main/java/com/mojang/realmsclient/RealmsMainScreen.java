@@ -240,14 +240,14 @@ public class RealmsMainScreen extends RealmsScreen {
     private void updateLayout(final RealmsMainScreen.LayoutState state) {
         if (this.activeLayoutState != state) {
             if (this.layout != null) {
-                this.layout.visitWidgets(x$0 -> this.removeWidget(x$0));
+                RealmsMainScreen var2 = this;
+                this.layout.visitWidgets(x$0 -> var2.removeWidget(x$0));
             }
 
             this.layout = this.createLayout(state);
             this.activeLayoutState = state;
-            this.layout.visitWidgets(x$0 -> {
-                AbstractWidget var10000 = this.addRenderableWidget(x$0);
-            });
+            RealmsMainScreen var3 = this;
+            this.layout.visitWidgets(x$0 -> var3.addRenderableWidget(x$0));
             this.repositionElements();
         }
     }
@@ -515,6 +515,10 @@ public class RealmsMainScreen extends RealmsScreen {
 
     private void leaveServer(final RealmsServer server) {
         (new Thread("Realms-leave-server") {
+                {
+                    Objects.requireNonNull(RealmsMainScreen.this);
+                }
+
                 @Override
                 public void run() {
                     try {
@@ -700,10 +704,13 @@ public class RealmsMainScreen extends RealmsScreen {
     private class AvailableSnapshotEntry extends RealmsMainScreen.Entry {
         private static final Component START_SNAPSHOT_REALM = Component.translatable("mco.snapshot.start");
         private static final int TEXT_PADDING = 5;
-        private final WidgetTooltipHolder tooltip = new WidgetTooltipHolder();
+        private final WidgetTooltipHolder tooltip;
         private final RealmsServer parent;
 
         public AvailableSnapshotEntry(final RealmsServer parent) {
+            Objects.requireNonNull(RealmsMainScreen.this);
+            super();
+            this.tooltip = new WidgetTooltipHolder();
             this.parent = parent;
             this.tooltip.set(Tooltip.create(Component.translatable("mco.snapshot.tooltip")));
         }
@@ -791,6 +798,11 @@ public class RealmsMainScreen extends RealmsScreen {
         private static final int STATUS_LIGHT_HEIGHT = 28;
         protected static final int PADDING_X = 7;
         protected static final int PADDING_Y = 2;
+
+        private Entry() {
+            Objects.requireNonNull(RealmsMainScreen.this);
+            super();
+        }
 
         protected void renderStatusLights(
             final RealmsServer serverData, final GuiGraphics graphics, final int rowRight, final int rowTop, final int mouseX, final int mouseY
@@ -998,17 +1010,21 @@ public class RealmsMainScreen extends RealmsScreen {
         public static final int PADDING = 7;
         public static final int HEIGHT_WITHOUT_TEXT = 38;
         private final Component text;
-        private final List<AbstractWidget> children = new ArrayList<>();
+        private final List<AbstractWidget> children;
         private final RealmsMainScreen.@Nullable CrossButton dismissButton;
         private final MultiLineTextWidget textWidget;
         private final GridLayout gridLayout;
         private final FrameLayout textFrame;
         private final Button button;
-        private int lastEntryWidth = -1;
+        private int lastEntryWidth;
 
         public NotificationMessageEntry(
             final RealmsMainScreen realmsMainScreen, final int messageHeight, final Component text, final RealmsNotification.VisitUrl notification
         ) {
+            Objects.requireNonNull(RealmsMainScreen.this);
+            super();
+            this.children = new ArrayList<>();
+            this.lastEntryWidth = -1;
             this.text = text;
             this.gridLayout = new GridLayout();
             this.gridLayout.addChild(ImageWidget.sprite(20, 20, RealmsMainScreen.INFO_SPRITE), 0, 0, this.gridLayout.newCellSettings().padding(7, 7, 0, 0));
@@ -1036,7 +1052,8 @@ public class RealmsMainScreen extends RealmsScreen {
 
             this.button = this.gridLayout
                 .addChild(notification.buildOpenLinkButton(realmsMainScreen), 1, 1, this.gridLayout.newCellSettings().alignHorizontallyCenter().padding(4));
-            this.button.setOverrideRenderHighlightedSprite(() -> this.isFocused());
+            RealmsMainScreen.NotificationMessageEntry var6 = this;
+            this.button.setOverrideRenderHighlightedSprite(() -> var6.isFocused());
             this.gridLayout.visitWidgets(this.children::add);
         }
 
@@ -1097,9 +1114,12 @@ public class RealmsMainScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     private class ParentEntry extends RealmsMainScreen.Entry {
         private final RealmsServer server;
-        private final WidgetTooltipHolder tooltip = new WidgetTooltipHolder();
+        private final WidgetTooltipHolder tooltip;
 
         public ParentEntry(final RealmsServer server) {
+            Objects.requireNonNull(RealmsMainScreen.this);
+            super();
+            this.tooltip = new WidgetTooltipHolder();
             this.server = server;
             if (!server.expired) {
                 this.tooltip.set(Tooltip.create(Component.translatable("mco.snapshot.parent.tooltip")));
@@ -1133,6 +1153,7 @@ public class RealmsMainScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     private class RealmSelectionList extends ObjectSelectionList<RealmsMainScreen.Entry> {
         public RealmSelectionList() {
+            Objects.requireNonNull(RealmsMainScreen.this);
             super(Minecraft.getInstance(), RealmsMainScreen.this.width, RealmsMainScreen.this.height, 0, 36);
         }
 
@@ -1213,9 +1234,12 @@ public class RealmsMainScreen extends RealmsScreen {
         private static final int PLAYERS_ONLINE_SPRITE_SEPARATION = 3;
         private static final int SKIN_HEAD_LARGE_WIDTH = 36;
         private final RealmsServer serverData;
-        private final WidgetTooltipHolder tooltip = new WidgetTooltipHolder();
+        private final WidgetTooltipHolder tooltip;
 
         public ServerEntry(final RealmsServer serverData) {
+            Objects.requireNonNull(RealmsMainScreen.this);
+            super();
+            this.tooltip = new WidgetTooltipHolder();
             this.serverData = serverData;
             boolean selfOwnedServer = RealmsMainScreen.isSelfOwnedServer(serverData);
             if (RealmsMainScreen.isSnapshot() && selfOwnedServer && serverData.isSnapshotRealm()) {

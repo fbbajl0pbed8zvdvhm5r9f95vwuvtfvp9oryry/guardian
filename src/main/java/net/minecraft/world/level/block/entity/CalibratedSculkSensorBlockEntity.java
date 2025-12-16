@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -23,6 +24,7 @@ public class CalibratedSculkSensorBlockEntity extends SculkSensorBlockEntity {
 
     protected class VibrationUser extends SculkSensorBlockEntity.VibrationUser {
         public VibrationUser(final BlockPos blockPos) {
+            Objects.requireNonNull(CalibratedSculkSensorBlockEntity.this);
             super(blockPos);
         }
 

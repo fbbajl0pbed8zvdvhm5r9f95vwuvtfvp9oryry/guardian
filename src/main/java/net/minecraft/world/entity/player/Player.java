@@ -8,6 +8,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Predicate;
@@ -476,7 +477,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             List<Entity> orbs = Lists.newArrayList();
 
             for (Entity entity : entities) {
-                if (entity.getType() == EntityType.EXPERIENCE_ORB) {
+                if (entity.is(EntityType.EXPERIENCE_ORB)) {
                     orbs.add(entity);
                 } else if (!entity.isRemoved()) {
                     this.touch(entity);
@@ -1013,7 +1014,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                     }
                 }
 
-                this.lungeForwardMaybe();
+                this.postPiercingAttack();
             }
         }
     }
@@ -1031,7 +1032,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     private boolean deflectProjectile(final Entity entity) {
-        if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE)
+        if (entity.is(EntityTypeTags.REDIRECTABLE_PROJECTILE)
             && entity instanceof Projectile projectile
             && projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, EntityReference.of(this), true)) {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, this.getSoundSource());
@@ -1599,13 +1600,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         }
     }
 
-    @Override
-    public void lungeForwardMaybe() {
-        if (this.hasEnoughFoodToDoExhaustiveManoeuvres()) {
-            super.lungeForwardMaybe();
-        }
-    }
-
     protected boolean hasEnoughFoodToDoExhaustiveManoeuvres() {
         return this.getFoodData().hasEnoughFood() || this.getAbilities().mayfly;
     }
@@ -1744,6 +1738,10 @@ public abstract class Player extends Avatar implements ContainerUser {
     public @Nullable SlotAccess getSlot(final int slot) {
         if (slot == 499) {
             return new SlotAccess() {
+                {
+                    Objects.requireNonNull(Player.this);
+                }
+
                 @Override
                 public ItemStack get() {
                     return Player.this.containerMenu.getCarried();
@@ -1760,6 +1758,10 @@ public abstract class Player extends Avatar implements ContainerUser {
         final int craftSlot = slot - 500;
         if (craftSlot >= 0 && craftSlot < 4) {
             return new SlotAccess() {
+                {
+                    Objects.requireNonNull(Player.this);
+                }
+
                 @Override
                 public ItemStack get() {
                     return Player.this.inventoryMenu.getCraftSlots().getItem(craftSlot);

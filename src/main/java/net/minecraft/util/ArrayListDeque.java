@@ -287,9 +287,12 @@ public class ArrayListDeque<T> extends AbstractList<T> implements ListAndDeque<T
     }
 
     private class DescendingIterator implements Iterator<T> {
-        private int index = ArrayListDeque.this.size() - 1;
+        private int index;
 
         public DescendingIterator() {
+            Objects.requireNonNull(ArrayListDeque.this);
+            super();
+            this.index = ArrayListDeque.this.size() - 1;
         }
 
         @Override
@@ -312,6 +315,8 @@ public class ArrayListDeque<T> extends AbstractList<T> implements ListAndDeque<T
         private final ArrayListDeque<T> source;
 
         public ReversedView(final ArrayListDeque<T> source) {
+            Objects.requireNonNull(ArrayListDeque.this);
+            super();
             this.source = source;
         }
 

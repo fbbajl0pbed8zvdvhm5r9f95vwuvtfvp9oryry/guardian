@@ -234,6 +234,11 @@ public class Squid extends AgeableWaterCreature {
         private static final float SQUID_FLEE_MAX_DISTANCE = 10.0F;
         private int fleeTicks;
 
+        private SquidFleeGoal() {
+            Objects.requireNonNull(Squid.this);
+            super();
+        }
+
         @Override
         public boolean canUse() {
             LivingEntity entity = Squid.this.getLastHurtByMob();

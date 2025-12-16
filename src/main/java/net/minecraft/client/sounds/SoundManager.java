@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -258,6 +259,10 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
                         break;
                     case SOUND_EVENT:
                         weighted = new Weighted<Sound>() {
+                            {
+                                Objects.requireNonNull(Preparations.this);
+                            }
+
                             @Override
                             public int getWeight() {
                                 WeighedSoundEvents registrationx = Preparations.this.registry.get(soundLocation);

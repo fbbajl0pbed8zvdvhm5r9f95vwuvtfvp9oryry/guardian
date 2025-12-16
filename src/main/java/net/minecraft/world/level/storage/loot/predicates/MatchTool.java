@@ -11,13 +11,13 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public record MatchTool(Optional<ItemPredicate> predicate) implements LootItemCondition {
-    public static final MapCodec<MatchTool> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<MatchTool> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(ItemPredicate.CODEC.optionalFieldOf("predicate").forGetter(MatchTool::predicate)).apply(i, MatchTool::new)
     );
 
     @Override
-    public LootItemConditionType getType() {
-        return LootItemConditions.MATCH_TOOL;
+    public MapCodec<MatchTool> codec() {
+        return MAP_CODEC;
     }
 
     @Override

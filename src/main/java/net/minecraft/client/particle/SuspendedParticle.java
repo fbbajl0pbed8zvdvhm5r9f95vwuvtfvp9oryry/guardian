@@ -1,5 +1,6 @@
 package net.minecraft.client.particle;
 
+import java.util.Objects;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -94,6 +95,10 @@ public class SuspendedParticle extends SingleQuadParticle {
             final RandomSource random
         ) {
             SuspendedParticle particle = new SuspendedParticle(level, x, y, z, 0.0, -0.8F, 0.0, this.sprite.get(random)) {
+                {
+                    Objects.requireNonNull(SporeBlossomAirProvider.this);
+                }
+
                 @Override
                 public Optional<ParticleLimit> getParticleLimit() {
                     return Optional.of(ParticleLimit.SPORE_BLOSSOM);

@@ -88,6 +88,7 @@ import net.minecraft.util.datafix.fixes.ContainerBlockEntityLockPredicateFix;
 import net.minecraft.util.datafix.fixes.CopperGolemWeatherStateFix;
 import net.minecraft.util.datafix.fixes.CriteriaRenameFix;
 import net.minecraft.util.datafix.fixes.CustomModelDataExpandFix;
+import net.minecraft.util.datafix.fixes.DebugProfileLookingAtSplitFix;
 import net.minecraft.util.datafix.fixes.DebugProfileOverlayReferenceFix;
 import net.minecraft.util.datafix.fixes.DecoratedPotFieldRenameFix;
 import net.minecraft.util.datafix.fixes.DropChancesFormatFix;
@@ -266,6 +267,7 @@ import net.minecraft.util.datafix.fixes.VillagerDataFix;
 import net.minecraft.util.datafix.fixes.VillagerFollowRangeFix;
 import net.minecraft.util.datafix.fixes.VillagerRebuildLevelAndXpFix;
 import net.minecraft.util.datafix.fixes.VillagerSetCanPickUpLootFix;
+import net.minecraft.util.datafix.fixes.VillagerSetVillagerDataFinalized;
 import net.minecraft.util.datafix.fixes.VillagerTradeFix;
 import net.minecraft.util.datafix.fixes.WallPropertyFix;
 import net.minecraft.util.datafix.fixes.WeaponSmithChestLootTableFix;
@@ -277,6 +279,7 @@ import net.minecraft.util.datafix.fixes.WorldSpawnDataFix;
 import net.minecraft.util.datafix.fixes.WriteAndReadFix;
 import net.minecraft.util.datafix.fixes.WrittenBookPagesStrictJsonFix;
 import net.minecraft.util.datafix.fixes.ZombieVillagerRebuildXpFix;
+import net.minecraft.util.datafix.fixes.ZombieVillagerSetVillagerDataFinalized;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 import net.minecraft.util.datafix.schemas.V100;
 import net.minecraft.util.datafix.schemas.V102;
@@ -1587,6 +1590,10 @@ public class DataFixers {
         fixerUpper.addFixer(new GameRuleRegistryFix(v4658));
         Schema v4661 = fixerUpper.addSchema(4661, SAME_NAMESPACED);
         fixerUpper.addFixer(new OptionsMusicToastFix(v4661, false));
+        Schema v4763 = fixerUpper.addSchema(4763, SAME_NAMESPACED);
+        fixerUpper.addFixer(new DebugProfileLookingAtSplitFix(v4763));
+        fixerUpper.addFixer(new VillagerSetVillagerDataFinalized(v4763));
+        fixerUpper.addFixer(new ZombieVillagerSetVillagerDataFinalized(v4763));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -13,6 +14,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity {
     private final ChestLidController chestLidController = new ChestLidController();
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
+        {
+            Objects.requireNonNull(EnderChestBlockEntity.this);
+        }
+
         @Override
         protected void onOpen(final Level level, final BlockPos pos, final BlockState blockState) {
             level.playSound(
@@ -23,7 +28,7 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
                 SoundEvents.ENDER_CHEST_OPEN,
                 SoundSource.BLOCKS,
                 0.5F,
-                level.random.nextFloat() * 0.1F + 0.9F
+                level.getRandom().nextFloat() * 0.1F + 0.9F
             );
         }
 
@@ -37,7 +42,7 @@ public class EnderChestBlockEntity extends BlockEntity implements LidBlockEntity
                 SoundEvents.ENDER_CHEST_CLOSE,
                 SoundSource.BLOCKS,
                 0.5F,
-                level.random.nextFloat() * 0.1F + 0.9F
+                level.getRandom().nextFloat() * 0.1F + 0.9F
             );
         }
 

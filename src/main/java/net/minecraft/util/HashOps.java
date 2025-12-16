@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -303,6 +304,7 @@ public class HashOps implements DynamicOps<HashCode> {
 
     private class ListHashBuilder extends AbstractListBuilder<HashCode, Hasher> {
         public ListHashBuilder() {
+            Objects.requireNonNull(HashOps.this);
             super(HashOps.this);
         }
 
@@ -324,6 +326,7 @@ public class HashOps implements DynamicOps<HashCode> {
 
     private final class MapHashBuilder extends AbstractUniversalBuilder<HashCode, List<Pair<HashCode, HashCode>>> {
         public MapHashBuilder() {
+            Objects.requireNonNull(HashOps.this);
             super(HashOps.this);
         }
 

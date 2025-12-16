@@ -8,6 +8,7 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.Locale;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
@@ -147,6 +148,8 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         private final int index;
 
         private Glyph(final float left, final float top, final int width, final int height, final float advance, final int index) {
+            Objects.requireNonNull(TrueTypeGlyphProvider.this);
+            super();
             this.width = width;
             this.height = height;
             this.info = GlyphInfo.simple(advance / TrueTypeGlyphProvider.this.oversample);
@@ -165,6 +168,10 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
             return stitcher.stitch(
                 this.info,
                 new GlyphBitmap() {
+                    {
+                        Objects.requireNonNull(Glyph.this);
+                    }
+
                     @Override
                     public int getPixelWidth() {
                         return Glyph.this.width;

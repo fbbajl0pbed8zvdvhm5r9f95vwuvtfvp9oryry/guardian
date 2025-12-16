@@ -14,11 +14,11 @@ import com.mojang.realmsclient.util.task.ResettingTemplateWorldTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -137,6 +137,10 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         header.addChild(new StringWidget(this.title, this.font), LayoutSettings::alignHorizontallyCenter);
         header.addChild(new StringWidget(this.subtitle, this.font), LayoutSettings::alignHorizontallyCenter);
         (new Thread("Realms-reset-world-fetcher") {
+            {
+                Objects.requireNonNull(RealmsResetWorldScreen.this);
+            }
+
             @Override
             public void run() {
                 RealmsClient client = RealmsClient.getOrCreate();
@@ -230,9 +234,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
             )
         );
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsResetWorldScreen var4 = this;
+        this.layout.visitWidgets(x$0 -> var4.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -283,6 +286,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         private final Identifier image;
 
         private FrameButton(final Font font, final Component text, final Identifier image, final Button.OnPress onPress) {
+            Objects.requireNonNull(RealmsResetWorldScreen.this);
             super(0, 0, 60, 60 + 9, text, onPress, DEFAULT_NARRATION);
             this.image = image;
         }

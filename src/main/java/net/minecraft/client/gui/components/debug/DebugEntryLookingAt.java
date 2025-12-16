@@ -1,0 +1,168 @@
+package net.minecraft.client.gui.components.debug;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map.Entry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.TypedInstance;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateHolder;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.jspecify.annotations.Nullable;
+
+@Environment(EnvType.CLIENT)
+public abstract class DebugEntryLookingAt implements DebugScreenEntry {
+    private static final Identifier BLOCK_GROUP = Identifier.withDefaultNamespace("looking_at_block");
+    private static final Identifier FLUID_GROUP = Identifier.withDefaultNamespace("looking_at_fluid");
+
+    @Override
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
+        Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
+        Level clientOrServerLevel = SharedConstants.DEBUG_SHOW_SERVER_DEBUG_VALUES ? serverOrClientLevel : Minecraft.getInstance().level;
+        if (cameraEntity != null && clientOrServerLevel != null) {
+            HitResult block = cameraEntity.pick(20.0, 0.0F, false);
+            List<String> result = new ArrayList<>();
+            if (block.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = ((BlockHitResult)block).getBlockPos();
+                this.extractInfo(result, clientOrServerLevel, pos);
+            }
+
+            displayer.addToGroup(this.group(), result);
+        }
+    }
+
+    public abstract void extractInfo(List<String> result, Level level, BlockPos pos);
+
+    public abstract Identifier group();
+
+    public static void addTagEntries(final List<String> result, final TypedInstance<?> instance) {
+        instance.tags().map(e -> "#" + e.location()).forEach(result::add);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class BlockStateInfo extends DebugEntryLookingAt.DebugEntryLookingAtState<Block, BlockState> {
+        protected BlockStateInfo() {
+            super("Targeted Block");
+        }
+
+        public BlockState getInstance(final Level level, final BlockPos pos) {
+            return level.getBlockState(pos);
+        }
+
+        @Override
+        public Identifier group() {
+            return DebugEntryLookingAt.BLOCK_GROUP;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class BlockTagInfo extends DebugEntryLookingAt.DebugEntryLookingAtTags<BlockState> {
+        public BlockState getInstance(final Level level, final BlockPos pos) {
+            return level.getBlockState(pos);
+        }
+
+        @Override
+        public Identifier group() {
+            return DebugEntryLookingAt.BLOCK_GROUP;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract static class DebugEntryLookingAtState<OwnerType, StateType extends StateHolder<OwnerType, StateType> & TypedInstance<OwnerType>>
+        extends DebugEntryLookingAt {
+        private final String prefix;
+
+        protected DebugEntryLookingAtState(final String prefix) {
+            this.prefix = prefix;
+        }
+
+        protected abstract StateType getInstance(Level level, BlockPos pos);
+
+        @Override
+        public void extractInfo(final List<String> result, final Level level, final BlockPos pos) {
+            StateType stateInstance = this.getInstance(level, pos);
+            result.add(ChatFormatting.UNDERLINE + this.prefix + ": " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ());
+            result.add(stateInstance.typeHolder().getRegisteredName());
+            addStateProperties(result, stateInstance);
+        }
+
+        private static void addStateProperties(final List<String> result, final StateHolder<?, ?> stateHolder) {
+            for (Entry<Property<?>, Comparable<?>> entry : stateHolder.getValues().entrySet()) {
+                result.add(getPropertyValueString(entry));
+            }
+        }
+
+        private static String getPropertyValueString(final Entry<Property<?>, Comparable<?>> entry) {
+            Property<?> property = entry.getKey();
+            Comparable<?> value = entry.getValue();
+            String valueString = Util.getPropertyName(property, value);
+            if (Boolean.TRUE.equals(value)) {
+                valueString = ChatFormatting.GREEN + valueString;
+            } else if (Boolean.FALSE.equals(value)) {
+                valueString = ChatFormatting.RED + valueString;
+            }
+
+            return property.getName() + ": " + valueString;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public abstract static class DebugEntryLookingAtTags<T extends TypedInstance<?>> extends DebugEntryLookingAt {
+        protected abstract T getInstance(Level level, BlockPos pos);
+
+        @Override
+        public void extractInfo(final List<String> result, final Level level, final BlockPos pos) {
+            T instance = this.getInstance(level, pos);
+            addTagEntries(result, instance);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FluidStateInfo extends DebugEntryLookingAt.DebugEntryLookingAtState<Fluid, FluidState> {
+        protected FluidStateInfo() {
+            super("Targeted Fluid");
+        }
+
+        public FluidState getInstance(final Level level, final BlockPos pos) {
+            return level.getFluidState(pos);
+        }
+
+        @Override
+        public Identifier group() {
+            return DebugEntryLookingAt.FLUID_GROUP;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class FluidTagInfo extends DebugEntryLookingAt.DebugEntryLookingAtTags<FluidState> {
+        public FluidState getInstance(final Level level, final BlockPos pos) {
+            return level.getFluidState(pos);
+        }
+
+        @Override
+        public Identifier group() {
+            return DebugEntryLookingAt.FLUID_GROUP;
+        }
+    }
+}
+

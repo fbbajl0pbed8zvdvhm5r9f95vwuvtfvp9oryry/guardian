@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens.options.controls;
 import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -68,6 +69,8 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         private final FocusableTextWidget categoryName;
 
         public CategoryEntry(final KeyMapping.Category category) {
+            Objects.requireNonNull(KeyBindsList.this);
+            super();
             this.categoryName = FocusableTextWidget.builder(category.label(), KeyBindsList.this.minecraft.font)
                 .alwaysShowBorder(false)
                 .backgroundFill(FocusableTextWidget.BackgroundFill.ON_FOCUS)
@@ -109,9 +112,12 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         private final Component name;
         private final Button changeButton;
         private final Button resetButton;
-        private boolean hasCollision = false;
+        private boolean hasCollision;
 
         private KeyEntry(final KeyMapping key, final Component name) {
+            Objects.requireNonNull(KeyBindsList.this);
+            super();
+            this.hasCollision = false;
             this.key = key;
             this.name = name;
             this.changeButton = Button.builder(name, button -> {

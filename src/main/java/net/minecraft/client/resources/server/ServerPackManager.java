@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -268,6 +269,10 @@ public class ServerPackManager {
             }
 
             this.reloadConfig.scheduleReload(new PackReloadConfig.Callbacks() {
+                {
+                    Objects.requireNonNull(ServerPackManager.this);
+                }
+
                 @Override
                 public void onSuccess() {
                     for (ServerPackManager.ServerPackData packx : packsToLoad) {

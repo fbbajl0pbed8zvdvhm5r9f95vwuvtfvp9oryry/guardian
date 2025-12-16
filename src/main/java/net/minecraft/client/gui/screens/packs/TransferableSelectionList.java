@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.packs;
 
+import java.util.Objects;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -52,7 +53,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
     @Override
     protected int scrollBarX() {
-        return this.getRight() - 6;
+        return this.getRight() - this.scrollbarWidth();
     }
 
     @Override
@@ -78,9 +79,14 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
     @Environment(EnvType.CLIENT)
     public abstract class Entry extends ObjectSelectionList.Entry<TransferableSelectionList.Entry> {
+        public Entry() {
+            Objects.requireNonNull(TransferableSelectionList.this);
+            super();
+        }
+
         @Override
         public int getWidth() {
-            return super.getWidth() - (TransferableSelectionList.this.scrollbarVisible() ? 6 : 0);
+            return super.getWidth() - (TransferableSelectionList.this.scrollable() ? TransferableSelectionList.this.scrollbarWidth() : 0);
         }
 
         public abstract String getPackId();
@@ -92,6 +98,8 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         private final Component text;
 
         public HeaderEntry(final Font font, final Component text) {
+            Objects.requireNonNull(TransferableSelectionList.this);
+            super();
             this.font = font;
             this.text = text;
         }
@@ -123,6 +131,8 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         private final MultiLineTextWidget descriptionWidget;
 
         public PackEntry(final Minecraft minecraft, final TransferableSelectionList parent, final PackSelectionModel.Entry pack) {
+            Objects.requireNonNull(TransferableSelectionList.this);
+            super();
             this.minecraft = minecraft;
             this.pack = pack;
             this.parent = parent;
@@ -236,10 +246,10 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                 }
             }
 
-            this.nameWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollbarVisible() ? 6 : 0));
+            this.nameWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollable() ? 6 : 0));
             this.nameWidget.setPosition(this.getContentX() + 32 + 2, this.getContentY() + 1);
             this.nameWidget.render(graphics, mouseX, mouseY, a);
-            this.descriptionWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollbarVisible() ? 6 : 0));
+            this.descriptionWidget.setMaxWidth(157 - (TransferableSelectionList.this.scrollable() ? 6 : 0));
             this.descriptionWidget.setPosition(this.getContentX() + 32 + 2, this.getContentY() + 12);
             this.descriptionWidget.render(graphics, mouseX, mouseY, a);
         }

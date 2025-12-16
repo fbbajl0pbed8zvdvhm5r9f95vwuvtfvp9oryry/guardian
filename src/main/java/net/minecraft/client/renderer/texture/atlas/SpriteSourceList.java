@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
@@ -37,6 +38,10 @@ public class SpriteSourceList {
     public List<SpriteSource.Loader> list(final ResourceManager resourceManager) {
         final Map<Identifier, SpriteSource.DiscardableLoader> sprites = new HashMap<>();
         SpriteSource.Output output = new SpriteSource.Output() {
+            {
+                Objects.requireNonNull(SpriteSourceList.this);
+            }
+
             @Override
             public void add(final Identifier id, final SpriteSource.DiscardableLoader sprite) {
                 SpriteSource.DiscardableLoader previous = sprites.put(id, sprite);

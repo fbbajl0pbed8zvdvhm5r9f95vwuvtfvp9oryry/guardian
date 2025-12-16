@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -69,10 +70,13 @@ public class ChatReportContextBuilder {
     private class Collector {
         private final Set<MessageSignature> lastSeenSignatures;
         private PlayerChatMessage lastChainMessage;
-        private boolean collectingChain = true;
+        private boolean collectingChain;
         private int count;
 
         private Collector(final PlayerChatMessage fromMessage) {
+            Objects.requireNonNull(ChatReportContextBuilder.this);
+            super();
+            this.collectingChain = true;
             this.lastSeenSignatures = new ObjectOpenHashSet<>(fromMessage.signedBody().lastSeen().entries());
             this.lastChainMessage = fromMessage;
         }

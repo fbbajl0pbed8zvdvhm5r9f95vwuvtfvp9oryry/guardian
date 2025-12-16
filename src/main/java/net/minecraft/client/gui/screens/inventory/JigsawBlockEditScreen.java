@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
@@ -136,6 +137,7 @@ public class JigsawBlockEditScreen extends Screen {
         this.jointButton.visible = vertical;
         this.addRenderableWidget(new AbstractSliderButton(this.width / 2 - 154, 185, 100, 20, CommonComponents.EMPTY, 0.0) {
             {
+                Objects.requireNonNull(JigsawBlockEditScreen.this);
                 this.updateMessage();
             }
 

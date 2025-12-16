@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -36,6 +37,10 @@ public interface BlockStateModel {
     class SimpleCachedUnbakedRoot implements BlockStateModel.UnbakedRoot {
         private final BlockStateModel.Unbaked contents;
         private final ModelBaker.SharedOperationKey<BlockStateModel> bakingKey = new ModelBaker.SharedOperationKey<BlockStateModel>() {
+            {
+                Objects.requireNonNull(SimpleCachedUnbakedRoot.this);
+            }
+
             public BlockStateModel compute(final ModelBaker modelBakery) {
                 return SimpleCachedUnbakedRoot.this.contents.bake(modelBakery);
             }

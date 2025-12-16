@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Objects;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,10 @@ public class CommandBlockEntity extends BlockEntity {
     private boolean auto = false;
     private boolean conditionMet = false;
     private final BaseCommandBlock commandBlock = new BaseCommandBlock() {
+        {
+            Objects.requireNonNull(CommandBlockEntity.this);
+        }
+
         @Override
         public void setCommand(final String command) {
             super.setCommand(command);

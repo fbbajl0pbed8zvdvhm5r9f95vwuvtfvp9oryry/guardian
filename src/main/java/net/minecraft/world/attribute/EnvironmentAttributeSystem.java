@@ -247,9 +247,9 @@ public class EnvironmentAttributeSystem implements EnvironmentAttributeReader {
 
             for (EnvironmentAttributeLayer<Value> layer : this.layers) {
                 result = (Value)(switch (layer) {
-                    case EnvironmentAttributeLayer.Constant<Value> constantLayer -> (Object)constantLayer.applyConstant(result);
-                    case EnvironmentAttributeLayer.TimeBased<Value> timeBasedLayer -> (Object)timeBasedLayer.applyTimeBased(result, this.cacheTickId);
-                    case EnvironmentAttributeLayer.Positional<Value> positionalLayer -> (Object)positionalLayer.applyPositional(
+                    case EnvironmentAttributeLayer.Constant<Value> constantLayer -> constantLayer.applyConstant(result);
+                    case EnvironmentAttributeLayer.TimeBased<Value> timeBasedLayer -> timeBasedLayer.applyTimeBased(result, this.cacheTickId);
+                    case EnvironmentAttributeLayer.Positional<Value> positionalLayer -> positionalLayer.applyPositional(
                         result, Objects.requireNonNull(pos), biomeInterpolator
                     );
                     default -> throw new MatchException(null, null);
@@ -264,9 +264,9 @@ public class EnvironmentAttributeSystem implements EnvironmentAttributeReader {
 
             for (EnvironmentAttributeLayer<Value> layer : this.layers) {
                 result = (Value)(switch (layer) {
-                    case EnvironmentAttributeLayer.Constant<Value> constantLayer -> (Object)constantLayer.applyConstant(result);
-                    case EnvironmentAttributeLayer.TimeBased<Value> timeBasedLayer -> (Object)timeBasedLayer.applyTimeBased(result, this.cacheTickId);
-                    case EnvironmentAttributeLayer.Positional<Value> ignored -> (Object)result;
+                    case EnvironmentAttributeLayer.Constant<Value> constantLayer -> constantLayer.applyConstant(result);
+                    case EnvironmentAttributeLayer.TimeBased<Value> timeBasedLayer -> timeBasedLayer.applyTimeBased(result, this.cacheTickId);
+                    case EnvironmentAttributeLayer.Positional<Value> ignored -> result;
                     default -> throw new MatchException(null, null);
                 });
             }

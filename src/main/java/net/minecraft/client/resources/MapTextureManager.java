@@ -3,6 +3,7 @@ package net.minecraft.client.resources;
 import com.mojang.blaze3d.platform.NativeImage;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -59,10 +60,13 @@ public class MapTextureManager implements AutoCloseable {
     private class MapInstance implements AutoCloseable {
         private MapItemSavedData data;
         private final DynamicTexture texture;
-        private boolean requiresUpload = true;
+        private boolean requiresUpload;
         private final Identifier location;
 
         private MapInstance(final int id, final MapItemSavedData data) {
+            Objects.requireNonNull(MapTextureManager.this);
+            super();
+            this.requiresUpload = true;
             this.data = data;
             this.texture = new DynamicTexture(() -> "Map " + id, 128, 128, true);
             this.location = Identifier.withDefaultNamespace("map/" + id);
@@ -82,12 +86,11 @@ public class MapTextureManager implements AutoCloseable {
         private void updateTextureIfNeeded() {
             if (this.requiresUpload) {
                 NativeImage pixels = this.texture.getPixels();
-                if (pixels != null) {
-                    for (int y = 0; y < 128; y++) {
-                        for (int x = 0; x < 128; x++) {
-                            int i = x + y * 128;
-                            pixels.setPixel(x, y, MapColor.getColorFromPackedId(this.data.colors[i]));
-                        }
+
+                for (int y = 0; y < 128; y++) {
+                    for (int x = 0; x < 128; x++) {
+                        int i = x + y * 128;
+                        pixels.setPixel(x, y, MapColor.getColorFromPackedId(this.data.colors[i]));
                     }
                 }
 

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.reporting;
 
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
 import com.mojang.logging.LogUtils;
+import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -9,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
@@ -76,9 +76,8 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
         this.addContent();
         this.createFooter();
         this.onReportChanged();
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        AbstractReportScreen var1 = this;
+        this.layout.visitWidgets(x$0 -> var1.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -196,6 +195,7 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
         private static final Component DISCARD = Component.translatable("gui.abuseReport.discard.discard");
 
         protected DiscardReportWarningScreen() {
+            Objects.requireNonNull(AbstractReportScreen.this);
             super(TITLE, MESSAGE, MESSAGE);
         }
 

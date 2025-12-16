@@ -87,7 +87,7 @@ public class DispenserBlock extends BaseEntityBlock {
             LOGGER.warn("Ignoring dispensing attempt for Dispenser without matching block entity at {}", pos);
         } else {
             BlockSource source = new BlockSource(level, pos, state, blockEntity);
-            int slot = blockEntity.getRandomSlot(level.random);
+            int slot = blockEntity.getRandomSlot(level.getRandom());
             if (slot < 0) {
                 level.levelEvent(1001, pos, 0);
                 level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(blockEntity.getBlockState()));

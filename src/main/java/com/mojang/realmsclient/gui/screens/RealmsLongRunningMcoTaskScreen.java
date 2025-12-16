@@ -8,7 +8,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
@@ -74,7 +73,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
 
     @Override
     public boolean keyPressed(final KeyEvent event) {
-        if (event.key() == 256) {
+        if (event.isEscape()) {
             this.cancel();
             return true;
         } else {
@@ -89,9 +88,8 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
         this.loadingDotsWidget = new LoadingDotsWidget(this.font, this.title);
         this.layout.addChild(this.loadingDotsWidget, layoutSettings -> layoutSettings.paddingTop(10).paddingBottom(30));
         this.layout.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.cancel()).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsLongRunningMcoTaskScreen var1 = this;
+        this.layout.visitWidgets(x$0 -> var1.addRenderableWidget(x$0));
         this.repositionElements();
     }
 

@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -667,7 +668,7 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, model));
     }
 
-    public void createAxisAlignedPillarBlock(final Block block, final TexturedModel.Provider modelProvider) {
+    private void createAxisAlignedPillarBlock(final Block block, final TexturedModel.Provider modelProvider) {
         MultiVariant model = plainVariant(modelProvider.create(block, this.modelOutput));
         this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, model));
     }
@@ -750,11 +751,11 @@ public class BlockModelGenerators {
             );
     }
 
-    public void createTrivialCube(final Block block) {
+    private void createTrivialCube(final Block block) {
         this.createTrivialBlock(block, TexturedModel.CUBE);
     }
 
-    public void createTrivialBlock(final Block block, final TexturedModel.Provider modelProvider) {
+    private void createTrivialBlock(final Block block, final TexturedModel.Provider modelProvider) {
         this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(modelProvider.create(block, this.modelOutput))));
     }
 
@@ -1674,18 +1675,6 @@ public class BlockModelGenerators {
 
     private void createCraftingTableLike(final Block block, final Block bottomBlock, final BiFunction<Block, Block, TextureMapping> mappingProvider) {
         TextureMapping mapping = mappingProvider.apply(block, bottomBlock);
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, mapping, this.modelOutput))));
-    }
-
-    public void createGenericCube(final Block block) {
-        TextureMapping mapping = new TextureMapping()
-            .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block, "_particle"))
-            .put(TextureSlot.DOWN, TextureMapping.getBlockTexture(block, "_down"))
-            .put(TextureSlot.UP, TextureMapping.getBlockTexture(block, "_up"))
-            .put(TextureSlot.NORTH, TextureMapping.getBlockTexture(block, "_north"))
-            .put(TextureSlot.SOUTH, TextureMapping.getBlockTexture(block, "_south"))
-            .put(TextureSlot.EAST, TextureMapping.getBlockTexture(block, "_east"))
-            .put(TextureSlot.WEST, TextureMapping.getBlockTexture(block, "_west"));
         this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, mapping, this.modelOutput))));
     }
 
@@ -4305,12 +4294,16 @@ public class BlockModelGenerators {
     @Environment(EnvType.CLIENT)
     private class BlockFamilyProvider {
         private final TextureMapping mapping;
-        private final Map<ModelTemplate, Identifier> models = new HashMap<>();
+        private final Map<ModelTemplate, Identifier> models;
         private @Nullable BlockFamily family;
         private @Nullable Variant fullBlock;
-        private final Set<Block> skipGeneratingModelsFor = new HashSet<>();
+        private final Set<Block> skipGeneratingModelsFor;
 
         public BlockFamilyProvider(final TextureMapping mapping) {
+            Objects.requireNonNull(BlockModelGenerators.this);
+            super();
+            this.models = new HashMap<>();
+            this.skipGeneratingModelsFor = new HashSet<>();
             this.mapping = mapping;
         }
 
@@ -4573,6 +4566,8 @@ public class BlockModelGenerators {
         private final TextureMapping logMapping;
 
         public WoodProvider(final TextureMapping logMapping) {
+            Objects.requireNonNull(BlockModelGenerators.this);
+            super();
             this.logMapping = logMapping;
         }
 

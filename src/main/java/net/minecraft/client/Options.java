@@ -650,6 +650,7 @@ public class Options {
     public final KeyMapping keyDebugPofilingChart = new KeyMapping("key.debug.profilingChart", InputConstants.Type.KEYSYM, 49, KeyMapping.Category.DEBUG, 1);
     public final KeyMapping keyDebugFpsCharts = new KeyMapping("key.debug.fpsCharts", InputConstants.Type.KEYSYM, 50, KeyMapping.Category.DEBUG, 2);
     public final KeyMapping keyDebugNetworkCharts = new KeyMapping("key.debug.networkCharts", InputConstants.Type.KEYSYM, 51, KeyMapping.Category.DEBUG, 3);
+    public final KeyMapping keyDebugLightmapTexture = new KeyMapping("key.debug.lightmapTexture", InputConstants.Type.KEYSYM, 52, KeyMapping.Category.DEBUG, 4);
     public final KeyMapping[] debugKeys = new KeyMapping[]{
         this.keyDebugReloadChunk,
         this.keyDebugShowHitboxes,
@@ -669,7 +670,8 @@ public class Options {
         this.keyDebugDumpVersion,
         this.keyDebugPofilingChart,
         this.keyDebugFpsCharts,
-        this.keyDebugNetworkCharts
+        this.keyDebugNetworkCharts,
+        this.keyDebugLightmapTexture
     };
     public final KeyMapping[] keyMappings = Stream.of(
             new KeyMapping[]{
@@ -1563,6 +1565,10 @@ public class Options {
             final CompoundTag options = this.dataFix(rawOptions);
             this.processOptions(
                 new Options.FieldAccess() {
+                    {
+                        Objects.requireNonNull(Options.this);
+                    }
+
                     private @Nullable String getValue(final String name) {
                         Tag tag = options.get(name);
                         if (tag == null) {
@@ -1672,6 +1678,10 @@ public class Options {
             writer.println("version:" + SharedConstants.getCurrentVersion().dataVersion().version());
             this.processOptions(
                 new Options.FieldAccess() {
+                    {
+                        Objects.requireNonNull(Options.this);
+                    }
+
                     public void writePrefix(final String name) {
                         writer.print(name);
                         writer.print(':');
@@ -1838,6 +1848,10 @@ public class Options {
     public String dumpOptionsForReport() {
         final List<Pair<String, Object>> optionsForReport = new ArrayList<>();
         this.processDumpedOptions(new Options.OptionAccess() {
+            {
+                Objects.requireNonNull(Options.this);
+            }
+
             @Override
             public <T> void process(final String name, final OptionInstance<T> option) {
                 optionsForReport.add(Pair.of(name, option.get()));

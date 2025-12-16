@@ -2,6 +2,7 @@ package net.minecraft.world.inventory;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponents;
@@ -39,6 +40,10 @@ public class LoomMenu extends AbstractContainerMenu {
     private final Slot resultSlot;
     private long lastSoundTime;
     private final Container inputContainer = new SimpleContainer(3) {
+        {
+            Objects.requireNonNull(LoomMenu.this);
+        }
+
         @Override
         public void setChanged() {
             super.setChanged();
@@ -47,6 +52,10 @@ public class LoomMenu extends AbstractContainerMenu {
         }
     };
     private final Container outputContainer = new SimpleContainer(1) {
+        {
+            Objects.requireNonNull(LoomMenu.this);
+        }
+
         @Override
         public void setChanged() {
             super.setChanged();
@@ -62,24 +71,40 @@ public class LoomMenu extends AbstractContainerMenu {
         super(MenuType.LOOM, containerId);
         this.access = access;
         this.bannerSlot = this.addSlot(new Slot(this.inputContainer, 0, 13, 26) {
+            {
+                Objects.requireNonNull(LoomMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.getItem() instanceof BannerItem;
             }
         });
         this.dyeSlot = this.addSlot(new Slot(this.inputContainer, 1, 33, 26) {
+            {
+                Objects.requireNonNull(LoomMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.getItem() instanceof DyeItem;
             }
         });
         this.patternSlot = this.addSlot(new Slot(this.inputContainer, 2, 23, 45) {
+            {
+                Objects.requireNonNull(LoomMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.has(DataComponents.PROVIDES_BANNER_PATTERNS);
             }
         });
         this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 57) {
+            {
+                Objects.requireNonNull(LoomMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return false;

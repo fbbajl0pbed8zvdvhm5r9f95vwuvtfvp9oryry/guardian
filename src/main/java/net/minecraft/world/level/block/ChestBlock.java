@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import java.util.function.Supplier;
@@ -93,6 +94,10 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         public Optional<MenuProvider> acceptDouble(final ChestBlockEntity first, final ChestBlockEntity second) {
             final Container container = new CompoundContainer(first, second);
             return Optional.of(new MenuProvider() {
+                {
+                    Objects.requireNonNull(<VAR_NAMELESS_ENCLOSURE>);
+                }
+
                 @Override
                 public @Nullable AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
                     if (first.canOpen(player) && second.canOpen(player)) {
@@ -225,10 +230,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             type = this.getChestType(context.getLevel(), context.getClickedPos(), facingDirection);
         }
 
-        return this.defaultBlockState()
-            .setValue(FACING, facingDirection)
-            .setValue(TYPE, type)
-            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
+        return this.defaultBlockState().setValue(FACING, facingDirection).setValue(TYPE, type).setValue(WATERLOGGED, replacedFluidState.is(Fluids.WATER));
     }
 
     protected ChestType getChestType(final Level level, final BlockPos pos, final Direction facingDirection) {

@@ -8,6 +8,7 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
 import net.fabricmc.api.EnvType;
@@ -265,6 +266,8 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private @Nullable Component statusIconTooltip;
 
         protected OnlineServerEntry(final JoinMultiplayerScreen screen, final ServerData serverData) {
+            Objects.requireNonNull(ServerSelectionList.this);
+            super();
             this.screen = screen;
             this.serverData = serverData;
             this.minecraft = Minecraft.getInstance();

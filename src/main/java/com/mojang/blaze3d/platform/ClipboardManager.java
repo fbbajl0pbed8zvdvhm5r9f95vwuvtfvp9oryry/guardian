@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.platform;
 
+import com.mojang.blaze3d.GLFWErrorScope;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import net.fabricmc.api.EnvType;
@@ -7,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.StringDecomposer;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.lwjgl.system.MemoryUtil;
 
@@ -17,15 +17,14 @@ public class ClipboardManager {
     private final ByteBuffer clipboardScratchBuffer = BufferUtils.createByteBuffer(8192);
 
     public String getClipboard(final Window window, final GLFWErrorCallbackI errorCallback) {
-        GLFWErrorCallback prevCallback = GLFW.glfwSetErrorCallback(errorCallback);
-        String clipboard = GLFW.glfwGetClipboardString(window.handle());
-        clipboard = clipboard != null ? StringDecomposer.filterBrokenSurrogates(clipboard) : "";
-        GLFWErrorCallback oldCallback = GLFW.glfwSetErrorCallback(prevCallback);
-        if (oldCallback != null) {
-            oldCallback.free();
+        String var5;
+        try (GLFWErrorScope ignored = new GLFWErrorScope(errorCallback)) {
+            String clipboard = GLFW.glfwGetClipboardString(window.handle());
+            clipboard = clipboard != null ? StringDecomposer.filterBrokenSurrogates(clipboard) : "";
+            var5 = clipboard;
         }
 
-        return clipboard;
+        return var5;
     }
 
     private static void pushClipboard(final Window window, final ByteBuffer buffer, final byte[] data) {

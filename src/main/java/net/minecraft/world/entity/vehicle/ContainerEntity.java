@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
+import java.util.Objects;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceKey;
@@ -13,7 +14,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
@@ -80,9 +80,8 @@ public interface ContainerEntity extends Container, MenuProvider {
     default void chestVehicleDestroyed(final DamageSource source, final ServerLevel level, final Entity entity) {
         if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
             Containers.dropContents(level, entity, this);
-            Entity directEntity = source.getDirectEntity();
-            if (directEntity != null && directEntity.getType() == EntityType.PLAYER) {
-                PiglinAi.angerNearbyPiglins(level, (Player)directEntity, true);
+            if (source.getDirectEntity() instanceof Player player) {
+                PiglinAi.angerNearbyPiglins(level, player, true);
             }
         }
     }
@@ -154,6 +153,10 @@ public interface ContainerEntity extends Container, MenuProvider {
 
     default @Nullable SlotAccess getChestVehicleSlot(final int slot) {
         return slot >= 0 && slot < this.getContainerSize() ? new SlotAccess() {
+            {
+                Objects.requireNonNull(ContainerEntity.this);
+            }
+
             @Override
             public ItemStack get() {
                 return ContainerEntity.this.getChestVehicleItem(slot);

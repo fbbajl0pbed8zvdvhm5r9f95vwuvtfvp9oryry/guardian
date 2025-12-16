@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -66,6 +67,10 @@ public class InputControlHandlers {
             Font font = screen.getFont();
             final Checkbox control = Checkbox.builder(input.label(), font).selected(input.initial()).build();
             output.accept(control, new Action.ValueGetter() {
+                {
+                    Objects.requireNonNull(BooleanHandler.this);
+                }
+
                 @Override
                 public String asTemplateSubstitution() {
                     return control.selected() ? input.onTrue() : input.onFalse();
@@ -85,6 +90,10 @@ public class InputControlHandlers {
             float initialValue = input.rangeInfo().initialSliderValue();
             final InputControlHandlers.NumberRangeHandler.SliderImpl control = new InputControlHandlers.NumberRangeHandler.SliderImpl(input, initialValue);
             output.accept(control, new Action.ValueGetter() {
+                {
+                    Objects.requireNonNull(NumberRangeHandler.this);
+                }
+
                 @Override
                 public String asTemplateSubstitution() {
                     return control.stringValueToSend();
@@ -182,6 +191,10 @@ public class InputControlHandlers {
 
             LayoutElement wrappedControl = input.labelVisible() ? CommonLayouts.labeledElement(font, control, input.label()) : control;
             output.accept(wrappedControl, new Action.ValueGetter() {
+                {
+                    Objects.requireNonNull(TextInputHandler.this);
+                }
+
                 @Override
                 public String asTemplateSubstitution() {
                     return StringTag.escapeWithoutQuotes(getter.get());

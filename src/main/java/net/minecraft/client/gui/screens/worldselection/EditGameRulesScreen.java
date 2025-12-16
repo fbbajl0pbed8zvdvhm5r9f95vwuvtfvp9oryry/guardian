@@ -9,6 +9,7 @@ import com.mojang.serialization.DataResult;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -63,9 +64,8 @@ public class EditGameRulesScreen extends Screen {
         LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
         this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.exitCallback.accept(Optional.of(this.gameRules))).build());
         footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        EditGameRulesScreen var2 = this;
+        this.layout.visitWidgets(x$0 -> var2.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -103,6 +103,7 @@ public class EditGameRulesScreen extends Screen {
         private final CycleButton<Boolean> checkbox;
 
         public BooleanRuleEntry(final Component name, final List<FormattedCharSequence> tooltip, final String narration, final GameRule<Boolean> gameRule) {
+            Objects.requireNonNull(EditGameRulesScreen.this);
             super(tooltip, name);
             this.checkbox = CycleButton.onOffBuilder(EditGameRulesScreen.this.gameRules.get(gameRule))
                 .displayOnlyValue()
@@ -125,6 +126,7 @@ public class EditGameRulesScreen extends Screen {
         private final Component label;
 
         public CategoryRuleEntry(final Component label) {
+            Objects.requireNonNull(EditGameRulesScreen.this);
             super(null);
             this.label = label;
         }
@@ -142,6 +144,10 @@ public class EditGameRulesScreen extends Screen {
         @Override
         public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
+                {
+                    Objects.requireNonNull(CategoryRuleEntry.this);
+                }
+
                 @Override
                 public NarratableEntry.NarrationPriority narrationPriority() {
                     return NarratableEntry.NarrationPriority.HOVERED;
@@ -164,10 +170,12 @@ public class EditGameRulesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public abstract class GameRuleEntry extends EditGameRulesScreen.RuleEntry {
         private final List<FormattedCharSequence> label;
-        protected final List<AbstractWidget> children = Lists.newArrayList();
+        protected final List<AbstractWidget> children;
 
         public GameRuleEntry(final @Nullable List<FormattedCharSequence> tooltip, final Component label) {
+            Objects.requireNonNull(EditGameRulesScreen.this);
             super(tooltip);
+            this.children = Lists.newArrayList();
             this.label = EditGameRulesScreen.this.minecraft.font.split(label, 175);
         }
 
@@ -196,6 +204,7 @@ public class EditGameRulesScreen extends Screen {
         private final EditBox input;
 
         public IntegerRuleEntry(final Component label, final List<FormattedCharSequence> tooltip, final String narration, final GameRule<Integer> gameRule) {
+            Objects.requireNonNull(EditGameRulesScreen.this);
             super(tooltip, label);
             this.input = new EditBox(EditGameRulesScreen.this.minecraft.font, 10, 5, 44, 20, label.copy().append("\n").append(narration).append("\n"));
             this.input.setValue(EditGameRulesScreen.this.gameRules.getAsString(gameRule));
@@ -236,6 +245,7 @@ public class EditGameRulesScreen extends Screen {
         private static final int ITEM_HEIGHT = 24;
 
         public RuleList(final GameRules gameRules) {
+            Objects.requireNonNull(EditGameRulesScreen.this);
             super(
                 Minecraft.getInstance(),
                 EditGameRulesScreen.this.width,
@@ -246,6 +256,10 @@ public class EditGameRulesScreen extends Screen {
             final Map<GameRuleCategory, Map<GameRule<?>, EditGameRulesScreen.RuleEntry>> entries = Maps.newHashMap();
             gameRules.visitGameRuleTypes(
                 new GameRuleTypeVisitor() {
+                    {
+                        Objects.requireNonNull(RuleList.this);
+                    }
+
                     @Override
                     public void visitBoolean(final GameRule<Boolean> gameRule) {
                         this.addEntry(gameRule, (x$0, x$1, x$2, x$3) -> EditGameRulesScreen.this.new BooleanRuleEntry(x$0, x$1, x$2, x$3));

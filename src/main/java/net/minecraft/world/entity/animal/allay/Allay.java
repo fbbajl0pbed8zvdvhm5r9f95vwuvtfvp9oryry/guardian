@@ -534,6 +534,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         private final int listenerRadius;
 
         public JukeboxListener(final PositionSource listenerSource, final int listenerRadius) {
+            Objects.requireNonNull(Allay.this);
+            super();
             this.listenerSource = listenerSource;
             this.listenerRadius = listenerRadius;
         }
@@ -564,7 +566,13 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
 
     private class VibrationUser implements VibrationSystem.User {
         private static final int VIBRATION_EVENT_LISTENER_RANGE = 16;
-        private final PositionSource positionSource = new EntityPositionSource(Allay.this, Allay.this.getEyeHeight());
+        private final PositionSource positionSource;
+
+        private VibrationUser() {
+            Objects.requireNonNull(Allay.this);
+            super();
+            this.positionSource = new EntityPositionSource(Allay.this, Allay.this.getEyeHeight());
+        }
 
         @Override
         public int getListenerRadius() {

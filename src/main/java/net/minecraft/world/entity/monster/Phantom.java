@@ -3,6 +3,7 @@ package net.minecraft.world.entity.monster;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -203,7 +204,7 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    public boolean canAttackType(final EntityType<?> targetType) {
+    public boolean canAttack(final Entity target) {
         return true;
     }
 
@@ -224,8 +225,15 @@ public class Phantom extends Mob implements Enemy {
     }
 
     private class PhantomAttackPlayerTargetGoal extends Goal {
-        private final TargetingConditions attackTargeting = TargetingConditions.forCombat().range(64.0);
-        private int nextScanTick = reducedTickDelay(20);
+        private final TargetingConditions attackTargeting;
+        private int nextScanTick;
+
+        private PhantomAttackPlayerTargetGoal() {
+            Objects.requireNonNull(Phantom.this);
+            super();
+            this.attackTargeting = TargetingConditions.forCombat().range(64.0);
+            this.nextScanTick = reducedTickDelay(20);
+        }
 
         @Override
         public boolean canUse() {
@@ -260,6 +268,11 @@ public class Phantom extends Mob implements Enemy {
 
     private class PhantomAttackStrategyGoal extends Goal {
         private int nextSweepTick;
+
+        private PhantomAttackStrategyGoal() {
+            Objects.requireNonNull(Phantom.this);
+            super();
+        }
 
         @Override
         public boolean canUse() {
@@ -310,6 +323,7 @@ public class Phantom extends Mob implements Enemy {
 
     private class PhantomBodyRotationControl extends BodyRotationControl {
         public PhantomBodyRotationControl(final Mob mob) {
+            Objects.requireNonNull(Phantom.this);
             super(mob);
         }
 
@@ -325,6 +339,11 @@ public class Phantom extends Mob implements Enemy {
         private float distance;
         private float height;
         private float clockwise;
+
+        private PhantomCircleAroundAnchorGoal() {
+            Objects.requireNonNull(Phantom.this);
+            super();
+        }
 
         @Override
         public boolean canUse() {
@@ -395,10 +414,12 @@ public class Phantom extends Mob implements Enemy {
     }
 
     private class PhantomMoveControl extends MoveControl {
-        private float speed = 0.1F;
+        private float speed;
 
         public PhantomMoveControl(final Mob mob) {
+            Objects.requireNonNull(Phantom.this);
             super(mob);
+            this.speed = 0.1F;
         }
 
         @Override
@@ -444,6 +465,8 @@ public class Phantom extends Mob implements Enemy {
 
     private abstract class PhantomMoveTargetGoal extends Goal {
         public PhantomMoveTargetGoal() {
+            Objects.requireNonNull(Phantom.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -456,6 +479,11 @@ public class Phantom extends Mob implements Enemy {
         private static final int CAT_SEARCH_TICK_DELAY = 20;
         private boolean isScaredOfCat;
         private int catSearchTick;
+
+        private PhantomSweepAttackGoal() {
+            Objects.requireNonNull(Phantom.this);
+            super();
+        }
 
         @Override
         public boolean canUse() {

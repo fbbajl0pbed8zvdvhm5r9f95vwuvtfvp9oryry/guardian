@@ -11,6 +11,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.datafixers.util.Either;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
@@ -97,6 +98,8 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
             private final ResourceKey<? extends Registry<T>> registryKey;
 
             private Template(final ResourceKey<? extends Registry<T>> registryKey) {
+                Objects.requireNonNull(Info.this);
+                super();
                 this.registryKey = registryKey;
             }
 

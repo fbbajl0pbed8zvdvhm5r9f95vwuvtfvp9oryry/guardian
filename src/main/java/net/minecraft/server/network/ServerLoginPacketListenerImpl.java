@@ -187,6 +187,10 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         }
 
         Thread thread = new Thread("User Authenticator #" + UNIQUE_THREAD_ID.incrementAndGet()) {
+            {
+                Objects.requireNonNull(ServerLoginPacketListenerImpl.this);
+            }
+
             @Override
             public void run() {
                 String name = Objects.requireNonNull(ServerLoginPacketListenerImpl.this.requestedUsername, "Player name not initialized");

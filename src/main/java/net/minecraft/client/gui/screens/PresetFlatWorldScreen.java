@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -239,6 +240,7 @@ public class PresetFlatWorldScreen extends Screen {
     @Environment(EnvType.CLIENT)
     private class PresetsList extends ObjectSelectionList<PresetFlatWorldScreen.PresetsList.Entry> {
         public PresetsList(final RegistryAccess access, final FeatureFlagSet enabledFeatures) {
+            Objects.requireNonNull(PresetFlatWorldScreen.this);
             super(PresetFlatWorldScreen.this.minecraft, PresetFlatWorldScreen.this.width, PresetFlatWorldScreen.this.height - 117, 80, 24);
 
             for (Holder<FlatLevelGeneratorPreset> preset : access.lookupOrThrow(Registries.FLAT_LEVEL_GENERATOR_PRESET)
@@ -283,11 +285,12 @@ public class PresetFlatWorldScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<PresetFlatWorldScreen.PresetsList.Entry> {
-            private static final Identifier STATS_ICON_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/stats_icons.png");
             private final FlatLevelGeneratorPreset preset;
             private final Component name;
 
             public Entry(final Holder<FlatLevelGeneratorPreset> preset) {
+                Objects.requireNonNull(PresetsList.this);
+                super();
                 this.preset = preset.value();
                 this.name = preset.unwrapKey()
                     .map(key -> Component.translatable(key.identifier().toLanguageKey("flat_world_preset")))

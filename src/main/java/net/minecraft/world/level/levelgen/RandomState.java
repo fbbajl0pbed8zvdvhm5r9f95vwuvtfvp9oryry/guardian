@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -43,7 +44,13 @@ public final class RandomState {
         final boolean useLegacyInit = settings.useLegacyRandomSource();
 
         class NoiseWiringHelper implements DensityFunction.Visitor {
-            private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
+            private final Map<DensityFunction, DensityFunction> wrapped;
+
+            NoiseWiringHelper() {
+                Objects.requireNonNull(RandomState.this);
+                super();
+                this.wrapped = new HashMap<>();
+            }
 
             private RandomSource newLegacyInstance(final long seedOffset) {
                 return new LegacyRandomSource(seed + seedOffset);
@@ -94,7 +101,12 @@ public final class RandomState {
 
         this.router = settings.noiseRouter().mapAll(new NoiseWiringHelper());
         DensityFunction.Visitor noiseFlattener = new DensityFunction.Visitor() {
-            private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
+            private final Map<DensityFunction, DensityFunction> wrapped;
+
+            {
+                Objects.requireNonNull(RandomState.this);
+                this.wrapped = new HashMap<>();
+            }
 
             private DensityFunction wrapNew(final DensityFunction function) {
                 if (function instanceof DensityFunctions.HolderHolder holder) {

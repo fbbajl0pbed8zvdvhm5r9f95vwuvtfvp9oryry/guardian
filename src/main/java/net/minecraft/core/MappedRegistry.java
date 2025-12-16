@@ -337,9 +337,9 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public void bindTag(final TagKey<T> id, final List<Holder<T>> values) {
+    public void bindTags(final Map<TagKey<T>, List<Holder<T>>> pendingTags) {
         this.validateWrite();
-        this.getOrCreateTagForRegistration(id).bind(values);
+        pendingTags.forEach((id, values) -> this.getOrCreateTagForRegistration((TagKey<T>)id).bind((List<Holder<T>>)values));
     }
 
     private void refreshTagsInHolders() {
@@ -363,6 +363,10 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     public HolderGetter<T> createRegistrationLookup() {
         this.validateWrite();
         return new HolderGetter<T>() {
+            {
+                Objects.requireNonNull(MappedRegistry.this);
+            }
+
             @Override
             public Optional<Holder.Reference<T>> get(final ResourceKey<T> id) {
                 return Optional.of(this.getOrThrow(id));
@@ -404,6 +408,10 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         });
         final ImmutableMap<TagKey<T>, HolderSet.Named<T>> pendingTags = pendingTagsBuilder.build();
         final HolderLookup.RegistryLookup<T> patchedHolder = new HolderLookup.RegistryLookup.Delegate<T>() {
+            {
+                Objects.requireNonNull(MappedRegistry.this);
+            }
+
             @Override
             public HolderLookup.RegistryLookup<T> parent() {
                 return MappedRegistry.this;
@@ -420,6 +428,10 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
             }
         };
         return new Registry.PendingTags<T>() {
+            {
+                Objects.requireNonNull(MappedRegistry.this);
+            }
+
             @Override
             public ResourceKey<? extends Registry<? extends T>> key() {
                 return MappedRegistry.this.key();

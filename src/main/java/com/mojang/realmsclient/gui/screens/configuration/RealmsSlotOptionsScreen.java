@@ -6,6 +6,7 @@ import com.mojang.realmsclient.dto.RealmsSlot;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -230,6 +231,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         private final double maxValue;
 
         public SettingsSlider(final int x, final int y, final int width, final int currentValue, final float minValue, final float maxValue) {
+            Objects.requireNonNull(RealmsSlotOptionsScreen.this);
             super(x, y, width, 20, CommonComponents.EMPTY, 0.0);
             this.minValue = minValue;
             this.maxValue = maxValue;

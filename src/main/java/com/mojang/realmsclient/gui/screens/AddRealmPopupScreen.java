@@ -82,7 +82,7 @@ public class AddRealmPopupScreen extends RealmsScreen {
             this.right() - 10 - 100, this.top() + 10, 100, textBoxHeight, POPUP_TEXT, this.font
         );
         if (fittingMultiLineTextWidget.showingScrollBar()) {
-            fittingMultiLineTextWidget.setWidth(94);
+            fittingMultiLineTextWidget.setWidth(100 - fittingMultiLineTextWidget.scrollbarWidth());
         }
 
         this.addRenderableWidget(fittingMultiLineTextWidget);

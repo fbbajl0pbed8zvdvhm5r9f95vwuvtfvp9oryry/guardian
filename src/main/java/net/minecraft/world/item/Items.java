@@ -2308,19 +2308,19 @@ public class Items {
         );
     }
 
-    public static Item registerBlock(final Block block) {
+    private static Item registerBlock(final Block block) {
         return registerBlock(block, BlockItem::new);
     }
 
-    public static Item registerBlock(final Block block, final Item.Properties properties) {
+    private static Item registerBlock(final Block block, final Item.Properties properties) {
         return registerBlock(block, BlockItem::new, properties);
     }
 
-    public static Item registerBlock(final Block block, final UnaryOperator<Item.Properties> propertiesFunction) {
+    private static Item registerBlock(final Block block, final UnaryOperator<Item.Properties> propertiesFunction) {
         return registerBlock(block, (b, p) -> new BlockItem(b, propertiesFunction.apply(p)));
     }
 
-    public static Item registerBlock(final Block block, final Block... alternatives) {
+    private static Item registerBlock(final Block block, final Block... alternatives) {
         Item item = registerBlock(block);
 
         for (Block alternative : alternatives) {
@@ -2330,35 +2330,35 @@ public class Items {
         return item;
     }
 
-    public static Item registerBlock(final Block block, final BiFunction<Block, Item.Properties, Item> itemFactory) {
+    private static Item registerBlock(final Block block, final BiFunction<Block, Item.Properties, Item> itemFactory) {
         return registerBlock(block, itemFactory, new Item.Properties());
     }
 
-    public static Item registerBlock(final Block block, final BiFunction<Block, Item.Properties, Item> itemFactory, final Item.Properties properties) {
+    private static Item registerBlock(final Block block, final BiFunction<Block, Item.Properties, Item> itemFactory, final Item.Properties properties) {
         return registerItem(blockIdToItemId(block.builtInRegistryHolder().key()), p -> itemFactory.apply(block, p), properties.useBlockDescriptionPrefix());
     }
 
-    public static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory) {
+    private static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory) {
         return registerItem(vanillaItemId(name), itemFactory, new Item.Properties());
     }
 
-    public static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
+    private static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
         return registerItem(vanillaItemId(name), itemFactory, properties);
     }
 
-    public static Item registerItem(final String name, final Item.Properties properties) {
+    private static Item registerItem(final String name, final Item.Properties properties) {
         return registerItem(vanillaItemId(name), Item::new, properties);
     }
 
-    public static Item registerItem(final String name) {
+    private static Item registerItem(final String name) {
         return registerItem(vanillaItemId(name), Item::new, new Item.Properties());
     }
 
-    public static Item registerItem(final ResourceKey<Item> key, final Function<Item.Properties, Item> itemFactory) {
+    private static Item registerItem(final ResourceKey<Item> key, final Function<Item.Properties, Item> itemFactory) {
         return registerItem(key, itemFactory, new Item.Properties());
     }
 
-    public static Item registerItem(final ResourceKey<Item> key, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
+    private static Item registerItem(final ResourceKey<Item> key, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
         Item item = itemFactory.apply(properties.setId(key));
         if (item instanceof BlockItem blockItem) {
             blockItem.registerBlocks(Item.BY_BLOCK, item);

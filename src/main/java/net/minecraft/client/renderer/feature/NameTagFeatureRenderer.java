@@ -8,12 +8,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
@@ -83,7 +83,7 @@ public class NameTagFeatureRenderer {
                     this.nameTagSubmitsNormal
                         .add(
                             new SubmitNodeStorage.NameTagSubmit(
-                                pose, x, offset, name, LightTexture.lightCoordsWithEmission(lightCoords, 2), -1, 0, distanceToCameraSq
+                                pose, x, offset, name, LightCoordsUtil.lightCoordsWithEmission(lightCoords, 2), -1, 0, distanceToCameraSq
                             )
                         );
                     this.nameTagSubmitsSeethrough

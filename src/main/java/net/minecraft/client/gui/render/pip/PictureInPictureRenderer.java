@@ -91,9 +91,9 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
 
         GpuDevice device = RenderSystem.getDevice();
         if (this.texture == null) {
-            this.texture = device.createTexture(() -> "UI " + this.getTextureLabel() + " texture", 12, TextureFormat.RGBA8, width, height, 1, 1);
+            this.texture = device.createTexture(() -> "UI " + this.getTextureLabel() + " texture", 13, TextureFormat.RGBA8, width, height, 1, 1);
             this.textureView = device.createTextureView(this.texture);
-            this.depthTexture = device.createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1, 1);
+            this.depthTexture = device.createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 9, TextureFormat.DEPTH32, width, height, 1, 1);
             this.depthTextureView = device.createTextureView(this.depthTexture);
         }
 

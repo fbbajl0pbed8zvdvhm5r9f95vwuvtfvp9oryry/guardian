@@ -179,7 +179,7 @@ public abstract class LeavesBlock extends Block implements SimpleWaterloggedBloc
     @Override
     public BlockState getStateForPlacement(final BlockPlaceContext context) {
         FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
-        BlockState state = this.defaultBlockState().setValue(PERSISTENT, true).setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
+        BlockState state = this.defaultBlockState().setValue(PERSISTENT, true).setValue(WATERLOGGED, replacedFluidState.is(Fluids.WATER));
         return updateDistance(state, context.getLevel(), context.getClickedPos());
     }
 }

@@ -177,19 +177,25 @@ public class SectionRenderDispatcher {
     public class RenderSection {
         public static final int SIZE = 16;
         public final int index;
-        public final AtomicReference<SectionMesh> sectionMesh = new AtomicReference<>(CompiledSectionMesh.UNCOMPILED);
+        public final AtomicReference<SectionMesh> sectionMesh;
         private SectionRenderDispatcher.RenderSection.@Nullable RebuildTask lastRebuildTask;
         private SectionRenderDispatcher.RenderSection.@Nullable ResortTransparencyTask lastResortTransparencyTask;
         private AABB bb;
-        private boolean dirty = true;
-        private volatile long sectionNode = SectionPos.asLong(-1, -1, -1);
-        private final BlockPos.MutableBlockPos renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
+        private boolean dirty;
+        private volatile long sectionNode;
+        private final BlockPos.MutableBlockPos renderOrigin;
         private boolean playerChanged;
         private long uploadedTime;
         private long fadeDuration;
         private boolean wasPreviouslyEmpty;
 
         public RenderSection(final int index, final long sectionNode) {
+            Objects.requireNonNull(SectionRenderDispatcher.this);
+            super();
+            this.sectionMesh = new AtomicReference<>(CompiledSectionMesh.UNCOMPILED);
+            this.dirty = true;
+            this.sectionNode = SectionPos.asLong(-1, -1, -1);
+            this.renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
             this.index = index;
             this.setSectionNode(sectionNode);
         }
@@ -378,11 +384,15 @@ public class SectionRenderDispatcher {
 
         @Environment(EnvType.CLIENT)
         public abstract class CompileTask {
-            protected final AtomicBoolean isCancelled = new AtomicBoolean(false);
-            protected final AtomicBoolean isCompleted = new AtomicBoolean(false);
+            protected final AtomicBoolean isCancelled;
+            protected final AtomicBoolean isCompleted;
             protected final boolean isRecompile;
 
             public CompileTask(final boolean isRecompile) {
+                Objects.requireNonNull(RenderSection.this);
+                super();
+                this.isCancelled = new AtomicBoolean(false);
+                this.isCompleted = new AtomicBoolean(false);
                 this.isRecompile = isRecompile;
             }
 
@@ -406,6 +416,7 @@ public class SectionRenderDispatcher {
             protected final RenderSectionRegion region;
 
             public RebuildTask(final RenderSectionRegion region, final boolean isRecompile) {
+                Objects.requireNonNull(RenderSection.this);
                 super(isRecompile);
                 this.region = region;
             }
@@ -469,6 +480,7 @@ public class SectionRenderDispatcher {
             private final CompiledSectionMesh compiledSectionMesh;
 
             public ResortTransparencyTask(final CompiledSectionMesh compiledSectionMesh) {
+                Objects.requireNonNull(RenderSection.this);
                 super(true);
                 this.compiledSectionMesh = compiledSectionMesh;
             }

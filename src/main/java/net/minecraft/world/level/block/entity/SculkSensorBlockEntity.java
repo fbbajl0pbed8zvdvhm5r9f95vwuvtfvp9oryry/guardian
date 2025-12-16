@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -79,6 +80,8 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         private final PositionSource positionSource;
 
         public VibrationUser(final BlockPos blockPos) {
+            Objects.requireNonNull(SculkSensorBlockEntity.this);
+            super();
             this.blockPos = blockPos;
             this.positionSource = new BlockPositionSource(blockPos);
         }

@@ -34,13 +34,19 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public void load(final ScoreboardSaveData.Packed data) {
-        data.objectives().forEach(x$0 -> this.loadObjective(x$0));
-        data.scores().forEach(x$0 -> this.loadPlayerScore(x$0));
+        List var10000 = data.objectives();
+        ServerScoreboard var2 = this;
+        var10000.forEach(x$0 -> var2.loadObjective(x$0));
+        var10000 = data.scores();
+        var2 = this;
+        var10000.forEach(x$0 -> var2.loadPlayerScore(x$0));
         data.displaySlots().forEach((slot, name) -> {
             Objective objective = this.getObjective(name);
             this.setDisplayObjective(slot, objective);
         });
-        data.teams().forEach(x$0 -> this.loadPlayerTeam(x$0));
+        var10000 = data.teams();
+        var2 = this;
+        var10000.forEach(x$0 -> var2.loadPlayerTeam(x$0));
     }
 
     private ScoreboardSaveData.Packed store() {

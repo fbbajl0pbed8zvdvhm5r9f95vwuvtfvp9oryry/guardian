@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens;
 
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -45,6 +46,10 @@ public class ChatScreen extends Screen {
     protected void init() {
         this.historyPos = this.minecraft.gui.getChat().getRecentChat().size();
         this.input = new EditBox(this.minecraft.fontFilterFishy, 4, this.height - 12, this.width - 4, 12, Component.translatable("chat.editBox")) {
+            {
+                Objects.requireNonNull(ChatScreen.this);
+            }
+
             @Override
             protected MutableComponent createNarrationMessage() {
                 return super.createNarrationMessage().append(ChatScreen.this.commandSuggestions.getNarrationMessage());

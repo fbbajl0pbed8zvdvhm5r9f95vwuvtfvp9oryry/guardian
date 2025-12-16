@@ -133,11 +133,11 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    public boolean canAttackType(final EntityType<?> targetType) {
-        if (this.isPlayerCreated() && targetType == EntityType.PLAYER) {
+    public boolean canAttack(final Entity target) {
+        if (this.isPlayerCreated() && target.is(EntityType.PLAYER)) {
             return false;
         } else {
-            return targetType == EntityType.CREEPER ? false : super.canAttackType(targetType);
+            return target.is(EntityType.CREEPER) ? false : super.canAttack(target);
         }
     }
 

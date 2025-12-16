@@ -41,7 +41,7 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
         state.hitDirection = blockEntity.getHitDirection();
         state.dustProgress = blockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
         if (blockEntity.getLevel() != null && blockEntity.getHitDirection() != null) {
-            state.lightCoords = LevelRenderer.getLightColor(
+            state.lightCoords = LevelRenderer.getLightCoords(
                 LevelRenderer.BrightnessGetter.DEFAULT,
                 blockEntity.getLevel(),
                 blockEntity.getBlockState(),

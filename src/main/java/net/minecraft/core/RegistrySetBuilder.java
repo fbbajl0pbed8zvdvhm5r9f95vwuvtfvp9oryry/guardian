@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -119,6 +120,10 @@ public class RegistrySetBuilder {
             @Override
             public <V> RegistryOps<V> createSerializationContext(final DynamicOps<V> parent) {
                 return RegistryOps.create(parent, new RegistryOps.RegistryInfoLookup() {
+                    {
+                        Objects.requireNonNull(<VAR_NAMELESS_ENCLOSURE>);
+                    }
+
                     @Override
                     public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(final ResourceKey<? extends Registry<? extends T>> registryKey) {
                         return getEntry(registryKey).map(Entry::opsInfo);
@@ -251,6 +256,10 @@ public class RegistrySetBuilder {
 
         public <T> BootstrapContext<T> bootstrapContext() {
             return new BootstrapContext<T>() {
+                {
+                    Objects.requireNonNull(BuildState.this);
+                }
+
                 @Override
                 public Holder.Reference<T> register(final ResourceKey<T> key, final T value, final Lifecycle lifecycle) {
                     RegistrySetBuilder.RegisteredValue<?> previousValue = BuildState.this.registeredValues

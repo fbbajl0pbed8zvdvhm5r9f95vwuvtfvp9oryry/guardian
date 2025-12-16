@@ -26,7 +26,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -110,9 +109,8 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
             }
         }
 
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsUploadScreen var2 = this;
+        this.layout.visitWidgets(x$0 -> var2.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -137,7 +135,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
 
     @Override
     public boolean keyPressed(final KeyEvent event) {
-        if (event.key() == 256) {
+        if (event.isEscape()) {
             if (this.showDots) {
                 this.onCancel();
             } else {

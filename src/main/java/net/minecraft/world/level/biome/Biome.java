@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -72,6 +73,10 @@ public final class Biome {
     private final BiomeSpecialEffects specialEffects;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> {
         Long2FloatLinkedOpenHashMap map = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
+            {
+                Objects.requireNonNull(Biome.this);
+            }
+
             @Override
             protected void rehash(final int newN) {
             }
@@ -151,7 +156,7 @@ public final class Biome {
         if (level.isInsideBuildHeight(pos.getY()) && level.getBrightness(LightLayer.BLOCK, pos) < 10) {
             BlockState blockState = level.getBlockState(pos);
             FluidState fluidState = level.getFluidState(pos);
-            if (fluidState.getType() == Fluids.WATER && blockState.getBlock() instanceof LiquidBlock) {
+            if (fluidState.is(Fluids.WATER) && blockState.getBlock() instanceof LiquidBlock) {
                 if (!checkNeighbors) {
                     return true;
                 }

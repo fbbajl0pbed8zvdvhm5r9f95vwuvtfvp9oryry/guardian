@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -175,6 +176,10 @@ public class StructureBlockEditScreen extends Screen {
             this.updateDirectionButtons();
         }).bounds(this.width / 2 + 1 + 40 + 1 + 20, 185, 40, 20).build());
         this.nameEdit = new EditBox(this.font, this.width / 2 - 152, 40, 300, 20, Component.translatable("structure_block.structure_name")) {
+            {
+                Objects.requireNonNull(StructureBlockEditScreen.this);
+            }
+
             @Override
             public boolean charTyped(final CharacterEvent event) {
                 return !StructureBlockEditScreen.this.isValidCharacterForName(this.getValue(), event.codepoint(), this.getCursorPosition())

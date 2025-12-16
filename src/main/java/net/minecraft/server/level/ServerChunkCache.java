@@ -391,7 +391,7 @@ public class ServerChunkCache extends ChunkSource {
             profiler.popPush("filteringSpawningChunks");
             this.chunkMap.collectSpawningChunks(spawningChunks);
             profiler.popPush("shuffleSpawningChunks");
-            Util.shuffle(spawningChunks, this.level.random);
+            Util.shuffle(spawningChunks, this.level.getRandom());
             profiler.popPush("tickSpawningChunks");
 
             for (LevelChunk chunk : spawningChunks) {
@@ -593,6 +593,7 @@ public class ServerChunkCache extends ChunkSource {
 
     private final class MainThreadExecutor extends BlockableEventLoop<Runnable> {
         private MainThreadExecutor(final Level level) {
+            Objects.requireNonNull(ServerChunkCache.this);
             super("Chunk source main thread executor for " + level.dimension().identifier());
         }
 

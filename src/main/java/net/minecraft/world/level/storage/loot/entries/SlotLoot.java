@@ -4,17 +4,17 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.Consumer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.slot.SlotSource;
 import net.minecraft.world.item.slot.SlotSources;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SlotLoot extends LootPoolSingletonContainer {
-    public static final MapCodec<SlotLoot> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<SlotLoot> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(SlotSources.CODEC.fieldOf("slot_source").forGetter(t -> t.slotSource)).and(singletonFields(i)).apply(i, SlotLoot::new)
     );
     private final SlotSource slotSource;
@@ -27,8 +27,8 @@ public class SlotLoot extends LootPoolSingletonContainer {
     }
 
     @Override
-    public LootPoolEntryType getType() {
-        return LootPoolEntries.SLOTS;
+    public MapCodec<SlotLoot> codec() {
+        return MAP_CODEC;
     }
 
     @Override
@@ -39,7 +39,7 @@ public class SlotLoot extends LootPoolSingletonContainer {
     @Override
     public void validate(final ValidationContext context) {
         super.validate(context);
-        this.slotSource.validate(context.forChild(new ProblemReporter.FieldPathElement("slot_source")));
+        Validatable.validate(context, "slot_source", this.slotSource);
     }
 }
 

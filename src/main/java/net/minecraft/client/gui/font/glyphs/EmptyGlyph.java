@@ -2,6 +2,7 @@ package net.minecraft.client.gui.font.glyphs;
 
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.UnbakedGlyph;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.TextRenderable;
@@ -24,6 +25,10 @@ public class EmptyGlyph implements UnbakedGlyph {
     @Override
     public BakedGlyph bake(final UnbakedGlyph.Stitcher stitcher) {
         return new BakedGlyph() {
+            {
+                Objects.requireNonNull(EmptyGlyph.this);
+            }
+
             @Override
             public GlyphInfo info() {
                 return EmptyGlyph.this.info;

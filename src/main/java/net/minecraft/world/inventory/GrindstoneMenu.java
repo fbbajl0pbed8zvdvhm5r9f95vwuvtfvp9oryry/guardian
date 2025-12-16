@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.util.Objects;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +31,10 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_END = 39;
     private final Container resultSlots = new ResultContainer();
     private final Container repairSlots = new SimpleContainer(2) {
+        {
+            Objects.requireNonNull(GrindstoneMenu.this);
+        }
+
         @Override
         public void setChanged() {
             super.setChanged();
@@ -46,18 +51,30 @@ public class GrindstoneMenu extends AbstractContainerMenu {
         super(MenuType.GRINDSTONE, containerId);
         this.access = access;
         this.addSlot(new Slot(this.repairSlots, 0, 49, 19) {
+            {
+                Objects.requireNonNull(GrindstoneMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.isDamageableItem() || EnchantmentHelper.hasAnyEnchantments(itemStack);
             }
         });
         this.addSlot(new Slot(this.repairSlots, 1, 49, 40) {
+            {
+                Objects.requireNonNull(GrindstoneMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.isDamageableItem() || EnchantmentHelper.hasAnyEnchantments(itemStack);
             }
         });
         this.addSlot(new Slot(this.resultSlots, 2, 129, 34) {
+            {
+                Objects.requireNonNull(GrindstoneMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return false;
@@ -82,7 +99,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
                 amount += this.getExperienceFromItem(GrindstoneMenu.this.repairSlots.getItem(1));
                 if (amount > 0) {
                     int halfAmount = (int)Math.ceil(amount / 2.0);
-                    return halfAmount + level.random.nextInt(halfAmount);
+                    return halfAmount + level.getRandom().nextInt(halfAmount);
                 } else {
                     return 0;
                 }

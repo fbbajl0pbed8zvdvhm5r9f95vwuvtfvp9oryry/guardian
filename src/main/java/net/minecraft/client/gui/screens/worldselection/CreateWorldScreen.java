@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
@@ -26,7 +27,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -102,9 +102,7 @@ public class CreateWorldScreen extends Screen {
     public static final Identifier TAB_HEADER_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/tab_header_background.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final WorldCreationUiState uiState;
-    private final TabManager tabManager = new TabManager(x$0 -> {
-        AbstractWidget var10000 = this.addRenderableWidget(x$0);
-    }, x$0 -> this.removeWidget(x$0));
+    private final TabManager tabManager;
     private boolean recreated;
     private final DirectoryValidator packValidator;
     private final CreateWorldCallback createWorldCallback;
@@ -162,6 +160,7 @@ public class CreateWorldScreen extends Screen {
         final CreateWorldCallback createWorld
     ) {
         queueLoadScreen(minecraft, PREPARING_WORLD_DATA);
+        long start = Util.getMillis();
         PackRepository vanillaOnlyPackRepository = new PackRepository(new ServerPacksSource(minecraft.directoryValidator()));
         WorldDataConfiguration dataConfig = SharedConstants.IS_RUNNING_IN_IDE
             ? new WorldDataConfiguration(new DataPackConfig(List.of("vanilla", "tests"), List.of()), FeatureFlags.DEFAULT_FLAGS)
@@ -180,6 +179,8 @@ public class CreateWorldScreen extends Screen {
             minecraft
         );
         minecraft.managedBlock(loadResult::isDone);
+        long end = Util.getMillis();
+        LOGGER.debug("Resource load for world creation blocked for {} ms", end - start);
         minecraft.setScreen(new CreateWorldScreen(minecraft, onClose, loadResult.join(), Optional.of(worldPreset), OptionalLong.empty(), createWorld));
     }
 
@@ -224,6 +225,10 @@ public class CreateWorldScreen extends Screen {
         final CreateWorldCallback createWorldCallback
     ) {
         super(Component.translatable("selectWorld.create"));
+        CreateWorldScreen var7 = this;
+        Consumer var10003 = x$0 -> var7.addRenderableWidget(x$0);
+        var7 = this;
+        this.tabManager = new TabManager(var10003, x$0 -> var7.removeWidget(x$0));
         this.onClose = onClose;
         this.packValidator = minecraft.directoryValidator();
         this.createWorldCallback = createWorldCallback;
@@ -259,8 +264,7 @@ public class CreateWorldScreen extends Screen {
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.setWidth(this.width);
-            this.tabNavigationBar.arrangeElements();
+            this.tabNavigationBar.updateWidth(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabManager.setTabArea(tabArea);
@@ -612,6 +616,7 @@ public class CreateWorldScreen extends Screen {
         private final EditBox nameEdit;
 
         private GameTab() {
+            Objects.requireNonNull(CreateWorldScreen.this);
             super(TITLE);
             GridLayout.RowHelper helper = this.layout.rowSpacing(8).createRowHelper(1);
             LayoutSettings buttonLayoutSettings = helper.newCellSettings();
@@ -691,6 +696,7 @@ public class CreateWorldScreen extends Screen {
         private static final Component DATA_PACKS_LABEL = Component.translatable("selectWorld.dataPacks");
 
         private MoreTab() {
+            Objects.requireNonNull(CreateWorldScreen.this);
             super(TITLE);
             GridLayout.RowHelper helper = this.layout.rowSpacing(8).createRowHelper(1);
             helper.addChild(Button.builder(GAME_RULES_LABEL, b -> this.openGameRulesScreen()).width(210).build());
@@ -740,6 +746,7 @@ public class CreateWorldScreen extends Screen {
         private final Button customizeTypeButton;
 
         private WorldTab() {
+            Objects.requireNonNull(CreateWorldScreen.this);
             super(TITLE);
             GridLayout.RowHelper helper = this.layout.columnSpacing(10).rowSpacing(8).createRowHelper(2);
             CycleButton<WorldCreationUiState.WorldTypeEntry> typeButton = helper.addChild(
@@ -772,6 +779,10 @@ public class CreateWorldScreen extends Screen {
             );
             CreateWorldScreen.this.uiState.addListener(data -> this.customizeTypeButton.active = !data.isDebug() && data.getPresetEditor() != null);
             this.seedEdit = new EditBox(CreateWorldScreen.this.font, 308, 20, Component.translatable("selectWorld.enterSeed")) {
+                {
+                    Objects.requireNonNull(WorldTab.this);
+                }
+
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return super.createNarrationMessage().append(CommonComponents.NARRATION_SEPARATOR).append(CreateWorldScreen.WorldTab.SEED_EMPTY_HINT);
@@ -803,6 +814,10 @@ public class CreateWorldScreen extends Screen {
 
         private CycleButton.ValueListSupplier<WorldCreationUiState.WorldTypeEntry> createWorldTypeValueSupplier() {
             return new CycleButton.ValueListSupplier<WorldCreationUiState.WorldTypeEntry>() {
+                {
+                    Objects.requireNonNull(WorldTab.this);
+                }
+
                 @Override
                 public List<WorldCreationUiState.WorldTypeEntry> getSelectedList() {
                     return CycleButton.DEFAULT_ALT_LIST_SELECTOR.getAsBoolean()

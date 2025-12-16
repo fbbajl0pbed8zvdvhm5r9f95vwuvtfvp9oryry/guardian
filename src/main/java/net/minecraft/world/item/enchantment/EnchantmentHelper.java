@@ -215,15 +215,13 @@ public class EnchantmentHelper {
         }
     }
 
-    public static void doLungeEffects(final ServerLevel serverLevel, final Entity entity) {
-        if (entity instanceof LivingEntity user) {
-            runIterationOnItem(
-                entity.getWeaponItem(),
-                EquipmentSlot.MAINHAND,
-                user,
-                (enchantment, level, item) -> enchantment.value().doLunge(serverLevel, level, item, entity)
-            );
-        }
+    public static void doPostPiercingAttackEffects(final ServerLevel serverLevel, final LivingEntity user) {
+        runIterationOnItem(
+            user.getWeaponItem(),
+            EquipmentSlot.MAINHAND,
+            user,
+            (enchantment, level, item) -> enchantment.value().doPostPiercingAttack(serverLevel, level, item, user)
+        );
     }
 
     public static void doPostAttackEffectsWithItemSource(

@@ -2,6 +2,7 @@ package net.minecraft.data.tags;
 
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceKey;
@@ -60,6 +61,10 @@ public interface TagAppender<E, T> {
     default <U> TagAppender<U, T> map(final Function<U, E> converter) {
         final TagAppender<E, T> original = this;
         return new TagAppender<U, T>() {
+            {
+                Objects.requireNonNull(TagAppender.this);
+            }
+
             @Override
             public TagAppender<U, T> add(final U element) {
                 original.add(converter.apply(element));

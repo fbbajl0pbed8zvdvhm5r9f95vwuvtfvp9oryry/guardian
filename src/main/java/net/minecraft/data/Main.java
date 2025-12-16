@@ -42,13 +42,16 @@ import net.minecraft.data.tags.GameEventTagsProvider;
 import net.minecraft.data.tags.InstrumentTagsProvider;
 import net.minecraft.data.tags.PaintingVariantTagsProvider;
 import net.minecraft.data.tags.PoiTypeTagsProvider;
+import net.minecraft.data.tags.PotionTagsProvider;
 import net.minecraft.data.tags.StructureTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.tags.TimelineTagsProvider;
 import net.minecraft.data.tags.TradeRebalanceEnchantmentTagsProvider;
+import net.minecraft.data.tags.TradeRebalanceTradeTagsProvider;
 import net.minecraft.data.tags.VanillaBlockTagsProvider;
 import net.minecraft.data.tags.VanillaEnchantmentTagsProvider;
 import net.minecraft.data.tags.VanillaItemTagsProvider;
+import net.minecraft.data.tags.VillagerTradesTagsProvider;
 import net.minecraft.data.tags.WorldPresetTagsProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.jsonrpc.dataprovider.JsonRpcApiSchema;
@@ -127,6 +130,8 @@ public class Main {
         serverVanillaPack.addProvider(bindRegistries(WorldPresetTagsProvider::new, vanillaRegistries));
         serverVanillaPack.addProvider(bindRegistries(VanillaEnchantmentTagsProvider::new, vanillaRegistries));
         serverVanillaPack.addProvider(bindRegistries(TimelineTagsProvider::new, vanillaRegistries));
+        serverVanillaPack.addProvider(bindRegistries(PotionTagsProvider::new, vanillaRegistries));
+        serverVanillaPack.addProvider(bindRegistries(VillagerTradesTagsProvider::new, vanillaRegistries));
         serverVanillaPack = generator.getVanillaPack(dev);
         serverVanillaPack.addProvider(o -> new NbtToSnbt(o, input));
         serverVanillaPack = generator.getVanillaPack(reports);
@@ -147,8 +152,10 @@ public class Main {
                 o, Component.translatable("dataPack.trade_rebalance.description"), FeatureFlagSet.of(FeatureFlags.TRADE_REBALANCE)
             )
         );
-        tradeRebalancePack.addProvider(bindRegistries(TradeRebalanceLootTableProvider::create, vanillaRegistries));
-        tradeRebalancePack.addProvider(bindRegistries(TradeRebalanceEnchantmentTagsProvider::new, vanillaRegistries));
+        CompletableFuture<HolderLookup.Provider> patchedRegistries = tradeRebalanceRegistries.thenApply(RegistrySetBuilder.PatchedRegistries::full);
+        tradeRebalancePack.addProvider(bindRegistries(TradeRebalanceLootTableProvider::create, patchedRegistries));
+        tradeRebalancePack.addProvider(bindRegistries(TradeRebalanceEnchantmentTagsProvider::new, patchedRegistries));
+        tradeRebalancePack.addProvider(bindRegistries(TradeRebalanceTradeTagsProvider::new, patchedRegistries));
         serverVanillaPack = generator.getBuiltinDatapack(server, "redstone_experiments");
         serverVanillaPack.addProvider(
             o -> PackMetadataGenerator.forFeaturePack(

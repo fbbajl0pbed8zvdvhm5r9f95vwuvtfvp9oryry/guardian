@@ -6,10 +6,10 @@ import com.mojang.realmsclient.dto.ServiceQuality;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
@@ -63,9 +63,8 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
         this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).build());
         footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
         this.list.setSelected(this.list.children().stream().filter(e -> Objects.equals(e.regionSelection, this.selection)).findFirst().orElse(null));
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsPreferredRegionSelectionScreen var3 = this;
+        this.layout.visitWidgets(x$0 -> var3.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -94,6 +93,7 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
     @Environment(EnvType.CLIENT)
     private class RegionSelectionList extends ObjectSelectionList<RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry> {
         private RegionSelectionList() {
+            Objects.requireNonNull(RealmsPreferredRegionSelectionScreen.this);
             super(
                 RealmsPreferredRegionSelectionScreen.this.minecraft,
                 RealmsPreferredRegionSelectionScreen.this.width,
@@ -103,11 +103,12 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             );
             this.addEntry(new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.AUTOMATIC_PLAYER, null));
             this.addEntry(new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.AUTOMATIC_OWNER, null));
-            RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
+            Stream var10000 = RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
                 .keySet()
                 .stream()
-                .map(region -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.MANUAL, region))
-                .forEach(x$0 -> this.addEntry(x$0));
+                .map(region -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.MANUAL, region));
+            RealmsPreferredRegionSelectionScreen.RegionSelectionList var2 = this;
+            var10000.forEach(x$0 -> var2.addEntry(x$0));
         }
 
         public void setSelected(final RealmsPreferredRegionSelectionScreen.RegionSelectionList.@Nullable Entry selected) {
@@ -129,6 +130,8 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             }
 
             public Entry(final RealmsSettingsTab.RegionSelection regionSelection) {
+                Objects.requireNonNull(RegionSelectionList.this);
+                super();
                 this.regionSelection = regionSelection;
                 if (regionSelection.preference() == RegionSelectionPreference.MANUAL) {
                     if (regionSelection.region() != null) {

@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.util.List;
+import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
@@ -373,6 +374,8 @@ public class PersistentEntitySectionManager<T extends EntityAccess> implements A
         private EntitySection<T> currentSection;
 
         private Callback(final T entity, final long currentSectionKey, final EntitySection<T> currentSection) {
+            Objects.requireNonNull(PersistentEntitySectionManager.this);
+            super();
             this.entity = entity;
             this.currentSectionKey = currentSectionKey;
             this.currentSection = currentSection;

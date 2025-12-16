@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
@@ -555,7 +556,7 @@ public class Fox extends Animal {
                 this.setSitting(false);
             }
 
-            if (this.isFaceplanted() && this.level().random.nextFloat() < 0.2F) {
+            if (this.isFaceplanted() && this.level().getRandom().nextFloat() < 0.2F) {
                 BlockPos pos = this.blockPosition();
                 BlockState state = this.level().getBlockState(pos);
                 this.level().levelEvent(2001, pos, Block.getId(state));
@@ -738,6 +739,7 @@ public class Fox extends Animal {
         public DefendTrustedTargetGoal(
             final Class<LivingEntity> targetType, final boolean mustSee, final boolean mustReach, final TargetingConditions.@Nullable Selector subselector
         ) {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this, targetType, 10, mustSee, mustReach, subselector);
         }
 
@@ -781,6 +783,8 @@ public class Fox extends Animal {
         int countdown;
 
         public FaceplantGoal() {
+            Objects.requireNonNull(Fox.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.LOOK, Goal.Flag.JUMP, Goal.Flag.MOVE));
         }
 
@@ -811,6 +815,11 @@ public class Fox extends Animal {
     }
 
     public class FoxAlertableEntitiesSelector implements TargetingConditions.Selector {
+        public FoxAlertableEntitiesSelector() {
+            Objects.requireNonNull(Fox.this);
+            super();
+        }
+
         @Override
         public boolean test(final LivingEntity target, final ServerLevel level) {
             if (target instanceof Fox) {
@@ -828,10 +837,13 @@ public class Fox extends Animal {
     }
 
     private abstract class FoxBehaviorGoal extends Goal {
-        private final TargetingConditions alertableTargeting = TargetingConditions.forCombat()
-            .range(12.0)
-            .ignoreLineOfSight()
-            .selector(Fox.this.new FoxAlertableEntitiesSelector());
+        private final TargetingConditions alertableTargeting;
+
+        private FoxBehaviorGoal() {
+            Objects.requireNonNull(Fox.this);
+            super();
+            this.alertableTargeting = TargetingConditions.forCombat().range(12.0).ignoreLineOfSight().selector(Fox.this.new FoxAlertableEntitiesSelector());
+        }
 
         protected boolean hasShelter() {
             BlockPos foxPos = BlockPos.containing(Fox.this.getX(), Fox.this.getBoundingBox().maxY, Fox.this.getZ());
@@ -847,6 +859,7 @@ public class Fox extends Animal {
 
     private class FoxBreedGoal extends BreedGoal {
         public FoxBreedGoal(final double speedModifier) {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this, speedModifier);
         }
 
@@ -902,6 +915,7 @@ public class Fox extends Animal {
         protected int ticksWaited;
 
         public FoxEatBerriesGoal(final double speedModifier, final int searchRange, final int verticalSearchRange) {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this, speedModifier, searchRange, verticalSearchRange);
         }
 
@@ -954,7 +968,7 @@ public class Fox extends Animal {
         private void pickSweetBerries(final BlockState state) {
             int age = state.getValue(SweetBerryBushBlock.AGE);
             state.setValue(SweetBerryBushBlock.AGE, 1);
-            int count = 1 + Fox.this.level().random.nextInt(2) + (age == 3 ? 1 : 0);
+            int count = 1 + Fox.this.level().getRandom().nextInt(2) + (age == 3 ? 1 : 0);
             ItemStack heldItem = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (heldItem.isEmpty()) {
                 Fox.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SWEET_BERRIES));
@@ -985,6 +999,7 @@ public class Fox extends Animal {
 
     private class FoxFloatGoal extends FloatGoal {
         public FoxFloatGoal() {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this);
         }
 
@@ -1036,6 +1051,7 @@ public class Fox extends Animal {
 
     private class FoxLookAtPlayerGoal extends LookAtPlayerGoal {
         public FoxLookAtPlayerGoal(final Mob mob, final Class<? extends LivingEntity> lookAtType, final float lookDistance) {
+            Objects.requireNonNull(Fox.this);
             super(mob, lookAtType, lookDistance);
         }
 
@@ -1052,6 +1068,7 @@ public class Fox extends Animal {
 
     public class FoxLookControl extends LookControl {
         public FoxLookControl() {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this);
         }
 
@@ -1070,6 +1087,7 @@ public class Fox extends Animal {
 
     private class FoxMeleeAttackGoal extends MeleeAttackGoal {
         public FoxMeleeAttackGoal(final double speedModifier, final boolean trackTarget) {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this, speedModifier, trackTarget);
         }
 
@@ -1096,6 +1114,7 @@ public class Fox extends Animal {
 
     private class FoxMoveControl extends MoveControl {
         public FoxMoveControl() {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this);
         }
 
@@ -1109,6 +1128,7 @@ public class Fox extends Animal {
 
     private class FoxPanicGoal extends PanicGoal {
         public FoxPanicGoal(final double speedModifier) {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this, speedModifier);
         }
 
@@ -1119,6 +1139,11 @@ public class Fox extends Animal {
     }
 
     public class FoxPounceGoal extends JumpGoal {
+        public FoxPounceGoal() {
+            Objects.requireNonNull(Fox.this);
+            super();
+        }
+
         @Override
         public boolean canUse() {
             if (!Fox.this.isFullyCrouched()) {
@@ -1217,6 +1242,8 @@ public class Fox extends Animal {
 
     private class FoxSearchForItemsGoal extends Goal {
         public FoxSearchForItemsGoal() {
+            Objects.requireNonNull(Fox.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -1262,6 +1289,7 @@ public class Fox extends Animal {
 
     private class FoxStrollThroughVillageGoal extends StrollThroughVillageGoal {
         public FoxStrollThroughVillageGoal(final int searchRadius, final int interval) {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this, interval);
         }
 
@@ -1293,6 +1321,8 @@ public class Fox extends Animal {
         private int looksRemaining;
 
         public PerchAndSearchGoal() {
+            Objects.requireNonNull(Fox.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -1347,10 +1377,12 @@ public class Fox extends Animal {
     }
 
     private class SeekShelterGoal extends FleeSunGoal {
-        private int interval = reducedTickDelay(100);
+        private int interval;
 
         public SeekShelterGoal(final double speedModifier) {
+            Objects.requireNonNull(Fox.this);
             super(Fox.this, speedModifier);
+            this.interval = reducedTickDelay(100);
         }
 
         @Override
@@ -1383,9 +1415,12 @@ public class Fox extends Animal {
 
     private class SleepGoal extends Fox.FoxBehaviorGoal {
         private static final int WAIT_TIME_BEFORE_SLEEP = reducedTickDelay(140);
-        private int countdown = Fox.this.random.nextInt(WAIT_TIME_BEFORE_SLEEP);
+        private int countdown;
 
         public SleepGoal() {
+            Objects.requireNonNull(Fox.this);
+            super();
+            this.countdown = Fox.this.random.nextInt(WAIT_TIME_BEFORE_SLEEP);
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
         }
 
@@ -1428,6 +1463,8 @@ public class Fox extends Animal {
 
     private class StalkPreyGoal extends Goal {
         public StalkPreyGoal() {
+            Objects.requireNonNull(Fox.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 

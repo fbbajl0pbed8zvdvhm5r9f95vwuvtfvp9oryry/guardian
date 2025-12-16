@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
@@ -31,6 +32,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundLowDiskSpaceWarningPacket;
 import net.minecraft.server.ConsoleInput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
@@ -51,6 +53,8 @@ import net.minecraft.server.network.ServerTextFilter;
 import net.minecraft.server.network.TextFilter;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.OldUsersConverter;
@@ -189,6 +193,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         }
 
         Thread consoleThread = new Thread("Server console handler") {
+            {
+                Objects.requireNonNull(DedicatedServer.this);
+            }
+
             @Override
             public void run() {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
@@ -345,6 +353,17 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         boolean savedChunks = super.saveAllChunks(silent, flush, force);
         this.notificationManager().serverSaveCompleted();
         return savedChunks;
+    }
+
+    @Override
+    public void sendLowDiskSpaceWarning() {
+        super.sendLowDiskSpaceWarning();
+        Permission.HasCommandLevel adminCheck = new Permission.HasCommandLevel(PermissionLevel.ADMINS);
+        this.getPlayerList()
+            .getPlayers()
+            .stream()
+            .filter(p -> p.permissions().hasPermission(adminCheck))
+            .forEach(p -> p.connection.send(ClientboundLowDiskSpaceWarningPacket.INSTANCE));
     }
 
     @Override

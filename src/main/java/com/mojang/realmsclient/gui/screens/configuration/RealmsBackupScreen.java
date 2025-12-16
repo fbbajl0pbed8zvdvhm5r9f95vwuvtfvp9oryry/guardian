@@ -71,9 +71,8 @@ public class RealmsBackupScreen extends RealmsScreen {
         this.downloadButton = footer.addChild(Button.builder(DOWNLOAD_LATEST, button -> this.downloadClicked()).build());
         this.downloadButton.active = false;
         footer.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsBackupScreen var2 = this;
+        this.layout.visitWidgets(x$0 -> var2.addRenderableWidget(x$0));
         this.repositionElements();
         this.fetchRealmsBackups();
     }
@@ -102,6 +101,10 @@ public class RealmsBackupScreen extends RealmsScreen {
 
     private void fetchRealmsBackups() {
         (new Thread("Realms-fetch-backups") {
+                {
+                    Objects.requireNonNull(RealmsBackupScreen.this);
+                }
+
                 @Override
                 public void run() {
                     RealmsClient client = RealmsClient.getOrCreate();
@@ -168,6 +171,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         private static final int ITEM_HEIGHT = 36;
 
         public BackupObjectSelectionList() {
+            Objects.requireNonNull(RealmsBackupScreen.this);
             super(
                 Minecraft.getInstance(),
                 RealmsBackupScreen.this.width,
@@ -189,9 +193,12 @@ public class RealmsBackupScreen extends RealmsScreen {
         private final Backup backup;
         private @Nullable Button restoreButton;
         private @Nullable Button changesButton;
-        private final List<AbstractWidget> children = new ArrayList<>();
+        private final List<AbstractWidget> children;
 
         public Entry(final Backup backup) {
+            Objects.requireNonNull(RealmsBackupScreen.this);
+            super();
+            this.children = new ArrayList<>();
             this.backup = backup;
             this.populateChangeList(backup);
             if (!backup.changeList.isEmpty()) {

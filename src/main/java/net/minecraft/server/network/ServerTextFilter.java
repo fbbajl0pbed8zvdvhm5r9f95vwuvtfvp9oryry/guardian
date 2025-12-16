@@ -17,6 +17,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
@@ -235,6 +236,8 @@ public abstract class ServerTextFilter implements AutoCloseable {
         protected final Executor streamExecutor;
 
         protected PlayerContext(final GameProfile profile) {
+            Objects.requireNonNull(ServerTextFilter.this);
+            super();
             this.profile = profile;
             ConsecutiveExecutor streamProcessor = new ConsecutiveExecutor(ServerTextFilter.this.workerPool, "chat stream for " + profile.name());
             this.streamExecutor = streamProcessor::schedule;

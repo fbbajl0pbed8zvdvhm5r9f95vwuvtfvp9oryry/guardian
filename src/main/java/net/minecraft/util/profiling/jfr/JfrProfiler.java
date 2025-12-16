@@ -19,6 +19,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import jdk.jfr.Configuration;
 import jdk.jfr.Event;
@@ -95,6 +96,10 @@ public class JfrProfiler implements JvmProfiler {
         CUSTOM_EVENTS.forEach(FlightRecorder::register);
         this.registerPeriodicEvents();
         FlightRecorder.addListener(new FlightRecorderListener() {
+            {
+                Objects.requireNonNull(JfrProfiler.this);
+            }
+
             @Override
             public void recordingStateChanged(final Recording rec) {
                 switch (rec.getState()) {
@@ -198,7 +203,12 @@ public class JfrProfiler implements JvmProfiler {
 
     private void setupSummaryListener() {
         FlightRecorder.addListener(new FlightRecorderListener() {
-            final SummaryReporter summaryReporter = new SummaryReporter(() -> JfrProfiler.this.recording = null);
+            final SummaryReporter summaryReporter;
+
+            {
+                Objects.requireNonNull(JfrProfiler.this);
+                this.summaryReporter = new SummaryReporter(() -> JfrProfiler.this.recording = null);
+            }
 
             @Override
             public void recordingStateChanged(final Recording rec) {

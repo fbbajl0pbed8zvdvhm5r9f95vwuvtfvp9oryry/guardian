@@ -103,7 +103,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
         Vec3 throwVelocity = new Vec3(0.2F, 0.3F, 0.2F);
         BehaviorUtils.throwItem(thrower, item, targetPos, throwVelocity, 0.2F);
         Level level = thrower.level();
-        if (level.getGameTime() % 7L == 0L && level.random.nextDouble() < 0.9) {
+        if (level.getGameTime() % 7L == 0L && level.getRandom().nextDouble() < 0.9) {
             float pitch = Util.getRandom(Allay.THROW_SOUND_PITCHES, level.getRandom());
             level.playSound(null, thrower, SoundEvents.ALLAY_THROW, SoundSource.NEUTRAL, 1.0F, pitch);
         }

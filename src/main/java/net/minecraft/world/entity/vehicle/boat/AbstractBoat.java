@@ -291,7 +291,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
                         && !entity.isPassenger()
                         && this.hasEnoughSpaceFor(entity)
                         && entity instanceof LivingEntity
-                        && !entity.getType().is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)) {
+                        && !entity.is(EntityTypeTags.CANNOT_BE_PUSHED_ONTO_BOATS)) {
                         entity.startRiding(this);
                     } else {
                         this.push(entity);
@@ -625,7 +625,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     @Override
     protected void positionRider(final Entity passenger, final Entity.MoveFunction moveFunction) {
         super.positionRider(passenger, moveFunction);
-        if (!passenger.getType().is(EntityTypeTags.CAN_TURN_IN_BOATS)) {
+        if (!passenger.is(EntityTypeTags.CAN_TURN_IN_BOATS)) {
             passenger.setYRot(passenger.getYRot() + this.deltaRotation);
             passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
             this.clampRotation(passenger);

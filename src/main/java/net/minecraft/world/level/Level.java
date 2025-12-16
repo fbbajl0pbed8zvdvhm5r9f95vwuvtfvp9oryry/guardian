@@ -113,7 +113,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected float rainLevel;
     protected float oThunderLevel;
     protected float thunderLevel;
-    public final RandomSource random = RandomSource.create();
+    protected final RandomSource random = RandomSource.create();
     @Deprecated
     private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
     private final Holder<DimensionType> dimensionTypeRegistration;

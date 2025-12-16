@@ -45,7 +45,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -117,10 +117,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     private final EffectsInInventory effects;
 
     public CreativeModeInventoryScreen(final LocalPlayer player, final FeatureFlagSet enabledFeatures, final boolean displayOperatorCreativeTab) {
-        super(new CreativeModeInventoryScreen.ItemPickerMenu(player), player.getInventory(), CommonComponents.EMPTY);
+        super(new CreativeModeInventoryScreen.ItemPickerMenu(player), player.getInventory(), CommonComponents.EMPTY, 195, 136);
         player.containerMenu = this.menu;
-        this.imageHeight = 136;
-        this.imageWidth = 195;
         this.displayOperatorCreativeTab = displayOperatorCreativeTab;
         this.tryRebuildTabContents(player.connection.searchTrees(), enabledFeatures, this.hasPermissions(player), player.level().registryAccess());
         this.effects = new EffectsInInventory(this);
@@ -188,17 +186,17 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    protected void slotClicked(final @Nullable Slot slot, final int slotId, final int buttonNum, ClickType clickType) {
+    protected void slotClicked(final @Nullable Slot slot, final int slotId, final int buttonNum, ContainerInput containerInput) {
         if (this.isCreativeSlot(slot)) {
             this.searchBox.moveCursorToEnd(false);
             this.searchBox.setHighlightPos(0);
         }
 
-        boolean quickKey = clickType == ClickType.QUICK_MOVE;
-        clickType = slotId == -999 && clickType == ClickType.PICKUP ? ClickType.THROW : clickType;
-        if (clickType != ClickType.THROW || this.minecraft.player.canDropItems()) {
-            this.onMouseClickAction(slot, clickType);
-            if (slot == null && selectedTab.getType() != CreativeModeTab.Type.INVENTORY && clickType != ClickType.QUICK_CRAFT) {
+        boolean quickKey = containerInput == ContainerInput.QUICK_MOVE;
+        containerInput = slotId == -999 && containerInput == ContainerInput.PICKUP ? ContainerInput.THROW : containerInput;
+        if (containerInput != ContainerInput.THROW || this.minecraft.player.canDropItems()) {
+            this.onMouseClickAction(slot, containerInput);
+            if (slot == null && selectedTab.getType() != CreativeModeTab.Type.INVENTORY && containerInput != ContainerInput.QUICK_CRAFT) {
                 if (!this.menu.getCarried().isEmpty() && this.hasClickedOutside) {
                     if (!this.minecraft.player.canDropItems()) {
                         return;
@@ -229,13 +227,13 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                 } else if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
                     if (slot == this.destroyItemSlot) {
                         this.menu.setCarried(ItemStack.EMPTY);
-                    } else if (clickType == ClickType.THROW && slot != null && slot.hasItem()) {
+                    } else if (containerInput == ContainerInput.THROW && slot != null && slot.hasItem()) {
                         ItemStack toDrop = slot.remove(buttonNum == 0 ? 1 : slot.getItem().getMaxStackSize());
                         ItemStack afterDrop = slot.getItem();
                         this.minecraft.player.drop(toDrop, true);
                         this.minecraft.gameMode.handleCreativeModeItemDrop(toDrop);
                         this.minecraft.gameMode.handleCreativeModeItemAdd(afterDrop, ((CreativeModeInventoryScreen.SlotWrapper)slot).target.index);
-                    } else if (clickType == ClickType.THROW && slotId == -999 && !this.menu.getCarried().isEmpty()) {
+                    } else if (containerInput == ContainerInput.THROW && slotId == -999 && !this.menu.getCarried().isEmpty()) {
                         this.minecraft.player.drop(this.menu.getCarried(), true);
                         this.minecraft.gameMode.handleCreativeModeItemDrop(this.menu.getCarried());
                         this.menu.setCarried(ItemStack.EMPTY);
@@ -246,15 +244,15 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                             .clicked(
                                 slot == null ? slotId : ((CreativeModeInventoryScreen.SlotWrapper)slot).target.index,
                                 buttonNum,
-                                clickType,
+                                containerInput,
                                 this.minecraft.player
                             );
                         this.minecraft.player.inventoryMenu.broadcastChanges();
                     }
-                } else if (clickType != ClickType.QUICK_CRAFT && slot.container == CONTAINER) {
+                } else if (containerInput != ContainerInput.QUICK_CRAFT && slot.container == CONTAINER) {
                     ItemStack carried = this.menu.getCarried();
                     ItemStack clicked = slot.getItem();
-                    if (clickType == ClickType.SWAP) {
+                    if (containerInput == ContainerInput.SWAP) {
                         if (!clicked.isEmpty()) {
                             this.minecraft.player.getInventory().setItem(buttonNum, clicked.copyWithCount(clicked.getMaxStackSize()));
                             this.minecraft.player.inventoryMenu.broadcastChanges();
@@ -263,7 +261,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                         return;
                     }
 
-                    if (clickType == ClickType.CLONE) {
+                    if (containerInput == ContainerInput.CLONE) {
                         if (this.menu.getCarried().isEmpty() && slot.hasItem()) {
                             ItemStack item = slot.getItem();
                             this.menu.setCarried(item.copyWithCount(item.getMaxStackSize()));
@@ -272,7 +270,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                         return;
                     }
 
-                    if (clickType == ClickType.THROW) {
+                    if (containerInput == ContainerInput.THROW) {
                         if (!clicked.isEmpty()) {
                             ItemStack toDrop = clicked.copyWithCount(buttonNum == 0 ? 1 : clicked.getMaxStackSize());
                             this.minecraft.player.drop(toDrop, true);
@@ -302,13 +300,13 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                     }
                 } else if (this.menu != null) {
                     ItemStack oldItemStack = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
-                    this.menu.clicked(slot == null ? slotId : slot.index, buttonNum, clickType, this.minecraft.player);
+                    this.menu.clicked(slot == null ? slotId : slot.index, buttonNum, containerInput, this.minecraft.player);
                     if (AbstractContainerMenu.getQuickcraftHeader(buttonNum) == 2) {
                         for (int i = 0; i < 9; i++) {
                             this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + i).getItem(), 36 + i);
                         }
                     } else if (slot != null && Inventory.isHotbarSlot(slot.getContainerSlot()) && selectedTab.getType() != CreativeModeTab.Type.INVENTORY) {
-                        if (clickType == ClickType.THROW && !oldItemStack.isEmpty() && !this.menu.getCarried().isEmpty()) {
+                        if (containerInput == ContainerInput.THROW && !oldItemStack.isEmpty() && !this.menu.getCarried().isEmpty()) {
                             int numToDrop = buttonNum == 0 ? 1 : oldItemStack.getCount();
                             ItemStack toDrop = oldItemStack.copyWithCount(numToDrop);
                             oldItemStack.shrink(numToDrop);
@@ -686,8 +684,6 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             && this.isHovering(this.destroyItemSlot.x, this.destroyItemSlot.y, 16, 16, mouseX, mouseY)) {
             graphics.setTooltipForNextFrame(this.font, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
         }
-
-        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override

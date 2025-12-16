@@ -34,7 +34,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     private static final MapCodec<ApplyBonusCount.Formula> FORMULA_CODEC = ExtraCodecs.dispatchOptionalValue(
         "formula", "parameters", FORMULA_TYPE_CODEC, ApplyBonusCount.Formula::getType, ApplyBonusCount.FormulaType::codec
     );
-    public static final MapCodec<ApplyBonusCount> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<ApplyBonusCount> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> commonFields(i)
             .and(i.group(Enchantment.CODEC.fieldOf("enchantment").forGetter(f -> f.enchantment), FORMULA_CODEC.forGetter(f -> f.formula)))
             .apply(i, ApplyBonusCount::new)
@@ -49,8 +49,8 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType<ApplyBonusCount> getType() {
-        return LootItemFunctions.APPLY_BONUS;
+    public MapCodec<ApplyBonusCount> codec() {
+        return MAP_CODEC;
     }
 
     @Override

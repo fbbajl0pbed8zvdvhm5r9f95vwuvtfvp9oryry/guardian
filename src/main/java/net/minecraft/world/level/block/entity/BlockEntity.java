@@ -3,6 +3,7 @@ package net.minecraft.world.level.block.entity;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
@@ -285,6 +286,10 @@ public abstract class BlockEntity implements DebugValueSource {
         implicitComponents.add(DataComponents.BLOCK_STATE);
         final DataComponentMap fullView = PatchedDataComponentMap.fromPatch(prototype, patch);
         this.applyImplicitComponents(new DataComponentGetter() {
+            {
+                Objects.requireNonNull(BlockEntity.this);
+            }
+
             @Override
             public <T> @Nullable T get(final DataComponentType<? extends T> type) {
                 implicitComponents.add(type);

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.options;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.SortedMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -112,6 +113,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     @Environment(EnvType.CLIENT)
     private class LanguageSelectionList extends ObjectSelectionList<LanguageSelectScreen.LanguageSelectionList.Entry> {
         public LanguageSelectionList(final Minecraft minecraft) {
+            Objects.requireNonNull(LanguageSelectScreen.this);
             super(minecraft, LanguageSelectScreen.this.width, LanguageSelectScreen.this.height - 33 - 53, 33, 18);
             String selectedLanguage = LanguageSelectScreen.this.languageManager.getSelected();
             LanguageSelectScreen.this.languageManager.getLanguages().forEach((code, info) -> {
@@ -152,6 +154,8 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             private final Component language;
 
             public Entry(final String code, final LanguageInfo language) {
+                Objects.requireNonNull(LanguageSelectionList.this);
+                super();
                 this.code = code;
                 this.language = language.toComponent();
             }

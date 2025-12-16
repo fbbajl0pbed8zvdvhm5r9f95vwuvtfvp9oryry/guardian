@@ -47,7 +47,8 @@ public class CachedOrthoProjectionMatrixBuffer implements AutoCloseable {
     }
 
     private Matrix4f createProjectionMatrix(final float width, final float height) {
-        return new Matrix4f().setOrtho(0.0F, width, this.invertY ? height : 0.0F, this.invertY ? 0.0F : height, this.zNear, this.zFar);
+        return new Matrix4f()
+            .setOrtho(0.0F, width, this.invertY ? height : 0.0F, this.invertY ? 0.0F : height, this.zNear, this.zFar, RenderSystem.getDevice().isZZeroToOne());
     }
 
     @Override

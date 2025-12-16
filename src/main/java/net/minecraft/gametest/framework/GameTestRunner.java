@@ -7,9 +7,9 @@ import it.unimi.dsi.fastutil.longs.LongArraySet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
@@ -28,7 +28,7 @@ public class GameTestRunner {
     private final List<GameTestInfo> scheduledForRerun = Lists.newArrayList();
     private final GameTestRunner.GameTestBatcher testBatcher;
     private boolean stopped = true;
-    private @Nullable Holder<TestEnvironmentDefinition> currentEnvironment;
+    private TestEnvironmentDefinition.@Nullable Activation<?> currentEnvironment;
     private final GameTestRunner.StructureSpawner existingStructureSpawner;
     private final GameTestRunner.StructureSpawner newStructureSpawner;
     private final boolean haltOnError;
@@ -108,12 +108,15 @@ public class GameTestRunner {
                 testInfosForThisBatch.size()
             );
             this.endCurrentEnvironment();
-            this.currentEnvironment = currentBatch.environment();
-            this.currentEnvironment.value().setup(this.level);
+            this.currentEnvironment = TestEnvironmentDefinition.activate(currentBatch.environment().value(), this.level);
             this.batchListeners.forEach(listener -> listener.testBatchStarting(currentBatch));
             final MultipleTestTracker currentBatchTracker = new MultipleTestTracker();
             testInfosForThisBatch.forEach(currentBatchTracker::addTestToTrack);
             currentBatchTracker.addListener(new GameTestListener() {
+                {
+                    Objects.requireNonNull(GameTestRunner.this);
+                }
+
                 private void testCompleted(final GameTestInfo testInfo) {
                     testInfo.getTestInstanceBlockEntity().removeBarriers();
                     if (currentBatchTracker.isDone()) {
@@ -156,7 +159,7 @@ public class GameTestRunner {
 
     private void endCurrentEnvironment() {
         if (this.currentEnvironment != null) {
-            this.currentEnvironment.value().teardown(this.level);
+            this.currentEnvironment.teardown();
             this.currentEnvironment = null;
         }
     }

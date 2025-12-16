@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.api.EnvType;
@@ -353,7 +354,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     public void tickNonPassenger(final Entity entity) {
         entity.setOldPosAndRot();
         entity.tickCount++;
-        Profiler.get().push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        Profiler.get().push(entity.typeHolder()::getRegisteredName);
         entity.tick();
         Profiler.get().pop();
 
@@ -1178,6 +1179,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     @Environment(EnvType.CLIENT)
     private final class EntityCallbacks implements LevelCallback<Entity> {
+        private EntityCallbacks() {
+            Objects.requireNonNull(ClientLevel.this);
+            super();
+        }
+
         public void onCreated(final Entity entity) {
         }
 

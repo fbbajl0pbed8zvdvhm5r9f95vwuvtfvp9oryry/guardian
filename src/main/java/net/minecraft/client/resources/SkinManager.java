@@ -15,6 +15,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -53,6 +54,10 @@ public class SkinManager {
             .expireAfterAccess(Duration.ofSeconds(15L))
             .build(
                 new CacheLoader<SkinManager.CacheKey, CompletableFuture<Optional<PlayerSkin>>>() {
+                    {
+                        Objects.requireNonNull(SkinManager.this);
+                    }
+
                     public CompletableFuture<Optional<PlayerSkin>> load(final SkinManager.CacheKey key) {
                         return CompletableFuture.<MinecraftProfileTextures>supplyAsync(() -> {
                                 Property packedTextures = key.packedTextures();
@@ -141,9 +146,12 @@ public class SkinManager {
     private class TextureCache {
         private final Path root;
         private final Type type;
-        private final Map<String, CompletableFuture<ClientAsset.Texture>> textures = new Object2ObjectOpenHashMap<>();
+        private final Map<String, CompletableFuture<ClientAsset.Texture>> textures;
 
         private TextureCache(final Path root, final Type type) {
+            Objects.requireNonNull(SkinManager.this);
+            super();
+            this.textures = new Object2ObjectOpenHashMap<>();
             this.root = root;
             this.type = type;
         }

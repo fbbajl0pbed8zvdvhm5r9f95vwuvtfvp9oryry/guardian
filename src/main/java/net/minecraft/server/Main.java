@@ -206,7 +206,7 @@ public class Main {
             WorldData data = worldStem.worldData();
             boolean recreateRegionFilesValue = options.has(recreateRegionFiles);
             if (options.has(forceUpgrade) || recreateRegionFilesValue) {
-                forceUpgrade(access, data, DataFixers.getDataFixer(), options.has(eraseCache), () -> true, registryHolder, recreateRegionFilesValue);
+                forceUpgrade(access, DataFixers.getDataFixer(), options.has(eraseCache), () -> true, registryHolder, recreateRegionFilesValue);
             }
 
             access.saveDataTag(registryHolder, data);
@@ -301,7 +301,6 @@ public class Main {
 
     private static void forceUpgrade(
         final LevelStorageSource.LevelStorageAccess storageSource,
-        final WorldData worldData,
         final DataFixer fixerUpper,
         final boolean eraseCache,
         final BooleanSupplier isRunning,
@@ -310,7 +309,7 @@ public class Main {
     ) {
         LOGGER.info("Forcing world upgrade!");
 
-        try (WorldUpgrader upgrader = new WorldUpgrader(storageSource, fixerUpper, worldData, registryAccess, eraseCache, recreateRegionFiles)) {
+        try (WorldUpgrader upgrader = new WorldUpgrader(storageSource, fixerUpper, registryAccess, eraseCache, recreateRegionFiles)) {
             Component lastStatus = null;
 
             while (!upgrader.isFinished()) {
@@ -331,7 +330,7 @@ public class Main {
                 } else {
                     try {
                         Thread.sleep(1000L);
-                    } catch (InterruptedException var13) {
+                    } catch (InterruptedException var12) {
                     }
                 }
             }

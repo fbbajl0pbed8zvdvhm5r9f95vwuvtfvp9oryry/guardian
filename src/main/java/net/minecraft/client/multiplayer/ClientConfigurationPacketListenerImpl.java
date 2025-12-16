@@ -3,6 +3,7 @@ package net.minecraft.client.multiplayer;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -179,6 +180,10 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
         this.connection.send(ServerboundFinishConfigurationPacket.INSTANCE);
         this.connection
             .setupOutboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(registries), new GameProtocols.Context() {
+                {
+                    Objects.requireNonNull(ClientConfigurationPacketListenerImpl.this);
+                }
+
                 @Override
                 public boolean hasInfiniteMaterials() {
                     return true;
@@ -200,6 +205,10 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     @Override
     protected DialogConnectionAccess createDialogAccess() {
         return new ClientCommonPacketListenerImpl.CommonDialogAccess() {
+            {
+                Objects.requireNonNull(ClientConfigurationPacketListenerImpl.this);
+            }
+
             @Override
             public void runCommand(final String command, final @Nullable Screen activeScreen) {
                 ClientConfigurationPacketListenerImpl.LOGGER.warn("Commands are not supported in configuration phase, trying to run '{}'", command);

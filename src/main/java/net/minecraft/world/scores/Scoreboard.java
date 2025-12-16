@@ -78,6 +78,10 @@ public class Scoreboard {
         final MutableBoolean requiresSync = new MutableBoolean();
         final Score score = playerScore.getOrCreate(objective, newScore -> requiresSync.setTrue());
         return new ScoreAccess() {
+            {
+                Objects.requireNonNull(Scoreboard.this);
+            }
+
             @Override
             public int get() {
                 return score.value();

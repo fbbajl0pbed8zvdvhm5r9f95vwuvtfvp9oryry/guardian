@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.objects.Reference2IntMap.Entry;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 public class StackedContents<T> {
@@ -119,9 +120,12 @@ public class StackedContents<T> {
         private final List<T> items;
         private final int itemCount;
         private final BitSet data;
-        private final IntList path = new IntArrayList();
+        private final IntList path;
 
         public RecipePicker(final List<? extends StackedContents.IngredientInfo<T>> ingredients) {
+            Objects.requireNonNull(StackedContents.this);
+            super();
+            this.path = new IntArrayList();
             this.ingredients = ingredients;
             this.ingredientCount = ingredients.size();
             this.items = StackedContents.this.getUniqueAvailableIngredientItems(ingredients);

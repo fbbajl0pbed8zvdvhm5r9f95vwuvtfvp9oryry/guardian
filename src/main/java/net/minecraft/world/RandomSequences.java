@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.resources.Identifier;
@@ -97,6 +98,8 @@ public class RandomSequences extends SavedData {
         private final RandomSource random;
 
         private DirtyMarkingRandomSource(final RandomSource random) {
+            Objects.requireNonNull(RandomSequences.this);
+            super();
             this.random = random;
         }
 

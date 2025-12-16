@@ -6,7 +6,9 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -65,15 +67,18 @@ public class StatsScreen extends Screen {
     protected final Screen lastScreen;
     private static final int LIST_WIDTH = 280;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
-    private final TabManager tabManager = new TabManager(x$0 -> {
-        AbstractWidget var10000 = this.addRenderableWidget(x$0);
-    }, x$0 -> this.removeWidget(x$0));
+    private final TabManager tabManager;
     private @Nullable TabNavigationBar tabNavigationBar;
     private final StatsCounter stats;
-    private boolean isLoading = true;
+    private boolean isLoading;
 
     public StatsScreen(final Screen lastScreen, final StatsCounter stats) {
         super(TITLE);
+        StatsScreen var3 = this;
+        Consumer var10003 = x$0 -> var3.addRenderableWidget(x$0);
+        var3 = this;
+        this.tabManager = new TabManager(var10003, x$0 -> var3.removeWidget(x$0));
+        this.isLoading = true;
         this.lastScreen = lastScreen;
         this.stats = stats;
     }
@@ -140,8 +145,7 @@ public class StatsScreen extends Screen {
     @Override
     protected void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.setWidth(this.width);
-            this.tabNavigationBar.arrangeElements();
+            this.tabNavigationBar.updateWidth(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabNavigationBar.getTabs().forEach(tab -> tab.visitChildren(child -> child.setHeight(tabArea.height())));
@@ -182,6 +186,7 @@ public class StatsScreen extends Screen {
     @Environment(EnvType.CLIENT)
     private class GeneralStatisticsList extends ObjectSelectionList<StatsScreen.GeneralStatisticsList.Entry> {
         public GeneralStatisticsList(final Minecraft minecraft) {
+            Objects.requireNonNull(StatsScreen.this);
             super(minecraft, StatsScreen.this.width, StatsScreen.this.layout.getContentHeight(), 33, 14);
             ObjectArrayList<Stat<Identifier>> stats = new ObjectArrayList<>(Stats.CUSTOM.iterator());
             stats.sort(Comparator.comparing(k -> I18n.get(StatsScreen.getTranslationKey((Stat<Identifier>)k))));
@@ -210,6 +215,8 @@ public class StatsScreen extends Screen {
             private final Component statDisplay;
 
             private Entry(final Stat<Identifier> stat) {
+                Objects.requireNonNull(GeneralStatisticsList.this);
+                super();
                 this.stat = stat;
                 this.statDisplay = Component.translatable(StatsScreen.getTranslationKey(stat));
             }
@@ -247,12 +254,14 @@ public class StatsScreen extends Screen {
         private static final int SORT_UP = 1;
         protected final List<StatType<Block>> blockColumns;
         protected final List<StatType<Item>> itemColumns;
-        protected final Comparator<StatsScreen.ItemStatisticsList.ItemRow> itemStatSorter = new StatsScreen.ItemStatisticsList.ItemRowComparator();
+        protected final Comparator<StatsScreen.ItemStatisticsList.ItemRow> itemStatSorter;
         protected @Nullable StatType<?> sortColumn;
         protected int sortOrder;
 
         public ItemStatisticsList(final Minecraft minecraft) {
+            Objects.requireNonNull(StatsScreen.this);
             super(minecraft, StatsScreen.this.width, StatsScreen.this.layout.getContentHeight(), 33, 22);
+            this.itemStatSorter = new StatsScreen.ItemStatisticsList.ItemRowComparator();
             this.blockColumns = Lists.newArrayList();
             this.blockColumns.add(Stats.BLOCK_MINED);
             this.itemColumns = Lists.newArrayList(Stats.ITEM_BROKEN, Stats.ITEM_CRAFTED, Stats.ITEM_USED, Stats.ITEM_PICKED_UP, Stats.ITEM_DROPPED);
@@ -379,9 +388,12 @@ public class StatsScreen extends Screen {
             private final StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton itemUsed;
             private final StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton itemPickedUp;
             private final StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton itemDropped;
-            private final List<AbstractWidget> children = new ArrayList<>();
+            private final List<AbstractWidget> children;
 
             private HeaderEntry() {
+                Objects.requireNonNull(ItemStatisticsList.this);
+                super();
+                this.children = new ArrayList<>();
                 this.blockMined = new StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton(0, BLOCK_MINED_SPRITE);
                 this.itemBroken = new StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton(1, ITEM_BROKEN_SPRITE);
                 this.itemCrafted = new StatsScreen.ItemStatisticsList.HeaderEntry.StatSortButton(2, ITEM_CRAFTED_SPRITE);
@@ -453,6 +465,8 @@ public class StatsScreen extends Screen {
             private final StatsScreen.ItemStatisticsList.ItemRow.ItemRowWidget itemRowWidget;
 
             private ItemRow(final Item item) {
+                Objects.requireNonNull(ItemStatisticsList.this);
+                super();
                 this.item = item;
                 this.itemRowWidget = new StatsScreen.ItemStatisticsList.ItemRow.ItemRowWidget(item.getDefaultInstance());
             }
@@ -510,6 +524,7 @@ public class StatsScreen extends Screen {
             @Environment(EnvType.CLIENT)
             private class ItemRowWidget extends ItemDisplayWidget {
                 private ItemRowWidget(final ItemStack itemStack) {
+                    Objects.requireNonNull(ItemRow.this);
                     super(ItemStatisticsList.this.minecraft, 1, 1, 18, 18, itemStack.getHoverName(), itemStack, false, true);
                 }
 
@@ -528,6 +543,11 @@ public class StatsScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         private class ItemRowComparator implements Comparator<StatsScreen.ItemStatisticsList.ItemRow> {
+            private ItemRowComparator() {
+                Objects.requireNonNull(ItemStatisticsList.this);
+                super();
+            }
+
             public int compare(final StatsScreen.ItemStatisticsList.ItemRow one, final StatsScreen.ItemStatisticsList.ItemRow two) {
                 Item item1 = one.getItem();
                 Item item2 = two.getItem();
@@ -556,6 +576,7 @@ public class StatsScreen extends Screen {
     @Environment(EnvType.CLIENT)
     private class MobsStatisticsList extends ObjectSelectionList<StatsScreen.MobsStatisticsList.MobRow> {
         public MobsStatisticsList(final Minecraft minecraft) {
+            Objects.requireNonNull(StatsScreen.this);
             super(minecraft, StatsScreen.this.width, StatsScreen.this.layout.getContentHeight(), 33, 9 * 4);
 
             for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
@@ -589,6 +610,8 @@ public class StatsScreen extends Screen {
             private final boolean wasKilledBy;
 
             public MobRow(final EntityType<?> type) {
+                Objects.requireNonNull(MobsStatisticsList.this);
+                super();
                 this.mobName = type.getDescription();
                 int kills = StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(type));
                 if (kills == 0) {
@@ -632,6 +655,7 @@ public class StatsScreen extends Screen {
         protected final AbstractSelectionList<?> list;
 
         public StatisticsTab(final Component title, final AbstractSelectionList<?> list) {
+            Objects.requireNonNull(StatsScreen.this);
             super(title);
             this.layout.addChild(list, 1, 1);
             this.list = list;

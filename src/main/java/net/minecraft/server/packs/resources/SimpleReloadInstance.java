@@ -97,6 +97,10 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         final PreparableReloadListener listener, final CompletableFuture<?> previousBarrier, final Executor mainThreadExecutor
     ) {
         return new PreparableReloadListener.PreparationBarrier() {
+            {
+                Objects.requireNonNull(SimpleReloadInstance.this);
+            }
+
             @Override
             public <T> CompletableFuture<T> wait(final T t) {
                 mainThreadExecutor.execute(() -> {

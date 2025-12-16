@@ -16,6 +16,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -245,6 +246,10 @@ public abstract class PlayerList {
 
     public void addWorldborderListener(final ServerLevel level) {
         level.getWorldBorder().addListener(new BorderChangeListener() {
+            {
+                Objects.requireNonNull(PlayerList.this);
+            }
+
             @Override
             public void onSetSize(final WorldBorder border, final double newSize) {
                 PlayerList.this.broadcastAll(new ClientboundSetBorderSizePacket(border), level.dimension());
@@ -403,7 +408,7 @@ public abstract class PlayerList {
             player.copyRespawnPosition(serverPlayer);
         }
 
-        for (String tag : serverPlayer.getTags()) {
+        for (String tag : serverPlayer.entityTags()) {
             player.addTag(tag);
         }
 

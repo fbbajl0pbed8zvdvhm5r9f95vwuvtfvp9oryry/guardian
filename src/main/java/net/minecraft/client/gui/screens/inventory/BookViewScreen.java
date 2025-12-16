@@ -235,8 +235,15 @@ public class BookViewScreen extends Screen {
 
         LocalPlayer player = Objects.requireNonNull(this.minecraft.player, "Player not available");
         switch (event) {
-            case ClickEvent.ChangePage(int page):
-                this.forcePage(page - 1);
+            case ClickEvent.ChangePage(int var15):
+                int var12 = var15;
+                if (true) {
+                    int page = var12;
+                    this.forcePage(page - 1);
+                    break;
+                }
+
+                byte var4 = 1;
                 break;
             case ClickEvent.RunCommand(String command):
                 this.closeContainerOnServer();

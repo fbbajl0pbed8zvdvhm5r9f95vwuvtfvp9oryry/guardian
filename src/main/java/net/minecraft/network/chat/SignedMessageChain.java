@@ -2,6 +2,7 @@ package net.minecraft.network.chat;
 
 import com.mojang.logging.LogUtils;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.minecraft.util.SignatureValidator;
@@ -34,6 +35,10 @@ public class SignedMessageChain {
     public SignedMessageChain.Decoder decoder(final ProfilePublicKey profilePublicKey) {
         final SignatureValidator signatureValidator = profilePublicKey.createSignatureValidator();
         return new SignedMessageChain.Decoder() {
+            {
+                Objects.requireNonNull(SignedMessageChain.this);
+            }
+
             @Override
             public PlayerChatMessage unpack(final @Nullable MessageSignature signature, final SignedMessageBody body) throws SignedMessageChain.DecodeException {
                 if (signature == null) {

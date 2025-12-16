@@ -51,7 +51,17 @@ public class LevelLoadTracker implements LevelLoadListener {
     }
 
     public boolean isLevelReady() {
-        return this.clientState instanceof LevelLoadTracker.ClientLevelReady(long readyAt) && Util.getMillis() >= readyAt + this.closeDelayMs;
+        if (this.clientState instanceof LevelLoadTracker.ClientLevelReady(long var10)) {
+            long var5 = var10;
+            if (true) {
+                long readyAt = var5;
+                if (Util.getMillis() >= readyAt + this.closeDelayMs) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public void loadingPacketsReceived() {

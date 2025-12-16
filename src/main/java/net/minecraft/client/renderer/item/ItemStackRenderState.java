@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -145,16 +146,26 @@ public class ItemStackRenderState {
     public class LayerRenderState {
         private static final Vector3fc[] NO_EXTENTS = new Vector3fc[0];
         public static final Supplier<Vector3fc[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
-        private final List<BakedQuad> quads = new ArrayList<>();
+        private final List<BakedQuad> quads;
         private boolean usesBlockLight;
         private @Nullable TextureAtlasSprite particleIcon;
-        private ItemTransform transform = ItemTransform.NO_TRANSFORM;
+        private ItemTransform transform;
         private @Nullable RenderType renderType;
-        private ItemStackRenderState.FoilType foilType = ItemStackRenderState.FoilType.NONE;
-        private int[] tintLayers = new int[0];
+        private ItemStackRenderState.FoilType foilType;
+        private int[] tintLayers;
         private @Nullable SpecialModelRenderer<Object> specialRenderer;
         private @Nullable Object argumentForSpecialRendering;
-        private Supplier<Vector3fc[]> extents = NO_EXTENTS_SUPPLIER;
+        private Supplier<Vector3fc[]> extents;
+
+        public LayerRenderState() {
+            Objects.requireNonNull(ItemStackRenderState.this);
+            super();
+            this.quads = new ArrayList<>();
+            this.transform = ItemTransform.NO_TRANSFORM;
+            this.foilType = ItemStackRenderState.FoilType.NONE;
+            this.tintLayers = new int[0];
+            this.extents = NO_EXTENTS_SUPPLIER;
+        }
 
         public void clear() {
             this.quads.clear();

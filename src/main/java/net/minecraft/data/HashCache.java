@@ -115,6 +115,10 @@ public class HashCache {
         final MutableInt found = new MutableInt();
         final MutableInt removed = new MutableInt();
         Files.walkFileTree(this.rootDir, new SimpleFileVisitor<Path>() {
+            {
+                Objects.requireNonNull(HashCache.this);
+            }
+
             public FileVisitResult visitFile(final Path file, final BasicFileAttributes attrs) {
                 if (HashCache.this.cachePaths.contains(file)) {
                     return FileVisitResult.CONTINUE;

@@ -99,7 +99,7 @@ public final class RenderSetup {
             result.put(
                 "Sampler2",
                 new RenderSetup.TextureAndSampler(
-                    Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
+                    Minecraft.getInstance().gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
                 )
             );
         }

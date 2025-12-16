@@ -4,6 +4,7 @@ import com.mojang.text2speech.Narrator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
 import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
+import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -53,8 +55,8 @@ public class AccessibilityOnboardingScreen extends Screen {
         LinearLayout content = this.layout.addToContents(LinearLayout.vertical());
         content.defaultCellSetting().alignHorizontallyCenter().padding(4);
         content.addChild(FocusableTextWidget.builder(this.title, this.font).maxWidth(374).build(), w -> w.padding(8));
-        if (this.options.narrator().createButton(this.options) instanceof CycleButton cycleButton) {
-            this.narratorButton = cycleButton;
+        if (this.options.narrator().createButton(this.options) instanceof CycleButton<?> cycleButton) {
+            this.narratorButton = (CycleButton<NarratorStatus>)cycleButton;
             this.narratorButton.active = this.narratorAvailable;
             content.addChild(this.narratorButton);
         }
@@ -66,6 +68,9 @@ public class AccessibilityOnboardingScreen extends Screen {
             CommonButtons.language(
                 150, button -> this.closeAndSetScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())), false
             )
+        );
+        content.addChild(
+            Button.builder(Component.translatable("options.sounds"), button -> this.closeAndSetScreen(new SoundOptionsScreen(this, this.options))).build()
         );
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_CONTINUE, button -> this.onClose()).build());
         this.layout.visitWidgets(this::addRenderableWidget);

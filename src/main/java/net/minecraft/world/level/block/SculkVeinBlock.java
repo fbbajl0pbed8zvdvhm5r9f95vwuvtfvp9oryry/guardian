@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Collection;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -154,6 +155,7 @@ public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBe
         private final MultifaceSpreader.SpreadType[] spreadTypes;
 
         public SculkVeinSpreaderConfig(final MultifaceSpreader.SpreadType... spreadTypes) {
+            Objects.requireNonNull(SculkVeinBlock.this);
             super(SculkVeinBlock.this);
             this.spreadTypes = spreadTypes;
         }

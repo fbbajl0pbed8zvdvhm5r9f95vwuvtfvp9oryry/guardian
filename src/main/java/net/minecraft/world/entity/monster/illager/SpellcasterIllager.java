@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster.illager;
 
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.function.IntFunction;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -143,6 +144,8 @@ public abstract class SpellcasterIllager extends AbstractIllager {
 
     protected class SpellcasterCastingSpellGoal extends Goal {
         public SpellcasterCastingSpellGoal() {
+            Objects.requireNonNull(SpellcasterIllager.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -175,6 +178,11 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     protected abstract class SpellcasterUseSpellGoal extends Goal {
         protected int attackWarmupDelay;
         protected int nextAttackTickCount;
+
+        protected SpellcasterUseSpellGoal() {
+            Objects.requireNonNull(SpellcasterIllager.this);
+            super();
+        }
 
         @Override
         public boolean canUse() {

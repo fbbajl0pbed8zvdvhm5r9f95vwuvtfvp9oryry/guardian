@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 
 public class SortedArraySet<T> extends AbstractSet<T> {
@@ -188,7 +189,13 @@ public class SortedArraySet<T> extends AbstractSet<T> {
 
     private class ArrayIterator implements Iterator<T> {
         private int index;
-        private int last = -1;
+        private int last;
+
+        private ArrayIterator() {
+            Objects.requireNonNull(SortedArraySet.this);
+            super();
+            this.last = -1;
+        }
 
         @Override
         public boolean hasNext() {

@@ -2,6 +2,7 @@ package net.minecraft.world.entity.animal.camel;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -655,6 +656,7 @@ public class Camel extends AbstractHorse {
 
     private class CamelBodyRotationControl extends BodyRotationControl {
         public CamelBodyRotationControl(final Camel camel) {
+            Objects.requireNonNull(Camel.this);
             super(camel);
         }
 
@@ -668,6 +670,7 @@ public class Camel extends AbstractHorse {
 
     private class CamelLookControl extends LookControl {
         private CamelLookControl() {
+            Objects.requireNonNull(Camel.this);
             super(Camel.this);
         }
 
@@ -681,6 +684,7 @@ public class Camel extends AbstractHorse {
 
     private class CamelMoveControl extends MoveControl {
         public CamelMoveControl() {
+            Objects.requireNonNull(Camel.this);
             super(Camel.this);
         }
 

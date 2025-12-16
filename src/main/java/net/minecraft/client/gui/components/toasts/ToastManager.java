@@ -6,6 +6,7 @@ import java.util.BitSet;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -204,6 +205,8 @@ public class ToastManager {
         protected boolean hasFinishedRendering;
 
         private ToastInstance(final T toast, final int firstSlotIndex, final int occupiedSlotCount) {
+            Objects.requireNonNull(ToastManager.this);
+            super();
             this.toast = toast;
             this.firstSlotIndex = firstSlotIndex;
             this.occupiedSlotCount = occupiedSlotCount;

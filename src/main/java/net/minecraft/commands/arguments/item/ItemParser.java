@@ -74,6 +74,10 @@ public class ItemParser {
         final MutableObject<Holder<Item>> itemResult = new MutableObject<>();
         final DataComponentPatch.Builder componentsBuilder = DataComponentPatch.builder();
         this.parse(reader, new ItemParser.Visitor() {
+            {
+                Objects.requireNonNull(ItemParser.this);
+            }
+
             @Override
             public void visitItem(final Holder<Item> item) {
                 itemResult.setValue(item);
@@ -134,6 +138,8 @@ public class ItemParser {
         private final ItemParser.Visitor visitor;
 
         private State(final StringReader reader, final ItemParser.Visitor visitor) {
+            Objects.requireNonNull(ItemParser.this);
+            super();
             this.reader = reader;
             this.visitor = visitor;
         }

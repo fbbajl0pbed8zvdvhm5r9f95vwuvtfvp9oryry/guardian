@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal.panda;
 import com.mojang.serialization.Codec;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -1035,6 +1036,8 @@ public class Panda extends Animal {
         private int cooldown;
 
         public PandaSitGoal() {
+            Objects.requireNonNull(Panda.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 

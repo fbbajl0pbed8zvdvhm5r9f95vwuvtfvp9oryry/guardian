@@ -169,6 +169,8 @@ public abstract class BaseCommandBlock {
         private boolean closed;
 
         protected CloseableCommandBlockSource(final ServerLevel level) {
+            Objects.requireNonNull(BaseCommandBlock.this);
+            super();
             this.level = level;
         }
 

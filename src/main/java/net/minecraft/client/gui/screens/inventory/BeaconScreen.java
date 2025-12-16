@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -45,10 +46,12 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     private @Nullable Holder<MobEffect> secondary;
 
     public BeaconScreen(final BeaconMenu menu, final Inventory inventory, final Component title) {
-        super(menu, inventory, title);
-        this.imageWidth = 230;
-        this.imageHeight = 219;
+        super(menu, inventory, title, 230, 219);
         menu.addSlotListener(new ContainerListener() {
+            {
+                Objects.requireNonNull(BeaconScreen.this);
+            }
+
             @Override
             public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack itemStack) {
             }
@@ -137,12 +140,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         graphics.renderItem(new ItemStack(Items.IRON_INGOT), xo + 42 + 66, yo + 109);
     }
 
-    @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
-    }
-
     @Environment(EnvType.CLIENT)
     private interface BeaconButton {
         void updateStatus(final int levels);
@@ -151,6 +148,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     @Environment(EnvType.CLIENT)
     private class BeaconCancelButton extends BeaconScreen.BeaconSpriteScreenButton {
         public BeaconCancelButton(final int x, final int y) {
+            Objects.requireNonNull(BeaconScreen.this);
             super(x, y, BeaconScreen.CANCEL_SPRITE, CommonComponents.GUI_CANCEL);
         }
 
@@ -167,6 +165,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     @Environment(EnvType.CLIENT)
     private class BeaconConfirmButton extends BeaconScreen.BeaconSpriteScreenButton {
         public BeaconConfirmButton(final int x, final int y) {
+            Objects.requireNonNull(BeaconScreen.this);
             super(x, y, BeaconScreen.CONFIRM_SPRITE, CommonComponents.GUI_DONE);
         }
 
@@ -192,6 +191,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         private Identifier sprite;
 
         public BeaconPowerButton(final int x, final int y, final Holder<MobEffect> effect, final boolean isPrimary, final int tier) {
+            Objects.requireNonNull(BeaconScreen.this);
             super(x, y);
             this.isPrimary = isPrimary;
             this.tier = tier;
@@ -302,6 +302,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     @Environment(EnvType.CLIENT)
     private class BeaconUpgradePowerButton extends BeaconScreen.BeaconPowerButton {
         public BeaconUpgradePowerButton(final int x, final int y, final Holder<MobEffect> effect) {
+            Objects.requireNonNull(BeaconScreen.this);
             super(x, y, effect, false, 3);
         }
 

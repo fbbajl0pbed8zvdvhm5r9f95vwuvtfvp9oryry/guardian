@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens.reporting;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -128,6 +129,7 @@ public class ChatSelectionScreen extends Screen {
         private ChatSelectionScreen.ChatSelectionList.@Nullable Heading previousHeading;
 
         public ChatSelectionList(final Minecraft minecraft, final int upperMargin) {
+            Objects.requireNonNull(ChatSelectionScreen.this);
             super(minecraft, ChatSelectionScreen.this.width, ChatSelectionScreen.this.height - upperMargin - 80, 40, 16);
         }
 
@@ -232,6 +234,8 @@ public class ChatSelectionScreen extends Screen {
             private final Component text;
 
             public DividerEntry(final Component text) {
+                Objects.requireNonNull(ChatSelectionList.this);
+                super();
                 this.text = text;
             }
 
@@ -306,6 +310,8 @@ public class ChatSelectionScreen extends Screen {
                 final boolean canReport,
                 final boolean playerMessage
             ) {
+                Objects.requireNonNull(ChatSelectionList.this);
+                super();
                 this.chatId = chatId;
                 this.tagIcon = Optionull.map(tag, GuiMessageTag::icon);
                 this.tagHoverText = tag != null && tag.text() != null
@@ -425,6 +431,8 @@ public class ChatSelectionScreen extends Screen {
             private final boolean canReport;
 
             public MessageHeadingEntry(final GameProfile profile, final Component heading, final boolean canReport) {
+                Objects.requireNonNull(ChatSelectionList.this);
+                super();
                 this.heading = heading;
                 this.canReport = canReport;
                 this.skin = ChatSelectionList.this.minecraft.getSkinManager().createLookup(profile, true);

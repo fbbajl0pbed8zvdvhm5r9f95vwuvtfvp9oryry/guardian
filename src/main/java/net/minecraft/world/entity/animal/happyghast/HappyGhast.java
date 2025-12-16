@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.animal.happyghast;
 
 import com.mojang.serialization.Dynamic;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -595,6 +596,7 @@ public class HappyGhast extends Animal {
 
     private class HappyGhastBodyRotationControl extends BodyRotationControl {
         public HappyGhastBodyRotationControl() {
+            Objects.requireNonNull(HappyGhast.this);
             super(HappyGhast.this);
         }
 
@@ -611,6 +613,7 @@ public class HappyGhast extends Animal {
 
     private class HappyGhastFloatGoal extends FloatGoal {
         public HappyGhastFloatGoal() {
+            Objects.requireNonNull(HappyGhast.this);
             super(HappyGhast.this);
         }
 
@@ -622,6 +625,7 @@ public class HappyGhast extends Animal {
 
     private class HappyGhastLookControl extends LookControl {
         private HappyGhastLookControl() {
+            Objects.requireNonNull(HappyGhast.this);
             super(HappyGhast.this);
         }
 

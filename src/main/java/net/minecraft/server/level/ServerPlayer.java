@@ -16,6 +16,7 @@ import java.net.InetSocketAddress;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -270,19 +271,29 @@ public class ServerPlayer extends Player {
     private CompoundTag shoulderEntityLeft = new CompoundTag();
     private CompoundTag shoulderEntityRight = new CompoundTag();
     private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
-        private final LoadingCache<TypedDataComponent<?>, Integer> cache = CacheBuilder.newBuilder()
-            .maximumSize(256L)
-            .build(
-                new CacheLoader<TypedDataComponent<?>, Integer>() {
-                    private final DynamicOps<HashCode> registryHashOps = ServerPlayer.this.registryAccess().createSerializationContext(HashOps.CRC32C_INSTANCE);
+        private final LoadingCache<TypedDataComponent<?>, Integer> cache;
 
-                    public Integer load(final TypedDataComponent<?> component) {
-                        return component.encodeValue(this.registryHashOps)
-                            .getOrThrow(msg -> new IllegalArgumentException("Failed to hash " + component + ": " + msg))
-                            .asInt();
+        {
+            Objects.requireNonNull(ServerPlayer.this);
+            this.cache = CacheBuilder.newBuilder()
+                .maximumSize(256L)
+                .build(
+                    new CacheLoader<TypedDataComponent<?>, Integer>() {
+                        private final DynamicOps<HashCode> registryHashOps;
+
+                        {
+                            Objects.requireNonNull(<VAR_NAMELESS_ENCLOSURE>);
+                            this.registryHashOps = ServerPlayer.this.registryAccess().createSerializationContext(HashOps.CRC32C_INSTANCE);
+                        }
+
+                        public Integer load(final TypedDataComponent<?> component) {
+                            return component.encodeValue(this.registryHashOps)
+                                .getOrThrow(msg -> new IllegalArgumentException("Failed to hash " + component + ": " + msg))
+                                .asInt();
+                        }
                     }
-                }
-            );
+                );
+        }
 
         @Override
         public void sendInitialData(final AbstractContainerMenu container, final List<ItemStack> slotItems, final ItemStack carriedItem, final int[] dataSlots) {
@@ -319,6 +330,10 @@ public class ServerPlayer extends Player {
         }
     };
     private final ContainerListener containerListener = new ContainerListener() {
+        {
+            Objects.requireNonNull(ServerPlayer.this);
+        }
+
         @Override
         public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack changedItem) {
             Slot slot = container.getSlot(slotIndex);
@@ -336,6 +351,10 @@ public class ServerPlayer extends Player {
     private @Nullable RemoteChatSession chatSession;
     public final @Nullable Object object;
     private final CommandSource commandSource = new CommandSource() {
+        {
+            Objects.requireNonNull(ServerPlayer.this);
+        }
+
         @Override
         public boolean acceptsSuccess() {
             return ServerPlayer.this.level().getGameRules().get(GameRules.SEND_COMMAND_FEEDBACK);
@@ -1292,7 +1311,7 @@ public class ServerPlayer extends Player {
         super.onExplosionHit(explosionCausedBy);
         this.currentImpulseImpactPos = this.position();
         this.currentExplosionCause = explosionCausedBy;
-        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.getType() == EntityType.WIND_CHARGE);
+        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.is(EntityType.WIND_CHARGE));
     }
 
     @Override

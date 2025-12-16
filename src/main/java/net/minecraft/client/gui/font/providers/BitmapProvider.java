@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
@@ -204,6 +205,10 @@ public class BitmapProvider implements GlyphProvider {
             return stitcher.stitch(
                 this.info(),
                 new GlyphBitmap() {
+                    {
+                        Objects.requireNonNull(Glyph.this);
+                    }
+
                     @Override
                     public float getOversample() {
                         return 1.0F / Glyph.this.scale;

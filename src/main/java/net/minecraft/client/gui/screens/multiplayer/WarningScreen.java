@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.multiplayer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
@@ -52,9 +51,8 @@ public abstract class WarningScreen extends Screen {
         }
 
         footer.addChild(this.addFooterButtons());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        WarningScreen var3 = this;
+        this.layout.visitWidgets(x$0 -> var3.addRenderableWidget(x$0));
         this.repositionElements();
     }
 

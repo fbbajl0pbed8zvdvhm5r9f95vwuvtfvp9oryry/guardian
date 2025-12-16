@@ -17,6 +17,7 @@ import it.unimi.dsi.fastutil.longs.Long2ByteMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -194,11 +195,13 @@ public abstract class DistanceManager {
     }
 
     private class FixedPlayerDistanceChunkTracker extends ChunkTracker {
-        protected final Long2ByteMap chunks = new Long2ByteOpenHashMap();
+        protected final Long2ByteMap chunks;
         protected final int maxDistance;
 
         protected FixedPlayerDistanceChunkTracker(final int maxDistance) {
+            Objects.requireNonNull(DistanceManager.this);
             super(maxDistance + 2, 16, 256);
+            this.chunks = new Long2ByteOpenHashMap();
             this.maxDistance = maxDistance;
             this.chunks.defaultReturnValue((byte)(maxDistance + 2));
         }
@@ -240,11 +243,14 @@ public abstract class DistanceManager {
 
     private class PlayerTicketTracker extends DistanceManager.FixedPlayerDistanceChunkTracker {
         private int viewDistance;
-        private final Long2IntMap queueLevels = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
-        private final LongSet toUpdate = new LongOpenHashSet();
+        private final Long2IntMap queueLevels;
+        private final LongSet toUpdate;
 
         protected PlayerTicketTracker(final int maxDistance) {
+            Objects.requireNonNull(DistanceManager.this);
             super(maxDistance);
+            this.queueLevels = Long2IntMaps.synchronize(new Long2IntOpenHashMap());
+            this.toUpdate = new LongOpenHashSet();
             this.viewDistance = 0;
             this.queueLevels.defaultReturnValue(maxDistance + 2);
         }

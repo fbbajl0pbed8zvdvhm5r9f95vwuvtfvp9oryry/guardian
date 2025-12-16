@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
@@ -151,6 +152,10 @@ public class ChatComponent {
 
                 int count = this.forEachLine(alphaCalculator, new ChatComponent.LineConsumer() {
                     boolean hoveredOverCurrentMessage;
+
+                    {
+                        Objects.requireNonNull(ChatComponent.this);
+                    }
 
                     @Override
                     public void accept(final GuiMessage.Line line, final int lineIndex, final float alpha) {

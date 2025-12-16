@@ -201,7 +201,7 @@ public class LootContext {
         }
     }
 
-    public record VisitedEntry<T>(LootDataType<T> type, T value) {
+    public record VisitedEntry<T extends Validatable>(LootDataType<T> type, T value) {
     }
 }
 

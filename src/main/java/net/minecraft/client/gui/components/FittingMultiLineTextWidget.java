@@ -10,12 +10,10 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
-    private final Font font;
     private final MultiLineTextWidget multilineWidget;
 
     public FittingMultiLineTextWidget(final int x, final int y, final int width, final int height, final Component message, final Font font) {
-        super(x, y, width, height, message);
-        this.font = font;
+        super(x, y, width, height, message, AbstractScrollArea.defaultSettings(9));
         this.multilineWidget = new MultiLineTextWidget(message, font).setMaxWidth(this.getWidth() - this.totalInnerPadding());
     }
 
@@ -37,17 +35,12 @@ public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
     }
 
     @Override
-    protected double scrollRate() {
-        return 9.0;
-    }
-
-    @Override
     protected void renderBackground(final GuiGraphics graphics) {
         super.renderBackground(graphics);
     }
 
     public boolean showingScrollBar() {
-        return super.scrollbarVisible();
+        return super.scrollable();
     }
 
     @Override

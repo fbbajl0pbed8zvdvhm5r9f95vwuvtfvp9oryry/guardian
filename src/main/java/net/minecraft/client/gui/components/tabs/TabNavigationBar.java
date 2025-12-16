@@ -60,8 +60,9 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements N
         return new TabNavigationBar.Builder(tabManager, width);
     }
 
-    public void setWidth(final int width) {
+    public void updateWidth(final int width) {
         this.width = width;
+        this.arrangeElements();
     }
 
     @Override

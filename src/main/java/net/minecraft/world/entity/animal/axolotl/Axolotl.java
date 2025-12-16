@@ -6,6 +6,7 @@ import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
@@ -38,7 +39,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -361,8 +361,8 @@ public class Axolotl extends Animal implements Bucketable {
     public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         float currentHealth = this.getHealth();
         if (!this.isNoAi()
-            && this.level().random.nextInt(3) == 0
-            && (this.level().random.nextInt(3) < damage || currentHealth / this.getMaxHealth() < 0.5F)
+            && this.random.nextInt(3) == 0
+            && (this.random.nextInt(3) < damage || currentHealth / this.getMaxHealth() < 0.5F)
             && damage < currentHealth
             && this.isInWater()
             && (source.getEntity() != null || source.getDirectEntity() != null)
@@ -430,14 +430,10 @@ public class Axolotl extends Animal implements Bucketable {
     public static void onStopAttacking(final ServerLevel level, final Axolotl body, final LivingEntity target) {
         if (target.isDeadOrDying()) {
             DamageSource lastDamageSource = target.getLastDamageSource();
-            if (lastDamageSource != null) {
-                Entity entity = lastDamageSource.getEntity();
-                if (entity != null && entity.getType() == EntityType.PLAYER) {
-                    Player player = (Player)entity;
-                    List<Player> playersInRange = level.getEntitiesOfClass(Player.class, body.getBoundingBox().inflate(20.0));
-                    if (playersInRange.contains(player)) {
-                        body.applySupportingEffects(player);
-                    }
+            if (lastDamageSource != null && lastDamageSource.getEntity() instanceof Player player) {
+                List<Player> playersInRange = level.getEntitiesOfClass(Player.class, body.getBoundingBox().inflate(20.0));
+                if (playersInRange.contains(player)) {
+                    body.applySupportingEffects(player);
                 }
             }
         }
@@ -557,6 +553,7 @@ public class Axolotl extends Animal implements Bucketable {
 
     private class AxolotlLookControl extends SmoothSwimmingLookControl {
         public AxolotlLookControl(final Axolotl axolotl, final int maxYRotFromCenter) {
+            Objects.requireNonNull(Axolotl.this);
             super(axolotl, maxYRotFromCenter);
         }
 

@@ -12,13 +12,13 @@ import com.mojang.realmsclient.util.RealmsTextureManager;
 import com.mojang.realmsclient.util.TextRenderingUtils;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -104,9 +104,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         bottomButtons.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).width(100).build());
         this.publisherButton = bottomButtons.addChild(Button.builder(PUBLISHER_BUTTON_NAME, button -> this.onPublish()).width(100).build());
         this.updateButtonStates();
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsSelectWorldTemplateScreen var3 = this;
+        this.layout.visitWidgets(x$0 -> var3.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -155,6 +154,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
     private void fetchTemplatesAsync(final WorldTemplatePaginatedList startPage) {
         (new Thread("realms-template-fetcher") {
+                {
+                    Objects.requireNonNull(RealmsSelectWorldTemplateScreen.this);
+                }
+
                 @Override
                 public void run() {
                     WorldTemplatePaginatedList page = startPage;
@@ -258,6 +261,8 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         private @Nullable ImageButton trailerButton;
 
         public Entry(final WorldTemplate template) {
+            Objects.requireNonNull(RealmsSelectWorldTemplateScreen.this);
+            super();
             this.template = template;
             if (!template.link().isBlank()) {
                 this.websiteButton = new ImageButton(
@@ -355,6 +360,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         public WorldTemplateList(final Iterable<WorldTemplate> templates) {
+            Objects.requireNonNull(RealmsSelectWorldTemplateScreen.this);
             super(
                 Minecraft.getInstance(),
                 RealmsSelectWorldTemplateScreen.this.width,

@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -19,6 +20,10 @@ public class EvokerRenderer<T extends SpellcasterIllager> extends IllagerRendere
         super(context, new IllagerModel<>(context.bakeLayer(ModelLayers.EVOKER)), 0.5F);
         this.addLayer(
             new ItemInHandLayer<EvokerRenderState, IllagerModel<EvokerRenderState>>(this) {
+                {
+                    Objects.requireNonNull(EvokerRenderer.this);
+                }
+
                 public void submit(
                     final PoseStack poseStack,
                     final SubmitNodeCollector submitNodeCollector,

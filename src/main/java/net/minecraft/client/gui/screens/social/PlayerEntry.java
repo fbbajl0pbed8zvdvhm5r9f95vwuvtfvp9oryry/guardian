@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
@@ -117,6 +118,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 ),
                 Component.translatable("gui.socialInteractions.report")
             ) {
+                {
+                    Objects.requireNonNull(PlayerEntry.this);
+                }
+
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
@@ -129,6 +134,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 socialManager.hidePlayer(id);
                 this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", playerName));
             }, Component.translatable("gui.socialInteractions.hide")) {
+                {
+                    Objects.requireNonNull(PlayerEntry.this);
+                }
+
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
@@ -140,6 +149,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 socialManager.showPlayer(id);
                 this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", playerName));
             }, Component.translatable("gui.socialInteractions.show")) {
+                {
+                    Objects.requireNonNull(PlayerEntry.this);
+                }
+
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());

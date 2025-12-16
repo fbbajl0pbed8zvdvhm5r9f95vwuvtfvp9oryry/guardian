@@ -115,6 +115,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void onPacketError(final Packet packet, final Exception cause) {
         LOGGER.error("Failed to handle packet {}, disconnecting", packet, cause);
+        ClientCommonPacketListener.super.onPacketError(packet, cause);
         Optional<Path> report = this.storeDisconnectionReport(packet, cause);
         Optional<URI> bugReportLink = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
         this.connection.disconnect(new DisconnectionDetails(Component.translatable("disconnect.packetError"), report, bugReportLink));
@@ -404,6 +405,11 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
     @Environment(EnvType.CLIENT)
     protected abstract class CommonDialogAccess implements DialogConnectionAccess {
+        protected CommonDialogAccess() {
+            Objects.requireNonNull(ClientCommonPacketListenerImpl.this);
+            super();
+        }
+
         @Override
         public void disconnect(final Component message) {
             ClientCommonPacketListenerImpl.this.connection.disconnect(message);
@@ -442,6 +448,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             final boolean required,
             final @Nullable Component prompt
         ) {
+            Objects.requireNonNull(ClientCommonPacketListenerImpl.this);
             super(
                 result -> {
                     minecraft.setScreen(parentScreen);

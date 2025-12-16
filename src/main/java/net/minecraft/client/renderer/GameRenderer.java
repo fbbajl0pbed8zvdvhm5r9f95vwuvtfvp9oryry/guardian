@@ -9,6 +9,7 @@ import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
@@ -18,6 +19,7 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -56,6 +58,7 @@ import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.state.LevelRenderState;
+import net.minecraft.client.renderer.state.LightmapRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.server.IntegratedServer;
@@ -119,13 +122,17 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     private float spinningEffectSpeed;
     private float fovModifier;
     private float oldFovModifier;
-    private float darkenWorldAmount;
-    private float darkenWorldAmountO;
+    private float bossOverlayWorldDarkening;
+    private float bossOverlayWorldDarkeningO;
     private boolean renderBlockOutline = true;
     private long lastScreenshotAttempt;
     private boolean hasWorldScreenshot;
     private long lastActiveTime = Util.getMillis();
-    private final LightTexture lightTexture;
+    private final Lightmap lightmap = new Lightmap();
+    private final LightmapRenderStateExtractor lightmapRenderStateExtractor;
+    private final LightmapRenderState lightmapRenderState = new LightmapRenderState();
+    private final UiLightmap uiLightmap = new UiLightmap();
+    private boolean useUiLightmap;
     private final OverlayTexture overlayTexture = new OverlayTexture();
     private @Nullable PanoramicScreenshotParameters panoramicScreenshotParameters;
     protected final CubeMap cubeMap = new CubeMap(Identifier.withDefaultNamespace("textures/gui/title/background/panorama"));
@@ -150,7 +157,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     ) {
         this.minecraft = minecraft;
         this.itemInHandRenderer = itemInHandRenderer;
-        this.lightTexture = new LightTexture(this, minecraft);
+        this.lightmapRenderStateExtractor = new LightmapRenderStateExtractor(this, minecraft);
         this.renderBuffers = renderBuffers;
         this.guiRenderState = new GuiRenderState();
         MultiBufferSource.BufferSource bufferSource = renderBuffers.bufferSource();
@@ -185,8 +192,9 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     @Override
     public void close() {
         this.globalSettingsUniform.close();
-        this.lightTexture.close();
+        this.lightmap.close();
         this.overlayTexture.close();
+        this.uiLightmap.close();
         this.resourcePool.close();
         this.guiRenderer.close();
         this.levelProjectionMatrixBuffer.close();
@@ -284,7 +292,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
 
     public void tick() {
         this.tickFov();
-        this.lightTexture.tick();
+        this.lightmapRenderStateExtractor.tick();
         LocalPlayer player = this.minecraft.player;
         if (this.minecraft.getCameraEntity() == null) {
             this.minecraft.setCameraEntity(player);
@@ -302,14 +310,14 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         }
 
         if (this.minecraft.level.tickRateManager().runsNormally()) {
-            this.darkenWorldAmountO = this.darkenWorldAmount;
+            this.bossOverlayWorldDarkeningO = this.bossOverlayWorldDarkening;
             if (this.minecraft.gui.getBossOverlay().shouldDarkenScreen()) {
-                this.darkenWorldAmount += 0.05F;
-                if (this.darkenWorldAmount > 1.0F) {
-                    this.darkenWorldAmount = 1.0F;
+                this.bossOverlayWorldDarkening += 0.05F;
+                if (this.bossOverlayWorldDarkening > 1.0F) {
+                    this.bossOverlayWorldDarkening = 1.0F;
                 }
-            } else if (this.darkenWorldAmount > 0.0F) {
-                this.darkenWorldAmount -= 0.0125F;
+            } else if (this.bossOverlayWorldDarkening > 0.0F) {
+                this.bossOverlayWorldDarkening -= 0.0125F;
             }
 
             this.screenEffectRenderer.tick();
@@ -451,7 +459,11 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     public Matrix4f getProjectionMatrix(final float fov) {
         Matrix4f projection = new Matrix4f();
         return projection.perspective(
-            fov * (float) (Math.PI / 180.0), (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight(), 0.05F, this.getDepthFar()
+            fov * (float) (Math.PI / 180.0),
+            (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight(),
+            0.05F,
+            this.getDepthFar(),
+            RenderSystem.getDevice().isZZeroToOne()
         );
     }
 
@@ -512,7 +524,8 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
             this.fogRenderer.endFrame();
             RenderTarget mainRenderTarget = this.minecraft.getMainRenderTarget();
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mainRenderTarget.getDepthTexture(), 1.0);
-            this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+            this.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+            this.useUiLightmap = true;
             this.guiRenderState.reset();
             profiler.push("guiExtraction");
             GuiGraphics graphics = new GuiGraphics(this.minecraft, this.guiRenderState, xMouse, yMouse);
@@ -579,6 +592,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
             this.guiRenderer.render(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
             this.guiRenderer.incrementFrameNumber();
             profiler.pop();
+            this.useUiLightmap = false;
             graphics.applyCursor(this.minecraft.getWindow());
             this.submitNodeStorage.endFrame();
             this.featureRenderDispatcher.endFrame();
@@ -594,6 +608,10 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
                     .visit(
                         new Font.GlyphVisitor() {
                             private int index;
+
+                            {
+                                Objects.requireNonNull(GameRenderer.this);
+                            }
 
                             @Override
                             public void acceptGlyph(final TextRenderable.Styled glyph) {
@@ -730,7 +748,8 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     public void renderLevel(final DeltaTracker deltaTracker) {
         float deltaPartialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
         LocalPlayer player = this.minecraft.player;
-        this.lightTexture.updateLightTexture(1.0F);
+        this.lightmapRenderStateExtractor.extract(this.lightmapRenderState, 1.0F);
+        this.lightmap.update(this.lightmapRenderState);
         this.pick(deltaPartialTick);
         ProfilerFiller profiler = Profiler.get();
         boolean renderOutline = this.shouldRenderBlockOutline();
@@ -769,7 +788,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
                 this.mainCamera,
                 this.minecraft.options.getEffectiveRenderDistance(),
                 deltaTracker,
-                this.getDarkenWorldAmount(deltaPartialTick),
+                this.getBossOverlayWorldDarkening(deltaPartialTick),
                 this.minecraft.level
             );
         GpuBufferSlice terrainFog = this.fogRenderer.getBuffer(FogRenderer.FogMode.WORLD);
@@ -841,8 +860,8 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         return this.minecraft;
     }
 
-    public float getDarkenWorldAmount(final float a) {
-        return Mth.lerp(a, this.darkenWorldAmountO, this.darkenWorldAmount);
+    public float getBossOverlayWorldDarkening(final float a) {
+        return Mth.lerp(a, this.bossOverlayWorldDarkeningO, this.bossOverlayWorldDarkening);
     }
 
     public float getRenderDistance() {
@@ -853,8 +872,12 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         return this.mainCamera;
     }
 
-    public LightTexture lightTexture() {
-        return this.lightTexture;
+    public GpuTextureView lightmap() {
+        return this.useUiLightmap ? this.uiLightmap.getTextureView() : this.lightmap.getTextureView();
+    }
+
+    public GpuTextureView levelLightmap() {
+        return this.lightmap.getTextureView();
     }
 
     public OverlayTexture overlayTexture() {

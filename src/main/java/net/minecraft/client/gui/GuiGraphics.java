@@ -784,6 +784,21 @@ public class GuiGraphics {
         this.innerBlit(RenderPipelines.GUI_TEXTURED, location, x0, x1, y0, y1, u0, u1, v0, v1, -1);
     }
 
+    public void blit(
+        final GpuTextureView textureView,
+        final GpuSampler sampler,
+        final int x0,
+        final int y0,
+        final int x1,
+        final int y1,
+        final float u0,
+        final float u1,
+        final float v0,
+        final float v1
+    ) {
+        this.submitBlit(RenderPipelines.GUI_TEXTURED, textureView, sampler, x0, y0, x1, y1, u0, u1, v0, v1, -1);
+    }
+
     private void innerBlit(
         final RenderPipeline renderPipeline,
         final Identifier location,
@@ -964,6 +979,21 @@ public class GuiGraphics {
             .collect(Util.toMutableList());
         optionalImage.ifPresent(image -> components.add(components.isEmpty() ? 0 : 1, ClientTooltipComponent.create(image)));
         this.setTooltipForNextFrameInternal(font, components, xo, yo, DefaultTooltipPositioner.INSTANCE, style, false);
+    }
+
+    public void setTooltipForNextFrame(
+        final Font font,
+        final List<FormattedCharSequence> tooltip,
+        final Optional<TooltipComponent> component,
+        final ClientTooltipPositioner positioner,
+        final int xo,
+        final int yo,
+        final boolean replaceExisting,
+        final @Nullable Identifier style
+    ) {
+        List<ClientTooltipComponent> components = tooltip.stream().map(ClientTooltipComponent::create).collect(Collectors.toList());
+        component.ifPresent(tooltipComponent -> components.add(components.isEmpty() ? 0 : 1, ClientTooltipComponent.create(tooltipComponent)));
+        this.setTooltipForNextFrameInternal(font, components, xo, yo, positioner, style, replaceExisting);
     }
 
     public void setTooltipForNextFrame(final Font font, final Component text, final int xo, final int yo) {
@@ -1214,6 +1244,7 @@ public class GuiGraphics {
         final int x1,
         final int y1
     ) {
+        renderState.lightCoords = 0;
         this.guiRenderState
             .submitPicturesInPictureState(
                 new GuiEntityRenderState(renderState, translation, rotation, overrideCameraAngle, x0, y0, x1, y1, scale, this.scissorStack.peek())
@@ -1332,6 +1363,8 @@ public class GuiGraphics {
             final GuiGraphics.HoveredTextEffects hoveredTextEffects,
             final @Nullable Consumer<Style> additonalConsumer
         ) {
+            Objects.requireNonNull(GuiGraphics.this);
+            super();
             this.defaultParameters = initialParameters;
             this.hoveredTextEffects = hoveredTextEffects;
             this.additionalConsumer = additonalConsumer;

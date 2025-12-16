@@ -83,12 +83,52 @@ public class MacroFunction<T extends ExecutionCommandSource<T>> implements Comma
 
     private static String stringify(final Tag tag) {
         return switch (tag) {
-            case FloatTag(float value) -> DECIMAL_FORMAT.format(value);
-            case DoubleTag(double valuex) -> DECIMAL_FORMAT.format(valuex);
-            case ByteTag(byte valuexx) -> String.valueOf(valuexx);
-            case ShortTag(short valuexxx) -> String.valueOf(valuexxx);
-            case LongTag(long valuexxxx) -> String.valueOf(valuexxxx);
-            case StringTag(String valuexxxxx) -> valuexxxxx;
+            case FloatTag(float var41) -> {
+                float var25 = var41;
+                if (true) {
+                    float value = var25;
+                    yield DECIMAL_FORMAT.format(value);
+                }
+
+                byte var45 = 1;
+            }
+            case DoubleTag(double var39) -> {
+                double var26 = var39;
+                if (true) {
+                    double value = var26;
+                    yield DECIMAL_FORMAT.format(value);
+                }
+
+                byte var44 = 2;
+            }
+            case ByteTag(byte var37) -> {
+                byte var27 = var37;
+                if (true) {
+                    byte value = var27;
+                    yield String.valueOf(value);
+                }
+
+                byte var43 = 3;
+            }
+            case ShortTag(short var35) -> {
+                short var28 = var35;
+                if (true) {
+                    short value = var28;
+                    yield String.valueOf(value);
+                }
+
+                byte var42 = 4;
+            }
+            case LongTag(long var33) -> {
+                long var29 = var33;
+                if (true) {
+                    long value = var29;
+                    yield String.valueOf(value);
+                }
+
+                byte var2 = 5;
+            }
+            case StringTag(String value) -> value;
             default -> tag.toString();
         };
     }

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
@@ -52,6 +53,7 @@ public interface RegistryAccess extends HolderLookup.Provider {
     default RegistryAccess.Frozen freeze() {
         class FrozenAccess extends RegistryAccess.ImmutableRegistryAccess implements RegistryAccess.Frozen {
             protected FrozenAccess(final Stream<RegistryAccess.RegistryEntry<?>> entries) {
+                Objects.requireNonNull(RegistryAccess.this);
                 super(entries);
             }
         }

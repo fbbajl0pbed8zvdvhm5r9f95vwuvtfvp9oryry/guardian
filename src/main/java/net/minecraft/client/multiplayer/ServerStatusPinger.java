@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -61,6 +62,10 @@ public class ServerStatusPinger {
                 private boolean success;
                 private boolean receivedPing;
                 private long pingStart;
+
+                {
+                    Objects.requireNonNull(ServerStatusPinger.this);
+                }
 
                 @Override
                 public void handleStatusResponse(final ClientboundStatusResponsePacket packet) {
@@ -157,6 +162,10 @@ public class ServerStatusPinger {
         final InetSocketAddress resolvedAddress, final ServerAddress rawAddress, final ServerData data, final EventLoopGroupHolder eventLoopGroupHolder
     ) {
         new Bootstrap().group(eventLoopGroupHolder.eventLoopGroup()).handler(new ChannelInitializer<Channel>() {
+            {
+                Objects.requireNonNull(ServerStatusPinger.this);
+            }
+
             @Override
             protected void initChannel(final Channel channel) {
                 try {

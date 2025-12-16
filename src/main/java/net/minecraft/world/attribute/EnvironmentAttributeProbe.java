@@ -2,6 +2,7 @@ package net.minecraft.world.attribute;
 
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +47,8 @@ public class EnvironmentAttributeProbe {
         private @Nullable Value newValue;
 
         public ValueProbe(final EnvironmentAttribute<Value> attribute) {
+            Objects.requireNonNull(EnvironmentAttributeProbe.this);
+            super();
             Value value = this.getValueFromLevel(attribute);
             this.lastValue = value;
             this.newValue = value;

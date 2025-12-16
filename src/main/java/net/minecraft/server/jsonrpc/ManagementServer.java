@@ -20,6 +20,7 @@ import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
 import io.netty.handler.ssl.SslContext;
 import java.net.InetSocketAddress;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.server.jsonrpc.internalapi.MinecraftApi;
@@ -76,6 +77,10 @@ public class ManagementServer {
             .channel(NioServerSocketChannel.class)
             .childHandler(
                 new ChannelInitializer<Channel>() {
+                    {
+                        Objects.requireNonNull(ManagementServer.this);
+                    }
+
                     @Override
                     protected void initChannel(final Channel channel) {
                         try {

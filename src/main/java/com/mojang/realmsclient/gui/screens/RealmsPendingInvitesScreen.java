@@ -9,6 +9,7 @@ import com.mojang.realmsclient.gui.RealmsDataFetcher;
 import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -69,9 +70,8 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             }
         }, this.screenExecutor);
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsPendingInvitesScreen var1 = this;
+        this.layout.visitWidgets(x$0 -> var1.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -110,7 +110,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         private static final int SPRITE_SIZE = 21;
         private static final int TEXT_LEFT = 38;
         private final PendingInvite pendingInvite;
-        private final List<AbstractWidget> children = new ArrayList<>();
+        private final List<AbstractWidget> children;
         private final SpriteIconButton acceptButton;
         private final SpriteIconButton rejectButton;
         private final StringWidget realmName;
@@ -118,6 +118,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         private final StringWidget inviteDate;
 
         Entry(final PendingInvite pendingInvite) {
+            Objects.requireNonNull(RealmsPendingInvitesScreen.this);
+            super();
+            this.children = new ArrayList<>();
             this.pendingInvite = pendingInvite;
             int maxTextWidth = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.getRowWidth() - 32 - 32 - 42;
             this.realmName = new StringWidget(Component.literal(pendingInvite.realmName()), RealmsPendingInvitesScreen.this.font).setMaxWidth(maxTextWidth);
@@ -220,6 +223,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         public static final int ITEM_HEIGHT = 36;
 
         public PendingInvitationSelectionList(final Minecraft minecraft) {
+            Objects.requireNonNull(RealmsPendingInvitesScreen.this);
             super(
                 minecraft,
                 RealmsPendingInvitesScreen.this.width,

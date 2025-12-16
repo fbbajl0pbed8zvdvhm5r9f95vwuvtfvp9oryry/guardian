@@ -22,6 +22,10 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
     @Override
     protected void addTags(final HolderLookup.Provider registries) {
         (new BlockItemTagsProvider() {
+            {
+                Objects.requireNonNull(VanillaItemTagsProvider.this);
+            }
+
             @Override
             protected TagAppender<Block, Block> tag(final TagKey<Block> blockTag, final TagKey<Item> itemTag) {
                 return new VanillaItemTagsProvider.BlockToItemConverter(VanillaItemTagsProvider.this.tag(itemTag));

@@ -8,6 +8,7 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.datafixers.util.Either;
 import java.time.Duration;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.util.StringUtil;
@@ -30,6 +31,10 @@ public interface ProfileResolver {
                 .expireAfterAccess(Duration.ofMinutes(10L))
                 .maximumSize(256L)
                 .build(new CacheLoader<UUID, Optional<GameProfile>>() {
+                    {
+                        Objects.requireNonNull(Cached.this);
+                    }
+
                     public Optional<GameProfile> load(final UUID profileId) {
                         ProfileResult result = sessionService.fetchProfile(profileId, true);
                         return Optional.ofNullable(result).map(ProfileResult::profile);
@@ -39,6 +44,10 @@ public interface ProfileResolver {
                 .expireAfterAccess(Duration.ofMinutes(10L))
                 .maximumSize(256L)
                 .build(new CacheLoader<String, Optional<GameProfile>>() {
+                    {
+                        Objects.requireNonNull(Cached.this);
+                    }
+
                     public Optional<GameProfile> load(final String name) {
                         return nameToIdCache.get(name).flatMap(nameAndId -> Cached.this.profileCacheById.getUnchecked(nameAndId.id()));
                     }

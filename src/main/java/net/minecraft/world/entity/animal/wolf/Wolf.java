@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.wolf;
 
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -70,7 +71,6 @@ import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -95,10 +95,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     private static final EntityDataAccessor<Holder<WolfSoundVariant>> DATA_SOUND_VARIANT_ID = SynchedEntityData.defineId(
         Wolf.class, EntityDataSerializers.WOLF_SOUND_VARIANT
     );
-    public static final TargetingConditions.Selector PREY_SELECTOR = (target, level) -> {
-        EntityType<?> type = target.getType();
-        return type == EntityType.SHEEP || type == EntityType.RABBIT || type == EntityType.FOX;
-    };
+    public static final TargetingConditions.Selector PREY_SELECTOR = (target, level) -> target.is(EntityType.SHEEP)
+        || target.is(EntityType.RABBIT)
+        || target.is(EntityType.FOX);
     private static final float START_HEALTH = 8.0F;
     private static final float TAME_HEALTH = 40.0F;
     private static final float ARMOR_REPAIR_UNIT = 0.125F;
@@ -456,10 +455,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         Item item = itemStack.getItem();
         if (this.isTame()) {
             if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                this.usePlayerItem(player, hand, itemStack);
-                FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
-                float nutrition = foodProperties != null ? foodProperties.nutrition() : 1.0F;
-                this.heal(2.0F * nutrition);
+                this.feed(player, hand, itemStack, 2.0F, 2.0F);
                 return InteractionResult.SUCCESS;
             }
 
@@ -671,6 +667,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         public WolfAvoidEntityGoal(
             final Wolf wolf, final Class<T> avoidClass, final float maxDist, final double walkSpeedModifier, final double sprintSpeedModifier
         ) {
+            Objects.requireNonNull(Wolf.this);
             super(wolf, avoidClass, maxDist, walkSpeedModifier, sprintSpeedModifier);
             this.wolf = wolf;
         }

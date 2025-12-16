@@ -450,6 +450,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     public void configurePacketHandler(final ChannelPipeline pipeline) {
         pipeline.addLast("hackfix", new ChannelOutboundHandlerAdapter() {
+            {
+                Objects.requireNonNull(Connection.this);
+            }
+
             @Override
             public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) throws Exception {
                 super.write(ctx, msg, promise);

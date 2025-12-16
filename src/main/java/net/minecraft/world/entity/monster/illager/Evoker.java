@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster.illager;
 
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -121,6 +122,11 @@ public class Evoker extends SpellcasterIllager {
     }
 
     private class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+        private EvokerAttackSpellGoal() {
+            Objects.requireNonNull(Evoker.this);
+            super();
+        }
+
         @Override
         protected int getCastingTime() {
             return 40;
@@ -205,6 +211,11 @@ public class Evoker extends SpellcasterIllager {
     }
 
     private class EvokerCastingSpellGoal extends SpellcasterIllager.SpellcasterCastingSpellGoal {
+        private EvokerCastingSpellGoal() {
+            Objects.requireNonNull(Evoker.this);
+            super();
+        }
+
         @Override
         public void tick() {
             if (Evoker.this.getTarget() != null) {
@@ -216,7 +227,13 @@ public class Evoker extends SpellcasterIllager {
     }
 
     private class EvokerSummonSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private final TargetingConditions vexCountTargeting = TargetingConditions.forNonCombat().range(16.0).ignoreLineOfSight().ignoreInvisibilityTesting();
+        private final TargetingConditions vexCountTargeting;
+
+        private EvokerSummonSpellGoal() {
+            Objects.requireNonNull(Evoker.this);
+            super();
+            this.vexCountTargeting = TargetingConditions.forNonCombat().range(16.0).ignoreLineOfSight().ignoreInvisibilityTesting();
+        }
 
         @Override
         public boolean canUse() {
@@ -276,9 +293,13 @@ public class Evoker extends SpellcasterIllager {
     }
 
     public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
-        private final TargetingConditions wololoTargeting = TargetingConditions.forNonCombat()
-            .range(16.0)
-            .selector((target, level) -> ((Sheep)target).getColor() == DyeColor.BLUE);
+        private final TargetingConditions wololoTargeting;
+
+        public EvokerWololoSpellGoal() {
+            Objects.requireNonNull(Evoker.this);
+            super();
+            this.wololoTargeting = TargetingConditions.forNonCombat().range(16.0).selector((target, level) -> ((Sheep)target).getColor() == DyeColor.BLUE);
+        }
 
         @Override
         public boolean canUse() {

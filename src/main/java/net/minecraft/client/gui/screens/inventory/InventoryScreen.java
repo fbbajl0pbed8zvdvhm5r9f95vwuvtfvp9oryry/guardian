@@ -143,7 +143,6 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> renderer = entityRenderDispatcher.getRenderer(entity);
         EntityRenderState renderState = renderer.createRenderState(entity, 1.0F);
-        renderState.lightCoords = 15728880;
         renderState.shadowPieces.clear();
         renderState.outlineColor = 0;
         return renderState;

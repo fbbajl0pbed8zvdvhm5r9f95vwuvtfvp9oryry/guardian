@@ -3,6 +3,7 @@ package net.minecraft.world.entity.monster.warden;
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Dynamic;
 import java.util.Collections;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
@@ -99,12 +100,12 @@ public class Warden extends Monster implements VibrationSystem {
     private int tendrilAnimationO;
     private int heartAnimation;
     private int heartAnimationO;
-    public AnimationState roarAnimationState = new AnimationState();
-    public AnimationState sniffAnimationState = new AnimationState();
-    public AnimationState emergeAnimationState = new AnimationState();
-    public AnimationState diggingAnimationState = new AnimationState();
-    public AnimationState attackAnimationState = new AnimationState();
-    public AnimationState sonicBoomAnimationState = new AnimationState();
+    public final AnimationState roarAnimationState = new AnimationState();
+    public final AnimationState sniffAnimationState = new AnimationState();
+    public final AnimationState emergeAnimationState = new AnimationState();
+    public final AnimationState diggingAnimationState = new AnimationState();
+    public final AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState sonicBoomAnimationState = new AnimationState();
     private final DynamicGameEventListener<VibrationSystem.Listener> dynamicGameEventListener;
     private final VibrationSystem.User vibrationUser;
     private VibrationSystem.Data vibrationData;
@@ -385,8 +386,8 @@ public class Warden extends Monster implements VibrationSystem {
             && this.level() == entity.level()
             && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
             && !this.isAlliedTo(entity)
-            && livingEntity.getType() != EntityType.ARMOR_STAND
-            && livingEntity.getType() != EntityType.WARDEN
+            && !livingEntity.is(EntityType.ARMOR_STAND)
+            && !livingEntity.is(EntityType.WARDEN)
             && !livingEntity.isInvulnerable()
             && !livingEntity.isDeadOrDying()
             && this.level().getWorldBorder().isWithinBounds(livingEntity.getBoundingBox());
@@ -532,10 +533,18 @@ public class Warden extends Monster implements VibrationSystem {
     @Override
     protected PathNavigation createNavigation(final Level level) {
         return new GroundPathNavigation(this, level) {
+            {
+                Objects.requireNonNull(Warden.this);
+            }
+
             @Override
             protected PathFinder createPathFinder(final int maxVisitedNodes) {
                 this.nodeEvaluator = new WalkNodeEvaluator();
                 return new PathFinder(this.nodeEvaluator, maxVisitedNodes) {
+                    {
+                        Objects.requireNonNull(<VAR_NAMELESS_ENCLOSURE>);
+                    }
+
                     @Override
                     protected float distance(final Node from, final Node to) {
                         return from.distanceToXZ(to);
@@ -557,7 +566,13 @@ public class Warden extends Monster implements VibrationSystem {
 
     private class VibrationUser implements VibrationSystem.User {
         private static final int GAME_EVENT_LISTENER_RANGE = 16;
-        private final PositionSource positionSource = new EntityPositionSource(Warden.this, Warden.this.getEyeHeight());
+        private final PositionSource positionSource;
+
+        private VibrationUser() {
+            Objects.requireNonNull(Warden.this);
+            super();
+            this.positionSource = new EntityPositionSource(Warden.this, Warden.this.getEyeHeight());
+        }
 
         @Override
         public int getListenerRadius() {

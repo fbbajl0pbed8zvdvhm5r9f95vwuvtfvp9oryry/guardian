@@ -30,6 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -78,6 +79,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5;
     private static final boolean DEFAULT_IS_BABY = false;
     private static final boolean DEFAULT_CANNOT_HUNT = false;
+    public static final int INVENTORY_SLOT_OFFSET = 300;
+    public static final int INVENTORY_SIZE = 8;
     private final SimpleContainer inventory = new SimpleContainer(8);
     private boolean cannotHunt = false;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES = ImmutableList.of(
@@ -169,6 +172,12 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     protected boolean canAddToInventory(final ItemStack itemStack) {
         return this.inventory.canAddItem(itemStack);
+    }
+
+    @Override
+    public @Nullable SlotAccess getSlot(final int slot) {
+        int inventorySlot = slot - 300;
+        return inventorySlot >= 0 && inventorySlot < this.inventory.getContainerSize() ? this.inventory.getSlot(inventorySlot) : super.getSlot(slot);
     }
 
     @Override
@@ -434,7 +443,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     public boolean startRiding(Entity entityToRide, final boolean force, final boolean sendEventAndTriggers) {
-        if (this.isBaby() && entityToRide.getType() == EntityType.HOGLIN) {
+        if (this.isBaby() && entityToRide.is(EntityType.HOGLIN)) {
             entityToRide = this.getTopPassenger(entityToRide, 3);
         }
 

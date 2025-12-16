@@ -22,6 +22,7 @@ import java.net.SocketAddress;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
@@ -57,6 +58,10 @@ public class ServerConnectionListener {
                         .channel(eventLoopGroupHolder.serverChannelCls())
                         .childHandler(
                             new ChannelInitializer<Channel>() {
+                                {
+                                    Objects.requireNonNull(ServerConnectionListener.this);
+                                }
+
                                 @Override
                                 protected void initChannel(final Channel channel) {
                                     try {
@@ -97,6 +102,10 @@ public class ServerConnectionListener {
                 .channel(EventLoopGroupHolder.local().serverChannelCls())
                 .childHandler(
                     new ChannelInitializer<Channel>() {
+                        {
+                            Objects.requireNonNull(ServerConnectionListener.this);
+                        }
+
                         @Override
                         protected void initChannel(final Channel channel) {
                             Connection connection = new Connection(PacketFlow.SERVERBOUND);

@@ -74,6 +74,10 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     private @Nullable Component name;
     private LockCode lockKey = LockCode.NO_LOCK;
     private final ContainerData dataAccess = new ContainerData() {
+        {
+            Objects.requireNonNull(BeaconBlockEntity.this);
+        }
+
         @Override
         public int get(final int dataId) {
             return switch (dataId) {

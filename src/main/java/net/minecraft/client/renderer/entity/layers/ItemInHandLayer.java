@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
 
 @Environment(EnvType.CLIENT)
-public class ItemInHandLayer<S extends ArmedEntityRenderState, M extends EntityModel<S> & ArmedModel> extends RenderLayer<S, M> {
+public class ItemInHandLayer<S extends ArmedEntityRenderState, M extends EntityModel<S> & ArmedModel<S>> extends RenderLayer<S, M> {
     public ItemInHandLayer(final RenderLayerParent<S, M> renderer) {
         super(renderer);
     }

@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.recipebook.ServerPlaceRecipe;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -176,6 +177,10 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
         final List<Slot> slotsToClear = List.of(this.getSlot(0), this.getSlot(2));
         RecipeHolder<AbstractCookingRecipe> typedRecipe = (RecipeHolder<AbstractCookingRecipe>)recipe;
         return ServerPlaceRecipe.placeRecipe(new ServerPlaceRecipe.CraftingMenuAccess<AbstractCookingRecipe>() {
+            {
+                Objects.requireNonNull(AbstractFurnaceMenu.this);
+            }
+
             @Override
             public void fillCraftSlotsStackedContents(final StackedItemContents stackedContents) {
                 AbstractFurnaceMenu.this.fillCraftSlotsStackedContents(stackedContents);

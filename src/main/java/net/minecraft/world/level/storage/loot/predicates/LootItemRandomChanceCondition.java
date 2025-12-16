@@ -8,13 +8,13 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public record LootItemRandomChanceCondition(NumberProvider chance) implements LootItemCondition {
-    public static final MapCodec<LootItemRandomChanceCondition> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<LootItemRandomChanceCondition> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(NumberProviders.CODEC.fieldOf("chance").forGetter(LootItemRandomChanceCondition::chance)).apply(i, LootItemRandomChanceCondition::new)
     );
 
     @Override
-    public LootItemConditionType getType() {
-        return LootItemConditions.RANDOM_CHANCE;
+    public MapCodec<LootItemRandomChanceCondition> codec() {
+        return MAP_CODEC;
     }
 
     public boolean test(final LootContext context) {

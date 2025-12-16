@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.regex.Matcher;
@@ -414,11 +415,14 @@ public class CommandSuggestions {
         private final List<Suggestion> suggestionList;
         private int offset;
         private int current;
-        private Vec2 lastMouse = Vec2.ZERO;
+        private Vec2 lastMouse;
         private boolean tabCycles;
         private int lastNarratedEntry;
 
         private SuggestionsList(final int x, final int y, final int width, final List<Suggestion> suggestionList, final boolean immediateNarration) {
+            Objects.requireNonNull(CommandSuggestions.this);
+            super();
+            this.lastMouse = Vec2.ZERO;
             int listX = x - (CommandSuggestions.this.input.isBordered() ? 0 : 1);
             int listY = CommandSuggestions.this.anchorToBottom
                 ? y - 3 - Math.min(suggestionList.size(), CommandSuggestions.this.suggestionLineLimit) * 12

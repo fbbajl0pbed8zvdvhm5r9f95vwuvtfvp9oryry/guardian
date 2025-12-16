@@ -4,6 +4,7 @@ import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
@@ -156,6 +157,8 @@ public class ByteBufferBuilder implements AutoCloseable {
         private boolean closed;
 
         private Result(final long offset, final int capacity, final int generation) {
+            Objects.requireNonNull(ByteBufferBuilder.this);
+            super();
             this.offset = offset;
             this.capacity = capacity;
             this.generation = generation;

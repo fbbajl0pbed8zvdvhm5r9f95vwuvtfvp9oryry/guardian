@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -189,7 +190,7 @@ public class ClientChunkCache extends ChunkSource {
     @Environment(EnvType.CLIENT)
     private final class Storage {
         private final AtomicReferenceArray<@Nullable LevelChunk> chunks;
-        private final LongOpenHashSet loadedEmptySections = new LongOpenHashSet();
+        private final LongOpenHashSet loadedEmptySections;
         private final int chunkRadius;
         private final int viewRange;
         private volatile int viewCenterX;
@@ -197,6 +198,9 @@ public class ClientChunkCache extends ChunkSource {
         private int chunkCount;
 
         private Storage(final int chunkRadius) {
+            Objects.requireNonNull(ClientChunkCache.this);
+            super();
+            this.loadedEmptySections = new LongOpenHashSet();
             this.chunkRadius = chunkRadius;
             this.viewRange = chunkRadius * 2 + 1;
             this.chunks = new AtomicReferenceArray<>(this.viewRange * this.viewRange);

@@ -527,6 +527,11 @@ public final class Style {
         class Collector {
             private boolean isNotFirst;
 
+            Collector() {
+                Objects.requireNonNull(Style.this);
+                super();
+            }
+
             private void prependSeparator() {
                 if (this.isNotFirst) {
                     result.append(',');

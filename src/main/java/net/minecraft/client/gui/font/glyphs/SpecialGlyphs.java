@@ -5,6 +5,7 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
+import java.util.Objects;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -51,6 +52,10 @@ public enum SpecialGlyphs implements GlyphInfo {
         return stitcher.stitch(
             this,
             new GlyphBitmap() {
+                {
+                    Objects.requireNonNull(SpecialGlyphs.this);
+                }
+
                 @Override
                 public int getPixelWidth() {
                     return SpecialGlyphs.this.image.getWidth();

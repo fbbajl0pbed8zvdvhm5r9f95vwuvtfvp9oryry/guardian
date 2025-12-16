@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens;
 import com.mojang.logging.LogUtils;
 import io.netty.channel.ChannelFuture;
 import java.net.InetSocketAddress;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
@@ -92,6 +93,10 @@ public class ConnectScreen extends Screen {
     private void connect(final Minecraft minecraft, final ServerAddress hostAndPort, final ServerData server, final @Nullable TransferState transferState) {
         LOGGER.info("Connecting to {}, {}", hostAndPort.getHost(), hostAndPort.getPort());
         Thread thread = new Thread("Server Connector #" + UNIQUE_THREAD_ID.incrementAndGet()) {
+            {
+                Objects.requireNonNull(ConnectScreen.this);
+            }
+
             @Override
             public void run() {
                 InetSocketAddress address = null;

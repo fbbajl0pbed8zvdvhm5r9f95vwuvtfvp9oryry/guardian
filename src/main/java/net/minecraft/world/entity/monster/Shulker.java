@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -429,7 +430,7 @@ public class Shulker extends AbstractGolem implements Enemy {
             this.teleportSomewhere();
         } else if (source.is(DamageTypeTags.IS_PROJECTILE)) {
             Entity directEntity = source.getDirectEntity();
-            if (directEntity != null && directEntity.getType() == EntityType.SHULKER_BULLET) {
+            if (directEntity != null && directEntity.is(EntityType.SHULKER_BULLET)) {
                 this.hitByShulkerBullet();
             }
         }
@@ -447,7 +448,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         if (!this.isClosed() && this.teleportSomewhere()) {
             int shulkerCount = this.level().getEntities(EntityType.SHULKER, oldAabb.inflate(8.0), Entity::isAlive).size();
             float failureChance = (shulkerCount - 1) / 5.0F;
-            if (!(this.level().random.nextFloat() < failureChance)) {
+            if (!(this.level().getRandom().nextFloat() < failureChance)) {
                 Shulker baby = EntityType.SHULKER.create(this.level(), EntitySpawnReason.BREEDING);
                 if (baby != null) {
                     baby.setVariant(this.getVariant());
@@ -583,6 +584,8 @@ public class Shulker extends AbstractGolem implements Enemy {
         private int attackTime;
 
         public ShulkerAttackGoal() {
+            Objects.requireNonNull(Shulker.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
@@ -670,6 +673,7 @@ public class Shulker extends AbstractGolem implements Enemy {
 
     private class ShulkerLookControl extends LookControl {
         public ShulkerLookControl(final Mob mob) {
+            Objects.requireNonNull(Shulker.this);
             super(mob);
         }
 
@@ -703,6 +707,7 @@ public class Shulker extends AbstractGolem implements Enemy {
 
     private class ShulkerNearestAttackGoal extends NearestAttackableTargetGoal<Player> {
         public ShulkerNearestAttackGoal(final Shulker mob) {
+            Objects.requireNonNull(Shulker.this);
             super(mob, Player.class, true);
         }
 
@@ -726,6 +731,11 @@ public class Shulker extends AbstractGolem implements Enemy {
 
     private class ShulkerPeekGoal extends Goal {
         private int peekTime;
+
+        private ShulkerPeekGoal() {
+            Objects.requireNonNull(Shulker.this);
+            super();
+        }
 
         @Override
         public boolean canUse() {

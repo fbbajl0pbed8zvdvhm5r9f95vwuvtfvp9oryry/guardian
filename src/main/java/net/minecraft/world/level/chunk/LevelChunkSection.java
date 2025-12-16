@@ -1,5 +1,6 @@
 package net.minecraft.world.level.chunk;
 
+import java.util.Objects;
 import java.util.function.Predicate;
 import net.minecraft.core.Holder;
 import net.minecraft.network.FriendlyByteBuf;
@@ -115,6 +116,11 @@ public class LevelChunkSection {
             public int nonEmptyBlockCount;
             public int tickingBlockCount;
             public int tickingFluidCount;
+
+            BlockCounter() {
+                Objects.requireNonNull(LevelChunkSection.this);
+                super();
+            }
 
             public void accept(final BlockState state, final int count) {
                 FluidState fluid = state.getFluidState();

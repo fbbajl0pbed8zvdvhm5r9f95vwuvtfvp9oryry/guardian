@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,10 @@ import net.minecraft.world.level.block.EnchantingTableBlock;
 public class EnchantmentMenu extends AbstractContainerMenu {
     private static final Identifier EMPTY_SLOT_LAPIS_LAZULI = Identifier.withDefaultNamespace("container/slot/lapis_lazuli");
     private final Container enchantSlots = new SimpleContainer(2) {
+        {
+            Objects.requireNonNull(EnchantmentMenu.this);
+        }
+
         @Override
         public void setChanged() {
             super.setChanged();
@@ -53,12 +58,20 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         super(MenuType.ENCHANTMENT, containerId);
         this.access = access;
         this.addSlot(new Slot(this.enchantSlots, 0, 15, 47) {
+            {
+                Objects.requireNonNull(EnchantmentMenu.this);
+            }
+
             @Override
             public int getMaxStackSize() {
                 return 1;
             }
         });
         this.addSlot(new Slot(this.enchantSlots, 1, 35, 47) {
+            {
+                Objects.requireNonNull(EnchantmentMenu.this);
+            }
+
             @Override
             public boolean mayPlace(final ItemStack itemStack) {
                 return itemStack.is(Items.LAPIS_LAZULI);
@@ -174,7 +187,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                     this.enchantSlots.setChanged();
                     this.enchantmentSeed.set(player.getEnchantmentSeed());
                     this.slotsChanged(this.enchantSlots);
-                    level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
+                    level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
                 }
             });
             return true;

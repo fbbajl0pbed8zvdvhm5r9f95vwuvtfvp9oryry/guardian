@@ -170,5 +170,11 @@ public class Mannequin extends Avatar {
             return super.applyImplicitComponent(type, value);
         }
     }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        this.updateSwingTime();
+    }
 }
 

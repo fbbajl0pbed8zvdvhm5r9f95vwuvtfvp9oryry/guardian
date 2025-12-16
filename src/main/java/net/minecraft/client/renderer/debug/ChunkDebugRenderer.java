@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.debug;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
@@ -85,6 +86,8 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         private final CompletableFuture<Map<ChunkPos, String>> serverData;
 
         private ChunkData(final IntegratedServer server, final double camX, final double camZ) {
+            Objects.requireNonNull(ChunkDebugRenderer.this);
+            super();
             ClientLevel clientLevel = ChunkDebugRenderer.this.minecraft.level;
             ResourceKey<Level> dimension = clientLevel.dimension();
             int cx = SectionPos.posToSectionCoord(camX);

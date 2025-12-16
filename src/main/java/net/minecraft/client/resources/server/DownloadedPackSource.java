@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.UUID;
@@ -85,6 +86,10 @@ public class DownloadedPackSource implements AutoCloseable {
 
         Executor executor = minecraft::schedule;
         this.manager = new ServerPackManager(this.createDownloader(this.downloadQueue, executor, user.user, user.proxy), new PackLoadFeedback() {
+            {
+                Objects.requireNonNull(DownloadedPackSource.this);
+            }
+
             @Override
             public void reportUpdate(final UUID id, final PackLoadFeedback.Update result) {
                 DownloadedPackSource.this.packFeedback.reportUpdate(id, result);
@@ -99,12 +104,20 @@ public class DownloadedPackSource implements AutoCloseable {
 
     private HttpUtil.DownloadProgressListener createDownloadNotifier(final int totalCount) {
         return new HttpUtil.DownloadProgressListener() {
-            private final SystemToast.SystemToastId toastId = new SystemToast.SystemToastId();
-            private Component title = Component.empty();
-            private @Nullable Component message = null;
+            private final SystemToast.SystemToastId toastId;
+            private Component title;
+            private @Nullable Component message;
             private int count;
             private int failCount;
-            private OptionalLong totalBytes = OptionalLong.empty();
+            private OptionalLong totalBytes;
+
+            {
+                Objects.requireNonNull(DownloadedPackSource.this);
+                this.toastId = new SystemToast.SystemToastId();
+                this.title = Component.empty();
+                this.message = null;
+                this.totalBytes = OptionalLong.empty();
+            }
 
             private void updateToast() {
                 DownloadedPackSource.this.minecraft
@@ -169,6 +182,10 @@ public class DownloadedPackSource implements AutoCloseable {
             private static final int MAX_PACK_SIZE_BYTES = 262144000;
             private static final HashFunction CACHE_HASHING_FUNCTION = Hashing.sha1();
 
+            {
+                Objects.requireNonNull(DownloadedPackSource.this);
+            }
+
             private Map<String, String> createDownloadHeaders() {
                 WorldVersion version = SharedConstants.getCurrentVersion();
                 return Map.of(
@@ -208,6 +225,10 @@ public class DownloadedPackSource implements AutoCloseable {
         return new Runnable() {
             private boolean scheduledInMainExecutor;
             private boolean hasUpdates;
+
+            {
+                Objects.requireNonNull(DownloadedPackSource.this);
+            }
 
             @Override
             public void run() {
@@ -391,6 +412,10 @@ public class DownloadedPackSource implements AutoCloseable {
         final CompletableFuture<Void> result = new CompletableFuture<>();
         final PackLoadFeedback original = this.packFeedback;
         this.packFeedback = new PackLoadFeedback() {
+            {
+                Objects.requireNonNull(DownloadedPackSource.this);
+            }
+
             @Override
             public void reportUpdate(final UUID id, final PackLoadFeedback.Update result) {
                 original.reportUpdate(id, result);

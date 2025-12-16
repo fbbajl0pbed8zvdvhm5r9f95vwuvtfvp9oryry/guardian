@@ -3,6 +3,7 @@ package net.minecraft.network.protocol;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.network.ClientboundPacketListener;
@@ -88,6 +89,10 @@ public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf, C>
         final BundlerInfo bundlerInfo = this.bundlerInfo;
         final ProtocolInfo.Details details = buildDetails(this.protocol, this.flow, codecs);
         return new SimpleUnboundProtocol<T, B>() {
+            {
+                Objects.requireNonNull(ProtocolInfoBuilder.this);
+            }
+
             @Override
             public ProtocolInfo<T> bind(final Function<ByteBuf, B> contextWrapper) {
                 return new ProtocolInfoBuilder.Implementation<>(
@@ -110,6 +115,10 @@ public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf, C>
         final BundlerInfo bundlerInfo = this.bundlerInfo;
         final ProtocolInfo.Details details = buildDetails(this.protocol, this.flow, codecs);
         return new UnboundProtocol<T, B, C>() {
+            {
+                Objects.requireNonNull(ProtocolInfoBuilder.this);
+            }
+
             @Override
             public ProtocolInfo<T> bind(final Function<ByteBuf, B> contextWrapper, final C context) {
                 return new ProtocolInfoBuilder.Implementation<>(

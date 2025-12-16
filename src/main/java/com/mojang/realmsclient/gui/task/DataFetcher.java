@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -50,9 +51,12 @@ public class DataFetcher {
     private class SubscribedTask<T> {
         private final DataFetcher.Task<T> task;
         private final Consumer<T> output;
-        private long lastCheckTime = -1L;
+        private long lastCheckTime;
 
         private SubscribedTask(final DataFetcher.Task<T> task, final Consumer<T> output) {
+            Objects.requireNonNull(DataFetcher.this);
+            super();
+            this.lastCheckTime = -1L;
             this.task = task;
             this.output = output;
         }
@@ -86,7 +90,13 @@ public class DataFetcher {
 
     @Environment(EnvType.CLIENT)
     public class Subscription {
-        private final List<DataFetcher.SubscribedTask<?>> subscriptions = new ArrayList<>();
+        private final List<DataFetcher.SubscribedTask<?>> subscriptions;
+
+        public Subscription() {
+            Objects.requireNonNull(DataFetcher.this);
+            super();
+            this.subscriptions = new ArrayList<>();
+        }
 
         public <T> void subscribe(final DataFetcher.Task<T> task, final Consumer<T> output) {
             DataFetcher.SubscribedTask<T> subscription = DataFetcher.this.new SubscribedTask<>(task, output);
@@ -125,9 +135,12 @@ public class DataFetcher {
         private final RepeatedDelayStrategy repeatStrategy;
         private @Nullable CompletableFuture<DataFetcher.ComputationResult<T>> pendingTask;
         private DataFetcher.@Nullable SuccessfulComputationResult<T> lastResult;
-        private long nextUpdate = -1L;
+        private long nextUpdate;
 
         private Task(final String id, final Callable<T> updater, final long period, final RepeatedDelayStrategy repeatStrategy) {
+            Objects.requireNonNull(DataFetcher.this);
+            super();
+            this.nextUpdate = -1L;
             this.id = id;
             this.updater = updater;
             this.period = period;

@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -78,9 +77,8 @@ public class SelectWorldScreen extends Screen {
                     .build()
             );
         this.createFooterButtons(joinWorld, this.list);
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        SelectWorldScreen var4 = this;
+        this.layout.visitWidgets(x$0 -> var4.addRenderableWidget(x$0));
         this.repositionElements();
         this.updateButtonStatus(null);
     }

@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.screens.reporting;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -68,9 +68,8 @@ public class ReportReasonSelectionScreen extends Screen {
 
             this.minecraft.setScreen(this.lastScreen);
         }).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        ReportReasonSelectionScreen var4 = this;
+        this.layout.visitWidgets(x$0 -> var4.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -137,6 +136,7 @@ public class ReportReasonSelectionScreen extends Screen {
     @Environment(EnvType.CLIENT)
     public class ReasonSelectionList extends ObjectSelectionList<ReportReasonSelectionScreen.ReasonSelectionList.Entry> {
         public ReasonSelectionList(final Minecraft minecraft) {
+            Objects.requireNonNull(ReportReasonSelectionScreen.this);
             super(
                 minecraft,
                 ReportReasonSelectionScreen.this.width,
@@ -171,6 +171,8 @@ public class ReportReasonSelectionScreen extends Screen {
             private final ReportReason reason;
 
             public Entry(final ReportReason reason) {
+                Objects.requireNonNull(ReasonSelectionList.this);
+                super();
                 this.reason = reason;
             }
 

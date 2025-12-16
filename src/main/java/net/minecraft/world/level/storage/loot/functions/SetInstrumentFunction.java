@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetInstrumentFunction extends LootItemConditionalFunction {
-    public static final MapCodec<SetInstrumentFunction> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<SetInstrumentFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> commonFields(i).and(TagKey.hashedCodec(Registries.INSTRUMENT).fieldOf("options").forGetter(f -> f.options)).apply(i, SetInstrumentFunction::new)
     );
     private final TagKey<Instrument> options;
@@ -27,8 +27,8 @@ public class SetInstrumentFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public LootItemFunctionType<SetInstrumentFunction> getType() {
-        return LootItemFunctions.SET_INSTRUMENT;
+    public MapCodec<SetInstrumentFunction> codec() {
+        return MAP_CODEC;
     }
 
     @Override

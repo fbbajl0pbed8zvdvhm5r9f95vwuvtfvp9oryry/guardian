@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.util.LightCoordsUtil;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
@@ -41,8 +42,9 @@ public class FlameFeatureRenderer {
         pose.translate(0.0F, 0.0F, 0.3F - (int)h * 0.02F);
         float zo = 0.0F;
         int ss = 0;
+        VertexConsumer buffer = bufferSource.getBuffer(Sheets.cutoutBlockSheet());
 
-        for (VertexConsumer buffer = bufferSource.getBuffer(Sheets.cutoutBlockSheet()); h > 0.0F; ss++) {
+        for (int lightCoords = LightCoordsUtil.withBlock(state.lightCoords, 15); h > 0.0F; ss++) {
             TextureAtlasSprite tex = ss % 2 == 0 ? fire1 : fire2;
             float u0 = tex.getU0();
             float v0 = tex.getV0();
@@ -54,10 +56,10 @@ public class FlameFeatureRenderer {
                 u0 = tmp;
             }
 
-            fireVertex(pose, buffer, -r - 0.0F, 0.0F - yo, zo, u1, v1);
-            fireVertex(pose, buffer, r - 0.0F, 0.0F - yo, zo, u0, v1);
-            fireVertex(pose, buffer, r - 0.0F, 1.4F - yo, zo, u0, v0);
-            fireVertex(pose, buffer, -r - 0.0F, 1.4F - yo, zo, u1, v0);
+            fireVertex(pose, buffer, -r - 0.0F, 0.0F - yo, zo, u1, v1, lightCoords);
+            fireVertex(pose, buffer, r - 0.0F, 0.0F - yo, zo, u0, v1, lightCoords);
+            fireVertex(pose, buffer, r - 0.0F, 1.4F - yo, zo, u0, v0, lightCoords);
+            fireVertex(pose, buffer, -r - 0.0F, 1.4F - yo, zo, u1, v0, lightCoords);
             h -= 0.45F;
             yo -= 0.45F;
             r *= 0.9F;
@@ -66,9 +68,16 @@ public class FlameFeatureRenderer {
     }
 
     private static void fireVertex(
-        final PoseStack.Pose pose, final VertexConsumer buffer, final float x, final float y, final float z, final float u, final float v
+        final PoseStack.Pose pose,
+        final VertexConsumer buffer,
+        final float x,
+        final float y,
+        final float z,
+        final float u,
+        final float v,
+        final int lightCoords
     ) {
-        buffer.addVertex(pose, x, y, z).setColor(-1).setUv(u, v).setUv1(0, 10).setLight(240).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        buffer.addVertex(pose, x, y, z).setColor(-1).setUv(u, v).setUv1(0, 10).setLight(lightCoords).setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 }
 

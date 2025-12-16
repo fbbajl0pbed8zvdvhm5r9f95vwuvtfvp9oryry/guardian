@@ -12,7 +12,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
@@ -117,8 +117,8 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    protected void slotClicked(final Slot slot, final int slotId, final int buttonNum, final ClickType clickType) {
-        super.slotClicked(slot, slotId, buttonNum, clickType);
+    protected void slotClicked(final Slot slot, final int slotId, final int buttonNum, final ContainerInput containerInput) {
+        super.slotClicked(slot, slotId, buttonNum, containerInput);
         this.recipeBookComponent.slotClicked(slot);
     }
 

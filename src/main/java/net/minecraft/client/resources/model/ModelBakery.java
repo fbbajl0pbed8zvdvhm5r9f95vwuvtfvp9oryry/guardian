@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
@@ -188,10 +189,14 @@ public class ModelBakery {
         private final SpriteGetter sprites;
         private final ModelBaker.PartCache parts;
         private final ModelBakery.MissingModels missingModels;
-        private final Map<ModelBaker.SharedOperationKey<Object>, Object> operationCache = new ConcurrentHashMap<>();
-        private final Function<ModelBaker.SharedOperationKey<Object>, Object> cacheComputeFunction = k -> k.compute(this);
+        private final Map<ModelBaker.SharedOperationKey<Object>, Object> operationCache;
+        private final Function<ModelBaker.SharedOperationKey<Object>, Object> cacheComputeFunction;
 
         private ModelBakerImpl(final SpriteGetter textures, final ModelBaker.PartCache parts, final ModelBakery.MissingModels missingModels) {
+            Objects.requireNonNull(ModelBakery.this);
+            super();
+            this.operationCache = new ConcurrentHashMap<>();
+            this.cacheComputeFunction = k -> k.compute(this);
             this.sprites = textures;
             this.parts = parts;
             this.missingModels = missingModels;

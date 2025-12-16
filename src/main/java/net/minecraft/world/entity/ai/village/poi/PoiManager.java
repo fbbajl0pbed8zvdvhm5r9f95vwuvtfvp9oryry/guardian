@@ -9,6 +9,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
@@ -290,10 +291,12 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
     }
 
     private final class DistanceTracker extends SectionTracker {
-        private final Long2ByteMap levels = new Long2ByteOpenHashMap();
+        private final Long2ByteMap levels;
 
         protected DistanceTracker() {
+            Objects.requireNonNull(PoiManager.this);
             super(7, 16, 256);
+            this.levels = new Long2ByteOpenHashMap();
             this.levels.defaultReturnValue((byte)7);
         }
 

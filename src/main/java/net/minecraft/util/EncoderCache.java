@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
+import java.util.Objects;
 import net.minecraft.nbt.Tag;
 
 public class EncoderCache {
@@ -18,6 +19,10 @@ public class EncoderCache {
             .concurrencyLevel(1)
             .softValues()
             .build(new CacheLoader<EncoderCache.Key<?, ?>, DataResult<?>>() {
+                {
+                    Objects.requireNonNull(EncoderCache.this);
+                }
+
                 public DataResult<?> load(final EncoderCache.Key<?, ?> key) {
                     return key.resolve();
                 }
@@ -26,6 +31,10 @@ public class EncoderCache {
 
     public <A> Codec<A> wrap(final Codec<A> codec) {
         return new Codec<A>() {
+            {
+                Objects.requireNonNull(EncoderCache.this);
+            }
+
             @Override
             public <T> DataResult<Pair<A, T>> decode(final DynamicOps<T> ops, final T input) {
                 return codec.decode(ops, input);

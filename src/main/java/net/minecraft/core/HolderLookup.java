@@ -3,6 +3,7 @@ package net.minecraft.core;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -77,6 +78,10 @@ public interface HolderLookup<T> extends HolderGetter<T> {
 
         default HolderLookup.RegistryLookup<T> filterElements(final Predicate<T> filter) {
             return new HolderLookup.RegistryLookup.Delegate<T>() {
+                {
+                    Objects.requireNonNull(RegistryLookup.this);
+                }
+
                 @Override
                 public HolderLookup.RegistryLookup<T> parent() {
                     return RegistryLookup.this;

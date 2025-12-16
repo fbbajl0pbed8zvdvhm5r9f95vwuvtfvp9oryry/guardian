@@ -2,6 +2,7 @@ package net.minecraft.world.entity.monster.creaking;
 
 import com.mojang.serialization.Dynamic;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -523,6 +524,7 @@ public class Creaking extends Monster {
 
     private class CreakingBodyRotationControl extends BodyRotationControl {
         public CreakingBodyRotationControl(final Creaking creaking) {
+            Objects.requireNonNull(Creaking.this);
             super(creaking);
         }
 
@@ -536,6 +538,7 @@ public class Creaking extends Monster {
 
     private class CreakingJumpControl extends JumpControl {
         public CreakingJumpControl(final Creaking creaking) {
+            Objects.requireNonNull(Creaking.this);
             super(creaking);
         }
 
@@ -551,6 +554,7 @@ public class Creaking extends Monster {
 
     private class CreakingLookControl extends LookControl {
         public CreakingLookControl(final Creaking creaking) {
+            Objects.requireNonNull(Creaking.this);
             super(creaking);
         }
 
@@ -564,6 +568,7 @@ public class Creaking extends Monster {
 
     private class CreakingMoveControl extends MoveControl {
         public CreakingMoveControl(final Creaking creaking) {
+            Objects.requireNonNull(Creaking.this);
             super(creaking);
         }
 
@@ -577,6 +582,7 @@ public class Creaking extends Monster {
 
     private class CreakingPathNavigation extends GroundPathNavigation {
         CreakingPathNavigation(final Creaking mob, final Level level) {
+            Objects.requireNonNull(Creaking.this);
             super(mob, level);
         }
 
@@ -597,6 +603,11 @@ public class Creaking extends Monster {
 
     private class HomeNodeEvaluator extends WalkNodeEvaluator {
         private static final int MAX_DISTANCE_TO_HOME_SQ = 1024;
+
+        private HomeNodeEvaluator() {
+            Objects.requireNonNull(Creaking.this);
+            super();
+        }
 
         @Override
         public PathType getPathType(final PathfindingContext context, final int x, final int y, final int z) {

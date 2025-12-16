@@ -7,6 +7,7 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.StringSplitter;
@@ -286,15 +287,15 @@ public class Font {
         private final boolean includeEmpty;
         private float x;
         private float y;
-        private float left = Float.MAX_VALUE;
-        private float top = Float.MAX_VALUE;
-        private float right = -Float.MAX_VALUE;
-        private float bottom = -Float.MAX_VALUE;
-        private float backgroundLeft = Float.MAX_VALUE;
-        private float backgroundTop = Float.MAX_VALUE;
-        private float backgroundRight = -Float.MAX_VALUE;
-        private float backgroundBottom = -Float.MAX_VALUE;
-        private final List<TextRenderable.Styled> glyphs = new ArrayList<>();
+        private float left;
+        private float top;
+        private float right;
+        private float bottom;
+        private float backgroundLeft;
+        private float backgroundTop;
+        private float backgroundRight;
+        private float backgroundBottom;
+        private final List<TextRenderable.Styled> glyphs;
         private @Nullable List<TextRenderable> effects;
         private @Nullable List<EmptyArea> emptyAreas;
 
@@ -305,6 +306,17 @@ public class Font {
         public PreparedTextBuilder(
             final float x, final float y, final int color, final int backgroundColor, final boolean drawShadow, final boolean includeEmpty
         ) {
+            Objects.requireNonNull(Font.this);
+            super();
+            this.left = Float.MAX_VALUE;
+            this.top = Float.MAX_VALUE;
+            this.right = -Float.MAX_VALUE;
+            this.bottom = -Float.MAX_VALUE;
+            this.backgroundLeft = Float.MAX_VALUE;
+            this.backgroundTop = Float.MAX_VALUE;
+            this.backgroundRight = -Float.MAX_VALUE;
+            this.backgroundBottom = -Float.MAX_VALUE;
+            this.glyphs = new ArrayList<>();
             this.x = x;
             this.y = y;
             this.drawShadow = drawShadow;

@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -207,10 +208,13 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     @Environment(EnvType.CLIENT)
     private class CompilationCache implements AutoCloseable {
         private final ShaderManager.Configs configs;
-        private final Map<Identifier, Optional<PostChain>> postChains = new HashMap<>();
+        private final Map<Identifier, Optional<PostChain>> postChains;
         private boolean triggeredRecovery;
 
         private CompilationCache(final ShaderManager.Configs configs) {
+            Objects.requireNonNull(ShaderManager.this);
+            super();
+            this.postChains = new HashMap<>();
             this.configs = configs;
         }
 

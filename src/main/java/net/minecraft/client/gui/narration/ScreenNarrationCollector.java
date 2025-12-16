@@ -3,6 +3,7 @@ package net.minecraft.client.gui.narration;
 import com.google.common.collect.Maps;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,7 +23,12 @@ public class ScreenNarrationCollector {
     public String collectNarrationText(final boolean force) {
         final StringBuilder result = new StringBuilder();
         Consumer<String> appender = new Consumer<String>() {
-            private boolean firstEntry = true;
+            private boolean firstEntry;
+
+            {
+                Objects.requireNonNull(ScreenNarrationCollector.this);
+                this.firstEntry = true;
+            }
 
             public void accept(final String s) {
                 if (!this.firstEntry) {
@@ -70,6 +76,8 @@ public class ScreenNarrationCollector {
         private final int depth;
 
         private Output(final int depth) {
+            Objects.requireNonNull(ScreenNarrationCollector.this);
+            super();
             this.depth = depth;
         }
 

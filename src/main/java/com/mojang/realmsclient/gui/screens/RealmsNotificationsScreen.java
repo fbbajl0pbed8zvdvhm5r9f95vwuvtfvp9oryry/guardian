@@ -30,6 +30,10 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     private static boolean hasUnreadNews;
     private static boolean hasUnseenNotifications;
     private final RealmsNotificationsScreen.DataFetcherConfiguration showAll = new RealmsNotificationsScreen.DataFetcherConfiguration() {
+        {
+            Objects.requireNonNull(RealmsNotificationsScreen.this);
+        }
+
         @Override
         public DataFetcher.Subscription initDataFetcher(final RealmsDataFetcher dataSource) {
             DataFetcher.Subscription result = dataSource.dataFetcher.createSubscription();
@@ -44,6 +48,10 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         }
     };
     private final RealmsNotificationsScreen.DataFetcherConfiguration onlyNotifications = new RealmsNotificationsScreen.DataFetcherConfiguration() {
+        {
+            Objects.requireNonNull(RealmsNotificationsScreen.this);
+        }
+
         @Override
         public DataFetcher.Subscription initDataFetcher(final RealmsDataFetcher dataSource) {
             DataFetcher.Subscription result = dataSource.dataFetcher.createSubscription();

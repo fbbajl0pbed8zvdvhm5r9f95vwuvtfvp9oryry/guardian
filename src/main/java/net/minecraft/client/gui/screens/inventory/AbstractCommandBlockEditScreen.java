@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
@@ -47,6 +48,10 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     protected void init() {
         boolean trackOutput = this.getCommandBlock().isTrackOutput();
         this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, Component.translatable("advMode.command")) {
+            {
+                Objects.requireNonNull(AbstractCommandBlockEditScreen.this);
+            }
+
             @Override
             protected MutableComponent createNarrationMessage() {
                 return super.createNarrationMessage().append(AbstractCommandBlockEditScreen.this.commandSuggestions.getNarrationMessage());

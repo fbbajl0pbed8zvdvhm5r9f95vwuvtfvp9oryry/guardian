@@ -69,9 +69,8 @@ public class PopupScreen extends Screen {
 
         this.layout.addChild(new MultiLineTextWidget(this.message, this.font).setMaxWidth(this.contentWidth).setCentered(true));
         this.layout.addChild(this.buildButtonRow());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        PopupScreen var1 = this;
+        this.layout.visitWidgets(x$0 -> var1.addRenderableWidget(x$0));
         this.repositionElements();
     }
 

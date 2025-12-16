@@ -12,6 +12,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandBuildContext;
@@ -196,6 +197,8 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             private final boolean multiple;
 
             private Template(final boolean multiple) {
+                Objects.requireNonNull(Info.this);
+                super();
                 this.multiple = multiple;
             }
 

@@ -8,6 +8,7 @@ import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.gui.screens.RealmsConfirmScreen;
 import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -86,10 +87,13 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
 
     @Environment(EnvType.CLIENT)
     private class HeaderEntry extends RealmsPlayersTab.Entry {
-        private String cachedNumberOfInvites = "";
+        private String cachedNumberOfInvites;
         private final FocusableTextWidget invitedWidget;
 
         public HeaderEntry() {
+            Objects.requireNonNull(RealmsPlayersTab.this);
+            super();
+            this.cachedNumberOfInvites = "";
             Component invitedText = Component.translatable("mco.configure.world.invited.number", "").withStyle(ChatFormatting.UNDERLINE);
             this.invitedWidget = FocusableTextWidget.builder(invitedText, RealmsPlayersTab.this.font)
                 .alwaysShowBorder(false)
@@ -134,6 +138,7 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
         private static final int PLAYER_ENTRY_HEIGHT = 36;
 
         public InvitedObjectSelectionList(final int width, final int height) {
+            Objects.requireNonNull(RealmsPlayersTab.this);
             super(Minecraft.getInstance(), width, height, RealmsPlayersTab.this.configurationScreen.getHeaderHeight(), 36);
         }
 
@@ -182,6 +187,8 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
         private final Button removeOpButton;
 
         public PlayerEntry(final PlayerInfo playerInfo) {
+            Objects.requireNonNull(RealmsPlayersTab.this);
+            super();
             this.playerInfo = playerInfo;
             int index = RealmsPlayersTab.this.serverData.players.indexOf(this.playerInfo);
             this.makeOpButton = SpriteIconButton.builder(NORMAL_USER_TEXT, button -> this.op(index), false)

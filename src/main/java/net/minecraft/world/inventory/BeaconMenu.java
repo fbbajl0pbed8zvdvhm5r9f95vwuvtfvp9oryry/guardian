@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,6 +24,10 @@ public class BeaconMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_END = 37;
     private static final int NO_EFFECT = 0;
     private final Container beacon = new SimpleContainer(1) {
+        {
+            Objects.requireNonNull(BeaconMenu.this);
+        }
+
         @Override
         public boolean canPlaceItem(final int slot, final ItemStack itemStack) {
             return itemStack.is(ItemTags.BEACON_PAYMENT_ITEMS);

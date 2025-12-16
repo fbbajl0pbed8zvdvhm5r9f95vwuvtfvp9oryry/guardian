@@ -10,6 +10,7 @@ import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import net.minecraft.network.chat.FilterMask;
@@ -122,6 +123,10 @@ public class LegacyTextFilter extends ServerTextFilter {
     @Override
     public TextFilter createContext(final GameProfile gameProfile) {
         return new ServerTextFilter.PlayerContext(gameProfile) {
+            {
+                Objects.requireNonNull(LegacyTextFilter.this);
+            }
+
             @Override
             public void join() {
                 LegacyTextFilter.this.processJoinOrLeave(

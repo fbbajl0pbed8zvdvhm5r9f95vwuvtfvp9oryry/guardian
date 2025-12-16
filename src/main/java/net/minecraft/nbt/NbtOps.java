@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
@@ -44,22 +45,99 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     public <U> U convertTo(final DynamicOps<U> outOps, final Tag input) {
-        return (U)(switch (input) {
-            case EndTag ignored -> (Object)outOps.empty();
-            case ByteTag(byte value) -> (Object)outOps.createByte(value);
-            case ShortTag(short valuex) -> (Object)outOps.createShort(valuex);
-            case IntTag(int valuexx) -> (Object)outOps.createInt(valuexx);
-            case LongTag(long valuexxx) -> (Object)outOps.createLong(valuexxx);
-            case FloatTag(float valuexxxx) -> (Object)outOps.createFloat(valuexxxx);
-            case DoubleTag(double valuexxxxx) -> (Object)outOps.createDouble(valuexxxxx);
-            case ByteArrayTag byteArrayTag -> (Object)outOps.createByteList(ByteBuffer.wrap(byteArrayTag.getAsByteArray()));
-            case StringTag(String valuexxxxxx) -> (Object)outOps.createString(valuexxxxxx);
-            case ListTag listTag -> (Object)this.convertList(outOps, listTag);
-            case CompoundTag compoundTag -> (Object)this.convertMap(outOps, compoundTag);
-            case IntArrayTag intArrayTag -> (Object)outOps.createIntList(Arrays.stream(intArrayTag.getAsIntArray()));
-            case LongArrayTag longArrayTag -> (Object)outOps.createLongList(Arrays.stream(longArrayTag.getAsLongArray()));
-            default -> throw new MatchException(null, null);
-        });
+        Objects.requireNonNull(input);
+        Tag var3 = input;
+
+        while (true) {
+            Object var10000;
+            switch (var3) {
+                case EndTag ignored:
+                    var10000 = outOps.empty();
+                    break;
+                case ByteTag(byte var54):
+                    byte var34 = var54;
+                    if (false) {
+                        byte var59 = 2;
+                        continue;
+                    }
+
+                    byte valuex = var34;
+                    var10000 = outOps.createByte(valuex);
+                    break;
+                case ShortTag(short var52):
+                    short var35 = var52;
+                    if (false) {
+                        byte var58 = 3;
+                        continue;
+                    }
+
+                    short valuex = var35;
+                    var10000 = outOps.createShort(valuex);
+                    break;
+                case IntTag(int var50):
+                    int var36 = var50;
+                    if (false) {
+                        byte var57 = 4;
+                        continue;
+                    }
+
+                    int valuex = var36;
+                    var10000 = outOps.createInt(valuex);
+                    break;
+                case LongTag(long var48):
+                    long var37 = var48;
+                    if (false) {
+                        byte var56 = 5;
+                        continue;
+                    }
+
+                    long valuex = var37;
+                    var10000 = outOps.createLong(valuex);
+                    break;
+                case FloatTag(float var46):
+                    float var38 = var46;
+                    if (false) {
+                        byte var55 = 6;
+                        continue;
+                    }
+
+                    float valuex = var38;
+                    var10000 = outOps.createFloat(valuex);
+                    break;
+                case DoubleTag(double var44):
+                    double var39 = var44;
+                    if (false) {
+                        byte var4 = 7;
+                        continue;
+                    }
+
+                    double valuex = var39;
+                    var10000 = outOps.createDouble(valuex);
+                    break;
+                case ByteArrayTag byteArrayTag:
+                    var10000 = outOps.createByteList(ByteBuffer.wrap(byteArrayTag.getAsByteArray()));
+                    break;
+                case StringTag(String value):
+                    var10000 = outOps.createString(value);
+                    break;
+                case ListTag listTag:
+                    var10000 = this.convertList(outOps, listTag);
+                    break;
+                case CompoundTag compoundTag:
+                    var10000 = this.convertMap(outOps, compoundTag);
+                    break;
+                case IntArrayTag intArrayTag:
+                    var10000 = outOps.createIntList(Arrays.stream(intArrayTag.getAsIntArray()));
+                    break;
+                case LongArrayTag longArrayTag:
+                    var10000 = outOps.createLongList(Arrays.stream(longArrayTag.getAsLongArray()));
+                    break;
+                default:
+                    throw new MatchException(null, null);
+            }
+
+            return (U)var10000;
+        }
     }
 
     public DataResult<Number> getNumberValue(final Tag input) {
@@ -193,6 +271,10 @@ public class NbtOps implements DynamicOps<Tag> {
 
     public DataResult<MapLike<Tag>> getMap(final Tag input) {
         return input instanceof CompoundTag tag ? DataResult.success(new MapLike<Tag>() {
+            {
+                Objects.requireNonNull(NbtOps.this);
+            }
+
             public @Nullable Tag get(final Tag key) {
                 if (key instanceof StringTag(String stringKey)) {
                     return tag.get(stringKey);
@@ -405,10 +487,6 @@ public class NbtOps implements DynamicOps<Tag> {
             return collector;
         }
 
-        default NbtOps.ListCollector acceptAll(final Stream<Tag> tags) {
-            return this.acceptAll(tags::iterator);
-        }
-
         Tag result();
     }
 
@@ -437,6 +515,7 @@ public class NbtOps implements DynamicOps<Tag> {
 
     private class NbtRecordBuilder extends AbstractStringBuilder<Tag, CompoundTag> {
         protected NbtRecordBuilder() {
+            Objects.requireNonNull(NbtOps.this);
             super(NbtOps.this);
         }
 

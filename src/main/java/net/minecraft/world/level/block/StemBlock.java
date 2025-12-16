@@ -112,11 +112,11 @@ public class StemBlock extends VegetationBlock implements BonemealableBlock {
 
     @Override
     public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
-        int age = Math.min(7, state.getValue(AGE) + Mth.nextInt(level.random, 2, 5));
+        int age = Math.min(7, state.getValue(AGE) + Mth.nextInt(random, 2, 5));
         BlockState newState = state.setValue(AGE, age);
         level.setBlock(pos, newState, 2);
         if (age == 7) {
-            newState.randomTick(level, pos, level.random);
+            newState.randomTick(level, pos, random);
         }
     }
 

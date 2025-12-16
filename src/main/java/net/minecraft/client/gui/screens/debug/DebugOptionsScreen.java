@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -77,9 +78,8 @@ public class DebugOptionsScreen extends Screen {
         this.addProfileButton(DebugScreenProfile.DEFAULT, bottomButtons);
         this.addProfileButton(DebugScreenProfile.PERFORMANCE, bottomButtons);
         bottomButtons.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(60).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        DebugOptionsScreen var5 = this;
+        this.layout.visitWidgets(x$0 -> var5.addRenderableWidget(x$0));
         this.repositionElements();
     }
 
@@ -133,6 +133,8 @@ public class DebugOptionsScreen extends Screen {
         private final Component category;
 
         public CategoryEntry(final Component category) {
+            Objects.requireNonNull(DebugOptionsScreen.this);
+            super();
             this.category = category;
         }
 
@@ -151,6 +153,10 @@ public class DebugOptionsScreen extends Screen {
         @Override
         public List<? extends NarratableEntry> narratables() {
             return ImmutableList.of(new NarratableEntry() {
+                {
+                    Objects.requireNonNull(CategoryEntry.this);
+                }
+
                 @Override
                 public NarratableEntry.NarrationPriority narrationPriority() {
                     return NarratableEntry.NarrationPriority.HOVERED;
@@ -172,7 +178,7 @@ public class DebugOptionsScreen extends Screen {
     private class OptionEntry extends DebugOptionsScreen.AbstractOptionEntry {
         private static final int BUTTON_WIDTH = 60;
         private final Identifier location;
-        protected final List<AbstractWidget> children = Lists.newArrayList();
+        protected final List<AbstractWidget> children;
         private final CycleButton<Boolean> always;
         private final CycleButton<Boolean> overlay;
         private final CycleButton<Boolean> never;
@@ -180,6 +186,9 @@ public class DebugOptionsScreen extends Screen {
         private final boolean isAllowed;
 
         public OptionEntry(final Identifier location) {
+            Objects.requireNonNull(DebugOptionsScreen.this);
+            super();
+            this.children = Lists.newArrayList();
             this.location = location;
             DebugScreenEntry entry = DebugScreenEntries.getEntry(location);
             this.isAllowed = entry != null && entry.isAllowed(DebugOptionsScreen.this.minecraft.showOnlyReducedInfo());
@@ -282,6 +291,7 @@ public class DebugOptionsScreen extends Screen {
         private static final int ITEM_HEIGHT = 20;
 
         public OptionList() {
+            Objects.requireNonNull(DebugOptionsScreen.this);
             super(
                 Minecraft.getInstance(),
                 DebugOptionsScreen.this.width,

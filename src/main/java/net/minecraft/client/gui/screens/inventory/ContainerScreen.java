@@ -15,18 +15,9 @@ public class ContainerScreen extends AbstractContainerScreen<ChestMenu> {
     private final int containerRows;
 
     public ContainerScreen(final ChestMenu menu, final Inventory inventory, final Component title) {
-        super(menu, inventory, title);
-        int defaultHeight = 222;
-        int noRowHeight = 114;
+        super(menu, inventory, title, 176, 114 + menu.getRowCount() * 18);
         this.containerRows = menu.getRowCount();
-        this.imageHeight = 114 + this.containerRows * 18;
         this.inventoryLabelY = this.imageHeight - 94;
-    }
-
-    @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override

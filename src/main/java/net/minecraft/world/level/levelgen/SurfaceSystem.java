@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen;
 
 import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -78,6 +79,10 @@ public class SurfaceSystem {
         int minBlockX = chunkPos.getMinBlockX();
         int minBlockZ = chunkPos.getMinBlockZ();
         BlockColumn column = new BlockColumn() {
+            {
+                Objects.requireNonNull(SurfaceSystem.this);
+            }
+
             @Override
             public BlockState getBlock(final int blockY) {
                 return protoChunk.getBlockState(columnPos.setY(blockY));

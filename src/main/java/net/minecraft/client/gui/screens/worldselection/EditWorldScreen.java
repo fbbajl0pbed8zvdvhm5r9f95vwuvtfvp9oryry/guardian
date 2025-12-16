@@ -11,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -115,9 +114,8 @@ public class EditWorldScreen extends Screen {
             );
         this.layout.addChild(new SpacerElement(200, 20));
         this.layout.addChild(bottomButtonRow);
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        EditWorldScreen var8 = this;
+        this.layout.visitWidgets(x$0 -> var8.addRenderableWidget(x$0));
     }
 
     @Override

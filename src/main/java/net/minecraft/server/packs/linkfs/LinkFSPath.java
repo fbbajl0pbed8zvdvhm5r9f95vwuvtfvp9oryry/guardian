@@ -365,6 +365,10 @@ class LinkFSPath implements Path {
 
     public BasicFileAttributeView getBasicAttributeView() {
         return new BasicFileAttributeView() {
+            {
+                Objects.requireNonNull(LinkFSPath.this);
+            }
+
             @Override
             public String name() {
                 return "basic";

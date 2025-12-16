@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -803,6 +804,10 @@ public abstract class RecipeProvider {
                         final Set<ResourceKey<Recipe<?>>> allRecipes = Sets.newHashSet();
                         final List<CompletableFuture<?>> tasks = new ArrayList<>();
                         RecipeOutput recipeOutput = new RecipeOutput() {
+                            {
+                                Objects.requireNonNull(Runner.this);
+                            }
+
                             @Override
                             public void accept(final ResourceKey<Recipe<?>> id, final Recipe<?> recipe, final @Nullable AdvancementHolder advancementHolder) {
                                 if (!allRecipes.add(id)) {

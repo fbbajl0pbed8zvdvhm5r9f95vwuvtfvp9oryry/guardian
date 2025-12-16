@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -733,6 +734,8 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         private boolean loggedInvalidBlockState;
 
         private BoundTickingBlockEntity(final T blockEntity, final BlockEntityTicker<T> ticker) {
+            Objects.requireNonNull(LevelChunk.this);
+            super();
             this.blockEntity = blockEntity;
             this.ticker = ticker;
         }

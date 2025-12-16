@@ -3,11 +3,11 @@ package com.mojang.realmsclient.gui.screens.configuration;
 import com.mojang.realmsclient.dto.Backup;
 import com.mojang.realmsclient.dto.RealmsServer;
 import java.util.Locale;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -37,9 +37,8 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         this.backupInfoList = this.layout.addToContents(new RealmsBackupInfoScreen.BackupInfoList(this.minecraft));
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
         this.repositionElements();
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsBackupInfoScreen var1 = this;
+        this.layout.visitWidgets(x$0 -> var1.addRenderableWidget(x$0));
     }
 
     @Override
@@ -91,6 +90,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     @Environment(EnvType.CLIENT)
     private class BackupInfoList extends ObjectSelectionList<RealmsBackupInfoScreen.BackupInfoListEntry> {
         public BackupInfoList(final Minecraft minecraft) {
+            Objects.requireNonNull(RealmsBackupInfoScreen.this);
             super(
                 minecraft,
                 RealmsBackupInfoScreen.this.width,
@@ -125,6 +125,8 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         private final Component valueComponent;
 
         public BackupInfoListEntry(final String key, final String value) {
+            Objects.requireNonNull(RealmsBackupInfoScreen.this);
+            super();
             this.key = key;
             this.value = value;
             this.keyComponent = this.translateKey(key);

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.equine;
 
+import java.util.Objects;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -1045,6 +1046,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
 
     private class MountPanicGoal extends PanicGoal {
         public MountPanicGoal(final double speedModifier) {
+            Objects.requireNonNull(AbstractHorse.this);
             super(AbstractHorse.this, speedModifier);
         }
 

@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -136,6 +137,10 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             level.setBlock(pos, state, 19);
         };
         FoliagePlacer.FoliageSetter foliageSetter = new FoliagePlacer.FoliageSetter() {
+            {
+                Objects.requireNonNull(TreeFeature.this);
+            }
+
             @Override
             public void set(final BlockPos pos, final BlockState state) {
                 foliage.add(pos.immutable());

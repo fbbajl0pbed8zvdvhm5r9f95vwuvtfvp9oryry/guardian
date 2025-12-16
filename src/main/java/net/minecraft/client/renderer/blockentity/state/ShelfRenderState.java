@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShelfRenderState extends BlockEntityRenderState {
-    public @Nullable ItemStackRenderState[] items = new ItemStackRenderState[3];
+    public final @Nullable ItemStackRenderState[] items = new ItemStackRenderState[3];
     public boolean alignToBottom;
 }
 

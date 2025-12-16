@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -267,7 +268,7 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     private void spawnFluidParticle(
         final Level level, final double x1, final double x2, final double z1, final double z2, final double y, final ParticleOptions dripParticle
     ) {
-        level.addParticle(dripParticle, Mth.lerp(level.random.nextDouble(), x1, x2), y, Mth.lerp(level.random.nextDouble(), z1, z2), 0.0, 0.0, 0.0);
+        level.addParticle(dripParticle, Mth.lerp(level.getRandom().nextDouble(), x1, x2), y, Mth.lerp(level.getRandom().nextDouble(), z1, z2), 0.0, 0.0, 0.0);
     }
 
     private void pathfindRandomlyTowards(final BlockPos targetPos) {
@@ -544,6 +545,10 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     @Override
     protected PathNavigation createNavigation(final Level level) {
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level) {
+            {
+                Objects.requireNonNull(Bee.this);
+            }
+
             @Override
             public boolean isStableDestination(final BlockPos pos) {
                 return !this.level.getBlockState(pos.below()).isAir();
@@ -684,6 +689,11 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     }
 
     private abstract class BaseBeeGoal extends Goal {
+        private BaseBeeGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+        }
+
         public abstract boolean canBeeUse();
 
         public abstract boolean canBeeContinueToUse();
@@ -701,6 +711,7 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
 
     private class BeeAttackGoal extends MeleeAttackGoal {
         BeeAttackGoal(final PathfinderMob mob, final double speedModifier, final boolean trackTarget) {
+            Objects.requireNonNull(Bee.this);
             super(mob, speedModifier, trackTarget);
         }
 
@@ -743,6 +754,11 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     }
 
     private class BeeEnterHiveGoal extends Bee.BaseBeeGoal {
+        private BeeEnterHiveGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+        }
+
         @Override
         public boolean canBeeUse() {
             if (Bee.this.hivePos != null && Bee.this.wantsToEnterHive() && Bee.this.hivePos.closerToCenterThan(Bee.this.position(), 2.0)) {
@@ -778,12 +794,15 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
         public static final int MAX_TRAVELLING_TICKS = 2400;
         private int travellingTicks;
         private static final int MAX_BLACKLISTED_TARGETS = 3;
-        private final List<BlockPos> blacklistedTargets = Lists.newArrayList();
+        private final List<BlockPos> blacklistedTargets;
         private @Nullable Path lastPath;
         private static final int TICKS_BEFORE_HIVE_DROP = 60;
         private int ticksStuck;
 
         BeeGoToHiveGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+            this.blacklistedTargets = Lists.newArrayList();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -894,6 +913,8 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
         private int travellingTicks;
 
         BeeGoToKnownFlowerGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -943,6 +964,11 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
 
     private class BeeGrowCropGoal extends Bee.BaseBeeGoal {
         static final int GROW_CHANCE = 30;
+
+        private BeeGrowCropGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+        }
 
         @Override
         public boolean canBeeUse() {
@@ -1002,6 +1028,7 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
 
     private class BeeHurtByOtherGoal extends HurtByTargetGoal {
         BeeHurtByOtherGoal(final Bee bee) {
+            Objects.requireNonNull(Bee.this);
             super(bee);
         }
 
@@ -1019,6 +1046,11 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     }
 
     private class BeeLocateHiveGoal extends Bee.BaseBeeGoal {
+        private BeeLocateHiveGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+        }
+
         @Override
         public boolean canBeeUse() {
             return Bee.this.remainingCooldownBeforeLocatingNewHive == 0 && !Bee.this.hasHive() && Bee.this.wantsToEnterHive();
@@ -1059,6 +1091,7 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
 
     private class BeeLookControl extends LookControl {
         BeeLookControl(final Mob mob) {
+            Objects.requireNonNull(Bee.this);
             super(mob);
         }
 
@@ -1089,9 +1122,12 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
         private @Nullable Vec3 hoverPos;
         private int pollinatingTicks;
         private static final int MAX_POLLINATING_TICKS = 600;
-        private Long2LongOpenHashMap unreachableFlowerCache = new Long2LongOpenHashMap();
+        private Long2LongOpenHashMap unreachableFlowerCache;
 
         BeePollinateGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+            this.unreachableFlowerCache = new Long2LongOpenHashMap();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -1250,6 +1286,8 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
 
     private class BeeWanderGoal extends Goal {
         BeeWanderGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -1294,8 +1332,15 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     }
 
     private class ValidateFlowerGoal extends Bee.BaseBeeGoal {
-        private final int validateFlowerCooldown = Mth.nextInt(Bee.this.random, 20, 40);
-        private long lastValidateTick = -1L;
+        private final int validateFlowerCooldown;
+        private long lastValidateTick;
+
+        private ValidateFlowerGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+            this.validateFlowerCooldown = Mth.nextInt(Bee.this.random, 20, 40);
+            this.lastValidateTick = -1L;
+        }
 
         @Override
         public void start() {
@@ -1322,8 +1367,15 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     }
 
     private class ValidateHiveGoal extends Bee.BaseBeeGoal {
-        private final int VALIDATE_HIVE_COOLDOWN = Mth.nextInt(Bee.this.random, 20, 40);
-        private long lastValidateTick = -1L;
+        private final int VALIDATE_HIVE_COOLDOWN;
+        private long lastValidateTick;
+
+        private ValidateHiveGoal() {
+            Objects.requireNonNull(Bee.this);
+            super();
+            this.VALIDATE_HIVE_COOLDOWN = Mth.nextInt(Bee.this.random, 20, 40);
+            this.lastValidateTick = -1L;
+        }
 
         @Override
         public void start() {

@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.monster.illager;
 
+import java.util.Objects;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -202,6 +203,11 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     private class IllusionerBlindnessSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private int lastTargetId;
 
+        private IllusionerBlindnessSpellGoal() {
+            Objects.requireNonNull(Illusioner.this);
+            super();
+        }
+
         @Override
         public boolean canUse() {
             if (!super.canUse()) {
@@ -251,6 +257,11 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     private class IllusionerMirrorSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+        private IllusionerMirrorSpellGoal() {
+            Objects.requireNonNull(Illusioner.this);
+            super();
+        }
+
         @Override
         public boolean canUse() {
             return !super.canUse() ? false : !Illusioner.this.hasEffect(MobEffects.INVISIBILITY);

@@ -16,7 +16,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Float> values) implements LootItemCondition {
-    public static final MapCodec<BonusLevelTableCondition> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<BonusLevelTableCondition> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 Enchantment.CODEC.fieldOf("enchantment").forGetter(BonusLevelTableCondition::enchantment),
                 ExtraCodecs.nonEmptyList(Codec.FLOAT.listOf()).fieldOf("chances").forGetter(BonusLevelTableCondition::values)
@@ -25,8 +25,8 @@ public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Flo
     );
 
     @Override
-    public LootItemConditionType getType() {
-        return LootItemConditions.TABLE_BONUS;
+    public MapCodec<BonusLevelTableCondition> codec() {
+        return MAP_CODEC;
     }
 
     @Override

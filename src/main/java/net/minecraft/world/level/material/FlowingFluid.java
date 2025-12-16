@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.shorts.Short2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectMap;
 import it.unimi.dsi.fastutil.shorts.Short2ObjectOpenHashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -507,10 +508,14 @@ public abstract class FlowingFluid extends Fluid {
     protected class SpreadContext {
         private final BlockGetter level;
         private final BlockPos origin;
-        private final Short2ObjectMap<BlockState> stateCache = new Short2ObjectOpenHashMap<>();
-        private final Short2BooleanMap holeCache = new Short2BooleanOpenHashMap();
+        private final Short2ObjectMap<BlockState> stateCache;
+        private final Short2BooleanMap holeCache;
 
         private SpreadContext(final BlockGetter level, final BlockPos origin) {
+            Objects.requireNonNull(FlowingFluid.this);
+            super();
+            this.stateCache = new Short2ObjectOpenHashMap<>();
+            this.holeCache = new Short2BooleanOpenHashMap();
             this.level = level;
             this.origin = origin;
         }

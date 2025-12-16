@@ -11,6 +11,7 @@ import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -118,6 +119,10 @@ public class MinecraftServerGui extends JComponent {
             chatField.setText("");
         });
         chatArea.addFocusListener(new FocusAdapter() {
+            {
+                Objects.requireNonNull(MinecraftServerGui.this);
+            }
+
             @Override
             public void focusGained(final FocusEvent arg0) {
             }

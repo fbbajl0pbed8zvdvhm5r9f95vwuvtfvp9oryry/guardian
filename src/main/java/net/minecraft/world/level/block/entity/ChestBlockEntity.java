@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -30,6 +31,10 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     private static final Component DEFAULT_NAME = Component.translatable("container.chest");
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
+        {
+            Objects.requireNonNull(ChestBlockEntity.this);
+        }
+
         @Override
         protected void onOpen(final Level level, final BlockPos pos, final BlockState blockState) {
             if (blockState.getBlock() instanceof ChestBlock chestBlock) {
@@ -113,7 +118,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
                 z += direction.getStepZ() * 0.5;
             }
 
-            level.playSound(null, x, y, z, event, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
+            level.playSound(null, x, y, z, event, SoundSource.BLOCKS, 0.5F, level.getRandom().nextFloat() * 0.1F + 0.9F);
         }
     }
 

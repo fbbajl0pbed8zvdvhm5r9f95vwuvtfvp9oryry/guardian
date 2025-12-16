@@ -46,7 +46,7 @@ public class PiglinRenderer extends HumanoidMobRenderer<AbstractPiglin, PiglinRe
 
     public void extractRenderState(final AbstractPiglin entity, final PiglinRenderState state, final float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        state.isBrute = entity.getType() == EntityType.PIGLIN_BRUTE;
+        state.isBrute = entity.is(EntityType.PIGLIN_BRUTE);
         state.armPose = entity.getArmPose();
         state.maxCrossbowChageDuration = CrossbowItem.getChargeDuration(entity.getUseItem(), entity);
         state.isConverting = entity.isConverting();

@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ColumnPos;
@@ -57,6 +58,10 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
     private long arrayInterpolationCounter;
     private int arrayIndex;
     private final DensityFunction.ContextProvider sliceFillingContextProvider = new DensityFunction.ContextProvider() {
+        {
+            Objects.requireNonNull(NoiseChunk.this);
+        }
+
         @Override
         public DensityFunction.FunctionContext forIndex(final int cellYIndex) {
             NoiseChunk.this.cellStartBlockY = (cellYIndex + NoiseChunk.this.cellNoiseMinY) * NoiseChunk.this.cellHeight;
@@ -402,6 +407,11 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
     }
 
     private class BlendAlpha implements NoiseChunk.NoiseChunkDensityFunction {
+        private BlendAlpha() {
+            Objects.requireNonNull(NoiseChunk.this);
+            super();
+        }
+
         @Override
         public DensityFunction wrapped() {
             return DensityFunctions.BlendAlpha.INSTANCE;
@@ -439,6 +449,11 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
     }
 
     private class BlendOffset implements NoiseChunk.NoiseChunkDensityFunction {
+        private BlendOffset() {
+            Objects.requireNonNull(NoiseChunk.this);
+            super();
+        }
+
         @Override
         public DensityFunction wrapped() {
             return DensityFunctions.BlendOffset.INSTANCE;
@@ -525,6 +540,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         private final double[] values;
 
         private CacheAllInCell(final DensityFunction noiseFiller) {
+            Objects.requireNonNull(NoiseChunk.this);
+            super();
             this.noiseFiller = noiseFiller;
             this.values = new double[NoiseChunk.this.cellWidth * NoiseChunk.this.cellWidth * NoiseChunk.this.cellHeight];
             NoiseChunk.this.cellCaches.add(this);
@@ -572,6 +589,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         private double @Nullable [] lastArray;
 
         private CacheOnce(final DensityFunction function) {
+            Objects.requireNonNull(NoiseChunk.this);
+            super();
             this.function = function;
         }
 
@@ -628,6 +647,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         private final int sizeXZ;
 
         private FlatCache(final DensityFunction noiseFiller, final boolean fill) {
+            Objects.requireNonNull(NoiseChunk.this);
+            super();
             this.noiseFiller = noiseFiller;
             this.sizeXZ = NoiseChunk.this.noiseSizeXZ + 1;
             this.values = new double[this.sizeXZ * this.sizeXZ];
@@ -705,6 +726,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         private double value;
 
         private NoiseInterpolator(final DensityFunction noiseFiller) {
+            Objects.requireNonNull(NoiseChunk.this);
+            super();
             this.noiseFiller = noiseFiller;
             this.slice0 = this.allocateSlice(NoiseChunk.this.cellCountY, NoiseChunk.this.cellCountXZ);
             this.slice1 = this.allocateSlice(NoiseChunk.this.cellCountY, NoiseChunk.this.cellCountXZ);

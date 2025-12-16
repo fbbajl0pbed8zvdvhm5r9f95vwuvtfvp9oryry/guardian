@@ -344,7 +344,7 @@ public class Frog extends Animal {
     }
 
     public static boolean canEat(final LivingEntity entity) {
-        return entity instanceof Slime slime && slime.getSize() != 1 ? false : entity.getType().is(EntityTypeTags.FROG_FOOD);
+        return entity instanceof Slime slime && slime.getSize() != 1 ? false : entity.is(EntityTypeTags.FROG_FOOD);
     }
 
     @Override
@@ -370,6 +370,7 @@ public class Frog extends Animal {
 
     private class FrogLookControl extends LookControl {
         FrogLookControl(final Mob mob) {
+            Objects.requireNonNull(Frog.this);
             super(mob);
         }
 

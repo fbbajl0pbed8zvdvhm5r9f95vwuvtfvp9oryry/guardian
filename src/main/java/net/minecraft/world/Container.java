@@ -3,6 +3,7 @@ package net.minecraft.world;
 import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -104,6 +105,10 @@ public interface Container extends Clearable, Iterable<ItemStack>, SlotProvider 
     @Override
     default @Nullable SlotAccess getSlot(final int slot) {
         return slot >= 0 && slot < this.getContainerSize() ? new SlotAccess() {
+            {
+                Objects.requireNonNull(Container.this);
+            }
+
             @Override
             public ItemStack get() {
                 return Container.this.getItem(slot);

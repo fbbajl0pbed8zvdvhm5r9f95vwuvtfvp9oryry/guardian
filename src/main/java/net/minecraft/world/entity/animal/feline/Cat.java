@@ -54,7 +54,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -384,10 +383,7 @@ public class Cat extends TamableAnimal {
                     }
                 } else if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
                     if (!this.level().isClientSide()) {
-                        this.usePlayerItem(player, hand, itemStack);
-                        FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
-                        this.heal(foodProperties != null ? foodProperties.nutrition() : 1.0F);
-                        this.playEatingSound();
+                        this.feed(player, hand, itemStack, 1.0F, 1.0F);
                     }
 
                     return InteractionResult.SUCCESS;

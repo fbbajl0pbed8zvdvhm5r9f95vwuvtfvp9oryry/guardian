@@ -51,7 +51,7 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
             ItemStack itemBeforePoppingOut = this.getTheItem();
             if (!itemBeforePoppingOut.isEmpty()) {
                 this.removeTheItem();
-                Vec3 itemPos = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(this.level.random, 0.7F);
+                Vec3 itemPos = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(this.level.getRandom(), 0.7F);
                 ItemStack itemStack = itemBeforePoppingOut.copy();
                 ItemEntity entity = new ItemEntity(this.level, itemPos.x(), itemPos.y(), itemPos.z(), itemStack);
                 entity.setDefaultPickUpDelay();

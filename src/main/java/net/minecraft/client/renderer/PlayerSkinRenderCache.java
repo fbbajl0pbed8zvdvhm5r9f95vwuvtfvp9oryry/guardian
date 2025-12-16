@@ -6,6 +6,7 @@ import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.time.Duration;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -30,6 +31,10 @@ public class PlayerSkinRenderCache {
         .expireAfterAccess(CACHE_DURATION)
         .build(
             new CacheLoader<ResolvableProfile, CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>>>() {
+                {
+                    Objects.requireNonNull(PlayerSkinRenderCache.this);
+                }
+
                 public CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> load(final ResolvableProfile profile) {
                     return profile.resolveProfile(PlayerSkinRenderCache.this.profileResolver)
                         .thenCompose(
@@ -45,6 +50,10 @@ public class PlayerSkinRenderCache {
     private final LoadingCache<ResolvableProfile, PlayerSkinRenderCache.RenderInfo> defaultSkinCache = CacheBuilder.newBuilder()
         .expireAfterAccess(CACHE_DURATION)
         .build(new CacheLoader<ResolvableProfile, PlayerSkinRenderCache.RenderInfo>() {
+            {
+                Objects.requireNonNull(PlayerSkinRenderCache.this);
+            }
+
             public PlayerSkinRenderCache.RenderInfo load(final ResolvableProfile profile) {
                 GameProfile temporaryProfile = profile.partialProfile();
                 return PlayerSkinRenderCache.this.new RenderInfo(temporaryProfile, DefaultPlayerSkin.get(temporaryProfile), profile.skinPatch());
@@ -94,6 +103,8 @@ public class PlayerSkinRenderCache {
         private @Nullable GlyphRenderTypes glyphRenderTypes;
 
         public RenderInfo(final GameProfile gameProfile, final PlayerSkin playerSkin, final PlayerSkin.Patch patch) {
+            Objects.requireNonNull(PlayerSkinRenderCache.this);
+            super();
             this.gameProfile = gameProfile;
             this.playerSkin = playerSkin.with(patch);
         }

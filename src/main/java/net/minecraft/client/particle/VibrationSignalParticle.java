@@ -8,6 +8,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.VibrationParticleOption;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.gameevent.PositionSource;
@@ -59,8 +60,8 @@ public class VibrationSignalParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(final float a) {
-        return 240;
+    public int getLightCoords(final float a) {
+        return LightCoordsUtil.withBlock(super.getLightCoords(a), 15);
     }
 
     @Override

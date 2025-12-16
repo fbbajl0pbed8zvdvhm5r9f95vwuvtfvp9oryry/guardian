@@ -120,7 +120,7 @@ public interface VibrationSystem {
     }
 
     final class Data {
-        public static Codec<VibrationSystem.Data> CODEC = RecordCodecBuilder.create(
+        public static final Codec<VibrationSystem.Data> CODEC = RecordCodecBuilder.create(
             i -> i.group(
                     VibrationInfo.CODEC.lenientOptionalFieldOf("event").forGetter(o -> Optional.ofNullable(o.currentVibration)),
                     VibrationSelector.CODEC.fieldOf("selector").forGetter(VibrationSystem.Data::getSelectionStrategy),

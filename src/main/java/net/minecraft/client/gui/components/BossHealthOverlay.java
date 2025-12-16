@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -110,6 +111,10 @@ public class BossHealthOverlay {
     public void update(final ClientboundBossEventPacket packet) {
         packet.dispatch(
             new ClientboundBossEventPacket.Handler() {
+                {
+                    Objects.requireNonNull(BossHealthOverlay.this);
+                }
+
                 @Override
                 public void add(
                     final UUID id,

@@ -153,7 +153,7 @@ public class PiglinBruteAi {
     }
 
     protected static void maybePlayActivitySound(final PiglinBrute body) {
-        if (body.level().random.nextFloat() < 0.0125) {
+        if (body.level().getRandom().nextFloat() < 0.0125) {
             playActivitySound(body);
         }
     }

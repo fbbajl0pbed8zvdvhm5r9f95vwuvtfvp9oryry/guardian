@@ -7,6 +7,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -82,6 +83,7 @@ public class DebugScreenOverlay {
     private boolean renderProfilerChart;
     private boolean renderFpsCharts;
     private boolean renderNetworkCharts;
+    private boolean renderLightmapTexture;
     private final LocalSampleLogger frameTimeLogger = new LocalSampleLogger(1);
     private final LocalSampleLogger tickTimeLogger = new LocalSampleLogger(TpsDebugDimensions.values().length);
     private final LocalSampleLogger pingLogger = new LocalSampleLogger(1);
@@ -156,6 +158,10 @@ public class DebugScreenOverlay {
                 final Map<Identifier, Collection<String>> groups = new LinkedHashMap<>();
                 final List<String> regularLines = new ArrayList<>();
                 DebugScreenDisplayer displayer = new DebugScreenDisplayer() {
+                    {
+                        Objects.requireNonNull(DebugScreenOverlay.this);
+                    }
+
                     @Override
                     public void addPriorityLine(final String line) {
                         if (leftLines.size() > rightLines.size()) {
@@ -229,29 +235,24 @@ public class DebugScreenOverlay {
                     leftLines.add("");
                     boolean hasServer = this.minecraft.getSingleplayerServer() != null;
                     KeyMapping keyDebugModifier = options.keyDebugModifier;
-                    String modifierBind = keyDebugModifier.getTranslatedKeyMessage().getString();
-                    String bindOutputPrefix = "[" + (keyDebugModifier.isUnbound() ? "" : modifierBind + "+");
-                    String profilerBind = bindOutputPrefix + options.keyDebugPofilingChart.getTranslatedKeyMessage().getString() + "]";
-                    String fpsBind = bindOutputPrefix + options.keyDebugFpsCharts.getTranslatedKeyMessage().getString() + "]";
-                    String networkBind = bindOutputPrefix + options.keyDebugNetworkCharts.getTranslatedKeyMessage().getString() + "]";
                     leftLines.add(
                         "Debug charts: "
-                            + profilerBind
-                            + " Profiler "
-                            + (this.renderProfilerChart ? "visible" : "hidden")
+                            + formatChart(keyDebugModifier, options.keyDebugPofilingChart, "Profiler", this.renderProfilerChart)
                             + "; "
-                            + fpsBind
-                            + " "
-                            + (hasServer ? "FPS + TPS " : "FPS ")
-                            + (this.renderFpsCharts ? "visible" : "hidden")
-                            + "; "
-                            + networkBind
-                            + " "
-                            + (!this.minecraft.isLocalServer() ? "Bandwidth + Ping" : "Ping")
-                            + (this.renderNetworkCharts ? " visible" : " hidden")
+                            + formatChart(keyDebugModifier, options.keyDebugFpsCharts, hasServer ? "FPS + TPS" : "FPS", this.renderFpsCharts)
+                            + ";"
                     );
-                    String optionsBind = bindOutputPrefix + options.keyDebugDebugOptions.getTranslatedKeyMessage().getString() + "]";
-                    leftLines.add("To edit: press " + optionsBind);
+                    leftLines.add(
+                        formatChart(
+                                keyDebugModifier,
+                                options.keyDebugNetworkCharts,
+                                !this.minecraft.isLocalServer() ? "Bandwidth + Ping" : "Ping",
+                                this.renderNetworkCharts
+                            )
+                            + "; "
+                            + formatChart(keyDebugModifier, options.keyDebugLightmapTexture, "Lightmap", this.renderLightmapTexture)
+                    );
+                    leftLines.add("To edit: press " + formatKeybind(keyDebugModifier, options.keyDebugDebugOptions));
                 }
 
                 this.renderLines(graphics, leftLines, true);
@@ -282,6 +283,17 @@ public class DebugScreenOverlay {
                     this.profilerPieChart.setBottomOffset(this.pingChart.getFullHeight());
                 }
 
+                if (this.showLightmapTexture()) {
+                    GpuTextureView lightmapTextureView = this.minecraft.gameRenderer.levelLightmap();
+                    int displaySize = 64;
+                    int x = graphics.guiWidth() - 64 - 2;
+                    int y = graphics.guiHeight() - 64 - 2;
+                    graphics.fill(x - 1, y - 1, x + 64 + 1, y + 64 + 1, -16777216);
+                    graphics.blit(
+                        lightmapTextureView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST), x, y, x + 64, y + 64, 0.0F, 1.0F, 1.0F, 0.0F
+                    );
+                }
+
                 if (this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.VISUALIZE_CHUNKS_ON_SERVER)) {
                     IntegratedServer singleplayerServer = this.minecraft.getSingleplayerServer();
                     if (singleplayerServer != null && this.minecraft.player != null) {
@@ -298,6 +310,17 @@ public class DebugScreenOverlay {
                 profiler.pop();
             }
         }
+    }
+
+    private static String formatChart(final KeyMapping keyDebugModifier, final KeyMapping keybind, final String name, final boolean status) {
+        return formatKeybind(keyDebugModifier, keybind) + " " + name + " " + (status ? "visible" : "hidden");
+    }
+
+    private static String formatKeybind(final KeyMapping keyDebugModifier, final KeyMapping keybind) {
+        return "["
+            + (keyDebugModifier.isUnbound() ? "" : keyDebugModifier.getTranslatedKeyMessage().getString() + "+")
+            + keybind.getTranslatedKeyMessage().getString()
+            + "]";
     }
 
     private void renderLines(final GuiGraphics graphics, final List<String> lines, final boolean alignLeft) {
@@ -390,11 +413,16 @@ public class DebugScreenOverlay {
         return this.minecraft.debugEntries.isOverlayVisible() && this.renderFpsCharts;
     }
 
+    public boolean showLightmapTexture() {
+        return this.minecraft.debugEntries.isOverlayVisible() && this.renderLightmapTexture;
+    }
+
     public void toggleNetworkCharts() {
         this.renderNetworkCharts = !this.minecraft.debugEntries.isOverlayVisible() || !this.renderNetworkCharts;
         if (this.renderNetworkCharts) {
             this.minecraft.debugEntries.setOverlayVisible(true);
             this.renderFpsCharts = false;
+            this.renderLightmapTexture = false;
         }
     }
 
@@ -402,6 +430,16 @@ public class DebugScreenOverlay {
         this.renderFpsCharts = !this.minecraft.debugEntries.isOverlayVisible() || !this.renderFpsCharts;
         if (this.renderFpsCharts) {
             this.minecraft.debugEntries.setOverlayVisible(true);
+            this.renderNetworkCharts = false;
+            this.renderLightmapTexture = false;
+        }
+    }
+
+    public void toggleLightmapTexture() {
+        this.renderLightmapTexture = !this.minecraft.debugEntries.isOverlayVisible() || !this.renderLightmapTexture;
+        if (this.renderLightmapTexture) {
+            this.minecraft.debugEntries.setOverlayVisible(true);
+            this.renderFpsCharts = false;
             this.renderNetworkCharts = false;
         }
     }

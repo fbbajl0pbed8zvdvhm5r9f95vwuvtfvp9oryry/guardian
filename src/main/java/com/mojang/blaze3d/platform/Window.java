@@ -2,7 +2,12 @@ package com.mojang.blaze3d.platform;
 
 import com.mojang.blaze3d.TracyFrameCapture;
 import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.blaze3d.shaders.GpuDebugOptions;
+import com.mojang.blaze3d.shaders.ShaderSource;
+import com.mojang.blaze3d.systems.BackendCreationException;
+import com.mojang.blaze3d.systems.GpuBackend;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.systems.WindowAndDevice;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -68,12 +73,14 @@ public final class Window implements AutoCloseable {
 
     public Window(
         final WindowEventHandler eventHandler,
-        final ScreenManager screenManager,
         final DisplayData displayData,
         final @Nullable String fullscreenVideoModeString,
-        final String title
+        final String title,
+        final GpuBackend[] backends,
+        final ShaderSource defaultShaderSource,
+        final GpuDebugOptions debugOptions
     ) {
-        this.screenManager = screenManager;
+        this.screenManager = new ScreenManager(Monitor::new);
         this.setBootErrorCallback();
         this.setErrorSection("Pre startup");
         this.eventHandler = eventHandler;
@@ -89,17 +96,20 @@ public final class Window implements AutoCloseable {
         }
 
         this.actuallyFullscreen = this.fullscreen = displayData.isFullscreen();
-        Monitor initialMonitor = screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
+        Monitor initialMonitor = this.screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
         this.windowedWidth = this.width = Math.max(displayData.width(), 1);
         this.windowedHeight = this.height = Math.max(displayData.height(), 1);
-        GLFW.glfwDefaultWindowHints();
-        GLFW.glfwWindowHint(139265, 196609);
-        GLFW.glfwWindowHint(139275, 221185);
-        GLFW.glfwWindowHint(139266, 3);
-        GLFW.glfwWindowHint(139267, 3);
-        GLFW.glfwWindowHint(139272, 204801);
-        GLFW.glfwWindowHint(139270, 1);
-        this.handle = GLFW.glfwCreateWindow(this.width, this.height, title, this.fullscreen && initialMonitor != null ? initialMonitor.getMonitor() : 0L, 0L);
+        WindowAndDevice windowAndDevice = this.initializeBackend(
+            backends,
+            this.width,
+            this.height,
+            title,
+            this.fullscreen && initialMonitor != null ? initialMonitor.getMonitor() : 0L,
+            defaultShaderSource,
+            debugOptions
+        );
+        this.handle = windowAndDevice.window();
+        RenderSystem.initRenderer(windowAndDevice.device());
         if (initialMonitor != null) {
             VideoMode mode = initialMonitor.getPreferredVidMode(this.fullscreen ? this.preferredFullscreenVideoMode : Optional.empty());
             this.windowedX = this.x = initialMonitor.getX() + mode.getWidth() / 2 - this.width / 2;
@@ -120,6 +130,29 @@ public final class Window implements AutoCloseable {
         GLFW.glfwSetWindowFocusCallback(this.handle, this::onFocus);
         GLFW.glfwSetCursorEnterCallback(this.handle, this::onEnter);
         GLFW.glfwSetWindowIconifyCallback(this.handle, this::onIconify);
+    }
+
+    private WindowAndDevice initializeBackend(
+        final GpuBackend[] backends,
+        final int width,
+        final int height,
+        final String title,
+        final long initialMonitor,
+        final ShaderSource defaultShaderSource,
+        final GpuDebugOptions debugOptions
+    ) {
+        StringBuilder error = new StringBuilder("No supported graphics backend was found.");
+
+        for (GpuBackend backend : backends) {
+            try {
+                return backend.createDeviceWithWindow(width, height, title, initialMonitor, defaultShaderSource, debugOptions);
+            } catch (BackendCreationException exception) {
+                error.append("\n\n- Tried ").append(backend.getName()).append(": \n  ").append(exception.getMessage());
+            }
+        }
+
+        TinyFileDialogs.tinyfd_messageBox("Minecraft", error.toString(), "ok", "error", false);
+        throw new Window.WindowInitFailed(error.toString());
     }
 
     public static String getPlatform() {
@@ -229,12 +262,13 @@ public final class Window implements AutoCloseable {
     public void updateVsync(final boolean enableVsync) {
         RenderSystem.assertOnRenderThread();
         this.vsync = enableVsync;
-        GLFW.glfwSwapInterval(enableVsync ? 1 : 0);
+        RenderSystem.getDevice().setVsync(enableVsync);
     }
 
     @Override
     public void close() {
         RenderSystem.assertOnRenderThread();
+        this.screenManager.shutdown();
         Callbacks.glfwFreeCallbacks(this.handle);
         this.defaultErrorCallback.close();
         GLFW.glfwDestroyWindow(this.handle);
@@ -301,7 +335,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void updateDisplay(final @Nullable TracyFrameCapture tracyFrameCapture) {
-        RenderSystem.flipFrame(this, tracyFrameCapture);
+        RenderSystem.flipFrame(tracyFrameCapture);
         if (this.fullscreen != this.actuallyFullscreen) {
             this.actuallyFullscreen = this.fullscreen;
             this.updateFullscreen(this.vsync, tracyFrameCapture);

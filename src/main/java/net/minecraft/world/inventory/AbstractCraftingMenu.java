@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import java.util.List;
+import java.util.Objects;
 import net.minecraft.recipebook.ServerPlaceRecipe;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
@@ -45,6 +46,10 @@ public abstract class AbstractCraftingMenu extends RecipeBookMenu {
         try {
             List<Slot> inputSlots = this.getInputGridSlots();
             var8 = ServerPlaceRecipe.placeRecipe(new ServerPlaceRecipe.CraftingMenuAccess<CraftingRecipe>() {
+                {
+                    Objects.requireNonNull(AbstractCraftingMenu.this);
+                }
+
                 @Override
                 public void fillCraftSlotsStackedContents(final StackedItemContents stackedContents) {
                     AbstractCraftingMenu.this.fillCraftSlotsStackedContents(stackedContents);

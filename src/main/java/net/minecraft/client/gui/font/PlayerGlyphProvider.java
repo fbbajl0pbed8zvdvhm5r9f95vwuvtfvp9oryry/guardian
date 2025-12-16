@@ -7,6 +7,7 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Objects;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,11 +28,19 @@ public class PlayerGlyphProvider {
         .expireAfterAccess(PlayerSkinRenderCache.CACHE_DURATION)
         .build(
             new CacheLoader<FontDescription.PlayerSprite, GlyphSource>() {
+                {
+                    Objects.requireNonNull(PlayerGlyphProvider.this);
+                }
+
                 public GlyphSource load(final FontDescription.PlayerSprite playerInfo) {
                     final Supplier<PlayerSkinRenderCache.RenderInfo> skin = PlayerGlyphProvider.this.playerSkinRenderCache.createLookup(playerInfo.profile());
                     final boolean hat = playerInfo.hat();
                     return new SingleSpriteSource(
                         new BakedGlyph() {
+                            {
+                                Objects.requireNonNull(<VAR_NAMELESS_ENCLOSURE>);
+                            }
+
                             @Override
                             public GlyphInfo info() {
                                 return PlayerGlyphProvider.GLYPH_INFO;

@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.IntBuffer;
 import java.util.List;
+import java.util.Objects;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import net.fabricmc.api.EnvType;
@@ -307,6 +308,10 @@ public class UnihexProvider implements GlyphProvider {
         @Override
         public GlyphInfo info() {
             return new GlyphInfo() {
+                {
+                    Objects.requireNonNull(Glyph.this);
+                }
+
                 @Override
                 public float getAdvance() {
                     return Glyph.this.width() / 2 + 1;
@@ -329,6 +334,10 @@ public class UnihexProvider implements GlyphProvider {
             return stitcher.stitch(
                 this.info(),
                 new GlyphBitmap() {
+                    {
+                        Objects.requireNonNull(Glyph.this);
+                    }
+
                     @Override
                     public float getOversample() {
                         return 2.0F;

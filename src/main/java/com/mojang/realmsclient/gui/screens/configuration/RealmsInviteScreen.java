@@ -5,7 +5,6 @@ import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.CommonLayouts;
@@ -46,9 +45,8 @@ public class RealmsInviteScreen extends RealmsScreen {
         content.addChild(CommonLayouts.labeledElement(this.font, this.profileName, NAME_LABEL));
         this.inviteButton = content.addChild(Button.builder(TITLE, button -> this.onInvite()).width(200).build());
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).width(200).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsInviteScreen var2 = this;
+        this.layout.visitWidgets(x$0 -> var2.addRenderableWidget(x$0));
         this.repositionElements();
     }
 

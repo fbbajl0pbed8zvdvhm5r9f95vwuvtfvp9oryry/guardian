@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.social;
 
 import java.util.Collection;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -11,7 +12,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -116,6 +116,10 @@ public class SocialInteractionsScreen extends Screen {
         String oldEdit = this.searchBox != null ? this.searchBox.getValue() : "";
         this.searchBox = this.addRenderableWidget(
             new EditBox(this.font, this.marginX() + 28, 74, 200, 15, SEARCH_HINT) {
+                {
+                    Objects.requireNonNull(SocialInteractionsScreen.this);
+                }
+
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return !SocialInteractionsScreen.this.searchBox.getValue().isEmpty()
@@ -139,9 +143,8 @@ public class SocialInteractionsScreen extends Screen {
         this.addWidget(this.socialInteractionsPlayerList);
         this.showPage(this.page);
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        SocialInteractionsScreen var5 = this;
+        this.layout.visitWidgets(x$0 -> var5.addRenderableWidget(x$0));
         this.repositionElements();
     }
 

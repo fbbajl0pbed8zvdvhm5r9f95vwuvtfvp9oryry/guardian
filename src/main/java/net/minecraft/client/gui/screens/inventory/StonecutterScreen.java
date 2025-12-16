@@ -49,12 +49,6 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
-    }
-
-    @Override
     protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
         int xo = this.leftPos;
         int yo = this.topPos;

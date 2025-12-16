@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,7 +17,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class TagEntry extends LootPoolSingletonContainer {
-    public static final MapCodec<TagEntry> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<TagEntry> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(TagKey.codec(Registries.ITEM).fieldOf("name").forGetter(e -> e.tag), Codec.BOOL.fieldOf("expand").forGetter(e -> e.expand))
             .and(singletonFields(i))
             .apply(i, TagEntry::new)
@@ -38,8 +39,8 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     @Override
-    public LootPoolEntryType getType() {
-        return LootPoolEntries.TAG;
+    public MapCodec<TagEntry> codec() {
+        return MAP_CODEC;
     }
 
     @Override
@@ -54,6 +55,10 @@ public class TagEntry extends LootPoolSingletonContainer {
 
         for (final Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(this.tag)) {
             output.accept(new LootPoolSingletonContainer.EntryBase() {
+                {
+                    Objects.requireNonNull(TagEntry.this);
+                }
+
                 @Override
                 public void createItemStack(final Consumer<ItemStack> output, final LootContext contextx) {
                     output.accept(new ItemStack(item));

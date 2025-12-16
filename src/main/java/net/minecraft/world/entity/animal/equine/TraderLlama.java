@@ -58,8 +58,7 @@ public class TraderLlama extends Llama {
         super.registerGoals();
         this.goalSelector.addGoal(1, new PanicGoal(this, 2.0));
         this.targetSelector.addGoal(1, new TraderLlama.TraderLlamaDefendWanderingTraderGoal(this));
-        this.targetSelector
-            .addGoal(2, new NearestAttackableTargetGoal<>(this, Zombie.class, true, (target, level) -> target.getType() != EntityType.ZOMBIFIED_PIGLIN));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Zombie.class, true, (target, level) -> !target.is(EntityType.ZOMBIFIED_PIGLIN)));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, AbstractIllager.class, true));
     }
 

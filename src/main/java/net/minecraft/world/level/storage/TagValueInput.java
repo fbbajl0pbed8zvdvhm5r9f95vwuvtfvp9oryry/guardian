@@ -263,6 +263,10 @@ public class TagValueInput implements ValueInput {
         public Iterator<ValueInput> iterator() {
             final ListIterator<CompoundTag> iterator = this.list.listIterator();
             return new AbstractIterator<ValueInput>() {
+                {
+                    Objects.requireNonNull(CompoundListWrapper.this);
+                }
+
                 protected @Nullable ValueInput computeNext() {
                     if (iterator.hasNext()) {
                         int index = iterator.nextIndex();
@@ -341,6 +345,10 @@ public class TagValueInput implements ValueInput {
             return new AbstractIterator<ValueInput>() {
                 private int index;
 
+                {
+                    Objects.requireNonNull(ListWrapper.this);
+                }
+
                 protected @Nullable ValueInput computeNext() {
                     while (iterator.hasNext()) {
                         Tag value = iterator.next();
@@ -388,7 +396,7 @@ public class TagValueInput implements ValueInput {
         public Stream<T> stream() {
             return Streams.<Tag, T>mapWithIndex(this.list.stream(), (value, index) -> {
                 return (T)(switch (this.codec.parse(this.context.ops(), value)) {
-                    case Success<T> success -> (Object)success.value();
+                    case Success<T> success -> success.value();
                     case Error<T> error -> {
                         this.reportIndexUnwrapProblem((int)index, value, error);
                         yield error.partialValue().orElse(null);
@@ -402,6 +410,10 @@ public class TagValueInput implements ValueInput {
         public Iterator<T> iterator() {
             final ListIterator<Tag> iterator = this.list.listIterator();
             return new AbstractIterator<T>() {
+                {
+                    Objects.requireNonNull(TypedListWrapper.this);
+                }
+
                 @Override
                 protected @Nullable T computeNext() {
                     while (iterator.hasNext()) {

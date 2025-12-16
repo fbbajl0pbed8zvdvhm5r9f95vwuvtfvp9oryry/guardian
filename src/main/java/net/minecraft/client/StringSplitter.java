@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
@@ -84,7 +85,12 @@ public class StringSplitter {
     public FormattedText headByWidth(final FormattedText text, final int width, final Style initialStyle) {
         final StringSplitter.WidthLimitedCharSink output = new StringSplitter.WidthLimitedCharSink(width);
         return text.visit(new FormattedText.StyledContentConsumer<FormattedText>() {
-            private final ComponentCollector collector = new ComponentCollector();
+            private final ComponentCollector collector;
+
+            {
+                Objects.requireNonNull(StringSplitter.this);
+                this.collector = new ComponentCollector();
+            }
 
             @Override
             public Optional<FormattedText> accept(final Style style, final String contents) {
@@ -307,16 +313,22 @@ public class StringSplitter {
     @Environment(EnvType.CLIENT)
     private class LineBreakFinder implements FormattedCharSink {
         private final float maxWidth;
-        private int lineBreak = -1;
-        private Style lineBreakStyle = Style.EMPTY;
+        private int lineBreak;
+        private Style lineBreakStyle;
         private boolean hadNonZeroWidthChar;
         private float width;
-        private int lastSpace = -1;
-        private Style lastSpaceStyle = Style.EMPTY;
+        private int lastSpace;
+        private Style lastSpaceStyle;
         private int nextChar;
         private int offset;
 
         public LineBreakFinder(final float maxWidth) {
+            Objects.requireNonNull(StringSplitter.this);
+            super();
+            this.lineBreak = -1;
+            this.lineBreakStyle = Style.EMPTY;
+            this.lastSpace = -1;
+            this.lastSpaceStyle = Style.EMPTY;
             this.maxWidth = Math.max(maxWidth, 1.0F);
         }
 
@@ -398,6 +410,8 @@ public class StringSplitter {
         private int position;
 
         public WidthLimitedCharSink(final float maxWidth) {
+            Objects.requireNonNull(StringSplitter.this);
+            super();
             this.maxWidth = maxWidth;
         }
 

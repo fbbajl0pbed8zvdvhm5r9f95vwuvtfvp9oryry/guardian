@@ -8,6 +8,7 @@ import com.mojang.serialization.Keyable;
 import com.mojang.serialization.Lifecycle;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -142,6 +143,10 @@ public interface Registry<T> extends IdMap<T>, Keyable, HolderLookup.RegistryLoo
 
     default IdMap<Holder<T>> asHolderIdMap() {
         return new IdMap<Holder<T>>() {
+            {
+                Objects.requireNonNull(Registry.this);
+            }
+
             public int getId(final Holder<T> thing) {
                 return Registry.this.getId(thing.value());
             }

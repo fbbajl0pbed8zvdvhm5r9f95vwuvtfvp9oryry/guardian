@@ -498,6 +498,13 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
+    public void knockback(final double power, final double xd, final double zd) {
+        if (!this.phaseManager.getCurrentPhase().isSitting()) {
+            super.knockback(power, xd, zd);
+        }
+    }
+
+    @Override
     public void kill(final ServerLevel level) {
         this.remove(Entity.RemovalReason.KILLED);
         this.gameEvent(GameEvent.ENTITY_DIE);

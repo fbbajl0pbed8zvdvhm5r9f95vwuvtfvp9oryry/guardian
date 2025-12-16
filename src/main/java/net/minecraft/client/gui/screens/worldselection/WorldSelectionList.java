@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -418,6 +419,8 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         private @Nullable Path iconFile;
 
         public WorldListEntry(final WorldSelectionList list, final LevelSummary summary) {
+            Objects.requireNonNull(WorldSelectionList.this);
+            super();
             this.list = list;
             this.minecraft = list.minecraft;
             this.screen = list.getScreen();

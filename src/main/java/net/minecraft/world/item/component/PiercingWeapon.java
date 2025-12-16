@@ -82,7 +82,7 @@ public record PiercingWeapon(boolean dealsKnockback, boolean dismounts, Optional
         }
 
         attacker.onAttack();
-        attacker.lungeForwardMaybe();
+        attacker.postPiercingAttack();
         if (hitSomething) {
             this.makeHitSound(attacker);
         }

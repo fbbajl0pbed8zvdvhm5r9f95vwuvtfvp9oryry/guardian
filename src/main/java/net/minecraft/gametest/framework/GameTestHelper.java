@@ -319,6 +319,10 @@ public class GameTestHelper {
 
     public Player makeMockPlayer(final GameType gameType) {
         return new Player(this.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+            {
+                Objects.requireNonNull(GameTestHelper.this);
+            }
+
             @Override
             public GameType gameMode() {
                 return gameType;
@@ -335,6 +339,10 @@ public class GameTestHelper {
     public ServerPlayer makeMockServerPlayerInLevel() {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
         ServerPlayer player = new ServerPlayer(this.getLevel().getServer(), this.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+            {
+                Objects.requireNonNull(GameTestHelper.this);
+            }
+
             @Override
             public GameType gameMode() {
                 return GameType.CREATIVE;
@@ -407,6 +415,14 @@ public class GameTestHelper {
     public void assertBlockPresent(final Block blockType, final BlockPos pos) {
         BlockState state = this.getBlockState(pos);
         this.assertBlock(pos, block -> state.is(blockType), block -> Component.translatable("test.error.expected_block", blockType.getName(), block.getName()));
+    }
+
+    public void assertBlockPresent(final Block blockType) {
+        AABB aabb = this.getRelativeBounds().contract(1.0, 1.0, 1.0);
+        boolean foundBlock = BlockPos.MutableBlockPos.betweenClosedStream(aabb).anyMatch(blockPos -> this.getBlockState(blockPos).is(blockType));
+        if (!foundBlock) {
+            throw this.assertionException(Component.translatable("test.error.expected_block_present", blockType.getName()));
+        }
     }
 
     public void assertBlockNotPresent(final Block blockType, final int x, final int y, final int z) {
@@ -863,13 +879,13 @@ public class GameTestHelper {
     public void randomTick(final BlockPos pos) {
         BlockPos absolutePos = this.absolutePos(pos);
         ServerLevel level = this.getLevel();
-        level.getBlockState(absolutePos).randomTick(level, absolutePos, level.random);
+        level.getBlockState(absolutePos).randomTick(level, absolutePos, level.getRandom());
     }
 
     public void tickBlock(final BlockPos pos) {
         BlockPos absolutePos = this.absolutePos(pos);
         ServerLevel level = this.getLevel();
-        level.getBlockState(absolutePos).tick(level, absolutePos, level.random);
+        level.getBlockState(absolutePos).tick(level, absolutePos, level.getRandom());
     }
 
     public void tickPrecipitation(final BlockPos pos) {

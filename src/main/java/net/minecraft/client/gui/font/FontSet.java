@@ -46,6 +46,10 @@ public class FontSet implements AutoCloseable {
     };
     private final GlyphStitcher stitcher;
     private final UnbakedGlyph.Stitcher wrappedStitcher = new UnbakedGlyph.Stitcher() {
+        {
+            Objects.requireNonNull(FontSet.this);
+        }
+
         @Override
         public BakedGlyph stitch(final GlyphInfo glyphInfo, final GlyphBitmap glyphBitmap) {
             return Objects.requireNonNullElse(FontSet.this.stitcher.stitch(glyphInfo, glyphBitmap), FontSet.this.missingGlyph);
@@ -179,6 +183,8 @@ public class FontSet implements AutoCloseable {
         private @Nullable BakedGlyph baked;
 
         private DelayedBake(final UnbakedGlyph unbaked) {
+            Objects.requireNonNull(FontSet.this);
+            super();
             this.unbaked = unbaked;
         }
 
@@ -203,6 +209,8 @@ public class FontSet implements AutoCloseable {
         private final boolean filterFishyGlyphs;
 
         public Source(final boolean filterFishyGlyphs) {
+            Objects.requireNonNull(FontSet.this);
+            super();
             this.filterFishyGlyphs = filterFishyGlyphs;
         }
 

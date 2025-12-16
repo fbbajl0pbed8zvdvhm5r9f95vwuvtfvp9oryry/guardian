@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.Validatable;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 
 public class CuredZombieVillagerTrigger extends SimpleCriterionTrigger<CuredZombieVillagerTrigger.TriggerInstance> {
     @Override
@@ -43,10 +45,10 @@ public class CuredZombieVillagerTrigger extends SimpleCriterionTrigger<CuredZomb
         }
 
         @Override
-        public void validate(final CriterionValidator validator) {
+        public void validate(final ValidationContextSource validator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
-            validator.validateEntity(this.zombie, "zombie");
-            validator.validateEntity(this.villager, "villager");
+            Validatable.validate(validator.entityContext(), "zombie", this.zombie);
+            Validatable.validate(validator.entityContext(), "villager", this.villager);
         }
     }
 }

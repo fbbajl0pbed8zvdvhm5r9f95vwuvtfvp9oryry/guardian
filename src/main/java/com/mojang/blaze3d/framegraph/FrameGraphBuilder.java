@@ -271,15 +271,23 @@ public class FrameGraphBuilder {
     private class Pass implements FramePass {
         private final int id;
         private final String name;
-        private final List<FrameGraphBuilder.Handle<?>> writesFrom = new ArrayList<>();
-        private final BitSet requiredResourceIds = new BitSet();
-        private final BitSet requiredPassIds = new BitSet();
-        private Runnable task = () -> {};
-        private final List<FrameGraphBuilder.InternalVirtualResource<?>> resourcesToAcquire = new ArrayList<>();
-        private final BitSet resourcesToRelease = new BitSet();
+        private final List<FrameGraphBuilder.Handle<?>> writesFrom;
+        private final BitSet requiredResourceIds;
+        private final BitSet requiredPassIds;
+        private Runnable task;
+        private final List<FrameGraphBuilder.InternalVirtualResource<?>> resourcesToAcquire;
+        private final BitSet resourcesToRelease;
         private boolean disableCulling;
 
         public Pass(final int id, final String name) {
+            Objects.requireNonNull(FrameGraphBuilder.this);
+            super();
+            this.writesFrom = new ArrayList<>();
+            this.requiredResourceIds = new BitSet();
+            this.requiredPassIds = new BitSet();
+            this.task = () -> {};
+            this.resourcesToAcquire = new ArrayList<>();
+            this.resourcesToRelease = new BitSet();
             this.id = id;
             this.name = name;
         }

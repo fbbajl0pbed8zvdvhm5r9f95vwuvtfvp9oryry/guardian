@@ -2,6 +2,7 @@ package net.minecraft.network.protocol;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.network.PacketListener;
@@ -31,7 +32,12 @@ public interface BundlerInfo {
             @Override
             public BundlerInfo.@Nullable Bundler startPacketBundling(final Packet<?> packet) {
                 return packet == delimiterPacket ? new BundlerInfo.Bundler() {
-                    private final List<Packet<? super T>> bundlePackets = new ArrayList<>();
+                    private final List<Packet<? super T>> bundlePackets;
+
+                    {
+                        Objects.requireNonNull(<VAR_NAMELESS_ENCLOSURE>);
+                        this.bundlePackets = new ArrayList<>();
+                    }
 
                     @Override
                     public @Nullable Packet<?> addPacket(final Packet<?> packet) {

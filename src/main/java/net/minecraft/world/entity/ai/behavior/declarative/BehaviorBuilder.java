@@ -9,6 +9,7 @@ import com.mojang.datafixers.kinds.OptionalBox;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Unit;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -148,6 +149,10 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
                 final BehaviorBuilder.TriggerWithResult<E, A> aTrigger = BehaviorBuilder.get(a);
                 final BehaviorBuilder.TriggerWithResult<E, Function<A, R>> fTrigger = BehaviorBuilder.get(function);
                 return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
+                    {
+                        Objects.requireNonNull(Instance.this);
+                    }
+
                     @Override
                     public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
                         A ra = (A)aTrigger.tryTrigger(level, body, timestamp);
@@ -175,6 +180,10 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         public <T, R> BehaviorBuilder<E, R> map(final Function<? super T, ? extends R> func, final App<BehaviorBuilder.Mu<E>, T> ts) {
             final BehaviorBuilder.TriggerWithResult<E, T> tTrigger = BehaviorBuilder.get(ts);
             return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
+                {
+                    Objects.requireNonNull(Instance.this);
+                }
+
                 @Override
                 public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
                     T t = tTrigger.tryTrigger(level, body, timestamp);
@@ -200,6 +209,10 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
             final BehaviorBuilder.TriggerWithResult<E, B> bTrigger = BehaviorBuilder.get(b);
             final BehaviorBuilder.TriggerWithResult<E, BiFunction<A, B, R>> fTrigger = BehaviorBuilder.get(func);
             return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
+                {
+                    Objects.requireNonNull(Instance.this);
+                }
+
                 @Override
                 public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
                     A ra = aTrigger.tryTrigger(level, body, timestamp);
@@ -239,6 +252,10 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
             final BehaviorBuilder.TriggerWithResult<E, T3> t3Trigger = BehaviorBuilder.get(t3);
             final BehaviorBuilder.TriggerWithResult<E, Function3<T1, T2, T3, R>> fTrigger = BehaviorBuilder.get(func);
             return BehaviorBuilder.create(new BehaviorBuilder.TriggerWithResult<E, R>() {
+                {
+                    Objects.requireNonNull(Instance.this);
+                }
+
                 @Override
                 public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
                     T1 r1 = t1Trigger.tryTrigger(level, body, timestamp);
@@ -286,6 +303,10 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
             final BehaviorBuilder.TriggerWithResult<E, Function4<T1, T2, T3, T4, R>> fTrigger = BehaviorBuilder.get(func);
             return BehaviorBuilder.create(
                 new BehaviorBuilder.TriggerWithResult<E, R>() {
+                    {
+                        Objects.requireNonNull(Instance.this);
+                    }
+
                     @Override
                     public R tryTrigger(final ServerLevel level, final E body, final long timestamp) {
                         T1 r1 = t1Trigger.tryTrigger(level, body, timestamp);

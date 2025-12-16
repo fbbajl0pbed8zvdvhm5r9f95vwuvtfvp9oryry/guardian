@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.monster.illager;
 
+import java.util.Objects;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,7 +34,7 @@ public abstract class AbstractIllager extends Raider {
         if (super.considersEntityAsAlly(other)) {
             return true;
         } else {
-            return !other.getType().is(EntityTypeTags.ILLAGER_FRIENDS) ? false : this.getTeam() == null && other.getTeam() == null;
+            return !other.is(EntityTypeTags.ILLAGER_FRIENDS) ? false : this.getTeam() == null && other.getTeam() == null;
         }
     }
 
@@ -50,6 +51,7 @@ public abstract class AbstractIllager extends Raider {
 
     protected class RaiderOpenDoorGoal extends OpenDoorGoal {
         public RaiderOpenDoorGoal(final Raider raider) {
+            Objects.requireNonNull(AbstractIllager.this);
             super(raider, false);
         }
 

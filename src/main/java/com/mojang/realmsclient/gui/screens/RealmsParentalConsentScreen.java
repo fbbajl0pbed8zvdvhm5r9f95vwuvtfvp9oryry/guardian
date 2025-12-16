@@ -3,7 +3,6 @@ package com.mojang.realmsclient.gui.screens;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
@@ -38,9 +37,8 @@ public class RealmsParentalConsentScreen extends RealmsScreen {
         Component privacyInfo = Component.translatable("mco.account.privacy.info.button");
         buttonLayout.addChild(Button.builder(privacyInfo, ConfirmLinkScreen.confirmLink(this, CommonLinks.GDPR)).build());
         buttonLayout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        RealmsParentalConsentScreen var3 = this;
+        this.layout.visitWidgets(x$0 -> var3.addRenderableWidget(x$0));
         this.repositionElements();
     }
 

@@ -27,6 +27,7 @@ import java.nio.file.attribute.FileAttributeView;
 import java.nio.file.spi.FileSystemProvider;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
@@ -77,6 +78,10 @@ class LinkFSProvider extends FileSystemProvider {
             throw new NotDirectoryException(dir.toString());
         } else {
             return new DirectoryStream<Path>() {
+                {
+                    Objects.requireNonNull(LinkFSProvider.this);
+                }
+
                 @Override
                 public Iterator<Path> iterator() {
                     return directoryContents.children().values().stream().filter(path -> {

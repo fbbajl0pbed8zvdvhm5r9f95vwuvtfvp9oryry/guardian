@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle.minecart;
 
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -15,6 +16,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 public class MinecartSpawner extends AbstractMinecart {
     private final BaseSpawner spawner = new BaseSpawner() {
+        {
+            Objects.requireNonNull(MinecartSpawner.this);
+        }
+
         @Override
         public void broadcastEvent(final Level level, final BlockPos pos, final int id) {
             level.broadcastEntityEvent(MinecartSpawner.this, (byte)id);

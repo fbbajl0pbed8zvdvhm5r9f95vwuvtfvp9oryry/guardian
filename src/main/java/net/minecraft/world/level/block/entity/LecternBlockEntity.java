@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import java.util.Objects;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -35,6 +36,10 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     public static final int SLOT_BOOK = 0;
     public static final int NUM_SLOTS = 1;
     private final Container bookAccess = new Container() {
+        {
+            Objects.requireNonNull(LecternBlockEntity.this);
+        }
+
         @Override
         public int getContainerSize() {
             return 1;
@@ -105,6 +110,10 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
     };
     private final ContainerData dataAccess = new ContainerData() {
+        {
+            Objects.requireNonNull(LecternBlockEntity.this);
+        }
+
         @Override
         public int get(final int dataId) {
             return dataId == 0 ? LecternBlockEntity.this.page : 0;

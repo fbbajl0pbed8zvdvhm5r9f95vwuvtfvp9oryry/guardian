@@ -105,6 +105,10 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataC
 
     default DataComponentMap filter(final Predicate<DataComponentType<?>> predicate) {
         return new DataComponentMap() {
+            {
+                Objects.requireNonNull(DataComponentMap.this);
+            }
+
             @Override
             public <T> @Nullable T get(final DataComponentType<? extends T> type) {
                 return predicate.test(type) ? DataComponentMap.this.get(type) : null;

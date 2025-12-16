@@ -1,5 +1,6 @@
 package net.minecraft.data.tags;
 
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -19,6 +20,10 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
     @Override
     protected void addTags(final HolderLookup.Provider registries) {
         (new BlockItemTagsProvider() {
+            {
+                Objects.requireNonNull(VanillaBlockTagsProvider.this);
+            }
+
             @Override
             protected TagAppender<Block, Block> tag(final TagKey<Block> blockTag, final TagKey<Item> itemTag) {
                 return VanillaBlockTagsProvider.this.tag(blockTag);

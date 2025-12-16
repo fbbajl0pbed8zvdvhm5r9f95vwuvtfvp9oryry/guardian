@@ -11,6 +11,7 @@ import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
@@ -181,19 +182,19 @@ public class LiquidBlockRenderer {
                     v11 = flowingSprite.getV(0.5F + (-c - s));
                 }
 
-                int topColor = this.getLightColor(level, pos);
+                int topLightCoords = this.getLightCoords(level, pos);
                 float topRed = c11 * r;
                 float topGreen = c11 * g;
                 float topBlue = c11 * b;
-                this.vertex(builder, x + 0.0F, y + heightNorthWest, z + 0.0F, topRed, topGreen, topBlue, u00, v00, topColor);
-                this.vertex(builder, x + 0.0F, y + heightSouthWest, z + 1.0F, topRed, topGreen, topBlue, u01, v01, topColor);
-                this.vertex(builder, x + 1.0F, y + heightSouthEast, z + 1.0F, topRed, topGreen, topBlue, u10, v10, topColor);
-                this.vertex(builder, x + 1.0F, y + heightNorthEast, z + 0.0F, topRed, topGreen, topBlue, u11, v11, topColor);
+                this.vertex(builder, x + 0.0F, y + heightNorthWest, z + 0.0F, topRed, topGreen, topBlue, u00, v00, topLightCoords);
+                this.vertex(builder, x + 0.0F, y + heightSouthWest, z + 1.0F, topRed, topGreen, topBlue, u01, v01, topLightCoords);
+                this.vertex(builder, x + 1.0F, y + heightSouthEast, z + 1.0F, topRed, topGreen, topBlue, u10, v10, topLightCoords);
+                this.vertex(builder, x + 1.0F, y + heightNorthEast, z + 0.0F, topRed, topGreen, topBlue, u11, v11, topLightCoords);
                 if (fluidState.shouldRenderBackwardUpFace(level, pos.above())) {
-                    this.vertex(builder, x + 0.0F, y + heightNorthWest, z + 0.0F, topRed, topGreen, topBlue, u00, v00, topColor);
-                    this.vertex(builder, x + 1.0F, y + heightNorthEast, z + 0.0F, topRed, topGreen, topBlue, u11, v11, topColor);
-                    this.vertex(builder, x + 1.0F, y + heightSouthEast, z + 1.0F, topRed, topGreen, topBlue, u10, v10, topColor);
-                    this.vertex(builder, x + 0.0F, y + heightSouthWest, z + 1.0F, topRed, topGreen, topBlue, u01, v01, topColor);
+                    this.vertex(builder, x + 0.0F, y + heightNorthWest, z + 0.0F, topRed, topGreen, topBlue, u00, v00, topLightCoords);
+                    this.vertex(builder, x + 1.0F, y + heightNorthEast, z + 0.0F, topRed, topGreen, topBlue, u11, v11, topLightCoords);
+                    this.vertex(builder, x + 1.0F, y + heightSouthEast, z + 1.0F, topRed, topGreen, topBlue, u10, v10, topLightCoords);
+                    this.vertex(builder, x + 0.0F, y + heightSouthWest, z + 1.0F, topRed, topGreen, topBlue, u01, v01, topLightCoords);
                 }
             }
 
@@ -202,17 +203,17 @@ public class LiquidBlockRenderer {
                 float u1 = stillSprite.getU1();
                 float v0 = stillSprite.getV0();
                 float v1 = stillSprite.getV1();
-                int belowColor = this.getLightColor(level, pos.below());
+                int belowLightCoords = this.getLightCoords(level, pos.below());
                 float belowRed = c10 * r;
                 float belowGreen = c10 * g;
                 float belowBlue = c10 * b;
-                this.vertex(builder, x, y + bottomOffs, z + 1.0F, belowRed, belowGreen, belowBlue, u0, v1, belowColor);
-                this.vertex(builder, x, y + bottomOffs, z, belowRed, belowGreen, belowBlue, u0, v0, belowColor);
-                this.vertex(builder, x + 1.0F, y + bottomOffs, z, belowRed, belowGreen, belowBlue, u1, v0, belowColor);
-                this.vertex(builder, x + 1.0F, y + bottomOffs, z + 1.0F, belowRed, belowGreen, belowBlue, u1, v1, belowColor);
+                this.vertex(builder, x, y + bottomOffs, z + 1.0F, belowRed, belowGreen, belowBlue, u0, v1, belowLightCoords);
+                this.vertex(builder, x, y + bottomOffs, z, belowRed, belowGreen, belowBlue, u0, v0, belowLightCoords);
+                this.vertex(builder, x + 1.0F, y + bottomOffs, z, belowRed, belowGreen, belowBlue, u1, v0, belowLightCoords);
+                this.vertex(builder, x + 1.0F, y + bottomOffs, z + 1.0F, belowRed, belowGreen, belowBlue, u1, v1, belowLightCoords);
             }
 
-            int sideColor = this.getLightColor(level, pos);
+            int sideLightCoords = this.getLightCoords(level, pos);
 
             for (Direction faceDir : Direction.Plane.HORIZONTAL) {
                 float hh0;
@@ -279,15 +280,15 @@ public class LiquidBlockRenderer {
                     float red = c11 * br * r;
                     float green = c11 * br * g;
                     float blue = c11 * br * b;
-                    this.vertex(builder, x0, y + hh0, z0, red, green, blue, u0, v01x, sideColor);
-                    this.vertex(builder, x1, y + hh1, z1, red, green, blue, u1, v02, sideColor);
-                    this.vertex(builder, x1, y + bottomOffs, z1, red, green, blue, u1, v1, sideColor);
-                    this.vertex(builder, x0, y + bottomOffs, z0, red, green, blue, u0, v1, sideColor);
+                    this.vertex(builder, x0, y + hh0, z0, red, green, blue, u0, v01x, sideLightCoords);
+                    this.vertex(builder, x1, y + hh1, z1, red, green, blue, u1, v02, sideLightCoords);
+                    this.vertex(builder, x1, y + bottomOffs, z1, red, green, blue, u1, v1, sideLightCoords);
+                    this.vertex(builder, x0, y + bottomOffs, z0, red, green, blue, u0, v1, sideLightCoords);
                     if (sprite != this.waterOverlay) {
-                        this.vertex(builder, x0, y + bottomOffs, z0, red, green, blue, u0, v1, sideColor);
-                        this.vertex(builder, x1, y + bottomOffs, z1, red, green, blue, u1, v1, sideColor);
-                        this.vertex(builder, x1, y + hh1, z1, red, green, blue, u1, v02, sideColor);
-                        this.vertex(builder, x0, y + hh0, z0, red, green, blue, u0, v01x, sideColor);
+                        this.vertex(builder, x0, y + bottomOffs, z0, red, green, blue, u0, v1, sideLightCoords);
+                        this.vertex(builder, x1, y + bottomOffs, z1, red, green, blue, u1, v1, sideLightCoords);
+                        this.vertex(builder, x1, y + hh1, z1, red, green, blue, u1, v02, sideLightCoords);
+                        this.vertex(builder, x0, y + hh0, z0, red, green, blue, u0, v01x, sideLightCoords);
                     }
                 }
             }
@@ -351,19 +352,13 @@ public class LiquidBlockRenderer {
         final float blue,
         final float u,
         final float v,
-        final int light
+        final int lightCoords
     ) {
-        builder.addVertex(x, y, z).setColor(red, green, blue, 1.0F).setUv(u, v).setLight(light).setNormal(0.0F, 1.0F, 0.0F);
+        builder.addVertex(x, y, z).setColor(red, green, blue, 1.0F).setUv(u, v).setLight(lightCoords).setNormal(0.0F, 1.0F, 0.0F);
     }
 
-    private int getLightColor(final BlockAndTintGetter level, final BlockPos pos) {
-        int a = LevelRenderer.getLightColor(level, pos);
-        int b = LevelRenderer.getLightColor(level, pos.above());
-        int aa = a & 0xFF;
-        int ba = b & 0xFF;
-        int ab = a >> 16 & 0xFF;
-        int bb = b >> 16 & 0xFF;
-        return (aa > ba ? aa : ba) | (ab > bb ? ab : bb) << 16;
+    private int getLightCoords(final BlockAndTintGetter level, final BlockPos pos) {
+        return LightCoordsUtil.max(LevelRenderer.getLightCoords(level, pos), LevelRenderer.getLightCoords(level, pos.above()));
     }
 }
 

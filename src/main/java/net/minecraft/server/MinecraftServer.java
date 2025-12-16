@@ -343,6 +343,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             private int centerChunkX;
             private int centerChunkZ;
 
+            {
+                Objects.requireNonNull(MinecraftServer.this);
+            }
+
             @Override
             public void moveTo(final ResourceKey<Level> dimension, final ChunkPos centerChunk) {
                 ServerLevel level = MinecraftServer.this.getLevel(dimension);
@@ -548,7 +552,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 level.registryAccess()
                     .lookup(Registries.CONFIGURED_FEATURE)
                     .flatMap(registry -> registry.get(MiscOverworldFeatures.BONUS_CHEST))
-                    .ifPresent(feature -> feature.value().place(level, chunkSource.getGenerator(), level.random, levelData.getRespawnData().pos()));
+                    .ifPresent(feature -> feature.value().place(level, chunkSource.getGenerator(), level.getRandom(), levelData.getRespawnData().pos()));
             }
 
             levelLoadListener.finish(LevelLoadListener.Stage.PREPARE_GLOBAL_SPAWN);
@@ -636,16 +640,18 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public boolean saveEverything(final boolean silent, final boolean flush, final boolean force) {
-        boolean var4;
+        boolean var5;
         try {
             this.isSaving = true;
             this.getPlayerList().saveAll();
-            var4 = this.saveAllChunks(silent, flush, force);
+            boolean result = this.saveAllChunks(silent, flush, force);
+            this.warnOnLowDiskSpace();
+            var5 = result;
         } finally {
             this.isSaving = false;
         }
 
-        return var4;
+        return var5;
     }
 
     @Override
@@ -1884,6 +1890,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             final List<String> entries = Lists.newArrayList();
             final GameRules gameRules = this.worldData.getGameRules();
             gameRules.visitGameRuleTypes(new GameRuleTypeVisitor() {
+                {
+                    Objects.requireNonNull(MinecraftServer.this);
+                }
+
                 @Override
                 public <T> void visit(final GameRule<T> gameRule) {
                     entries.add(String.format(Locale.ROOT, "%s=%s\n", gameRule.getIdentifier(), gameRules.getAsString(gameRule)));
@@ -2171,6 +2181,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         LOGGER.error("Failed to load chunk {},{}", pos.x, pos.z, throwable);
         this.suppressedExceptions.addEntry("chunk/load", throwable);
         this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk load failure"), pos, storageInfo);
+        this.warnOnLowDiskSpace();
     }
 
     @Override
@@ -2178,6 +2189,17 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         LOGGER.error("Failed to save chunk {},{}", pos.x, pos.z, throwable);
         this.suppressedExceptions.addEntry("chunk/save", throwable);
         this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk save failure"), pos, storageInfo);
+        this.warnOnLowDiskSpace();
+    }
+
+    protected void warnOnLowDiskSpace() {
+        if (this.storageSource.checkForLowDiskSpace()) {
+            this.sendLowDiskSpaceWarning();
+        }
+    }
+
+    public void sendLowDiskSpaceWarning() {
+        LOGGER.warn("Low disk space! Might not be able to save the world.");
     }
 
     public void reportPacketHandlingException(final Throwable throwable, final PacketType<?> packetType) {
@@ -2229,6 +2251,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
         private ProfileResults stop(final long stopNanos, final int stopTick) {
             return new ProfileResults() {
+                {
+                    Objects.requireNonNull(TimeProfiler.this);
+                }
+
                 @Override
                 public List<ResultField> getTimes(final String path) {
                     return Collections.emptyList();

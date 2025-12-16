@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.util.Objects;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
@@ -377,6 +378,7 @@ public class RegionFile implements AutoCloseable {
         private final ChunkPos pos;
 
         public ChunkBuffer(final ChunkPos pos) {
+            Objects.requireNonNull(RegionFile.this);
             super(8096);
             super.write(0);
             super.write(0);

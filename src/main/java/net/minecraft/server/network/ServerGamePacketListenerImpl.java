@@ -1752,6 +1752,10 @@ public class ServerGamePacketListenerImpl
                 if (packet.isWithinRange(this.player, targetBounds, 3.0)) {
                     packet.dispatch(
                         new ServerboundInteractPacket.Handler() {
+                            {
+                                Objects.requireNonNull(ServerGamePacketListenerImpl.this);
+                            }
+
                             private void performInteraction(final InteractionHand hand, final ServerGamePacketListenerImpl.EntityInteraction interaction) {
                                 ItemStack tool = ServerGamePacketListenerImpl.this.player.getItemInHand(hand);
                                 if (tool.isItemEnabled(level.enabledFeatures())) {
@@ -1861,7 +1865,7 @@ public class ServerGamePacketListenerImpl
                 } else {
                     boolean fullResyncNeeded = packet.stateId() != this.player.containerMenu.getStateId();
                     this.player.containerMenu.suppressRemoteUpdates();
-                    this.player.containerMenu.clicked(slotIndex, packet.buttonNum(), packet.clickType(), this.player);
+                    this.player.containerMenu.clicked(slotIndex, packet.buttonNum(), packet.containerInput(), this.player);
 
                     for (Entry<HashedStack> e : Int2ObjectMaps.fastIterable(packet.changedSlots())) {
                         this.player.containerMenu.setRemoteSlotUnsafe(e.getIntKey(), e.getValue());

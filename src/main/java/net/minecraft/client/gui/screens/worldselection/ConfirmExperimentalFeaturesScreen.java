@@ -2,13 +2,13 @@ package net.minecraft.client.gui.screens.worldselection;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Collection;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.TextAlignment;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
@@ -64,9 +64,8 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         );
         helper.addChild(Button.builder(CommonComponents.GUI_PROCEED, button -> this.callback.accept(true)).build());
         helper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.callback.accept(false)).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        ConfirmExperimentalFeaturesScreen var4 = this;
+        this.layout.visitWidgets(x$0 -> var4.addRenderableWidget(x$0));
         this.layout.arrangeElements();
         this.repositionElements();
     }
@@ -84,11 +83,13 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
     @Environment(EnvType.CLIENT)
     private class DetailsScreen extends Screen {
         private static final Component TITLE = Component.translatable("selectWorld.experimental.details.title");
-        private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+        private final HeaderAndFooterLayout layout;
         private ConfirmExperimentalFeaturesScreen.DetailsScreen.@Nullable PackList list;
 
         private DetailsScreen() {
+            Objects.requireNonNull(ConfirmExperimentalFeaturesScreen.this);
             super(TITLE);
+            this.layout = new HeaderAndFooterLayout(this);
         }
 
         @Override
@@ -99,9 +100,8 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
                     new ConfirmExperimentalFeaturesScreen.DetailsScreen.PackList(this.minecraft, ConfirmExperimentalFeaturesScreen.this.enabledPacks)
                 );
             this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-            this.layout.visitWidgets(x$0 -> {
-                AbstractWidget var10000 = this.addRenderableWidget(x$0);
-            });
+            ConfirmExperimentalFeaturesScreen.DetailsScreen var1 = this;
+            this.layout.visitWidgets(x$0 -> var1.addRenderableWidget(x$0));
             this.repositionElements();
         }
 
@@ -122,6 +122,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         @Environment(EnvType.CLIENT)
         private class PackList extends ObjectSelectionList<ConfirmExperimentalFeaturesScreen.DetailsScreen.PackListEntry> {
             public PackList(final Minecraft minecraft, final Collection<Pack> selectedPacks) {
+                Objects.requireNonNull(DetailsScreen.this);
                 super(
                     minecraft, DetailsScreen.this.width, DetailsScreen.this.layout.getContentHeight(), DetailsScreen.this.layout.getHeaderHeight(), (9 + 2) * 3
                 );
@@ -151,6 +152,8 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
             private final MultiLineLabel splitMessage;
 
             private PackListEntry(final Component packId, final Component message, final MultiLineLabel splitMessage) {
+                Objects.requireNonNull(DetailsScreen.this);
+                super();
                 this.packId = packId;
                 this.message = message;
                 this.splitMessage = splitMessage;

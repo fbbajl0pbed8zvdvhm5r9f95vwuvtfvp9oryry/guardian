@@ -49,6 +49,7 @@ import java.util.stream.Stream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -583,10 +584,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
         Throwable cause = unwrapped instanceof ReportedException ex ? ex.getCause() : unwrapped;
         boolean alwaysThrow = cause instanceof Error;
         boolean ioException = cause instanceof IOException || cause instanceof NbtException;
-        if (!alwaysThrow) {
-            if (!ioException) {
-            }
-
+        if (!alwaysThrow && ioException) {
             this.level.getServer().reportChunkLoadFailure(cause, this.storageInfo(), pos);
             return this.createEmptyChunk(pos);
         } else {
@@ -923,7 +921,12 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
     }
 
     private CompoundTag upgradeChunkTag(final CompoundTag tag) {
-        return this.upgradeChunkTag(tag, -1, getChunkDataFixContextTag(this.level.dimension(), this.generator().getTypeNameForDataFixer()));
+        return this.upgradeChunkTag(
+            tag,
+            -1,
+            getChunkDataFixContextTag(this.level.dimension(), this.generator().getTypeNameForDataFixer()),
+            SharedConstants.getCurrentVersion().dataVersion().version()
+        );
     }
 
     public static CompoundTag getChunkDataFixContextTag(
@@ -1302,6 +1305,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
 
     private class DistanceManager extends net.minecraft.server.level.DistanceManager {
         protected DistanceManager(final TicketStorage ticketStorage, final Executor executor, final Executor mainThreadExecutor) {
+            Objects.requireNonNull(ChunkMap.this);
             super(ticketStorage, executor, mainThreadExecutor);
         }
 
@@ -1326,9 +1330,12 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
         private final Entity entity;
         private final int range;
         private SectionPos lastSectionPos;
-        private final Set<ServerPlayerConnection> seenBy = Sets.newIdentityHashSet();
+        private final Set<ServerPlayerConnection> seenBy;
 
         public TrackedEntity(final Entity entity, final int range, final int updateInterval, final boolean trackDelta) {
+            Objects.requireNonNull(ChunkMap.this);
+            super();
+            this.seenBy = Sets.newIdentityHashSet();
             this.serverEntity = new ServerEntity(ChunkMap.this.level, entity, updateInterval, trackDelta, this);
             this.entity = entity;
             this.range = range;

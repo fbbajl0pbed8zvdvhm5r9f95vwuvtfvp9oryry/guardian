@@ -55,7 +55,7 @@ public class DebugStickItem extends Item {
             return false;
         }
 
-        Holder<Block> block = state.getBlockHolder();
+        Holder<Block> block = state.typeHolder();
         StateDefinition<Block, BlockState> definition = block.value().getStateDefinition();
         Collection<Property<?>> properties = definition.getProperties();
         if (properties.isEmpty()) {

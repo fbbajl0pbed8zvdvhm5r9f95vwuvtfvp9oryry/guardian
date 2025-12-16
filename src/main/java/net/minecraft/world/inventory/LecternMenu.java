@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.Objects;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +27,10 @@ public class LecternMenu extends AbstractContainerMenu {
         this.lectern = lectern;
         this.lecternData = lecternData;
         this.addSlot(new Slot(lectern, 0, 0, 0) {
+            {
+                Objects.requireNonNull(LecternMenu.this);
+            }
+
             @Override
             public void setChanged() {
                 super.setChanged();

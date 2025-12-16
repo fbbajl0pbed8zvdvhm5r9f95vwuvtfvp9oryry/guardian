@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.longs.Long2ByteMap;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
+import java.util.Objects;
 import java.util.function.LongPredicate;
 import net.minecraft.util.Mth;
 
@@ -23,6 +24,10 @@ public abstract class DynamicGraphMinFixedPoint {
         this.levelCount = levelCount;
         this.priorityQueue = new LeveledPriorityQueue(levelCount, minQueueSize);
         this.computedLevels = new Long2ByteOpenHashMap(minMapSize, 0.5F) {
+            {
+                Objects.requireNonNull(DynamicGraphMinFixedPoint.this);
+            }
+
             @Override
             protected void rehash(final int newN) {
                 if (newN > minMapSize) {

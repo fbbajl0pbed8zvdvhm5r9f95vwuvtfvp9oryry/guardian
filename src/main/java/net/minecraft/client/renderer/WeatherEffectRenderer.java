@@ -21,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -78,7 +79,7 @@ public class WeatherEffectRenderer {
                             int seed = x * x * 3121 + x * 45238971 ^ z * z * 418711 + z * 13761;
                             random.setSeed(seed);
                             int lightSampleY = Math.max(cameraBlockY, terrainHeight);
-                            int lightCoords = LevelRenderer.getLightColor(level, mutablePos.set(x, lightSampleY, z));
+                            int lightCoords = LevelRenderer.getLightCoords(level, mutablePos.set(x, lightSampleY, z));
                             if (precipitation == Biome.Precipitation.RAIN) {
                                 renderState.rainColumns.add(this.createRainColumnInstance(random, ticks, x, y0, y1, z, lightCoords, partialTicks));
                             } else if (precipitation == Biome.Precipitation.SNOW) {
@@ -135,7 +136,7 @@ public class WeatherEffectRenderer {
         float u = (float)(random.nextDouble() + time * 0.01F * (float)random.nextGaussian());
         float v = (float)(random.nextDouble() + time * (float)random.nextGaussian() * 0.001F);
         float vOffset = -((ticks & 511) + partialTicks) / 512.0F;
-        int brightenedLightCoords = LightTexture.pack((LightTexture.block(lightCoords) * 3 + 15) / 4, (LightTexture.sky(lightCoords) * 3 + 15) / 4);
+        int brightenedLightCoords = LightCoordsUtil.pack((LightCoordsUtil.block(lightCoords) * 3 + 15) / 4, (LightCoordsUtil.sky(lightCoords) * 3 + 15) / 4);
         return new WeatherEffectRenderer.ColumnInstance(x, z, bottomY, topY, u, vOffset + v, brightenedLightCoords);
     }
 

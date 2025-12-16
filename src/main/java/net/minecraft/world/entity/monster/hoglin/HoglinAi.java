@@ -138,7 +138,7 @@ public class HoglinAi {
 
     protected static void onHitTarget(final Hoglin attackerBody, final LivingEntity target) {
         if (!attackerBody.isBaby()) {
-            if (target.getType() == EntityType.PIGLIN && piglinsOutnumberHoglins(attackerBody)) {
+            if (target.is(EntityType.PIGLIN) && piglinsOutnumberHoglins(attackerBody)) {
                 setAvoidTarget(attackerBody, target);
                 broadcastRetreat(attackerBody, target);
             } else {
@@ -162,7 +162,7 @@ public class HoglinAi {
     private static void setAvoidTarget(final Hoglin body, final LivingEntity avoidTarget) {
         body.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
         body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        body.getBrain().setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, avoidTarget, RETREAT_DURATION.sample(body.level().random));
+        body.getBrain().setMemoryWithExpiry(MemoryModuleType.AVOID_TARGET, avoidTarget, RETREAT_DURATION.sample(body.level().getRandom()));
     }
 
     private static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final Hoglin body) {
@@ -200,8 +200,8 @@ public class HoglinAi {
     }
 
     private static void maybeRetaliate(final ServerLevel level, final Hoglin body, final LivingEntity attacker) {
-        if (!body.getBrain().isActive(Activity.AVOID) || attacker.getType() != EntityType.PIGLIN) {
-            if (attacker.getType() != EntityType.HOGLIN) {
+        if (!body.getBrain().isActive(Activity.AVOID) || !attacker.is(EntityType.PIGLIN)) {
+            if (!attacker.is(EntityType.HOGLIN)) {
                 if (!BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(body, attacker, 4.0)) {
                     if (Sensor.isEntityAttackable(level, body, attacker)) {
                         setAttackTarget(body, attacker);

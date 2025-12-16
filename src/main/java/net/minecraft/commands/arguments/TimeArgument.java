@@ -13,6 +13,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -104,6 +105,8 @@ public class TimeArgument implements ArgumentType<Integer> {
             private final int min;
 
             private Template(final int min) {
+                Objects.requireNonNull(Info.this);
+                super();
                 this.min = min;
             }
 

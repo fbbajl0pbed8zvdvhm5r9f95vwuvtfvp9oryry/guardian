@@ -10,7 +10,7 @@ import net.minecraft.world.scores.ScoreHolder;
 import org.jspecify.annotations.Nullable;
 
 public record ContextScoreboardNameProvider(LootContext.EntityTarget target) implements ScoreboardNameProvider {
-    public static final MapCodec<ContextScoreboardNameProvider> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<ContextScoreboardNameProvider> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(LootContext.EntityTarget.CODEC.fieldOf("target").forGetter(ContextScoreboardNameProvider::target))
             .apply(i, ContextScoreboardNameProvider::new)
     );
@@ -22,8 +22,8 @@ public record ContextScoreboardNameProvider(LootContext.EntityTarget target) imp
     }
 
     @Override
-    public LootScoreProviderType getType() {
-        return ScoreboardNameProviders.CONTEXT;
+    public MapCodec<ContextScoreboardNameProvider> codec() {
+        return MAP_CODEC;
     }
 
     @Override

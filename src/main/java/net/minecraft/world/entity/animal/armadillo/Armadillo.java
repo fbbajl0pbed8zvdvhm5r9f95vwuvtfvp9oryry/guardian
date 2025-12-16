@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal.armadillo;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
+import java.util.Objects;
 import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -228,7 +229,7 @@ public class Armadillo extends Animal {
     public boolean isScaredBy(final LivingEntity livingEntity) {
         if (!this.getBoundingBox().inflate(7.0, 2.0, 7.0).intersects(livingEntity.getBoundingBox())) {
             return false;
-        } else if (livingEntity.getType().is(EntityTypeTags.UNDEAD)) {
+        } else if (livingEntity.is(EntityTypeTags.UNDEAD)) {
             return true;
         } else if (this.getLastHurtByMob() == livingEntity) {
             return true;
@@ -362,6 +363,10 @@ public class Armadillo extends Animal {
     @Override
     protected BodyRotationControl createBodyControl() {
         return new BodyRotationControl(this) {
+            {
+                Objects.requireNonNull(Armadillo.this);
+            }
+
             @Override
             public void clientTick() {
                 if (!Armadillo.this.isScared()) {

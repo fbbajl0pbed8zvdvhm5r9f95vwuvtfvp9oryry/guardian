@@ -24,13 +24,13 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-public record AttackRange(float minRange, float maxRange, float minCreativeRange, float maxCreativeRange, float hitboxMargin, float mobFactor) {
+public record AttackRange(float minReach, float maxReach, float minCreativeReach, float maxCreativeReach, float hitboxMargin, float mobFactor) {
     public static final Codec<AttackRange> CODEC = RecordCodecBuilder.create(
         i -> i.group(
-                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("min_reach", 0.0F).forGetter(AttackRange::minRange),
-                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("max_reach", 3.0F).forGetter(AttackRange::maxRange),
-                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("min_creative_reach", 0.0F).forGetter(AttackRange::minCreativeRange),
-                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("max_creative_reach", 5.0F).forGetter(AttackRange::maxCreativeRange),
+                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("min_reach", 0.0F).forGetter(AttackRange::minReach),
+                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("max_reach", 3.0F).forGetter(AttackRange::maxReach),
+                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("min_creative_reach", 0.0F).forGetter(AttackRange::minCreativeReach),
+                ExtraCodecs.floatRange(0.0F, 64.0F).optionalFieldOf("max_creative_reach", 5.0F).forGetter(AttackRange::maxCreativeReach),
                 ExtraCodecs.floatRange(0.0F, 1.0F).optionalFieldOf("hitbox_margin", 0.3F).forGetter(AttackRange::hitboxMargin),
                 Codec.floatRange(0.0F, 2.0F).optionalFieldOf("mob_factor", 1.0F).forGetter(AttackRange::mobFactor)
             )
@@ -38,13 +38,13 @@ public record AttackRange(float minRange, float maxRange, float minCreativeRange
     );
     public static final StreamCodec<ByteBuf, AttackRange> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.FLOAT,
-        AttackRange::minRange,
+        AttackRange::minReach,
         ByteBufCodecs.FLOAT,
-        AttackRange::maxRange,
+        AttackRange::maxReach,
         ByteBufCodecs.FLOAT,
-        AttackRange::minCreativeRange,
+        AttackRange::minCreativeReach,
         ByteBufCodecs.FLOAT,
-        AttackRange::maxCreativeRange,
+        AttackRange::maxCreativeReach,
         ByteBufCodecs.FLOAT,
         AttackRange::hitboxMargin,
         ByteBufCodecs.FLOAT,
@@ -96,18 +96,18 @@ public record AttackRange(float minRange, float maxRange, float minCreativeRange
             if (player.isSpectator()) {
                 return 0.0F;
             } else {
-                return player.isCreative() ? this.minCreativeRange : this.minRange;
+                return player.isCreative() ? this.minCreativeReach : this.minReach;
             }
         } else {
-            return this.minRange * this.mobFactor;
+            return this.minReach * this.mobFactor;
         }
     }
 
     public float effectiveMaxRange(final Entity entity) {
         if (entity instanceof Player player) {
-            return player.isCreative() ? this.maxCreativeRange : this.maxRange;
+            return player.isCreative() ? this.maxCreativeReach : this.maxReach;
         } else {
-            return this.maxRange * this.mobFactor;
+            return this.maxReach * this.mobFactor;
         }
     }
 

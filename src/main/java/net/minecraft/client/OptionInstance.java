@@ -308,6 +308,10 @@ public final class OptionInstance<T> {
 
         default <R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> to, final ToIntFunction<? super R> from, final boolean discrete) {
             return new OptionInstance.SliderableValueSet<R>() {
+                {
+                    Objects.requireNonNull(IntRangeBase.this);
+                }
+
                 @Override
                 public Optional<R> validateValue(final R value) {
                     return IntRangeBase.this.validateValue(from.applyAsInt(value)).map(to::apply);
@@ -589,6 +593,10 @@ public final class OptionInstance<T> {
 
         public <R> OptionInstance.SliderableValueSet<R> xmap(final DoubleFunction<? extends R> to, final ToDoubleFunction<? super R> from) {
             return new OptionInstance.SliderableValueSet<R>() {
+                {
+                    Objects.requireNonNull(UnitDouble.this);
+                }
+
                 @Override
                 public Optional<R> validateValue(final R value) {
                     return UnitDouble.this.validateValue(from.applyAsDouble(value)).map(to::apply);

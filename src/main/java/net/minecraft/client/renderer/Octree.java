@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer;
 
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
@@ -85,7 +86,7 @@ public class Octree {
 
     @Environment(EnvType.CLIENT)
     private class Branch implements Octree.Node {
-        private final Octree.@Nullable Node[] nodes = new Octree.Node[8];
+        private final Octree.@Nullable Node[] nodes;
         private final BoundingBox boundingBox;
         private final int bbCenterX;
         private final int bbCenterY;
@@ -96,6 +97,9 @@ public class Octree {
         private final boolean cameraZDiffNegative;
 
         public Branch(final BoundingBox boundingBox) {
+            Objects.requireNonNull(Octree.this);
+            super();
+            this.nodes = new Octree.Node[8];
             this.boundingBox = boundingBox;
             this.bbCenterX = this.boundingBox.minX() + this.boundingBox.getXSpan() / 2;
             this.bbCenterY = this.boundingBox.minY() + this.boundingBox.getYSpan() / 2;
@@ -245,6 +249,8 @@ public class Octree {
         private final SectionRenderDispatcher.RenderSection section;
 
         private Leaf(final SectionRenderDispatcher.RenderSection section) {
+            Objects.requireNonNull(Octree.this);
+            super();
             this.section = section;
         }
 

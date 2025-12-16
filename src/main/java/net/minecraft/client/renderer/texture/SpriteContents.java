@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
@@ -225,6 +226,8 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
         private final boolean interpolateFrames;
 
         private AnimatedTexture(final List<SpriteContents.FrameInfo> frames, final int frameRowSize, final boolean interpolateFrames) {
+            Objects.requireNonNull(SpriteContents.this);
+            super();
             this.frames = frames;
             this.frameRowSize = frameRowSize;
             this.interpolateFrames = interpolateFrames;
@@ -295,13 +298,16 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
         private final SpriteContents.AnimatedTexture animationInfo;
         private final Int2ObjectMap<GpuTextureView> frameTexturesByIndex;
         private final GpuBufferSlice[] spriteUbosByMip;
-        private boolean isDirty = true;
+        private boolean isDirty;
 
         private AnimationState(
             final SpriteContents.AnimatedTexture animationInfo,
             final Int2ObjectMap<GpuTextureView> frameTexturesByIndex,
             final GpuBufferSlice[] spriteUbosByMip
         ) {
+            Objects.requireNonNull(SpriteContents.this);
+            super();
+            this.isDirty = true;
             this.animationInfo = animationInfo;
             this.frameTexturesByIndex = frameTexturesByIndex;
             this.spriteUbosByMip = spriteUbosByMip;
