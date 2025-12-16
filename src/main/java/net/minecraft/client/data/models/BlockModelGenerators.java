@@ -667,7 +667,7 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, model));
     }
 
-    public void createAxisAlignedPillarBlock(final Block block, final TexturedModel.Provider modelProvider) {
+    private void createAxisAlignedPillarBlock(final Block block, final TexturedModel.Provider modelProvider) {
         MultiVariant model = plainVariant(modelProvider.create(block, this.modelOutput));
         this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, model));
     }
@@ -750,11 +750,11 @@ public class BlockModelGenerators {
             );
     }
 
-    public void createTrivialCube(final Block block) {
+    private void createTrivialCube(final Block block) {
         this.createTrivialBlock(block, TexturedModel.CUBE);
     }
 
-    public void createTrivialBlock(final Block block, final TexturedModel.Provider modelProvider) {
+    private void createTrivialBlock(final Block block, final TexturedModel.Provider modelProvider) {
         this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(modelProvider.create(block, this.modelOutput))));
     }
 
@@ -1674,18 +1674,6 @@ public class BlockModelGenerators {
 
     private void createCraftingTableLike(final Block block, final Block bottomBlock, final BiFunction<Block, Block, TextureMapping> mappingProvider) {
         TextureMapping mapping = mappingProvider.apply(block, bottomBlock);
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, mapping, this.modelOutput))));
-    }
-
-    public void createGenericCube(final Block block) {
-        TextureMapping mapping = new TextureMapping()
-            .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block, "_particle"))
-            .put(TextureSlot.DOWN, TextureMapping.getBlockTexture(block, "_down"))
-            .put(TextureSlot.UP, TextureMapping.getBlockTexture(block, "_up"))
-            .put(TextureSlot.NORTH, TextureMapping.getBlockTexture(block, "_north"))
-            .put(TextureSlot.SOUTH, TextureMapping.getBlockTexture(block, "_south"))
-            .put(TextureSlot.EAST, TextureMapping.getBlockTexture(block, "_east"))
-            .put(TextureSlot.WEST, TextureMapping.getBlockTexture(block, "_west"));
         this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, mapping, this.modelOutput))));
     }
 

@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
@@ -37,9 +36,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         this.backupInfoList = this.layout.addToContents(new RealmsBackupInfoScreen.BackupInfoList(this.minecraft));
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
         this.repositionElements();
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
     }
 
     @Override

@@ -422,7 +422,7 @@ public class EndDragonFight {
             dragon.setDragonFight(this);
             dragon.setFightOrigin(this.origin);
             dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
-            dragon.snapTo(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ(), this.level.random.nextFloat() * 360.0F, 0.0F);
+            dragon.snapTo(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ(), this.level.getRandom().nextFloat() * 360.0F, 0.0F);
             this.level.addFreshEntity(dragon);
             this.dragonUUID = dragon.getUUID();
         }

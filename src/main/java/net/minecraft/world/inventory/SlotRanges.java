@@ -22,6 +22,7 @@ public class SlotRanges {
         addSlotRange(values, "enderchest.", 200, 27);
         addSlotRange(values, "villager.", 300, 8);
         addSlotRange(values, "horse.", 500, 15);
+        addSlotRange(values, "piglin.", 300, 8);
         int mainhand = EquipmentSlot.MAINHAND.getIndex(98);
         int offhand = EquipmentSlot.OFFHAND.getIndex(98);
         addSingleSlot(values, "weapon", mainhand);

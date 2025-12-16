@@ -454,7 +454,7 @@ public class GuiRenderer implements AutoCloseable {
         RenderSystem.enableScissorForRenderTypeDraws(
             renderX, this.itemsAtlas.getHeight(0) - renderY - singleItemTextureSize, singleItemTextureSize, singleItemTextureSize
         );
-        itemStackRenderState.submit(poseStack, this.submitNodeCollector, 15728880, OverlayTexture.NO_OVERLAY, 0);
+        itemStackRenderState.submit(poseStack, this.submitNodeCollector, 0, OverlayTexture.NO_OVERLAY, 0);
         this.featureRenderDispatcher.renderAllFeatures();
         this.bufferSource.endBatch();
         RenderSystem.disableScissorForRenderTypeDraws();
@@ -489,9 +489,9 @@ public class GuiRenderer implements AutoCloseable {
 
     private void createAtlasTextures(final int atlasSizeInPixels) {
         GpuDevice device = RenderSystem.getDevice();
-        this.itemsAtlas = device.createTexture("UI items atlas", 12, TextureFormat.RGBA8, atlasSizeInPixels, atlasSizeInPixels, 1, 1);
+        this.itemsAtlas = device.createTexture("UI items atlas", 13, TextureFormat.RGBA8, atlasSizeInPixels, atlasSizeInPixels, 1, 1);
         this.itemsAtlasView = device.createTextureView(this.itemsAtlas);
-        this.itemsAtlasDepth = device.createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, atlasSizeInPixels, atlasSizeInPixels, 1, 1);
+        this.itemsAtlasDepth = device.createTexture("UI items atlas depth", 9, TextureFormat.DEPTH32, atlasSizeInPixels, atlasSizeInPixels, 1, 1);
         this.itemsAtlasDepthView = device.createTextureView(this.itemsAtlasDepth);
         device.createCommandEncoder().clearColorAndDepthTextures(this.itemsAtlas, 0, this.itemsAtlasDepth, 1.0);
     }

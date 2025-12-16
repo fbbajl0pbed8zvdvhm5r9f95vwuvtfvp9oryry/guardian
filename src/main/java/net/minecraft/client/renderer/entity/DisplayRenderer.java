@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState;
@@ -24,6 +23,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
@@ -53,12 +53,12 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
 
     protected int getSkyLightLevel(final T entity, final BlockPos blockPos) {
         int packedBrightnessOverride = getBrightnessOverride(entity);
-        return packedBrightnessOverride != -1 ? LightTexture.sky(packedBrightnessOverride) : super.getSkyLightLevel(entity, blockPos);
+        return packedBrightnessOverride != -1 ? LightCoordsUtil.sky(packedBrightnessOverride) : super.getSkyLightLevel(entity, blockPos);
     }
 
     protected int getBlockLightLevel(final T entity, final BlockPos blockPos) {
         int packedBrightnessOverride = getBrightnessOverride(entity);
-        return packedBrightnessOverride != -1 ? LightTexture.block(packedBrightnessOverride) : super.getBlockLightLevel(entity, blockPos);
+        return packedBrightnessOverride != -1 ? LightCoordsUtil.block(packedBrightnessOverride) : super.getBlockLightLevel(entity, blockPos);
     }
 
     protected float getShadowRadius(final ST state) {

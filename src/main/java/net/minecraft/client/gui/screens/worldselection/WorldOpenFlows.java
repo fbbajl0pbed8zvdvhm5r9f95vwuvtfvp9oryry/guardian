@@ -203,9 +203,12 @@ public class WorldOpenFlows {
         final WorldLoader.WorldDataSupplier<D> worldDataGetter,
         final WorldLoader.ResultFactory<D, R> worldDataSupplier
     ) throws Exception {
+        long start = Util.getMillis();
         WorldLoader.InitConfig config = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, LevelBasedPermissionSet.GAMEMASTER);
         CompletableFuture<R> resourceLoad = WorldLoader.load(config, worldDataGetter, worldDataSupplier, Util.backgroundExecutor(), this.minecraft);
         this.minecraft.managedBlock(resourceLoad::isDone);
+        long end = Util.getMillis();
+        LOGGER.debug("World resource load blocked for {} ms", end - start);
         return resourceLoad.get();
     }
 

@@ -476,7 +476,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             List<Entity> orbs = Lists.newArrayList();
 
             for (Entity entity : entities) {
-                if (entity.getType() == EntityType.EXPERIENCE_ORB) {
+                if (entity.is(EntityType.EXPERIENCE_ORB)) {
                     orbs.add(entity);
                 } else if (!entity.isRemoved()) {
                     this.touch(entity);
@@ -1015,7 +1015,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                     }
                 }
 
-                this.lungeForwardMaybe();
+                this.postPiercingAttack();
             }
         }
     }
@@ -1033,7 +1033,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     private boolean deflectProjectile(final Entity entity) {
-        if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE)
+        if (entity.is(EntityTypeTags.REDIRECTABLE_PROJECTILE)
             && entity instanceof Projectile projectile
             && projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this, EntityReference.of(this), true)) {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, this.getSoundSource());
@@ -1598,13 +1598,6 @@ public abstract class Player extends Avatar implements ContainerUser {
             if (!this.level().isClientSide()) {
                 this.foodData.addExhaustion(amount);
             }
-        }
-    }
-
-    @Override
-    public void lungeForwardMaybe() {
-        if (this.hasEnoughFoodToDoExhaustiveManoeuvres()) {
-            super.lungeForwardMaybe();
         }
     }
 

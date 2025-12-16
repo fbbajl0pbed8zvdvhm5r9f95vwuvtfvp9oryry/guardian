@@ -548,7 +548,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 level.registryAccess()
                     .lookup(Registries.CONFIGURED_FEATURE)
                     .flatMap(registry -> registry.get(MiscOverworldFeatures.BONUS_CHEST))
-                    .ifPresent(feature -> feature.value().place(level, chunkSource.getGenerator(), level.random, levelData.getRespawnData().pos()));
+                    .ifPresent(feature -> feature.value().place(level, chunkSource.getGenerator(), level.getRandom(), levelData.getRespawnData().pos()));
             }
 
             levelLoadListener.finish(LevelLoadListener.Stage.PREPARE_GLOBAL_SPAWN);
@@ -639,7 +639,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         try {
             this.isSaving = true;
             this.getPlayerList().saveAll();
-            return this.saveAllChunks(silent, flush, force);
+            boolean result = this.saveAllChunks(silent, flush, force);
+            this.warnOnLowDiskSpace();
+            return result;
         } finally {
             this.isSaving = false;
         }
@@ -2168,6 +2170,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         LOGGER.error("Failed to load chunk {},{}", pos.x, pos.z, throwable);
         this.suppressedExceptions.addEntry("chunk/load", throwable);
         this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk load failure"), pos, storageInfo);
+        this.warnOnLowDiskSpace();
     }
 
     @Override
@@ -2175,6 +2178,17 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         LOGGER.error("Failed to save chunk {},{}", pos.x, pos.z, throwable);
         this.suppressedExceptions.addEntry("chunk/save", throwable);
         this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk save failure"), pos, storageInfo);
+        this.warnOnLowDiskSpace();
+    }
+
+    protected void warnOnLowDiskSpace() {
+        if (this.storageSource.checkForLowDiskSpace()) {
+            this.sendLowDiskSpaceWarning();
+        }
+    }
+
+    public void sendLowDiskSpaceWarning() {
+        LOGGER.warn("Low disk space! Might not be able to save the world.");
     }
 
     public void reportPacketHandlingException(final Throwable throwable, final PacketType<?> packetType) {

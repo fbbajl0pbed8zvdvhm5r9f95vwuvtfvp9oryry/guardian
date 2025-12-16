@@ -3,12 +3,12 @@ package net.minecraft.client.renderer.feature;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
@@ -58,7 +58,7 @@ public class LeashFeatureRenderer {
         float progress = k / 24.0F;
         int block = (int)Mth.lerp(progress, state.startBlockLight, state.endBlockLight);
         int sky = (int)Mth.lerp(progress, state.startSkyLight, state.endSkyLight);
-        int lightCoords = LightTexture.pack(block, sky);
+        int lightCoords = LightCoordsUtil.pack(block, sky);
         float colorModifier = k % 2 == (backwards ? 1 : 0) ? 0.7F : 1.0F;
         float r = 0.5F * colorModifier;
         float g = 0.4F * colorModifier;

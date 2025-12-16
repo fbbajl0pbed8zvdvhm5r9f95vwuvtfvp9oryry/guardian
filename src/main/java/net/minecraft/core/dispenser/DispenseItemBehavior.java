@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -446,17 +447,11 @@ public interface DispenseItemBehavior {
                     }
 
                     if (!level.isClientSide()) {
+                        RandomSource random = level.getRandom();
+
                         for (int i = 0; i < 5; i++) {
                             level.sendParticles(
-                                ParticleTypes.SPLASH,
-                                pos.getX() + level.random.nextDouble(),
-                                pos.getY() + 1,
-                                pos.getZ() + level.random.nextDouble(),
-                                1,
-                                0.0,
-                                0.0,
-                                0.0,
-                                1.0
+                                ParticleTypes.SPLASH, pos.getX() + random.nextDouble(), pos.getY() + 1, pos.getZ() + random.nextDouble(), 1, 0.0, 0.0, 0.0, 1.0
                             );
                         }
                     }

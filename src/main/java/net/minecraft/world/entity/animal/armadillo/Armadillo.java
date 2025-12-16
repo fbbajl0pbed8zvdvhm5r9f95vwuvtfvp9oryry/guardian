@@ -228,7 +228,7 @@ public class Armadillo extends Animal {
     public boolean isScaredBy(final LivingEntity livingEntity) {
         if (!this.getBoundingBox().inflate(7.0, 2.0, 7.0).intersects(livingEntity.getBoundingBox())) {
             return false;
-        } else if (livingEntity.getType().is(EntityTypeTags.UNDEAD)) {
+        } else if (livingEntity.is(EntityTypeTags.UNDEAD)) {
             return true;
         } else if (this.getLastHurtByMob() == livingEntity) {
             return true;

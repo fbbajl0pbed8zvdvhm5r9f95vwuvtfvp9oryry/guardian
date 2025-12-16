@@ -44,9 +44,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
     }
 
     protected int getBlockLightLevel(final T entity, final BlockPos blockPos) {
-        return entity.getType() == EntityType.GLOW_ITEM_FRAME
-            ? Math.max(5, super.getBlockLightLevel(entity, blockPos))
-            : super.getBlockLightLevel(entity, blockPos);
+        return entity.is(EntityType.GLOW_ITEM_FRAME) ? Math.max(5, super.getBlockLightLevel(entity, blockPos)) : super.getBlockLightLevel(entity, blockPos);
     }
 
     public void submit(
@@ -142,7 +140,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
         ItemStack itemStack = entity.getItem();
         this.itemModelResolver.updateForNonLiving(state.item, itemStack, ItemDisplayContext.FIXED, entity);
         state.rotation = entity.getRotation();
-        state.isGlowFrame = entity.getType() == EntityType.GLOW_ITEM_FRAME;
+        state.isGlowFrame = entity.is(EntityType.GLOW_ITEM_FRAME);
         state.mapId = null;
         if (!itemStack.isEmpty()) {
             MapId framedMapId = entity.getFramedMapId(itemStack);

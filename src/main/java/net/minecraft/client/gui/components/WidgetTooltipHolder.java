@@ -52,10 +52,12 @@ public class WidgetTooltipHolder {
                 graphics.setTooltipForNextFrame(
                     minecraft.font,
                     this.tooltip.toCharSequence(minecraft),
+                    this.tooltip.component(),
                     this.createTooltipPositioner(screenRectangle, isHovered, isFocused),
                     mouseX,
                     mouseY,
-                    isFocused
+                    isFocused,
+                    this.tooltip.style()
                 );
             }
         }

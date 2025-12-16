@@ -76,7 +76,7 @@ public class TntBlock extends Block {
         if (level.getGameRules().get(GameRules.TNT_EXPLODES)) {
             PrimedTnt primed = new PrimedTnt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, explosion.getIndirectSourceEntity());
             int fuse = primed.getFuse();
-            primed.setFuse((short)(level.random.nextInt(fuse / 4) + fuse / 8));
+            primed.setFuse((short)(level.getRandom().nextInt(fuse / 4) + fuse / 8));
             level.addFreshEntity(primed);
         }
     }

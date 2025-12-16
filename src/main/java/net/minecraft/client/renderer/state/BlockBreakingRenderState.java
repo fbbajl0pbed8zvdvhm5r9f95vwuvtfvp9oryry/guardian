@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class BlockBreakingRenderState extends MovingBlockRenderState {
-    public int progress;
+    public final int progress;
 
     public BlockBreakingRenderState(final ClientLevel level, final BlockPos pos, final int progress) {
         this.level = level;

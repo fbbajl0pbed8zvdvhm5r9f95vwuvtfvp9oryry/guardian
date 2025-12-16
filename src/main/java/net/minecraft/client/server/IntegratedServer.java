@@ -324,16 +324,9 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean saveEverything(final boolean silent, final boolean flush, final boolean force) {
-        boolean retval = super.saveEverything(silent, flush, force);
-        this.warnOnLowDiskSpace();
-        return retval;
-    }
-
-    private void warnOnLowDiskSpace() {
-        if (this.storageSource.checkForLowDiskSpace()) {
-            this.minecraft.execute(() -> SystemToast.onLowDiskSpace(this.minecraft));
-        }
+    public void sendLowDiskSpaceWarning() {
+        super.sendLowDiskSpaceWarning();
+        this.minecraft.sendLowDiskSpaceWarning();
     }
 
     @Override

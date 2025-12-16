@@ -16,15 +16,15 @@ import org.slf4j.Logger;
 
 public class SmeltItemFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final MapCodec<SmeltItemFunction> CODEC = RecordCodecBuilder.mapCodec(i -> commonFields(i).apply(i, SmeltItemFunction::new));
+    public static final MapCodec<SmeltItemFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> commonFields(i).apply(i, SmeltItemFunction::new));
 
     private SmeltItemFunction(final List<LootItemCondition> predicates) {
         super(predicates);
     }
 
     @Override
-    public LootItemFunctionType<SmeltItemFunction> getType() {
-        return LootItemFunctions.FURNACE_SMELT;
+    public MapCodec<SmeltItemFunction> codec() {
+        return MAP_CODEC;
     }
 
     @Override

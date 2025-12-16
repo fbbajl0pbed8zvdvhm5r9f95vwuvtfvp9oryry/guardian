@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.TextAlignment;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
@@ -64,9 +63,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         );
         helper.addChild(Button.builder(CommonComponents.GUI_PROCEED, button -> this.callback.accept(true)).build());
         helper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.callback.accept(false)).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
         this.layout.arrangeElements();
         this.repositionElements();
     }
@@ -99,9 +96,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
                     new ConfirmExperimentalFeaturesScreen.DetailsScreen.PackList(this.minecraft, ConfirmExperimentalFeaturesScreen.this.enabledPacks)
                 );
             this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-            this.layout.visitWidgets(x$0 -> {
-                AbstractWidget var10000 = this.addRenderableWidget(x$0);
-            });
+            this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
             this.repositionElements();
         }
 

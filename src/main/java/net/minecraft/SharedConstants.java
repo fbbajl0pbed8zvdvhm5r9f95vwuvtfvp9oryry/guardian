@@ -11,26 +11,26 @@ import org.jspecify.annotations.Nullable;
 @SuppressForbidden(reason = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
-    public static final boolean SNAPSHOT = false;
+    public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4671;
+    public static final int WORLD_VERSION = 4764;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 774;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 775;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 286;
-    public static final int SNBT_NAG_VERSION = 4650;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 287;
+    public static final int SNBT_NAG_VERSION = 4763;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
-    public static final boolean CRASH_EAGERLY = false;
+    public static final boolean CRASH_EAGERLY = true;
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT_MAJOR = 75;
+    public static final int RESOURCE_PACK_FORMAT_MAJOR = 76;
     @Deprecated
     public static final int RESOURCE_PACK_FORMAT_MINOR = 0;
     @Deprecated
-    public static final int DATA_PACK_FORMAT_MAJOR = 94;
+    public static final int DATA_PACK_FORMAT_MAJOR = 95;
     @Deprecated
-    public static final int DATA_PACK_FORMAT_MINOR = 1;
+    public static final int DATA_PACK_FORMAT_MINOR = 0;
     public static final String RPC_MANAGEMENT_SERVER_API_VERSION = "2.0.0";
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
@@ -120,7 +120,6 @@ public class SharedConstants {
     public static final boolean DEBUG_DONT_SEND_TELEMETRY_TO_BACKEND = debugFlag("DONT_SEND_TELEMETRY_TO_BACKEND");
     public static final long MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
     public static final float MAXIMUM_BLOCK_EXPLOSION_RESISTANCE = 3600000.0F;
-    public static final boolean USE_WORKFLOWS_HOOKS = false;
     public static final boolean USE_DEVONLY = false;
     public static boolean CHECK_DATA_FIXER_SCHEMA = true;
     public static boolean IS_RUNNING_IN_IDE;
@@ -202,7 +201,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 774;
+        return 1073742111;
     }
 
     public static boolean debugVoidTerrain(final ChunkPos pos) {

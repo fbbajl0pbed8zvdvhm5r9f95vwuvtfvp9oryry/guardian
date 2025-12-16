@@ -31,6 +31,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundLowDiskSpaceWarningPacket;
 import net.minecraft.server.ConsoleInput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
@@ -51,6 +52,8 @@ import net.minecraft.server.network.ServerTextFilter;
 import net.minecraft.server.network.TextFilter;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.OldUsersConverter;
@@ -345,6 +348,17 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         boolean savedChunks = super.saveAllChunks(silent, flush, force);
         this.notificationManager().serverSaveCompleted();
         return savedChunks;
+    }
+
+    @Override
+    public void sendLowDiskSpaceWarning() {
+        super.sendLowDiskSpaceWarning();
+        Permission.HasCommandLevel adminCheck = new Permission.HasCommandLevel(PermissionLevel.ADMINS);
+        this.getPlayerList()
+            .getPlayers()
+            .stream()
+            .filter(p -> p.permissions().hasPermission(adminCheck))
+            .forEach(p -> p.connection.send(ClientboundLowDiskSpaceWarningPacket.INSTANCE));
     }
 
     @Override

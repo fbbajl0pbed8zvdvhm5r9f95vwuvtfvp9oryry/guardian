@@ -299,8 +299,6 @@ public class TitleScreen extends Screen {
         String versionString = "Minecraft " + SharedConstants.getCurrentVersion().name();
         if (this.minecraft.isDemo()) {
             versionString = versionString + " Demo";
-        } else {
-            versionString = versionString + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType());
         }
 
         if (Minecraft.checkModStatus().shouldReportAsModified()) {

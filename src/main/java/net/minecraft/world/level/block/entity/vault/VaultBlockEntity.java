@@ -121,7 +121,7 @@ public class VaultBlockEntity extends BlockEntity {
             final Level clientLevel, final BlockPos pos, final BlockState blockState, final VaultSharedData sharedData, final ParticleOptions flameParticle
         ) {
             emitConnectionParticlesForNearbyPlayers(clientLevel, pos, blockState, sharedData);
-            RandomSource random = clientLevel.random;
+            RandomSource random = clientLevel.getRandom();
 
             for (int i = 0; i < 20; i++) {
                 Vec3 particlePos = randomPosInsideCage(pos, random);
@@ -131,7 +131,7 @@ public class VaultBlockEntity extends BlockEntity {
         }
 
         public static void emitDeactivationParticles(final Level clientLevel, final BlockPos pos, final ParticleOptions flameParticle) {
-            RandomSource random = clientLevel.random;
+            RandomSource random = clientLevel.getRandom();
 
             for (int i = 0; i < 20; i++) {
                 Vec3 particlePos = randomPosCenterOfCage(pos, random);
@@ -154,7 +154,7 @@ public class VaultBlockEntity extends BlockEntity {
         }
 
         private static void emitConnectionParticlesForPlayer(final Level level, final Vec3 flyTowards, final Player player) {
-            RandomSource random = level.random;
+            RandomSource random = level.getRandom();
             Vec3 direction = flyTowards.vectorTo(player.position().add(0.0, player.getBbHeight() / 2.0F, 0.0));
             int particleCount = Mth.nextInt(random, 2, 5);
 

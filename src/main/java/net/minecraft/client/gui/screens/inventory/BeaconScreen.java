@@ -45,9 +45,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     private @Nullable Holder<MobEffect> secondary;
 
     public BeaconScreen(final BeaconMenu menu, final Inventory inventory, final Component title) {
-        super(menu, inventory, title);
-        this.imageWidth = 230;
-        this.imageHeight = 219;
+        super(menu, inventory, title, 230, 219);
         menu.addSlotListener(new ContainerListener() {
             @Override
             public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack itemStack) {
@@ -135,12 +133,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         graphics.renderItem(new ItemStack(Items.DIAMOND), xo + 41 + 22, yo + 109);
         graphics.renderItem(new ItemStack(Items.GOLD_INGOT), xo + 42 + 44, yo + 109);
         graphics.renderItem(new ItemStack(Items.IRON_INGOT), xo + 42 + 66, yo + 109);
-    }
-
-    @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Environment(EnvType.CLIENT)

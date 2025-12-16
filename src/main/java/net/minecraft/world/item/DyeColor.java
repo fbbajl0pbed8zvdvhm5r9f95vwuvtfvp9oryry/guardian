@@ -3,7 +3,6 @@ package net.minecraft.world.item;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.Arrays;
 import java.util.List;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
@@ -37,9 +36,10 @@ public enum DyeColor implements StringRepresentable {
     RED(14, "red", 11546150, MapColor.COLOR_RED, 11743532, 16711680),
     BLACK(15, "black", 1908001, MapColor.COLOR_BLACK, 1973019, 0);
 
-    private static final IntFunction<DyeColor> BY_ID = ByIdMap.continuous(DyeColor::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+    public static final List<DyeColor> VALUES = List.of(values());
+    private static final IntFunction<DyeColor> BY_ID = ByIdMap.continuous(DyeColor::getId, VALUES.toArray(DyeColor[]::new), ByIdMap.OutOfBoundsStrategy.ZERO);
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
-        Arrays.stream(values()).collect(Collectors.toMap(v -> v.fireworkColor, v -> (DyeColor)v))
+        VALUES.stream().collect(Collectors.toMap(v -> v.fireworkColor, v -> (DyeColor)v))
     );
     public static final StringRepresentable.EnumCodec<DyeColor> CODEC = StringRepresentable.fromEnum(DyeColor::values);
     public static final StreamCodec<ByteBuf, DyeColor> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, DyeColor::getId);
@@ -118,7 +118,7 @@ public enum DyeColor implements StringRepresentable {
             .filter(DyeItem.class::isInstance)
             .map(DyeItem.class::cast)
             .map(DyeItem::getDyeColor)
-            .orElseGet(() -> level.random.nextBoolean() ? dyeColor1 : dyeColor2);
+            .orElseGet(() -> level.getRandom().nextBoolean() ? dyeColor1 : dyeColor2);
     }
 
     private static CraftingInput makeCraftColorInput(final DyeColor dyeColor1, final DyeColor dyeColor2) {

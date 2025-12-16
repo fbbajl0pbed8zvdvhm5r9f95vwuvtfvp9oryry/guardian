@@ -42,7 +42,6 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ExplosionParticleInfo;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -812,7 +811,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
         entity.setOldPosAndRot();
         ProfilerFiller profiler = Profiler.get();
         entity.tickCount++;
-        profiler.push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        profiler.push(entity.typeHolder()::getRegisteredName);
         profiler.incrementCounter("tickNonPassenger");
         entity.tick();
         profiler.pop();
@@ -829,7 +828,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
             entity.setOldPosAndRot();
             entity.tickCount++;
             ProfilerFiller profiler = Profiler.get();
-            profiler.push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+            profiler.push(entity.typeHolder()::getRegisteredName);
             profiler.incrementCounter("tickPassenger");
             entity.rideTick();
             profiler.pop();
@@ -984,7 +983,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
 
     private boolean addEntity(final Entity entity) {
         if (entity.isRemoved()) {
-            LOGGER.warn("Tried to add entity {} but it was marked as removed already", EntityType.getKey(entity.getType()));
+            LOGGER.warn("Tried to add entity {} but it was marked as removed already", entity.typeHolder().getRegisteredName());
             return false;
         } else {
             return this.entityManager.addNewEntity(entity);
@@ -1640,7 +1639,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                 entity.getY(),
                 entity.getZ(),
                 entity.getUUID(),
-                BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()),
+                entity.typeHolder().getRegisteredName(),
                 entity.isAlive(),
                 displayName.getString(),
                 customName != null ? customName.getString() : null
@@ -1701,7 +1700,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
             "players: %s, entities: %s [%s], block_entities: %d [%s], block_ticks: %d, fluid_ticks: %d, chunk_source: %s",
             this.players.size(),
             this.entityManager.gatherStats(),
-            getTypeCount(this.entityManager.getEntityGetter().getAll(), e -> BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString()),
+            getTypeCount(this.entityManager.getEntityGetter().getAll(), e -> e.typeHolder().getRegisteredName()),
             this.blockEntityTickers.size(),
             getTypeCount(this.blockEntityTickers, TickingBlockEntity::getType),
             this.getBlockTicks().count(),
@@ -1719,9 +1718,10 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                 countByType.addTo(type, 1);
             }
 
+            Comparator<Entry<String>> compareByCount = Comparator.comparingInt(Entry::getIntValue);
             return countByType.object2IntEntrySet()
                 .stream()
-                .sorted(Comparator.comparing(Entry::getIntValue).reversed())
+                .sorted(compareByCount.reversed())
                 .limit(5L)
                 .map(ex -> (String)ex.getKey() + ":" + ex.getIntValue())
                 .collect(Collectors.joining(","));

@@ -174,7 +174,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                     this.enchantSlots.setChanged();
                     this.enchantmentSeed.set(player.getEnchantmentSeed());
                     this.slotsChanged(this.enchantSlots);
-                    level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
+                    level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
                 }
             });
             return true;

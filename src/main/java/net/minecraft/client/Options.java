@@ -650,6 +650,7 @@ public class Options {
     public final KeyMapping keyDebugPofilingChart = new KeyMapping("key.debug.profilingChart", InputConstants.Type.KEYSYM, 49, KeyMapping.Category.DEBUG, 1);
     public final KeyMapping keyDebugFpsCharts = new KeyMapping("key.debug.fpsCharts", InputConstants.Type.KEYSYM, 50, KeyMapping.Category.DEBUG, 2);
     public final KeyMapping keyDebugNetworkCharts = new KeyMapping("key.debug.networkCharts", InputConstants.Type.KEYSYM, 51, KeyMapping.Category.DEBUG, 3);
+    public final KeyMapping keyDebugLightmapTexture = new KeyMapping("key.debug.lightmapTexture", InputConstants.Type.KEYSYM, 52, KeyMapping.Category.DEBUG, 4);
     public final KeyMapping[] debugKeys = new KeyMapping[]{
         this.keyDebugReloadChunk,
         this.keyDebugShowHitboxes,
@@ -669,7 +670,8 @@ public class Options {
         this.keyDebugDumpVersion,
         this.keyDebugPofilingChart,
         this.keyDebugFpsCharts,
-        this.keyDebugNetworkCharts
+        this.keyDebugNetworkCharts,
+        this.keyDebugLightmapTexture
     };
     public final KeyMapping[] keyMappings = Stream.of(
             new KeyMapping[]{

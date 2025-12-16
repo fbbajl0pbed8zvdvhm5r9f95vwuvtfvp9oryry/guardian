@@ -46,7 +46,7 @@ public class SignBlockEntity extends BlockEntity {
         this(BlockEntityType.SIGN, worldPosition, blockState);
     }
 
-    public SignBlockEntity(final BlockEntityType type, final BlockPos worldPosition, final BlockState blockState) {
+    public SignBlockEntity(final BlockEntityType<? extends SignBlockEntity> type, final BlockPos worldPosition, final BlockState blockState) {
         super(type, worldPosition, blockState);
         this.frontText = this.createDefaultSignText();
         this.backText = this.createDefaultSignText();

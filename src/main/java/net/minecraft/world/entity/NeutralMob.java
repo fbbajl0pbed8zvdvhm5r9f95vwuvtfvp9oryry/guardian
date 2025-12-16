@@ -71,6 +71,10 @@ public interface NeutralMob {
             if (persistentAngerTarget != null && !this.isAngry() && (target == null || !isValidPlayerTarget(target) || !stayAngryIfTargetPresent)) {
                 this.stopBeingAngry();
             }
+
+            if (EntityReference.getLivingEntity(persistentAngerTarget, level) instanceof Player player && (player.isCreative() || player.isSpectator())) {
+                this.stopBeingAngry();
+            }
         }
     }
 

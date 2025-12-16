@@ -190,6 +190,10 @@ public final class NativeImage implements AutoCloseable {
         this.pixels = 0L;
     }
 
+    public boolean isClosed() {
+        return this.pixels == 0L;
+    }
+
     public int getWidth() {
         return this.width;
     }

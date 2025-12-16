@@ -42,6 +42,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.providers.VanillaEnchantmentProviders;
 import net.minecraft.world.item.equipment.trim.TrimMaterials;
 import net.minecraft.world.item.equipment.trim.TrimPatterns;
+import net.minecraft.world.item.trading.TradeSets;
+import net.minecraft.world.item.trading.VillagerTrades;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.entity.BannerPatterns;
@@ -93,7 +95,9 @@ public class VanillaRegistries {
         .add(Registries.FROG_VARIANT, FrogVariants::bootstrap)
         .add(Registries.CAT_VARIANT, CatVariants::bootstrap)
         .add(Registries.DIALOG, Dialogs::bootstrap)
-        .add(Registries.TIMELINE, Timelines::bootstrap);
+        .add(Registries.TIMELINE, Timelines::bootstrap)
+        .add(Registries.VILLAGER_TRADE, VillagerTrades::bootstrap)
+        .add(Registries.TRADE_SET, TradeSets::bootstrap);
 
     private static void validateThatAllBiomeFeaturesHaveBiomeFilter(final HolderLookup.Provider provider) {
         validateThatAllBiomeFeaturesHaveBiomeFilter(provider.lookupOrThrow(Registries.PLACED_FEATURE), provider.lookupOrThrow(Registries.BIOME));

@@ -20,14 +20,23 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     private boolean showBackground = true;
     private boolean showDecorations = true;
 
-    public AbstractTextAreaWidget(final int x, final int y, final int width, final int height, final Component narration) {
-        super(x, y, width, height, narration);
+    public AbstractTextAreaWidget(
+        final int x, final int y, final int width, final int height, final Component narration, final AbstractScrollArea.ScrollbarSettings scrollbarSettings
+    ) {
+        super(x, y, width, height, narration, scrollbarSettings);
     }
 
     public AbstractTextAreaWidget(
-        final int x, final int y, final int width, final int height, final Component narration, final boolean showBackground, final boolean showDecorations
+        final int x,
+        final int y,
+        final int width,
+        final int height,
+        final Component narration,
+        final AbstractScrollArea.ScrollbarSettings scrollbarSettings,
+        final boolean showBackground,
+        final boolean showDecorations
     ) {
-        this(x, y, width, height, narration);
+        this(x, y, width, height, narration, scrollbarSettings);
         this.showBackground = showBackground;
         this.showDecorations = showDecorations;
     }
@@ -86,7 +95,12 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
 
     @Override
     public boolean isMouseOver(final double mouseX, final double mouseY) {
-        return this.active && this.visible && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getRight() + 6 && mouseY < this.getBottom();
+        return this.active
+            && this.visible
+            && mouseX >= this.getX()
+            && mouseY >= this.getY()
+            && mouseX < this.getRight() + this.scrollbarWidth()
+            && mouseY < this.getBottom();
     }
 
     @Override

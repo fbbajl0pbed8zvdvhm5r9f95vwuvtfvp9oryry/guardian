@@ -99,12 +99,12 @@ public class Warden extends Monster implements VibrationSystem {
     private int tendrilAnimationO;
     private int heartAnimation;
     private int heartAnimationO;
-    public AnimationState roarAnimationState = new AnimationState();
-    public AnimationState sniffAnimationState = new AnimationState();
-    public AnimationState emergeAnimationState = new AnimationState();
-    public AnimationState diggingAnimationState = new AnimationState();
-    public AnimationState attackAnimationState = new AnimationState();
-    public AnimationState sonicBoomAnimationState = new AnimationState();
+    public final AnimationState roarAnimationState = new AnimationState();
+    public final AnimationState sniffAnimationState = new AnimationState();
+    public final AnimationState emergeAnimationState = new AnimationState();
+    public final AnimationState diggingAnimationState = new AnimationState();
+    public final AnimationState attackAnimationState = new AnimationState();
+    public final AnimationState sonicBoomAnimationState = new AnimationState();
     private final DynamicGameEventListener<VibrationSystem.Listener> dynamicGameEventListener;
     private final VibrationSystem.User vibrationUser;
     private VibrationSystem.Data vibrationData;
@@ -385,8 +385,8 @@ public class Warden extends Monster implements VibrationSystem {
             && this.level() == entity.level()
             && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
             && !this.isAlliedTo(entity)
-            && livingEntity.getType() != EntityType.ARMOR_STAND
-            && livingEntity.getType() != EntityType.WARDEN
+            && !livingEntity.is(EntityType.ARMOR_STAND)
+            && !livingEntity.is(EntityType.WARDEN)
             && !livingEntity.isInvulnerable()
             && !livingEntity.isDeadOrDying()
             && this.level().getWorldBorder().isWithinBounds(livingEntity.getBoundingBox());

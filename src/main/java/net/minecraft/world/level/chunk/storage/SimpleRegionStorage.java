@@ -62,9 +62,9 @@ public class SimpleRegionStorage implements AutoCloseable {
         return this.worker.store(pos, supplier);
     }
 
-    public CompoundTag upgradeChunkTag(CompoundTag chunkTag, final int defaultVersion, final @Nullable CompoundTag dataFixContextTag) {
+    public CompoundTag upgradeChunkTag(CompoundTag chunkTag, final int defaultVersion, final @Nullable CompoundTag dataFixContextTag, final int targetVersion) {
         int version = NbtUtils.getDataVersion(chunkTag, defaultVersion);
-        if (version == SharedConstants.getCurrentVersion().dataVersion().version()) {
+        if (version >= targetVersion) {
             return chunkTag;
         }
 
@@ -84,11 +84,14 @@ public class SimpleRegionStorage implements AutoCloseable {
     }
 
     public CompoundTag upgradeChunkTag(final CompoundTag chunkTag, final int defaultVersion) {
-        return this.upgradeChunkTag(chunkTag, defaultVersion, null);
+        return this.upgradeChunkTag(chunkTag, defaultVersion, null, SharedConstants.getCurrentVersion().dataVersion().version());
     }
 
     public Dynamic<Tag> upgradeChunkTag(final Dynamic<Tag> chunkTag, final int defaultVersion) {
-        return new Dynamic<>(chunkTag.getOps(), this.upgradeChunkTag((CompoundTag)chunkTag.getValue(), defaultVersion, null));
+        return new Dynamic<>(
+            chunkTag.getOps(),
+            this.upgradeChunkTag((CompoundTag)chunkTag.getValue(), defaultVersion, null, SharedConstants.getCurrentVersion().dataVersion().version())
+        );
     }
 
     public static void injectDatafixingContext(final CompoundTag chunkTag, final @Nullable CompoundTag contextTag) {

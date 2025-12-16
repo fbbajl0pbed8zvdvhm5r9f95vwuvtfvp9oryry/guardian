@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -79,12 +78,6 @@ public class TerrainParticle extends SingleQuadParticle {
     @Override
     protected float getV1() {
         return this.sprite.getV((this.vo + 1.0F) / 4.0F);
-    }
-
-    @Override
-    public int getLightColor(final float a) {
-        int rawPositionColor = super.getLightColor(a);
-        return rawPositionColor == 0 && this.level.hasChunkAt(this.pos) ? LevelRenderer.getLightColor(this.level, this.pos) : rawPositionColor;
     }
 
     private static @Nullable TerrainParticle createTerrainParticle(

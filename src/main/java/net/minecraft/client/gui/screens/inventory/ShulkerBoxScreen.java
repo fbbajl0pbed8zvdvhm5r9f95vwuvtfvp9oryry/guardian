@@ -14,14 +14,7 @@ public class ShulkerBoxScreen extends AbstractContainerScreen<ShulkerBoxMenu> {
     private static final Identifier CONTAINER_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/shulker_box.png");
 
     public ShulkerBoxScreen(final ShulkerBoxMenu menu, final Inventory inventory, final Component title) {
-        super(menu, inventory, title);
-        this.imageHeight++;
-    }
-
-    @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
+        super(menu, inventory, title, 176, 167);
     }
 
     @Override

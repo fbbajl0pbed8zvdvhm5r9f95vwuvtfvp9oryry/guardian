@@ -11,7 +11,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator;
@@ -21,7 +20,6 @@ import net.minecraft.client.data.models.model.ModelLocationUtils;
 import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -77,8 +75,11 @@ public class ModelProvider implements DataProvider {
         }
 
         public void validate() {
-            Stream<Holder.Reference<Block>> holders = BuiltInRegistries.BLOCK.listElements().filter(entry -> true);
-            List<Identifier> missingDefinitions = holders.filter(e -> !this.generators.containsKey(e.value())).map(e -> e.key().identifier()).toList();
+            List<Identifier> missingDefinitions = BuiltInRegistries.BLOCK
+                .listElements()
+                .filter(e -> !this.generators.containsKey(e.value()))
+                .map(e -> e.key().identifier())
+                .toList();
             if (!missingDefinitions.isEmpty()) {
                 throw new IllegalStateException("Missing blockstate definitions for: " + missingDefinitions);
             }

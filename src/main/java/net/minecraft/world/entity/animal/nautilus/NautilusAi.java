@@ -51,7 +51,7 @@ public class NautilusAi {
     private static final double MAX_TARGET_DETECTION_DISTANCE = 11.0;
     protected static final TargetingConditions ATTACK_TARGET_CONDITIONS = TargetingConditions.forCombat()
         .selector(
-            (target, level) -> (level.getGameRules().get(GameRules.MOB_GRIEFING) || !target.getType().equals(EntityType.ARMOR_STAND))
+            (target, level) -> (level.getGameRules().get(GameRules.MOB_GRIEFING) || !target.is(EntityType.ARMOR_STAND))
                 && level.getWorldBorder().isWithinBounds(target.getBoundingBox())
         );
     protected static final ImmutableList<SensorType<? extends Sensor<? super Nautilus>>> SENSOR_TYPES = ImmutableList.of(
@@ -155,8 +155,9 @@ public class NautilusAi {
                 return Optional.empty();
             }
 
-            body.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET_COOLDOWN, TIME_BETWEEN_NON_PLAYER_ATTACKS.sample(level.random));
-            return level.random.nextFloat() < 0.5F
+            RandomSource random = level.getRandom();
+            body.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET_COOLDOWN, TIME_BETWEEN_NON_PLAYER_ATTACKS.sample(random));
+            return random.nextFloat() < 0.5F
                 ? Optional.empty()
                 : body.getBrain()
                     .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
@@ -175,7 +176,7 @@ public class NautilusAi {
     }
 
     private static boolean isHostileTarget(final LivingEntity mob) {
-        return mob.isInWater() && mob.getType().is(EntityTypeTags.NAUTILUS_HOSTILES);
+        return mob.isInWater() && mob.is(EntityTypeTags.NAUTILUS_HOSTILES);
     }
 
     public static void updateActivity(final Nautilus body) {

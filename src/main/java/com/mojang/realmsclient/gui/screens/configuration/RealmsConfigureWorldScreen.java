@@ -26,7 +26,6 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.LoadingTab;
@@ -57,9 +56,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private final Map<RealmsRegion, ServiceQuality> regionServiceQuality = new LinkedHashMap<>();
     private final long serverId;
     private boolean stateChanged;
-    private final TabManager tabManager = new TabManager(x$0 -> {
-        AbstractWidget var10000 = this.addRenderableWidget(x$0);
-    }, x$0 -> this.removeWidget(x$0), this::onTabSelected, this::onTabDeselected);
+    private final TabManager tabManager = new TabManager(
+        x$0 -> this.addRenderableWidget(x$0), x$0 -> this.removeWidget(x$0), this::onTabSelected, this::onTabDeselected
+    );
     private @Nullable Button playButton;
     private @Nullable TabNavigationBar tabNavigationBar;
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
@@ -148,8 +147,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.setWidth(this.width);
-            this.tabNavigationBar.arrangeElements();
+            this.tabNavigationBar.updateWidth(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabManager.setTabArea(tabArea);

@@ -63,7 +63,7 @@ public class SaplingBlock extends VegetationBlock implements BonemealableBlock {
 
     @Override
     public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
-        return level.random.nextFloat() < 0.45;
+        return level.getRandom().nextFloat() < 0.45;
     }
 
     @Override

@@ -98,7 +98,7 @@ public class PaintingRenderer extends EntityRenderer<Painting, PaintingRenderSta
                         z = Mth.floor(entity.getZ() + segmentOffsetX);
                 }
 
-                state.lightCoordsPerBlock[segmentX + segmentY * width] = LevelRenderer.getLightColor(level, new BlockPos(x, y, z));
+                state.lightCoordsPerBlock[segmentX + segmentY * width] = LevelRenderer.getLightCoords(level, new BlockPos(x, y, z));
             }
         }
     }

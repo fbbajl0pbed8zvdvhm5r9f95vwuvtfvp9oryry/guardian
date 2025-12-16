@@ -139,7 +139,7 @@ public class KeyboardHandler {
         }
     }
 
-    private void debugFeedbackEnabledStatus(final String prefix, boolean isEnabled) {
+    private void debugFeedbackEnabledStatus(final String prefix, final boolean isEnabled) {
         this.debugFeedback(prefix + (isEnabled ? "enabled" : "disabled"));
     }
 
@@ -339,6 +339,11 @@ public class KeyboardHandler {
 
         if (options.keyDebugNetworkCharts.matches(event)) {
             this.minecraft.getDebugOverlay().toggleNetworkCharts();
+            debugAction = true;
+        }
+
+        if (options.keyDebugLightmapTexture.matches(event)) {
+            this.minecraft.getDebugOverlay().toggleLightmapTexture();
             debugAction = true;
         }
 

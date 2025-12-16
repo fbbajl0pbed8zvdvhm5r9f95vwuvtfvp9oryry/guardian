@@ -111,14 +111,14 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
 
     @Override
     public CompoundTag applyFix(CompoundTag chunkTag) {
-        if (!this.cachesInitialized && this.dimensionDataStorage != null) {
-            this.populateCaches(this.dimensionDataStorage);
-        }
-
         int version = NbtUtils.getDataVersion(chunkTag);
         if (version < 1493) {
             chunkTag = DataFixTypes.CHUNK.update(this.dataFixer, chunkTag, version, 1493);
             if (chunkTag.getCompound("Level").flatMap(level -> level.getBoolean("hasLegacyStructureData")).orElse(false)) {
+                if (!this.cachesInitialized && this.dimensionDataStorage != null) {
+                    this.populateCaches(this.dimensionDataStorage);
+                }
+
                 chunkTag = this.updateFromLegacy(chunkTag);
             }
         }

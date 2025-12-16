@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.Rotation;
 
 public abstract class GameTestInstance {
     public static final Codec<GameTestInstance> DIRECT_CODEC = BuiltInRegistries.TEST_INSTANCE_TYPE.byNameCodec().dispatch(GameTestInstance::codec, i -> i);
-    private final TestData<Holder<TestEnvironmentDefinition>> info;
+    private final TestData<Holder<TestEnvironmentDefinition<?>>> info;
 
     public static MapCodec<? extends GameTestInstance> bootstrap(final Registry<MapCodec<? extends GameTestInstance>> registry) {
         register(registry, "block_based", BlockBasedTestInstance.CODEC);
@@ -28,7 +28,7 @@ public abstract class GameTestInstance {
         return Registry.register(registry, ResourceKey.create(Registries.TEST_INSTANCE_TYPE, Identifier.withDefaultNamespace(name)), codec);
     }
 
-    protected GameTestInstance(final TestData<Holder<TestEnvironmentDefinition>> info) {
+    protected GameTestInstance(final TestData<Holder<TestEnvironmentDefinition<?>>> info) {
         this.info = info;
     }
 
@@ -36,7 +36,7 @@ public abstract class GameTestInstance {
 
     public abstract MapCodec<? extends GameTestInstance> codec();
 
-    public Holder<TestEnvironmentDefinition> batch() {
+    public Holder<TestEnvironmentDefinition<?>> batch() {
         return this.info.environment();
     }
 
@@ -76,7 +76,7 @@ public abstract class GameTestInstance {
         return this.info.rotation();
     }
 
-    protected TestData<Holder<TestEnvironmentDefinition>> info() {
+    protected TestData<Holder<TestEnvironmentDefinition<?>>> info() {
         return this.info;
     }
 

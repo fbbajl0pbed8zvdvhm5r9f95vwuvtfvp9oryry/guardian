@@ -45,7 +45,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         final boolean showBackground,
         final boolean showDecorations
     ) {
-        super(x, y, width, height, narration, showBackground, showDecorations);
+        super(x, y, width, height, narration, AbstractScrollArea.defaultSettings((int)(9.0 / 2.0)), showBackground, showDecorations);
         this.font = font;
         this.textShadow = textShadow;
         this.textColor = textColor;
@@ -213,11 +213,6 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     @Override
     public int getInnerHeight() {
         return 9 * this.textField.getLineCount();
-    }
-
-    @Override
-    protected double scrollRate() {
-        return 9.0 / 2.0;
     }
 
     private void scrollToCursor() {

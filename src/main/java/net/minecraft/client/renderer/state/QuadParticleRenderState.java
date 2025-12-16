@@ -49,11 +49,11 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
         final float v0,
         final float v1,
         final int color,
-        final int lightColor
+        final int lightCoords
     ) {
         this.particles
             .computeIfAbsent(layer, ignored -> new QuadParticleRenderState.Storage())
-            .add(x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightColor);
+            .add(x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords);
         this.particleCount++;
     }
 
@@ -75,8 +75,8 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
             for (Entry<SingleQuadParticle.Layer, QuadParticleRenderState.Storage> entry : this.particles.entrySet()) {
                 entry.getValue()
                     .forEachParticle(
-                        (x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightColor) -> this.renderRotatedQuad(
-                            bufferBuilder, x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightColor
+                        (x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords) -> this.renderRotatedQuad(
+                            bufferBuilder, x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords
                         )
                     );
                 if (entry.getValue().count() > 0) {
@@ -137,13 +137,13 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
         final float v0,
         final float v1,
         final int color,
-        final int lightColor
+        final int lightCoords
     ) {
         Quaternionf rotation = new Quaternionf(xRot, yRot, zRot, wRot);
-        this.renderVertex(builder, rotation, x, y, z, 1.0F, -1.0F, scale, u1, v1, color, lightColor);
-        this.renderVertex(builder, rotation, x, y, z, 1.0F, 1.0F, scale, u1, v0, color, lightColor);
-        this.renderVertex(builder, rotation, x, y, z, -1.0F, 1.0F, scale, u0, v0, color, lightColor);
-        this.renderVertex(builder, rotation, x, y, z, -1.0F, -1.0F, scale, u0, v1, color, lightColor);
+        this.renderVertex(builder, rotation, x, y, z, 1.0F, -1.0F, scale, u1, v1, color, lightCoords);
+        this.renderVertex(builder, rotation, x, y, z, 1.0F, 1.0F, scale, u1, v0, color, lightCoords);
+        this.renderVertex(builder, rotation, x, y, z, -1.0F, 1.0F, scale, u0, v0, color, lightCoords);
+        this.renderVertex(builder, rotation, x, y, z, -1.0F, -1.0F, scale, u0, v1, color, lightCoords);
     }
 
     private void renderVertex(
@@ -158,10 +158,10 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
         final float u,
         final float v,
         final int color,
-        final int lightColor
+        final int lightCoords
     ) {
         Vector3f scratch = new Vector3f(nx, ny, 0.0F).rotate(rotation).mul(scale).add(x, y, z);
-        builder.addVertex(scratch.x(), scratch.y(), scratch.z()).setUv(u, v).setColor(color).setLight(lightColor);
+        builder.addVertex(scratch.x(), scratch.y(), scratch.z()).setUv(u, v).setColor(color).setLight(lightCoords);
     }
 
     @Override
@@ -188,7 +188,7 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
             final float v0,
             final float v1,
             final int color,
-            final int lightColor
+            final int lightCoords
         );
     }
 
@@ -221,7 +221,7 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
             final float v0,
             final float v1,
             final int color,
-            final int lightColor
+            final int lightCoords
         ) {
             if (this.currentParticleIndex >= this.capacity) {
                 this.grow();
@@ -242,7 +242,7 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
             this.floatValues[index] = v1;
             index = this.currentParticleIndex * 2;
             this.intValues[index++] = color;
-            this.intValues[index] = lightColor;
+            this.intValues[index] = lightCoords;
             this.currentParticleIndex++;
         }
 

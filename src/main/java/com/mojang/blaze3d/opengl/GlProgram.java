@@ -21,8 +21,8 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class GlProgram implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static Set<String> BUILT_IN_UNIFORMS = Sets.newHashSet("Projection", "Lighting", "Fog", "Globals");
-    public static GlProgram INVALID_PROGRAM = new GlProgram(-1, "invalid");
+    public static final Set<String> BUILT_IN_UNIFORMS = Sets.newHashSet("Projection", "Lighting", "Fog", "Globals");
+    public static final GlProgram INVALID_PROGRAM = new GlProgram(-1, "invalid");
     private final Map<String, Uniform> uniformsByName = new HashMap<>();
     private final int programId;
     private final String debugLabel;

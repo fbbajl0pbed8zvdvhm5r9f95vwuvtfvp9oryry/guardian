@@ -251,6 +251,10 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Color texture must have USAGE_RENDER_ATTACHMENT");
         }
 
+        if ((colorTexture.usage() & 1) == 0) {
+            throw new IllegalStateException("Color texture must have USAGE_COPY_DST");
+        }
+
         if (colorTexture.getDepthOrLayers() > 1) {
             throw new UnsupportedOperationException("Clearing a texture with multiple layers or depths is not yet supported");
         }
@@ -267,6 +271,10 @@ public class GlCommandEncoder implements CommandEncoder {
 
         if ((depthTexture.usage() & 8) == 0) {
             throw new IllegalStateException("Depth texture must have USAGE_RENDER_ATTACHMENT");
+        }
+
+        if ((depthTexture.usage() & 1) == 0) {
+            throw new IllegalStateException("Depth texture must have USAGE_COPY_DST");
         }
 
         if (depthTexture.getDepthOrLayers() > 1) {

@@ -48,7 +48,7 @@ import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.PiercingWeapon;
@@ -445,7 +445,7 @@ public class MultiPlayerGameMode {
         return this.localPlayerMode == GameType.SPECTATOR ? InteractionResult.PASS : entity.interactAt(player, location, hand);
     }
 
-    public void handleInventoryMouseClick(final int containerId, final int slotNum, final int buttonNum, final ClickType clickType, final Player player) {
+    public void handleContainerInput(final int containerId, final int slotNum, final int buttonNum, final ContainerInput containerInput, final Player player) {
         AbstractContainerMenu containerMenu = player.containerMenu;
         if (containerId != containerMenu.containerId) {
             LOGGER.warn("Ignoring click in mismatching container. Click in {}, player has {}.", containerId, containerMenu.containerId);
@@ -458,7 +458,7 @@ public class MultiPlayerGameMode {
                 itemsBeforeClick.add(slot.getItem().copy());
             }
 
-            containerMenu.clicked(slotNum, buttonNum, clickType, player);
+            containerMenu.clicked(slotNum, buttonNum, containerInput, player);
             Int2ObjectMap<HashedStack> changedSlots = new Int2ObjectOpenHashMap<>();
 
             for (int i = 0; i < slotCount; i++) {
@@ -477,7 +477,7 @@ public class MultiPlayerGameMode {
                         containerMenu.getStateId(),
                         Shorts.checkedCast(slotNum),
                         SignedBytes.checkedCast(buttonNum),
-                        clickType,
+                        containerInput,
                         changedSlots,
                         carriedItem
                     )
@@ -521,7 +521,7 @@ public class MultiPlayerGameMode {
         this.ensureHasSentCarriedItem();
         this.connection.send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.STAB, BlockPos.ZERO, Direction.DOWN));
         this.minecraft.player.onAttack();
-        this.minecraft.player.lungeForwardMaybe();
+        this.minecraft.player.postPiercingAttack();
         weapon.makeSound(this.minecraft.player);
     }
 

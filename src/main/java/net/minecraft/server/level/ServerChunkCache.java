@@ -391,7 +391,7 @@ public class ServerChunkCache extends ChunkSource {
             profiler.popPush("filteringSpawningChunks");
             this.chunkMap.collectSpawningChunks(spawningChunks);
             profiler.popPush("shuffleSpawningChunks");
-            Util.shuffle(spawningChunks, this.level.random);
+            Util.shuffle(spawningChunks, this.level.getRandom());
             profiler.popPush("tickSpawningChunks");
 
             for (LevelChunk chunk : spawningChunks) {

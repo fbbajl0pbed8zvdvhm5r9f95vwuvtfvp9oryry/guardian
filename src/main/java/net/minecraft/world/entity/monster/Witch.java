@@ -60,7 +60,7 @@ public class Witch extends Raider implements RangedAttackMob {
     protected void registerGoals() {
         super.registerGoals();
         this.healRaidersGoal = new NearestHealableRaiderTargetGoal<>(
-            this, Raider.class, true, (target, level) -> this.hasActiveRaid() && target.getType() != EntityType.WITCH
+            this, Raider.class, true, (target, level) -> this.hasActiveRaid() && !target.is(EntityType.WITCH)
         );
         this.attackPlayersGoal = new NearestAttackableWitchTargetGoal<>(this, Player.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new FloatGoal(this));

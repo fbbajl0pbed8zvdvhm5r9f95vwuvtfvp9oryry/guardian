@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
@@ -155,8 +156,8 @@ public class ModelBlockRenderer {
                         }
 
                         if (shouldRenderFace) {
-                            int lightColor = scratch.cache.getLightColor(state, level, relativePos);
-                            this.renderModelFaceFlat(level, state, pos, lightColor, overlayCoords, false, poseStack, builder, culledQuads, scratch);
+                            int lightCoords = scratch.cache.getLightCoords(state, level, relativePos);
+                            this.renderModelFaceFlat(level, state, pos, lightCoords, overlayCoords, false, poseStack, builder, culledQuads, scratch);
                         }
                     }
                 }
@@ -283,7 +284,7 @@ public class ModelBlockRenderer {
         final BlockAndTintGetter level,
         final BlockState state,
         final BlockPos pos,
-        int lightColor,
+        int lightCoords,
         final int overlayCoords,
         final boolean checkLight,
         final PoseStack poseStack,
@@ -295,7 +296,7 @@ public class ModelBlockRenderer {
             if (checkLight) {
                 calculateShape(level, state, pos, quad, shapeState);
                 BlockPos lightPos = shapeState.faceCubic ? shapeState.scratchPos.setWithOffset(pos, quad.direction()) : pos;
-                lightColor = shapeState.cache.getLightColor(state, level, lightPos);
+                lightCoords = shapeState.cache.getLightCoords(state, level, lightPos);
             }
 
             float directionalBrightness = level.getShade(quad.direction(), quad.shade());
@@ -303,10 +304,10 @@ public class ModelBlockRenderer {
             shapeState.brightness[1] = directionalBrightness;
             shapeState.brightness[2] = directionalBrightness;
             shapeState.brightness[3] = directionalBrightness;
-            shapeState.lightmap[0] = lightColor;
-            shapeState.lightmap[1] = lightColor;
-            shapeState.lightmap[2] = lightColor;
-            shapeState.lightmap[3] = lightColor;
+            shapeState.lightmap[0] = lightCoords;
+            shapeState.lightmap[1] = lightCoords;
+            shapeState.lightmap[2] = lightCoords;
+            shapeState.lightmap[3] = lightCoords;
             this.putQuadData(level, state, pos, builder, poseStack.last(), quad, shapeState, overlayCoords);
         }
     }
@@ -691,19 +692,19 @@ public class ModelBlockRenderer {
             BlockPos.MutableBlockPos pos = this.scratchPos;
             pos.setWithOffset(basePosition, info.corners[0]);
             BlockState state0 = level.getBlockState(pos);
-            int light0 = this.cache.getLightColor(state0, level, pos);
+            int light0 = this.cache.getLightCoords(state0, level, pos);
             float shade0 = this.cache.getShadeBrightness(state0, level, pos);
             pos.setWithOffset(basePosition, info.corners[1]);
             BlockState state1 = level.getBlockState(pos);
-            int light1 = this.cache.getLightColor(state1, level, pos);
+            int light1 = this.cache.getLightCoords(state1, level, pos);
             float shade1 = this.cache.getShadeBrightness(state1, level, pos);
             pos.setWithOffset(basePosition, info.corners[2]);
             BlockState state2 = level.getBlockState(pos);
-            int light2 = this.cache.getLightColor(state2, level, pos);
+            int light2 = this.cache.getLightCoords(state2, level, pos);
             float shade2 = this.cache.getShadeBrightness(state2, level, pos);
             pos.setWithOffset(basePosition, info.corners[3]);
             BlockState state3 = level.getBlockState(pos);
-            int light3 = this.cache.getLightColor(state3, level, pos);
+            int light3 = this.cache.getLightCoords(state3, level, pos);
             float shade3 = this.cache.getShadeBrightness(state3, level, pos);
             BlockState corner0 = level.getBlockState(pos.setWithOffset(basePosition, info.corners[0]).move(direction));
             boolean translucent0 = !corner0.isViewBlocking(level, pos) || corner0.getLightBlock() == 0;
@@ -722,7 +723,7 @@ public class ModelBlockRenderer {
                 pos.setWithOffset(basePosition, info.corners[0]).move(info.corners[2]);
                 BlockState state02 = level.getBlockState(pos);
                 shadeCorner02 = this.cache.getShadeBrightness(state02, level, pos);
-                lightCorner02 = this.cache.getLightColor(state02, level, pos);
+                lightCorner02 = this.cache.getLightCoords(state02, level, pos);
             }
 
             float shadeCorner03;
@@ -734,7 +735,7 @@ public class ModelBlockRenderer {
                 pos.setWithOffset(basePosition, info.corners[0]).move(info.corners[3]);
                 BlockState state03 = level.getBlockState(pos);
                 shadeCorner03 = this.cache.getShadeBrightness(state03, level, pos);
-                lightCorner03 = this.cache.getLightColor(state03, level, pos);
+                lightCorner03 = this.cache.getLightCoords(state03, level, pos);
             }
 
             float shadeCorner12;
@@ -746,7 +747,7 @@ public class ModelBlockRenderer {
                 pos.setWithOffset(basePosition, info.corners[1]).move(info.corners[2]);
                 BlockState state12 = level.getBlockState(pos);
                 shadeCorner12 = this.cache.getShadeBrightness(state12, level, pos);
-                lightCorner12 = this.cache.getLightColor(state12, level, pos);
+                lightCorner12 = this.cache.getLightCoords(state12, level, pos);
             }
 
             float shadeCorner13;
@@ -758,14 +759,14 @@ public class ModelBlockRenderer {
                 pos.setWithOffset(basePosition, info.corners[1]).move(info.corners[3]);
                 BlockState state13 = level.getBlockState(pos);
                 shadeCorner13 = this.cache.getShadeBrightness(state13, level, pos);
-                lightCorner13 = this.cache.getLightColor(state13, level, pos);
+                lightCorner13 = this.cache.getLightCoords(state13, level, pos);
             }
 
-            int lightCenter = this.cache.getLightColor(state, level, centerPosition);
+            int lightCenter = this.cache.getLightCoords(state, level, centerPosition);
             pos.setWithOffset(centerPosition, direction);
             BlockState nextState = level.getBlockState(pos);
             if (this.faceCubic || !nextState.isSolidRender()) {
-                lightCenter = this.cache.getLightColor(nextState, level, pos);
+                lightCenter = this.cache.getLightCoords(nextState, level, pos);
             }
 
             float shadeCenter = this.faceCubic
@@ -805,23 +806,31 @@ public class ModelBlockRenderer {
                 this.brightness[remap.vert3] = Math.clamp(
                     tempShade1 * vert3weight01 + tempShade2 * vert3weight23 + tempShade3 * vert3weight45 + tempShade4 * vert3weight67, 0.0F, 1.0F
                 );
-                int _tc1 = blend(light3, light0, lightCorner03, lightCenter);
-                int _tc2 = blend(light2, light0, lightCorner02, lightCenter);
-                int _tc3 = blend(light2, light1, lightCorner12, lightCenter);
-                int _tc4 = blend(light3, light1, lightCorner13, lightCenter);
-                this.lightmap[remap.vert0] = blend(_tc1, _tc2, _tc3, _tc4, vert0weight01, vert0weight23, vert0weight45, vert0weight67);
-                this.lightmap[remap.vert1] = blend(_tc1, _tc2, _tc3, _tc4, vert1weight01, vert1weight23, vert1weight45, vert1weight67);
-                this.lightmap[remap.vert2] = blend(_tc1, _tc2, _tc3, _tc4, vert2weight01, vert2weight23, vert2weight45, vert2weight67);
-                this.lightmap[remap.vert3] = blend(_tc1, _tc2, _tc3, _tc4, vert3weight01, vert3weight23, vert3weight45, vert3weight67);
+                int _tc1 = LightCoordsUtil.smoothBlend(light3, light0, lightCorner03, lightCenter);
+                int _tc2 = LightCoordsUtil.smoothBlend(light2, light0, lightCorner02, lightCenter);
+                int _tc3 = LightCoordsUtil.smoothBlend(light2, light1, lightCorner12, lightCenter);
+                int _tc4 = LightCoordsUtil.smoothBlend(light3, light1, lightCorner13, lightCenter);
+                this.lightmap[remap.vert0] = LightCoordsUtil.smoothWeightedBlend(
+                    _tc1, _tc2, _tc3, _tc4, vert0weight01, vert0weight23, vert0weight45, vert0weight67
+                );
+                this.lightmap[remap.vert1] = LightCoordsUtil.smoothWeightedBlend(
+                    _tc1, _tc2, _tc3, _tc4, vert1weight01, vert1weight23, vert1weight45, vert1weight67
+                );
+                this.lightmap[remap.vert2] = LightCoordsUtil.smoothWeightedBlend(
+                    _tc1, _tc2, _tc3, _tc4, vert2weight01, vert2weight23, vert2weight45, vert2weight67
+                );
+                this.lightmap[remap.vert3] = LightCoordsUtil.smoothWeightedBlend(
+                    _tc1, _tc2, _tc3, _tc4, vert3weight01, vert3weight23, vert3weight45, vert3weight67
+                );
             } else {
                 float lightLevel1 = (shade3 + shade0 + shadeCorner03 + shadeCenter) * 0.25F;
                 float lightLevel2 = (shade2 + shade0 + shadeCorner02 + shadeCenter) * 0.25F;
                 float lightLevel3 = (shade2 + shade1 + shadeCorner12 + shadeCenter) * 0.25F;
                 float lightLevel4 = (shade3 + shade1 + shadeCorner13 + shadeCenter) * 0.25F;
-                this.lightmap[remap.vert0] = blend(light3, light0, lightCorner03, lightCenter);
-                this.lightmap[remap.vert1] = blend(light2, light0, lightCorner02, lightCenter);
-                this.lightmap[remap.vert2] = blend(light2, light1, lightCorner12, lightCenter);
-                this.lightmap[remap.vert3] = blend(light3, light1, lightCorner13, lightCenter);
+                this.lightmap[remap.vert0] = LightCoordsUtil.smoothBlend(light3, light0, lightCorner03, lightCenter);
+                this.lightmap[remap.vert1] = LightCoordsUtil.smoothBlend(light2, light0, lightCorner02, lightCenter);
+                this.lightmap[remap.vert2] = LightCoordsUtil.smoothBlend(light2, light1, lightCorner12, lightCenter);
+                this.lightmap[remap.vert3] = LightCoordsUtil.smoothBlend(light3, light1, lightCorner13, lightCenter);
                 this.brightness[remap.vert0] = lightLevel1;
                 this.brightness[remap.vert1] = lightLevel2;
                 this.brightness[remap.vert2] = lightLevel3;
@@ -833,28 +842,6 @@ public class ModelBlockRenderer {
             for (int i = 0; i < this.brightness.length; i++) {
                 this.brightness[i] = this.brightness[i] * directionalBrightness;
             }
-        }
-
-        private static int blend(int a, int b, int c, final int def) {
-            if (a == 0) {
-                a = def;
-            }
-
-            if (b == 0) {
-                b = def;
-            }
-
-            if (c == 0) {
-                c = def;
-            }
-
-            return a + b + c + def >> 2 & 16711935;
-        }
-
-        private static int blend(final int a, final int b, final int c, final int d, final float fa, final float fb, final float fc, final float fd) {
-            int top = (int)((a >> 16 & 0xFF) * fa + (b >> 16 & 0xFF) * fb + (c >> 16 & 0xFF) * fc + (d >> 16 & 0xFF) * fd) & 0xFF;
-            int bottom = (int)((a & 0xFF) * fa + (b & 0xFF) * fb + (c & 0xFF) * fc + (d & 0xFF) * fd) & 0xFF;
-            return top << 16 | bottom;
         }
     }
 
@@ -939,8 +926,8 @@ public class ModelBlockRenderer {
             this.brightnessCache.clear();
         }
 
-        public int getLightColor(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
-            return LevelRenderer.getLightColor(this.enabled ? this.cachedBrightnessGetter : LevelRenderer.BrightnessGetter.DEFAULT, level, state, pos);
+        public int getLightCoords(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {
+            return LevelRenderer.getLightCoords(this.enabled ? this.cachedBrightnessGetter : LevelRenderer.BrightnessGetter.DEFAULT, level, state, pos);
         }
 
         public float getShadeBrightness(final BlockState state, final BlockAndTintGetter level, final BlockPos pos) {

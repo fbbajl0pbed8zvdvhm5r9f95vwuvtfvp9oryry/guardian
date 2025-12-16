@@ -94,7 +94,7 @@ public abstract class SingleQuadParticle extends Particle {
             this.getV0(),
             this.getV1(),
             ARGB.colorFromFloat(this.alpha, this.rCol, this.gCol, this.bCol),
-            this.getLightColor(partialTickTime)
+            this.getLightCoords(partialTickTime)
         );
     }
 

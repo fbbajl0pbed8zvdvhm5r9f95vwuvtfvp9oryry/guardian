@@ -93,7 +93,7 @@ public class BackupConfirmScreen extends Screen {
 
     @Override
     public boolean keyPressed(final KeyEvent event) {
-        if (event.key() == 256) {
+        if (event.isEscape()) {
             this.onCancel.run();
             return true;
         } else {

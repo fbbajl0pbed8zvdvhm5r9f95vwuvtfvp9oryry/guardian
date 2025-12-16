@@ -151,7 +151,6 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float ignored) {
         float a = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
         boolean infiniteMaterials = this.minecraft.player.hasInfiniteMaterials();
         int gold = this.menu.getGoldCount();
 

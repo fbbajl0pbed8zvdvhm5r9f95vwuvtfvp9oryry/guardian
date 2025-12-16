@@ -98,7 +98,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     public static void particleTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
-        RandomSource random = level.random;
+        RandomSource random = level.getRandom();
         if (random.nextFloat() < 0.11F) {
             for (int i = 0; i < random.nextInt(2) + 2; i++) {
                 CampfireBlock.makeParticles(level, pos, state.getValue(CampfireBlock.SIGNAL_FIRE), false);

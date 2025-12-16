@@ -72,7 +72,7 @@ public class OptimizeWorldScreen extends Screen {
     ) {
         super(Component.translatable("optimizeWorld.title", worldData.getLevelSettings().levelName()));
         this.callback = callback;
-        this.upgrader = new WorldUpgrader(levelSource, dataFixer, worldData, registryAccess, eraseCache, false);
+        this.upgrader = new WorldUpgrader(levelSource, dataFixer, registryAccess, eraseCache, false);
     }
 
     @Override
@@ -126,7 +126,7 @@ public class OptimizeWorldScreen extends Screen {
 
             int totalProgress = this.upgrader.getConverted() + this.upgrader.getSkipped();
             Component countStr = Component.translatable("optimizeWorld.progress.counter", totalProgress, this.upgrader.getTotalChunks());
-            Component progressStr = Component.translatable("optimizeWorld.progress.percentage", Mth.floor(this.upgrader.getProgress() * 100.0F));
+            Component progressStr = Component.translatable("optimizeWorld.progress.percentage", Mth.floor(this.upgrader.getTotalProgress() * 100.0F));
             graphics.drawCenteredString(this.font, countStr, this.width / 2, y0 + 2 * 9 + 2, -6250336);
             graphics.drawCenteredString(this.font, progressStr, this.width / 2, y0 + (y1 - y0) / 2 - 9 / 2, -6250336);
         }

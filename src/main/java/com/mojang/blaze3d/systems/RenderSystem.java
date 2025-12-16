@@ -6,10 +6,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
-import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -76,7 +73,7 @@ public class RenderSystem {
     private static @Nullable GpuBuffer globalSettingsUniform;
     private static @Nullable DynamicUniforms dynamicUniforms;
     private static final ScissorState scissorStateForRenderTypeDraws = new ScissorState();
-    private static SamplerCache samplerCache = new SamplerCache();
+    private static final SamplerCache samplerCache = new SamplerCache();
 
     public static SamplerCache getSamplerCache() {
         return samplerCache;
@@ -104,7 +101,7 @@ public class RenderSystem {
         return new IllegalStateException("Rendersystem called from wrong thread");
     }
 
-    private static void pollEvents() {
+    public static void pollEvents() {
         pollEventsWaitStart.set(Util.getMillis());
         pollingEvents.set(true);
         GLFW.glfwPollEvents();
@@ -115,17 +112,15 @@ public class RenderSystem {
         return pollingEvents.get() && Util.getMillis() - pollEventsWaitStart.get() > 200L;
     }
 
-    public static void flipFrame(final Window window, final @Nullable TracyFrameCapture tracyFrameCapture) {
-        pollEvents();
+    public static void flipFrame(final @Nullable TracyFrameCapture tracyFrameCapture) {
         Tesselator.getInstance().clear();
-        GLFW.glfwSwapBuffers(window.handle());
+        getDevice().presentFrame();
         if (tracyFrameCapture != null) {
             tracyFrameCapture.endFrame();
         }
 
         dynamicUniforms.reset();
         Minecraft.getInstance().levelRenderer.endFrame();
-        pollEvents();
     }
 
     public static void limitDisplayFPS(final int framerateLimit) {
@@ -179,10 +174,12 @@ public class RenderSystem {
         return GLX._initGlfw()::getAsLong;
     }
 
-    public static void initRenderer(
-        final long windowHandle, final int logVerbosity, final boolean synchronousLogs, final ShaderSource shaderSource, final boolean wantsDebugLabels
-    ) {
-        DEVICE = new GlDevice(windowHandle, logVerbosity, synchronousLogs, shaderSource, wantsDebugLabels);
+    public static void initRenderer(final GpuDevice device) {
+        if (DEVICE != null) {
+            throw new IllegalStateException("RenderSystem.DEVICE already initialized");
+        }
+
+        DEVICE = device;
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
         samplerCache.initialize();

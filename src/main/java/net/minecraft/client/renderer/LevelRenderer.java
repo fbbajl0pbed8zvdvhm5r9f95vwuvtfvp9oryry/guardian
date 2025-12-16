@@ -86,7 +86,7 @@ import net.minecraft.server.level.BlockDestructionProgress;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Brightness;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.util.VisibleForDebug;
@@ -1435,26 +1435,21 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.cloudRenderer.markForRebuild();
     }
 
-    public static int getLightColor(final BlockAndTintGetter level, final BlockPos pos) {
-        return getLightColor(LevelRenderer.BrightnessGetter.DEFAULT, level, level.getBlockState(pos), pos);
+    public static int getLightCoords(final BlockAndTintGetter level, final BlockPos pos) {
+        return getLightCoords(LevelRenderer.BrightnessGetter.DEFAULT, level, level.getBlockState(pos), pos);
     }
 
-    public static int getLightColor(
+    public static int getLightCoords(
         final LevelRenderer.BrightnessGetter brightnessGetter, final BlockAndTintGetter level, final BlockState state, final BlockPos pos
     ) {
         if (state.emissiveRendering(level, pos)) {
             return 15728880;
-        } else {
-            int packedBrightness = brightnessGetter.packedBrightness(level, pos);
-            int block = LightTexture.block(packedBrightness);
-            int blockSelfEmission = state.getLightEmission();
-            if (block < blockSelfEmission) {
-                int sky = LightTexture.sky(packedBrightness);
-                return LightTexture.pack(blockSelfEmission, sky);
-            } else {
-                return packedBrightness;
-            }
         }
+
+        int packedBrightness = brightnessGetter.packedBrightness(level, pos);
+        int block = LightCoordsUtil.block(packedBrightness);
+        int blockSelfEmission = state.getLightEmission();
+        return block < blockSelfEmission ? LightCoordsUtil.withBlock(packedBrightness, blockSelfEmission) : packedBrightness;
     }
 
     public boolean isSectionCompiledAndVisible(final BlockPos blockPos) {
@@ -1534,7 +1529,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         LevelRenderer.BrightnessGetter DEFAULT = (level, pos) -> {
             int sky = level.getBrightness(LightLayer.SKY, pos);
             int block = level.getBrightness(LightLayer.BLOCK, pos);
-            return Brightness.pack(block, sky);
+            return LightCoordsUtil.pack(block, sky);
         };
 
         int packedBrightness(BlockAndTintGetter level, BlockPos pos);

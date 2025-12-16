@@ -1,5 +1,6 @@
 package net.minecraft.client.multiplayer;
 
+import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -23,10 +24,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RegistryDataCollector {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private RegistryDataCollector.@Nullable ContentsCollector contentsCollector;
     private RegistryDataCollector.@Nullable TagCollector tagCollector;
 
@@ -90,8 +94,13 @@ public class RegistryDataCollector {
 
         RegistryAccess.Frozen receivedRegistries;
         try {
-            receivedRegistries = RegistryDataLoader.load(entriesToLoad, knownDataSource, contextRegistriesWithTags, RegistryDataLoader.SYNCHRONIZED_REGISTRIES)
-                .freeze();
+            long start = Util.getMillis();
+            receivedRegistries = RegistryDataLoader.load(
+                    entriesToLoad, knownDataSource, contextRegistriesWithTags, RegistryDataLoader.SYNCHRONIZED_REGISTRIES, Util.backgroundExecutor()
+                )
+                .join();
+            long end = Util.getMillis();
+            LOGGER.debug("Loading network data took {} ms", end - start);
         } catch (Exception e) {
             CrashReport report = CrashReport.forThrowable(e, "Network Registry Load");
             addCrashDetails(report, entriesToLoad, pendingStaticTags);

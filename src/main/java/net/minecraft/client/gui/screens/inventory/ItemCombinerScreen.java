@@ -38,12 +38,6 @@ public abstract class ItemCombinerScreen<T extends ItemCombinerMenu> extends Abs
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
-    }
-
-    @Override
     protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, this.menuResource, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         this.renderErrorIcon(graphics, this.leftPos, this.topPos);

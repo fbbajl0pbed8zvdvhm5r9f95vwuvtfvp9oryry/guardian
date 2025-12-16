@@ -7,7 +7,6 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -78,12 +77,12 @@ import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
+import net.minecraft.world.item.trading.TradeSet;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -95,9 +94,9 @@ import org.slf4j.Logger;
 public class Villager extends AbstractVillager implements VillagerDataHolder, ReputationEventHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(Villager.class, EntityDataSerializers.VILLAGER_DATA);
+    private static final EntityDataAccessor<Boolean> DATA_VILLAGER_DATA_FINALIZED = SynchedEntityData.defineId(Villager.class, EntityDataSerializers.BOOLEAN);
     public static final int BREEDING_FOOD_THRESHOLD = 12;
     public static final Map<Item, Integer> FOOD_POINTS = ImmutableMap.of(Items.BREAD, 4, Items.POTATO, 1, Items.CARROT, 1, Items.BEETROOT, 1);
-    private static final int TRADES_PER_LEVEL = 2;
     private static final int MAX_GOSSIP_TOPICS = 10;
     private static final int GOSSIP_COOLDOWN = 1200;
     private static final int GOSSIP_DECAY_INTERVAL = 24000;
@@ -494,6 +493,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
         super.defineSynchedData(entityData);
         entityData.define(DATA_VILLAGER_DATA, createDefaultVillagerData());
+        entityData.define(DATA_VILLAGER_DATA_FINALIZED, false);
     }
 
     public static VillagerData createDefaultVillagerData() {
@@ -506,6 +506,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     protected void addAdditionalSaveData(final ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        output.putBoolean("VillagerDataFinalized", this.entityData.get(DATA_VILLAGER_DATA_FINALIZED));
         output.putByte("FoodLevel", (byte)this.foodLevel);
         output.store("Gossips", GossipContainer.CODEC, this.gossips);
         output.putInt("Xp", this.villagerXp);
@@ -520,7 +521,13 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     @Override
     protected void readAdditionalSaveData(final ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.entityData.set(DATA_VILLAGER_DATA, input.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
+        Optional<VillagerData> villagerDataOptional = input.read("VillagerData", VillagerData.CODEC);
+        if (input.getBooleanOr("VillagerDataFinalized", false) || villagerDataOptional.isPresent()) {
+            this.entityData.set(DATA_VILLAGER_DATA_FINALIZED, true);
+            VillagerData villagerData = villagerDataOptional.orElseGet(Villager::createDefaultVillagerData);
+            this.entityData.set(DATA_VILLAGER_DATA, villagerData);
+        }
+
         this.foodLevel = input.getByteOr("FoodLevel", (byte)0);
         this.gossips.clear();
         input.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
@@ -740,11 +747,9 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
             this.setVillagerData(this.getVillagerData().withProfession(level.registryAccess(), VillagerProfession.NONE));
         }
 
-        if (spawnReason == EntitySpawnReason.COMMAND
-            || spawnReason == EntitySpawnReason.SPAWN_ITEM_USE
-            || EntitySpawnReason.isSpawner(spawnReason)
-            || spawnReason == EntitySpawnReason.DISPENSER) {
+        if (!this.entityData.get(DATA_VILLAGER_DATA_FINALIZED)) {
             this.setVillagerData(this.getVillagerData().withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(this.blockPosition()))));
+            this.entityData.set(DATA_VILLAGER_DATA_FINALIZED, true);
         }
 
         if (spawnReason == EntitySpawnReason.STRUCTURE) {
@@ -819,25 +824,12 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     @Override
     protected void updateTrades(final ServerLevel level) {
         VillagerData data = this.getVillagerData();
-        ResourceKey<VillagerProfession> profession = data.profession().unwrapKey().orElse(null);
-        if (profession != null) {
-            Int2ObjectMap<VillagerTrades.ItemListing[]> tradesByLevel;
-            if (this.level().enabledFeatures().contains(FeatureFlags.TRADE_REBALANCE)) {
-                Int2ObjectMap<VillagerTrades.ItemListing[]> experimentalTrades = VillagerTrades.EXPERIMENTAL_TRADES.get(profession);
-                tradesByLevel = experimentalTrades != null ? experimentalTrades : VillagerTrades.TRADES.get(profession);
-            } else {
-                tradesByLevel = VillagerTrades.TRADES.get(profession);
-            }
-
-            if (tradesByLevel != null && !tradesByLevel.isEmpty()) {
-                VillagerTrades.ItemListing[] itemListings = tradesByLevel.get(data.level());
-                if (itemListings != null) {
-                    MerchantOffers offers = this.getOffers();
-                    this.addOffersFromItemListings(level, offers, itemListings, 2);
-                    if (SharedConstants.DEBUG_UNLOCK_ALL_TRADES && data.level() < tradesByLevel.size()) {
-                        this.increaseMerchantCareer(level);
-                    }
-                }
+        VillagerProfession profession = data.profession().value();
+        ResourceKey<TradeSet> trades = profession.getTrades(data.level());
+        if (trades != null) {
+            this.addOffersFromTradeSet(level, this.getOffers(), trades);
+            if (SharedConstants.DEBUG_UNLOCK_ALL_TRADES && data.level() < 5) {
+                this.increaseMerchantCareer(level);
             }
         }
     }

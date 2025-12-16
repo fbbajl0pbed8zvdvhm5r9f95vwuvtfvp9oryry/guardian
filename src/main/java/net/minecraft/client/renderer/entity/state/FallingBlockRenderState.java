@@ -6,6 +6,6 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 
 @Environment(EnvType.CLIENT)
 public class FallingBlockRenderState extends EntityRenderState {
-    public MovingBlockRenderState movingBlockRenderState = new MovingBlockRenderState();
+    public final MovingBlockRenderState movingBlockRenderState = new MovingBlockRenderState();
 }
 

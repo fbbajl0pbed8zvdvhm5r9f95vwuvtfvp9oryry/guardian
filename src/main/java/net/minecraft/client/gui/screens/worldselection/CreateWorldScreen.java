@@ -26,7 +26,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -102,9 +101,7 @@ public class CreateWorldScreen extends Screen {
     public static final Identifier TAB_HEADER_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/tab_header_background.png");
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final WorldCreationUiState uiState;
-    private final TabManager tabManager = new TabManager(x$0 -> {
-        AbstractWidget var10000 = this.addRenderableWidget(x$0);
-    }, x$0 -> this.removeWidget(x$0));
+    private final TabManager tabManager = new TabManager(x$0 -> this.addRenderableWidget(x$0), x$0 -> this.removeWidget(x$0));
     private boolean recreated;
     private final DirectoryValidator packValidator;
     private final CreateWorldCallback createWorldCallback;
@@ -162,6 +159,7 @@ public class CreateWorldScreen extends Screen {
         final CreateWorldCallback createWorld
     ) {
         queueLoadScreen(minecraft, PREPARING_WORLD_DATA);
+        long start = Util.getMillis();
         PackRepository vanillaOnlyPackRepository = new PackRepository(new ServerPacksSource(minecraft.directoryValidator()));
         WorldDataConfiguration dataConfig = SharedConstants.IS_RUNNING_IN_IDE
             ? new WorldDataConfiguration(new DataPackConfig(List.of("vanilla", "tests"), List.of()), FeatureFlags.DEFAULT_FLAGS)
@@ -180,6 +178,8 @@ public class CreateWorldScreen extends Screen {
             minecraft
         );
         minecraft.managedBlock(loadResult::isDone);
+        long end = Util.getMillis();
+        LOGGER.debug("Resource load for world creation blocked for {} ms", end - start);
         minecraft.setScreen(new CreateWorldScreen(minecraft, onClose, loadResult.join(), Optional.of(worldPreset), OptionalLong.empty(), createWorld));
     }
 
@@ -259,8 +259,7 @@ public class CreateWorldScreen extends Screen {
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.setWidth(this.width);
-            this.tabNavigationBar.arrangeElements();
+            this.tabNavigationBar.updateWidth(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabManager.setTabArea(tabArea);

@@ -21,7 +21,7 @@ public record TestData<EnvironmentType>(
     int requiredSuccesses,
     boolean skyAccess
 ) {
-    public static final MapCodec<TestData<Holder<TestEnvironmentDefinition>>> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<TestData<Holder<TestEnvironmentDefinition<?>>>> CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 TestEnvironmentDefinition.CODEC.fieldOf("environment").forGetter(TestData::environment),
                 Identifier.CODEC.fieldOf("structure").forGetter(TestData::structure),

@@ -18,13 +18,12 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
-import java.util.stream.Stream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.TypedInstance;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponentMap;
@@ -46,7 +45,6 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NullOps;
@@ -102,7 +100,7 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-public final class ItemStack implements DataComponentHolder {
+public final class ItemStack implements DataComponentHolder, TypedInstance<Item> {
     private static final List<Component> OP_NBT_WARNING = List.of(
         Component.translatable("item.op_warning.line1").withStyle(ChatFormatting.RED, ChatFormatting.BOLD),
         Component.translatable("item.op_warning.line2").withStyle(ChatFormatting.RED),
@@ -114,7 +112,7 @@ public final class ItemStack implements DataComponentHolder {
         "ItemStack",
         subCodec -> RecordCodecBuilder.mapCodec(
             i -> i.group(
-                    Item.CODEC.fieldOf("id").forGetter(ItemStack::getItemHolder),
+                    Item.CODEC.fieldOf("id").forGetter(ItemStack::typeHolder),
                     ExtraCodecs.intRange(1, 99).fieldOf("count").orElse(1).forGetter(ItemStack::getCount),
                     DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(s -> s.components.asPatch())
                 )
@@ -125,7 +123,7 @@ public final class ItemStack implements DataComponentHolder {
     public static final Codec<ItemStack> SINGLE_ITEM_CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
             i -> i.group(
-                    Item.CODEC.fieldOf("id").forGetter(ItemStack::getItemHolder),
+                    Item.CODEC.fieldOf("id").forGetter(ItemStack::typeHolder),
                     DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(s -> s.components.asPatch())
                 )
                 .apply(i, (item, components) -> new ItemStack(item, 1, components))
@@ -135,7 +133,7 @@ public final class ItemStack implements DataComponentHolder {
     public static final Codec<ItemStack> STRICT_SINGLE_ITEM_CODEC = SINGLE_ITEM_CODEC.validate(ItemStack::validateStrict);
     public static final Codec<ItemStack> OPTIONAL_CODEC = ExtraCodecs.optionalEmptyMap(CODEC)
         .xmap(itemStack -> itemStack.orElse(ItemStack.EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
-    public static final Codec<ItemStack> SIMPLE_ITEM_CODEC = Item.CODEC.xmap(ItemStack::new, ItemStack::getItemHolder);
+    public static final Codec<ItemStack> SIMPLE_ITEM_CODEC = Item.CODEC.xmap(ItemStack::new, ItemStack::typeHolder);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_STREAM_CODEC = createOptionalStreamCodec(DataComponentPatch.STREAM_CODEC);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_UNTRUSTED_STREAM_CODEC = createOptionalStreamCodec(
         DataComponentPatch.DELIMITED_STREAM_CODEC
@@ -202,7 +200,7 @@ public final class ItemStack implements DataComponentHolder {
                     output.writeVarInt(0);
                 } else {
                     output.writeVarInt(itemStack.getCount());
-                    Item.STREAM_CODEC.encode(output, itemStack.getItemHolder());
+                    Item.STREAM_CODEC.encode(output, itemStack.typeHolder());
                     patchCodec.encode(output, itemStack.components.asPatch());
                 }
             }
@@ -330,32 +328,13 @@ public final class ItemStack implements DataComponentHolder {
         return this.isEmpty() ? Items.AIR : this.item;
     }
 
-    public Holder<Item> getItemHolder() {
+    @Override
+    public Holder<Item> typeHolder() {
         return this.getItem().builtInRegistryHolder();
-    }
-
-    public boolean is(final TagKey<Item> tag) {
-        return this.getItem().builtInRegistryHolder().is(tag);
-    }
-
-    public boolean is(final Item item) {
-        return this.getItem() == item;
     }
 
     public boolean is(final Predicate<Holder<Item>> item) {
         return item.test(this.getItem().builtInRegistryHolder());
-    }
-
-    public boolean is(final Holder<Item> item) {
-        return this.getItem().builtInRegistryHolder() == item;
-    }
-
-    public boolean is(final HolderSet<Item> set) {
-        return set.contains(this.getItemHolder());
-    }
-
-    public Stream<TagKey<Item>> getTags() {
-        return this.getItem().builtInRegistryHolder().tags();
     }
 
     public InteractionResult useOn(final UseOnContext context) {

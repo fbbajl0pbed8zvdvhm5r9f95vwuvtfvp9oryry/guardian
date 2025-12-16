@@ -403,7 +403,7 @@ public abstract class PlayerList {
             player.copyRespawnPosition(serverPlayer);
         }
 
-        for (String tag : serverPlayer.getTags()) {
+        for (String tag : serverPlayer.entityTags()) {
             player.addTag(tag);
         }
 

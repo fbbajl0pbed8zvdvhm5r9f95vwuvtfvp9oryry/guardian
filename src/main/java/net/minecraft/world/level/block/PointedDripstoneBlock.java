@@ -248,7 +248,7 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
         return this.defaultBlockState()
             .setValue(TIP_DIRECTION, tipDirection)
             .setValue(THICKNESS, thickness)
-            .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+            .setValue(WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
     }
 
     @Override
@@ -370,7 +370,7 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
             .defaultBlockState()
             .setValue(TIP_DIRECTION, direction)
             .setValue(THICKNESS, thickness)
-            .setValue(WATERLOGGED, level.getFluidState(pos).getType() == Fluids.WATER);
+            .setValue(WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
         level.setBlock(pos, state, 3);
     }
 

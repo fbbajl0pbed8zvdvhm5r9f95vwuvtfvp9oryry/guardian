@@ -224,20 +224,28 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
 
     @Override
     public @Nullable LivingEntity getTarget() {
-        return this.target;
+        return this.asValidTarget(this.target);
+    }
+
+    protected @Nullable LivingEntity asValidTarget(final @Nullable LivingEntity target) {
+        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            return null;
+        } else {
+            return target != null && !this.canAttack(target) ? null : target;
+        }
     }
 
     protected final @Nullable LivingEntity getTargetFromBrain() {
-        return this.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
+        return this.asValidTarget(this.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null));
     }
 
     public void setTarget(final @Nullable LivingEntity target) {
-        this.target = target;
+        this.target = this.asValidTarget(target);
     }
 
     @Override
-    public boolean canAttackType(final EntityType<?> targetType) {
-        return targetType != EntityType.GHAST;
+    public boolean canAttack(final Entity target) {
+        return !target.is(EntityType.GHAST);
     }
 
     public boolean canUseNonMeleeWeapon(final ItemStack item) {
@@ -437,7 +445,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.getType().is(EntityTypeTags.BURN_IN_DAYLIGHT)) {
+        if (this.is(EntityTypeTags.BURN_IN_DAYLIGHT)) {
             this.burnUndead();
         }
 
@@ -1120,9 +1128,9 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
         }
 
         if (itemStack.getItem() instanceof SpawnEggItem egg) {
-            if (this.level() instanceof ServerLevel) {
+            if (this.level() instanceof ServerLevel serverLevel) {
                 Optional<Mob> offspring = egg.spawnOffspringFromSpawnEgg(
-                    player, this, (EntityType<? extends Mob>)this.getType(), (ServerLevel)this.level(), this.position(), itemStack
+                    player, this, (EntityType<? extends Mob>)this.getType(), serverLevel, this.position(), itemStack
                 );
                 offspring.ifPresent(mob -> this.onOffspringSpawnedFromEgg(player, mob));
                 if (offspring.isEmpty()) {
@@ -1363,7 +1371,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
             this.playAttackSound();
         }
 
-        this.lungeForwardMaybe();
+        this.postPiercingAttack();
         return wasHurt;
     }
 

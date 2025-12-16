@@ -16,7 +16,7 @@ public abstract class AbstractMountInventoryScreen<T extends AbstractMountInvent
     protected final int inventoryColumns;
     protected float xMouse;
     protected float yMouse;
-    protected LivingEntity mount;
+    protected final LivingEntity mount;
 
     public AbstractMountInventoryScreen(final T menu, final Inventory inventory, final Component title, final int inventoryColumns, final LivingEntity mount) {
         super(menu, inventory, title);
@@ -55,7 +55,6 @@ public abstract class AbstractMountInventoryScreen<T extends AbstractMountInvent
         this.xMouse = mouseX;
         this.yMouse = mouseY;
         super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     protected abstract Identifier getBackgroundTextureLocation();

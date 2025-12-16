@@ -26,6 +26,9 @@ public class LootContextParamSets {
     public static final ContextKeySet SELECTOR = register(
         "selector", builder -> builder.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY)
     );
+    public static final ContextKeySet VILLAGER_TRADE = register(
+        "villager_trade", builder -> builder.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY)
+    );
     public static final ContextKeySet FISHING = register(
         "fishing", builder -> builder.required(LootContextParams.ORIGIN).required(LootContextParams.TOOL).optional(LootContextParams.THIS_ENTITY)
     );

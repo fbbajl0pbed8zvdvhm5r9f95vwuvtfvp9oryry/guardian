@@ -10,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractScrollArea;
 import net.minecraft.client.gui.components.AbstractTextAreaWidget;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.layouts.Layout;
@@ -35,7 +36,7 @@ public class TelemetryEventWidget extends AbstractTextAreaWidget {
     private @Nullable DoubleConsumer onScrolledListener;
 
     public TelemetryEventWidget(final int x, final int y, final int width, final int height, final Font font) {
-        super(x, y, width, height, Component.empty());
+        super(x, y, width, height, Component.empty(), AbstractScrollArea.defaultSettings(9));
         this.font = font;
         this.content = this.buildContent(Minecraft.getInstance().telemetryOptInExtra());
     }
@@ -82,11 +83,6 @@ public class TelemetryEventWidget extends AbstractTextAreaWidget {
     @Override
     protected int getInnerHeight() {
         return this.content.container().getHeight();
-    }
-
-    @Override
-    protected double scrollRate() {
-        return 9.0;
     }
 
     @Override

@@ -499,7 +499,7 @@ public class BlockStateParser {
     }
 
     public static String serialize(final BlockState state) {
-        StringBuilder result = new StringBuilder(state.getBlockHolder().unwrapKey().map(r -> r.identifier().toString()).orElse("air"));
+        StringBuilder result = new StringBuilder(state.typeHolder().unwrapKey().map(r -> r.identifier().toString()).orElse("air"));
         if (!state.getProperties().isEmpty()) {
             result.append('[');
             boolean separate = false;

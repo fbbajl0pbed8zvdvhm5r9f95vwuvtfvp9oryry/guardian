@@ -34,7 +34,7 @@ public class GuiSignRenderer extends PictureInPictureRenderer<GuiSignRenderState
         Material material = Sheets.getSignMaterial(renderState.woodType());
         Model.Simple model = renderState.signModel();
         VertexConsumer buffer = material.buffer(this.materials, this.bufferSource, model::renderType);
-        model.renderToBuffer(poseStack, buffer, 15728880, OverlayTexture.NO_OVERLAY);
+        model.renderToBuffer(poseStack, buffer, 0, OverlayTexture.NO_OVERLAY);
     }
 
     @Override

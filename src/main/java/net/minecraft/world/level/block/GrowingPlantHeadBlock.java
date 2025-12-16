@@ -51,7 +51,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         if (state.getValue(AGE) < 25 && random.nextDouble() < this.growPerTickProbability) {
             BlockPos growthPos = pos.relative(this.growthDirection);
             if (this.canGrowInto(level.getBlockState(growthPos))) {
-                level.setBlockAndUpdate(growthPos, this.getGrowIntoState(state, level.random));
+                level.setBlockAndUpdate(growthPos, this.getGrowIntoState(state, level.getRandom()));
             }
         }
     }

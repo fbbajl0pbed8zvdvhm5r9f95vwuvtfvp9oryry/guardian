@@ -22,7 +22,7 @@ public class RecreatingSimpleRegionStorage extends SimpleRegionStorage {
         final DataFixer fixerUpper,
         final boolean syncWrites,
         final DataFixTypes dataFixType,
-        Supplier<LegacyTagFixer> legacyFixer
+        final Supplier<LegacyTagFixer> legacyFixer
     ) {
         super(readInfo, readFolder, fixerUpper, syncWrites, dataFixType, legacyFixer);
         this.writeFolder = writeFolder;

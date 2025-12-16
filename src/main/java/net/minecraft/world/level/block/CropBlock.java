@@ -93,7 +93,7 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
     }
 
     protected int getBonemealAgeIncrease(final Level level) {
-        return Mth.nextInt(level.random, 2, 5);
+        return Mth.nextInt(level.getRandom(), 2, 5);
     }
 
     protected static float getGrowthSpeed(final Block type, final BlockGetter level, final BlockPos pos) {

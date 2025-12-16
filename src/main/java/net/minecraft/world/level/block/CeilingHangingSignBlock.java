@@ -121,7 +121,7 @@ public class CeilingHangingSignBlock extends SignBlock {
         return this.defaultBlockState()
             .setValue(ATTACHED, attachedToMiddle)
             .setValue(ROTATION, rotationSegment)
-            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
+            .setValue(WATERLOGGED, replacedFluidState.is(Fluids.WATER));
     }
 
     @Override

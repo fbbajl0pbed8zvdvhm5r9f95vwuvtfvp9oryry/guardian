@@ -150,6 +150,7 @@ import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
+import net.minecraft.network.protocol.game.ClientboundLowDiskSpaceWarningPacket;
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket;
 import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
 import net.minecraft.network.protocol.game.ClientboundMountScreenOpenPacket;
@@ -776,7 +777,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             Entity entity = this.level.getEntity(entityId);
             if (entity != null) {
                 if (entity.hasIndirectPassenger(this.minecraft.player)) {
-                    LOGGER.debug("Remove entity {}:{} that has player as passenger", entity.getType(), entityId);
+                    LOGGER.debug("Remove entity {}:{} that has player as passenger", entity.typeHolder().getRegisteredName(), entityId);
                     this.removedPlayerVehicleId = OptionalInt.of(entityId);
                 }
 
@@ -1354,7 +1355,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 packet.explosionSound().value(),
                 SoundSource.BLOCKS,
                 4.0F,
-                (1.0F + (this.minecraft.level.random.nextFloat() - this.minecraft.level.random.nextFloat()) * 0.2F) * 0.7F,
+                (1.0F + (this.minecraft.level.getRandom().nextFloat() - this.minecraft.level.getRandom().nextFloat()) * 0.2F) * 0.7F,
                 false
             );
         this.minecraft.level.addParticle(packet.explosionParticle(), center.x(), center.y(), center.z(), 1.0, 0.0, 0.0);
@@ -1466,14 +1467,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
             try {
                 blockEntity.loadWithComponents(TagValueInput.create(reporter, this.registryAccess, packet.getTag()));
-            } catch (Throwable var7) {
+            } catch (Throwable t$) {
                 try {
                     reporter.close();
-                } catch (Throwable var6) {
-                    var7.addSuppressed(var6);
+                } catch (Throwable x2) {
+                    t$.addSuppressed(x2);
                 }
 
-                throw var7;
+                throw t$;
             }
 
             reporter.close();
@@ -2478,6 +2479,11 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleGameTestHighlightPos(final ClientboundGameTestHighlightPosPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.minecraft.levelRenderer.gameTestBlockHighlightRenderer.highlightPos(packet.absolutePos(), packet.relativePos());
+    }
+
+    @Override
+    public void handleLowDiskSpaceWarning(final ClientboundLowDiskSpaceWarningPacket packet) {
+        this.minecraft.sendLowDiskSpaceWarning();
     }
 
     private void readSectionList(

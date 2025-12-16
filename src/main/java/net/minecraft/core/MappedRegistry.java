@@ -337,9 +337,9 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
     }
 
     @Override
-    public void bindTag(final TagKey<T> id, final List<Holder<T>> values) {
+    public void bindTags(final Map<TagKey<T>, List<Holder<T>>> pendingTags) {
         this.validateWrite();
-        this.getOrCreateTagForRegistration(id).bind(values);
+        pendingTags.forEach((id, values) -> this.getOrCreateTagForRegistration((TagKey<T>)id).bind((List<Holder<T>>)values));
     }
 
     private void refreshTagsInHolders() {

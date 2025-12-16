@@ -46,12 +46,12 @@ public class Breeze extends Monster {
     private static final float FALL_DISTANCE_SOUND_TRIGGER_THRESHOLD = 3.0F;
     private static final int WHIRL_SOUND_FREQUENCY_MIN = 1;
     private static final int WHIRL_SOUND_FREQUENCY_MAX = 80;
-    public AnimationState idle = new AnimationState();
-    public AnimationState slide = new AnimationState();
-    public AnimationState slideBack = new AnimationState();
-    public AnimationState longJump = new AnimationState();
-    public AnimationState shoot = new AnimationState();
-    public AnimationState inhale = new AnimationState();
+    public final AnimationState idle = new AnimationState();
+    public final AnimationState slide = new AnimationState();
+    public final AnimationState slideBack = new AnimationState();
+    public final AnimationState longJump = new AnimationState();
+    public final AnimationState shoot = new AnimationState();
+    public final AnimationState inhale = new AnimationState();
     private int jumpTrailStartedTick = 0;
     private int soundTick = 0;
     private static final ProjectileDeflection PROJECTILE_DEFLECTION = (projectile, entity, random) -> {
@@ -192,8 +192,8 @@ public class Breeze extends Monster {
 
     @Override
     public ProjectileDeflection deflection(final Projectile projectile) {
-        if (projectile.getType() != EntityType.BREEZE_WIND_CHARGE && projectile.getType() != EntityType.WIND_CHARGE) {
-            return this.getType().is(EntityTypeTags.DEFLECTS_PROJECTILES) ? PROJECTILE_DEFLECTION : ProjectileDeflection.NONE;
+        if (!projectile.is(EntityType.BREEZE_WIND_CHARGE) && !projectile.is(EntityType.WIND_CHARGE)) {
+            return this.is(EntityTypeTags.DEFLECTS_PROJECTILES) ? PROJECTILE_DEFLECTION : ProjectileDeflection.NONE;
         } else {
             return ProjectileDeflection.NONE;
         }
@@ -244,8 +244,8 @@ public class Breeze extends Monster {
     }
 
     @Override
-    public boolean canAttackType(final EntityType<?> targetType) {
-        return targetType == EntityType.PLAYER || targetType == EntityType.IRON_GOLEM;
+    public boolean canAttack(final Entity target) {
+        return target.is(EntityType.PLAYER) || target.is(EntityType.IRON_GOLEM);
     }
 
     @Override

@@ -281,7 +281,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     private boolean canTurnToStatue(final Level level) {
-        return level.getBlockState(this.blockPosition()).isAir() && level.random.nextFloat() <= 0.0058F;
+        return level.getBlockState(this.blockPosition()).isAir() && level.getRandom().nextFloat() <= 0.0058F;
     }
 
     private void turnToStatue(final ServerLevel level) {

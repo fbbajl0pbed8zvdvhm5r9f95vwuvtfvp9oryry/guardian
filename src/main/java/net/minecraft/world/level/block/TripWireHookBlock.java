@@ -206,7 +206,7 @@ public class TripWireHookBlock extends Block {
             level.playSound(null, pos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
             level.gameEvent(null, GameEvent.BLOCK_ATTACH, pos);
         } else if (!attached && wasAttached) {
-            level.playSound(null, pos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
+            level.playSound(null, pos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.getRandom().nextFloat() * 0.2F + 0.9F));
             level.gameEvent(null, GameEvent.BLOCK_DETACH, pos);
         }
     }

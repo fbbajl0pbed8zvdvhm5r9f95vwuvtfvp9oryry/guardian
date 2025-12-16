@@ -3,9 +3,7 @@ package net.minecraft.client.gui.components;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Consumer;
-import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -58,7 +56,6 @@ public class EditBox extends AbstractWidget {
     private int textColorUneditable = -9408400;
     private @Nullable String suggestion;
     private @Nullable Consumer<String> responder;
-    private Predicate<String> filter = Objects::nonNull;
     private final List<EditBox.TextFormatter> formatters = new ArrayList<>();
     private @Nullable Component hint;
     private long focusedTime = Util.getMillis();
@@ -98,17 +95,15 @@ public class EditBox extends AbstractWidget {
     }
 
     public void setValue(final String value) {
-        if (this.filter.test(value)) {
-            if (value.length() > this.maxLength) {
-                this.value = value.substring(0, this.maxLength);
-            } else {
-                this.value = value;
-            }
-
-            this.moveCursorToEnd(false);
-            this.setHighlightPos(this.cursorPos);
-            this.onValueChange(value);
+        if (value.length() > this.maxLength) {
+            this.value = value.substring(0, this.maxLength);
+        } else {
+            this.value = value;
         }
+
+        this.moveCursorToEnd(false);
+        this.setHighlightPos(this.cursorPos);
+        this.onValueChange(value);
     }
 
     public String getValue() {
@@ -133,10 +128,6 @@ public class EditBox extends AbstractWidget {
         this.updateTextPosition();
     }
 
-    public void setFilter(final Predicate<String> filter) {
-        this.filter = filter;
-    }
-
     public void insertText(final String input) {
         int start = Math.min(this.cursorPos, this.highlightPos);
         int end = Math.max(this.cursorPos, this.highlightPos);
@@ -153,13 +144,10 @@ public class EditBox extends AbstractWidget {
                 insertionLength = maxInsertionLength;
             }
 
-            String newValue = new StringBuilder(this.value).replace(start, end, text).toString();
-            if (this.filter.test(newValue)) {
-                this.value = newValue;
-                this.setCursorPosition(start + insertionLength);
-                this.setHighlightPos(this.cursorPos);
-                this.onValueChange(this.value);
-            }
+            this.value = new StringBuilder(this.value).replace(start, end, text).toString();
+            this.setCursorPosition(start + insertionLength);
+            this.setHighlightPos(this.cursorPos);
+            this.onValueChange(this.value);
         }
     }
 
@@ -201,11 +189,10 @@ public class EditBox extends AbstractWidget {
                 int start = Math.min(pos, this.cursorPos);
                 int end = Math.max(pos, this.cursorPos);
                 if (start != end) {
-                    String newValue = new StringBuilder(this.value).delete(start, end).toString();
-                    if (this.filter.test(newValue)) {
-                        this.value = newValue;
-                        this.moveCursorTo(start, false);
-                    }
+                    this.value = new StringBuilder(this.value).delete(start, end).toString();
+                    this.setCursorPosition(start);
+                    this.onValueChange(this.value);
+                    this.moveCursorTo(start, false);
                 }
             }
         }
@@ -263,7 +250,7 @@ public class EditBox extends AbstractWidget {
             this.setHighlightPos(this.cursorPos);
         }
 
-        this.onValueChange(this.value);
+        this.updateTextPosition();
     }
 
     public void setCursorPosition(final int pos) {

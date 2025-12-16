@@ -245,9 +245,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
             this.layout = this.createLayout(state);
             this.activeLayoutState = state;
-            this.layout.visitWidgets(x$0 -> {
-                AbstractWidget var10000 = this.addRenderableWidget(x$0);
-            });
+            this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
             this.repositionElements();
         }
     }
@@ -1036,7 +1034,8 @@ public class RealmsMainScreen extends RealmsScreen {
 
             this.button = this.gridLayout
                 .addChild(notification.buildOpenLinkButton(realmsMainScreen), 1, 1, this.gridLayout.newCellSettings().alignHorizontallyCenter().padding(4));
-            this.button.setOverrideRenderHighlightedSprite(() -> this.isFocused());
+            RealmsMainScreen.NotificationMessageEntry var6 = this;
+            this.button.setOverrideRenderHighlightedSprite(() -> var6.isFocused());
             this.gridLayout.visitWidgets(this.children::add);
         }
 

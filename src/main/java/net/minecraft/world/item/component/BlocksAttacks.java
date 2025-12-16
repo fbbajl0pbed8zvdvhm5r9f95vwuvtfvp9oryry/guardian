@@ -74,7 +74,14 @@ public record BlocksAttacks(
         this.blockSound
             .ifPresent(
                 sound -> level.playSound(
-                    null, user.getX(), user.getY(), user.getZ(), (Holder<SoundEvent>)sound, user.getSoundSource(), 1.0F, 0.8F + level.random.nextFloat() * 0.4F
+                    null,
+                    user.getX(),
+                    user.getY(),
+                    user.getZ(),
+                    (Holder<SoundEvent>)sound,
+                    user.getSoundSource(),
+                    1.0F,
+                    0.8F + level.getRandom().nextFloat() * 0.4F
                 )
             );
     }
@@ -97,7 +104,7 @@ public record BlocksAttacks(
                         (Holder<SoundEvent>)sound,
                         user.getSoundSource(),
                         0.8F,
-                        0.8F + level.random.nextFloat() * 0.4F
+                        0.8F + level.getRandom().nextFloat() * 0.4F
                     )
                 );
         }

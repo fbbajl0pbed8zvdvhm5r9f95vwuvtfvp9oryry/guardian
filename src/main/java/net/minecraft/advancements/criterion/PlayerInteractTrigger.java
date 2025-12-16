@@ -9,6 +9,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.Validatable;
+import net.minecraft.world.level.storage.loot.ValidationContextSource;
 
 public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteractTrigger.TriggerInstance> {
     @Override
@@ -64,9 +66,9 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
         }
 
         @Override
-        public void validate(final CriterionValidator validator) {
+        public void validate(final ValidationContextSource validator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
-            validator.validateEntity(this.entity, "entity");
+            Validatable.validate(validator.entityContext(), "entity", this.entity);
         }
     }
 }

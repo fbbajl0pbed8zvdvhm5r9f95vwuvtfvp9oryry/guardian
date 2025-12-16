@@ -1861,7 +1861,7 @@ public class ServerGamePacketListenerImpl
                 } else {
                     boolean fullResyncNeeded = packet.stateId() != this.player.containerMenu.getStateId();
                     this.player.containerMenu.suppressRemoteUpdates();
-                    this.player.containerMenu.clicked(slotIndex, packet.buttonNum(), packet.clickType(), this.player);
+                    this.player.containerMenu.clicked(slotIndex, packet.buttonNum(), packet.containerInput(), this.player);
 
                     for (Entry<HashedStack> e : Int2ObjectMaps.fastIterable(packet.changedSlots())) {
                         this.player.containerMenu.setRemoteSlotUnsafe(e.getIntKey(), e.getValue());

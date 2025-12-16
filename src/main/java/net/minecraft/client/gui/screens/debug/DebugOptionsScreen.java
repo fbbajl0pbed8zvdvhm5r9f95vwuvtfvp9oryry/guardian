@@ -76,9 +76,7 @@ public class DebugOptionsScreen extends Screen {
         this.addProfileButton(DebugScreenProfile.DEFAULT, bottomButtons);
         this.addProfileButton(DebugScreenProfile.PERFORMANCE, bottomButtons);
         bottomButtons.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(60).build());
-        this.layout.visitWidgets(x$0 -> {
-            AbstractWidget var10000 = this.addRenderableWidget(x$0);
-        });
+        this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
         this.repositionElements();
     }
 

@@ -26,7 +26,7 @@ public class BlockEntityRenderState {
         state.blockPos = blockEntity.getBlockPos();
         state.blockState = blockEntity.getBlockState();
         state.blockEntityType = blockEntity.getType();
-        state.lightCoords = blockEntity.getLevel() != null ? LevelRenderer.getLightColor(blockEntity.getLevel(), blockEntity.getBlockPos()) : 15728880;
+        state.lightCoords = blockEntity.getLevel() != null ? LevelRenderer.getLightCoords(blockEntity.getLevel(), blockEntity.getBlockPos()) : 15728880;
         state.breakProgress = breakProgress;
     }
 

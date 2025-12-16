@@ -219,7 +219,7 @@ public class Goat extends Animal {
                 this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_EAT : SoundEvents.GOAT_EAT,
                 SoundSource.NEUTRAL,
                 1.0F,
-                Mth.randomBetween(this.level().random, 0.8F, 1.2F)
+                Mth.randomBetween(this.level().getRandom(), 0.8F, 1.2F)
             );
     }
 

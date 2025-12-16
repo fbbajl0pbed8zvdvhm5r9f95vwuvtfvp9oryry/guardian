@@ -203,7 +203,7 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    public boolean canAttackType(final EntityType<?> targetType) {
+    public boolean canAttack(final Entity target) {
         return true;
     }
 

@@ -99,15 +99,13 @@ public abstract class PathNavigation {
     }
 
     public void recomputePath() {
-        if (this.level.getGameTime() - this.timeLastRecompute > 20L) {
-            if (this.targetPos != null) {
-                this.path = null;
-                this.path = this.createPath(this.targetPos, this.reachRange);
-                this.timeLastRecompute = this.level.getGameTime();
-                this.hasDelayedRecomputation = false;
-            }
-        } else {
+        if (this.level.getGameTime() - this.timeLastRecompute <= 20L || !this.canUpdatePath()) {
             this.hasDelayedRecomputation = true;
+        } else if (this.targetPos != null) {
+            this.path = null;
+            this.path = this.createPath(this.targetPos, this.reachRange);
+            this.timeLastRecompute = this.level.getGameTime();
+            this.hasDelayedRecomputation = false;
         }
     }
 

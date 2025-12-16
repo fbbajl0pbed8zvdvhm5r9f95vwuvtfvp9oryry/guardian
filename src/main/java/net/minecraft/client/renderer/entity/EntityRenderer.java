@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
@@ -49,7 +50,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     public final int getPackedLightCoords(final T entity, final float partialTickTime) {
         BlockPos blockPos = BlockPos.containing(entity.getLightProbePosition(partialTickTime));
-        return LightTexture.pack(this.getBlockLightLevel(entity, blockPos), this.getSkyLightLevel(entity, blockPos));
+        return LightCoordsUtil.pack(this.getBlockLightLevel(entity, blockPos), this.getSkyLightLevel(entity, blockPos));
     }
 
     protected int getSkyLightLevel(final T entity, final BlockPos blockPos) {
@@ -293,7 +294,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                 if (belowState.isCollisionShapeFullBlock(chunk, belowPos)) {
                     VoxelShape belowShape = belowState.getShape(chunk, belowPos);
                     if (!belowShape.isEmpty()) {
-                        float alpha = Mth.clamp(powerAtDepth * 0.5F * LightTexture.getBrightness(level.dimensionType(), brightness), 0.0F, 1.0F);
+                        float alpha = Mth.clamp(powerAtDepth * 0.5F * Lightmap.getBrightness(level.dimensionType(), brightness), 0.0F, 1.0F);
                         float relativeX = (float)(pos.getX() - state.x);
                         float relativeY = (float)(pos.getY() - state.y);
                         float relativeZ = (float)(pos.getZ() - state.z);

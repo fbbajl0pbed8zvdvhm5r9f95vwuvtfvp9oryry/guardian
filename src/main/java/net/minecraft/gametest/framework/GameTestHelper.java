@@ -409,6 +409,14 @@ public class GameTestHelper {
         this.assertBlock(pos, block -> state.is(blockType), block -> Component.translatable("test.error.expected_block", blockType.getName(), block.getName()));
     }
 
+    public void assertBlockPresent(final Block blockType) {
+        AABB aabb = this.getRelativeBounds().contract(1.0, 1.0, 1.0);
+        boolean foundBlock = BlockPos.MutableBlockPos.betweenClosedStream(aabb).anyMatch(blockPos -> this.getBlockState(blockPos).is(blockType));
+        if (!foundBlock) {
+            throw this.assertionException(Component.translatable("test.error.expected_block_present", blockType.getName()));
+        }
+    }
+
     public void assertBlockNotPresent(final Block blockType, final int x, final int y, final int z) {
         this.assertBlockNotPresent(blockType, new BlockPos(x, y, z));
     }
@@ -863,13 +871,13 @@ public class GameTestHelper {
     public void randomTick(final BlockPos pos) {
         BlockPos absolutePos = this.absolutePos(pos);
         ServerLevel level = this.getLevel();
-        level.getBlockState(absolutePos).randomTick(level, absolutePos, level.random);
+        level.getBlockState(absolutePos).randomTick(level, absolutePos, level.getRandom());
     }
 
     public void tickBlock(final BlockPos pos) {
         BlockPos absolutePos = this.absolutePos(pos);
         ServerLevel level = this.getLevel();
-        level.getBlockState(absolutePos).tick(level, absolutePos, level.random);
+        level.getBlockState(absolutePos).tick(level, absolutePos, level.getRandom());
     }
 
     public void tickPrecipitation(final BlockPos pos) {

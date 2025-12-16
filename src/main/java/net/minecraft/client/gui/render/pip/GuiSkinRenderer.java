@@ -34,7 +34,7 @@ public class GuiSkinRenderer extends PictureInPictureRenderer<GuiSkinRenderState
         modelStack.mulPose(Axis.YP.rotationDegrees(-skinState.rotationY()));
         modelStack.translate(0.0F, -1.6010001F, 0.0F);
         RenderType skinRenderType = skinState.playerModel().renderType(skinState.texture());
-        skinState.playerModel().renderToBuffer(modelStack, this.bufferSource.getBuffer(skinRenderType), 15728880, OverlayTexture.NO_OVERLAY);
+        skinState.playerModel().renderToBuffer(modelStack, this.bufferSource.getBuffer(skinRenderType), 0, OverlayTexture.NO_OVERLAY);
         this.bufferSource.endBatch();
         viewStack.popMatrix();
     }

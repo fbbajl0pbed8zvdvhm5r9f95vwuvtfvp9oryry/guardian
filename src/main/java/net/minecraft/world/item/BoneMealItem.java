@@ -64,8 +64,8 @@ public class BoneMealItem extends Item {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BonemealableBlock block && block.isValidBonemealTarget(level, pos, state)) {
             if (level instanceof ServerLevel) {
-                if (block.isBonemealSuccess(level, level.random, pos, state)) {
-                    block.performBonemeal((ServerLevel)level, level.random, pos, state);
+                if (block.isBonemealSuccess(level, level.getRandom(), pos, state)) {
+                    block.performBonemeal((ServerLevel)level, level.getRandom(), pos, state);
                 }
 
                 itemStack.shrink(1);
@@ -101,7 +101,7 @@ public class BoneMealItem extends Item {
                 if (testBiome.is(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
                     if (j == 0 && clickedFace != null && clickedFace.getAxis().isHorizontal()) {
                         stateToGrow = BuiltInRegistries.BLOCK
-                            .getRandomElementOf(BlockTags.WALL_CORALS, level.random)
+                            .getRandomElementOf(BlockTags.WALL_CORALS, level.getRandom())
                             .map(h -> h.value().defaultBlockState())
                             .orElse(stateToGrow);
                         if (stateToGrow.hasProperty(BaseCoralWallFanBlock.FACING)) {
@@ -109,7 +109,7 @@ public class BoneMealItem extends Item {
                         }
                     } else if (random.nextInt(4) == 0) {
                         stateToGrow = BuiltInRegistries.BLOCK
-                            .getRandomElementOf(BlockTags.UNDERWATER_BONEMEALS, level.random)
+                            .getRandomElementOf(BlockTags.UNDERWATER_BONEMEALS, level.getRandom())
                             .map(h -> h.value().defaultBlockState())
                             .orElse(stateToGrow);
                     }

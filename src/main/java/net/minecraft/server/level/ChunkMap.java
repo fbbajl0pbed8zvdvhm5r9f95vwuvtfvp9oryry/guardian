@@ -49,6 +49,7 @@ import java.util.stream.Stream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -583,10 +584,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
         Throwable cause = unwrapped instanceof ReportedException e ? e.getCause() : unwrapped;
         boolean alwaysThrow = cause instanceof Error;
         boolean ioException = cause instanceof IOException || cause instanceof NbtException;
-        if (!alwaysThrow) {
-            if (!ioException) {
-            }
-
+        if (!alwaysThrow && ioException) {
             this.level.getServer().reportChunkLoadFailure(cause, this.storageInfo(), pos);
             return this.createEmptyChunk(pos);
         } else {
@@ -923,7 +921,12 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
     }
 
     private CompoundTag upgradeChunkTag(final CompoundTag tag) {
-        return this.upgradeChunkTag(tag, -1, getChunkDataFixContextTag(this.level.dimension(), this.generator().getTypeNameForDataFixer()));
+        return this.upgradeChunkTag(
+            tag,
+            -1,
+            getChunkDataFixContextTag(this.level.dimension(), this.generator().getTypeNameForDataFixer()),
+            SharedConstants.getCurrentVersion().dataVersion().version()
+        );
     }
 
     public static CompoundTag getChunkDataFixContextTag(

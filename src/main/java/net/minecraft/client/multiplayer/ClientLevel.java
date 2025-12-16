@@ -353,7 +353,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     public void tickNonPassenger(final Entity entity) {
         entity.setOldPosAndRot();
         entity.tickCount++;
-        Profiler.get().push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
+        Profiler.get().push(entity.typeHolder()::getRegisteredName);
         entity.tick();
         Profiler.get().pop();
 

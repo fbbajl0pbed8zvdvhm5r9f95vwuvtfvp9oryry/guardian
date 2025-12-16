@@ -242,7 +242,9 @@ public class Zombie extends Monster {
         this.convertTo(
             zombieType,
             ConversionParams.single(this, true, true),
-            newZombie -> newZombie.handleAttributes(level.getCurrentDifficultyAt(newZombie.blockPosition()).getSpecialMultiplier())
+            newZombie -> newZombie.handleAttributes(
+                level.getCurrentDifficultyAt(newZombie.blockPosition()).getSpecialMultiplier(), EntitySpawnReason.CONVERSION
+            )
         );
     }
 
@@ -301,7 +303,7 @@ public class Zombie extends Monster {
                 int zt = z + Mth.nextInt(this.random, 7, 40) * Mth.nextInt(this.random, -1, 1);
                 BlockPos spawnPos = new BlockPos(xt, yt, zt);
                 if (SpawnPlacements.isSpawnPositionOk(type, level, spawnPos)
-                    && SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.REINFORCEMENT, spawnPos, level.random)) {
+                    && SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.REINFORCEMENT, spawnPos, level.getRandom())) {
                     reinforcement.setPos(xt, yt, zt);
                     if (!level.hasNearbyAlivePlayer(xt, yt, zt, 7.0)
                         && level.isUnobstructed(reinforcement)
@@ -495,7 +497,7 @@ public class Zombie extends Monster {
             this.setDropChance(EquipmentSlot.HEAD, 0.0F);
         }
 
-        this.handleAttributes(difficultyModifier);
+        this.handleAttributes(difficultyModifier, spawnReason);
         return groupData;
     }
 
@@ -513,7 +515,7 @@ public class Zombie extends Monster {
         return random.nextFloat() < 0.05F;
     }
 
-    protected void handleAttributes(final float difficultyModifier) {
+    protected void handleAttributes(final float difficultyModifier, final EntitySpawnReason spawnReason) {
         this.randomizeReinforcementsChance();
         this.getAttribute(Attributes.KNOCKBACK_RESISTANCE)
             .addOrReplacePermanentModifier(
@@ -536,6 +538,10 @@ public class Zombie extends Monster {
                 .addOrReplacePermanentModifier(
                     new AttributeModifier(LEADER_ZOMBIE_BONUS_ID, this.random.nextDouble() * 3.0 + 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
                 );
+            if (spawnReason != EntitySpawnReason.CONVERSION && spawnReason != EntitySpawnReason.LOAD && spawnReason != EntitySpawnReason.DIMENSION_TRAVEL) {
+                this.setHealth(this.getMaxHealth());
+            }
+
             this.setCanBreakDoors(true);
         }
     }
@@ -556,7 +562,7 @@ public class Zombie extends Monster {
 
         @Override
         public void playBreakSound(final Level level, final BlockPos pos) {
-            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
+            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.getRandom().nextFloat() * 0.2F);
         }
 
         @Override

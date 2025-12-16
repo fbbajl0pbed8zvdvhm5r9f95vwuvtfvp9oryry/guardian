@@ -47,7 +47,8 @@ public class CachedPerspectiveProjectionMatrixBuffer implements AutoCloseable {
     }
 
     private Matrix4f createProjectionMatrix(final int width, final int height, final float fov) {
-        return new Matrix4f().perspective(fov * (float) (Math.PI / 180.0), (float)width / height, this.zNear, this.zFar);
+        return new Matrix4f()
+            .perspective(fov * (float) (Math.PI / 180.0), (float)width / height, this.zNear, this.zFar, RenderSystem.getDevice().isZZeroToOne());
     }
 
     @Override

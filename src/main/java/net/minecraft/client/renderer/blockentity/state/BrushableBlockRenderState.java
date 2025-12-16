@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BrushableBlockRenderState extends BlockEntityRenderState {
-    public ItemStackRenderState itemState = new ItemStackRenderState();
+    public final ItemStackRenderState itemState = new ItemStackRenderState();
     public int dustProgress;
     public @Nullable Direction hitDirection;
 }

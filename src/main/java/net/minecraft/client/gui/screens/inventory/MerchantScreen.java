@@ -57,8 +57,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     private boolean isDragging;
 
     public MerchantScreen(final MerchantMenu menu, final Inventory inventory, final Component title) {
-        super(menu, inventory, title);
-        this.imageWidth = 276;
+        super(menu, inventory, title, 276, 166);
         this.inventoryLabelX = 107;
     }
 
@@ -217,8 +216,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                 button.visible = button.index < this.menu.getOffers().size();
             }
         }
-
-        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     private void renderButtonArrows(final GuiGraphics graphics, final MerchantOffer offer, final int xo, final int decorHeight) {

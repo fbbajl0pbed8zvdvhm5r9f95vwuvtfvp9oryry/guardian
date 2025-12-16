@@ -12,6 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
@@ -26,28 +27,36 @@ import org.slf4j.Logger;
 
 public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final MapCodec<EnchantRandomlyFunction> CODEC = RecordCodecBuilder.mapCodec(
+    public static final MapCodec<EnchantRandomlyFunction> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> commonFields(i)
             .and(
                 i.group(
                     RegistryCodecs.homogeneousList(Registries.ENCHANTMENT).optionalFieldOf("options").forGetter(f -> f.options),
-                    Codec.BOOL.optionalFieldOf("only_compatible", true).forGetter(f -> f.onlyCompatible)
+                    Codec.BOOL.optionalFieldOf("only_compatible", true).forGetter(f -> f.onlyCompatible),
+                    Codec.BOOL.optionalFieldOf("include_additional_cost_component", false).forGetter(f -> f.includeAdditionalCostComponent)
                 )
             )
             .apply(i, EnchantRandomlyFunction::new)
     );
     private final Optional<HolderSet<Enchantment>> options;
     private final boolean onlyCompatible;
+    private final boolean includeAdditionalCostComponent;
 
-    private EnchantRandomlyFunction(final List<LootItemCondition> predicates, final Optional<HolderSet<Enchantment>> options, final boolean onlyCompatible) {
+    private EnchantRandomlyFunction(
+        final List<LootItemCondition> predicates,
+        final Optional<HolderSet<Enchantment>> options,
+        final boolean onlyCompatible,
+        final boolean includeAdditionalCostComponent
+    ) {
         super(predicates);
         this.options = options;
         this.onlyCompatible = onlyCompatible;
+        this.includeAdditionalCostComponent = includeAdditionalCostComponent;
     }
 
     @Override
-    public LootItemFunctionType<EnchantRandomlyFunction> getType() {
-        return LootItemFunctions.ENCHANT_RANDOMLY;
+    public MapCodec<EnchantRandomlyFunction> codec() {
+        return MAP_CODEC;
     }
 
     @Override
@@ -65,17 +74,22 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
             LOGGER.warn("Couldn't find a compatible enchantment for {}", itemStack);
             return itemStack;
         } else {
-            return enchantItem(itemStack, enchantment.get(), random);
+            return this.enchantItem(itemStack, enchantment.get(), context);
         }
     }
 
-    private static ItemStack enchantItem(ItemStack itemStack, final Holder<Enchantment> enchantment, final RandomSource random) {
+    private ItemStack enchantItem(ItemStack itemStack, final Holder<Enchantment> enchantment, final LootContext context) {
+        RandomSource random = context.getRandom();
         int level = Mth.nextInt(random, enchantment.value().getMinLevel(), enchantment.value().getMaxLevel());
         if (itemStack.is(Items.BOOK)) {
             itemStack = new ItemStack(Items.ENCHANTED_BOOK);
         }
 
         itemStack.enchant(enchantment, level);
+        if (this.includeAdditionalCostComponent) {
+            itemStack.set(DataComponents.ADDITIONAL_TRADE_COST, 2 + random.nextInt(5 + level * 10) + 3 * level);
+        }
+
         return itemStack;
     }
 
@@ -90,6 +104,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     public static class Builder extends LootItemConditionalFunction.Builder<EnchantRandomlyFunction.Builder> {
         private Optional<HolderSet<Enchantment>> options = Optional.empty();
         private boolean onlyCompatible = true;
+        private boolean includeAdditionalCostComponent = false;
 
         protected EnchantRandomlyFunction.Builder getThis() {
             return this;
@@ -105,14 +120,24 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
             return this;
         }
 
+        public EnchantRandomlyFunction.Builder withOptions(final Optional<HolderSet<Enchantment>> enchantments) {
+            this.options = enchantments;
+            return this;
+        }
+
         public EnchantRandomlyFunction.Builder allowingIncompatibleEnchantments() {
             this.onlyCompatible = false;
             return this;
         }
 
+        public EnchantRandomlyFunction.Builder includeAdditionalCostComponent() {
+            this.includeAdditionalCostComponent = true;
+            return this;
+        }
+
         @Override
         public LootItemFunction build() {
-            return new EnchantRandomlyFunction(this.getConditions(), this.options, this.onlyCompatible);
+            return new EnchantRandomlyFunction(this.getConditions(), this.options, this.onlyCompatible, this.includeAdditionalCostComponent);
         }
     }
 }

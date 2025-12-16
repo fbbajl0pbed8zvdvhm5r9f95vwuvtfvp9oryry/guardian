@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class GuardedSerializer {
-    ExclusionStrategy strategy = new ExclusionStrategy() {
+    private static final ExclusionStrategy STRATEGY = new ExclusionStrategy() {
         @Override
         public boolean shouldSkipClass(final Class<?> clazz) {
             return false;
@@ -22,7 +22,7 @@ public class GuardedSerializer {
             return field.getAnnotation(Exclude.class) != null;
         }
     };
-    private final Gson gson = new GsonBuilder().addSerializationExclusionStrategy(this.strategy).addDeserializationExclusionStrategy(this.strategy).create();
+    private final Gson gson = new GsonBuilder().addSerializationExclusionStrategy(STRATEGY).addDeserializationExclusionStrategy(STRATEGY).create();
 
     public String toJson(final ReflectionBasedSerialization object) {
         return this.gson.toJson(object);

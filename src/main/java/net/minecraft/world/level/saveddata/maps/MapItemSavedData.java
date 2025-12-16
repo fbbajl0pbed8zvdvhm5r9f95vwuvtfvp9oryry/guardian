@@ -3,7 +3,6 @@ package net.minecraft.world.level.saveddata.maps;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -39,10 +38,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
 
 public class MapItemSavedData extends SavedData {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAP_SIZE = 128;
     private static final int HALF_MAP_SIZE = 64;
     public static final int MAX_SCALE = 4;
@@ -499,7 +496,7 @@ public class MapItemSavedData extends SavedData {
     }
 
     public boolean isTrackedCountOverLimit(final int limit) {
-        return this.trackedDecorationCount >= limit;
+        return this.trackedDecorationCount > limit;
     }
 
     private static String getFrameKey(final int id) {

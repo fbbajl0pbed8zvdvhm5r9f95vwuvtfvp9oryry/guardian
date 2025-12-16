@@ -14,6 +14,10 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,6 +44,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.TypedInstance;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -59,7 +64,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SyncedDataHolder;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
@@ -152,7 +156,16 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, SyncedDataHolder, DataComponentGetter, ItemOwner, SlotProvider, DebugValueSource {
+public abstract class Entity
+    implements Nameable,
+    EntityAccess,
+    ScoreHolder,
+    SyncedDataHolder,
+    DataComponentGetter,
+    ItemOwner,
+    SlotProvider,
+    DebugValueSource,
+    TypedInstance<EntityType<?>> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String TAG_ID = "id";
     public static final String TAG_UUID = "UUID";
@@ -232,7 +245,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
     public int tickCount;
     private int remainingFireTicks;
     protected boolean wasTouchingWater;
-    protected Object2DoubleMap<TagKey<Fluid>> fluidHeight = new Object2DoubleArrayMap<>(2);
+    protected final Object2DoubleMap<TagKey<Fluid>> fluidHeight = new Object2DoubleArrayMap<>(2);
     protected boolean wasEyeInWater;
     private final Set<TagKey<Fluid>> fluidOnEyes = new HashSet<>();
     public int invulnerableTime;
@@ -348,6 +361,11 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
         return this.type;
     }
 
+    @Override
+    public Holder<EntityType<?>> typeHolder() {
+        return this.type.builtInRegistryHolder();
+    }
+
     public boolean getRequiresPrecisePosition() {
         return this.requiresPrecisePosition;
     }
@@ -365,7 +383,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
         this.id = id;
     }
 
-    public Set<String> getTags() {
+    public Set<String> entityTags() {
         return this.tags;
     }
 
@@ -1469,7 +1487,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
     }
 
     public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
-        if (this.type.is(EntityTypeTags.FALL_DAMAGE_IMMUNE)) {
+        if (this.is(EntityTypeTags.FALL_DAMAGE_IMMUNE)) {
             return false;
         }
 
@@ -1568,7 +1586,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
             FluidState fluidState = this.level().getFluidState(pos);
             double blockFluidHeight = pos.getY() + fluidState.getHeight(this.level(), pos);
             if (blockFluidHeight > eyeY) {
-                fluidState.getTags().forEach(this.fluidOnEyes::add);
+                fluidState.tags().forEach(this.fluidOnEyes::add);
             }
         }
     }
@@ -2107,9 +2125,12 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
     }
 
     protected final @Nullable String getEncodeId() {
-        EntityType<?> type = this.getType();
-        Identifier key = EntityType.getKey(type);
-        return !type.canSerialize() ? null : key.toString();
+        if (!this.getType().canSerialize()) {
+            return null;
+        }
+
+        ResourceKey<EntityType<?>> typeId = this.typeHolder().unwrapKey().orElseThrow(() -> new IllegalStateException("Unregistered entity"));
+        return typeId.identifier().toString();
     }
 
     protected abstract void readAdditionalSaveData(ValueInput input);
@@ -2593,11 +2614,11 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
     }
 
     public boolean dismountsUnderwater() {
-        return this.getType().is(EntityTypeTags.DISMOUNTS_UNDERWATER);
+        return this.is(EntityTypeTags.DISMOUNTS_UNDERWATER);
     }
 
     public boolean canControlVehicle() {
-        return !this.getType().is(EntityTypeTags.NON_CONTROLLING_RIDER);
+        return !this.is(EntityTypeTags.NON_CONTROLLING_RIDER);
     }
 
     public void setShiftKeyDown(final boolean shiftKeyDown) {
@@ -2705,11 +2726,11 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
         this.setSharedFlag(5, invisible);
     }
 
-    protected boolean getSharedFlag(final int flag) {
+    protected boolean getSharedFlag(@Entity.Flags final int flag) {
         return (this.entityData.get(DATA_SHARED_FLAGS_ID) & 1 << flag) != 0;
     }
 
-    protected void setSharedFlag(final int flag, final boolean value) {
+    protected void setSharedFlag(@Entity.Flags final int flag, final boolean value) {
         byte currentValue = this.entityData.get(DATA_SHARED_FLAGS_ID);
         if (value) {
             this.entityData.set(DATA_SHARED_FLAGS_ID, (byte)(currentValue | 1 << flag));
@@ -2783,20 +2804,14 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
 
     protected static void sendBubbleColumnParticles(final Level level, final BlockPos pos) {
         if (level instanceof ServerLevel serverLevel) {
+            RandomSource random = level.getRandom();
+
             for (int i = 0; i < 2; i++) {
                 serverLevel.sendParticles(
-                    ParticleTypes.SPLASH, pos.getX() + level.random.nextDouble(), pos.getY() + 1, pos.getZ() + level.random.nextDouble(), 1, 0.0, 0.0, 0.0, 1.0
+                    ParticleTypes.SPLASH, pos.getX() + random.nextDouble(), pos.getY() + 1, pos.getZ() + random.nextDouble(), 1, 0.0, 0.0, 0.0, 1.0
                 );
                 serverLevel.sendParticles(
-                    ParticleTypes.BUBBLE,
-                    pos.getX() + level.random.nextDouble(),
-                    pos.getY() + 1,
-                    pos.getZ() + level.random.nextDouble(),
-                    1,
-                    0.0,
-                    0.01,
-                    0.0,
-                    0.2
+                    ParticleTypes.BUBBLE, pos.getX() + random.nextDouble(), pos.getY() + 1, pos.getZ() + random.nextDouble(), 1, 0.0, 0.01, 0.0, 0.2
                 );
             }
         }
@@ -2944,7 +2959,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
         return this.isRemoved()
             || this.invulnerable && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.isCreativePlayer()
             || source.is(DamageTypeTags.IS_FIRE) && this.fireImmune()
-            || source.is(DamageTypeTags.IS_FALL) && this.getType().is(EntityTypeTags.FALL_DAMAGE_IMMUNE);
+            || source.is(DamageTypeTags.IS_FALL) && this.is(EntityTypeTags.FALL_DAMAGE_IMMUNE);
     }
 
     public boolean isInvulnerable() {
@@ -3159,7 +3174,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
     }
 
     public void fillCrashReportCategory(final CrashReportCategory category) {
-        category.setDetail("Entity Type", () -> EntityType.getKey(this.getType()) + " (" + this.getClass().getCanonicalName() + ")");
+        category.setDetail("Entity Type", () -> this.typeHolder().getRegisteredName() + " (" + this.getClass().getCanonicalName() + ")");
         category.setDetail("Entity ID", this.id);
         category.setDetail("Entity Name", () -> this.getPlainTextName());
         category.setDetail("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.getX(), this.getY(), this.getZ()));
@@ -3415,7 +3430,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
     }
 
     public ProjectileDeflection deflection(final Projectile projectile) {
-        return this.getType().is(EntityTypeTags.DEFLECTS_PROJECTILES) ? ProjectileDeflection.REVERSE : ProjectileDeflection.NONE;
+        return this.is(EntityTypeTags.DEFLECTS_PROJECTILES) ? ProjectileDeflection.REVERSE : ProjectileDeflection.NONE;
     }
 
     public @Nullable LivingEntity getControllingPassenger() {
@@ -3853,7 +3868,7 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
     }
 
     public boolean canFreeze() {
-        return !this.getType().is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES);
+        return !this.is(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES);
     }
 
     public boolean isFreezing() {
@@ -4062,6 +4077,11 @@ public abstract class Entity implements Nameable, EntityAccess, ScoreHolder, Syn
         public String get() {
             return this.entity.toString();
         }
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    public @interface Flags {
     }
 
     @FunctionalInterface

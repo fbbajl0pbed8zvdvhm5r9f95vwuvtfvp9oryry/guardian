@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -59,8 +60,8 @@ public class FlyStraightTowardsParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(final float a) {
-        return 240;
+    public int getLightCoords(final float a) {
+        return LightCoordsUtil.withBlock(super.getLightCoords(a), 15);
     }
 
     @Override

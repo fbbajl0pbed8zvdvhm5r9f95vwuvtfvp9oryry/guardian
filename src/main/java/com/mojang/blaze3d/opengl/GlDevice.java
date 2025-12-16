@@ -5,6 +5,7 @@ import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
+import com.mojang.blaze3d.shaders.GpuDebugOptions;
 import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.CommandEncoder;
@@ -63,17 +64,17 @@ public class GlDevice implements GpuDevice {
     private final Set<String> enabledExtensions = new HashSet<>();
     private final int uniformOffsetAlignment;
     private final int maxSupportedAnisotropy;
+    private final long windowHandle;
 
-    public GlDevice(
-        final long windowHandle, final int debugLevel, final boolean synchronousLogs, final ShaderSource defaultShaderSource, final boolean wantsDebugLabels
-    ) {
+    public GlDevice(final long windowHandle, final ShaderSource defaultShaderSource, final GpuDebugOptions debugOptions) {
         GLFW.glfwMakeContextCurrent(windowHandle);
         GLCapabilities capabilities = GL.createCapabilities();
         int maxSize = getMaxSupportedTextureSize();
         GLFW.glfwSetWindowSizeLimits(windowHandle, -1, -1, maxSize, maxSize);
         GraphicsWorkarounds workarounds = GraphicsWorkarounds.get(this);
-        this.debugLog = GlDebug.enableDebugCallback(debugLevel, synchronousLogs, this.enabledExtensions);
-        this.debugLabels = GlDebugLabel.create(capabilities, wantsDebugLabels, this.enabledExtensions);
+        this.windowHandle = windowHandle;
+        this.debugLog = GlDebug.enableDebugCallback(debugOptions.logLevel(), debugOptions.synchronousLogs(), this.enabledExtensions);
+        this.debugLabels = GlDebugLabel.create(capabilities, debugOptions.useLabels(), this.enabledExtensions);
         this.vertexArrayCache = VertexArrayCache.create(capabilities, this.debugLabels, this.enabledExtensions);
         this.bufferStorage = BufferStorage.create(capabilities, this.enabledExtensions);
         this.directStateAccess = DirectStateAccess.create(capabilities, this.enabledExtensions, workarounds);
@@ -399,6 +400,21 @@ public class GlDevice implements GpuDevice {
     @Override
     public void close() {
         this.clearPipelineCache();
+    }
+
+    @Override
+    public void setVsync(final boolean enabled) {
+        GLFW.glfwSwapInterval(enabled ? 1 : 0);
+    }
+
+    @Override
+    public void presentFrame() {
+        GLFW.glfwSwapBuffers(this.windowHandle);
+    }
+
+    @Override
+    public boolean isZZeroToOne() {
+        return false;
     }
 
     public DirectStateAccess directStateAccess() {

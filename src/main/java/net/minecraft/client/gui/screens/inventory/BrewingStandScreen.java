@@ -29,12 +29,6 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
-    }
-
-    @Override
     protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
         int xo = (this.width - this.imageWidth) / 2;
         int yo = (this.height - this.imageHeight) / 2;

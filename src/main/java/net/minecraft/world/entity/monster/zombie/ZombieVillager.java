@@ -1,9 +1,7 @@
 package net.minecraft.world.entity.monster.zombie;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.EnumSet;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -59,20 +57,15 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final EntityDataAccessor<VillagerData> DATA_VILLAGER_DATA = SynchedEntityData.defineId(
         ZombieVillager.class, EntityDataSerializers.VILLAGER_DATA
     );
+    private static final EntityDataAccessor<Boolean> DATA_VILLAGER_DATA_FINALIZED = SynchedEntityData.defineId(
+        ZombieVillager.class, EntityDataSerializers.BOOLEAN
+    );
     private static final int VILLAGER_CONVERSION_WAIT_MIN = 3600;
     private static final int VILLAGER_CONVERSION_WAIT_MAX = 6000;
     private static final int MAX_SPECIAL_BLOCKS_COUNT = 14;
     private static final int SPECIAL_BLOCK_RADIUS = 4;
     private static final int NOT_CONVERTING = -1;
     private static final int DEFAULT_XP = 0;
-    private static final Set<EntitySpawnReason> REASONS_NOT_TO_SET_TYPE = EnumSet.of(
-        EntitySpawnReason.LOAD,
-        EntitySpawnReason.DIMENSION_TRAVEL,
-        EntitySpawnReason.CONVERSION,
-        EntitySpawnReason.SPAWN_ITEM_USE,
-        EntitySpawnReason.SPAWNER,
-        EntitySpawnReason.TRIAL_SPAWNER
-    );
     private int villagerConversionTime;
     private @Nullable UUID conversionStarter;
     private @Nullable GossipContainer gossips;
@@ -88,12 +81,14 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         super.defineSynchedData(entityData);
         entityData.define(DATA_CONVERTING_ID, false);
         entityData.define(DATA_VILLAGER_DATA, this.initializeVillagerData());
+        entityData.define(DATA_VILLAGER_DATA_FINALIZED, false);
     }
 
     @Override
     protected void addAdditionalSaveData(final ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        output.putBoolean("VillagerDataFinalized", this.entityData.get(DATA_VILLAGER_DATA_FINALIZED));
         output.storeNullable("Offers", MerchantOffers.CODEC, this.tradeOffers);
         output.storeNullable("Gossips", GossipContainer.CODEC, this.gossips);
         output.putInt("ConversionTime", this.isConverting() ? this.villagerConversionTime : -1);
@@ -104,7 +99,13 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     @Override
     protected void readAdditionalSaveData(final ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.entityData.set(DATA_VILLAGER_DATA, input.read("VillagerData", VillagerData.CODEC).orElseGet(this::initializeVillagerData));
+        Optional<VillagerData> villagerDataOptional = input.read("VillagerData", VillagerData.CODEC);
+        if (input.getBooleanOr("VillagerDataFinalized", false) || villagerDataOptional.isPresent()) {
+            this.entityData.set(DATA_VILLAGER_DATA_FINALIZED, true);
+            VillagerData villagerData = villagerDataOptional.orElseGet(this::initializeVillagerData);
+            this.entityData.set(DATA_VILLAGER_DATA, villagerData);
+        }
+
         this.tradeOffers = input.read("Offers", MerchantOffers.CODEC).orElse(null);
         this.gossips = input.read("Gossips", GossipContainer.CODEC).orElse(null);
         int conversionTime = input.getIntOr("ConversionTime", -1);
@@ -123,16 +124,19 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     public @Nullable SpawnGroupData finalizeSpawn(
         final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        if (!REASONS_NOT_TO_SET_TYPE.contains(spawnReason)) {
+        if (!this.entityData.get(DATA_VILLAGER_DATA_FINALIZED)) {
             this.setVillagerData(this.getVillagerData().withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(this.blockPosition()))));
+            this.entityData.set(DATA_VILLAGER_DATA_FINALIZED, true);
         }
 
         return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     private VillagerData initializeVillagerData() {
+        Level level = this.level();
         Optional<Holder.Reference<VillagerProfession>> profession = BuiltInRegistries.VILLAGER_PROFESSION.getRandom(this.random);
-        VillagerData villagerData = Villager.createDefaultVillagerData();
+        VillagerData villagerData = Villager.createDefaultVillagerData()
+            .withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(this.blockPosition())));
         if (profession.isPresent()) {
             villagerData = villagerData.withProfession(profession.get());
         }

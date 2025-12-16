@@ -1292,7 +1292,7 @@ public class ServerPlayer extends Player {
         super.onExplosionHit(explosionCausedBy);
         this.currentImpulseImpactPos = this.position();
         this.currentExplosionCause = explosionCausedBy;
-        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.getType() == EntityType.WIND_CHARGE);
+        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.is(EntityType.WIND_CHARGE));
     }
 
     @Override

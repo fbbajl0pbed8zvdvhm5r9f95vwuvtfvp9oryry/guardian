@@ -226,7 +226,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Simp
     }
 
     private static void playTiltSound(final Level level, final BlockPos pos, final SoundEvent tiltSound) {
-        float pitch = Mth.randomBetween(level.random, 0.8F, 1.2F);
+        float pitch = Mth.randomBetween(level.getRandom(), 0.8F, 1.2F);
         level.playSound(null, pos, tiltSound, SoundSource.BLOCKS, 1.0F, pitch);
     }
 

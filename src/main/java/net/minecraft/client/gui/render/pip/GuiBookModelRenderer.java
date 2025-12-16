@@ -40,7 +40,7 @@ public class GuiBookModelRenderer extends PictureInPictureRenderer<GuiBookModelR
         bookModel.setupAnim(new BookModel.State(0.0F, pageFlip1, pageFlip2, open));
         Identifier texture = bookModelState.texture();
         VertexConsumer buffer = this.bufferSource.getBuffer(bookModel.renderType(texture));
-        bookModel.renderToBuffer(poseStack, buffer, 15728880, OverlayTexture.NO_OVERLAY);
+        bookModel.renderToBuffer(poseStack, buffer, 0, OverlayTexture.NO_OVERLAY);
     }
 
     @Override

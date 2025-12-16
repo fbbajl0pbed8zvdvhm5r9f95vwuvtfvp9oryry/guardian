@@ -52,7 +52,7 @@ public class WaterlilyBlock extends VegetationBlock {
     protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
         FluidState fluidState = level.getFluidState(pos);
         FluidState fluidAbove = level.getFluidState(pos.above());
-        return (fluidState.getType() == Fluids.WATER || state.getBlock() instanceof IceBlock) && fluidAbove.getType() == Fluids.EMPTY;
+        return (fluidState.is(Fluids.WATER) || state.getBlock() instanceof IceBlock) && fluidAbove.is(Fluids.EMPTY);
     }
 }
 

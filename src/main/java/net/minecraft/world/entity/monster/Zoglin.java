@@ -145,8 +145,7 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     private boolean isTargetable(final ServerLevel level, final LivingEntity livingEntity) {
-        EntityType<?> type = livingEntity.getType();
-        return type != EntityType.ZOGLIN && type != EntityType.CREEPER && Sensor.isEntityAttackable(level, this, livingEntity);
+        return !livingEntity.is(EntityType.ZOGLIN) && !livingEntity.is(EntityType.CREEPER) && Sensor.isEntityAttackable(level, this, livingEntity);
     }
 
     @Override

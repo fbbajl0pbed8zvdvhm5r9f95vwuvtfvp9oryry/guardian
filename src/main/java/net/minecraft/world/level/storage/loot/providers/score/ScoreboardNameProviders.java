@@ -5,21 +5,19 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 
 public class ScoreboardNameProviders {
     private static final Codec<ScoreboardNameProvider> TYPED_CODEC = BuiltInRegistries.LOOT_SCORE_PROVIDER_TYPE
         .byNameCodec()
-        .dispatch(ScoreboardNameProvider::getType, LootScoreProviderType::codec);
+        .dispatch(ScoreboardNameProvider::codec, c -> c);
     public static final Codec<ScoreboardNameProvider> CODEC = Codec.lazyInitialized(
         () -> Codec.either(ContextScoreboardNameProvider.INLINE_CODEC, TYPED_CODEC)
             .xmap(Either::unwrap, provider -> provider instanceof ContextScoreboardNameProvider context ? Either.left(context) : Either.right(provider))
     );
-    public static final LootScoreProviderType FIXED = register("fixed", FixedScoreboardNameProvider.CODEC);
-    public static final LootScoreProviderType CONTEXT = register("context", ContextScoreboardNameProvider.CODEC);
 
-    private static LootScoreProviderType register(final String name, final MapCodec<? extends ScoreboardNameProvider> codec) {
-        return Registry.register(BuiltInRegistries.LOOT_SCORE_PROVIDER_TYPE, Identifier.withDefaultNamespace(name), new LootScoreProviderType(codec));
+    public static MapCodec<? extends ScoreboardNameProvider> bootstrap(final Registry<MapCodec<? extends ScoreboardNameProvider>> registry) {
+        Registry.register(registry, "fixed", FixedScoreboardNameProvider.MAP_CODEC);
+        return Registry.register(registry, "context", ContextScoreboardNameProvider.MAP_CODEC);
     }
 }
 

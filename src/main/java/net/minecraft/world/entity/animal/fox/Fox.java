@@ -555,7 +555,7 @@ public class Fox extends Animal {
                 this.setSitting(false);
             }
 
-            if (this.isFaceplanted() && this.level().random.nextFloat() < 0.2F) {
+            if (this.isFaceplanted() && this.level().getRandom().nextFloat() < 0.2F) {
                 BlockPos pos = this.blockPosition();
                 BlockState state = this.level().getBlockState(pos);
                 this.level().levelEvent(2001, pos, Block.getId(state));
@@ -954,7 +954,7 @@ public class Fox extends Animal {
         private void pickSweetBerries(final BlockState state) {
             int age = state.getValue(SweetBerryBushBlock.AGE);
             state.setValue(SweetBerryBushBlock.AGE, 1);
-            int count = 1 + Fox.this.level().random.nextInt(2) + (age == 3 ? 1 : 0);
+            int count = 1 + Fox.this.level().getRandom().nextInt(2) + (age == 3 ? 1 : 0);
             ItemStack heldItem = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (heldItem.isEmpty()) {
                 Fox.this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SWEET_BERRIES));

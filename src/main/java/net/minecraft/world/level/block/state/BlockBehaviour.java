@@ -14,11 +14,10 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
-import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
+import net.minecraft.core.TypedInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.DependantName;
@@ -427,7 +426,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         return this.properties.destroyTime;
     }
 
-    public abstract static class BlockStateBase extends StateHolder<Block, BlockState> {
+    public abstract static class BlockStateBase extends StateHolder<Block, BlockState> implements TypedInstance<Block> {
         private static final Direction[] DIRECTIONS = Direction.values();
         private static final VoxelShape[] EMPTY_OCCLUSION_SHAPES = Util.make(new VoxelShape[DIRECTIONS.length], s -> Arrays.fill(s, Shapes.empty()));
         private static final VoxelShape[] FULL_BLOCK_OCCLUSION_SHAPES = Util.make(new VoxelShape[DIRECTIONS.length], s -> Arrays.fill(s, Shapes.block()));
@@ -540,8 +539,9 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.owner;
         }
 
-        public Holder<Block> getBlockHolder() {
-            return this.owner.builtInRegistryHolder();
+        @Override
+        public Holder<Block> typeHolder() {
+            return this.getBlock().builtInRegistryHolder();
         }
 
         @Deprecated
@@ -850,24 +850,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().getMenuProvider(this.asState(), level, pos);
         }
 
-        public boolean is(final TagKey<Block> tag) {
-            return this.getBlock().builtInRegistryHolder().is(tag);
-        }
-
         public boolean is(final TagKey<Block> tag, final Predicate<BlockBehaviour.BlockStateBase> predicate) {
             return this.is(tag) && predicate.test(this);
-        }
-
-        public boolean is(final HolderSet<Block> set) {
-            return set.contains(this.getBlock().builtInRegistryHolder());
-        }
-
-        public boolean is(final Holder<Block> holder) {
-            return this.is(holder.value());
-        }
-
-        public Stream<TagKey<Block>> getTags() {
-            return this.getBlock().builtInRegistryHolder().tags();
         }
 
         public boolean hasBlockEntity() {
@@ -880,14 +864,6 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockEntityType<T> type) {
             return this.getBlock() instanceof EntityBlock ? ((EntityBlock)this.getBlock()).getTicker(level, this.asState(), type) : null;
-        }
-
-        public boolean is(final Block block) {
-            return this.getBlock() == block;
-        }
-
-        public boolean is(final ResourceKey<Block> block) {
-            return this.getBlock().builtInRegistryHolder().is(block);
         }
 
         public FluidState getFluidState() {

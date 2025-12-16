@@ -79,12 +79,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         this.flag = new BannerFlagModel(modelPart);
     }
 
-    @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        this.renderTooltip(graphics, mouseX, mouseY);
-    }
-
     private int totalRowCount() {
         return Mth.positiveCeilDiv(this.menu.getSelectablePatterns().size(), 4);
     }

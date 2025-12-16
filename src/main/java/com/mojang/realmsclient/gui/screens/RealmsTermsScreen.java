@@ -54,7 +54,7 @@ public class RealmsTermsScreen extends RealmsScreen {
 
     @Override
     public boolean keyPressed(final KeyEvent event) {
-        if (event.key() == 256) {
+        if (event.isEscape()) {
             this.minecraft.setScreen(this.lastScreen);
             return true;
         } else {

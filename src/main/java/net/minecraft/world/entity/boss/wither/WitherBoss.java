@@ -75,7 +75,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
             this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS
         )
         .setDarkenScreen(true);
-    private static final TargetingConditions.Selector LIVING_ENTITY_SELECTOR = (target, level) -> !target.getType().is(EntityTypeTags.WITHER_FRIENDS)
+    private static final TargetingConditions.Selector LIVING_ENTITY_SELECTOR = (target, level) -> !target.is(EntityTypeTags.WITHER_FRIENDS)
         && target.attackable();
     private static final TargetingConditions TARGETING_CONDITIONS = TargetingConditions.forCombat().range(20.0).selector(LIVING_ENTITY_SELECTOR);
 
@@ -224,7 +224,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
                     0.0,
                     0.0
                 );
-            if (isPowered && this.level().random.nextInt(4) == 0) {
+            if (isPowered && this.level().getRandom().nextInt(4) == 0) {
                 this.level()
                     .addParticle(
                         ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.5F),
@@ -468,7 +468,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
         }
 
         Entity sourceEntity = source.getEntity();
-        if (sourceEntity != null && sourceEntity.getType().is(EntityTypeTags.WITHER_FRIENDS)) {
+        if (sourceEntity != null && sourceEntity.is(EntityTypeTags.WITHER_FRIENDS)) {
             return false;
         }
 

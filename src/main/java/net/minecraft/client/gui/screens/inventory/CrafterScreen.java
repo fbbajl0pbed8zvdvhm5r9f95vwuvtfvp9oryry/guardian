@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.CrafterMenu;
 import net.minecraft.world.inventory.CrafterSlot;
 import net.minecraft.world.inventory.Slot;
@@ -37,9 +37,9 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
     }
 
     @Override
-    protected void slotClicked(final Slot slot, final int slotId, final int buttonNum, final ClickType clickType) {
+    protected void slotClicked(final Slot slot, final int slotId, final int buttonNum, final ContainerInput containerInput) {
         if (slot instanceof CrafterSlot && !slot.hasItem() && !this.player.isSpectator()) {
-            switch (clickType) {
+            switch (containerInput) {
                 case PICKUP:
                     if (this.menu.isSlotDisabled(slotId)) {
                         this.enableSlot(slotId);
@@ -55,7 +55,7 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
             }
         }
 
-        super.slotClicked(slot, slotId, buttonNum, clickType);
+        super.slotClicked(slot, slotId, buttonNum, containerInput);
     }
 
     private void enableSlot(final int slotId) {
@@ -100,7 +100,6 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
     public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         super.render(graphics, mouseX, mouseY, a);
         this.renderRedstone(graphics);
-        this.renderTooltip(graphics, mouseX, mouseY);
         if (this.hoveredSlot instanceof CrafterSlot
             && !this.menu.isSlotDisabled(this.hoveredSlot.index)
             && this.menu.getCarried().isEmpty()

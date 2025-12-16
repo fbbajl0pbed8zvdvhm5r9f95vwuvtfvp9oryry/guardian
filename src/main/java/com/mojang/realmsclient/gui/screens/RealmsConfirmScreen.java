@@ -12,7 +12,7 @@ import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsConfirmScreen extends RealmsScreen {
-    protected BooleanConsumer callback;
+    protected final BooleanConsumer callback;
     private final Component title1;
     private final Component title2;
 

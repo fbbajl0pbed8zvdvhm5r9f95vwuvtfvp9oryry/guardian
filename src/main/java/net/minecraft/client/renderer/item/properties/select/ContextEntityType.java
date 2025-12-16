@@ -27,7 +27,7 @@ public record ContextEntityType() implements SelectItemModelProperty<ResourceKey
         final int seed,
         final ItemDisplayContext displayContext
     ) {
-        return owner == null ? null : owner.getType().builtInRegistryHolder().key();
+        return owner == null ? null : owner.typeHolder().unwrapKey().orElse(null);
     }
 
     @Override

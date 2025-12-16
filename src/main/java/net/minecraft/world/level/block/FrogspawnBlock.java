@@ -97,7 +97,7 @@ public class FrogspawnBlock extends Block {
         final InsideBlockEffectApplier effectApplier,
         final boolean isPrecise
     ) {
-        if (entity.getType().equals(EntityType.FALLING_BLOCK)) {
+        if (entity.is(EntityType.FALLING_BLOCK)) {
             this.destroyBlock(level, pos);
         }
     }
@@ -105,7 +105,7 @@ public class FrogspawnBlock extends Block {
     private static boolean mayPlaceOn(final BlockGetter level, final BlockPos pos) {
         FluidState fluidState = level.getFluidState(pos);
         FluidState fluidAbove = level.getFluidState(pos.above());
-        return fluidState.getType() == Fluids.WATER && fluidAbove.getType() == Fluids.EMPTY;
+        return fluidState.is(Fluids.WATER) && fluidAbove.is(Fluids.EMPTY);
     }
 
     private void hatchFrogspawn(final ServerLevel level, final BlockPos pos, final RandomSource random) {
