@@ -70,7 +70,7 @@ public abstract class BlockEntity implements DebugValueSource {
         int z = entityTag.getIntOr("z", 0);
         int sectionX = SectionPos.blockToSectionCoord(x);
         int sectionZ = SectionPos.blockToSectionCoord(z);
-        if (sectionX != base.x || sectionZ != base.z) {
+        if (sectionX != base.x() || sectionZ != base.z()) {
             LOGGER.warn("Block entity {} found in a wrong chunk, expected position from chunk {}", entityTag, base);
             x = base.getBlockX(SectionPos.sectionRelative(x));
             z = base.getBlockZ(SectionPos.sectionRelative(z));

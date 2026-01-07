@@ -865,18 +865,18 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
 
         for (ClientboundChunksBiomesPacket.ChunkBiomeData data : packet.chunkBiomeData()) {
-            this.level.getChunkSource().replaceBiomes(data.pos().x, data.pos().z, data.getReadBuffer());
+            this.level.getChunkSource().replaceBiomes(data.pos().x(), data.pos().z(), data.getReadBuffer());
         }
 
         for (ClientboundChunksBiomesPacket.ChunkBiomeData data : packet.chunkBiomeData()) {
-            this.level.onChunkLoaded(new ChunkPos(data.pos().x, data.pos().z));
+            this.level.onChunkLoaded(new ChunkPos(data.pos().x(), data.pos().z()));
         }
 
         for (ClientboundChunksBiomesPacket.ChunkBiomeData data : packet.chunkBiomeData()) {
             for (int xOffset = -1; xOffset <= 1; xOffset++) {
                 for (int zOffset = -1; zOffset <= 1; zOffset++) {
                     for (int y = this.level.getMinSectionY(); y <= this.level.getMaxSectionY(); y++) {
-                        this.minecraft.levelRenderer.setSectionDirty(data.pos().x + xOffset, y, data.pos().z + zOffset);
+                        this.minecraft.levelRenderer.setSectionDirty(data.pos().x() + xOffset, y, data.pos().z() + zOffset);
                     }
                 }
             }

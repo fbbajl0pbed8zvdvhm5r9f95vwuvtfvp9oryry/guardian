@@ -15,7 +15,7 @@ import net.minecraft.world.entity.projectile.LlamaSpit;
 
 @Environment(EnvType.CLIENT)
 public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit, LlamaSpitRenderState> {
-    private static final Identifier LLAMA_SPIT_LOCATION = Identifier.withDefaultNamespace("textures/entity/llama/spit.png");
+    private static final Identifier LLAMA_SPIT_LOCATION = Identifier.withDefaultNamespace("textures/entity/llama/llama_spit.png");
     private final LlamaSpitModel model;
 
     public LlamaSpitRenderer(final EntityRendererProvider.Context context) {

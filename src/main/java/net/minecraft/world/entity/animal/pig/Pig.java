@@ -117,22 +117,22 @@ public class Pig extends Animal implements ItemSteerable {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.PIG_AMBIENT;
+        return this.isBaby() ? SoundEvents.PIG_AMBIENT_BABY : SoundEvents.PIG_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(final DamageSource source) {
-        return SoundEvents.PIG_HURT;
+        return this.isBaby() ? SoundEvents.PIG_HURT_BABY : SoundEvents.PIG_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.PIG_DEATH;
+        return this.isBaby() ? SoundEvents.PIG_DEATH_BABY : SoundEvents.PIG_DEATH;
     }
 
     @Override
     protected void playStepSound(final BlockPos pos, final BlockState blockState) {
-        this.playSound(SoundEvents.PIG_STEP, 0.15F, 1.0F);
+        this.playSound(this.isBaby() ? SoundEvents.PIG_STEP_BABY : SoundEvents.PIG_STEP, 0.15F, 1.0F);
     }
 
     @Override

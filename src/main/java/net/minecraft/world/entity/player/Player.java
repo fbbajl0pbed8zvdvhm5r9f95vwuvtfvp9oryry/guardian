@@ -131,7 +131,6 @@ public abstract class Player extends Avatar implements ContainerUser {
     public static final int CRAFTING_SLOT_OFFSET = 500;
     public static final float DEFAULT_BLOCK_INTERACTION_RANGE = 4.5F;
     public static final float DEFAULT_ENTITY_INTERACTION_RANGE = 3.0F;
-    private static final int CURRENT_IMPULSE_CONTEXT_RESET_GRACE_TIME_TICKS = 40;
     private static final EntityDataAccessor<Float> DATA_PLAYER_ABSORPTION_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_SCORE_ID = SynchedEntityData.defineId(Player.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<OptionalInt> DATA_SHOULDER_PARROT_LEFT = SynchedEntityData.defineId(
@@ -147,8 +146,6 @@ public abstract class Player extends Avatar implements ContainerUser {
     private static final int NO_ENCHANTMENT_SEED = 0;
     private static final int DEFAULT_SELECTED_SLOT = 0;
     private static final int DEFAULT_SCORE = 0;
-    private static final boolean DEFAULT_IGNORE_FALL_DAMAGE_FROM_CURRENT_IMPULSE = false;
-    private static final int DEFAULT_CURRENT_IMPULSE_CONTEXT_RESET_GRACE_TIME = 0;
     public static final float CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER_VALUE = 2.0F;
     private final Inventory inventory;
     protected PlayerEnderChestContainer enderChestInventory = new PlayerEnderChestContainer();
@@ -173,10 +170,6 @@ public abstract class Player extends Avatar implements ContainerUser {
     private Optional<GlobalPos> lastDeathLocation = Optional.empty();
     public @Nullable FishingHook fishing;
     protected float hurtDir;
-    public @Nullable Vec3 currentImpulseImpactPos;
-    public @Nullable Entity currentExplosionCause;
-    private boolean ignoreFallDamageFromCurrentImpulse = false;
-    private int currentImpulseContextResetGraceTime = 0;
 
     public Player(final Level level, final GameProfile gameProfile) {
         super(EntityType.PLAYER, level);
@@ -289,9 +282,6 @@ public abstract class Player extends Avatar implements ContainerUser {
 
         this.cooldowns.tick();
         this.updatePlayerPose();
-        if (this.currentImpulseContextResetGraceTime > 0) {
-            this.currentImpulseContextResetGraceTime--;
-        }
     }
 
     @Override
@@ -651,9 +641,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkingSpeed());
         this.enderChestInventory.fromSlots(input.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC));
         this.setLastDeathLocation(input.read("LastDeathLocation", GlobalPos.CODEC));
-        this.currentImpulseImpactPos = input.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
-        this.ignoreFallDamageFromCurrentImpulse = input.getBooleanOr("ignore_fall_damage_from_current_explosion", false);
-        this.currentImpulseContextResetGraceTime = input.getIntOr("current_impulse_context_reset_grace_time", 0);
     }
 
     @Override
@@ -672,9 +659,6 @@ public abstract class Player extends Avatar implements ContainerUser {
         output.store("abilities", Abilities.Packed.CODEC, this.abilities.pack());
         this.enderChestInventory.storeAsSlots(output.list("EnderItems", ItemStackWithSlot.CODEC));
         this.lastDeathLocation.ifPresent(pos -> output.store("LastDeathLocation", GlobalPos.CODEC, pos));
-        output.storeNullable("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
-        output.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentImpulse);
-        output.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
     }
 
     @Override
@@ -1448,27 +1432,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             this.awardStat(Stats.FALL_ONE_CM, (int)Math.round(fallDistance * 100.0));
         }
 
-        boolean hasRelativeFallDamageResistance = this.currentImpulseImpactPos != null && this.ignoreFallDamageFromCurrentImpulse;
-        double effectiveFallDistance;
-        if (hasRelativeFallDamageResistance) {
-            effectiveFallDistance = Math.min(fallDistance, this.currentImpulseImpactPos.y - this.getY());
-            boolean hasLandedAboveCurrentImpulseImpactPosY = effectiveFallDistance <= 0.0;
-            if (hasLandedAboveCurrentImpulseImpactPosY) {
-                this.resetCurrentImpulseContext();
-            } else {
-                this.tryResetCurrentImpulseContext();
-            }
-        } else {
-            effectiveFallDistance = fallDistance;
-        }
-
-        if (effectiveFallDistance > 0.0 && super.causeFallDamage(effectiveFallDistance, damageModifier, damageSource)) {
-            this.resetCurrentImpulseContext();
-            return true;
-        } else {
-            this.propagateFallToPassengers(fallDistance, damageModifier, damageSource);
-            return false;
-        }
+        return super.causeFallDamage(fallDistance, damageModifier, damageSource);
     }
 
     public boolean tryToStartFallFlying() {
@@ -2033,40 +1997,6 @@ public abstract class Player extends Avatar implements ContainerUser {
     public boolean isWithinBlockInteractionRange(final BlockPos pos, final double buffer) {
         double maxRange = this.blockInteractionRange() + buffer;
         return new AABB(pos).distanceToSqr(this.getEyePosition()) < maxRange * maxRange;
-    }
-
-    public void setIgnoreFallDamageFromCurrentImpulse(final boolean ignoreFallDamage) {
-        this.ignoreFallDamageFromCurrentImpulse = ignoreFallDamage;
-        if (ignoreFallDamage) {
-            this.applyPostImpulseGraceTime(40);
-        } else {
-            this.currentImpulseContextResetGraceTime = 0;
-        }
-    }
-
-    public void applyPostImpulseGraceTime(final int ticks) {
-        this.currentImpulseContextResetGraceTime = Math.max(this.currentImpulseContextResetGraceTime, ticks);
-    }
-
-    public boolean isIgnoringFallDamageFromCurrentImpulse() {
-        return this.ignoreFallDamageFromCurrentImpulse;
-    }
-
-    public void tryResetCurrentImpulseContext() {
-        if (this.currentImpulseContextResetGraceTime == 0) {
-            this.resetCurrentImpulseContext();
-        }
-    }
-
-    public boolean isInPostImpulseGraceTime() {
-        return this.currentImpulseContextResetGraceTime > 0;
-    }
-
-    public void resetCurrentImpulseContext() {
-        this.currentImpulseContextResetGraceTime = 0;
-        this.currentExplosionCause = null;
-        this.currentImpulseImpactPos = null;
-        this.ignoreFallDamageFromCurrentImpulse = false;
     }
 
     public boolean shouldRotateWithMinecart() {

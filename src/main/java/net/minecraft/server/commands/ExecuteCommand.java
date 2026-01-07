@@ -458,9 +458,9 @@ public class ExecuteCommand {
     }
 
     private static boolean isChunkLoaded(final ServerLevel level, final BlockPos pos) {
-        ChunkPos chunkPos = new ChunkPos(pos);
-        LevelChunk chunk = level.getChunkSource().getChunkNow(chunkPos.x, chunkPos.z);
-        return chunk == null ? false : chunk.getFullStatus() == FullChunkStatus.ENTITY_TICKING && level.areEntitiesLoaded(chunkPos.toLong());
+        ChunkPos chunkPos = ChunkPos.containing(pos);
+        LevelChunk chunk = level.getChunkSource().getChunkNow(chunkPos.x(), chunkPos.z());
+        return chunk == null ? false : chunk.getFullStatus() == FullChunkStatus.ENTITY_TICKING && level.areEntitiesLoaded(chunkPos.pack());
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(

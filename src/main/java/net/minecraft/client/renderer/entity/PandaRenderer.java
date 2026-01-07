@@ -22,17 +22,17 @@ public class PandaRenderer extends AgeableMobRenderer<Panda, PandaRenderState, P
             Panda.Gene.NORMAL,
             Identifier.withDefaultNamespace("textures/entity/panda/panda.png"),
             Panda.Gene.LAZY,
-            Identifier.withDefaultNamespace("textures/entity/panda/lazy_panda.png"),
+            Identifier.withDefaultNamespace("textures/entity/panda/panda_lazy.png"),
             Panda.Gene.WORRIED,
-            Identifier.withDefaultNamespace("textures/entity/panda/worried_panda.png"),
+            Identifier.withDefaultNamespace("textures/entity/panda/panda_worried.png"),
             Panda.Gene.PLAYFUL,
-            Identifier.withDefaultNamespace("textures/entity/panda/playful_panda.png"),
+            Identifier.withDefaultNamespace("textures/entity/panda/panda_playful.png"),
             Panda.Gene.BROWN,
-            Identifier.withDefaultNamespace("textures/entity/panda/brown_panda.png"),
+            Identifier.withDefaultNamespace("textures/entity/panda/panda_brown.png"),
             Panda.Gene.WEAK,
-            Identifier.withDefaultNamespace("textures/entity/panda/weak_panda.png"),
+            Identifier.withDefaultNamespace("textures/entity/panda/panda_weak.png"),
             Panda.Gene.AGGRESSIVE,
-            Identifier.withDefaultNamespace("textures/entity/panda/aggressive_panda.png")
+            Identifier.withDefaultNamespace("textures/entity/panda/panda_aggressive.png")
         )
     );
 

@@ -268,7 +268,6 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> COMMON_SMITH_1_COAL_EMERALD = resourceKey("smith/1/coal_emerald");
     public static final ResourceKey<VillagerTrade> COMMON_SMITH_2_IRON_INGOT_EMERALD = resourceKey("smith/2/iron_ingot_emerald");
     public static final ResourceKey<VillagerTrade> COMMON_SMITH_2_EMERALD_BELL = resourceKey("smith/2/emerald_bell");
-    public static final ResourceKey<VillagerTrade> COMMON_SMITH_4_DIAMOND_EMERALD = resourceKey("smith/4/diamond_emerald");
     public static final ResourceKey<VillagerTrade> ARMORER_1_EMERALD_IRON_LEGGINGS = resourceKey("armorer/1/emerald_iron_leggings");
     public static final ResourceKey<VillagerTrade> ARMORER_1_EMERALD_IRON_BOOTS = resourceKey("armorer/1/emerald_iron_boots");
     public static final ResourceKey<VillagerTrade> ARMORER_1_EMERALD_IRON_HELMET = resourceKey("armorer/1/emerald_iron_helmet");
@@ -279,6 +278,7 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> ARMORER_3_EMERALD_CHAINMAIL_HELMET = resourceKey("armorer/3/emerald_chainmail_helmet");
     public static final ResourceKey<VillagerTrade> ARMORER_3_EMERALD_CHAINMAIL_CHESTPLATE = resourceKey("armorer/3/emerald_chainmail_chestplate");
     public static final ResourceKey<VillagerTrade> ARMORER_3_EMERALD_SHIELD = resourceKey("armorer/3/emerald_shield");
+    public static final ResourceKey<VillagerTrade> ARMORER_3_DIAMOND_EMERALD = resourceKey("armorer/3/diamond_emerald");
     public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_DIAMOND_LEGGINGS = resourceKey("armorer/4/emerald_enchanted_diamond_leggings");
     public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_DIAMOND_BOOTS = resourceKey("armorer/4/emerald_enchanted_diamond_boots");
     public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_ENCHANTED_DIAMOND_HELMET = resourceKey("armorer/5/emerald_enchanted_diamond_helmet");
@@ -288,6 +288,7 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> WEAPONSMITH_1_EMERALD_IRON_AXE = resourceKey("weaponsmith/1/emerald_iron_axe");
     public static final ResourceKey<VillagerTrade> WEAPONSMITH_1_EMERALD_ENCHANTED_IRON_SWORD = resourceKey("weaponsmith/1/emerald_enchanted_iron_sword");
     public static final ResourceKey<VillagerTrade> WEAPONSMITH_3_FLINT_EMERALD = resourceKey("weaponsmith/3/flint_emerald");
+    public static final ResourceKey<VillagerTrade> WEAPONSMITH_4_DIAMOND_EMERALD = resourceKey("weaponsmith/4/diamond_emerald");
     public static final ResourceKey<VillagerTrade> WEAPONSMITH_4_EMERALD_ENCHANTED_DIAMOND_AXE = resourceKey("weaponsmith/4/emerald_enchanted_diamond_axe");
     public static final ResourceKey<VillagerTrade> WEAPONSMITH_5_EMERALD_ENCHANTED_DIAMOND_SWORD = resourceKey("weaponsmith/5/emerald_enchanted_diamond_sword");
     public static final ResourceKey<VillagerTrade> TOOLSMITH_1_EMERALD_STONE_AXE = resourceKey("toolsmith/1/emerald_stone_axe");
@@ -299,6 +300,7 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> TOOLSMITH_3_EMERALD_IRON_SHOVEL = resourceKey("toolsmith/3/emerald_enchanted_iron_shovel");
     public static final ResourceKey<VillagerTrade> TOOLSMITH_3_EMERALD_IRON_PICKAXE = resourceKey("toolsmith/3/emerald_enchanted_iron_pickaxe");
     public static final ResourceKey<VillagerTrade> TOOLSMITH_3_EMERALD_DIAMOND_HOE = resourceKey("toolsmith/3/emerald_diamond_hoe");
+    public static final ResourceKey<VillagerTrade> TOOLSMITH_4_DIAMOND_EMERALD = resourceKey("toolsmith/4/diamond_emerald");
     public static final ResourceKey<VillagerTrade> TOOLSMITH_4_EMERALD_DIAMOND_AXE = resourceKey("toolsmith/4/emerald_enchanted_diamond_axe");
     public static final ResourceKey<VillagerTrade> TOOLSMITH_4_EMERALD_DIAMOND_SHOVEL = resourceKey("toolsmith/4/emerald_enchanted_diamond_shovel");
     public static final ResourceKey<VillagerTrade> TOOLSMITH_5_EMERALD_DIAMOND_PICKAXE = resourceKey("toolsmith/5/emerald_enchanted_diamond_pickaxe");
@@ -556,11 +558,11 @@ public class VillagerTrades {
                 Optional.empty(),
                 List.of(
                     new SetStewEffectFunction.Builder()
-                        .withEffect(MobEffects.NIGHT_VISION, new ConstantValue(100.0F))
-                        .withEffect(MobEffects.JUMP_BOOST, new ConstantValue(160.0F))
-                        .withEffect(MobEffects.WEAKNESS, new ConstantValue(140.0F))
-                        .withEffect(MobEffects.BLINDNESS, new ConstantValue(120.0F))
-                        .withEffect(MobEffects.POISON, new ConstantValue(280.0F))
+                        .withEffect(MobEffects.NIGHT_VISION, new ConstantValue(5.0F))
+                        .withEffect(MobEffects.JUMP_BOOST, new ConstantValue(8.0F))
+                        .withEffect(MobEffects.WEAKNESS, new ConstantValue(7.0F))
+                        .withEffect(MobEffects.BLINDNESS, new ConstantValue(6.0F))
+                        .withEffect(MobEffects.POISON, new ConstantValue(14.0F))
                         .withEffect(MobEffects.SATURATION, new ConstantValue(7.0F))
                         .build()
                 )
@@ -1045,7 +1047,7 @@ public class VillagerTrades {
         register(
             context,
             CLERIC_4_EMERALD_ENDER_PEARL,
-            new VillagerTrade(new TradeCost(Items.EMERALD, 5), new ItemStack(Items.GLOWSTONE), 12, 15, 0.05F, Optional.empty(), List.of())
+            new VillagerTrade(new TradeCost(Items.EMERALD, 5), new ItemStack(Items.ENDER_PEARL), 12, 15, 0.05F, Optional.empty(), List.of())
         );
         register(
             context,
@@ -1071,11 +1073,6 @@ public class VillagerTrades {
             context,
             COMMON_SMITH_2_EMERALD_BELL,
             new VillagerTrade(new TradeCost(Items.EMERALD, 36), new ItemStack(Items.BELL), 12, 5, 0.2F, Optional.empty(), List.of())
-        );
-        register(
-            context,
-            COMMON_SMITH_4_DIAMOND_EMERALD,
-            new VillagerTrade(new TradeCost(Items.DIAMOND, 1), new ItemStack(Items.EMERALD), 12, 20, 0.05F, Optional.empty(), List.of())
         );
         register(
             context,
@@ -1126,6 +1123,11 @@ public class VillagerTrades {
             context,
             ARMORER_3_EMERALD_SHIELD,
             new VillagerTrade(new TradeCost(Items.EMERALD, 5), new ItemStack(Items.SHIELD), 12, 10, 0.2F, Optional.empty(), List.of())
+        );
+        register(
+            context,
+            ARMORER_3_DIAMOND_EMERALD,
+            new VillagerTrade(new TradeCost(Items.DIAMOND, 1), new ItemStack(Items.EMERALD), 12, 20, 0.05F, Optional.empty(), List.of())
         );
         register(
             context,
@@ -1214,6 +1216,11 @@ public class VillagerTrades {
                 Optional.empty(),
                 enchantedItem(items, enchantmentsForTradedEquipment, Items.DIAMOND_AXE)
             )
+        );
+        register(
+            context,
+            WEAPONSMITH_4_DIAMOND_EMERALD,
+            new VillagerTrade(new TradeCost(Items.DIAMOND, 1), new ItemStack(Items.EMERALD), 12, 20, 0.05F, Optional.empty(), List.of())
         );
         register(
             context,
@@ -1322,6 +1329,11 @@ public class VillagerTrades {
                 Optional.empty(),
                 enchantedItem(items, enchantmentsForTradedEquipment, Items.DIAMOND_SHOVEL)
             )
+        );
+        register(
+            context,
+            TOOLSMITH_4_DIAMOND_EMERALD,
+            new VillagerTrade(new TradeCost(Items.DIAMOND, 1), new ItemStack(Items.EMERALD), 12, 20, 0.05F, Optional.empty(), List.of())
         );
         register(
             context,

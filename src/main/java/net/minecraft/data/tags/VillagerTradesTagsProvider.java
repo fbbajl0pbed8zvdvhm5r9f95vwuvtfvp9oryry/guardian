@@ -117,11 +117,6 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.SHEPHERD_3_EMERALD_PINK_BED,
                 VillagerTrades.SHEPHERD_3_EMERALD_GRAY_BED,
                 VillagerTrades.SHEPHERD_3_EMERALD_LIGHT_GRAY_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_YELLOW_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_LIME_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_PINK_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_GRAY_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_LIGHT_GRAY_BED,
                 VillagerTrades.SHEPHERD_3_EMERALD_CYAN_BED,
                 VillagerTrades.SHEPHERD_3_EMERALD_PURPLE_BED,
                 VillagerTrades.SHEPHERD_3_EMERALD_BROWN_BED,
@@ -238,7 +233,7 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
         this.tag(VillagerTradeTags.COMMON_SMITH_LEVEL_1).add(VillagerTrades.COMMON_SMITH_1_COAL_EMERALD);
         this.tag(VillagerTradeTags.COMMON_SMITH_LEVEL_2).add(VillagerTrades.COMMON_SMITH_2_IRON_INGOT_EMERALD, VillagerTrades.COMMON_SMITH_2_EMERALD_BELL);
         this.tag(VillagerTradeTags.COMMON_SMITH_LEVEL_3);
-        this.tag(VillagerTradeTags.COMMON_SMITH_LEVEL_4).add(VillagerTrades.COMMON_SMITH_4_DIAMOND_EMERALD);
+        this.tag(VillagerTradeTags.COMMON_SMITH_LEVEL_4);
         this.tag(VillagerTradeTags.COMMON_SMITH_LEVEL_5);
         this.tag(VillagerTradeTags.ARMORER_LEVEL_1)
             .addTag(VillagerTradeTags.COMMON_SMITH_LEVEL_1)
@@ -257,7 +252,8 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.ARMORER_3_LAVA_BUCKET_EMERALD,
                 VillagerTrades.ARMORER_3_EMERALD_CHAINMAIL_HELMET,
                 VillagerTrades.ARMORER_3_EMERALD_CHAINMAIL_CHESTPLATE,
-                VillagerTrades.ARMORER_3_EMERALD_SHIELD
+                VillagerTrades.ARMORER_3_EMERALD_SHIELD,
+                VillagerTrades.ARMORER_3_DIAMOND_EMERALD
             );
         this.tag(VillagerTradeTags.ARMORER_LEVEL_4)
             .addTag(VillagerTradeTags.COMMON_SMITH_LEVEL_4)
@@ -272,7 +268,7 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
         this.tag(VillagerTradeTags.WEAPONSMITH_LEVEL_3).addTag(VillagerTradeTags.COMMON_SMITH_LEVEL_3).add(VillagerTrades.WEAPONSMITH_3_FLINT_EMERALD);
         this.tag(VillagerTradeTags.WEAPONSMITH_LEVEL_4)
             .addTag(VillagerTradeTags.COMMON_SMITH_LEVEL_4)
-            .add(VillagerTrades.WEAPONSMITH_4_EMERALD_ENCHANTED_DIAMOND_AXE);
+            .add(VillagerTrades.WEAPONSMITH_4_EMERALD_ENCHANTED_DIAMOND_AXE, VillagerTrades.WEAPONSMITH_4_DIAMOND_EMERALD);
         this.tag(VillagerTradeTags.WEAPONSMITH_LEVEL_5)
             .addTag(VillagerTradeTags.COMMON_SMITH_LEVEL_5)
             .add(VillagerTrades.WEAPONSMITH_5_EMERALD_ENCHANTED_DIAMOND_SWORD);
@@ -296,7 +292,7 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
             );
         this.tag(VillagerTradeTags.TOOLSMITH_LEVEL_4)
             .addTag(VillagerTradeTags.COMMON_SMITH_LEVEL_4)
-            .add(VillagerTrades.TOOLSMITH_4_EMERALD_DIAMOND_AXE, VillagerTrades.TOOLSMITH_4_EMERALD_DIAMOND_SHOVEL);
+            .add(VillagerTrades.TOOLSMITH_4_EMERALD_DIAMOND_AXE, VillagerTrades.TOOLSMITH_4_EMERALD_DIAMOND_SHOVEL, VillagerTrades.TOOLSMITH_4_DIAMOND_EMERALD);
         this.tag(VillagerTradeTags.TOOLSMITH_LEVEL_5).addTag(VillagerTradeTags.COMMON_SMITH_LEVEL_5).add(VillagerTrades.TOOLSMITH_5_EMERALD_DIAMOND_PICKAXE);
         this.tag(VillagerTradeTags.BUTCHER_LEVEL_1)
             .add(
@@ -352,7 +348,29 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.MASON_4_EMERALD_BLACK_TERRACOTTA,
                 VillagerTrades.MASON_4_EMERALD_RED_TERRACOTTA,
                 VillagerTrades.MASON_4_EMERALD_PINK_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_MAGENTA_TERRACOTTA
+                VillagerTrades.MASON_4_EMERALD_MAGENTA_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_LIME_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_GREEN_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_CYAN_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_PURPLE_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_YELLOW_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_BROWN_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_ORANGE_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_WHITE_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_BLUE_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_LIGHT_BLUE_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_GRAY_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_LIGHT_GRAY_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_BLACK_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_RED_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_PINK_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_MAGENTA_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_LIME_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_GREEN_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_CYAN_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_PURPLE_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_YELLOW_GLAZED_TERRACOTTA,
+                VillagerTrades.MASON_4_EMERALD_BROWN_GLAZED_TERRACOTTA
             );
         this.tag(VillagerTradeTags.MASON_LEVEL_5).add(VillagerTrades.MASON_5_EMERALD_QUARTZ_PILLAR, VillagerTrades.MASON_5_EMERALD_QUARTZ_BLOCK);
         this.tag(VillagerTradeTags.WANDERING_TRADER_BUYING)

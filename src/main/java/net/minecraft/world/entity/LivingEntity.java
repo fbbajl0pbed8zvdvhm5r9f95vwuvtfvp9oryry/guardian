@@ -194,6 +194,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public static final float EXTRA_RENDER_CULLING_SIZE_WITH_BIG_HAT = 0.5F;
     public static final float DEFAULT_BABY_SCALE = 0.5F;
     private static final float WATER_FLOAT_IMPULSE = 0.04F;
+    private static final int CURRENT_IMPULSE_CONTEXT_RESET_GRACE_TIME_TICKS = 40;
+    private static final int DEFAULT_CURRENT_IMPULSE_CONTEXT_RESET_GRACE_TIME = 0;
+    private int currentImpulseContextResetGraceTime = 0;
     public static final Predicate<LivingEntity> PLAYER_NOT_WEARING_DISGUISE_ITEM = livingEntity -> {
         if (livingEntity instanceof Player player) {
             ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -267,6 +270,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     );
     protected final EntityEquipment equipment;
     private Waypoint.Icon locatorBarIcon = new Waypoint.Icon();
+    public @Nullable Vec3 currentImpulseImpactPos;
+    public @Nullable Entity currentExplosionCause;
 
     protected LivingEntity(final EntityType<? extends LivingEntity> type, final Level level) {
         super(type, level);
@@ -731,6 +736,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         output.putInt("HurtByTimestamp", this.lastHurtByMobTimestamp);
         output.putShort("DeathTime", (short)this.deathTime);
         output.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
+        output.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
+        output.storeNullable("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
         output.store("attributes", AttributeInstance.Packed.LIST_CODEC, this.getAttributes().pack());
         if (!this.activeEffects.isEmpty()) {
             output.store("active_effects", MobEffectInstance.CODEC.listOf(), List.copyOf(this.activeEffects.values()));
@@ -819,6 +826,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.lastHurtByMobTimestamp = input.getIntOr("ticks_since_last_hurt_by_mob", 0) + this.tickCount;
         this.equipment.setAll(input.read("equipment", EntityEquipment.CODEC).orElseGet(EntityEquipment::new));
         this.locatorBarIcon = input.read("locator_bar_icon", Waypoint.Icon.CODEC).orElseGet(Waypoint.Icon::new);
+        this.currentImpulseContextResetGraceTime = input.getIntOr("current_impulse_context_reset_grace_time", 0);
+        this.currentImpulseImpactPos = input.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
     }
 
     @Override
@@ -1758,9 +1767,23 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
     @Override
     public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
-        boolean damaged = super.causeFallDamage(fallDistance, damageModifier, damageSource);
-        int dmg = this.calculateFallDamage(fallDistance, damageModifier);
+        double effectiveFallDistance;
+        if (this.isIgnoringFallDamageFromCurrentImpulse()) {
+            effectiveFallDistance = Math.min(fallDistance, this.currentImpulseImpactPos.y - this.getY());
+            boolean hasLandedAboveCurrentImpulseImpactPosY = effectiveFallDistance <= 0.0;
+            if (hasLandedAboveCurrentImpulseImpactPosY) {
+                this.resetCurrentImpulseContext();
+            } else {
+                this.tryResetCurrentImpulseContext();
+            }
+        } else {
+            effectiveFallDistance = fallDistance;
+        }
+
+        boolean damaged = super.causeFallDamage(effectiveFallDistance, damageModifier, damageSource);
+        int dmg = this.calculateFallDamage(effectiveFallDistance, damageModifier);
         if (dmg > 0) {
+            this.resetCurrentImpulseContext();
             this.playSound(this.getFallDamageSound(dmg), 1.0F, 1.0F);
             this.playBlockFallSound();
             this.hurt(damageSource, dmg);
@@ -1768,6 +1791,39 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         } else {
             return damaged;
         }
+    }
+
+    public void setIgnoreFallDamageFromCurrentImpulse(final boolean ignoreFallDamage, final Vec3 newImpulseImpactPos) {
+        if (ignoreFallDamage) {
+            this.applyPostImpulseGraceTime(40);
+            this.currentImpulseImpactPos = newImpulseImpactPos;
+        } else {
+            this.currentImpulseContextResetGraceTime = 0;
+        }
+    }
+
+    public void applyPostImpulseGraceTime(final int ticks) {
+        this.currentImpulseContextResetGraceTime = Math.max(this.currentImpulseContextResetGraceTime, ticks);
+    }
+
+    public boolean isIgnoringFallDamageFromCurrentImpulse() {
+        return this.currentImpulseImpactPos != null;
+    }
+
+    public void tryResetCurrentImpulseContext() {
+        if (this.currentImpulseContextResetGraceTime == 0) {
+            this.resetCurrentImpulseContext();
+        }
+    }
+
+    public boolean isInPostImpulseGraceTime() {
+        return this.currentImpulseContextResetGraceTime > 0;
+    }
+
+    public void resetCurrentImpulseContext() {
+        this.currentImpulseContextResetGraceTime = 0;
+        this.currentExplosionCause = null;
+        this.currentImpulseImpactPos = null;
     }
 
     protected int calculateFallDamage(final double fallDistance, final float damageModifier) {
@@ -2754,6 +2810,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
         this.refreshDirtyAttributes();
         this.elytraAnimationState.tick();
+        if (this.currentImpulseContextResetGraceTime > 0) {
+            this.currentImpulseContextResetGraceTime--;
+        }
     }
 
     public boolean wasRecentlyStabbed(final Entity target, final int allowedTime) {

@@ -94,7 +94,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
 
     @Override
     public void markChunkDone(final ChunkPos pos) {
-        long index = pos.toLong();
+        long index = pos.pack();
 
         for (String legacyKey : this.legacyKeys) {
             StructureFeatureIndexSavedData savedData = this.indexMap.get(legacyKey);
@@ -129,7 +129,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
     private CompoundTag updateFromLegacy(CompoundTag tag) {
         CompoundTag levelTag = tag.getCompoundOrEmpty("Level");
         ChunkPos pos = new ChunkPos(levelTag.getIntOr("xPos", 0), levelTag.getIntOr("zPos", 0));
-        if (this.isUnhandledStructureStart(pos.x, pos.z)) {
+        if (this.isUnhandledStructureStart(pos.x(), pos.z())) {
             tag = this.updateStructureStart(tag, pos);
         }
 
@@ -142,10 +142,10 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
                 int lookupRange = 8;
                 LongList references = new LongArrayList();
 
-                for (int sourceX = pos.x - 8; sourceX <= pos.x + 8; sourceX++) {
-                    for (int sourceZ = pos.z - 8; sourceZ <= pos.z + 8; sourceZ++) {
+                for (int sourceX = pos.x() - 8; sourceX <= pos.x() + 8; sourceX++) {
+                    for (int sourceZ = pos.z() - 8; sourceZ <= pos.z() + 8; sourceZ++) {
                         if (this.hasLegacyStart(sourceX, sourceZ, key)) {
-                            references.add(ChunkPos.asLong(sourceX, sourceZ));
+                            references.add(ChunkPos.pack(sourceX, sourceZ));
                         }
                     }
                 }
@@ -163,7 +163,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
     private boolean hasLegacyStart(final int x, final int z, final String feature) {
         return !this.hasLegacyData
             ? false
-            : this.dataMap.get(feature) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(feature)).hasStartIndex(ChunkPos.asLong(x, z));
+            : this.dataMap.get(feature) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(feature)).hasStartIndex(ChunkPos.pack(x, z));
     }
 
     private boolean isUnhandledStructureStart(final int x, final int z) {
@@ -172,7 +172,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
         }
 
         for (String key : this.currentKeys) {
-            if (this.dataMap.get(key) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(key)).hasUnhandledIndex(ChunkPos.asLong(x, z))) {
+            if (this.dataMap.get(key) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(key)).hasUnhandledIndex(ChunkPos.pack(x, z))) {
                 return true;
             }
         }
@@ -188,7 +188,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
         for (String key : this.currentKeys) {
             Long2ObjectMap<CompoundTag> tagMap = this.dataMap.get(key);
             if (tagMap != null) {
-                long longPos = pos.toLong();
+                long longPos = pos.pack();
                 if (this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(key)).hasUnhandledIndex(longPos)) {
                     CompoundTag featureTag = tagMap.get(longPos);
                     if (featureTag != null) {
@@ -222,7 +222,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
                 legacyData.forEach(
                     (tagKey, tag) -> {
                         if (tag instanceof CompoundTag compoundTag) {
-                            long longPos = ChunkPos.asLong(compoundTag.getIntOr("ChunkX", 0), compoundTag.getIntOr("ChunkZ", 0));
+                            long longPos = ChunkPos.pack(compoundTag.getIntOr("ChunkX", 0), compoundTag.getIntOr("ChunkZ", 0));
                             ListTag childList = compoundTag.getListOrEmpty("Children");
                             if (!childList.isEmpty()) {
                                 Optional<String> startId = childList.getCompound(0).flatMap(t -> t.getString("id"));
@@ -241,7 +241,7 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
                     this.indexMap.put(legacyKey, indexSaveData);
                     legacyData.forEach((key, tag) -> {
                         if (tag instanceof CompoundTag entryTag) {
-                            indexSaveData.addIndex(ChunkPos.asLong(entryTag.getIntOr("ChunkX", 0), entryTag.getIntOr("ChunkZ", 0)));
+                            indexSaveData.addIndex(ChunkPos.pack(entryTag.getIntOr("ChunkX", 0), entryTag.getIntOr("ChunkZ", 0)));
                         }
                     });
                 } else {

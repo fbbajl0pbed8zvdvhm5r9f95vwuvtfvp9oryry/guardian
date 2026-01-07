@@ -73,7 +73,7 @@ public class GameTestInfo {
 
             this.placedStructure = true;
             test.encaseStructure();
-            BoundingBox boundingBox = test.getStructureBoundingBox();
+            BoundingBox boundingBox = test.getTestBoundingBox();
             this.level.getBlockTicks().clearArea(boundingBox);
             this.level.clearBlockEvents(boundingBox);
             this.listeners.forEach(listener -> listener.testStructureLoaded(this));

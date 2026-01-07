@@ -6,6 +6,8 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.AdultAndBabyModelPair;
+import net.minecraft.client.model.animal.chicken.AdultChickenModel;
+import net.minecraft.client.model.animal.chicken.BabyChickenModel;
 import net.minecraft.client.model.animal.chicken.ChickenModel;
 import net.minecraft.client.model.animal.chicken.ColdChickenModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -23,7 +25,7 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
     private final Map<ChickenVariant.ModelType, AdultAndBabyModelPair<ChickenModel>> models;
 
     public ChickenRenderer(final EntityRendererProvider.Context context) {
-        super(context, new ChickenModel(context.bakeLayer(ModelLayers.CHICKEN)), 0.3F);
+        super(context, new AdultChickenModel(context.bakeLayer(ModelLayers.CHICKEN)), 0.3F);
         this.models = bakeModels(context);
     }
 
@@ -32,11 +34,11 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
             Map.of(
                 ChickenVariant.ModelType.NORMAL,
                 new AdultAndBabyModelPair<>(
-                    new ChickenModel(context.bakeLayer(ModelLayers.CHICKEN)), new ChickenModel(context.bakeLayer(ModelLayers.CHICKEN_BABY))
+                    new AdultChickenModel(context.bakeLayer(ModelLayers.CHICKEN)), new BabyChickenModel(context.bakeLayer(ModelLayers.CHICKEN_BABY))
                 ),
                 ChickenVariant.ModelType.COLD,
                 new AdultAndBabyModelPair<>(
-                    new ColdChickenModel(context.bakeLayer(ModelLayers.COLD_CHICKEN)), new ColdChickenModel(context.bakeLayer(ModelLayers.COLD_CHICKEN_BABY))
+                    new ColdChickenModel(context.bakeLayer(ModelLayers.COLD_CHICKEN)), new BabyChickenModel(context.bakeLayer(ModelLayers.CHICKEN_BABY))
                 )
             )
         );
@@ -50,7 +52,9 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
     }
 
     public Identifier getTextureLocation(final ChickenRenderState state) {
-        return state.variant == null ? MissingTextureAtlasSprite.getLocation() : state.variant.modelAndTexture().asset().texturePath();
+        return state.variant == null
+            ? MissingTextureAtlasSprite.getLocation()
+            : (state.isBaby ? state.variant.babyTexture().texturePath() : state.variant.modelAndTexture().asset().texturePath());
     }
 
     public ChickenRenderState createRenderState() {

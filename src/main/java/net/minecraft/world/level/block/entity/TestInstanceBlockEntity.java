@@ -85,8 +85,16 @@ public class TestInstanceBlockEntity extends BlockEntity implements BoundingBoxR
         return BoundingBox.fromCorners(corner1, corner2);
     }
 
+    public BoundingBox getTestBoundingBox() {
+        return this.getStructureBoundingBox().inflatedBy(this.getPadding());
+    }
+
     public AABB getStructureBounds() {
         return AABB.of(this.getStructureBoundingBox());
+    }
+
+    public AABB getTestBounds() {
+        return this.getStructureBounds().inflate(this.getPadding());
     }
 
     private static Optional<StructureTemplate> getStructureTemplate(final ServerLevel level, final ResourceKey<GameTestInstance> testKey) {
@@ -171,7 +179,8 @@ public class TestInstanceBlockEntity extends BlockEntity implements BoundingBoxR
     }
 
     public BlockPos getStructurePos() {
-        return getStructurePos(this.getBlockPos());
+        int padding = this.getPadding();
+        return getStructurePos(this.getBlockPos().offset(padding, padding, padding));
     }
 
     public static BlockPos getStructurePos(final BlockPos blockPos) {
@@ -180,7 +189,8 @@ public class TestInstanceBlockEntity extends BlockEntity implements BoundingBoxR
 
     @Override
     public BoundingBoxRenderable.RenderableBox getRenderableBox() {
-        return new BoundingBoxRenderable.RenderableBox(new BlockPos(STRUCTURE_OFFSET), this.getTransformedSize());
+        int padding = this.getPadding();
+        return new BoundingBoxRenderable.RenderableBox(new BlockPos(STRUCTURE_OFFSET).offset(padding, padding, padding), this.getTransformedSize());
     }
 
     @Override
@@ -313,18 +323,23 @@ public class TestInstanceBlockEntity extends BlockEntity implements BoundingBoxR
             .setKnownShape(true);
         BlockPos pos = this.getStartCorner();
         this.forceLoadChunks();
-        StructureUtils.clearSpaceForStructure(this.getStructureBoundingBox(), level);
+        int padding = this.getPadding();
+        StructureUtils.clearSpaceForStructure(this.getTestBoundingBox(), level);
         this.removeEntities();
         template.placeInWorld(level, pos, pos, placeSettings, level.getRandom(), 818);
     }
 
+    private int getPadding() {
+        return this.getTestHolder().map(r -> r.value().padding()).orElse(0);
+    }
+
     private void removeEntities() {
-        this.level.getEntities(null, this.getStructureBounds()).stream().filter(entity -> !(entity instanceof Player)).forEach(Entity::discard);
+        this.level.getEntities(null, this.getTestBounds()).stream().filter(entity -> !(entity instanceof Player)).forEach(Entity::discard);
     }
 
     private void forceLoadChunks() {
         if (this.level instanceof ServerLevel serverLevel) {
-            this.getStructureBoundingBox().intersectingChunks().forEach(pos -> serverLevel.setChunkForced(pos.x, pos.z, true));
+            this.getStructureBoundingBox().intersectingChunks().forEach(pos -> serverLevel.setChunkForced(pos.x(), pos.z(), true));
         }
     }
 

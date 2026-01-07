@@ -92,7 +92,7 @@ public class GameTestRunner {
                 GameTestBatch lastBatch = this.batches.get(batchIndex - 1);
                 lastBatch.gameTestInfos().forEach(gameTestInfo -> {
                     TestInstanceBlockEntity testInstanceBlockEntity = gameTestInfo.getTestInstanceBlockEntity();
-                    StructureUtils.clearSpaceForStructure(testInstanceBlockEntity.getStructureBoundingBox(), this.level);
+                    StructureUtils.clearSpaceForStructure(testInstanceBlockEntity.getTestBoundingBox(), this.level);
                     this.level.destroyBlock(testInstanceBlockEntity.getBlockPos(), false);
                 });
             }

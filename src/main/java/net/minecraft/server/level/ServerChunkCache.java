@@ -151,7 +151,7 @@ public class ServerChunkCache extends ChunkSource {
 
         ProfilerFiller profiler = Profiler.get();
         profiler.incrementCounter("getChunk");
-        long pos = ChunkPos.asLong(x, z);
+        long pos = ChunkPos.pack(x, z);
 
         for (int i = 0; i < 4; i++) {
             if (pos == this.lastChunkPos[i] && targetStatus == this.lastChunkStatus[i]) {
@@ -182,7 +182,7 @@ public class ServerChunkCache extends ChunkSource {
         }
 
         Profiler.get().incrementCounter("getChunkNow");
-        long pos = ChunkPos.asLong(x, z);
+        long pos = ChunkPos.pack(x, z);
 
         for (int i = 0; i < 4; i++) {
             if (pos == this.lastChunkPos[i] && this.lastChunkStatus[i] == ChunkStatus.FULL) {
@@ -233,7 +233,7 @@ public class ServerChunkCache extends ChunkSource {
         final int x, final int z, final ChunkStatus targetStatus, final boolean loadOrGenerate
     ) {
         ChunkPos pos = new ChunkPos(x, z);
-        long key = pos.toLong();
+        long key = pos.pack();
         int targetTicketLevel = ChunkLevel.byStatus(targetStatus);
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(key);
         if (loadOrGenerate) {
@@ -261,14 +261,14 @@ public class ServerChunkCache extends ChunkSource {
 
     @Override
     public boolean hasChunk(final int x, final int z) {
-        ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(new ChunkPos(x, z).toLong());
+        ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(new ChunkPos(x, z).pack());
         int targetTicketLevel = ChunkLevel.byStatus(ChunkStatus.FULL);
         return !this.chunkAbsent(chunkHolder, targetTicketLevel);
     }
 
     @Override
     public @Nullable LightChunk getChunkForLighting(final int x, final int z) {
-        long key = ChunkPos.asLong(x, z);
+        long key = ChunkPos.pack(x, z);
         ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(key);
         return chunkHolder == null ? null : chunkHolder.getChunkIfPresentUnchecked(ChunkStatus.INITIALIZE_LIGHT.getParent());
     }
@@ -416,7 +416,7 @@ public class ServerChunkCache extends ChunkSource {
     ) {
         ChunkPos chunkPos = chunk.getPos();
         chunk.incrementInhabitedTime(timeDiff);
-        if (this.distanceManager.inEntityTickingRange(chunkPos.toLong())) {
+        if (this.distanceManager.inEntityTickingRange(chunkPos.pack())) {
             this.level.tickThunder(chunk);
         }
 
@@ -464,7 +464,7 @@ public class ServerChunkCache extends ChunkSource {
     public void blockChanged(final BlockPos pos) {
         int xc = SectionPos.blockToSectionCoord(pos.getX());
         int zc = SectionPos.blockToSectionCoord(pos.getZ());
-        ChunkHolder chunk = this.getVisibleChunkIfPresent(ChunkPos.asLong(xc, zc));
+        ChunkHolder chunk = this.getVisibleChunkIfPresent(ChunkPos.pack(xc, zc));
         if (chunk != null && chunk.blockChanged(pos)) {
             this.chunkHoldersToBroadcast.add(chunk);
         }
@@ -473,7 +473,7 @@ public class ServerChunkCache extends ChunkSource {
     @Override
     public void onLightUpdate(final LightLayer layer, final SectionPos pos) {
         this.mainThreadProcessor.execute(() -> {
-            ChunkHolder chunk = this.getVisibleChunkIfPresent(pos.chunk().toLong());
+            ChunkHolder chunk = this.getVisibleChunkIfPresent(pos.chunk().pack());
             if (chunk != null && chunk.sectionLightChanged(layer, pos.y())) {
                 this.chunkHoldersToBroadcast.add(chunk);
             }
@@ -499,7 +499,7 @@ public class ServerChunkCache extends ChunkSource {
 
         this.addTicketWithRadius(type, pos, radius);
         this.runDistanceManagerUpdates();
-        ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(pos.toLong());
+        ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(pos.pack());
         Objects.requireNonNull(chunkHolder, "No chunk was scheduled for loading");
         return this.chunkMap.getChunkRangeFuture(chunkHolder, radius, distance -> ChunkStatus.FULL);
     }

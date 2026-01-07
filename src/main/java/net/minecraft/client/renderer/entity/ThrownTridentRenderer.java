@@ -18,7 +18,7 @@ import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 
 @Environment(EnvType.CLIENT)
 public class ThrownTridentRenderer extends EntityRenderer<ThrownTrident, ThrownTridentRenderState> {
-    public static final Identifier TRIDENT_LOCATION = Identifier.withDefaultNamespace("textures/entity/trident.png");
+    public static final Identifier TRIDENT_LOCATION = Identifier.withDefaultNamespace("textures/entity/trident/trident.png");
     private final TridentModel model;
 
     public ThrownTridentRenderer(final EntityRendererProvider.Context context) {

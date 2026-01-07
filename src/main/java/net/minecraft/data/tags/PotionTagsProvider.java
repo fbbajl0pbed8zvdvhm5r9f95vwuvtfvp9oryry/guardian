@@ -17,9 +17,6 @@ public class PotionTagsProvider extends HolderTagProvider<Potion> {
     protected void addTags(final HolderLookup.Provider registries) {
         this.tag(PotionTags.TRADEABLE)
             .add(
-                Potions.THICK,
-                Potions.MUNDANE,
-                Potions.AWKWARD,
                 Potions.WIND_CHARGED,
                 Potions.OOZING,
                 Potions.INFESTED,

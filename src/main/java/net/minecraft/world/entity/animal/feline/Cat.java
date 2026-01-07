@@ -221,12 +221,14 @@ public class Cat extends TamableAnimal {
     protected @Nullable SoundEvent getAmbientSound() {
         if (this.isTame()) {
             if (this.isInLove()) {
-                return SoundEvents.CAT_PURR;
+                return this.isBaby() ? SoundEvents.CAT_PURR_BABY : SoundEvents.CAT_PURR;
+            } else if (this.random.nextInt(4) == 0) {
+                return this.isBaby() ? SoundEvents.CAT_PURREOW_BABY : SoundEvents.CAT_PURREOW;
             } else {
-                return this.random.nextInt(4) == 0 ? SoundEvents.CAT_PURREOW : SoundEvents.CAT_AMBIENT;
+                return this.isBaby() ? SoundEvents.CAT_AMBIENT_BABY : SoundEvents.CAT_AMBIENT;
             }
         } else {
-            return SoundEvents.CAT_STRAY_AMBIENT;
+            return this.isBaby() ? SoundEvents.CAT_STRAY_AMBIENT_BABY : SoundEvents.CAT_STRAY_AMBIENT;
         }
     }
 
@@ -236,17 +238,17 @@ public class Cat extends TamableAnimal {
     }
 
     public void hiss() {
-        this.makeSound(SoundEvents.CAT_HISS);
+        this.makeSound(this.isBaby() ? SoundEvents.CAT_HISS_BABY : SoundEvents.CAT_HISS);
     }
 
     @Override
     protected SoundEvent getHurtSound(final DamageSource source) {
-        return SoundEvents.CAT_HURT;
+        return this.isBaby() ? SoundEvents.CAT_HURT_BABY : SoundEvents.CAT_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CAT_DEATH;
+        return this.isBaby() ? SoundEvents.CAT_DEATH_BABY : SoundEvents.CAT_DEATH;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -255,14 +257,14 @@ public class Cat extends TamableAnimal {
 
     @Override
     protected void playEatingSound() {
-        this.playSound(SoundEvents.CAT_EAT, 1.0F, 1.0F);
+        this.playSound(this.isBaby() ? SoundEvents.CAT_EAT_BABY : SoundEvents.CAT_EAT, 1.0F, 1.0F);
     }
 
     @Override
     public void tick() {
         super.tick();
         if (this.temptGoal != null && this.temptGoal.isRunning() && !this.isTame() && this.tickCount % 100 == 0) {
-            this.playSound(SoundEvents.CAT_BEG_FOR_FOOD, 1.0F, 1.0F);
+            this.playSound(this.isBaby() ? SoundEvents.CAT_BEG_FOR_FOOD_BABY : SoundEvents.CAT_BEG_FOR_FOOD, 1.0F, 1.0F);
         }
 
         this.handleLieDown();
@@ -270,7 +272,9 @@ public class Cat extends TamableAnimal {
 
     private void handleLieDown() {
         if ((this.isLying() || this.isRelaxStateOne()) && this.tickCount % 5 == 0) {
-            this.playSound(SoundEvents.CAT_PURR, 0.6F + 0.4F * (this.random.nextFloat() - this.random.nextFloat()), 1.0F);
+            this.playSound(
+                this.isBaby() ? SoundEvents.CAT_PURR_BABY : SoundEvents.CAT_PURR, 0.6F + 0.4F * (this.random.nextFloat() - this.random.nextFloat()), 1.0F
+            );
         }
 
         this.updateLieDownAmount();

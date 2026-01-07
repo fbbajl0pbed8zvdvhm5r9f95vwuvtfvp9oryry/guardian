@@ -1260,6 +1260,15 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("  ~")
             .unlockedBy("has_string", this.has(Items.STRING))
             .save(this.output);
+        this.shaped(RecipeCategory.TOOLS, Items.NAME_TAG)
+            .define('X', ItemTags.METAL_NUGGETS)
+            .define('#', Items.PAPER)
+            .pattern(" X")
+            .pattern("# ")
+            .unlockedBy("has_metal_nugget", this.has(ItemTags.METAL_NUGGETS))
+            .unlockedBy("has_paper", this.has(Items.PAPER))
+            .unlockedBy("has_name_tag", this.has(Items.NAME_TAG))
+            .save(this.output);
         this.twoByTwoPacker(RecipeCategory.MISC, Items.LEATHER, Items.RABBIT_HIDE);
         this.shaped(RecipeCategory.COMBAT, Items.LEATHER_BOOTS)
             .define('X', Items.LEATHER)

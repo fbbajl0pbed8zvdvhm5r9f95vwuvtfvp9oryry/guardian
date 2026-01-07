@@ -370,7 +370,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public @Nullable String getEntityStatistics() {
         return this.level == null
             ? null
-            : "E: " + this.levelRenderState.entityRenderStates.size() + "/" + this.level.getEntityCount() + ", SD: " + this.level.getServerSimulationDistance();
+            : "E: "
+                + this.levelRenderState.lastEntityRenderStateCount
+                + "/"
+                + this.level.getEntityCount()
+                + ", SD: "
+                + this.level.getServerSimulationDistance();
     }
 
     private void cullTerrain(final Camera camera, final Frustum frustum, final boolean spectator) {
@@ -853,6 +858,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
             }
         }
+
+        output.lastEntityRenderStateCount = output.entityRenderStates.size();
     }
 
     private void submitEntities(final PoseStack poseStack, final LevelRenderState levelRenderState, final SubmitNodeCollector output) {

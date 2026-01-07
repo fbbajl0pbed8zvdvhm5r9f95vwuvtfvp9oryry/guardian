@@ -76,6 +76,10 @@ public abstract class GameTestInstance {
         return this.info.rotation();
     }
 
+    public int padding() {
+        return this.info.padding();
+    }
+
     protected TestData<Holder<TestEnvironmentDefinition<?>>> info() {
         return this.info;
     }

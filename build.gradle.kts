@@ -30,6 +30,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 }
 
 dependencies {
+    compileOnly("org.jetbrains:annotations:26.0.2")
     implementation("at.yawk.lz4:lz4-java:1.10.1")
     implementation("com.azure:azure-json:1.4.0")
     implementation("com.github.oshi:oshi-core:6.9.0")

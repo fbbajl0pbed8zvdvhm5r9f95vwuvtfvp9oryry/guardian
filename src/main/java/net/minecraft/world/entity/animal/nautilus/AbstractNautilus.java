@@ -528,5 +528,10 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     protected boolean isAggravated() {
         return this.getBrain().hasMemoryValue(MemoryModuleType.ANGRY_AT) || this.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET);
     }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.isTame();
+    }
 }
 

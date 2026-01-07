@@ -400,20 +400,20 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public ChunkPos readChunkPos() {
-        return new ChunkPos(this.readLong());
+        return ChunkPos.unpack(this.readLong());
     }
 
     public FriendlyByteBuf writeChunkPos(final ChunkPos pos) {
-        this.writeLong(pos.toLong());
+        this.writeLong(pos.pack());
         return this;
     }
 
     public static ChunkPos readChunkPos(final ByteBuf input) {
-        return new ChunkPos(input.readLong());
+        return ChunkPos.unpack(input.readLong());
     }
 
     public static void writeChunkPos(final ByteBuf output, final ChunkPos chunkPos) {
-        output.writeLong(chunkPos.toLong());
+        output.writeLong(chunkPos.pack());
     }
 
     public GlobalPos readGlobalPos() {

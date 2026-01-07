@@ -9,7 +9,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 @Environment(EnvType.CLIENT)
 public class TippableArrowRenderer extends ArrowRenderer<Arrow, TippableArrowRenderState> {
     public static final Identifier NORMAL_ARROW_LOCATION = Identifier.withDefaultNamespace("textures/entity/projectiles/arrow.png");
-    public static final Identifier TIPPED_ARROW_LOCATION = Identifier.withDefaultNamespace("textures/entity/projectiles/tipped_arrow.png");
+    public static final Identifier TIPPED_ARROW_LOCATION = Identifier.withDefaultNamespace("textures/entity/projectiles/arrow_tipped.png");
 
     public TippableArrowRenderer(final EntityRendererProvider.Context context) {
         super(context);

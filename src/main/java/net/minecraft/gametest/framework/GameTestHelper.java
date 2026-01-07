@@ -1023,6 +1023,10 @@ public class GameTestHelper {
         return this.testInfo.getStructureBounds();
     }
 
+    public AABB getBoundsWithPadding() {
+        return this.getBounds().inflate(this.testInfo.getTest().padding());
+    }
+
     public AABB getRelativeBounds() {
         AABB absolute = this.testInfo.getStructureBounds();
         Rotation rotation = this.testInfo.getRotation();
@@ -1052,7 +1056,7 @@ public class GameTestHelper {
     }
 
     public void setBiome(final ResourceKey<Biome> biome) {
-        AABB bounds = this.getBounds();
+        AABB bounds = this.getBoundsWithPadding();
         BlockPos low = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
         BlockPos high = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
         Either<Integer, CommandSyntaxException> result = FillBiomeCommand.fill(

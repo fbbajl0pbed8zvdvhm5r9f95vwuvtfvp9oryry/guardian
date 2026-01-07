@@ -177,7 +177,7 @@ public class SpearAnimations {
             float raiseProgressStart = SpearAnimations.progress(raiseProgress, 0.0F, 0.5F);
             float raiseProgressMiddle = SpearAnimations.progress(raiseProgress, 0.5F, 0.8F);
             float raiseProgressEnd = SpearAnimations.progress(raiseProgress, 0.8F, 1.0F);
-            float swayProgress = SpearAnimations.progress(time, startSwayingTick, startLoweringTick);
+            float swayProgress = SpearAnimations.progress(time, startSwayingTick, finishSwayingTick);
             float lowerProgress = Ease.outCubic(Ease.inOutElastic(SpearAnimations.progress(time - 20.0F, startLoweringTick, finishLoweringTick)));
             float raiseBackProgress = SpearAnimations.progress(time, finishRaisingBackTick - 5, finishRaisingBackTick);
             float swayIntensity = 2.0F * Ease.outCirc(swayProgress) - 2.0F * Ease.inCirc(raiseBackProgress);

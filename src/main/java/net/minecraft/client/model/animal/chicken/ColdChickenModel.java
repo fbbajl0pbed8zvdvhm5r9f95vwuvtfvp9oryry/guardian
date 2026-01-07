@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 
 @Environment(EnvType.CLIENT)
-public class ColdChickenModel extends ChickenModel {
+public class ColdChickenModel extends AdultChickenModel {
     public ColdChickenModel(final ModelPart root) {
         super(root);
     }

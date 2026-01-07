@@ -1309,9 +1309,8 @@ public class ServerPlayer extends Player {
     @Override
     public void onExplosionHit(final @Nullable Entity explosionCausedBy) {
         super.onExplosionHit(explosionCausedBy);
-        this.currentImpulseImpactPos = this.position();
         this.currentExplosionCause = explosionCausedBy;
-        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.is(EntityType.WIND_CHARGE));
+        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.is(EntityType.WIND_CHARGE), this.position());
     }
 
     @Override

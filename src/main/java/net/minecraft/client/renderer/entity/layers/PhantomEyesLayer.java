@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class PhantomEyesLayer extends EyesLayer<PhantomRenderState, PhantomModel> {
-    private static final RenderType PHANTOM_EYES = RenderTypes.eyes(Identifier.withDefaultNamespace("textures/entity/phantom_eyes.png"));
+    private static final RenderType PHANTOM_EYES = RenderTypes.eyes(Identifier.withDefaultNamespace("textures/entity/phantom/phantom_eyes.png"));
 
     public PhantomEyesLayer(final RenderLayerParent<PhantomRenderState, PhantomModel> renderer) {
         super(renderer);
