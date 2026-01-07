@@ -502,6 +502,7 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         this.tag(ItemTags.MAP_INVISIBILITY_EQUIPMENT).add(Items.CARVED_PUMPKIN);
         this.tag(ItemTags.GAZE_DISGUISE_EQUIPMENT).add(Items.CARVED_PUMPKIN);
         this.tag(ItemTags.SHEARABLE_FROM_COPPER_GOLEM).add(Items.POPPY);
+        this.tag(ItemTags.METAL_NUGGETS).add(Items.COPPER_NUGGET, Items.IRON_NUGGET, Items.GOLD_NUGGET);
     }
 
     private static class BlockToItemConverter implements TagAppender<Block, Block> {

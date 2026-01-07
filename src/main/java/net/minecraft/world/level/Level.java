@@ -563,7 +563,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public boolean shouldTickBlocksAt(final BlockPos pos) {
-        return this.shouldTickBlocksAt(ChunkPos.asLong(pos));
+        return this.shouldTickBlocksAt(ChunkPos.pack(pos));
     }
 
     public void explode(

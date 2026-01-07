@@ -4,6 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.animal.cow.BabyCowModel;
 import net.minecraft.client.model.animal.cow.CowModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.MushroomCowMushroomLayer;
@@ -14,18 +15,33 @@ import net.minecraft.world.entity.animal.cow.MushroomCow;
 
 @Environment(EnvType.CLIENT)
 public class MushroomCowRenderer extends AgeableMobRenderer<MushroomCow, MushroomCowRenderState, CowModel> {
-    private static final Map<MushroomCow.Variant, Identifier> TEXTURES = Util.make(Maps.newHashMap(), map -> {
-        map.put(MushroomCow.Variant.BROWN, Identifier.withDefaultNamespace("textures/entity/cow/brown_mooshroom.png"));
-        map.put(MushroomCow.Variant.RED, Identifier.withDefaultNamespace("textures/entity/cow/red_mooshroom.png"));
-    });
+    private static final Map<MushroomCow.Variant, MushroomCowRenderer.MushroomCowTexture> TEXTURES = Util.make(
+        Maps.newHashMap(),
+        map -> {
+            map.put(
+                MushroomCow.Variant.BROWN,
+                new MushroomCowRenderer.MushroomCowTexture(
+                    Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_brown.png"),
+                    Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_brown_baby.png")
+                )
+            );
+            map.put(
+                MushroomCow.Variant.RED,
+                new MushroomCowRenderer.MushroomCowTexture(
+                    Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_red.png"),
+                    Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_red_baby.png")
+                )
+            );
+        }
+    );
 
     public MushroomCowRenderer(final EntityRendererProvider.Context context) {
-        super(context, new CowModel(context.bakeLayer(ModelLayers.MOOSHROOM)), new CowModel(context.bakeLayer(ModelLayers.MOOSHROOM_BABY)), 0.7F);
+        super(context, new CowModel(context.bakeLayer(ModelLayers.MOOSHROOM)), new BabyCowModel(context.bakeLayer(ModelLayers.MOOSHROOM_BABY)), 0.7F);
         this.addLayer(new MushroomCowMushroomLayer(this, context.getBlockRenderDispatcher()));
     }
 
     public Identifier getTextureLocation(final MushroomCowRenderState state) {
-        return TEXTURES.get(state.variant);
+        return state.isBaby ? TEXTURES.get(state.variant).baby : TEXTURES.get(state.variant).adult;
     }
 
     public MushroomCowRenderState createRenderState() {
@@ -35,6 +51,10 @@ public class MushroomCowRenderer extends AgeableMobRenderer<MushroomCow, Mushroo
     public void extractRenderState(final MushroomCow entity, final MushroomCowRenderState state, final float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.variant = entity.getVariant();
+    }
+
+    @Environment(EnvType.CLIENT)
+    private record MushroomCowTexture(Identifier adult, Identifier baby) {
     }
 }
 

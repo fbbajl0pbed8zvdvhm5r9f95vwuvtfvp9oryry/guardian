@@ -347,15 +347,15 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             public void moveTo(final ResourceKey<Level> dimension, final ChunkPos centerChunk) {
                 ServerLevel level = MinecraftServer.this.getLevel(dimension);
                 this.chunkMap = level != null ? level.getChunkSource().chunkMap : null;
-                this.centerChunkX = centerChunk.x;
-                this.centerChunkZ = centerChunk.z;
+                this.centerChunkX = centerChunk.x();
+                this.centerChunkZ = centerChunk.z();
             }
 
             @Override
             public @Nullable ChunkStatus get(final int x, final int z) {
                 return this.chunkMap == null
                     ? null
-                    : this.chunkMap.getLatestStatus(ChunkPos.asLong(x + this.centerChunkX - radius, z + this.centerChunkZ - radius));
+                    : this.chunkMap.getLatestStatus(ChunkPos.pack(x + this.centerChunkX - radius, z + this.centerChunkZ - radius));
             }
 
             @Override
@@ -431,7 +431,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         }
 
         GlobalPos focusPos = this.selectLevelLoadFocusPos();
-        this.levelLoadListener.updateFocus(focusPos.dimension(), new ChunkPos(focusPos.pos()));
+        this.levelLoadListener.updateFocus(focusPos.dimension(), ChunkPos.containing(focusPos.pos()));
         if (this.worldData.getCustomBossEvents() != null) {
             this.getCustomBossEvents().load(this.worldData.getCustomBossEvents(), this.registryAccess());
         }
@@ -510,7 +510,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), BlockPos.ZERO.above(80), 0.0F, 0.0F));
         } else {
             ServerChunkCache chunkSource = level.getChunkSource();
-            ChunkPos spawnChunk = new ChunkPos(chunkSource.randomState().sampler().findSpawnPosition());
+            ChunkPos spawnChunk = ChunkPos.containing(chunkSource.randomState().sampler().findSpawnPosition());
             levelLoadListener.start(LevelLoadListener.Stage.PREPARE_GLOBAL_SPAWN, 0);
             levelLoadListener.updateFocus(level.dimension(), spawnChunk);
             int height = chunkSource.getGenerator().getSpawnHeight(level);
@@ -527,7 +527,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
             for (int i = 0; i < Mth.square(11); i++) {
                 if (xChunkOffset >= -5 && xChunkOffset <= 5 && zChunkOffset >= -5 && zChunkOffset <= 5) {
-                    BlockPos testedPos = PlayerSpawnFinder.getSpawnPosInChunk(level, new ChunkPos(spawnChunk.x + xChunkOffset, spawnChunk.z + zChunkOffset));
+                    BlockPos testedPos = PlayerSpawnFinder.getSpawnPosInChunk(level, new ChunkPos(spawnChunk.x() + xChunkOffset, spawnChunk.z() + zChunkOffset));
                     if (testedPos != null) {
                         levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), testedPos, 0.0F, 0.0F));
                         break;
@@ -2167,7 +2167,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     @Override
     public void reportChunkLoadFailure(final Throwable throwable, final RegionStorageInfo storageInfo, final ChunkPos pos) {
-        LOGGER.error("Failed to load chunk {},{}", pos.x, pos.z, throwable);
+        LOGGER.error("Failed to load chunk {},{}", pos.x(), pos.z(), throwable);
         this.suppressedExceptions.addEntry("chunk/load", throwable);
         this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk load failure"), pos, storageInfo);
         this.warnOnLowDiskSpace();
@@ -2175,7 +2175,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     @Override
     public void reportChunkSaveFailure(final Throwable throwable, final RegionStorageInfo storageInfo, final ChunkPos pos) {
-        LOGGER.error("Failed to save chunk {},{}", pos.x, pos.z, throwable);
+        LOGGER.error("Failed to save chunk {},{}", pos.x(), pos.z(), throwable);
         this.suppressedExceptions.addEntry("chunk/save", throwable);
         this.storeChunkIoError(CrashReport.forThrowable(throwable, "Chunk save failure"), pos, storageInfo);
         this.warnOnLowDiskSpace();

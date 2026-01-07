@@ -14,7 +14,7 @@ import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 
 @Environment(EnvType.CLIENT)
 public class LeashKnotRenderer extends EntityRenderer<LeashFenceKnotEntity, EntityRenderState> {
-    private static final Identifier KNOT_LOCATION = Identifier.withDefaultNamespace("textures/entity/lead_knot.png");
+    private static final Identifier KNOT_LOCATION = Identifier.withDefaultNamespace("textures/entity/lead_knot/lead_knot.png");
     private final LeashKnotModel model;
 
     public LeashKnotRenderer(final EntityRendererProvider.Context context) {

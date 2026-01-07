@@ -287,8 +287,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
             for (int dx = -8; dx <= 8; dx++) {
                 for (int dz = -8; dz <= 8; dz++) {
-                    ChunkPos sourcePos = new ChunkPos(pos.x + dx, pos.z + dz);
-                    ChunkAccess carverCenterChunk = region.getChunk(sourcePos.x, sourcePos.z);
+                    ChunkPos sourcePos = new ChunkPos(pos.x() + dx, pos.z() + dz);
+                    ChunkAccess carverCenterChunk = region.getChunk(sourcePos.x(), sourcePos.z());
                     BiomeGenerationSettings sourceBiomeGenerationSettings = carverCenterChunk.carverBiome(
                         () -> this.getBiomeGenerationSettings(
                             this.biomeSource
@@ -302,7 +302,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
                     for (Holder<ConfiguredWorldCarver<?>> carverHolder : carvers) {
                         ConfiguredWorldCarver<?> carver = carverHolder.value();
-                        random.setLargeFeatureSeed(seed + index, sourcePos.x, sourcePos.z);
+                        random.setLargeFeatureSeed(seed + index, sourcePos.x(), sourcePos.z());
                         if (carver.isStartChunk(random)) {
                             carver.carve(context, chunk, correctBiomeManager::getBiome, random, aquifer, sourcePos, mask);
                         }

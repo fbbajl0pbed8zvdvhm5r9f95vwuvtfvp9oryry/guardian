@@ -143,7 +143,7 @@ public class DebugScreenOverlay {
                 ChunkPos chunkPos;
                 if (this.minecraft.getCameraEntity() != null && this.minecraft.level != null) {
                     BlockPos feetPos = this.minecraft.getCameraEntity().blockPosition();
-                    chunkPos = new ChunkPos(feetPos);
+                    chunkPos = ChunkPos.containing(feetPos);
                 } else {
                     chunkPos = null;
                 }
@@ -370,7 +370,7 @@ public class DebugScreenOverlay {
                 }
 
                 this.serverChunk = level.getChunkSource()
-                    .getChunkFuture(this.lastPos.x, this.lastPos.z, ChunkStatus.FULL, false)
+                    .getChunkFuture(this.lastPos.x(), this.lastPos.z(), ChunkStatus.FULL, false)
                     .thenApply(chunkResult -> (LevelChunk)chunkResult.orElse(null));
             }
 
@@ -383,7 +383,7 @@ public class DebugScreenOverlay {
     private @Nullable LevelChunk getClientChunk() {
         if (this.minecraft.level != null && this.lastPos != null) {
             if (this.clientChunk == null) {
-                this.clientChunk = this.minecraft.level.getChunk(this.lastPos.x, this.lastPos.z);
+                this.clientChunk = this.minecraft.level.getChunk(this.lastPos.x(), this.lastPos.z());
             }
 
             return this.clientChunk;

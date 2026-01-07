@@ -39,7 +39,9 @@ public class CowRenderer extends MobRenderer<Cow, CowRenderState, CowModel> {
     }
 
     public Identifier getTextureLocation(final CowRenderState state) {
-        return state.variant == null ? MissingTextureAtlasSprite.getLocation() : state.variant.modelAndTexture().asset().texturePath();
+        return state.variant == null
+            ? MissingTextureAtlasSprite.getLocation()
+            : (state.isBaby ? state.variant.babyTexture().texturePath() : state.variant.modelAndTexture().asset().texturePath());
     }
 
     public CowRenderState createRenderState() {

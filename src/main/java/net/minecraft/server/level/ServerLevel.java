@@ -414,7 +414,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
                                 entity.checkDespawn();
                                 profiler.pop();
                                 if (entity instanceof ServerPlayer
-                                    || this.chunkSource.chunkMap.getDistanceManager().inEntityTickingRange(entity.chunkPosition().toLong())) {
+                                    || this.chunkSource.chunkMap.getDistanceManager().inEntityTickingRange(entity.chunkPosition().pack())) {
                                     Entity vehicle = entity.getVehicle();
                                     if (vehicle != null) {
                                         if (!vehicle.isRemoved() && vehicle.hasPassenger(entity)) {
@@ -1761,7 +1761,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
             this.entityManager.processPendingLoads();
 
             for (ChunkPos chunk : chunks) {
-                if (!this.areEntitiesLoaded(chunk.toLong())) {
+                if (!this.areEntitiesLoaded(chunk.pack())) {
                     return false;
                 }
             }
@@ -1796,15 +1796,15 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
     }
 
     public boolean isPositionEntityTicking(final BlockPos pos) {
-        return this.entityManager.canPositionTick(pos) && this.chunkSource.chunkMap.getDistanceManager().inEntityTickingRange(ChunkPos.asLong(pos));
+        return this.entityManager.canPositionTick(pos) && this.chunkSource.chunkMap.getDistanceManager().inEntityTickingRange(ChunkPos.pack(pos));
     }
 
     public boolean areEntitiesActuallyLoadedAndTicking(final ChunkPos pos) {
-        return this.entityManager.isTicking(pos) && this.entityManager.areEntitiesLoaded(pos.toLong());
+        return this.entityManager.isTicking(pos) && this.entityManager.areEntitiesLoaded(pos.pack());
     }
 
     public boolean anyPlayerCloseEnoughForSpawning(final BlockPos pos) {
-        return this.anyPlayerCloseEnoughForSpawning(new ChunkPos(pos));
+        return this.anyPlayerCloseEnoughForSpawning(ChunkPos.containing(pos));
     }
 
     public boolean anyPlayerCloseEnoughForSpawning(final ChunkPos pos) {

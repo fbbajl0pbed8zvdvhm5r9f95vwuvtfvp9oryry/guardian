@@ -291,14 +291,23 @@ public class SoundEvents {
     public static final SoundEvent CANDLE_PLACE = register("block.candle.place");
     public static final SoundEvent CANDLE_STEP = register("block.candle.step");
     public static final SoundEvent CAT_AMBIENT = register("entity.cat.ambient");
+    public static final SoundEvent CAT_AMBIENT_BABY = register("entity.baby_cat.ambient");
     public static final SoundEvent CAT_STRAY_AMBIENT = register("entity.cat.stray_ambient");
+    public static final SoundEvent CAT_STRAY_AMBIENT_BABY = register("entity.baby_cat.stray_ambient");
     public static final SoundEvent CAT_DEATH = register("entity.cat.death");
+    public static final SoundEvent CAT_DEATH_BABY = register("entity.baby_cat.death");
     public static final SoundEvent CAT_EAT = register("entity.cat.eat");
+    public static final SoundEvent CAT_EAT_BABY = register("entity.baby_cat.eat");
     public static final SoundEvent CAT_HISS = register("entity.cat.hiss");
+    public static final SoundEvent CAT_HISS_BABY = register("entity.baby_cat.hiss");
     public static final SoundEvent CAT_BEG_FOR_FOOD = register("entity.cat.beg_for_food");
+    public static final SoundEvent CAT_BEG_FOR_FOOD_BABY = register("entity.baby_cat.beg_for_food");
     public static final SoundEvent CAT_HURT = register("entity.cat.hurt");
+    public static final SoundEvent CAT_HURT_BABY = register("entity.baby_cat.hurt");
     public static final SoundEvent CAT_PURR = register("entity.cat.purr");
+    public static final SoundEvent CAT_PURR_BABY = register("entity.baby_cat.purr");
     public static final SoundEvent CAT_PURREOW = register("entity.cat.purreow");
+    public static final SoundEvent CAT_PURREOW_BABY = register("entity.baby_cat.purreow");
     public static final SoundEvent CAVE_VINES_BREAK = register("block.cave_vines.break");
     public static final SoundEvent CAVE_VINES_FALL = register("block.cave_vines.fall");
     public static final SoundEvent CAVE_VINES_HIT = register("block.cave_vines.hit");
@@ -1222,10 +1231,14 @@ public class SoundEvents {
     public static final SoundEvent PHANTOM_HURT = register("entity.phantom.hurt");
     public static final SoundEvent PHANTOM_SWOOP = register("entity.phantom.swoop");
     public static final SoundEvent PIG_AMBIENT = register("entity.pig.ambient");
+    public static final SoundEvent PIG_AMBIENT_BABY = register("entity.baby_pig.ambient");
     public static final SoundEvent PIG_DEATH = register("entity.pig.death");
+    public static final SoundEvent PIG_DEATH_BABY = register("entity.baby_pig.death");
     public static final SoundEvent PIG_HURT = register("entity.pig.hurt");
+    public static final SoundEvent PIG_HURT_BABY = register("entity.baby_pig.hurt");
     public static final Holder.Reference<SoundEvent> PIG_SADDLE = registerForHolder("entity.pig.saddle");
     public static final SoundEvent PIG_STEP = register("entity.pig.step");
+    public static final SoundEvent PIG_STEP_BABY = register("entity.baby_pig.step");
     public static final SoundEvent PIGLIN_ADMIRING_ITEM = register("entity.piglin.admiring_item");
     public static final SoundEvent PIGLIN_AMBIENT = register("entity.piglin.ambient");
     public static final SoundEvent PIGLIN_ANGRY = register("entity.piglin.angry");
@@ -1731,11 +1744,18 @@ public class SoundEvents {
     public static final SoundEvent WITHER_SKELETON_STEP = register("entity.wither_skeleton.step");
     public static final SoundEvent WITHER_SPAWN = register("entity.wither.spawn");
     public static final Holder.Reference<SoundEvent> WOLF_ARMOR_BREAK = registerForHolder("item.wolf_armor.break");
+    public static final Holder.Reference<SoundEvent> WOLF_AMBIENT_BABY = registerForHolder("entity.baby_wolf.ambient");
     public static final SoundEvent WOLF_ARMOR_CRACK = register("item.wolf_armor.crack");
     public static final SoundEvent WOLF_ARMOR_DAMAGE = register("item.wolf_armor.damage");
     public static final SoundEvent WOLF_ARMOR_REPAIR = register("item.wolf_armor.repair");
+    public static final Holder.Reference<SoundEvent> WOLF_DEATH_BABY = registerForHolder("entity.baby_wolf.death");
+    public static final Holder.Reference<SoundEvent> WOLF_GROWL_BABY = registerForHolder("entity.baby_wolf.growl");
+    public static final Holder.Reference<SoundEvent> WOLF_HURT_BABY = registerForHolder("entity.baby_wolf.hurt");
+    public static final Holder.Reference<SoundEvent> WOLF_PANT_BABY = registerForHolder("entity.baby_wolf.pant");
     public static final SoundEvent WOLF_SHAKE = register("entity.wolf.shake");
-    public static final SoundEvent WOLF_STEP = register("entity.wolf.step");
+    public static final Holder.Reference<SoundEvent> WOLF_STEP = registerForHolder("entity.wolf.step");
+    public static final Holder.Reference<SoundEvent> WOLF_STEP_BABY = registerForHolder("entity.baby_wolf.step");
+    public static final Holder.Reference<SoundEvent> WOLF_WHINE_BABY = registerForHolder("entity.baby_wolf.whine");
     public static final Map<WolfSoundVariants.SoundSet, WolfSoundVariant> WOLF_SOUNDS = registerWolfSoundVariants();
     public static final SoundEvent WOODEN_DOOR_CLOSE = register("block.wooden_door.close");
     public static final SoundEvent WOODEN_DOOR_OPEN = register("block.wooden_door.open");
@@ -1843,15 +1863,20 @@ public class SoundEvents {
                 Collectors.toMap(
                     soundSet -> (WolfSoundVariants.SoundSet)soundSet,
                     soundSet -> {
-                        String suffix = soundSet.getSoundEventSuffix();
-                        return new WolfSoundVariant(
-                            registerForHolder("entity.wolf" + suffix + ".ambient"),
-                            registerForHolder("entity.wolf" + suffix + ".death"),
-                            registerForHolder("entity.wolf" + suffix + ".growl"),
-                            registerForHolder("entity.wolf" + suffix + ".hurt"),
-                            registerForHolder("entity.wolf" + suffix + ".pant"),
-                            registerForHolder("entity.wolf" + suffix + ".whine")
+                        String soundEventIdentifier = soundSet.getSoundEventIdentifier();
+                        WolfSoundVariant.WolfSoundSet adultSoundSet = new WolfSoundVariant.WolfSoundSet(
+                            registerForHolder("entity." + soundEventIdentifier + ".ambient"),
+                            registerForHolder("entity." + soundEventIdentifier + ".death"),
+                            registerForHolder("entity." + soundEventIdentifier + ".growl"),
+                            registerForHolder("entity." + soundEventIdentifier + ".hurt"),
+                            registerForHolder("entity." + soundEventIdentifier + ".pant"),
+                            registerForHolder("entity." + soundEventIdentifier + ".whine"),
+                            WOLF_STEP
                         );
+                        WolfSoundVariant.WolfSoundSet babySoundSet = new WolfSoundVariant.WolfSoundSet(
+                            WOLF_AMBIENT_BABY, WOLF_DEATH_BABY, WOLF_GROWL_BABY, WOLF_HURT_BABY, WOLF_PANT_BABY, WOLF_WHINE_BABY, WOLF_STEP_BABY
+                        );
+                        return new WolfSoundVariant(adultSoundSet, babySoundSet);
                     }
                 )
             );

@@ -1066,7 +1066,7 @@ public class Enchantments {
                                 EntityPredicate.Builder.entity()
                                     .subPredicate(
                                         PlayerPredicate.Builder.player()
-                                            .setFood(FoodPredicate.Builder.food().withLevel(MinMaxBounds.Ints.atLeast(Mth.floor(6.0F))).build())
+                                            .setFood(FoodPredicate.Builder.food().withLevel(MinMaxBounds.Ints.atLeast(Mth.floor(6.0F) + 1)).build())
                                             .build()
                                     )
                             )

@@ -242,8 +242,8 @@ public class WorldGenRegion implements WorldGenLevel {
         int chunkX = SectionPos.blockToSectionCoord(pos.getX());
         int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
         ChunkPos centerPos = this.getCenter();
-        int distanceX = Math.abs(centerPos.x - chunkX);
-        int distanceZ = Math.abs(centerPos.z - chunkZ);
+        int distanceX = Math.abs(centerPos.x() - chunkX);
+        int distanceZ = Math.abs(centerPos.z() - chunkZ);
         if (distanceX <= this.generatingStep.blockStateWriteRadius() && distanceZ <= this.generatingStep.blockStateWriteRadius()) {
             if (this.center.isUpgrading()) {
                 LevelHeightAccessor levelHeightAccessor = this.center.getHeightAccessorForGeneration();

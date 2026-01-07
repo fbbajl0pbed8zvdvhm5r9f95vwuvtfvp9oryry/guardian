@@ -15,7 +15,7 @@ import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class TridentModel extends Model<Unit> {
-    public static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/trident.png");
+    public static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/trident/trident.png");
 
     public TridentModel(final ModelPart root) {
         super(root, RenderTypes::entitySolid);

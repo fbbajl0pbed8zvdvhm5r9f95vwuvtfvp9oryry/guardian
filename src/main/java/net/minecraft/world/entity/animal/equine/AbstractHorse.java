@@ -130,7 +130,6 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new AbstractHorse.MountPanicGoal(1.2));
         this.goalSelector.addGoal(1, new RunAroundLikeCrazyGoal(this, 1.2));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0, AbstractHorse.class));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.0));
@@ -146,6 +145,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
 
     protected void addBehaviourGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new AbstractHorse.MountPanicGoal(1.2));
         this.goalSelector.addGoal(3, new TemptGoal(this, 1.25, i -> i.is(ItemTags.HORSE_TEMPT_ITEMS), false));
     }
 

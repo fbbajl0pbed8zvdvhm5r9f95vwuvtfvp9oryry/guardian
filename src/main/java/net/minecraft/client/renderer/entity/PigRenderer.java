@@ -6,6 +6,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.AdultAndBabyModelPair;
+import net.minecraft.client.model.animal.pig.BabyPigModel;
 import net.minecraft.client.model.animal.pig.ColdPigModel;
 import net.minecraft.client.model.animal.pig.PigModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -34,7 +35,7 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
                 EquipmentClientInfo.LayerType.PIG_SADDLE,
                 state -> state.saddle,
                 new PigModel(context.bakeLayer(ModelLayers.PIG_SADDLE)),
-                new PigModel(context.bakeLayer(ModelLayers.PIG_BABY_SADDLE))
+                null
             )
         );
     }
@@ -43,10 +44,10 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
         return Maps.newEnumMap(
             Map.of(
                 PigVariant.ModelType.NORMAL,
-                new AdultAndBabyModelPair<>(new PigModel(context.bakeLayer(ModelLayers.PIG)), new PigModel(context.bakeLayer(ModelLayers.PIG_BABY))),
+                new AdultAndBabyModelPair<>(new PigModel(context.bakeLayer(ModelLayers.PIG)), new BabyPigModel(context.bakeLayer(ModelLayers.PIG_BABY))),
                 PigVariant.ModelType.COLD,
                 new AdultAndBabyModelPair<>(
-                    new ColdPigModel(context.bakeLayer(ModelLayers.COLD_PIG)), new ColdPigModel(context.bakeLayer(ModelLayers.COLD_PIG_BABY))
+                    new ColdPigModel(context.bakeLayer(ModelLayers.COLD_PIG)), new BabyPigModel(context.bakeLayer(ModelLayers.PIG_BABY))
                 )
             )
         );
@@ -60,7 +61,9 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
     }
 
     public Identifier getTextureLocation(final PigRenderState state) {
-        return state.variant == null ? MissingTextureAtlasSprite.getLocation() : state.variant.modelAndTexture().asset().texturePath();
+        return state.variant == null
+            ? MissingTextureAtlasSprite.getLocation()
+            : (state.isBaby ? state.variant.babyTexture().texturePath() : state.variant.modelAndTexture().asset().texturePath());
     }
 
     public PigRenderState createRenderState() {

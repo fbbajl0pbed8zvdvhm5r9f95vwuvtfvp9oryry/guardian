@@ -11,10 +11,10 @@ import net.minecraft.world.entity.animal.equine.Llama;
 
 @Environment(EnvType.CLIENT)
 public class LlamaRenderer extends AgeableMobRenderer<Llama, LlamaRenderState, LlamaModel> {
-    private static final Identifier CREAMY = Identifier.withDefaultNamespace("textures/entity/llama/creamy.png");
-    private static final Identifier WHITE = Identifier.withDefaultNamespace("textures/entity/llama/white.png");
-    private static final Identifier BROWN = Identifier.withDefaultNamespace("textures/entity/llama/brown.png");
-    private static final Identifier GRAY = Identifier.withDefaultNamespace("textures/entity/llama/gray.png");
+    private static final Identifier CREAMY = Identifier.withDefaultNamespace("textures/entity/llama/llama_creamy.png");
+    private static final Identifier WHITE = Identifier.withDefaultNamespace("textures/entity/llama/llama_white.png");
+    private static final Identifier BROWN = Identifier.withDefaultNamespace("textures/entity/llama/llama_brown.png");
+    private static final Identifier GRAY = Identifier.withDefaultNamespace("textures/entity/llama/llama_gray.png");
 
     public LlamaRenderer(final EntityRendererProvider.Context context, final ModelLayerLocation model, final ModelLayerLocation babyModel) {
         super(context, new LlamaModel(context.bakeLayer(model)), new LlamaModel(context.bakeLayer(babyModel)), 0.7F);

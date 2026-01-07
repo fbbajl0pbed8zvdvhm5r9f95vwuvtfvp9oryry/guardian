@@ -3120,7 +3120,7 @@ public abstract class Entity
 
     public void placePortalTicket(final BlockPos ticketPosition) {
         if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, new ChunkPos(ticketPosition), 3);
+            serverLevel.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(ticketPosition), 3);
         }
     }
 
@@ -3808,8 +3808,8 @@ public abstract class Entity
             if (fx != this.blockPosition.getX() || fy != this.blockPosition.getY() || fz != this.blockPosition.getZ()) {
                 this.blockPosition = new BlockPos(fx, fy, fz);
                 this.inBlockState = null;
-                if (SectionPos.blockToSectionCoord(fx) != this.chunkPosition.x || SectionPos.blockToSectionCoord(fz) != this.chunkPosition.z) {
-                    this.chunkPosition = new ChunkPos(this.blockPosition);
+                if (SectionPos.blockToSectionCoord(fx) != this.chunkPosition.x() || SectionPos.blockToSectionCoord(fz) != this.chunkPosition.z()) {
+                    this.chunkPosition = ChunkPos.containing(this.blockPosition);
                 }
             }
 

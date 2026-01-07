@@ -383,7 +383,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     public void onChunkLoaded(final ChunkPos pos) {
-        this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(pos.x, pos.z));
+        this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(pos.x(), pos.z()));
         this.entityStorage.startTicking(pos);
     }
 

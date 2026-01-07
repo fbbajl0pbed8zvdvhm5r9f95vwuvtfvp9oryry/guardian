@@ -264,10 +264,10 @@ public class EndDragonFight {
     }
 
     private BlockPattern.@Nullable BlockPatternMatch findExitPortal() {
-        ChunkPos chunkOrigin = new ChunkPos(this.origin);
+        ChunkPos chunkOrigin = ChunkPos.containing(this.origin);
 
-        for (int x = -8 + chunkOrigin.x; x <= 8 + chunkOrigin.x; x++) {
-            for (int z = -8 + chunkOrigin.z; z <= 8 + chunkOrigin.z; z++) {
+        for (int x = -8 + chunkOrigin.x(); x <= 8 + chunkOrigin.x(); x++) {
+            for (int z = -8 + chunkOrigin.z(); z <= 8 + chunkOrigin.z(); z++) {
                 LevelChunk chunk = this.level.getChunk(x, z);
 
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
@@ -308,10 +308,10 @@ public class EndDragonFight {
             return true;
         }
 
-        ChunkPos chunkOrigin = new ChunkPos(this.origin);
+        ChunkPos chunkOrigin = ChunkPos.containing(this.origin);
 
-        for (int x = -8 + chunkOrigin.x; x <= 8 + chunkOrigin.x; x++) {
-            for (int z = 8 + chunkOrigin.z; z <= 8 + chunkOrigin.z; z++) {
+        for (int x = -8 + chunkOrigin.x(); x <= 8 + chunkOrigin.x(); x++) {
+            for (int z = 8 + chunkOrigin.z(); z <= 8 + chunkOrigin.z(); z++) {
                 ChunkAccess chunk = this.level.getChunk(x, z, ChunkStatus.FULL, false);
                 if (!(chunk instanceof LevelChunk)) {
                     return false;
@@ -411,7 +411,7 @@ public class EndDragonFight {
 
         if (feature.place(FeatureConfiguration.NONE, this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), this.portalLocation)) {
             int chunkRadius = Mth.positiveCeilDiv(4, 16);
-            this.level.getChunkSource().chunkMap.waitForLightBeforeSending(new ChunkPos(this.portalLocation), chunkRadius);
+            this.level.getChunkSource().chunkMap.waitForLightBeforeSending(ChunkPos.containing(this.portalLocation), chunkRadius);
         }
     }
 

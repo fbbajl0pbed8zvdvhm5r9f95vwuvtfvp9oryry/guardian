@@ -358,7 +358,7 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
     }
 
     private Blender.BlendingOutput getOrComputeBlendingOutput(final int blockX, final int blockZ) {
-        long pos2D = ChunkPos.asLong(blockX, blockZ);
+        long pos2D = ChunkPos.pack(blockX, blockZ);
         if (this.lastBlendingDataPos == pos2D) {
             return this.lastBlendingOutput;
         }
@@ -493,7 +493,7 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         public double compute(final DensityFunction.FunctionContext context) {
             int blockX = context.blockX();
             int blockZ = context.blockZ();
-            long pos2D = ChunkPos.asLong(blockX, blockZ);
+            long pos2D = ChunkPos.pack(blockX, blockZ);
             if (this.lastPos2D == pos2D) {
                 return this.lastValue;
             }

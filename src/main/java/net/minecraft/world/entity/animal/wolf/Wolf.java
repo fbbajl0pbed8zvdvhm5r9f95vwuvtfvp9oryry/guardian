@@ -144,10 +144,11 @@ public class Wolf extends TamableAnimal implements NeutralMob {
 
     public Identifier getTexture() {
         WolfVariant variant = this.getVariant().value();
+        WolfVariant.AssetInfo assetInfo = this.isBaby() ? variant.babyInfo() : variant.adultInfo();
         if (this.isTame()) {
-            return variant.assetInfo().tame().texturePath();
+            return assetInfo.tame().texturePath();
         } else {
-            return this.isAngry() ? variant.assetInfo().angry().texturePath() : variant.assetInfo().wild().texturePath();
+            return this.isAngry() ? assetInfo.angry().texturePath() : assetInfo.wild().texturePath();
         }
     }
 
@@ -161,6 +162,10 @@ public class Wolf extends TamableAnimal implements NeutralMob {
 
     private Holder<WolfSoundVariant> getSoundVariant() {
         return this.entityData.get(DATA_SOUND_VARIANT_ID);
+    }
+
+    private WolfSoundVariant.WolfSoundSet getSoundSet() {
+        return this.isBaby() ? this.getSoundVariant().value().babySounds() : this.getSoundVariant().value().adultSounds();
     }
 
     private void setSoundVariant(final Holder<WolfSoundVariant> soundVariant) {
@@ -219,7 +224,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
 
     @Override
     protected void playStepSound(final BlockPos pos, final BlockState blockState) {
-        this.playSound(SoundEvents.WOLF_STEP, 0.15F, 1.0F);
+        this.playSound(this.getSoundSet().stepSound().value(), 0.15F, 1.0F);
     }
 
     @Override
@@ -269,24 +274,22 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     @Override
     protected SoundEvent getAmbientSound() {
         if (this.isAngry()) {
-            return this.getSoundVariant().value().growlSound().value();
+            return this.getSoundSet().growlSound().value();
         } else if (this.random.nextInt(3) == 0) {
-            return this.isTame() && this.getHealth() < 20.0F
-                ? this.getSoundVariant().value().whineSound().value()
-                : this.getSoundVariant().value().pantSound().value();
+            return this.isTame() && this.getHealth() < 20.0F ? this.getSoundSet().whineSound().value() : this.getSoundSet().pantSound().value();
         } else {
-            return this.getSoundVariant().value().ambientSound().value();
+            return this.getSoundSet().ambientSound().value();
         }
     }
 
     @Override
     protected SoundEvent getHurtSound(final DamageSource source) {
-        return this.canArmorAbsorb(source) ? SoundEvents.WOLF_ARMOR_DAMAGE : this.getSoundVariant().value().hurtSound().value();
+        return this.canArmorAbsorb(source) ? SoundEvents.WOLF_ARMOR_DAMAGE : this.getSoundSet().hurtSound().value();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.getSoundVariant().value().deathSound().value();
+        return this.getSoundSet().deathSound().value();
     }
 
     @Override

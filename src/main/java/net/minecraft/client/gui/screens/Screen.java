@@ -52,7 +52,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public abstract class Screen extends AbstractContainerEventHandler implements Renderable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Component USAGE_NARRATION = Component.translatable("narrator.screen.usage");
+    private static final Component SCREEN_USAGE_NARRATION = Component.translatable("narrator.screen.usage");
     public static final Identifier MENU_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_background.png");
     public static final Identifier HEADER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/header_separator.png");
     public static final Identifier FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/footer_separator.png");
@@ -531,10 +531,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     protected void updateNarrationState(final NarrationElementOutput output) {
         output.add(NarratedElementType.TITLE, this.getNarrationMessage());
-        if (this.shouldNarrateNavigation()) {
-            output.add(NarratedElementType.USAGE, USAGE_NARRATION);
-        }
-
         this.updateNarratedWidget(output);
     }
 
@@ -559,6 +555,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             }
 
             result.entry.updateNarration(output.nest());
+        } else if (this.shouldNarrateNavigation()) {
+            output.add(NarratedElementType.USAGE, SCREEN_USAGE_NARRATION);
         }
     }
 

@@ -69,11 +69,9 @@ public class ModelLayers {
     public static final ModelLayerLocation CHICKEN_BABY = register("chicken_baby");
     public static final ModelLayerLocation COD = register("cod");
     public static final ModelLayerLocation COLD_CHICKEN = register("cold_chicken");
-    public static final ModelLayerLocation COLD_CHICKEN_BABY = register("cold_chicken_baby");
     public static final ModelLayerLocation COLD_COW = register("cold_cow");
     public static final ModelLayerLocation COLD_COW_BABY = register("cold_cow_baby");
     public static final ModelLayerLocation COLD_PIG = register("cold_pig");
-    public static final ModelLayerLocation COLD_PIG_BABY = register("cold_pig_baby");
     public static final ModelLayerLocation COMMAND_BLOCK_MINECART = register("command_block_minecart");
     public static final ModelLayerLocation CONDUIT_CAGE = register("conduit", "cage");
     public static final ModelLayerLocation CONDUIT_EYE = register("conduit", "eye");
@@ -197,7 +195,6 @@ public class ModelLayers {
     public static final ModelLayerLocation PIGLIN_HEAD = register("piglin_head");
     public static final ArmorModelSet<ModelLayerLocation> PIGLIN_ARMOR = registerArmorSet("piglin");
     public static final ModelLayerLocation PIG_BABY = register("pig_baby");
-    public static final ModelLayerLocation PIG_BABY_SADDLE = register("pig_baby", "saddle");
     public static final ModelLayerLocation PIG_SADDLE = register("pig", "saddle");
     public static final ModelLayerLocation PILLAGER = register("pillager");
     public static final ModelLayerLocation PLAYER = register("player");
@@ -224,7 +221,6 @@ public class ModelLayers {
     public static final ModelLayerLocation SHEEP_BABY_WOOL = register("sheep_baby", "wool");
     public static final ModelLayerLocation SHEEP_WOOL = register("sheep", "wool");
     public static final ModelLayerLocation SHEEP_WOOL_UNDERCOAT = register("sheep", "wool_undercoat");
-    public static final ModelLayerLocation SHEEP_BABY_WOOL_UNDERCOAT = register("sheep_baby", "wool_undercoat");
     public static final ModelLayerLocation SHIELD = register("shield");
     public static final ModelLayerLocation SHULKER = register("shulker");
     public static final ModelLayerLocation SHULKER_BOX = register("shulker_box");
@@ -293,7 +289,6 @@ public class ModelLayers {
     public static final ModelLayerLocation WOLF = register("wolf");
     public static final ModelLayerLocation WOLF_ARMOR = register("wolf_armor");
     public static final ModelLayerLocation WOLF_BABY = register("wolf_baby");
-    public static final ModelLayerLocation WOLF_BABY_ARMOR = register("wolf_baby_armor");
     public static final ModelLayerLocation ZOGLIN = register("zoglin");
     public static final ModelLayerLocation ZOGLIN_BABY = register("zoglin_baby");
     public static final ModelLayerLocation ZOMBIE = register("zombie");

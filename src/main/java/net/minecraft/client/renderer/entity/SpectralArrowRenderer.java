@@ -8,7 +8,7 @@ import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
 
 @Environment(EnvType.CLIENT)
 public class SpectralArrowRenderer extends ArrowRenderer<SpectralArrow, ArrowRenderState> {
-    public static final Identifier SPECTRAL_ARROW_LOCATION = Identifier.withDefaultNamespace("textures/entity/projectiles/spectral_arrow.png");
+    public static final Identifier SPECTRAL_ARROW_LOCATION = Identifier.withDefaultNamespace("textures/entity/projectiles/arrow_spectral.png");
 
     public SpectralArrowRenderer(final EntityRendererProvider.Context context) {
         super(context);
