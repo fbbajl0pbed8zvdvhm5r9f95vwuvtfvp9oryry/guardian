@@ -3,21 +3,21 @@ package net.minecraft.world.item.crafting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
     private final Ingredient input;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final String group;
     private @Nullable PlacementInfo placementInfo;
 
-    public SingleItemRecipe(final String group, final Ingredient input, final ItemStack result) {
+    public SingleItemRecipe(final String group, final Ingredient input, final ItemStackTemplate result) {
         this.group = group;
         this.input = input;
         this.result = result;
@@ -42,7 +42,7 @@ public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
         return this.input;
     }
 
-    protected ItemStack result() {
+    protected ItemStackTemplate result() {
         return this.result;
     }
 
@@ -55,13 +55,13 @@ public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
         return this.placementInfo;
     }
 
-    public ItemStack assemble(final SingleRecipeInput input, final HolderLookup.Provider registries) {
-        return this.result.copy();
+    public ItemStack assemble(final SingleRecipeInput input) {
+        return this.result.create();
     }
 
     @FunctionalInterface
     public interface Factory<T extends SingleItemRecipe> {
-        T create(String group, Ingredient ingredient, ItemStack result);
+        T create(String group, Ingredient ingredient, ItemStackTemplate result);
     }
 
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
@@ -73,7 +73,7 @@ public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
                 r -> r.group(
                         Codec.STRING.optionalFieldOf("group", "").forGetter(SingleItemRecipe::group),
                         Ingredient.CODEC.fieldOf("ingredient").forGetter(SingleItemRecipe::input),
-                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SingleItemRecipe::result)
+                        ItemStackTemplate.CODEC.fieldOf("result").forGetter(SingleItemRecipe::result)
                     )
                     .apply(r, factory::create)
             );
@@ -82,7 +82,7 @@ public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
                 SingleItemRecipe::group,
                 Ingredient.CONTENTS_STREAM_CODEC,
                 SingleItemRecipe::input,
-                ItemStack.STREAM_CODEC,
+                ItemStackTemplate.STREAM_CODEC,
                 SingleItemRecipe::result,
                 factory::create
             );

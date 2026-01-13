@@ -87,7 +87,7 @@ public class ConduitBlock extends BaseEntityBlock implements SimpleWaterloggedBl
     @Override
     public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
         FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
-        return this.defaultBlockState().setValue(WATERLOGGED, fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8);
+        return this.defaultBlockState().setValue(WATERLOGGED, fluidState.is(FluidTags.WATER) && fluidState.isFull());
     }
 
     @Override

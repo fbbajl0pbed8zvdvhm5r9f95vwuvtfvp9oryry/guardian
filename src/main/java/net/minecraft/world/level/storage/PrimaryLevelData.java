@@ -24,6 +24,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.clock.PackedClockStates;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
@@ -49,7 +50,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final Lifecycle worldGenSettingsLifecycle;
     private LevelData.RespawnData respawnData;
     private long gameTime;
-    private long dayTime;
     private final @Nullable CompoundTag loadedPlayerTag;
     private final int version;
     private int clearWeatherTime;
@@ -57,6 +57,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private int rainTime;
     private boolean thundering;
     private int thunderTime;
+    private PackedClockStates clockStates;
     private boolean initialized;
     private boolean difficultyLocked;
     @Deprecated
@@ -76,13 +77,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         final boolean wasModded,
         final LevelData.RespawnData respawnData,
         final long gameTime,
-        final long dayTime,
         final int version,
         final int clearWeatherTime,
         final int rainTime,
         final boolean raining,
         final int thunderTime,
         final boolean thundering,
+        final PackedClockStates clockStates,
         final boolean initialized,
         final boolean difficultyLocked,
         final Optional<WorldBorder.Settings> legacyWorldBorderSettings,
@@ -102,13 +103,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.wasModded = wasModded;
         this.respawnData = respawnData;
         this.gameTime = gameTime;
-        this.dayTime = dayTime;
         this.version = version;
         this.clearWeatherTime = clearWeatherTime;
         this.rainTime = rainTime;
         this.raining = raining;
         this.thunderTime = thunderTime;
         this.thundering = thundering;
+        this.clockStates = clockStates;
         this.initialized = initialized;
         this.difficultyLocked = difficultyLocked;
         this.legacyWorldBorderSettings = legacyWorldBorderSettings;
@@ -138,13 +139,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             false,
             LevelData.RespawnData.DEFAULT,
             0L,
-            0L,
             19133,
             0,
             0,
             false,
             0,
             false,
+            PackedClockStates.EMPTY,
             false,
             false,
             Optional.empty(),
@@ -176,13 +177,16 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             input.get("WasModded").asBoolean(false),
             input.get("spawn").read(LevelData.RespawnData.CODEC).result().orElse(LevelData.RespawnData.DEFAULT),
             gameTime,
-            input.get("DayTime").asLong(gameTime),
             LevelVersion.parse(input).levelDataVersion(),
             input.get("clearWeatherTime").asInt(0),
             input.get("rainTime").asInt(0),
             input.get("raining").asBoolean(false),
             input.get("thunderTime").asInt(0),
             input.get("thundering").asBoolean(false),
+            input.get("world_clocks")
+                .read(PackedClockStates.CODEC)
+                .resultOrPartial(error -> LOGGER.warn("Failed to parse clocks: {}", error))
+                .orElse(PackedClockStates.EMPTY),
             input.get("initialized").asBoolean(true),
             input.get("DifficultyLocked").asBoolean(false),
             WorldBorder.Settings.CODEC.parse(input.get("world_border").orElseEmptyMap()).result(),
@@ -233,7 +237,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         tag.putInt("GameType", this.settings.gameType().getId());
         tag.store("spawn", LevelData.RespawnData.CODEC, this.respawnData);
         tag.putLong("Time", this.gameTime);
-        tag.putLong("DayTime", this.dayTime);
         tag.putLong("LastPlayed", Util.getEpochMillis());
         tag.putString("LevelName", this.settings.levelName());
         tag.putInt("version", 19133);
@@ -242,6 +245,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         tag.putBoolean("raining", this.raining);
         tag.putInt("thunderTime", this.thunderTime);
         tag.putBoolean("thundering", this.thundering);
+        tag.store("world_clocks", PackedClockStates.CODEC, ops, this.clockStates);
         tag.putBoolean("hardcore", this.settings.hardcore());
         tag.putBoolean("allowCommands", this.settings.allowCommands());
         tag.putBoolean("initialized", this.initialized);
@@ -282,11 +286,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public long getDayTime() {
-        return this.dayTime;
-    }
-
-    @Override
     public @Nullable CompoundTag getLoadedPlayerTag() {
         return this.loadedPlayerTag;
     }
@@ -294,11 +293,6 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     @Override
     public void setGameTime(final long time) {
         this.gameTime = time;
-    }
-
-    @Override
-    public void setDayTime(final long time) {
-        this.dayTime = time;
     }
 
     @Override
@@ -364,6 +358,16 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     @Override
     public void setRainTime(final int rainTime) {
         this.rainTime = rainTime;
+    }
+
+    @Override
+    public void setClockStates(final PackedClockStates packedClocks) {
+        this.clockStates = packedClocks;
+    }
+
+    @Override
+    public PackedClockStates clockStates() {
+        return this.clockStates;
     }
 
     @Override

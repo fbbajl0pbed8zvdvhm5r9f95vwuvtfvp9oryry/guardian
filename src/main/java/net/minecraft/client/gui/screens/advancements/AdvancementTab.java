@@ -55,7 +55,7 @@ public class AdvancementTab {
         this.index = index;
         this.rootNode = rootNode;
         this.display = display;
-        this.icon = display.getIcon();
+        this.icon = display.getIcon().create();
         this.title = display.getTitle();
         this.root = new AdvancementWidget(this, minecraft, rootNode, display);
         this.addWidget(this.root, rootNode.holder());

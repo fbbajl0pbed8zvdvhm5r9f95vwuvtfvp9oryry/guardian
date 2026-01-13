@@ -19,6 +19,7 @@ import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistrySynchronization;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceProvider;
@@ -143,31 +144,41 @@ public class RegistryDataCollector {
         );
     }
 
-    private void loadOnlyTags(
-        final RegistryDataCollector.TagCollector tagCollector, final RegistryAccess.Frozen originalRegistries, final boolean includeSharedTags
+    private static void loadOnlyTags(
+        final RegistryDataCollector.TagCollector tagCollector, final RegistryAccess.Frozen originalRegistries, final boolean includeSharedRegistries
     ) {
         tagCollector.forEach((registryKey, tags) -> {
-            if (includeSharedTags || RegistrySynchronization.isNetworkable((ResourceKey<? extends Registry<?>>)registryKey)) {
+            if (includeSharedRegistries || RegistrySynchronization.isNetworkable((ResourceKey<? extends Registry<?>>)registryKey)) {
                 resolveRegistryTags(originalRegistries, (ResourceKey<? extends Registry<?>>)registryKey, tags).apply();
             }
         });
     }
 
+    private static void updateComponents(final RegistryAccess.Frozen frozenRegistries, final boolean includeSharedRegistries) {
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(frozenRegistries).forEach(pendingComponents -> {
+            if (includeSharedRegistries || RegistrySynchronization.isNetworkable(pendingComponents.key())) {
+                pendingComponents.apply();
+            }
+        });
+    }
+
     public RegistryAccess.Frozen collectGameRegistries(
-        final ResourceProvider knownDataSource, final RegistryAccess.Frozen originalRegistries, final boolean tagsForSynchronizedRegistriesOnly
+        final ResourceProvider knownDataSource, final RegistryAccess.Frozen originalRegistries, final boolean tagsAndComponentsForSynchronizedRegistriesOnly
     ) {
         RegistryAccess registries;
         if (this.contentsCollector != null) {
-            registries = this.loadNewElementsAndTags(knownDataSource, this.contentsCollector, tagsForSynchronizedRegistriesOnly);
+            registries = this.loadNewElementsAndTags(knownDataSource, this.contentsCollector, tagsAndComponentsForSynchronizedRegistriesOnly);
         } else {
             if (this.tagCollector != null) {
-                this.loadOnlyTags(this.tagCollector, originalRegistries, !tagsForSynchronizedRegistriesOnly);
+                loadOnlyTags(this.tagCollector, originalRegistries, !tagsAndComponentsForSynchronizedRegistriesOnly);
             }
 
             registries = originalRegistries;
         }
 
-        return registries.freeze();
+        RegistryAccess.Frozen frozenRegistries = registries.freeze();
+        updateComponents(frozenRegistries, !tagsAndComponentsForSynchronizedRegistriesOnly);
+        return frozenRegistries;
     }
 
     @Environment(EnvType.CLIENT)

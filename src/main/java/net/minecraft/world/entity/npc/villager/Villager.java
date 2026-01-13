@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 import net.minecraft.SharedConstants;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -88,6 +87,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.timeline.Timelines;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -124,38 +124,6 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     private int numberOfRestocksToday = 0;
     private long lastRestockCheckDay;
     private boolean assignProfessionWhenSpawned = false;
-    private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.HOME,
-        MemoryModuleType.JOB_SITE,
-        MemoryModuleType.POTENTIAL_JOB_SITE,
-        MemoryModuleType.MEETING_POINT,
-        MemoryModuleType.NEAREST_LIVING_ENTITIES,
-        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-        MemoryModuleType.VISIBLE_VILLAGER_BABIES,
-        MemoryModuleType.NEAREST_PLAYERS,
-        MemoryModuleType.NEAREST_VISIBLE_PLAYER,
-        MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
-        MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
-        MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS,
-        MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.LOOK_TARGET,
-        MemoryModuleType.INTERACTION_TARGET,
-        MemoryModuleType.BREED_TARGET,
-        MemoryModuleType.PATH,
-        MemoryModuleType.DOORS_TO_CLOSE,
-        MemoryModuleType.NEAREST_BED,
-        MemoryModuleType.HURT_BY,
-        MemoryModuleType.HURT_BY_ENTITY,
-        MemoryModuleType.NEAREST_HOSTILE,
-        MemoryModuleType.SECONDARY_JOB_SITE,
-        MemoryModuleType.HIDING_PLACE,
-        MemoryModuleType.HEARD_BELL_TIME,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-        MemoryModuleType.LAST_SLEPT,
-        MemoryModuleType.LAST_WOKEN,
-        MemoryModuleType.LAST_WORKED_AT_POI,
-        MemoryModuleType.GOLEM_DETECTED_RECENTLY
-    );
     private static final ImmutableList<SensorType<? extends Sensor<? super Villager>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES,
         SensorType.NEAREST_PLAYERS,
@@ -202,7 +170,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
 
     @Override
     protected Brain.Provider<Villager> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+        return Brain.provider(SENSOR_TYPES);
     }
 
     @Override
@@ -437,7 +405,12 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
         long halfDayPassedTime = this.lastRestockGameTime + 12000L;
         long gameTime = this.level().getGameTime();
         boolean isNewDay = gameTime > halfDayPassedTime;
-        long currentDay = level.getDayCount();
+        long currentDay = this.level()
+            .registryAccess()
+            .get(Timelines.OVERWORLD_DAY)
+            .map(timeline -> timeline.value().getPeriodCount(level.clockManager()))
+            .orElse(0)
+            .intValue();
         isNewDay |= this.lastRestockCheckDay > 0L && currentDay > this.lastRestockCheckDay;
         this.lastRestockCheckDay = currentDay;
         if (isNewDay) {
@@ -760,19 +733,17 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     }
 
     public @Nullable Villager getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        double random = this.random.nextDouble();
+        double biomeRoll = this.random.nextDouble();
         Holder<VillagerType> type;
-        if (random < 0.5) {
+        if (biomeRoll < 0.5) {
             type = level.registryAccess().getOrThrow(VillagerType.byBiome(level.getBiome(this.blockPosition())));
-        } else if (random < 0.75) {
+        } else if (biomeRoll < 0.75) {
             type = this.getVillagerData().type();
         } else {
             type = ((Villager)partner).getVillagerData().type();
         }
 
-        Villager villager = new Villager(EntityType.VILLAGER, level, type);
-        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.BREEDING, null);
-        return villager;
+        return new Villager(EntityType.VILLAGER, level, type);
     }
 
     @Override
@@ -919,14 +890,6 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
 
     public void setGossips(final GossipContainer gossips) {
         this.gossips.putAll(gossips);
-    }
-
-    @Override
-    public void startSleeping(final BlockPos bedPosition) {
-        super.startSleeping(bedPosition);
-        this.brain.setMemory(MemoryModuleType.LAST_SLEPT, this.level().getGameTime());
-        this.brain.eraseMemory(MemoryModuleType.WALK_TARGET);
-        this.brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
     }
 
     @Override

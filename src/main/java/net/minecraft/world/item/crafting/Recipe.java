@@ -2,7 +2,6 @@ package net.minecraft.world.item.crafting;
 
 import com.mojang.serialization.Codec;
 import java.util.List;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -21,7 +20,7 @@ public interface Recipe<T extends RecipeInput> {
 
     boolean matches(T input, Level level);
 
-    ItemStack assemble(T input, final HolderLookup.Provider registries);
+    ItemStack assemble(T input);
 
     default boolean isSpecial() {
         return false;

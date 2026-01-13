@@ -586,7 +586,7 @@ public class PiglinAi {
                 if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, attacker)) {
                     broadcastAngerTarget(level, body, attacker);
                 }
-            } else if (!attacker.is(EntityType.HOGLIN) && hoglinsOutnumberPiglins(body)) {
+            } else if (attacker.is(EntityType.HOGLIN) && hoglinsOutnumberPiglins(body)) {
                 setAvoidTargetAndDontHuntForAWhile(body, attacker);
                 broadcastRetreat(body, attacker);
             } else {

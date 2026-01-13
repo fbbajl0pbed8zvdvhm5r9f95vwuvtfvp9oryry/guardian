@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.sensing;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,10 +14,7 @@ public class FrogAttackablesSensor extends NearestVisibleLivingEntitySensor {
 
     @Override
     protected boolean isMatchingEntity(final ServerLevel level, final LivingEntity body, final LivingEntity mob) {
-        return !body.getBrain().hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)
-                && Sensor.isEntityAttackable(level, body, mob)
-                && Frog.canEat(mob)
-                && !this.isUnreachableAttackTarget(body, mob)
+        return Sensor.isEntityAttackable(level, body, mob) && Frog.canEat(mob) && !this.isUnreachableAttackTarget(body, mob)
             ? mob.closerThan(body, 10.0)
             : false;
     }
@@ -27,8 +25,13 @@ public class FrogAttackablesSensor extends NearestVisibleLivingEntitySensor {
     }
 
     @Override
-    protected MemoryModuleType<LivingEntity> getMemory() {
+    protected MemoryModuleType<LivingEntity> getMemoryToSet() {
         return MemoryModuleType.NEAREST_ATTACKABLE;
+    }
+
+    @Override
+    public Set<MemoryModuleType<?>> requires() {
+        return Set.of(this.getMemoryToSet(), MemoryModuleType.UNREACHABLE_TONGUE_TARGETS);
     }
 }
 

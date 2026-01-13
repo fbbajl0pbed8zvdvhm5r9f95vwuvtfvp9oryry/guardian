@@ -227,6 +227,10 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
         return this.asValidTarget(this.target);
     }
 
+    public @Nullable LivingEntity getTargetUnchecked() {
+        return this.target;
+    }
+
     protected @Nullable LivingEntity asValidTarget(final @Nullable LivingEntity target) {
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
             return null;
@@ -244,8 +248,8 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
     }
 
     @Override
-    public boolean canAttack(final Entity target) {
-        return !target.is(EntityType.GHAST);
+    public boolean canAttack(final LivingEntity target) {
+        return !target.is(EntityType.GHAST) && super.canAttack(target);
     }
 
     public boolean canUseNonMeleeWeapon(final ItemStack item) {
@@ -1093,7 +1097,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
     }
 
     @Override
-    public InteractionResult interact(final Player player, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
         if (!this.isAlive()) {
             return InteractionResult.PASS;
         } else {
@@ -1102,7 +1106,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
                 this.gameEvent(GameEvent.ENTITY_INTERACT, player);
                 return interactionResult;
             } else {
-                InteractionResult superReaction = super.interact(player, hand);
+                InteractionResult superReaction = super.interact(player, hand, location);
                 if (superReaction != InteractionResult.PASS) {
                     return superReaction;
                 } else {
@@ -1127,9 +1131,9 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
             }
         }
 
-        if (itemStack.getItem() instanceof SpawnEggItem egg) {
+        if (itemStack.getItem() instanceof SpawnEggItem) {
             if (this.level() instanceof ServerLevel serverLevel) {
-                Optional<Mob> offspring = egg.spawnOffspringFromSpawnEgg(
+                Optional<Mob> offspring = SpawnEggItem.spawnOffspringFromSpawnEgg(
                     player, this, (EntityType<? extends Mob>)this.getType(), serverLevel, this.position(), itemStack
                 );
                 offspring.ifPresent(mob -> this.onOffspringSpawnedFromEgg(player, mob));
@@ -1408,8 +1412,7 @@ public abstract class Mob extends LivingEntity implements Targeting, EquipmentUs
 
     @Override
     public @Nullable ItemStack getPickResult() {
-        SpawnEggItem egg = SpawnEggItem.byId(this.getType());
-        return egg == null ? null : new ItemStack(egg);
+        return SpawnEggItem.byId(this.getType()).map(ItemStack::new).orElse(null);
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.serialization.Codec;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
@@ -99,6 +100,10 @@ public class GameRules {
 
     public GameRules(final FeatureFlagSet enabledFeatures) {
         this.rules = GameRuleMap.of(BuiltInRegistries.GAME_RULE.filterFeatures(enabledFeatures).listElements().map(Holder::value));
+    }
+
+    public GameRules(final List<GameRule<?>> rules) {
+        this.rules = GameRuleMap.of(rules.stream());
     }
 
     public Stream<GameRule<?>> availableRules() {

@@ -56,6 +56,10 @@ public final class FluidState extends StateHolder<Fluid, FluidState> implements 
         return this.getType().getOwnHeight(this);
     }
 
+    public boolean isFull() {
+        return this.getAmount() == 8;
+    }
+
     public int getAmount() {
         return this.getType().getAmount(this);
     }

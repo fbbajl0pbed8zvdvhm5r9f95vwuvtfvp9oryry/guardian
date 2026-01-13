@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.nautilus;
 
 import com.mojang.serialization.Dynamic;
-import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -27,7 +26,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
-import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -146,9 +144,7 @@ public class ZombieNautilus extends AbstractNautilus {
 
     @Override
     public <T> @Nullable T get(final DataComponentType<? extends T> type) {
-        return type == DataComponents.ZOMBIE_NAUTILUS_VARIANT
-            ? castComponentValue((DataComponentType<T>)type, new EitherHolder<>(this.getVariant()))
-            : super.get(type);
+        return type == DataComponents.ZOMBIE_NAUTILUS_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
@@ -160,13 +156,9 @@ public class ZombieNautilus extends AbstractNautilus {
     @Override
     protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
         if (type == DataComponents.ZOMBIE_NAUTILUS_VARIANT) {
-            Optional<Holder<ZombieNautilusVariant>> variant = castComponentValue(DataComponents.ZOMBIE_NAUTILUS_VARIANT, value).unwrap(this.registryAccess());
-            if (variant.isPresent()) {
-                this.setVariant(variant.get());
-                return true;
-            } else {
-                return false;
-            }
+            Holder<ZombieNautilusVariant> variant = castComponentValue(DataComponents.ZOMBIE_NAUTILUS_VARIANT, value);
+            this.setVariant(variant);
+            return true;
         } else {
             return super.applyImplicitComponent(type, value);
         }

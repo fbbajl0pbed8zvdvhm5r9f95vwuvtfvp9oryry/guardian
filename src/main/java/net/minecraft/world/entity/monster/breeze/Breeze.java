@@ -8,7 +8,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.debug.DebugBreezeInfo;
 import net.minecraft.util.debug.DebugSubscriptions;
@@ -39,7 +38,6 @@ import org.jspecify.annotations.Nullable;
 public class Breeze extends Monster {
     private static final int SLIDE_PARTICLES_AMOUNT = 20;
     private static final int IDLE_PARTICLES_AMOUNT = 1;
-    private static final int JUMP_DUST_PARTICLES_AMOUNT = 20;
     private static final int JUMP_TRAIL_PARTICLES_AMOUNT = 3;
     private static final int JUMP_TRAIL_DURATION_TICKS = 5;
     private static final int JUMP_CIRCLE_DISTANCE_Y = 10;
@@ -86,7 +84,7 @@ public class Breeze extends Monster {
 
     @Override
     protected Brain.Provider<Breeze> brainProvider() {
-        return Brain.provider(BreezeAi.MEMORY_TYPES, BreezeAi.SENSOR_TYPES);
+        return Brain.provider(BreezeAi.SENSOR_TYPES);
     }
 
     @Override
@@ -200,11 +198,6 @@ public class Breeze extends Monster {
     }
 
     @Override
-    public SoundSource getSoundSource() {
-        return SoundSource.HOSTILE;
-    }
-
-    @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.BREEZE_DEATH;
     }
@@ -244,8 +237,8 @@ public class Breeze extends Monster {
     }
 
     @Override
-    public boolean canAttack(final Entity target) {
-        return target.is(EntityType.PLAYER) || target.is(EntityType.IRON_GOLEM);
+    public boolean canAttack(final LivingEntity target) {
+        return (target.is(EntityType.PLAYER) || target.is(EntityType.IRON_GOLEM)) && super.canAttack(target);
     }
 
     @Override

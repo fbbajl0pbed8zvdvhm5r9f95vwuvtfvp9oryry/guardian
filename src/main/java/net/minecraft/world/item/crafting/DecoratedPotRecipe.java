@@ -1,6 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -37,9 +36,9 @@ public class DecoratedPotRecipe extends CustomRecipe {
             : false;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         PotDecorations decorations = new PotDecorations(back(input).getItem(), left(input).getItem(), right(input).getItem(), front(input).getItem());
-        return DecoratedPotBlockEntity.createDecoratedPotItem(decorations);
+        return DecoratedPotBlockEntity.createDecoratedPotInstance(decorations);
     }
 
     @Override

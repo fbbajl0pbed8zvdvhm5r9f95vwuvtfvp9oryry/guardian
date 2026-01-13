@@ -114,18 +114,6 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     private ChestRenderState.ChestMaterialType getChestMaterial(final BlockEntity entity, final boolean xmasTextures) {
-        if (entity instanceof EnderChestBlockEntity) {
-            return ChestRenderState.ChestMaterialType.ENDER_CHEST;
-        }
-
-        if (xmasTextures) {
-            return ChestRenderState.ChestMaterialType.CHRISTMAS;
-        }
-
-        if (entity instanceof TrappedChestBlockEntity) {
-            return ChestRenderState.ChestMaterialType.TRAPPED;
-        }
-
         if (entity.getBlockState().getBlock() instanceof CopperChestBlock copperChestBlock) {
             return switch (copperChestBlock.getState()) {
                 case UNAFFECTED -> ChestRenderState.ChestMaterialType.COPPER_UNAFFECTED;
@@ -133,8 +121,12 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
                 case WEATHERED -> ChestRenderState.ChestMaterialType.COPPER_WEATHERED;
                 case OXIDIZED -> ChestRenderState.ChestMaterialType.COPPER_OXIDIZED;
             };
+        } else if (entity instanceof EnderChestBlockEntity) {
+            return ChestRenderState.ChestMaterialType.ENDER_CHEST;
+        } else if (xmasTextures) {
+            return ChestRenderState.ChestMaterialType.CHRISTMAS;
         } else {
-            return ChestRenderState.ChestMaterialType.REGULAR;
+            return entity instanceof TrappedChestBlockEntity ? ChestRenderState.ChestMaterialType.TRAPPED : ChestRenderState.ChestMaterialType.REGULAR;
         }
     }
 }

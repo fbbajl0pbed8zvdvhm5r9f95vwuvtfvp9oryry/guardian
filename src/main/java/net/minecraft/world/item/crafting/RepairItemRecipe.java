@@ -1,11 +1,12 @@
 package net.minecraft.world.item.crafting;
 
+import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
@@ -51,7 +52,7 @@ public class RepairItemRecipe extends CustomRecipe {
         return getItemsToCombine(input) != null;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         Pair<ItemStack, ItemStack> itemsToCombine = getItemsToCombine(input);
         if (itemsToCombine == null) {
             return ItemStack.EMPTY;
@@ -68,15 +69,14 @@ public class RepairItemRecipe extends CustomRecipe {
         itemStack.setDamageValue(Math.max(durability - remaining, 0));
         ItemEnchantments firstEnchants = EnchantmentHelper.getEnchantmentsForCrafting(first);
         ItemEnchantments secondEnchants = EnchantmentHelper.getEnchantmentsForCrafting(second);
-        EnchantmentHelper.updateEnchantments(
-            itemStack,
-            enchantments -> registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(h -> h.is(EnchantmentTags.CURSE)).forEach(enchant -> {
-                int enchantLevel = Math.max(firstEnchants.getLevel(enchant), secondEnchants.getLevel(enchant));
-                if (enchantLevel > 0) {
-                    enchantments.upgrade(enchant, enchantLevel);
+        EnchantmentHelper.updateEnchantments(itemStack, newEnchantments -> {
+            for (Holder<Enchantment> enchantment : Sets.union(firstEnchants.keySet(), secondEnchants.keySet())) {
+                if (enchantment.is(EnchantmentTags.CURSE)) {
+                    int enchantLevel = Math.max(firstEnchants.getLevel(enchantment), secondEnchants.getLevel(enchantment));
+                    newEnchantments.set(enchantment, enchantLevel);
                 }
-            })
-        );
+            }
+        });
         return itemStack;
     }
 

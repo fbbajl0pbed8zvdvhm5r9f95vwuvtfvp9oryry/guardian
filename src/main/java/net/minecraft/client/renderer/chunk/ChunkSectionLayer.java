@@ -10,8 +10,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 public enum ChunkSectionLayer {
     SOLID(RenderPipelines.SOLID_TERRAIN, 4194304, false),
     CUTOUT(RenderPipelines.CUTOUT_TERRAIN, 4194304, false),
-    TRANSLUCENT(RenderPipelines.TRANSLUCENT_TERRAIN, 786432, true),
-    TRIPWIRE(RenderPipelines.TRIPWIRE_TERRAIN, 1536, true);
+    TRANSLUCENT(RenderPipelines.TRANSLUCENT_TERRAIN, 786432, true);
 
     private final RenderPipeline pipeline;
     private final int bufferSize;

@@ -32,6 +32,7 @@ public class DebugScreenEntries {
     public static final Identifier HEIGHTMAP = register("heightmap", new DebugEntryHeightmap());
     public static final Identifier BIOME = register("biome", new DebugEntryBiome());
     public static final Identifier LOCAL_DIFFICULTY = register("local_difficulty", new DebugEntryLocalDifficulty());
+    public static final Identifier DAY_COUNT = register("day_count", new DebugEntryDayCount());
     public static final Identifier ENTITY_SPAWN_COUNTS = register("entity_spawn_counts", new DebugEntrySpawnCounts());
     public static final Identifier SOUND_MOOD = register("sound_mood", new DebugEntrySoundMood());
     public static final Identifier POST_EFFECT = register("post_effect", new DebugEntryPostEffect());

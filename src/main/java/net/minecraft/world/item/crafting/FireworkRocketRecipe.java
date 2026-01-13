@@ -2,7 +2,6 @@ package net.minecraft.world.item.crafting;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -49,7 +48,7 @@ public class FireworkRocketRecipe extends CustomRecipe {
         return paper && gunPowder >= 1;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         List<FireworkExplosion> explosions = new ArrayList<>();
         int gunPowder = 0;
 

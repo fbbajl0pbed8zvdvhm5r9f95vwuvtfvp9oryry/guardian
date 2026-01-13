@@ -99,6 +99,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.BlocksAttacks;
@@ -300,7 +301,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected Brain.Provider<?> brainProvider() {
-        return Brain.provider(ImmutableList.of(), ImmutableList.of());
+        return Brain.provider(ImmutableList.of());
     }
 
     protected Brain<?> makeBrain(final Dynamic<?> input) {
@@ -310,10 +311,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     @Override
     public void kill(final ServerLevel level) {
         this.hurtServer(level, this.damageSources().genericKill(), Float.MAX_VALUE);
-    }
-
-    public boolean canAttack(final Entity target) {
-        return true;
     }
 
     @Override
@@ -1994,7 +1991,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     private int getCurrentSwingDuration() {
-        ItemStack handStack = this.getItemInHand(InteractionHand.MAIN_HAND);
+        InteractionHand hand = this.swingingArm != null ? this.swingingArm : InteractionHand.MAIN_HAND;
+        ItemStack handStack = this.getItemInHand(hand);
         int swingDuration = handStack.getSwingAnimation().duration();
         if (MobEffectUtil.hasDigSpeed(this)) {
             return swingDuration - (1 + MobEffectUtil.getDigSpeedAmplification(this));
@@ -2209,13 +2207,17 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return this.getMainHandItem();
     }
 
-    public AttackRange entityAttackRange() {
-        AttackRange attackRange = this.getActiveItem().get(DataComponents.ATTACK_RANGE);
+    public AttackRange getAttackRangeWith(final ItemStack weaponItem) {
+        AttackRange attackRange = weaponItem.get(DataComponents.ATTACK_RANGE);
         return attackRange != null ? attackRange : AttackRange.defaultFor(this);
     }
 
     public ItemStack getActiveItem() {
-        return this.isUsingItem() ? this.getUseItem() : this.getMainHandItem();
+        if (this.isSpectator()) {
+            return ItemStack.EMPTY;
+        } else {
+            return this.isUsingItem() ? this.getUseItem() : this.getMainHandItem();
+        }
     }
 
     public boolean isHolding(final Item item) {
@@ -3491,16 +3493,20 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public void spawnItemParticles(final ItemStack itemStack, final int count) {
-        for (int i = 0; i < count; i++) {
-            Vec3 d = new Vec3((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, 0.0);
-            d = d.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
-            d = d.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
-            double y1 = -this.random.nextFloat() * 0.6 - 0.3;
-            Vec3 p = new Vec3((this.random.nextFloat() - 0.5) * 0.3, y1, 0.6);
-            p = p.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
-            p = p.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
-            p = p.add(this.getX(), this.getEyeY(), this.getZ());
-            this.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, itemStack), p.x, p.y, p.z, d.x, d.y + 0.05, d.z);
+        if (!itemStack.isEmpty()) {
+            ItemParticleOption breakParticle = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(itemStack));
+
+            for (int i = 0; i < count; i++) {
+                Vec3 d = new Vec3((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, 0.0);
+                d = d.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
+                d = d.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
+                double y1 = -this.random.nextFloat() * 0.6 - 0.3;
+                Vec3 p = new Vec3((this.random.nextFloat() - 0.5) * 0.3, y1, 0.6);
+                p = p.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
+                p = p.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
+                p = p.add(this.getX(), this.getEyeY(), this.getZ());
+                this.level().addParticle(breakParticle, p.x, p.y, p.z, d.x, d.y + 0.05, d.z);
+            }
         }
     }
 

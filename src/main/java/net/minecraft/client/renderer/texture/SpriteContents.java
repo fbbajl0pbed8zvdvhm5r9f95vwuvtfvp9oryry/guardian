@@ -251,7 +251,7 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
                     SpriteContents.this.width,
                     SpriteContents.this.height,
                     1,
-                    SpriteContents.this.byMipLevel.length + 1
+                    SpriteContents.this.byMipLevel.length
                 );
                 int offsetX = this.getFrameX(frame) * SpriteContents.this.width;
                 int offsetY = this.getFrameY(frame) * SpriteContents.this.height;

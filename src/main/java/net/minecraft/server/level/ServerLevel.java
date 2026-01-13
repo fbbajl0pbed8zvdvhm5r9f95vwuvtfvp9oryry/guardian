@@ -85,6 +85,9 @@ import net.minecraft.world.RandomSequences;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.clock.ClockTimeMarkers;
+import net.minecraft.world.clock.ServerClockManager;
+import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -328,6 +331,10 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
         return this.structureManager;
     }
 
+    public ServerClockManager clockManager() {
+        return this.server.clockManager();
+    }
+
     @Override
     public EnvironmentAttributeSystem environmentAttributes() {
         return this.environmentAttributes;
@@ -348,9 +355,9 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
 
         int percentage = this.getGameRules().get(GameRules.PLAYERS_SLEEPING_PERCENTAGE);
         if (this.sleepStatus.areEnoughSleeping(percentage) && this.sleepStatus.areEnoughDeepSleeping(percentage, this.players)) {
-            if (this.getGameRules().get(GameRules.ADVANCE_TIME)) {
-                long newTime = this.levelData.getDayTime() + 24000L;
-                this.setDayTime(newTime - newTime % 24000L);
+            Optional<Holder<WorldClock>> defaultClock = this.dimensionType().defaultClock();
+            if (this.getGameRules().get(GameRules.ADVANCE_TIME) && defaultClock.isPresent()) {
+                this.server.clockManager().skipToTimeMarker(defaultClock.get(), ClockTimeMarkers.WAKE_UP_FROM_SLEEP);
             }
 
             this.wakeUpAllPlayers();
@@ -465,18 +472,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
             Profiler.get().push("scheduledFunctions");
             this.serverLevelData.getScheduledEvents().tick(this.server, time);
             Profiler.get().pop();
-            if (this.getGameRules().get(GameRules.ADVANCE_TIME)) {
-                this.setDayTime(this.levelData.getDayTime() + 1L);
-            }
         }
-    }
-
-    public void setDayTime(final long newTime) {
-        this.serverLevelData.setDayTime(newTime);
-    }
-
-    public long getDayCount() {
-        return this.getDayTime() / 24000L;
     }
 
     public void tickCustomSpawners(final boolean spawnEnemies) {
@@ -686,7 +682,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
             moonBrightness = this.getMoonBrightness(pos);
         }
 
-        return new DifficultyInstance(this.getDifficulty(), this.getDayTime(), localTime, moonBrightness);
+        return new DifficultyInstance(this.getDifficulty(), this.getOverworldClockTime(), localTime, moonBrightness);
     }
 
     public float getMoonBrightness(final BlockPos pos) {

@@ -58,22 +58,7 @@ public class NautilusAi {
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NAUTILUS_TEMPTATIONS
     );
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.LOOK_TARGET,
-        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-        MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-        MemoryModuleType.PATH,
-        MemoryModuleType.NEAREST_VISIBLE_ADULT,
-        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
-        MemoryModuleType.IS_TEMPTED,
-        MemoryModuleType.TEMPTING_PLAYER,
-        MemoryModuleType.BREED_TARGET,
-        MemoryModuleType.IS_PANICKING,
-        MemoryModuleType.ATTACK_TARGET,
-        MemoryModuleType.CHARGE_COOLDOWN_TICKS,
-        MemoryModuleType.HURT_BY,
-        MemoryModuleType.ANGRY_AT,
-        MemoryModuleType.ATTACK_TARGET_COOLDOWN
+        MemoryModuleType.ANGRY_AT, MemoryModuleType.ATTACK_TARGET_COOLDOWN
     );
 
     protected static void initMemories(final AbstractNautilus body, final RandomSource random) {

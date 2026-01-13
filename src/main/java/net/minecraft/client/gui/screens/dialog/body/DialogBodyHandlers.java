@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -62,12 +63,21 @@ public class DialogBodyHandlers {
     @Environment(EnvType.CLIENT)
     private static class ItemHandler implements DialogBodyHandler<ItemBody> {
         public LayoutElement createControls(final DialogScreen<?> parent, final ItemBody item) {
+            ItemStack displayStack = item.item().create();
             if (item.description().isPresent()) {
                 PlainMessage description = item.description().get();
                 LinearLayout layout = LinearLayout.horizontal().spacing(2);
                 layout.defaultCellSetting().alignVerticallyMiddle();
                 ItemDisplayWidget itemWidget = new ItemDisplayWidget(
-                    Minecraft.getInstance(), 0, 0, item.width(), item.height(), CommonComponents.EMPTY, item.item(), item.showDecorations(), item.showTooltip()
+                    Minecraft.getInstance(),
+                    0,
+                    0,
+                    item.width(),
+                    item.height(),
+                    CommonComponents.EMPTY,
+                    displayStack,
+                    item.showDecorations(),
+                    item.showTooltip()
                 );
                 layout.addChild(itemWidget);
                 layout.addChild(
@@ -86,8 +96,8 @@ public class DialogBodyHandlers {
                     0,
                     item.width(),
                     item.height(),
-                    item.item().getHoverName(),
-                    item.item(),
+                    displayStack.getHoverName(),
+                    displayStack,
                     item.showDecorations(),
                     item.showTooltip()
                 );

@@ -61,7 +61,7 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
         BlockState aboveState = level.getBlockState(pos.above());
-        return (belowState.is(this) || belowState.is(BlockTags.BIG_DRIPLEAF_PLACEABLE)) && (aboveState.is(this) || aboveState.is(Blocks.BIG_DRIPLEAF));
+        return (belowState.is(this) || belowState.is(BlockTags.SUPPORTS_BIG_DRIPLEAF)) && (aboveState.is(this) || aboveState.is(Blocks.BIG_DRIPLEAF));
     }
 
     protected static boolean place(final LevelAccessor level, final BlockPos pos, final FluidState fluidState, final Direction facing) {

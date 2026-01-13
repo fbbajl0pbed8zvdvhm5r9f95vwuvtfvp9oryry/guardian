@@ -39,13 +39,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.BlastingRecipe;
+import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.level.ItemLike;
@@ -74,6 +74,8 @@ public abstract class RecipeProvider {
         .put(BlockFamily.Variant.POLISHED, (context, result, base) -> context.polishedBuilder(RecipeCategory.BUILDING_BLOCKS, result, Ingredient.of(base)))
         .put(BlockFamily.Variant.TRAPDOOR, (context, result, base) -> context.trapdoorBuilder(result, Ingredient.of(base)))
         .put(BlockFamily.Variant.WALL, (context, result, base) -> context.wallBuilder(RecipeCategory.DECORATIONS, result, Ingredient.of(base)))
+        .put(BlockFamily.Variant.BRICKS, (context, result, base) -> context.bricksBuilder(RecipeCategory.BUILDING_BLOCKS, result, Ingredient.of(base)))
+        .put(BlockFamily.Variant.TILES, (context, result, base) -> context.tilesBuilder(RecipeCategory.BUILDING_BLOCKS, result, Ingredient.of(base)))
         .build();
 
     protected RecipeProvider(final HolderLookup.Provider registries, final RecipeOutput output) {
@@ -102,31 +104,33 @@ public abstract class RecipeProvider {
 
     protected void oreSmelting(
         final List<ItemLike> smeltables,
-        final RecipeCategory category,
+        final RecipeCategory craftingCategory,
+        final CookingBookCategory cookingCategory,
         final ItemLike result,
         final float experience,
         final int cookingTime,
         final String group
     ) {
-        this.oreCooking(RecipeSerializer.SMELTING_RECIPE, SmeltingRecipe::new, smeltables, category, result, experience, cookingTime, group, "_from_smelting");
+        this.oreCooking(SmeltingRecipe::new, smeltables, craftingCategory, cookingCategory, result, experience, cookingTime, group, "_from_smelting");
     }
 
     protected void oreBlasting(
         final List<ItemLike> smeltables,
-        final RecipeCategory category,
+        final RecipeCategory craftingCategory,
+        final CookingBookCategory cookingCategory,
         final ItemLike result,
         final float experience,
         final int cookingTime,
         final String group
     ) {
-        this.oreCooking(RecipeSerializer.BLASTING_RECIPE, BlastingRecipe::new, smeltables, category, result, experience, cookingTime, group, "_from_blasting");
+        this.oreCooking(BlastingRecipe::new, smeltables, craftingCategory, cookingCategory, result, experience, cookingTime, group, "_from_blasting");
     }
 
     private <T extends AbstractCookingRecipe> void oreCooking(
-        final RecipeSerializer<T> serializer,
         final AbstractCookingRecipe.Factory<T> factory,
         final List<ItemLike> smeltables,
-        final RecipeCategory category,
+        final RecipeCategory craftingCategory,
+        final CookingBookCategory cookingCategory,
         final ItemLike result,
         final float experience,
         final int cookingTime,
@@ -134,7 +138,7 @@ public abstract class RecipeProvider {
         final String fromDesc
     ) {
         for (ItemLike item : smeltables) {
-            SimpleCookingRecipeBuilder.generic(Ingredient.of(item), category, result, experience, cookingTime, serializer, factory)
+            SimpleCookingRecipeBuilder.generic(Ingredient.of(item), craftingCategory, cookingCategory, result, experience, cookingTime, factory)
                 .group(group)
                 .unlockedBy(getHasName(item), this.has(item))
                 .save(this.output, getItemName(result) + fromDesc + "_" + getItemName(item));
@@ -442,6 +446,14 @@ public abstract class RecipeProvider {
         return this.shaped(category, result, 6).define('#', base).pattern("###").pattern("###");
     }
 
+    private RecipeBuilder bricksBuilder(final RecipeCategory category, final ItemLike result, final Ingredient base) {
+        return this.shaped(category, result, 4).define('#', base).pattern("##").pattern("##");
+    }
+
+    private RecipeBuilder tilesBuilder(final RecipeCategory category, final ItemLike result, final Ingredient base) {
+        return this.shaped(category, result, 4).define('#', base).pattern("##").pattern("##");
+    }
+
     protected void polished(final RecipeCategory category, final ItemLike result, final ItemLike base) {
         this.polishedBuilder(category, result, Ingredient.of(base)).unlockedBy(getHasName(base), this.has(base)).save(this.output);
     }
@@ -481,7 +493,7 @@ public abstract class RecipeProvider {
     }
 
     private void smeltingResultFromBase(final ItemLike result, final ItemLike base) {
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(base), RecipeCategory.BUILDING_BLOCKS, result, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(base), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, result, 0.1F, 200)
             .unlockedBy(getHasName(base), this.has(base))
             .save(this.output);
     }
@@ -569,30 +581,27 @@ public abstract class RecipeProvider {
             .save(this.output);
     }
 
-    protected <T extends AbstractCookingRecipe> void cookRecipes(
-        final String source, final RecipeSerializer<T> type, final AbstractCookingRecipe.Factory<T> factory, final int cookingTime
-    ) {
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.BEEF, Items.COOKED_BEEF, 0.35F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.CHICKEN, Items.COOKED_CHICKEN, 0.35F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.COD, Items.COOKED_COD, 0.35F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.KELP, Items.DRIED_KELP, 0.1F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.SALMON, Items.COOKED_SALMON, 0.35F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.MUTTON, Items.COOKED_MUTTON, 0.35F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.PORKCHOP, Items.COOKED_PORKCHOP, 0.35F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.POTATO, Items.BAKED_POTATO, 0.35F);
-        this.simpleCookingRecipe(source, type, factory, cookingTime, Items.RABBIT, Items.COOKED_RABBIT, 0.35F);
+    protected <T extends AbstractCookingRecipe> void cookRecipes(final String source, final AbstractCookingRecipe.Factory<T> factory, final int cookingTime) {
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.BEEF, Items.COOKED_BEEF, 0.35F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.CHICKEN, Items.COOKED_CHICKEN, 0.35F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.COD, Items.COOKED_COD, 0.35F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.KELP, Items.DRIED_KELP, 0.1F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.SALMON, Items.COOKED_SALMON, 0.35F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.MUTTON, Items.COOKED_MUTTON, 0.35F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.PORKCHOP, Items.COOKED_PORKCHOP, 0.35F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.POTATO, Items.BAKED_POTATO, 0.35F);
+        this.simpleCookingRecipe(source, factory, cookingTime, Items.RABBIT, Items.COOKED_RABBIT, 0.35F);
     }
 
     private <T extends AbstractCookingRecipe> void simpleCookingRecipe(
         final String source,
-        final RecipeSerializer<T> type,
         final AbstractCookingRecipe.Factory<T> factory,
         final int cookingTime,
         final ItemLike base,
         final ItemLike result,
         final float experience
     ) {
-        SimpleCookingRecipeBuilder.generic(Ingredient.of(base), RecipeCategory.FOOD, result, experience, cookingTime, type, factory)
+        SimpleCookingRecipeBuilder.generic(Ingredient.of(base), RecipeCategory.FOOD, CookingBookCategory.FOOD, result, experience, cookingTime, factory)
             .unlockedBy(getHasName(base), this.has(base))
             .save(this.output, getItemName(result) + "_from_" + source);
     }
@@ -653,10 +662,8 @@ public abstract class RecipeProvider {
     }
 
     protected void suspiciousStew(final Item item, final SuspiciousEffectHolder effectHolder) {
-        ItemStack stew = new ItemStack(
-            Items.SUSPICIOUS_STEW.builtInRegistryHolder(),
-            1,
-            DataComponentPatch.builder().set(DataComponents.SUSPICIOUS_STEW_EFFECTS, effectHolder.getSuspiciousEffects()).build()
+        ItemStackTemplate stew = new ItemStackTemplate(
+            Items.SUSPICIOUS_STEW, DataComponentPatch.builder().set(DataComponents.SUSPICIOUS_STEW_EFFECTS, effectHolder.getSuspiciousEffects()).build()
         );
         this.shapeless(RecipeCategory.FOOD, stew)
             .requires(Items.BOWL)
@@ -665,7 +672,7 @@ public abstract class RecipeProvider {
             .requires(item)
             .group("suspicious_stew")
             .unlockedBy(getHasName(item), this.has(item))
-            .save(this.output, getItemName(stew.getItem()) + "_from_" + getItemName(item));
+            .save(this.output, getItemName(stew.item().value()) + "_from_" + getItemName(item));
     }
 
     protected void generateRecipes(final BlockFamily family, final FeatureFlagSet flagSet) {
@@ -767,7 +774,7 @@ public abstract class RecipeProvider {
         return ShapedRecipeBuilder.shaped(this.items, category, item, count);
     }
 
-    protected ShapelessRecipeBuilder shapeless(final RecipeCategory category, final ItemStack result) {
+    protected ShapelessRecipeBuilder shapeless(final RecipeCategory category, final ItemStackTemplate result) {
         return ShapelessRecipeBuilder.shapeless(this.items, category, result);
     }
 

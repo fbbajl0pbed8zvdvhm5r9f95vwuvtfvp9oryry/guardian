@@ -29,7 +29,6 @@ import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
@@ -79,32 +78,6 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerProjectileBehavior(Items.FIREWORK_ROCKET);
         DispenserBlock.registerProjectileBehavior(Items.FIRE_CHARGE);
         DispenserBlock.registerProjectileBehavior(Items.WIND_CHARGE);
-        DefaultDispenseItemBehavior spawnEggBehavior = new DefaultDispenseItemBehavior() {
-            @Override
-            public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-                Direction direction = source.state().getValue(DispenserBlock.FACING);
-                EntityType<?> type = ((SpawnEggItem)dispensed.getItem()).getType(dispensed);
-                if (type == null) {
-                    return dispensed;
-                }
-
-                try {
-                    type.spawn(source.level(), dispensed, null, source.pos().relative(direction), EntitySpawnReason.DISPENSER, direction != Direction.UP, false);
-                } catch (Exception e) {
-                    LOGGER.error("Error while dispensing spawn egg from dispenser at {}", source.pos(), e);
-                    return ItemStack.EMPTY;
-                }
-
-                dispensed.shrink(1);
-                source.level().gameEvent(null, GameEvent.ENTITY_PLACE, source.pos());
-                return dispensed;
-            }
-        };
-
-        for (SpawnEggItem item : SpawnEggItem.eggs()) {
-            DispenserBlock.registerBehavior(item, spawnEggBehavior);
-        }
-
         DispenserBlock.registerBehavior(
             Items.ARMOR_STAND,
             new DefaultDispenseItemBehavior() {

@@ -78,6 +78,11 @@ public class BlockFamily {
             return this;
         }
 
+        public BlockFamily.Builder tiles(final Block tiles) {
+            this.family.variants.put(BlockFamily.Variant.TILES, tiles);
+            return this;
+        }
+
         public BlockFamily.Builder cut(final Block cut) {
             this.family.variants.put(BlockFamily.Variant.CUT, cut);
             return this;
@@ -144,6 +149,11 @@ public class BlockFamily {
             return this;
         }
 
+        public BlockFamily.Builder bricks(final Block bricks) {
+            this.family.variants.put(BlockFamily.Variant.BRICKS, bricks);
+            return this;
+        }
+
         public BlockFamily.Builder dontGenerateModel() {
             this.family.generateModel = false;
             return this;
@@ -183,7 +193,9 @@ public class BlockFamily {
         POLISHED("polished"),
         TRAPDOOR("trapdoor"),
         WALL("wall"),
-        WALL_SIGN("wall_sign");
+        WALL_SIGN("wall_sign"),
+        BRICKS("bricks"),
+        TILES("tiles");
 
         private final String recipeGroup;
 

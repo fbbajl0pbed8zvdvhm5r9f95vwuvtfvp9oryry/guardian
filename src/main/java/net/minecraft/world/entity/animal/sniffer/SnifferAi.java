@@ -44,23 +44,7 @@ public class SnifferAi {
     static final List<SensorType<? extends Sensor<? super Sniffer>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.FOOD_TEMPTATIONS
     );
-    static final List<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.LOOK_TARGET,
-        MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-        MemoryModuleType.PATH,
-        MemoryModuleType.IS_PANICKING,
-        MemoryModuleType.SNIFFER_SNIFFING_TARGET,
-        MemoryModuleType.SNIFFER_DIGGING,
-        MemoryModuleType.SNIFFER_HAPPY,
-        MemoryModuleType.SNIFF_COOLDOWN,
-        MemoryModuleType.SNIFFER_EXPLORED_POSITIONS,
-        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-        MemoryModuleType.BREED_TARGET,
-        MemoryModuleType.TEMPTING_PLAYER,
-        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
-        MemoryModuleType.IS_TEMPTED
-    );
+    static final List<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.SNIFFER_EXPLORED_POSITIONS);
     private static final int SNIFFING_COOLDOWN_TICKS = 9600;
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 1.0F;
     private static final float SPEED_MULTIPLIER_WHEN_PANICKING = 2.0F;

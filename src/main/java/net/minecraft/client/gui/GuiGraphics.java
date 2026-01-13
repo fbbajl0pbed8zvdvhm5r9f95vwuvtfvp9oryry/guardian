@@ -75,6 +75,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -916,12 +917,7 @@ public class GuiGraphics {
             this.minecraft.getItemModelResolver().updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.GUI, level, owner, seed);
 
             try {
-                this.guiRenderState
-                    .submitItem(
-                        new GuiItemRenderState(
-                            itemStack.getItem().getName().toString(), new Matrix3x2f(this.pose), itemStackRenderState, x, y, this.scissorStack.peek()
-                        )
-                    );
+                this.guiRenderState.submitItem(new GuiItemRenderState(new Matrix3x2f(this.pose), itemStackRenderState, x, y, this.scissorStack.peek()));
             } catch (Throwable t) {
                 CrashReport report = CrashReport.forThrowable(t, "Rendering item");
                 CrashReportCategory category = report.addCategory("Item being rendered");
@@ -1155,8 +1151,8 @@ public class GuiGraphics {
         if (hoveredStyle != null) {
             if (hoveredStyle.getHoverEvent() != null) {
                 switch (hoveredStyle.getHoverEvent()) {
-                    case HoverEvent.ShowItem(ItemStack item):
-                        this.setTooltipForNextFrame(font, item, xMouse, yMouse);
+                    case HoverEvent.ShowItem(ItemStackTemplate item):
+                        this.setTooltipForNextFrame(font, item.create(), xMouse, yMouse);
                         break;
                     case HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo entity):
                         if (this.minecraft.options.advancedItemTooltips) {

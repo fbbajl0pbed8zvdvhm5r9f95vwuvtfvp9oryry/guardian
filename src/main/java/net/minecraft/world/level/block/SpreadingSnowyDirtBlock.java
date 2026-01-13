@@ -23,7 +23,7 @@ public abstract class SpreadingSnowyDirtBlock extends SnowyDirtBlock {
             return true;
         }
 
-        if (aboveState.getFluidState().getAmount() == 8) {
+        if (aboveState.getFluidState().isFull()) {
             return false;
         }
 

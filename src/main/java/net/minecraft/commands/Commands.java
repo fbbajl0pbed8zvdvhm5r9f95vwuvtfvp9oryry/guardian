@@ -250,7 +250,7 @@ public class Commands {
         TellRawCommand.register(this.dispatcher, context);
         TestCommand.register(this.dispatcher, context);
         TickCommand.register(this.dispatcher);
-        TimeCommand.register(this.dispatcher);
+        TimeCommand.register(this.dispatcher, context);
         TitleCommand.register(this.dispatcher, context);
         TriggerCommand.register(this.dispatcher);
         WaypointCommand.register(this.dispatcher, context);

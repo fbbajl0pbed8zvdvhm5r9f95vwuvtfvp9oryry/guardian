@@ -1,6 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -41,7 +40,7 @@ public class MapCloningRecipe extends CustomRecipe {
         return hasSourceMap && hasEmptyMaps;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         int count = 0;
         ItemStack source = ItemStack.EMPTY;
 

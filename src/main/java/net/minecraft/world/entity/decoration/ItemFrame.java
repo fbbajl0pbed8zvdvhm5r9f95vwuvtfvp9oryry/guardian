@@ -361,7 +361,7 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public InteractionResult interact(final Player player, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
         ItemStack itemStack = player.getItemInHand(hand);
         boolean frameHasItem = !this.getItem().isEmpty();
         boolean hasHeldItem = !itemStack.isEmpty();

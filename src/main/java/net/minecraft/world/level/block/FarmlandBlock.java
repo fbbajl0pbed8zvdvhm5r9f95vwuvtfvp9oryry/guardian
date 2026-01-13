@@ -28,18 +28,18 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-public class FarmBlock extends Block {
-    public static final MapCodec<FarmBlock> CODEC = simpleCodec(FarmBlock::new);
+public class FarmlandBlock extends Block {
+    public static final MapCodec<FarmlandBlock> CODEC = simpleCodec(FarmlandBlock::new);
     public static final IntegerProperty MOISTURE = BlockStateProperties.MOISTURE;
     private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 15.0);
     public static final int MAX_MOISTURE = 7;
 
     @Override
-    public MapCodec<FarmBlock> codec() {
+    public MapCodec<FarmlandBlock> codec() {
         return CODEC;
     }
 
-    protected FarmBlock(final BlockBehaviour.Properties properties) {
+    protected FarmlandBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(MOISTURE, 0));
     }

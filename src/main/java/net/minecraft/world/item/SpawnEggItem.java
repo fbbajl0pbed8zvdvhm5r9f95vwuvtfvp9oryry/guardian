@@ -1,13 +1,12 @@
 package net.minecraft.world.item;
 
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Maps;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,14 +36,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class SpawnEggItem extends Item {
-    private static final Map<EntityType<?>, SpawnEggItem> BY_ID = Maps.newIdentityHashMap();
-
     public SpawnEggItem(final Item.Properties properties) {
         super(properties);
-        TypedEntityData<EntityType<?>> entityType = this.components().get(DataComponents.ENTITY_DATA);
-        if (entityType != null) {
-            BY_ID.put(entityType.type(), this);
-        }
     }
 
     @Override
@@ -58,7 +51,7 @@ public class SpawnEggItem extends Item {
             Direction clickedFace = context.getClickedFace();
             BlockState blockState = level.getBlockState(pos);
             if (level.getBlockEntity(pos) instanceof Spawner spawnerHolder) {
-                EntityType<?> type = this.getType(itemStack);
+                EntityType<?> type = getType(itemStack);
                 if (type == null) {
                     return InteractionResult.FAIL;
                 }
@@ -84,12 +77,12 @@ public class SpawnEggItem extends Item {
                     spawnPos = pos.relative(clickedFace);
                 }
 
-                return this.spawnMob(context.getPlayer(), itemStack, level, spawnPos, true, !Objects.equals(pos, spawnPos) && clickedFace == Direction.UP);
+                return spawnMob(context.getPlayer(), itemStack, level, spawnPos, true, !Objects.equals(pos, spawnPos) && clickedFace == Direction.UP);
             }
         }
     }
 
-    private InteractionResult spawnMob(
+    private static InteractionResult spawnMob(
         final @Nullable LivingEntity user,
         final ItemStack itemStack,
         final Level level,
@@ -97,7 +90,7 @@ public class SpawnEggItem extends Item {
         final boolean tryMoveDown,
         final boolean movedUp
     ) {
-        EntityType<?> type = this.getType(itemStack);
+        EntityType<?> type = getType(itemStack);
         if (type == null) {
             return InteractionResult.FAIL;
         }
@@ -129,7 +122,7 @@ public class SpawnEggItem extends Item {
             }
 
             if (level.mayInteract(player, pos) && player.mayUseItemAt(pos, hitResult.getDirection(), itemStack)) {
-                InteractionResult result = this.spawnMob(player, itemStack, level, pos, false, false);
+                InteractionResult result = spawnMob(player, itemStack, level, pos, false, false);
                 if (result == InteractionResult.SUCCESS) {
                     player.awardStat(Stats.ITEM_USED.get(this));
                 }
@@ -143,19 +136,15 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    public boolean spawnsEntity(final ItemStack itemStack, final EntityType<?> type) {
-        return Objects.equals(this.getType(itemStack), type);
+    public static boolean spawnsEntity(final ItemStack itemStack, final EntityType<?> type) {
+        return Objects.equals(getType(itemStack), type);
     }
 
-    public static @Nullable SpawnEggItem byId(final @Nullable EntityType<?> type) {
-        return BY_ID.get(type);
+    public static Optional<Holder<Item>> byId(final EntityType<?> type) {
+        return BuiltInRegistries.ITEM.componentLookup().findMatching(DataComponents.ENTITY_DATA, c -> c.type() == type).findAny();
     }
 
-    public static Iterable<SpawnEggItem> eggs() {
-        return Iterables.unmodifiableIterable(BY_ID.values());
-    }
-
-    public @Nullable EntityType<?> getType(final ItemStack itemStack) {
+    public static @Nullable EntityType<?> getType(final ItemStack itemStack) {
         TypedEntityData<EntityType<?>> entityData = itemStack.get(DataComponents.ENTITY_DATA);
         return entityData != null ? entityData.type() : null;
     }
@@ -168,10 +157,10 @@ public class SpawnEggItem extends Item {
             .orElseGet(FeatureFlagSet::of);
     }
 
-    public Optional<Mob> spawnOffspringFromSpawnEgg(
+    public static Optional<Mob> spawnOffspringFromSpawnEgg(
         final Player player, final Mob parent, final EntityType<? extends Mob> type, final ServerLevel level, final Vec3 pos, final ItemStack spawnEggStack
     ) {
-        if (!this.spawnsEntity(spawnEggStack, type)) {
+        if (!spawnsEntity(spawnEggStack, type)) {
             return Optional.empty();
         }
 

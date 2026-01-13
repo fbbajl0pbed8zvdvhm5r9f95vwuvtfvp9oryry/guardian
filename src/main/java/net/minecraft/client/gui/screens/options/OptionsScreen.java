@@ -3,20 +3,15 @@ package net.minecraft.client.gui.screens.options;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.LockIconButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.layouts.EqualSpacingLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
@@ -24,11 +19,7 @@ import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
-import net.minecraft.network.protocol.game.ServerboundLockDifficultyPacket;
 import net.minecraft.server.packs.repository.PackRepository;
-import net.minecraft.world.Difficulty;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
@@ -48,13 +39,13 @@ public class OptionsScreen extends Screen {
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 61, 33);
     private final Screen lastScreen;
     private final Options options;
-    private @Nullable CycleButton<Difficulty> difficultyButton;
-    private @Nullable LockIconButton lockButton;
+    private final boolean inWorld;
 
-    public OptionsScreen(final Screen lastScreen, final Options options) {
+    public OptionsScreen(final Screen lastScreen, final Options options, final boolean inWorld) {
         super(TITLE);
         this.lastScreen = lastScreen;
         this.options = options;
+        this.inWorld = inWorld;
     }
 
     @Override
@@ -63,7 +54,7 @@ public class OptionsScreen extends Screen {
         header.addChild(new StringWidget(TITLE, this.font), LayoutSettings::alignHorizontallyCenter);
         LinearLayout subHeader = header.addChild(LinearLayout.horizontal()).spacing(8);
         subHeader.addChild(this.options.fov().createButton(this.minecraft.options));
-        subHeader.addChild(this.createOnlineButton());
+        subHeader.addChild(this.inWorld ? this.createWorldOptionsButton() : this.createOnlineButton());
         GridLayout gridLayout = new GridLayout();
         gridLayout.defaultCellSetting().paddingHorizontal(4).paddingBottom(4).alignHorizontallyCenter();
         GridLayout.RowHelper helper = gridLayout.createRowHelper(2);
@@ -114,56 +105,15 @@ public class OptionsScreen extends Screen {
     }
 
     private LayoutElement createOnlineButton() {
-        if (this.minecraft.level != null && this.minecraft.hasSingleplayerServer()) {
-            this.difficultyButton = createDifficultyButton(0, 0, "options.difficulty", this.minecraft);
-            if (!this.minecraft.level.getLevelData().isHardcore()) {
-                this.lockButton = new LockIconButton(
-                    0,
-                    0,
-                    button -> this.minecraft
-                        .setScreen(
-                            new ConfirmScreen(
-                                this::lockCallback,
-                                Component.translatable("difficulty.lock.title"),
-                                Component.translatable("difficulty.lock.question", this.minecraft.level.getLevelData().getDifficulty().getDisplayName())
-                            )
-                        )
-                );
-                this.difficultyButton.setWidth(this.difficultyButton.getWidth() - this.lockButton.getWidth());
-                this.lockButton.setLocked(this.minecraft.level.getLevelData().isDifficultyLocked());
-                this.lockButton.active = !this.lockButton.isLocked();
-                this.difficultyButton.active = !this.lockButton.isLocked();
-                EqualSpacingLayout linearLayout = new EqualSpacingLayout(150, 0, EqualSpacingLayout.Orientation.HORIZONTAL);
-                linearLayout.addChild(this.difficultyButton);
-                linearLayout.addChild(this.lockButton);
-                return linearLayout;
-            } else {
-                this.difficultyButton.active = false;
-                return this.difficultyButton;
-            }
-        } else {
-            return Button.builder(Component.translatable("options.online"), button -> this.minecraft.setScreen(new OnlineOptionsScreen(this, this.options)))
-                .bounds(this.width / 2 + 5, this.height / 6 - 12 + 24, 150, 20)
-                .build();
-        }
+        return Button.builder(Component.translatable("options.online"), button -> this.minecraft.setScreen(new OnlineOptionsScreen(this, this.options)))
+            .bounds(this.width / 2 + 5, this.height / 6 - 12 + 24, 150, 20)
+            .build();
     }
 
-    public static CycleButton<Difficulty> createDifficultyButton(final int x, final int y, final String title, final Minecraft minecraft) {
-        return CycleButton.builder(Difficulty::getDisplayName, minecraft.level.getDifficulty())
-            .withValues(Difficulty.values())
-            .create(
-                x, y, 150, 20, Component.translatable(title), (button, value) -> minecraft.getConnection().send(new ServerboundChangeDifficultyPacket(value))
-            );
-    }
-
-    private void lockCallback(final boolean result) {
-        this.minecraft.setScreen(this);
-        if (result && this.minecraft.level != null && this.lockButton != null && this.difficultyButton != null) {
-            this.minecraft.getConnection().send(new ServerboundLockDifficultyPacket(true));
-            this.lockButton.setLocked(true);
-            this.lockButton.active = false;
-            this.difficultyButton.active = false;
-        }
+    private LayoutElement createWorldOptionsButton() {
+        return Button.builder(Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this)))
+            .pos(this.width / 2 + 5, this.height / 6 - 12 + 24)
+            .build();
     }
 
     @Override

@@ -1,0 +1,145 @@
+package net.minecraft.world.clock;
+
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Util;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.apache.commons.lang3.mutable.MutableBoolean;
+
+public class ServerClockManager implements ClockManager {
+    private final MinecraftServer server;
+    private final Map<Holder<WorldClock>, ServerClockManager.ClockInstance> clocks = new HashMap<>();
+
+    public ServerClockManager(final MinecraftServer server) {
+        this.server = server;
+        server.registryAccess()
+            .lookupOrThrow(Registries.WORLD_CLOCK)
+            .listElements()
+            .forEach(definition -> this.clocks.put(definition, new ServerClockManager.ClockInstance()));
+        server.registryAccess()
+            .lookupOrThrow(Registries.TIMELINE)
+            .listElements()
+            .forEach(timeline -> timeline.value().registerTimeMarkers(this::registerTimeMarker));
+    }
+
+    private void registerTimeMarker(final ResourceKey<ClockTimeMarker> timeMarkerId, final ClockTimeMarker timeMarker) {
+        this.getInstance(timeMarker.clock()).timeMarkers.put(timeMarkerId, timeMarker);
+    }
+
+    public void loadFrom(final PackedClockStates states) {
+        states.clocks().forEach((definition, state) -> {
+            ServerClockManager.ClockInstance instance = this.getInstance((Holder<WorldClock>)definition);
+            instance.loadFrom(state);
+        });
+    }
+
+    public PackedClockStates packState() {
+        return new PackedClockStates(Util.mapValues(this.clocks, ServerClockManager.ClockInstance::packState));
+    }
+
+    public void tick() {
+        boolean advanceTime = this.server.getGlobalGameRules().get(GameRules.ADVANCE_TIME);
+        if (advanceTime) {
+            this.clocks.values().forEach(ServerClockManager.ClockInstance::tick);
+        }
+    }
+
+    private ServerClockManager.ClockInstance getInstance(final Holder<WorldClock> definition) {
+        ServerClockManager.ClockInstance instance = this.clocks.get(definition);
+        if (instance == null) {
+            throw new IllegalStateException("No clock initialized for definition: " + definition);
+        } else {
+            return instance;
+        }
+    }
+
+    public void setTotalTicks(final Holder<WorldClock> clock, final long totalTicks) {
+        this.modifyClock(clock, instance -> instance.totalTicks = totalTicks);
+    }
+
+    public boolean skipToTimeMarker(final Holder<WorldClock> clock, final ResourceKey<ClockTimeMarker> timeMarkerId) {
+        MutableBoolean set = new MutableBoolean();
+        this.modifyClock(clock, instance -> {
+            ClockTimeMarker timeMarker = instance.timeMarkers.get(timeMarkerId);
+            if (timeMarker != null) {
+                instance.totalTicks = timeMarker.getNextOccurenceAfter(instance.totalTicks);
+                set.setTrue();
+            }
+        });
+        return set.booleanValue();
+    }
+
+    public void addTicks(final Holder<WorldClock> clock, final int ticks) {
+        this.modifyClock(clock, instance -> instance.totalTicks = Math.max(instance.totalTicks + ticks, 0L));
+    }
+
+    public void setPaused(final Holder<WorldClock> clock, final boolean paused) {
+        this.modifyClock(clock, instance -> instance.paused = paused);
+    }
+
+    private void modifyClock(final Holder<WorldClock> clock, final Consumer<? super ServerClockManager.ClockInstance> action) {
+        ServerClockManager.ClockInstance instance = this.getInstance(clock);
+        action.accept(instance);
+        Map<Holder<WorldClock>, ClockState> updates = Map.of(clock, instance.packNetworkState(this.server));
+        this.server.getPlayerList().broadcastAll(new ClientboundSetTimePacket(this.getGameTime(), updates));
+    }
+
+    @Override
+    public long getTotalTicks(final Holder<WorldClock> definition) {
+        return this.getInstance(definition).totalTicks;
+    }
+
+    public ClientboundSetTimePacket createFullSyncPacket() {
+        return new ClientboundSetTimePacket(this.getGameTime(), Util.mapValues(this.clocks, clock -> clock.packNetworkState(this.server)));
+    }
+
+    private long getGameTime() {
+        return this.server.overworld().getGameTime();
+    }
+
+    public boolean isAtTimeMarker(final Holder<WorldClock> clock, final ResourceKey<ClockTimeMarker> timeMarkerId) {
+        ServerClockManager.ClockInstance clockInstance = this.getInstance(clock);
+        ClockTimeMarker timeMarker = clockInstance.timeMarkers.get(timeMarkerId);
+        return timeMarker != null && timeMarker.occursAt(clockInstance.totalTicks);
+    }
+
+    public Stream<ResourceKey<ClockTimeMarker>> commandTimeMarkersForClock(final Holder<WorldClock> clock) {
+        return this.getInstance(clock).timeMarkers.entrySet().stream().filter(entry -> entry.getValue().showInCommands()).map(Entry::getKey);
+    }
+
+    private static class ClockInstance {
+        private final Map<ResourceKey<ClockTimeMarker>, ClockTimeMarker> timeMarkers = new Reference2ObjectOpenHashMap<>();
+        private long totalTicks;
+        private boolean paused;
+
+        public void loadFrom(final ClockState state) {
+            this.totalTicks = state.totalTicks();
+            this.paused = state.paused();
+        }
+
+        public void tick() {
+            if (!this.paused) {
+                this.totalTicks++;
+            }
+        }
+
+        public ClockState packState() {
+            return new ClockState(this.totalTicks, this.paused);
+        }
+
+        public ClockState packNetworkState(final MinecraftServer server) {
+            boolean advanceTime = server.getGlobalGameRules().get(GameRules.ADVANCE_TIME);
+            return new ClockState(this.totalTicks, this.paused || !advanceTime);
+        }
+    }
+}
+

@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
@@ -13,12 +14,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.Validatable;
 import net.minecraft.world.level.storage.loot.ValidationContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
@@ -57,6 +60,11 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     }
 
     @Override
+    public Set<ContextKey<?>> getReferencedContextParams() {
+        return this.includeAdditionalCostComponent ? Set.of(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED) : Set.of();
+    }
+
+    @Override
     public void validate(final ValidationContext context) {
         super.validate(context);
         Validatable.validate(context, "levels", this.levels);
@@ -68,7 +76,10 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         RegistryAccess registryAccess = context.getLevel().registryAccess();
         int enchantmentCost = this.levels.getInt(context);
         ItemStack result = EnchantmentHelper.enchantItem(random, itemStack, enchantmentCost, registryAccess, this.options);
-        if (this.includeAdditionalCostComponent && !result.isEmpty() && enchantmentCost > 0) {
+        if (this.includeAdditionalCostComponent
+            && context.hasParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED)
+            && !result.isEmpty()
+            && enchantmentCost > 0) {
             result.set(DataComponents.ADDITIONAL_TRADE_COST, enchantmentCost);
         }
 

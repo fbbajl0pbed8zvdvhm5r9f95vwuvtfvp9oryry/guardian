@@ -1929,15 +1929,6 @@ public class ServerPlayer extends Player {
         }
     }
 
-    @Override
-    public void attack(final Entity entity) {
-        if (this.isSpectator()) {
-            this.setCamera(entity);
-        } else {
-            super.attack(entity);
-        }
-    }
-
     public long getLastActionTime() {
         return this.lastActionTime;
     }

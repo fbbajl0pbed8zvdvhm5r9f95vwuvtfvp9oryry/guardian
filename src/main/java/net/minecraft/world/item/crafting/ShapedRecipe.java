@@ -6,10 +6,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
@@ -19,14 +19,18 @@ import org.jspecify.annotations.Nullable;
 
 public class ShapedRecipe implements CraftingRecipe {
     private final ShapedRecipePattern pattern;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final String group;
     private final CraftingBookCategory category;
     private final boolean showNotification;
     private @Nullable PlacementInfo placementInfo;
 
     public ShapedRecipe(
-        final String group, final CraftingBookCategory category, final ShapedRecipePattern pattern, final ItemStack result, final boolean showNotification
+        final String group,
+        final CraftingBookCategory category,
+        final ShapedRecipePattern pattern,
+        final ItemStackTemplate result,
+        final boolean showNotification
     ) {
         this.group = group;
         this.category = category;
@@ -35,7 +39,7 @@ public class ShapedRecipe implements CraftingRecipe {
         this.showNotification = showNotification;
     }
 
-    public ShapedRecipe(final String group, final CraftingBookCategory category, final ShapedRecipePattern pattern, final ItemStack result) {
+    public ShapedRecipe(final String group, final CraftingBookCategory category, final ShapedRecipePattern pattern, final ItemStackTemplate result) {
         this(group, category, pattern, result, true);
     }
 
@@ -77,8 +81,8 @@ public class ShapedRecipe implements CraftingRecipe {
         return this.pattern.matches(input);
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
-        return this.result.copy();
+    public ItemStack assemble(final CraftingInput input) {
+        return this.result.create();
     }
 
     public int getWidth() {
@@ -108,7 +112,7 @@ public class ShapedRecipe implements CraftingRecipe {
                     Codec.STRING.optionalFieldOf("group", "").forGetter(o -> o.group),
                     CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(o -> o.category),
                     ShapedRecipePattern.MAP_CODEC.forGetter(o -> o.pattern),
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(o -> o.result),
+                    ItemStackTemplate.CODEC.fieldOf("result").forGetter(o -> o.result),
                     Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(o -> o.showNotification)
                 )
                 .apply(r, ShapedRecipe::new)
@@ -131,7 +135,7 @@ public class ShapedRecipe implements CraftingRecipe {
             String group = input.readUtf();
             CraftingBookCategory category = input.readEnum(CraftingBookCategory.class);
             ShapedRecipePattern pattern = ShapedRecipePattern.STREAM_CODEC.decode(input);
-            ItemStack result = ItemStack.STREAM_CODEC.decode(input);
+            ItemStackTemplate result = ItemStackTemplate.STREAM_CODEC.decode(input);
             boolean showNotification = input.readBoolean();
             return new ShapedRecipe(group, category, pattern, result, showNotification);
         }
@@ -140,7 +144,7 @@ public class ShapedRecipe implements CraftingRecipe {
             output.writeUtf(recipe.group);
             output.writeEnum(recipe.category);
             ShapedRecipePattern.STREAM_CODEC.encode(output, recipe.pattern);
-            ItemStack.STREAM_CODEC.encode(output, recipe.result);
+            ItemStackTemplate.STREAM_CODEC.encode(output, recipe.result);
             output.writeBoolean(recipe.showNotification);
         }
     }

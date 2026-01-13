@@ -2182,7 +2182,7 @@ public abstract class Entity
             );
     }
 
-    public InteractionResult interact(final Player player, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
         if (!this.level().isClientSide()
             && player.isSecondaryUseActive()
             && this instanceof Leashable leashable
@@ -3394,10 +3394,6 @@ public abstract class Entity
         return null;
     }
 
-    public InteractionResult interactAt(final Player player, final Vec3 location, final InteractionHand hand) {
-        return InteractionResult.PASS;
-    }
-
     public boolean ignoreExplosion(final Explosion explosion) {
         return false;
     }
@@ -4034,7 +4030,9 @@ public abstract class Entity
         if (type == DataComponents.CUSTOM_NAME) {
             return castComponentValue((DataComponentType<T>)type, this.getCustomName());
         } else {
-            return type == DataComponents.CUSTOM_DATA ? castComponentValue((DataComponentType<T>)type, this.customData) : null;
+            return type == DataComponents.CUSTOM_DATA
+                ? castComponentValue((DataComponentType<T>)type, this.customData)
+                : this.typeHolder().components().get(type);
         }
     }
 

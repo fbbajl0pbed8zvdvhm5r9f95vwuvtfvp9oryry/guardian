@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.rendertype;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -330,17 +329,6 @@ public class RenderTypes {
     private static final RenderType DRAGON_RAYS_DEPTH = RenderType.create(
         "dragon_rays_depth", RenderSetup.builder(RenderPipelines.DRAGON_RAYS_DEPTH).createRenderSetup()
     );
-    private static final RenderType TRIPWIRE_MOVING_BLOCk = RenderType.create(
-        "tripwire_moving_block",
-        RenderSetup.builder(RenderPipelines.TRIPWIRE_BLOCK)
-            .useLightmap()
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS, MOVING_BLOCK_SAMPLER)
-            .setOutputTarget(OutputTarget.WEATHER_TARGET)
-            .affectsCrumbling()
-            .sortOnUpload()
-            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-            .createRenderSetup()
-    );
     private static final RenderType END_PORTAL = RenderType.create(
         "end_portal",
         RenderSetup.builder(RenderPipelines.END_PORTAL)
@@ -387,8 +375,6 @@ public class RenderTypes {
     private static final RenderType DEBUG_TRIANGLE_FAN = RenderType.create(
         "debug_triangle_fan", RenderSetup.builder(RenderPipelines.DEBUG_TRIANGLE_FAN).sortOnUpload().createRenderSetup()
     );
-    private static final Function<Identifier, RenderType> WEATHER_DEPTH_WRITE = createWeather(RenderPipelines.WEATHER_DEPTH_WRITE);
-    private static final Function<Identifier, RenderType> WEATHER_NO_DEPTH_WRITE = createWeather(RenderPipelines.WEATHER_NO_DEPTH_WRITE);
     private static final Function<Identifier, RenderType> BLOCK_SCREEN_EFFECT = Util.memoize(
         texture -> RenderType.create(
             "block_screen_effect", RenderSetup.builder(RenderPipelines.BLOCK_SCREEN_EFFECT).withTexture("Sampler0", texture).createRenderSetup()
@@ -613,10 +599,6 @@ public class RenderTypes {
         return DRAGON_RAYS_DEPTH;
     }
 
-    public static RenderType tripwireMovingBlock() {
-        return TRIPWIRE_MOVING_BLOCk;
-    }
-
     public static RenderType endPortal() {
         return END_PORTAL;
     }
@@ -651,23 +633,6 @@ public class RenderTypes {
 
     public static RenderType debugTriangleFan() {
         return DEBUG_TRIANGLE_FAN;
-    }
-
-    private static Function<Identifier, RenderType> createWeather(final RenderPipeline renderPipeline) {
-        return Util.memoize(
-            texture -> RenderType.create(
-                "weather",
-                RenderSetup.builder(renderPipeline)
-                    .withTexture("Sampler0", texture)
-                    .setOutputTarget(OutputTarget.WEATHER_TARGET)
-                    .useLightmap()
-                    .createRenderSetup()
-            )
-        );
-    }
-
-    public static RenderType weather(final Identifier texture, final boolean depthWrite) {
-        return (depthWrite ? WEATHER_DEPTH_WRITE : WEATHER_NO_DEPTH_WRITE).apply(texture);
     }
 
     public static RenderType blockScreenEffect(final Identifier texture) {

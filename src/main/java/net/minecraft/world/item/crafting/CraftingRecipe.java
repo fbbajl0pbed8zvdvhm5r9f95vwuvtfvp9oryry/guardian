@@ -3,6 +3,7 @@ package net.minecraft.world.item.crafting;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 
 public interface CraftingRecipe extends Recipe<CraftingInput> {
     @Override
@@ -24,7 +25,8 @@ public interface CraftingRecipe extends Recipe<CraftingInput> {
 
         for (int slot = 0; slot < result.size(); slot++) {
             Item item = input.getItem(slot).getItem();
-            result.set(slot, item.getCraftingRemainder());
+            ItemStackTemplate remainder = item.getCraftingRemainder();
+            result.set(slot, remainder != null ? remainder.create() : ItemStack.EMPTY);
         }
 
         return result;

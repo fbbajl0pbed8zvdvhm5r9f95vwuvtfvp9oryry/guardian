@@ -73,28 +73,6 @@ public class Frog extends Animal {
     protected static final ImmutableList<SensorType<? extends Sensor<? super Frog>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FROG_ATTACKABLES, SensorType.FROG_TEMPTATIONS, SensorType.IS_IN_WATER
     );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.LOOK_TARGET,
-        MemoryModuleType.NEAREST_LIVING_ENTITIES,
-        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-        MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-        MemoryModuleType.PATH,
-        MemoryModuleType.BREED_TARGET,
-        MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS,
-        MemoryModuleType.LONG_JUMP_MID_JUMP,
-        MemoryModuleType.ATTACK_TARGET,
-        MemoryModuleType.TEMPTING_PLAYER,
-        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
-        MemoryModuleType.IS_TEMPTED,
-        MemoryModuleType.HURT_BY,
-        MemoryModuleType.HURT_BY_ENTITY,
-        MemoryModuleType.NEAREST_ATTACKABLE,
-        MemoryModuleType.IS_IN_WATER,
-        MemoryModuleType.IS_PREGNANT,
-        MemoryModuleType.IS_PANICKING,
-        MemoryModuleType.UNREACHABLE_TONGUE_TARGETS
-    );
     private static final EntityDataAccessor<Holder<FrogVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(Frog.class, EntityDataSerializers.FROG_VARIANT);
     private static final EntityDataAccessor<OptionalInt> DATA_TONGUE_TARGET_ID = SynchedEntityData.defineId(
         Frog.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT
@@ -116,7 +94,7 @@ public class Frog extends Animal {
 
     @Override
     protected Brain.Provider<Frog> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+        return Brain.provider(SENSOR_TYPES);
     }
 
     @Override

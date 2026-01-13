@@ -438,7 +438,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.fixerUpper = DataFixers.getDataFixer();
         this.gameThread = Thread.currentThread();
         this.options = new Options(this, this.gameDirectory);
-        this.debugEntries = new DebugScreenEntryList(this.gameDirectory);
+        this.debugEntries = new DebugScreenEntryList(this.gameDirectory, this.fixerUpper);
         this.toastManager = new ToastManager(this, this.options);
         boolean lastStartWasClean = this.options.startedCleanly;
         this.options.startedCleanly = false;
@@ -1634,53 +1634,58 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 return false;
             }
 
-            ItemStack heldItem = this.player.getItemInHand(InteractionHand.MAIN_HAND);
-            if (!heldItem.isItemEnabled(this.level.enabledFeatures())) {
-                return false;
-            }
+            if (this.gameMode.isSpectator()) {
+                if (this.hitResult instanceof EntityHitResult entityHitResult) {
+                    this.gameMode.spectate(entityHitResult.getEntity());
+                }
 
-            if (this.player.cannotAttackWithItem(heldItem, 0)) {
-                return false;
-            }
-
-            boolean endAttack = false;
-            PiercingWeapon piercingWeapon = heldItem.get(DataComponents.PIERCING_WEAPON);
-            if (piercingWeapon != null && !this.gameMode.isSpectator()) {
-                this.gameMode.piercingAttack(piercingWeapon);
-                this.player.swing(InteractionHand.MAIN_HAND);
                 return true;
-            }
+            } else {
+                ItemStack heldItem = this.player.getItemInHand(InteractionHand.MAIN_HAND);
+                if (!heldItem.isItemEnabled(this.level.enabledFeatures())) {
+                    return false;
+                }
 
-            switch (this.hitResult.getType()) {
-                case ENTITY:
-                    AttackRange customItemRange = heldItem.get(DataComponents.ATTACK_RANGE);
-                    if (customItemRange == null || customItemRange.isInRange(this.player, this.hitResult.getLocation())) {
-                        this.gameMode.attack(this.player, ((EntityHitResult)this.hitResult).getEntity());
-                    }
-                    break;
-                case BLOCK:
-                    BlockHitResult blockHit = (BlockHitResult)this.hitResult;
-                    BlockPos pos = blockHit.getBlockPos();
-                    if (!this.level.getBlockState(pos).isAir()) {
-                        this.gameMode.startDestroyBlock(pos, blockHit.getDirection());
-                        if (this.level.getBlockState(pos).isAir()) {
-                            endAttack = true;
+                if (this.player.cannotAttackWithItem(heldItem, 0)) {
+                    return false;
+                }
+
+                boolean endAttack = false;
+                PiercingWeapon piercingWeapon = heldItem.get(DataComponents.PIERCING_WEAPON);
+                if (piercingWeapon != null) {
+                    this.gameMode.piercingAttack(piercingWeapon);
+                    this.player.swing(InteractionHand.MAIN_HAND);
+                    return true;
+                }
+
+                switch (this.hitResult.getType()) {
+                    case ENTITY:
+                        AttackRange customItemRange = heldItem.get(DataComponents.ATTACK_RANGE);
+                        if (customItemRange == null || customItemRange.isInRange(this.player, this.hitResult.getLocation())) {
+                            this.gameMode.attack(this.player, ((EntityHitResult)this.hitResult).getEntity());
                         }
                         break;
-                    }
-                case MISS:
-                    if (this.gameMode.hasMissTime()) {
-                        this.missTime = 10;
-                    }
+                    case BLOCK:
+                        BlockHitResult blockHit = (BlockHitResult)this.hitResult;
+                        BlockPos pos = blockHit.getBlockPos();
+                        if (!this.level.getBlockState(pos).isAir()) {
+                            this.gameMode.startDestroyBlock(pos, blockHit.getDirection());
+                            if (this.level.getBlockState(pos).isAir()) {
+                                endAttack = true;
+                            }
+                            break;
+                        }
+                    case MISS:
+                        if (this.gameMode.hasMissTime()) {
+                            this.missTime = 10;
+                        }
 
-                    this.player.resetAttackStrengthTicker();
-            }
+                        this.player.resetAttackStrengthTicker();
+                }
 
-            if (!this.player.isSpectator()) {
                 this.player.swing(InteractionHand.MAIN_HAND);
+                return endAttack;
             }
-
-            return endAttack;
         }
     }
 
@@ -1707,19 +1712,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                                     return;
                                 }
 
-                                if (this.player.isWithinEntityInteractionRange(entity, 0.0)) {
-                                    InteractionResult result = this.gameMode.interactAt(this.player, entity, entityHit, hand);
-                                    if (!result.consumesAction()) {
-                                        result = this.gameMode.interact(this.player, entity, hand);
+                                if (this.player.isWithinEntityInteractionRange(entity, 0.0)
+                                    && this.gameMode.interact(this.player, entity, entityHit, hand) instanceof InteractionResult.Success success) {
+                                    if (success.swingSource() == InteractionResult.SwingSource.CLIENT) {
+                                        this.player.swing(hand);
                                     }
 
-                                    if (result instanceof InteractionResult.Success success) {
-                                        if (success.swingSource() == InteractionResult.SwingSource.CLIENT) {
-                                            this.player.swing(hand);
-                                        }
-
-                                        return;
-                                    }
+                                    return;
                                 }
                                 break;
                             case BLOCK:

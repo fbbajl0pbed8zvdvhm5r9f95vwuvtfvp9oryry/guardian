@@ -1,10 +1,10 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.Level;
 
@@ -43,7 +43,7 @@ public class BookCloningRecipe extends CustomRecipe {
         return hasSourceBook && hasEmptyBooks;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         int count = 0;
         ItemStack source = ItemStack.EMPTY;
 
@@ -87,9 +87,9 @@ public class BookCloningRecipe extends CustomRecipe {
 
         for (int slot = 0; slot < result.size(); slot++) {
             ItemStack itemStack = input.getItem(slot);
-            ItemStack remainder = itemStack.getItem().getCraftingRemainder();
-            if (!remainder.isEmpty()) {
-                result.set(slot, remainder);
+            ItemStackTemplate remainder = itemStack.getItem().getCraftingRemainder();
+            if (remainder != null) {
+                result.set(slot, remainder.create());
             } else if (itemStack.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
                 result.set(slot, itemStack.copyWithCount(1));
                 break;

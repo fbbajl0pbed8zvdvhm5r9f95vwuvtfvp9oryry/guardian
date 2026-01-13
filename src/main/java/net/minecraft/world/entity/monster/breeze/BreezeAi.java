@@ -34,25 +34,6 @@ public class BreezeAi {
     static final List<SensorType<? extends Sensor<? super Breeze>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.BREEZE_ATTACK_ENTITY_SENSOR
     );
-    static final List<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.LOOK_TARGET,
-        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-        MemoryModuleType.NEAREST_ATTACKABLE,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-        MemoryModuleType.ATTACK_TARGET,
-        MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.BREEZE_JUMP_COOLDOWN,
-        MemoryModuleType.BREEZE_JUMP_INHALING,
-        MemoryModuleType.BREEZE_SHOOT,
-        MemoryModuleType.BREEZE_SHOOT_CHARGING,
-        MemoryModuleType.BREEZE_SHOOT_RECOVERING,
-        MemoryModuleType.BREEZE_SHOOT_COOLDOWN,
-        MemoryModuleType.BREEZE_JUMP_TARGET,
-        MemoryModuleType.BREEZE_LEAVING_WATER,
-        MemoryModuleType.HURT_BY,
-        MemoryModuleType.HURT_BY_ENTITY,
-        MemoryModuleType.PATH
-    );
     private static final int TICKS_TO_REMEMBER_SEEN_TARGET = 100;
 
     protected static Brain<?> makeBrain(final Breeze breeze, final Brain<Breeze> brain) {

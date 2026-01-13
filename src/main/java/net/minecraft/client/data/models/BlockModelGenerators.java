@@ -233,6 +233,8 @@ public class BlockModelGenerators {
         .put(BlockFamily.Variant.PRESSURE_PLATE, BlockModelGenerators.BlockFamilyProvider::pressurePlate)
         .put(BlockFamily.Variant.TRAPDOOR, BlockModelGenerators.BlockFamilyProvider::trapdoor)
         .put(BlockFamily.Variant.WALL, BlockModelGenerators.BlockFamilyProvider::wall)
+        .put(BlockFamily.Variant.BRICKS, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
+        .put(BlockFamily.Variant.TILES, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
         .build();
     private static final Map<Direction, VariantMutator> MULTIFACE_GENERATOR = ImmutableMap.of(
         Direction.NORTH,
@@ -3697,7 +3699,6 @@ public class BlockModelGenerators {
         this.createTrivialCube(Blocks.NOTE_BLOCK);
         this.createTrivialCube(Blocks.PACKED_ICE);
         this.createTrivialCube(Blocks.OBSIDIAN);
-        this.createTrivialCube(Blocks.QUARTZ_BRICKS);
         this.createTrivialCube(Blocks.SEA_LANTERN);
         this.createTrivialCube(Blocks.SHROOMLIGHT);
         this.createTrivialCube(Blocks.SOUL_SAND);
@@ -4495,7 +4496,8 @@ public class BlockModelGenerators {
         public BlockModelGenerators.BlockFamilyProvider generateFor(final BlockFamily family) {
             this.family = family;
             family.getVariants().forEach((variant, result) -> {
-                if (!this.skipGeneratingModelsFor.contains(result)) {
+                boolean modelAlreadyRegisteredAsAnotherFamilyBase = BlockFamilies.getAllFamilies().anyMatch(b -> b.getBaseBlock() == result);
+                if (!this.skipGeneratingModelsFor.contains(result) && !modelAlreadyRegisteredAsAnotherFamilyBase) {
                     BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block> consumer = BlockModelGenerators.SHAPE_CONSUMERS.get(variant);
                     if (consumer != null) {
                         consumer.accept(this, result);

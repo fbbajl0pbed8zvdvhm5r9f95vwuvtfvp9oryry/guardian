@@ -45,7 +45,7 @@ public class ItemInHandLayer<S extends ArmedEntityRenderState, M extends EntityM
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             boolean isLeftHand = arm == HumanoidArm.LEFT;
             poseStack.translate((isLeftHand ? -1 : 1) / 16.0F, 0.125F, -0.625F);
-            if (state.attackTime > 0.0F && state.mainArm == arm && state.swingAnimationType == SwingAnimationType.STAB) {
+            if (state.attackTime > 0.0F && state.attackArm == arm && state.swingAnimationType == SwingAnimationType.STAB) {
                 SpearAnimations.thirdPersonAttackItem(state, poseStack);
             }
 

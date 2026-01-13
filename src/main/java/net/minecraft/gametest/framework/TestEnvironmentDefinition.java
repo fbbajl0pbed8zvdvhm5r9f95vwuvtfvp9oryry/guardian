@@ -22,6 +22,7 @@ import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.Unit;
+import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleMap;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -36,7 +37,7 @@ public interface TestEnvironmentDefinition<SavedDataType> {
     static MapCodec<? extends TestEnvironmentDefinition<?>> bootstrap(final Registry<MapCodec<? extends TestEnvironmentDefinition<?>>> registry) {
         Registry.register(registry, "all_of", TestEnvironmentDefinition.AllOf.CODEC);
         Registry.register(registry, "game_rules", TestEnvironmentDefinition.SetGameRules.CODEC);
-        Registry.register(registry, "time_of_day", TestEnvironmentDefinition.TimeOfDay.CODEC);
+        Registry.register(registry, "clock_time", TestEnvironmentDefinition.ClockTime.CODEC);
         Registry.register(registry, "weather", TestEnvironmentDefinition.Weather.CODEC);
         return Registry.register(registry, "function", TestEnvironmentDefinition.Functions.CODEC);
     }
@@ -92,6 +93,33 @@ public interface TestEnvironmentDefinition<SavedDataType> {
 
         @Override
         public MapCodec<TestEnvironmentDefinition.AllOf> codec() {
+            return CODEC;
+        }
+    }
+
+    record ClockTime(Holder<WorldClock> clock, int time) implements TestEnvironmentDefinition<Long> {
+        public static final MapCodec<TestEnvironmentDefinition.ClockTime> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    WorldClock.CODEC.fieldOf("clock").forGetter(TestEnvironmentDefinition.ClockTime::clock),
+                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("time").forGetter(TestEnvironmentDefinition.ClockTime::time)
+                )
+                .apply(i, TestEnvironmentDefinition.ClockTime::new)
+        );
+
+        public Long setup(final ServerLevel level) {
+            MinecraftServer server = level.getServer();
+            long previous = server.clockManager().getTotalTicks(this.clock);
+            server.clockManager().setTotalTicks(this.clock, this.time);
+            return previous;
+        }
+
+        public void teardown(final ServerLevel level, final Long saveData) {
+            MinecraftServer server = level.getServer();
+            server.clockManager().setTotalTicks(this.clock, saveData);
+        }
+
+        @Override
+        public MapCodec<TestEnvironmentDefinition.ClockTime> codec() {
             return CODEC;
         }
     }
@@ -160,28 +188,6 @@ public interface TestEnvironmentDefinition<SavedDataType> {
 
         @Override
         public MapCodec<TestEnvironmentDefinition.SetGameRules> codec() {
-            return CODEC;
-        }
-    }
-
-    record TimeOfDay(int time) implements TestEnvironmentDefinition<Long> {
-        public static final MapCodec<TestEnvironmentDefinition.TimeOfDay> CODEC = RecordCodecBuilder.mapCodec(
-            i -> i.group(ExtraCodecs.NON_NEGATIVE_INT.fieldOf("time").forGetter(TestEnvironmentDefinition.TimeOfDay::time))
-                .apply(i, TestEnvironmentDefinition.TimeOfDay::new)
-        );
-
-        public Long setup(final ServerLevel level) {
-            long previous = level.getDayTime();
-            level.setDayTime(this.time);
-            return previous;
-        }
-
-        public void teardown(final ServerLevel level, final Long saveData) {
-            level.setDayTime(saveData);
-        }
-
-        @Override
-        public MapCodec<TestEnvironmentDefinition.TimeOfDay> codec() {
             return CODEC;
         }
     }

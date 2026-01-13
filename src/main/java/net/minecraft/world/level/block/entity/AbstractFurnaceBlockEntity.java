@@ -9,7 +9,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,6 +23,7 @@ import net.minecraft.world.inventory.RecipeCraftingHolder;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
@@ -161,7 +161,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             }
 
             int maxStackSize = entity.getMaxStackSize();
-            if (!entity.isLit() && canBurn(level.registryAccess(), recipe, input, entity.items, maxStackSize)) {
+            if (!entity.isLit() && canBurn(recipe, input, entity.items, maxStackSize)) {
                 entity.litTimeRemaining = entity.getBurnDuration(level.fuelValues(), fuel);
                 entity.litTotalTime = entity.litTimeRemaining;
                 if (entity.isLit()) {
@@ -170,18 +170,19 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                         Item fuelItem = fuel.getItem();
                         fuel.shrink(1);
                         if (fuel.isEmpty()) {
-                            entity.items.set(1, fuelItem.getCraftingRemainder());
+                            ItemStackTemplate remainder = fuelItem.getCraftingRemainder();
+                            entity.items.set(1, remainder != null ? remainder.create() : ItemStack.EMPTY);
                         }
                     }
                 }
             }
 
-            if (entity.isLit() && canBurn(level.registryAccess(), recipe, input, entity.items, maxStackSize)) {
+            if (entity.isLit() && canBurn(recipe, input, entity.items, maxStackSize)) {
                 entity.cookingTimer++;
                 if (entity.cookingTimer == entity.cookingTotalTime) {
                     entity.cookingTimer = 0;
                     entity.cookingTotalTime = getTotalCookTime(level, entity);
-                    if (burn(level.registryAccess(), recipe, input, entity.items, maxStackSize)) {
+                    if (burn(recipe, input, entity.items, maxStackSize)) {
                         entity.setRecipeUsed(recipe);
                     }
 
@@ -206,14 +207,13 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     private static boolean canBurn(
-        final RegistryAccess registryAccess,
         final @Nullable RecipeHolder<? extends AbstractCookingRecipe> recipe,
         final SingleRecipeInput input,
         final NonNullList<ItemStack> items,
         final int maxStackSize
     ) {
         if (!items.get(0).isEmpty() && recipe != null) {
-            ItemStack burnResult = recipe.value().assemble(input, registryAccess);
+            ItemStack burnResult = recipe.value().assemble(input);
             if (burnResult.isEmpty()) {
                 return false;
             } else {
@@ -234,15 +234,14 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     private static boolean burn(
-        final RegistryAccess registryAccess,
         final @Nullable RecipeHolder<? extends AbstractCookingRecipe> recipe,
         final SingleRecipeInput input,
         final NonNullList<ItemStack> items,
         final int maxStackSize
     ) {
-        if (recipe != null && canBurn(registryAccess, recipe, input, items, maxStackSize)) {
+        if (recipe != null && canBurn(recipe, input, items, maxStackSize)) {
             ItemStack inputItemStack = items.get(0);
-            ItemStack result = recipe.value().assemble(input, registryAccess);
+            ItemStack result = recipe.value().assemble(input);
             ItemStack resultItemStack = items.get(2);
             if (resultItemStack.isEmpty()) {
                 items.set(2, result.copy());

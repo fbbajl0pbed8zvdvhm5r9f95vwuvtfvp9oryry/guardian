@@ -181,10 +181,10 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public InteractionResult interactAt(final Player player, final Vec3 location, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
         ItemStack itemStack = player.getItemInHand(hand);
         if (this.isMarker() || itemStack.is(Items.NAME_TAG)) {
-            return InteractionResult.PASS;
+            return super.interact(player, hand, location);
         }
 
         if (player.isSpectator()) {
@@ -216,7 +216,7 @@ public class ArmorStand extends LivingEntity {
             }
         }
 
-        return InteractionResult.PASS;
+        return super.interact(player, hand, location);
     }
 
     private EquipmentSlot getClickedSlot(final Vec3 location) {

@@ -4,10 +4,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
@@ -18,11 +18,11 @@ public class SmithingTransformRecipe implements SmithingRecipe {
     private final Optional<Ingredient> template;
     private final Ingredient base;
     private final Optional<Ingredient> addition;
-    private final TransmuteResult result;
+    private final ItemStackTemplate result;
     private @Nullable PlacementInfo placementInfo;
 
     public SmithingTransformRecipe(
-        final Optional<Ingredient> template, final Ingredient base, final Optional<Ingredient> addition, final TransmuteResult result
+        final Optional<Ingredient> template, final Ingredient base, final Optional<Ingredient> addition, final ItemStackTemplate result
     ) {
         this.template = template;
         this.base = base;
@@ -30,8 +30,8 @@ public class SmithingTransformRecipe implements SmithingRecipe {
         this.result = result;
     }
 
-    public ItemStack assemble(final SmithingRecipeInput input, final HolderLookup.Provider registries) {
-        return this.result.apply(input.base());
+    public ItemStack assemble(final SmithingRecipeInput input) {
+        return TransmuteRecipe.createWithOriginalComponents(this.result, input.base());
     }
 
     @Override
@@ -70,7 +70,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
                 Ingredient.optionalIngredientToDisplay(this.template),
                 this.base.display(),
                 Ingredient.optionalIngredientToDisplay(this.addition),
-                this.result.display(),
+                new SlotDisplay.ItemStackSlotDisplay(this.result),
                 new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)
             )
         );
@@ -82,7 +82,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
                     Ingredient.CODEC.optionalFieldOf("template").forGetter(o -> o.template),
                     Ingredient.CODEC.fieldOf("base").forGetter(o -> o.base),
                     Ingredient.CODEC.optionalFieldOf("addition").forGetter(o -> o.addition),
-                    TransmuteResult.CODEC.fieldOf("result").forGetter(o -> o.result)
+                    ItemStackTemplate.CODEC.fieldOf("result").forGetter(o -> o.result)
                 )
                 .apply(r, SmithingTransformRecipe::new)
         );
@@ -93,7 +93,7 @@ public class SmithingTransformRecipe implements SmithingRecipe {
             r -> r.base,
             Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
             r -> r.addition,
-            TransmuteResult.STREAM_CODEC,
+            ItemStackTemplate.STREAM_CODEC,
             r -> r.result,
             SmithingTransformRecipe::new
         );

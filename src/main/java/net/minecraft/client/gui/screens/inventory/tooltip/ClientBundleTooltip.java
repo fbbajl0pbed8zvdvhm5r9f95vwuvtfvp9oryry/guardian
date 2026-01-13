@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory.tooltip;
 
+import com.mojang.serialization.DataResult;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,7 +11,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.BundleContents;
 import org.apache.commons.lang3.math.Fraction;
 import org.jspecify.annotations.Nullable;
@@ -67,7 +70,7 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         return this.gridSizeY() * 24;
     }
 
-    private int getContentXOffset(final int tooltipWidth) {
+    private static int getContentXOffset(final int tooltipWidth) {
         return (tooltipWidth - 96) / 2;
     }
 
@@ -81,22 +84,28 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
 
     @Override
     public void renderImage(final Font font, final int x, final int y, final int w, final int h, final GuiGraphics graphics) {
-        if (this.contents.isEmpty()) {
-            this.renderEmptyBundleTooltip(font, x, y, w, h, graphics);
-        } else {
-            this.renderBundleWithItemsTooltip(font, x, y, w, h, graphics);
+        DataResult<Fraction> weight = this.contents.weight();
+        if (!weight.isError()) {
+            if (this.contents.isEmpty()) {
+                renderEmptyBundleTooltip(font, x, y, w, h, graphics);
+            } else {
+                this.renderBundleWithItemsTooltip(font, x, y, w, h, graphics, weight.getOrThrow());
+            }
         }
     }
 
-    private void renderEmptyBundleTooltip(final Font font, final int x, final int y, final int w, final int h, final GuiGraphics graphics) {
-        drawEmptyBundleDescriptionText(x + this.getContentXOffset(w), y, font, graphics);
-        this.drawProgressbar(x + this.getContentXOffset(w), y + getEmptyBundleDescriptionTextHeight(font) + 4, font, graphics);
+    private static void renderEmptyBundleTooltip(final Font font, final int x, final int y, final int w, final int h, final GuiGraphics graphics) {
+        int left = x + getContentXOffset(w);
+        drawEmptyBundleDescriptionText(left, y, font, graphics);
+        drawProgressbar(left, y + getEmptyBundleDescriptionTextHeight(font) + 4, font, graphics, Fraction.ZERO);
     }
 
-    private void renderBundleWithItemsTooltip(final Font font, final int x, final int y, final int w, final int h, final GuiGraphics graphics) {
+    private void renderBundleWithItemsTooltip(
+        final Font font, final int x, final int y, final int w, final int h, final GuiGraphics graphics, final Fraction weight
+    ) {
         boolean isOverflowing = this.contents.size() > 12;
-        List<ItemStack> shownItems = this.getShownItems(this.contents.getNumberOfItemsToShow());
-        int xStartPos = x + this.getContentXOffset(w) + 96;
+        List<ItemStackTemplate> shownItems = this.getShownItems(this.contents.getNumberOfItemsToShow());
+        int xStartPos = x + getContentXOffset(w) + 96;
         int yStartPos = y + this.gridSizeY() * 24;
         int slotNumber = 1;
 
@@ -114,38 +123,38 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         }
 
         this.drawSelectedItemTooltip(font, graphics, x, y, w);
-        this.drawProgressbar(x + this.getContentXOffset(w), y + this.itemGridHeight() + 4, font, graphics);
+        drawProgressbar(x + getContentXOffset(w), y + this.itemGridHeight() + 4, font, graphics, weight);
     }
 
-    private List<ItemStack> getShownItems(final int amountOfItemsToShow) {
+    private List<ItemStackTemplate> getShownItems(final int amountOfItemsToShow) {
         int lastToDisplay = Math.min(this.contents.size(), amountOfItemsToShow);
-        return this.contents.itemCopyStream().toList().subList(0, lastToDisplay);
+        return this.contents.items().subList(0, lastToDisplay);
     }
 
     private static boolean shouldRenderSurplusText(final boolean isOverflowing, final int column, final int row) {
         return isOverflowing && column * row == 1;
     }
 
-    private static boolean shouldRenderItemSlot(final List<ItemStack> shownItems, final int slotNumber) {
+    private static boolean shouldRenderItemSlot(final List<? extends ItemInstance> shownItems, final int slotNumber) {
         return shownItems.size() >= slotNumber;
     }
 
-    private int getAmountOfHiddenItems(final List<ItemStack> shownItems) {
-        return this.contents.itemCopyStream().skip(shownItems.size()).mapToInt(ItemStack::getCount).sum();
+    private int getAmountOfHiddenItems(final List<ItemStackTemplate> shownItems) {
+        return this.contents.items().stream().skip(shownItems.size()).mapToInt(ItemInstance::count).sum();
     }
 
     private void renderSlot(
         final int slotNumber,
         final int drawX,
         final int drawY,
-        final List<ItemStack> shownItems,
+        final List<ItemStackTemplate> shownItems,
         final int slotIndex,
         final Font font,
         final GuiGraphics graphics
     ) {
         int itemVisualOrderIndex = shownItems.size() - slotNumber;
-        boolean hasHighlight = itemVisualOrderIndex == this.contents.getSelectedItem();
-        ItemStack item = shownItems.get(itemVisualOrderIndex);
+        boolean hasHighlight = itemVisualOrderIndex == this.contents.getSelectedItemIndex();
+        ItemStack item = shownItems.get(itemVisualOrderIndex).create();
         if (hasHighlight) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, drawX, drawY, 24, 24);
         } else {
@@ -164,8 +173,9 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
     }
 
     private void drawSelectedItemTooltip(final Font font, final GuiGraphics graphics, final int x, final int y, final int w) {
-        if (this.contents.hasSelectedItem()) {
-            ItemStack itemStack = this.contents.getItemUnsafe(this.contents.getSelectedItem());
+        ItemStackTemplate selectedItem = this.contents.getSelectedItem();
+        if (selectedItem != null) {
+            ItemStack itemStack = selectedItem.create();
             Component selectedItemName = itemStack.getStyledHoverName();
             int textWidth = font.width(selectedItemName.getVisualOrderText());
             int centerTooltip = x + w / 2 - 12;
@@ -181,10 +191,10 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         }
     }
 
-    private void drawProgressbar(final int x, final int y, final Font font, final GuiGraphics graphics) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getProgressBarTexture(), x + 1, y, this.getProgressBarFill(), 13);
+    private static void drawProgressbar(final int x, final int y, final Font font, final GuiGraphics graphics, final Fraction weight) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getProgressBarTexture(weight), x + 1, y, getProgressBarFill(weight), 13);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESSBAR_BORDER_SPRITE, x, y, 96, 13);
-        Component progressBarFillText = this.getProgressBarFillText();
+        Component progressBarFillText = getProgressBarFillText(weight);
         if (progressBarFillText != null) {
             graphics.drawCenteredString(font, progressBarFillText, x + 48, y + 3, -1);
         }
@@ -198,19 +208,19 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         return font.split(BUNDLE_EMPTY_DESCRIPTION, 96).size() * 9;
     }
 
-    private int getProgressBarFill() {
-        return Mth.clamp(Mth.mulAndTruncate(this.contents.weight(), 94), 0, 94);
+    private static int getProgressBarFill(final Fraction weight) {
+        return Mth.clamp(Mth.mulAndTruncate(weight, 94), 0, 94);
     }
 
-    private Identifier getProgressBarTexture() {
-        return this.contents.weight().compareTo(Fraction.ONE) >= 0 ? PROGRESSBAR_FULL_SPRITE : PROGRESSBAR_FILL_SPRITE;
+    private static Identifier getProgressBarTexture(final Fraction weight) {
+        return weight.compareTo(Fraction.ONE) >= 0 ? PROGRESSBAR_FULL_SPRITE : PROGRESSBAR_FILL_SPRITE;
     }
 
-    private @Nullable Component getProgressBarFillText() {
-        if (this.contents.isEmpty()) {
+    private static @Nullable Component getProgressBarFillText(final Fraction weight) {
+        if (weight.compareTo(Fraction.ZERO) == 0) {
             return BUNDLE_EMPTY_TEXT;
         } else {
-            return this.contents.weight().compareTo(Fraction.ONE) >= 0 ? BUNDLE_FULL_TEXT : null;
+            return weight.compareTo(Fraction.ONE) >= 0 ? BUNDLE_FULL_TEXT : null;
         }
     }
 }

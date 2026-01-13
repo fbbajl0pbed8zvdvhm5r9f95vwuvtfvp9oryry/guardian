@@ -385,6 +385,7 @@ public class BlockFamilies {
         .stairs(Blocks.QUARTZ_STAIRS)
         .slab(Blocks.QUARTZ_SLAB)
         .chiseled(Blocks.CHISELED_QUARTZ_BLOCK)
+        .bricks(Blocks.QUARTZ_BRICKS)
         .dontGenerateRecipe()
         .getFamily();
     public static final BlockFamily SMOOTH_QUARTZ = familyBuilder(Blocks.SMOOTH_QUARTZ)
@@ -422,6 +423,7 @@ public class BlockFamilies {
         .pressurePlate(Blocks.STONE_PRESSURE_PLATE)
         .button(Blocks.STONE_BUTTON)
         .stairs(Blocks.STONE_STAIRS)
+        .bricks(Blocks.STONE_BRICKS)
         .getFamily();
     public static final BlockFamily STONE_BRICK = familyBuilder(Blocks.STONE_BRICKS)
         .wall(Blocks.STONE_BRICK_WALL)
@@ -443,12 +445,14 @@ public class BlockFamilies {
         .slab(Blocks.POLISHED_DEEPSLATE_SLAB)
         .stairs(Blocks.POLISHED_DEEPSLATE_STAIRS)
         .wall(Blocks.POLISHED_DEEPSLATE_WALL)
+        .bricks(Blocks.DEEPSLATE_BRICKS)
         .getFamily();
     public static final BlockFamily DEEPSLATE_BRICKS = familyBuilder(Blocks.DEEPSLATE_BRICKS)
         .slab(Blocks.DEEPSLATE_BRICK_SLAB)
         .stairs(Blocks.DEEPSLATE_BRICK_STAIRS)
         .wall(Blocks.DEEPSLATE_BRICK_WALL)
         .cracked(Blocks.CRACKED_DEEPSLATE_BRICKS)
+        .tiles(Blocks.DEEPSLATE_TILES)
         .getFamily();
     public static final BlockFamily DEEPSLATE_TILES = familyBuilder(Blocks.DEEPSLATE_TILES)
         .slab(Blocks.DEEPSLATE_TILE_SLAB)

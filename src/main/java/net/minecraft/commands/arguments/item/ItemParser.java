@@ -30,7 +30,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.mutable.MutableObject;
@@ -96,8 +95,8 @@ public class ItemParser {
     }
 
     private static void validateComponents(final StringReader reader, final Holder<Item> item, final DataComponentPatch components) throws CommandSyntaxException {
-        DataComponentMap patchedComponents = PatchedDataComponentMap.fromPatch(item.value().components(), components);
-        DataResult<Unit> result = ItemStack.validateComponents(patchedComponents);
+        DataComponentMap patchedComponents = PatchedDataComponentMap.fromPatch(item.components(), components);
+        DataResult<?> result = ItemStack.validateComponents(patchedComponents);
         result.getOrThrow(error -> ERROR_MALFORMED_ITEM.createWithContext(reader, error));
     }
 

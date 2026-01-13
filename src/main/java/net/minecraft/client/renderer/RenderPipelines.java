@@ -158,20 +158,6 @@ public class RenderPipelines {
             .withShaderDefine("ALPHA_CUTOUT", 0.01F)
             .build()
     );
-    public static final RenderPipeline TRIPWIRE_BLOCK = register(
-        RenderPipeline.builder(BLOCK_SNIPPET)
-            .withLocation("pipeline/tripwire_block")
-            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-            .withBlend(BlendFunction.TRANSLUCENT)
-            .build()
-    );
-    public static final RenderPipeline TRIPWIRE_TERRAIN = register(
-        RenderPipeline.builder(TERRAIN_SNIPPET)
-            .withLocation("pipeline/tripwire_terrain")
-            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-            .withBlend(BlendFunction.TRANSLUCENT)
-            .build()
-    );
     public static final RenderPipeline TRANSLUCENT_MOVING_BLOCK = register(
         RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
             .withLocation("pipeline/translucent_moving_block")
@@ -546,6 +532,9 @@ public class RenderPipelines {
     public static final RenderPipeline LINES = register(RenderPipeline.builder(LINES_SNIPPET).withLocation("pipeline/lines").build());
     public static final RenderPipeline LINES_TRANSLUCENT = register(
         RenderPipeline.builder(LINES_SNIPPET).withDepthWrite(false).withLocation("pipeline/lines_translucent").build()
+    );
+    public static final RenderPipeline LINES_DEPTH_BIAS = register(
+        RenderPipeline.builder(LINES_SNIPPET).withLocation("pipeline/lines_depth_bias").withDepthBias(-1.0F, -1.0F).build()
     );
     public static final RenderPipeline SECONDARY_BLOCK_OUTLINE = register(
         RenderPipeline.builder(LINES_SNIPPET)

@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal.chicken;
 
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -39,7 +38,6 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
-import net.minecraft.world.item.EitherHolder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -211,7 +209,7 @@ public class Chicken extends Animal {
 
     @Override
     public <T> @Nullable T get(final DataComponentType<? extends T> type) {
-        return type == DataComponents.CHICKEN_VARIANT ? castComponentValue((DataComponentType<T>)type, new EitherHolder<>(this.getVariant())) : super.get(type);
+        return type == DataComponents.CHICKEN_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
@@ -223,13 +221,8 @@ public class Chicken extends Animal {
     @Override
     protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
         if (type == DataComponents.CHICKEN_VARIANT) {
-            Optional<Holder<ChickenVariant>> variant = castComponentValue(DataComponents.CHICKEN_VARIANT, value).unwrap(this.registryAccess());
-            if (variant.isPresent()) {
-                this.setVariant(variant.get());
-                return true;
-            } else {
-                return false;
-            }
+            this.setVariant(castComponentValue(DataComponents.CHICKEN_VARIANT, value));
+            return true;
         } else {
             return super.applyImplicitComponent(type, value);
         }

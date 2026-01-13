@@ -183,10 +183,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.BARRIER
             );
         this.tag(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEAGRASS).addTag(BlockTags.CORALS).addTag(BlockTags.WALL_CORALS);
-        this.tag(BlockTags.BAMBOO_PLANTABLE_ON)
-            .addTag(BlockTags.SAND)
-            .addTag(BlockTags.DIRT)
-            .add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING, Blocks.GRAVEL, Blocks.SUSPICIOUS_GRAVEL);
         this.tag(BlockTags.WALL_SIGNS)
             .add(
                 Blocks.OAK_WALL_SIGN,
@@ -315,7 +311,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .addTag(BlockTags.GOLD_ORES);
         this.tag(BlockTags.PREVENT_MOB_SPAWNING_INSIDE).addTag(BlockTags.RAILS);
         this.tag(BlockTags.UNSTABLE_BOTTOM_CENTER).addTag(BlockTags.FENCE_GATES);
-        this.tag(BlockTags.MUSHROOM_GROW_BLOCK).add(Blocks.MYCELIUM).add(Blocks.PODZOL).add(Blocks.CRIMSON_NYLIUM).add(Blocks.WARPED_NYLIUM);
         this.tag(BlockTags.EDIBLE_FOR_SHEEP).add(Blocks.SHORT_GRASS).add(Blocks.SHORT_DRY_GRASS).add(Blocks.TALL_DRY_GRASS).add(Blocks.FERN);
         this.tag(BlockTags.CAN_GLIDE_THROUGH)
             .add(Blocks.VINE)
@@ -411,21 +406,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.SAND)
             .add(Blocks.SNOW_BLOCK)
             .add(Blocks.POWDER_SNOW);
-        this.tag(BlockTags.SMALL_DRIPLEAF_PLACEABLE).add(Blocks.CLAY).add(Blocks.MOSS_BLOCK);
-        this.tag(BlockTags.BIG_DRIPLEAF_PLACEABLE)
-            .addTag(BlockTags.SMALL_DRIPLEAF_PLACEABLE)
-            .add(
-                Blocks.DIRT,
-                Blocks.GRASS_BLOCK,
-                Blocks.PODZOL,
-                Blocks.COARSE_DIRT,
-                Blocks.MYCELIUM,
-                Blocks.ROOTED_DIRT,
-                Blocks.MOSS_BLOCK,
-                Blocks.MUD,
-                Blocks.MUDDY_MANGROVE_ROOTS,
-                Blocks.FARMLAND
-            );
         this.tag(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);
         this.tag(BlockTags.SNOW).add(Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.POWDER_SNOW);
         this.tag(BlockTags.MINEABLE_WITH_AXE)
@@ -1146,9 +1126,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             );
         this.tag(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH)
             .add(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS, Blocks.MOSS_CARPET, Blocks.VINE, Blocks.MANGROVE_PROPAGULE, Blocks.SNOW);
-        this.tag(BlockTags.DRY_VEGETATION_MAY_PLACE_ON).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.DIRT).add(Blocks.FARMLAND);
-        this.tag(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(Blocks.ICE).add(Blocks.PACKED_ICE).add(Blocks.BARRIER);
-        this.tag(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(Blocks.HONEY_BLOCK).add(Blocks.SOUL_SAND).add(Blocks.MUD);
         this.tag(BlockTags.REPLACEABLE_BY_TREES)
             .addTag(BlockTags.LEAVES)
             .addTag(BlockTags.SMALL_FLOWERS)
@@ -1201,6 +1178,58 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.BUSH,
                 Blocks.FIREFLY_BUSH
             );
+        this.tag(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN).add(Blocks.MAGMA_BLOCK);
+        this.tag(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP).add(Blocks.SOUL_SAND);
+        this.tag(BlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.DIRT).add(Blocks.FARMLAND);
+        this.tag(BlockTags.SUPPORTS_DRY_VEGETATION).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.SUPPORTS_VEGETATION);
+        this.tag(BlockTags.SUPPORTS_CROPS).add(Blocks.FARMLAND);
+        this.tag(BlockTags.SUPPORTS_STEM_CROPS).addTag(BlockTags.SUPPORTS_CROPS);
+        this.tag(BlockTags.SUPPORTS_PUMPKIN_STEM).addTag(BlockTags.SUPPORTS_STEM_CROPS);
+        this.tag(BlockTags.SUPPORTS_MELON_STEM).addTag(BlockTags.SUPPORTS_STEM_CROPS);
+        this.tag(BlockTags.SUPPORTS_SUGAR_CANE).addTag(BlockTags.DIRT).add(Blocks.SAND);
+        this.tag(BlockTags.SUPPORTS_SUGAR_CANE_ADJACENTLY).add(Blocks.FROSTED_ICE);
+        this.tag(BlockTags.SUPPORTS_BAMBOO)
+            .addTag(BlockTags.SAND)
+            .addTag(BlockTags.DIRT)
+            .add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING, Blocks.GRAVEL, Blocks.SUSPICIOUS_GRAVEL);
+        this.tag(BlockTags.SUPPORTS_SMALL_DRIPLEAF).add(Blocks.CLAY).add(Blocks.MOSS_BLOCK);
+        this.tag(BlockTags.SUPPORTS_BIG_DRIPLEAF)
+            .addTag(BlockTags.SUPPORTS_SMALL_DRIPLEAF)
+            .add(
+                Blocks.DIRT,
+                Blocks.GRASS_BLOCK,
+                Blocks.PODZOL,
+                Blocks.COARSE_DIRT,
+                Blocks.MYCELIUM,
+                Blocks.ROOTED_DIRT,
+                Blocks.MOSS_BLOCK,
+                Blocks.MUD,
+                Blocks.MUDDY_MANGROVE_ROOTS,
+                Blocks.FARMLAND
+            );
+        this.tag(BlockTags.SUPPORTS_CACTUS).addTag(BlockTags.SAND);
+        this.tag(BlockTags.SUPPORTS_CHORUS_PLANT).add(Blocks.END_STONE);
+        this.tag(BlockTags.SUPPORTS_CHORUS_FLOWER).add(Blocks.END_STONE);
+        this.tag(BlockTags.SUPPORTS_NETHER_SPROUTS).addTag(BlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.NYLIUM).add(Blocks.SOUL_SOIL);
+        this.tag(BlockTags.SUPPORTS_AZALEA).addTag(BlockTags.SUPPORTS_VEGETATION).add(Blocks.CLAY);
+        this.tag(BlockTags.SUPPORTS_WARPED_FUNGUS).addTag(BlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.NYLIUM).add(Blocks.MYCELIUM).add(Blocks.SOUL_SOIL);
+        this.tag(BlockTags.SUPPORTS_CRIMSON_FUNGUS).addTag(BlockTags.SUPPORTS_WARPED_FUNGUS);
+        this.tag(BlockTags.SUPPORTS_MANGROVE_PROPAGULE).addTag(BlockTags.SUPPORTS_VEGETATION).add(Blocks.CLAY);
+        this.tag(BlockTags.SUPPORTS_HANGING_MANGROVE_PROPAGULE).add(Blocks.MANGROVE_LEAVES);
+        this.tag(BlockTags.SUPPORTS_NETHER_WART).add(Blocks.SOUL_SAND);
+        this.tag(BlockTags.SUPPORTS_WARPED_ROOTS).addTag(BlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.NYLIUM).add(Blocks.SOUL_SOIL);
+        this.tag(BlockTags.SUPPORTS_CRIMSON_ROOTS).addTag(BlockTags.SUPPORTS_WARPED_ROOTS);
+        this.tag(BlockTags.SUPPORTS_WITHER_ROSE).addTag(BlockTags.SUPPORTS_VEGETATION).add(Blocks.NETHERRACK).add(Blocks.SOUL_SAND).add(Blocks.SOUL_SOIL);
+        this.tag(BlockTags.SUPPORTS_COCOA).addTag(BlockTags.JUNGLE_LOGS);
+        this.tag(BlockTags.SUPPORTS_LILY_PAD).add(Blocks.ICE).add(Blocks.FROSTED_ICE);
+        this.tag(BlockTags.SUPPORTS_FROGSPAWN);
+        this.tag(BlockTags.SUPPORT_OVERRIDE_CACTUS_FLOWER).add(Blocks.CACTUS).add(Blocks.FARMLAND);
+        this.tag(BlockTags.SUPPORT_OVERRIDE_SNOW_LAYER).add(Blocks.HONEY_BLOCK).add(Blocks.SOUL_SAND).add(Blocks.MUD);
+        this.tag(BlockTags.CANNOT_SUPPORT_SEAGRASS).add(Blocks.MAGMA_BLOCK);
+        this.tag(BlockTags.CANNOT_SUPPORT_KELP).add(Blocks.MAGMA_BLOCK);
+        this.tag(BlockTags.CANNOT_SUPPORT_SNOW_LAYER).add(Blocks.ICE).add(Blocks.PACKED_ICE).add(Blocks.BARRIER);
+        this.tag(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT).add(Blocks.MYCELIUM).add(Blocks.PODZOL).add(Blocks.CRIMSON_NYLIUM).add(Blocks.WARPED_NYLIUM);
+        this.tag(BlockTags.GROWS_CROPS).add(Blocks.FARMLAND);
         this.tag(BlockTags.SNAPS_GOAT_HORN)
             .addTag(BlockTags.OVERWORLD_NATURAL_LOGS)
             .add(Blocks.STONE)

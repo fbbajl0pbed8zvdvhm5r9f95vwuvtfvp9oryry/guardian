@@ -70,13 +70,13 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
     }
 
     @Override
-    public InteractionResult interact(final Player player, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
         if (this.level().isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
         if (player.getItemInHand(hand).is(Items.SHEARS)) {
-            InteractionResult result = super.interact(player, hand);
+            InteractionResult result = super.interact(player, hand, location);
             if (result instanceof InteractionResult.Success success && success.wasItemInteraction()) {
                 return result;
             }
@@ -102,7 +102,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
         }
 
         if (!attachedMob && !anyDropped) {
-            return super.interact(player, hand);
+            return super.interact(player, hand, location);
         }
 
         this.gameEvent(GameEvent.BLOCK_ATTACH, player);

@@ -3,6 +3,8 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
@@ -15,16 +17,16 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class WaterlilyBlock extends VegetationBlock {
-    public static final MapCodec<WaterlilyBlock> CODEC = simpleCodec(WaterlilyBlock::new);
+public class LilyPadBlock extends VegetationBlock {
+    public static final MapCodec<LilyPadBlock> CODEC = simpleCodec(LilyPadBlock::new);
     private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 1.5);
 
     @Override
-    public MapCodec<WaterlilyBlock> codec() {
+    public MapCodec<LilyPadBlock> codec() {
         return CODEC;
     }
 
-    protected WaterlilyBlock(final BlockBehaviour.Properties properties) {
+    protected LilyPadBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -52,7 +54,7 @@ public class WaterlilyBlock extends VegetationBlock {
     protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
         FluidState fluidState = level.getFluidState(pos);
         FluidState fluidAbove = level.getFluidState(pos.above());
-        return (fluidState.is(Fluids.WATER) || state.getBlock() instanceof IceBlock) && fluidAbove.is(Fluids.EMPTY);
+        return (fluidState.is(FluidTags.SUPPORTS_LILY_PAD) || state.is(BlockTags.SUPPORTS_LILY_PAD)) && fluidAbove.is(Fluids.EMPTY);
     }
 }
 

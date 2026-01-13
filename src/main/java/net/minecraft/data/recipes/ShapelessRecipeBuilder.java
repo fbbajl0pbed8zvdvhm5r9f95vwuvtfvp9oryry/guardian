@@ -14,7 +14,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
@@ -24,18 +24,18 @@ import org.jspecify.annotations.Nullable;
 public class ShapelessRecipeBuilder implements RecipeBuilder {
     private final HolderGetter<Item> items;
     private final RecipeCategory category;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final List<Ingredient> ingredients = new ArrayList<>();
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     private @Nullable String group;
 
-    private ShapelessRecipeBuilder(final HolderGetter<Item> items, final RecipeCategory category, final ItemStack result) {
+    private ShapelessRecipeBuilder(final HolderGetter<Item> items, final RecipeCategory category, final ItemStackTemplate result) {
         this.items = items;
         this.category = category;
         this.result = result;
     }
 
-    public static ShapelessRecipeBuilder shapeless(final HolderGetter<Item> items, final RecipeCategory category, final ItemStack result) {
+    public static ShapelessRecipeBuilder shapeless(final HolderGetter<Item> items, final RecipeCategory category, final ItemStackTemplate result) {
         return new ShapelessRecipeBuilder(items, category, result);
     }
 
@@ -44,7 +44,7 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     }
 
     public static ShapelessRecipeBuilder shapeless(final HolderGetter<Item> items, final RecipeCategory category, final ItemLike item, final int count) {
-        return new ShapelessRecipeBuilder(items, category, item.asItem().getDefaultInstance().copyWithCount(count));
+        return new ShapelessRecipeBuilder(items, category, new ItemStackTemplate(item.asItem(), count));
     }
 
     public ShapelessRecipeBuilder requires(final TagKey<Item> tag) {
@@ -86,8 +86,8 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public Item getResult() {
-        return this.result.getItem();
+    public ResourceKey<Recipe<?>> defaultId() {
+        return RecipeBuilder.getDefaultRecipeId(this.result);
     }
 
     @Override

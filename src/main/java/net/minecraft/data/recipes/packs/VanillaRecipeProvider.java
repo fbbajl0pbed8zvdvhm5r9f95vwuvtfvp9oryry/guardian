@@ -35,6 +35,7 @@ import net.minecraft.world.item.crafting.ArmorDyeRecipe;
 import net.minecraft.world.item.crafting.BannerDuplicateRecipe;
 import net.minecraft.world.item.crafting.BookCloningRecipe;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.CookingBookCategory;
 import net.minecraft.world.item.crafting.DecoratedPotRecipe;
 import net.minecraft.world.item.crafting.FireworkRocketRecipe;
 import net.minecraft.world.item.crafting.FireworkStarFadeRecipe;
@@ -43,7 +44,6 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.MapCloningRecipe;
 import net.minecraft.world.item.crafting.MapExtendingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RepairItemRecipe;
 import net.minecraft.world.item.crafting.ShieldDecorationRecipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
@@ -759,18 +759,6 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("QQQ")
             .pattern("WWW")
             .unlockedBy("has_quartz", this.has(Items.QUARTZ))
-            .save(this.output);
-        this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_BRICKS, 4)
-            .define('S', Blocks.POLISHED_DEEPSLATE)
-            .pattern("SS")
-            .pattern("SS")
-            .unlockedBy("has_polished_deepslate", this.has(Blocks.POLISHED_DEEPSLATE))
-            .save(this.output);
-        this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILES, 4)
-            .define('S', Blocks.DEEPSLATE_BRICKS)
-            .pattern("SS")
-            .pattern("SS")
-            .unlockedBy("has_deepslate_bricks", this.has(Blocks.DEEPSLATE_BRICKS))
             .save(this.output);
         this.shaped(RecipeCategory.TRANSPORTATION, Blocks.DETECTOR_RAIL, 6)
             .define('R', Items.REDSTONE)
@@ -1861,12 +1849,6 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("P")
             .unlockedBy("has_slime_ball", this.has(Items.SLIME_BALL))
             .save(this.output);
-        this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.STONE_BRICKS, 4)
-            .define('#', Blocks.STONE)
-            .pattern("##")
-            .pattern("##")
-            .unlockedBy("has_stone", this.has(Blocks.STONE))
-            .save(this.output);
         this.shaped(RecipeCategory.TOOLS, Items.STONE_AXE)
             .define('#', Items.STICK)
             .define('X', ItemTags.STONE_TOOL_MATERIALS)
@@ -2292,60 +2274,64 @@ public class VanillaRecipeProvider extends RecipeProvider {
         SpecialRecipeBuilder.special(RepairItemRecipe::new).save(this.output, "repair_item");
         SpecialRecipeBuilder.special(ShieldDecorationRecipe::new).save(this.output, "shield_decoration");
         SpecialRecipeBuilder.special(TippedArrowRecipe::new).save(this.output, "tipped_arrow");
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.POTATO), RecipeCategory.FOOD, Items.BAKED_POTATO, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.POTATO), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.BAKED_POTATO, 0.35F, 200)
             .unlockedBy("has_potato", this.has(Items.POTATO))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CLAY_BALL), RecipeCategory.MISC, Items.BRICK, 0.3F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CLAY_BALL), RecipeCategory.MISC, CookingBookCategory.MISC, Items.BRICK, 0.3F, 200)
             .unlockedBy("has_clay_ball", this.has(Items.CLAY_BALL))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.LOGS_THAT_BURN), RecipeCategory.MISC, Items.CHARCOAL, 0.15F, 200)
+        SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.LOGS_THAT_BURN), RecipeCategory.MISC, CookingBookCategory.MISC, Items.CHARCOAL, 0.15F, 200)
             .unlockedBy("has_log", this.has(ItemTags.LOGS_THAT_BURN))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CHORUS_FRUIT), RecipeCategory.MISC, Items.POPPED_CHORUS_FRUIT, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Items.CHORUS_FRUIT), RecipeCategory.MISC, CookingBookCategory.MISC, Items.POPPED_CHORUS_FRUIT, 0.1F, 200
+            )
             .unlockedBy("has_chorus_fruit", this.has(Items.CHORUS_FRUIT))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.BEEF), RecipeCategory.FOOD, Items.COOKED_BEEF, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.BEEF), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.COOKED_BEEF, 0.35F, 200)
             .unlockedBy("has_beef", this.has(Items.BEEF))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CHICKEN), RecipeCategory.FOOD, Items.COOKED_CHICKEN, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CHICKEN), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.COOKED_CHICKEN, 0.35F, 200)
             .unlockedBy("has_chicken", this.has(Items.CHICKEN))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.COD), RecipeCategory.FOOD, Items.COOKED_COD, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.COD), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.COOKED_COD, 0.35F, 200)
             .unlockedBy("has_cod", this.has(Items.COD))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.KELP), RecipeCategory.FOOD, Items.DRIED_KELP, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.KELP), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.DRIED_KELP, 0.1F, 200)
             .unlockedBy("has_kelp", this.has(Blocks.KELP))
             .save(this.output, getSmeltingRecipeName(Items.DRIED_KELP));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.SALMON), RecipeCategory.FOOD, Items.COOKED_SALMON, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.SALMON), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.COOKED_SALMON, 0.35F, 200)
             .unlockedBy("has_salmon", this.has(Items.SALMON))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.MUTTON), RecipeCategory.FOOD, Items.COOKED_MUTTON, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.MUTTON), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.COOKED_MUTTON, 0.35F, 200)
             .unlockedBy("has_mutton", this.has(Items.MUTTON))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.PORKCHOP), RecipeCategory.FOOD, Items.COOKED_PORKCHOP, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.PORKCHOP), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.COOKED_PORKCHOP, 0.35F, 200)
             .unlockedBy("has_porkchop", this.has(Items.PORKCHOP))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.RABBIT), RecipeCategory.FOOD, Items.COOKED_RABBIT, 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.RABBIT), RecipeCategory.FOOD, CookingBookCategory.FOOD, Items.COOKED_RABBIT, 0.35F, 200)
             .unlockedBy("has_rabbit", this.has(Items.RABBIT))
             .save(this.output);
-        this.oreSmelting(COAL_SMELTABLES, RecipeCategory.MISC, Items.COAL, 0.1F, 200, "coal");
-        this.oreSmelting(IRON_SMELTABLES, RecipeCategory.MISC, Items.IRON_INGOT, 0.7F, 200, "iron_ingot");
-        this.oreSmelting(COPPER_SMELTABLES, RecipeCategory.MISC, Items.COPPER_INGOT, 0.7F, 200, "copper_ingot");
-        this.oreSmelting(GOLD_SMELTABLES, RecipeCategory.MISC, Items.GOLD_INGOT, 1.0F, 200, "gold_ingot");
-        this.oreSmelting(DIAMOND_SMELTABLES, RecipeCategory.MISC, Items.DIAMOND, 1.0F, 200, "diamond");
-        this.oreSmelting(LAPIS_SMELTABLES, RecipeCategory.MISC, Items.LAPIS_LAZULI, 0.2F, 200, "lapis_lazuli");
-        this.oreSmelting(REDSTONE_SMELTABLES, RecipeCategory.REDSTONE, Items.REDSTONE, 0.7F, 200, "redstone");
-        this.oreSmelting(EMERALD_SMELTABLES, RecipeCategory.MISC, Items.EMERALD, 1.0F, 200, "emerald");
+        this.oreSmelting(COAL_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.COAL, 0.1F, 200, "coal");
+        this.oreSmelting(IRON_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.IRON_INGOT, 0.7F, 200, "iron_ingot");
+        this.oreSmelting(COPPER_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.COPPER_INGOT, 0.7F, 200, "copper_ingot");
+        this.oreSmelting(GOLD_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.GOLD_INGOT, 1.0F, 200, "gold_ingot");
+        this.oreSmelting(DIAMOND_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.DIAMOND, 1.0F, 200, "diamond");
+        this.oreSmelting(LAPIS_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.LAPIS_LAZULI, 0.2F, 200, "lapis_lazuli");
+        this.oreSmelting(REDSTONE_SMELTABLES, RecipeCategory.REDSTONE, CookingBookCategory.BLOCKS, Items.REDSTONE, 0.7F, 200, "redstone");
+        this.oreSmelting(EMERALD_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.EMERALD, 1.0F, 200, "emerald");
         this.nineBlockStorageRecipes(RecipeCategory.MISC, Items.RAW_IRON, RecipeCategory.BUILDING_BLOCKS, Items.RAW_IRON_BLOCK);
         this.nineBlockStorageRecipes(RecipeCategory.MISC, Items.RAW_COPPER, RecipeCategory.BUILDING_BLOCKS, Items.RAW_COPPER_BLOCK);
         this.nineBlockStorageRecipes(RecipeCategory.MISC, Items.RAW_GOLD, RecipeCategory.BUILDING_BLOCKS, Items.RAW_GOLD_BLOCK);
-        SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.SMELTS_TO_GLASS), RecipeCategory.BUILDING_BLOCKS, Blocks.GLASS.asItem(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                this.tag(ItemTags.SMELTS_TO_GLASS), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.GLASS, 0.1F, 200
+            )
             .unlockedBy("has_smelts_to_glass", this.has(ItemTags.SMELTS_TO_GLASS))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.SEA_PICKLE), RecipeCategory.MISC, Items.LIME_DYE, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.SEA_PICKLE), RecipeCategory.MISC, CookingBookCategory.MISC, Items.LIME_DYE, 0.1F, 200)
             .unlockedBy("has_sea_pickle", this.has(Blocks.SEA_PICKLE))
             .save(this.output, getSmeltingRecipeName(Items.LIME_DYE));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.CACTUS.asItem()), RecipeCategory.MISC, Items.GREEN_DYE, 1.0F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CACTUS), RecipeCategory.MISC, CookingBookCategory.MISC, Items.GREEN_DYE, 1.0F, 200)
             .unlockedBy("has_cactus", this.has(Blocks.CACTUS))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
@@ -2364,6 +2350,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.GOLDEN_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
+                CookingBookCategory.MISC,
                 Items.GOLD_NUGGET,
                 0.1F,
                 200
@@ -2397,6 +2384,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.COPPER_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
+                CookingBookCategory.MISC,
                 Items.COPPER_NUGGET,
                 0.1F,
                 200
@@ -2434,6 +2422,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.IRON_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
+                CookingBookCategory.MISC,
                 Items.IRON_NUGGET,
                 0.1F,
                 200
@@ -2455,140 +2444,172 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_chainmail_boots", this.has(Items.CHAINMAIL_BOOTS))
             .unlockedBy("has_iron_nautilus_armor", this.has(Items.IRON_NAUTILUS_ARMOR))
             .save(this.output, getSmeltingRecipeName(Items.IRON_NUGGET));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.CLAY), RecipeCategory.BUILDING_BLOCKS, Blocks.TERRACOTTA.asItem(), 0.35F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.CLAY), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.TERRACOTTA, 0.35F, 200
+            )
             .unlockedBy("has_clay_block", this.has(Blocks.CLAY))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.NETHERRACK), RecipeCategory.MISC, Items.NETHER_BRICK, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.NETHERRACK), RecipeCategory.MISC, CookingBookCategory.MISC, Items.NETHER_BRICK, 0.1F, 200)
             .unlockedBy("has_netherrack", this.has(Blocks.NETHERRACK))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.RESIN_CLUMP), RecipeCategory.MISC, Items.RESIN_BRICK, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.RESIN_CLUMP), RecipeCategory.MISC, CookingBookCategory.MISC, Items.RESIN_BRICK, 0.1F, 200)
             .unlockedBy("has_resin_clump", this.has(Blocks.RESIN_CLUMP))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), RecipeCategory.MISC, Items.QUARTZ, 0.2F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), RecipeCategory.MISC, CookingBookCategory.MISC, Items.QUARTZ, 0.2F, 200)
             .unlockedBy("has_nether_quartz_ore", this.has(Blocks.NETHER_QUARTZ_ORE))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.WET_SPONGE), RecipeCategory.BUILDING_BLOCKS, Blocks.SPONGE.asItem(), 0.15F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.WET_SPONGE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SPONGE, 0.15F, 200
+            )
             .unlockedBy("has_wet_sponge", this.has(Blocks.WET_SPONGE))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.COBBLESTONE), RecipeCategory.BUILDING_BLOCKS, Blocks.STONE.asItem(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.COBBLESTONE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.STONE, 0.1F, 200
+            )
             .unlockedBy("has_cobblestone", this.has(Blocks.COBBLESTONE))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.STONE), RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_STONE.asItem(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.STONE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_STONE, 0.1F, 200
+            )
             .unlockedBy("has_stone", this.has(Blocks.STONE))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.SANDSTONE), RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_SANDSTONE.asItem(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.SANDSTONE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_SANDSTONE, 0.1F, 200
+            )
             .unlockedBy("has_sandstone", this.has(Blocks.SANDSTONE))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.RED_SANDSTONE), RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_RED_SANDSTONE.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.RED_SANDSTONE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_RED_SANDSTONE, 0.1F, 200
             )
             .unlockedBy("has_red_sandstone", this.has(Blocks.RED_SANDSTONE))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.QUARTZ_BLOCK), RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_QUARTZ.asItem(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.QUARTZ_BLOCK), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_QUARTZ, 0.1F, 200
+            )
             .unlockedBy("has_quartz_block", this.has(Blocks.QUARTZ_BLOCK))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.STONE_BRICKS), RecipeCategory.BUILDING_BLOCKS, Blocks.CRACKED_STONE_BRICKS.asItem(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.STONE_BRICKS), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.CRACKED_STONE_BRICKS, 0.1F, 200
+            )
             .unlockedBy("has_stone_bricks", this.has(Blocks.STONE_BRICKS))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.BLACK_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.BLACK_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.BLACK_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.BLACK_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_black_terracotta", this.has(Blocks.BLACK_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.BLUE_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.BLUE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.BLUE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.BLUE_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_blue_terracotta", this.has(Blocks.BLUE_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.BROWN_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.BROWN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.BROWN_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.BROWN_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_brown_terracotta", this.has(Blocks.BROWN_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.CYAN_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.CYAN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.CYAN_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.CYAN_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_cyan_terracotta", this.has(Blocks.CYAN_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.GRAY_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.GRAY_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.GRAY_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.GRAY_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_gray_terracotta", this.has(Blocks.GRAY_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.GREEN_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.GREEN_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.GREEN_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.GREEN_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_green_terracotta", this.has(Blocks.GREEN_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.LIGHT_BLUE_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.LIGHT_BLUE_TERRACOTTA),
+                RecipeCategory.DECORATIONS,
+                CookingBookCategory.BLOCKS,
+                Items.LIGHT_BLUE_GLAZED_TERRACOTTA,
+                0.1F,
+                200
             )
             .unlockedBy("has_light_blue_terracotta", this.has(Blocks.LIGHT_BLUE_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.LIGHT_GRAY_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.LIGHT_GRAY_TERRACOTTA),
+                RecipeCategory.DECORATIONS,
+                CookingBookCategory.BLOCKS,
+                Items.LIGHT_GRAY_GLAZED_TERRACOTTA,
+                0.1F,
+                200
             )
             .unlockedBy("has_light_gray_terracotta", this.has(Blocks.LIGHT_GRAY_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.LIME_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.LIME_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.LIME_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.LIME_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_lime_terracotta", this.has(Blocks.LIME_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.MAGENTA_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.MAGENTA_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.MAGENTA_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.MAGENTA_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_magenta_terracotta", this.has(Blocks.MAGENTA_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.ORANGE_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.ORANGE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.ORANGE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.ORANGE_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_orange_terracotta", this.has(Blocks.ORANGE_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.PINK_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.PINK_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.PINK_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.PINK_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_pink_terracotta", this.has(Blocks.PINK_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.PURPLE_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.PURPLE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.PURPLE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.PURPLE_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_purple_terracotta", this.has(Blocks.PURPLE_TERRACOTTA))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.RED_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.RED_GLAZED_TERRACOTTA.asItem(), 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.RED_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.RED_GLAZED_TERRACOTTA, 0.1F, 200
+            )
             .unlockedBy("has_red_terracotta", this.has(Blocks.RED_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.WHITE_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.WHITE_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.WHITE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.WHITE_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_white_terracotta", this.has(Blocks.WHITE_TERRACOTTA))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.YELLOW_TERRACOTTA), RecipeCategory.DECORATIONS, Blocks.YELLOW_GLAZED_TERRACOTTA.asItem(), 0.1F, 200
+                Ingredient.of(Blocks.YELLOW_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.YELLOW_GLAZED_TERRACOTTA, 0.1F, 200
             )
             .unlockedBy("has_yellow_terracotta", this.has(Blocks.YELLOW_TERRACOTTA))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, CookingBookCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 200
+            )
             .unlockedBy("has_ancient_debris", this.has(Blocks.ANCIENT_DEBRIS))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.BASALT), RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_BASALT, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.BASALT), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_BASALT, 0.1F, 200
+            )
             .unlockedBy("has_basalt", this.has(Blocks.BASALT))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.COBBLED_DEEPSLATE), RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(
+                Ingredient.of(Blocks.COBBLED_DEEPSLATE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.DEEPSLATE, 0.1F, 200
+            )
             .unlockedBy("has_cobbled_deepslate", this.has(Blocks.COBBLED_DEEPSLATE))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.LEAVES), RecipeCategory.MISC, Blocks.LEAF_LITTER, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.LEAVES), RecipeCategory.MISC, CookingBookCategory.BLOCKS, Items.LEAF_LITTER, 0.1F, 200)
             .unlockedBy("has_leaves", this.has(ItemTags.LEAVES))
             .save(this.output);
-        this.oreBlasting(COAL_SMELTABLES, RecipeCategory.MISC, Items.COAL, 0.1F, 100, "coal");
-        this.oreBlasting(IRON_SMELTABLES, RecipeCategory.MISC, Items.IRON_INGOT, 0.7F, 100, "iron_ingot");
-        this.oreBlasting(COPPER_SMELTABLES, RecipeCategory.MISC, Items.COPPER_INGOT, 0.7F, 100, "copper_ingot");
-        this.oreBlasting(GOLD_SMELTABLES, RecipeCategory.MISC, Items.GOLD_INGOT, 1.0F, 100, "gold_ingot");
-        this.oreBlasting(DIAMOND_SMELTABLES, RecipeCategory.MISC, Items.DIAMOND, 1.0F, 100, "diamond");
-        this.oreBlasting(LAPIS_SMELTABLES, RecipeCategory.MISC, Items.LAPIS_LAZULI, 0.2F, 100, "lapis_lazuli");
-        this.oreBlasting(REDSTONE_SMELTABLES, RecipeCategory.REDSTONE, Items.REDSTONE, 0.7F, 100, "redstone");
-        this.oreBlasting(EMERALD_SMELTABLES, RecipeCategory.MISC, Items.EMERALD, 1.0F, 100, "emerald");
-        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), RecipeCategory.MISC, Items.QUARTZ, 0.2F, 100)
+        this.oreBlasting(COAL_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.COAL, 0.1F, 100, "coal");
+        this.oreBlasting(IRON_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.IRON_INGOT, 0.7F, 100, "iron_ingot");
+        this.oreBlasting(COPPER_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.COPPER_INGOT, 0.7F, 100, "copper_ingot");
+        this.oreBlasting(GOLD_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.GOLD_INGOT, 1.0F, 100, "gold_ingot");
+        this.oreBlasting(DIAMOND_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.DIAMOND, 1.0F, 100, "diamond");
+        this.oreBlasting(LAPIS_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.LAPIS_LAZULI, 0.2F, 100, "lapis_lazuli");
+        this.oreBlasting(REDSTONE_SMELTABLES, RecipeCategory.REDSTONE, CookingBookCategory.BLOCKS, Items.REDSTONE, 0.7F, 100, "redstone");
+        this.oreBlasting(EMERALD_SMELTABLES, RecipeCategory.MISC, CookingBookCategory.MISC, Items.EMERALD, 1.0F, 100, "emerald");
+        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.NETHER_QUARTZ_ORE), RecipeCategory.MISC, CookingBookCategory.MISC, Items.QUARTZ, 0.2F, 100)
             .unlockedBy("has_nether_quartz_ore", this.has(Blocks.NETHER_QUARTZ_ORE))
             .save(this.output, getBlastingRecipeName(Items.QUARTZ));
         SimpleCookingRecipeBuilder.blasting(
@@ -2607,6 +2628,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.GOLDEN_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
+                CookingBookCategory.MISC,
                 Items.GOLD_NUGGET,
                 0.1F,
                 100
@@ -2640,6 +2662,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.COPPER_NAUTILUS_ARMOR
                 ),
                 RecipeCategory.MISC,
+                CookingBookCategory.MISC,
                 Items.COPPER_NUGGET,
                 0.1F,
                 100
@@ -2677,6 +2700,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     Items.CHAINMAIL_BOOTS
                 ),
                 RecipeCategory.MISC,
+                CookingBookCategory.MISC,
                 Items.IRON_NUGGET,
                 0.1F,
                 100
@@ -2698,11 +2722,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_chainmail_boots", this.has(Items.CHAINMAIL_BOOTS))
             .unlockedBy("has_iron_nautilus_armor", this.has(Items.IRON_NAUTILUS_ARMOR))
             .save(this.output, getBlastingRecipeName(Items.IRON_NUGGET));
-        SimpleCookingRecipeBuilder.blasting(Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 100)
+        SimpleCookingRecipeBuilder.blasting(
+                Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, CookingBookCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 100
+            )
             .unlockedBy("has_ancient_debris", this.has(Blocks.ANCIENT_DEBRIS))
             .save(this.output, getBlastingRecipeName(Items.NETHERITE_SCRAP));
-        this.cookRecipes("smoking", RecipeSerializer.SMOKING_RECIPE, SmokingRecipe::new, 100);
-        this.cookRecipes("campfire_cooking", RecipeSerializer.CAMPFIRE_COOKING_RECIPE, CampfireCookingRecipe::new, 600);
+        this.cookRecipes("smoking", SmokingRecipe::new, 100);
+        this.cookRecipes("campfire_cooking", CampfireCookingRecipe::new, 600);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.STONE_SLAB, Blocks.STONE, 2);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.STONE_STAIRS, Blocks.STONE);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.STONE_BRICKS, Blocks.STONE);

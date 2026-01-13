@@ -1,11 +1,8 @@
 package net.minecraft.data.tags;
 
-import java.util.Comparator;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.ItemTags;
@@ -351,12 +348,18 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
             );
         this.tag(ItemTags.TRIMMABLE_ARMOR).addTag(ItemTags.FOOT_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.HEAD_ARMOR);
         this.tag(ItemTags.TRIM_MATERIALS)
-            .addAll(
-                registries.lookupOrThrow(Registries.ITEM)
-                    .listElements()
-                    .filter(item -> item.value().components().has(DataComponents.PROVIDES_TRIM_MATERIAL))
-                    .sorted(Comparator.comparing(holder -> holder.key().identifier()))
-                    .map(Holder.Reference::value)
+            .add(
+                Items.AMETHYST_SHARD,
+                Items.COPPER_INGOT,
+                Items.DIAMOND,
+                Items.EMERALD,
+                Items.GOLD_INGOT,
+                Items.IRON_INGOT,
+                Items.LAPIS_LAZULI,
+                Items.NETHERITE_INGOT,
+                Items.QUARTZ,
+                Items.REDSTONE,
+                Items.RESIN_BRICK
             );
         this.tag(ItemTags.BOOKSHELF_BOOKS).add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);
         this.tag(ItemTags.NOTE_BLOCK_TOP_INSTRUMENTS)

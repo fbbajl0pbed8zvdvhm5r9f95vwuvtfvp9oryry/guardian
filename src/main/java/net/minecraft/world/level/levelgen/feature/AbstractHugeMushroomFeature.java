@@ -55,7 +55,7 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
         int y = origin.getY();
         if (y >= level.getMinY() + 1 && y + treeHeight + 1 <= level.getMaxY()) {
             BlockState belowState = level.getBlockState(origin.below());
-            if (!isDirt(belowState) && !belowState.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
+            if (!isDirt(belowState) && !belowState.is(BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT)) {
                 return false;
             }
 

@@ -113,7 +113,7 @@ public enum DyeColor implements StringRepresentable {
         CraftingInput input = makeCraftColorInput(dyeColor1, dyeColor2);
         return level.recipeAccess()
             .getRecipeFor(RecipeType.CRAFTING, input, level)
-            .map(recipe -> recipe.value().assemble(input, level.registryAccess()))
+            .map(recipe -> recipe.value().assemble(input))
             .map(ItemStack::getItem)
             .filter(DyeItem.class::isInstance)
             .map(DyeItem.class::cast)

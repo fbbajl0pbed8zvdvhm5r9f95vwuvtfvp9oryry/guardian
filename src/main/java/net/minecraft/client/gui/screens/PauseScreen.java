@@ -96,7 +96,7 @@ public class PauseScreen extends Screen {
             this.addFeedbackSubscreenAndCustomDialogButtons(this.minecraft, (Holder<Dialog>)additions.get(), helper);
         }
 
-        helper.addChild(this.openScreenButton(OPTIONS, () -> new OptionsScreen(this, this.minecraft.options)));
+        helper.addChild(this.openScreenButton(OPTIONS, () -> new OptionsScreen(this, this.minecraft.options, true)));
         if (this.minecraft.hasSingleplayerServer() && !this.minecraft.getSingleplayerServer().isPublished()) {
             helper.addChild(this.openScreenButton(SHARE_TO_LAN, () -> new ShareToLanScreen(this)));
         } else {

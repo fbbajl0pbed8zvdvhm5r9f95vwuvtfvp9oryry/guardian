@@ -47,25 +47,9 @@ public class CopperGolemAi {
     private static final ImmutableList<SensorType<? extends Sensor<? super CopperGolem>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY
     );
-    private static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.IS_PANICKING,
-        MemoryModuleType.HURT_BY,
-        MemoryModuleType.HURT_BY_ENTITY,
-        MemoryModuleType.NEAREST_LIVING_ENTITIES,
-        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-        MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.LOOK_TARGET,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-        MemoryModuleType.PATH,
-        MemoryModuleType.GAZE_COOLDOWN_TICKS,
-        MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS,
-        MemoryModuleType.VISITED_BLOCK_POSITIONS,
-        MemoryModuleType.UNREACHABLE_TRANSPORT_BLOCK_POSITIONS,
-        MemoryModuleType.DOORS_TO_CLOSE
-    );
 
     public static Brain.Provider<CopperGolem> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+        return Brain.provider(SENSOR_TYPES);
     }
 
     protected static Brain<?> makeBrain(final Brain<CopperGolem> brain) {

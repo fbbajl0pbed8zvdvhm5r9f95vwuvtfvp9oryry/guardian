@@ -9,6 +9,7 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -28,7 +29,7 @@ public class VillagerTrade implements Validatable {
             i -> i.group(
                     TradeCost.CODEC.fieldOf("wants").forGetter(villagerTrade -> villagerTrade.wants),
                     TradeCost.CODEC.optionalFieldOf("additional_wants").forGetter(villagerTrade -> villagerTrade.additionalWants),
-                    ItemStack.CODEC.fieldOf("gives").forGetter(villagerTrade -> villagerTrade.gives),
+                    ItemStackTemplate.CODEC.fieldOf("gives").forGetter(villagerTrade -> villagerTrade.gives),
                     NumberProviders.CODEC.lenientOptionalFieldOf("max_uses", ConstantValue.exactly(4.0F)).forGetter(villagerTrade -> villagerTrade.maxUses),
                     NumberProviders.CODEC
                         .lenientOptionalFieldOf("reputation_discount", ConstantValue.exactly(0.0F))
@@ -48,7 +49,7 @@ public class VillagerTrade implements Validatable {
         .validate(Validatable.validatorForContext(LootContextParamSets.VILLAGER_TRADE));
     private final TradeCost wants;
     private final Optional<TradeCost> additionalWants;
-    private final ItemStack gives;
+    private final ItemStackTemplate gives;
     private final Optional<LootItemCondition> merchantPredicate;
     private final List<LootItemFunction> givenItemModifiers;
     private final NumberProvider maxUses;
@@ -59,7 +60,7 @@ public class VillagerTrade implements Validatable {
     private VillagerTrade(
         final TradeCost wants,
         final Optional<TradeCost> additionalWants,
-        final ItemStack gives,
+        final ItemStackTemplate gives,
         final NumberProvider maxUses,
         final NumberProvider reputationDiscount,
         final NumberProvider xp,
@@ -81,7 +82,7 @@ public class VillagerTrade implements Validatable {
     public VillagerTrade(
         final TradeCost wants,
         final Optional<TradeCost> additionalWants,
-        final ItemStack gives,
+        final ItemStackTemplate gives,
         final int maxUses,
         final int xp,
         final float reputationDiscount,
@@ -105,7 +106,7 @@ public class VillagerTrade implements Validatable {
     public VillagerTrade(
         final TradeCost wants,
         final Optional<TradeCost> additionalWants,
-        final ItemStack gives,
+        final ItemStackTemplate gives,
         final int maxUses,
         final int xp,
         final float reputationDiscount,
@@ -127,7 +128,7 @@ public class VillagerTrade implements Validatable {
 
     public VillagerTrade(
         final TradeCost wants,
-        final ItemStack gives,
+        final ItemStackTemplate gives,
         final int maxUses,
         final int xp,
         final float reputationDiscount,
@@ -163,7 +164,7 @@ public class VillagerTrade implements Validatable {
             return null;
         }
 
-        ItemStack result = this.gives.copy();
+        ItemStack result = this.gives.create();
         int additionalCost = 0;
 
         for (LootItemFunction outputItemModifier : this.givenItemModifiers) {

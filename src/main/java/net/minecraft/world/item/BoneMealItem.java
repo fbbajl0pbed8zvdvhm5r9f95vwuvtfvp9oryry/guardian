@@ -78,7 +78,7 @@ public class BoneMealItem extends Item {
     }
 
     public static boolean growWaterPlant(final ItemStack itemStack, final Level level, final BlockPos pos, final @Nullable Direction clickedFace) {
-        if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).getAmount() == 8) {
+        if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).isFull()) {
             if (!(level instanceof ServerLevel)) {
                 return true;
             }
@@ -123,7 +123,7 @@ public class BoneMealItem extends Item {
 
                 if (stateToGrow.canSurvive(level, testPos)) {
                     BlockState testState = level.getBlockState(testPos);
-                    if (testState.is(Blocks.WATER) && level.getFluidState(testPos).getAmount() == 8) {
+                    if (testState.is(Blocks.WATER) && level.getFluidState(testPos).isFull()) {
                         level.setBlock(testPos, stateToGrow, 3);
                     } else if (testState.is(Blocks.SEAGRASS)
                         && ((BonemealableBlock)Blocks.SEAGRASS).isValidBonemealTarget(level, testPos, testState)

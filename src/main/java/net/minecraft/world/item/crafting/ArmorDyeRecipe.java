@@ -2,7 +2,6 @@ package net.minecraft.world.item.crafting;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +43,7 @@ public class ArmorDyeRecipe extends CustomRecipe {
         return hasDyes && hasArmor;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         List<DyeItem> dyes = new ArrayList<>();
         ItemStack armorItemStack = ItemStack.EMPTY;
 

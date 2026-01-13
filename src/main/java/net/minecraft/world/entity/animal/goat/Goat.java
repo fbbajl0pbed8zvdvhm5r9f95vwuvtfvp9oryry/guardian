@@ -33,7 +33,6 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
@@ -65,24 +64,6 @@ public class Goat extends Animal {
         SensorType.NEAREST_ADULT,
         SensorType.HURT_BY,
         SensorType.FOOD_TEMPTATIONS
-    );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.LOOK_TARGET,
-        MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
-        MemoryModuleType.WALK_TARGET,
-        MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-        MemoryModuleType.PATH,
-        MemoryModuleType.ATE_RECENTLY,
-        MemoryModuleType.BREED_TARGET,
-        MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS,
-        MemoryModuleType.LONG_JUMP_MID_JUMP,
-        MemoryModuleType.TEMPTING_PLAYER,
-        MemoryModuleType.NEAREST_VISIBLE_ADULT,
-        MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
-        MemoryModuleType.IS_TEMPTED,
-        MemoryModuleType.RAM_COOLDOWN_TICKS,
-        MemoryModuleType.RAM_TARGET,
-        MemoryModuleType.IS_PANICKING
     );
     public static final int GOAT_FALL_DAMAGE_REDUCTION = 10;
     public static final double GOAT_SCREAMING_CHANCE = 0.02;
@@ -116,7 +97,7 @@ public class Goat extends Animal {
 
     @Override
     protected Brain.Provider<Goat> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+        return Brain.provider(SENSOR_TYPES);
     }
 
     @Override
