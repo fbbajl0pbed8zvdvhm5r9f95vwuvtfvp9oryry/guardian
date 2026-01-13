@@ -32,7 +32,6 @@ import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BoneMealItem;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
@@ -315,11 +314,12 @@ public class LevelEventHandler {
             case 2002:
             case 2007:
                 Vec3 particlePos = Vec3.atBottomCenterOf(pos);
+                ItemParticleOption breakParticle = new ItemParticleOption(ParticleTypes.ITEM, Items.SPLASH_POTION);
 
                 for (int i = 0; i < 8; i++) {
                     this.level
                         .addParticle(
-                            new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)),
+                            breakParticle,
                             particlePos.x,
                             particlePos.y,
                             particlePos.z,
@@ -356,18 +356,10 @@ public class LevelEventHandler {
                 double x = pos.getX() + 0.5;
                 double y = pos.getY();
                 double z = pos.getZ() + 0.5;
+                ItemParticleOption breakParticle = new ItemParticleOption(ParticleTypes.ITEM, Items.ENDER_EYE);
 
                 for (int i = 0; i < 8; i++) {
-                    this.level
-                        .addParticle(
-                            new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)),
-                            x,
-                            y,
-                            z,
-                            random.nextGaussian() * 0.15,
-                            random.nextDouble() * 0.2,
-                            random.nextGaussian() * 0.15
-                        );
+                    this.level.addParticle(breakParticle, x, y, z, random.nextGaussian() * 0.15, random.nextDouble() * 0.2, random.nextGaussian() * 0.15);
                 }
 
                 for (double angle = 0.0; angle < Math.PI * 2; angle += Math.PI / 20) {

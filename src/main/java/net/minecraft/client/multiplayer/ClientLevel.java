@@ -21,6 +21,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
+import net.minecraft.client.ClientClockManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintCache;
 import net.minecraft.client.gui.screens.WinScreen;
@@ -154,7 +155,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final WorldBorder worldBorder = new WorldBorder();
     private final EnvironmentAttributeSystem environmentAttributes;
     private final int seaLevel;
-    private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handleBlockChangedAck(final int sequence) {
@@ -319,15 +319,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     private void tickTime() {
         this.clientLevelData.setGameTime(this.clientLevelData.getGameTime() + 1L);
-        if (this.tickDayTime) {
-            this.clientLevelData.setDayTime(this.clientLevelData.getDayTime() + 1L);
-        }
     }
 
-    public void setTimeFromServer(final long gameTime, final long dayTime, final boolean tickDayTime) {
+    public void setTimeFromServer(final long gameTime) {
         this.clientLevelData.setGameTime(gameTime);
-        this.clientLevelData.setDayTime(dayTime);
-        this.tickDayTime = tickDayTime;
     }
 
     public Iterable<Entity> entitiesForRendering() {
@@ -667,6 +662,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     @Override
     public TickRateManager tickRateManager() {
         return this.tickRateManager;
+    }
+
+    public ClientClockManager clockManager() {
+        return this.connection.clockManager();
     }
 
     @Override
@@ -1086,7 +1085,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         private final boolean isFlat;
         private LevelData.RespawnData respawnData;
         private long gameTime;
-        private long dayTime;
         private boolean raining;
         private Difficulty difficulty;
         private boolean difficultyLocked;
@@ -1107,17 +1105,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             return this.gameTime;
         }
 
-        @Override
-        public long getDayTime() {
-            return this.dayTime;
-        }
-
         public void setGameTime(final long time) {
             this.gameTime = time;
-        }
-
-        public void setDayTime(final long time) {
-            this.dayTime = time;
         }
 
         @Override

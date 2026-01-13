@@ -6,6 +6,8 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -40,6 +42,9 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.clock.ClockManager;
+import net.minecraft.world.clock.WorldClock;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.Entity;
@@ -883,8 +888,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void onBlockEntityAdded(final BlockEntity blockEntity) {
     }
 
-    public long getDayTime() {
-        return this.levelData.getDayTime();
+    public long getOverworldClockTime() {
+        Optional<Holder.Reference<WorldClock>> clock = this.registryAccess().get(WorldClocks.OVERWORLD);
+        return clock.isEmpty() ? 0L : this.clockManager().getTotalTicks(clock.get());
     }
 
     public boolean mayInteract(final Entity entity, final BlockPos pos) {
@@ -974,6 +980,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         });
         category.setDetail("Chunk stats", this.getChunkSource()::gatherStats);
         category.setDetail("Level dimension", () -> this.dimension().identifier().toString());
+        category.setDetail("Level time", () -> String.format(Locale.ROOT, "%d game time, %d day time", this.getGameTime(), this.getOverworldClockTime()));
 
         try {
             this.levelData.fillCrashReportCategory(category, this);
@@ -1087,6 +1094,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public DamageSources damageSources() {
         return this.damageSources;
     }
+
+    public abstract ClockManager clockManager();
 
     public abstract EnvironmentAttributeSystem environmentAttributes();
 

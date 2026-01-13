@@ -822,7 +822,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     public void openItemGui(final ItemStack itemStack, final InteractionHand hand) {
     }
 
-    public InteractionResult interactOn(final Entity entity, final InteractionHand hand) {
+    public InteractionResult interactOn(final Entity entity, final InteractionHand hand, final Vec3 location) {
         if (this.isSpectator()) {
             if (entity instanceof MenuProvider) {
                 this.openMenu((MenuProvider)entity);
@@ -832,7 +832,7 @@ public abstract class Player extends Avatar implements ContainerUser {
         } else {
             ItemStack itemStack = this.getItemInHand(hand);
             ItemStack itemStackClone = itemStack.copy();
-            InteractionResult interact = entity.interact(this, hand);
+            InteractionResult interact = entity.interact(this, hand, location);
             if (interact.consumesAction()) {
                 if (this.hasInfiniteMaterials() && itemStack == this.getItemInHand(hand) && itemStack.getCount() < itemStackClone.getCount()) {
                     itemStack.setCount(itemStackClone.getCount());
@@ -1652,8 +1652,8 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     @Override
-    public boolean canBeHitByProjectile() {
-        return !this.isSpectator() && super.canBeHitByProjectile();
+    public boolean isPickable() {
+        return !this.isSpectator() && super.isPickable();
     }
 
     @Override
@@ -1990,8 +1990,8 @@ public abstract class Player extends Avatar implements ContainerUser {
         return distanceToSq < maxRange * maxRange;
     }
 
-    public boolean isWithinAttackRange(final AABB aabb, final double buffer) {
-        return this.entityAttackRange().isInRange(this, aabb, buffer);
+    public boolean isWithinAttackRange(final ItemStack weaponItem, final AABB aabb, final double buffer) {
+        return this.getAttackRangeWith(weaponItem).isInRange(this, aabb, buffer);
     }
 
     public boolean isWithinBlockInteractionRange(final BlockPos pos, final double buffer) {

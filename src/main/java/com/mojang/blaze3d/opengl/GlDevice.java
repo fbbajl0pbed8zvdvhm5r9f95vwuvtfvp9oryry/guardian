@@ -151,6 +151,22 @@ public class GlDevice implements GpuDevice {
             throw new IllegalArgumentException("mipLevels must be at least 1");
         }
 
+        int maxDimension = Math.max(width, height);
+        int maxMipSupported = Mth.log2(maxDimension) + 1;
+        if (mipLevels > maxMipSupported) {
+            throw new IllegalArgumentException(
+                "mipLevels must be at most "
+                    + maxMipSupported
+                    + " for a texture of width "
+                    + width
+                    + " and height "
+                    + height
+                    + " (asked for "
+                    + mipLevels
+                    + " mipLevels)"
+            );
+        }
+
         if (depthOrLayers < 1) {
             throw new IllegalArgumentException("depthOrLayers must be at least 1");
         }

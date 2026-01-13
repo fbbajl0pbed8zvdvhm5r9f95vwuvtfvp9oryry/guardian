@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.sensing;
 
 import com.google.common.collect.ImmutableMap;
+import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,12 +33,17 @@ public class VillagerHostilesSensor extends NearestVisibleLivingEntitySensor {
     }
 
     @Override
-    protected MemoryModuleType<LivingEntity> getMemory() {
+    protected MemoryModuleType<LivingEntity> getMemoryToSet() {
         return MemoryModuleType.NEAREST_HOSTILE;
     }
 
     private boolean isHostile(final LivingEntity entity) {
         return ACCEPTABLE_DISTANCE_FROM_HOSTILES.containsKey(entity.getType());
+    }
+
+    @Override
+    public Set<MemoryModuleType<?>> requires() {
+        return Set.of(this.getMemoryToSet());
     }
 }
 

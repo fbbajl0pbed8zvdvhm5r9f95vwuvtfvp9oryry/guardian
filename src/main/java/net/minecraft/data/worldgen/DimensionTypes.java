@@ -1,5 +1,6 @@
 package net.minecraft.data.worldgen;
 
+import java.util.Optional;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -15,6 +16,8 @@ import net.minecraft.world.attribute.BackgroundMusic;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.clock.WorldClock;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.timeline.Timeline;
@@ -23,6 +26,7 @@ import net.minecraft.world.timeline.Timelines;
 public class DimensionTypes {
     public static void bootstrap(final BootstrapContext<DimensionType> context) {
         HolderGetter<Timeline> timelines = context.lookup(Registries.TIMELINE);
+        HolderGetter<WorldClock> clocks = context.lookup(Registries.WORLD_CLOCK);
         EnvironmentAttributeMap overworldAttributes = EnvironmentAttributeMap.builder()
             .set(EnvironmentAttributes.FOG_COLOR, -4138753)
             .set(EnvironmentAttributes.SKY_COLOR, OverworldBiomes.calculateSkyColor(0.8F))
@@ -51,7 +55,8 @@ public class DimensionTypes {
                 DimensionType.Skybox.OVERWORLD,
                 DimensionType.CardinalLightType.DEFAULT,
                 overworldAttributes,
-                timelines.getOrThrow(TimelineTags.IN_OVERWORLD)
+                timelines.getOrThrow(TimelineTags.IN_OVERWORLD),
+                Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))
             )
         );
         context.register(
@@ -85,7 +90,8 @@ public class DimensionTypes {
                     .set(EnvironmentAttributes.CAN_START_RAID, false)
                     .set(EnvironmentAttributes.SNOW_GOLEM_MELTS, true)
                     .build(),
-                timelines.getOrThrow(TimelineTags.IN_NETHER)
+                timelines.getOrThrow(TimelineTags.IN_NETHER),
+                Optional.empty()
             )
         );
         context.register(
@@ -114,7 +120,8 @@ public class DimensionTypes {
                     .set(EnvironmentAttributes.BED_RULE, BedRule.EXPLODES)
                     .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
                     .build(),
-                timelines.getOrThrow(TimelineTags.IN_END)
+                timelines.getOrThrow(TimelineTags.IN_END),
+                Optional.empty()
             )
         );
         context.register(
@@ -133,7 +140,8 @@ public class DimensionTypes {
                 DimensionType.Skybox.OVERWORLD,
                 DimensionType.CardinalLightType.DEFAULT,
                 overworldAttributes,
-                timelines.getOrThrow(TimelineTags.IN_OVERWORLD)
+                timelines.getOrThrow(TimelineTags.IN_OVERWORLD),
+                Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))
             )
         );
     }

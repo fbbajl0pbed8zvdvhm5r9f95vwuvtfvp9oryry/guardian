@@ -1,7 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 
 public class SmokingRecipe extends AbstractCookingRecipe {
@@ -9,7 +9,7 @@ public class SmokingRecipe extends AbstractCookingRecipe {
         final String group,
         final CookingBookCategory category,
         final Ingredient ingredient,
-        final ItemStack result,
+        final ItemStackTemplate result,
         final float experience,
         final int cookingTime
     ) {

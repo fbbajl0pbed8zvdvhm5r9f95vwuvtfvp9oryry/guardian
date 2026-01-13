@@ -331,9 +331,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
         if (state.hasBlockEntity()) {
             BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
             if (blockEntity != null && !blockEntity.isValidBlockState(state)) {
-                LOGGER.warn(
-                    "Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity.getType().builtInRegistryHolder().key().identifier(), state
-                );
+                LOGGER.warn("Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity.typeHolder().getRegisteredName(), state);
                 this.removeBlockEntity(pos);
                 blockEntity = null;
             }
@@ -786,7 +784,7 @@ public class LevelChunk extends ChunkAccess implements DebugValueSource {
 
         @Override
         public String getType() {
-            return BlockEntityType.getKey(this.blockEntity.getType()).toString();
+            return this.blockEntity.typeHolder().getRegisteredName();
         }
 
         @Override

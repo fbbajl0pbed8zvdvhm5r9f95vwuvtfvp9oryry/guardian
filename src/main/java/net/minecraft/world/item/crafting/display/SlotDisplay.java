@@ -19,6 +19,7 @@ import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.SmithingTrimRecipe;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.level.block.entity.FuelValues;
@@ -163,13 +164,13 @@ public interface SlotDisplay {
         }
     }
 
-    record ItemStackSlotDisplay(ItemStack stack) implements SlotDisplay {
+    record ItemStackSlotDisplay(ItemStackTemplate stack) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.ItemStackSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            i -> i.group(ItemStack.STRICT_CODEC.fieldOf("item").forGetter(SlotDisplay.ItemStackSlotDisplay::stack))
+            i -> i.group(ItemStackTemplate.CODEC.fieldOf("item").forGetter(SlotDisplay.ItemStackSlotDisplay::stack))
                 .apply(i, SlotDisplay.ItemStackSlotDisplay::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SlotDisplay.ItemStackSlotDisplay> STREAM_CODEC = StreamCodec.composite(
-            ItemStack.STREAM_CODEC, SlotDisplay.ItemStackSlotDisplay::stack, SlotDisplay.ItemStackSlotDisplay::new
+            ItemStackTemplate.STREAM_CODEC, SlotDisplay.ItemStackSlotDisplay::stack, SlotDisplay.ItemStackSlotDisplay::new
         );
         public static final SlotDisplay.Type<SlotDisplay.ItemStackSlotDisplay> TYPE = new SlotDisplay.Type<>(MAP_CODEC, STREAM_CODEC);
 
@@ -180,17 +181,12 @@ public interface SlotDisplay {
 
         @Override
         public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
-            return factory instanceof DisplayContentsFactory.ForStacks<T> stacks ? Stream.of(stacks.forStack(this.stack)) : Stream.empty();
-        }
-
-        @Override
-        public boolean equals(final Object o) {
-            return this == o || o instanceof SlotDisplay.ItemStackSlotDisplay that && ItemStack.matches(this.stack, that.stack);
+            return factory instanceof DisplayContentsFactory.ForStacks<T> stacks ? Stream.of(stacks.forStack(this.stack.create())) : Stream.empty();
         }
 
         @Override
         public boolean isEnabled(final FeatureFlagSet enabledFeatures) {
-            return this.stack.getItem().isEnabled(enabledFeatures);
+            return this.stack.item().value().isEnabled(enabledFeatures);
         }
     }
 
@@ -222,28 +218,21 @@ public interface SlotDisplay {
         @Override
         public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
             if (factory instanceof DisplayContentsFactory.ForStacks<T> stacks) {
-                HolderLookup.Provider registries = context.getOptional(SlotDisplayContext.REGISTRIES);
-                if (registries != null) {
-                    RandomSource randomSource = RandomSource.create(System.identityHashCode(this));
-                    List<ItemStack> bases = this.base.resolveForStacks(context);
-                    if (bases.isEmpty()) {
-                        return Stream.empty();
-                    }
-
-                    List<ItemStack> materials = this.material.resolveForStacks(context);
-                    if (materials.isEmpty()) {
-                        return Stream.empty();
-                    }
-
-                    return Stream.<ItemStack>generate(() -> {
-                        ItemStack base = Util.getRandom(bases, randomSource);
-                        ItemStack material = Util.getRandom(materials, randomSource);
-                        return SmithingTrimRecipe.applyTrim(registries, base, material, this.pattern);
-                    }).limit(256L).filter(s -> !s.isEmpty()).limit(16L).map(stacks::forStack);
+                RandomSource randomSource = RandomSource.create(System.identityHashCode(this));
+                List<ItemStack> bases = this.base.resolveForStacks(context);
+                if (bases.isEmpty()) {
+                    return Stream.empty();
                 }
-            }
 
-            return Stream.empty();
+                List<ItemStack> materials = this.material.resolveForStacks(context);
+                return materials.isEmpty() ? Stream.empty() : Stream.<ItemStack>generate(() -> {
+                    ItemStack base = Util.getRandom(bases, randomSource);
+                    ItemStack material = Util.getRandom(materials, randomSource);
+                    return SmithingTrimRecipe.applyTrim(base, material, this.pattern);
+                }).limit(256L).filter(s -> !s.isEmpty()).limit(16L).map(stacks::forStack);
+            } else {
+                return Stream.empty();
+            }
         }
     }
 

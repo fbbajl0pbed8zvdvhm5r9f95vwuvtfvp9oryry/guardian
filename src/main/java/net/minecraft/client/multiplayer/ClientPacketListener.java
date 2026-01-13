@@ -33,6 +33,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.client.ClientClockManager;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.DebugQueryHandler;
 import net.minecraft.client.Minecraft;
@@ -57,6 +58,7 @@ import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerReconfigScreen;
+import net.minecraft.client.gui.screens.options.InWorldGameRulesScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.player.KeyboardInput;
@@ -140,6 +142,7 @@ import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
+import net.minecraft.network.protocol.game.ClientboundGameRuleValuesPacket;
 import net.minecraft.network.protocol.game.ClientboundGameTestHighlightPosPacket;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
@@ -421,6 +424,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private volatile boolean closed;
     private final Scoreboard scoreboard = new Scoreboard();
     private final ClientWaypointManager waypointManager = new ClientWaypointManager();
+    private final ClientClockManager clockManager;
     private final SessionSearchTrees searchTrees = new SessionSearchTrees();
     private final List<WeakReference<CacheSlot<?, ?>>> cacheSlots = new ArrayList<>();
     private boolean clientLoaded;
@@ -450,6 +454,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.potionBrewing = PotionBrewing.bootstrap(this.enabledFeatures);
         this.fuelValues = FuelValues.vanillaBurnTimes(cookie.receivedRegistries(), this.enabledFeatures);
         this.levelLoadTracker = cookie.levelLoadTracker();
+        this.clockManager = new ClientClockManager();
     }
 
     public ClientSuggestionProvider getSuggestionsProvider() {
@@ -618,9 +623,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleSetEntityMotion(final ClientboundSetEntityMotionPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
-        Entity entity = this.level.getEntity(packet.getId());
+        Entity entity = this.level.getEntity(packet.id());
         if (entity != null) {
-            entity.lerpMotion(packet.getMovement());
+            entity.lerpMotion(packet.movement());
         }
     }
 
@@ -1123,8 +1128,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleSetTime(final ClientboundSetTimePacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
-        this.level.setTimeFromServer(packet.gameTime(), packet.dayTime(), packet.tickDayTime());
-        this.telemetryManager.setTime(packet.gameTime());
+        long gameTime = packet.gameTime();
+        this.level.setTimeFromServer(gameTime);
+        this.telemetryManager.setTime(gameTime);
+        this.clockManager.handleUpdates(gameTime, packet.clockUpdates());
     }
 
     @Override
@@ -2054,6 +2061,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     @Override
+    public void handleGameRuleValues(final ClientboundGameRuleValuesPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
+        if (this.minecraft.screen instanceof InWorldGameRulesScreen inWorldGameRulesScreen) {
+            inWorldGameRulesScreen.onGameRuleValuesUpdated(packet.values());
+        }
+    }
+
+    @Override
     public void handleSoundEvent(final ClientboundSoundPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.minecraft
@@ -2743,6 +2758,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 this.levelLoadTracker = null;
             }
         }
+
+        if (this.level != null) {
+            this.clockManager.tick(this.level.getGameTime());
+        }
     }
 
     private void notifyPlayerLoaded() {
@@ -2834,6 +2853,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     private void setClientLoaded(final boolean loaded) {
         this.clientLoaded = loaded;
+    }
+
+    public ClientClockManager clockManager() {
+        return this.clockManager;
     }
 
     @Environment(EnvType.CLIENT)

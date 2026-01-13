@@ -17,8 +17,10 @@ import java.util.stream.LongStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
@@ -107,7 +109,7 @@ public class GameTestHelper {
         } else if (type.isInstance(blockEntity)) {
             return type.cast(blockEntity);
         } else {
-            throw this.assertionException(pos, "test.error.wrong_block_entity", blockEntity.getType().builtInRegistryHolder().getRegisteredName());
+            throw this.assertionException(pos, "test.error.wrong_block_entity", blockEntity.typeHolder().getRegisteredName());
         }
     }
 
@@ -602,7 +604,7 @@ public class GameTestHelper {
         }
 
         if (num != count) {
-            throw this.assertionException(pos, "test.error.expected_items_count", count, itemType.getName(), num);
+            throw this.assertionException(pos, "test.error.expected_items_count", count, getItemName(itemType), num);
         }
     }
 
@@ -610,7 +612,7 @@ public class GameTestHelper {
         BlockPos absolutePos = this.absolutePos(pos);
         Predicate<ItemEntity> isSameItem = entity -> entity.isAlive() && entity.getItem().is(itemType);
         if (!this.getLevel().hasEntities(EntityType.ITEM, new AABB(absolutePos).inflate(distance), isSameItem)) {
-            throw this.assertionException(pos, "test.error.expected_item", itemType.getName());
+            throw this.assertionException(pos, "test.error.expected_item", getItemName(itemType));
         }
     }
 
@@ -618,21 +620,21 @@ public class GameTestHelper {
         BlockPos absolutePos = this.absolutePos(pos);
         Predicate<ItemEntity> isSameItem = entity -> entity.isAlive() && entity.getItem().is(itemType);
         if (this.getLevel().hasEntities(EntityType.ITEM, new AABB(absolutePos).inflate(distance), isSameItem)) {
-            throw this.assertionException(pos, "test.error.unexpected_item", itemType.getName());
+            throw this.assertionException(pos, "test.error.unexpected_item", getItemName(itemType));
         }
     }
 
     public void assertItemEntityPresent(final Item itemType) {
         Predicate<ItemEntity> isSameItem = entity -> entity.isAlive() && entity.getItem().is(itemType);
         if (!this.getLevel().hasEntities(EntityType.ITEM, this.getBounds(), isSameItem)) {
-            throw this.assertionException("test.error.expected_item", itemType.getName());
+            throw this.assertionException("test.error.expected_item", getItemName(itemType));
         }
     }
 
     public void assertItemEntityNotPresent(final Item itemType) {
         Predicate<ItemEntity> isSameItem = entity -> entity.isAlive() && entity.getItem().is(itemType);
         if (this.getLevel().hasEntities(EntityType.ITEM, this.getBounds(), isSameItem)) {
-            throw this.assertionException("test.error.unexpected_item", itemType.getName());
+            throw this.assertionException("test.error.unexpected_item", getItemName(itemType));
         }
     }
 
@@ -733,7 +735,7 @@ public class GameTestHelper {
             }
         }
 
-        throw this.assertionException(pos, "test.error.expected_entity_holding", item.getName());
+        throw this.assertionException(pos, "test.error.expected_entity_holding", getItemName(item));
     }
 
     public <E extends Entity & InventoryCarrier> void assertEntityInventoryContains(final BlockPos pos, final EntityType<E> entityType, final Item item) {
@@ -749,7 +751,7 @@ public class GameTestHelper {
             }
         }
 
-        throw this.assertionException(pos, "test.error.expected_entity_having", item.getName());
+        throw this.assertionException(pos, "test.error.expected_entity_having", getItemName(item));
     }
 
     public void assertContainerEmpty(final BlockPos pos) {
@@ -762,14 +764,14 @@ public class GameTestHelper {
     public void assertContainerContainsSingle(final BlockPos pos, final Item item) {
         BaseContainerBlockEntity container = this.getBlockEntity(pos, BaseContainerBlockEntity.class);
         if (container.countItem(item) != 1) {
-            throw this.assertionException(pos, "test.error.expected_container_contents_single", item.getName());
+            throw this.assertionException(pos, "test.error.expected_container_contents_single", getItemName(item));
         }
     }
 
     public void assertContainerContains(final BlockPos pos, final Item item) {
         BaseContainerBlockEntity container = this.getBlockEntity(pos, BaseContainerBlockEntity.class);
         if (container.countItem(item) == 0) {
-            throw this.assertionException(pos, "test.error.expected_container_contents", item.getName());
+            throw this.assertionException(pos, "test.error.expected_container_contents", getItemName(item));
         }
     }
 
@@ -870,6 +872,10 @@ public class GameTestHelper {
 
     public void runAtTickTime(final long time, final Runnable asserter) {
         this.testInfo.setRunAtTickTime(time, asserter);
+    }
+
+    public void runBeforeTestEnd(final Runnable asserter) {
+        this.runAtTickTime(this.testInfo.getTimeoutTicks() - 1, asserter);
     }
 
     public void runAfterDelay(final long ticksToDelay, final Runnable whatToRun) {
@@ -1065,6 +1071,10 @@ public class GameTestHelper {
         if (result.right().isPresent()) {
             throw this.assertionException("test.error.set_biome");
         }
+    }
+
+    private static Component getItemName(final Item itemType) {
+        return itemType.components().getOrDefault(DataComponents.ITEM_NAME, CommonComponents.EMPTY);
     }
 }
 

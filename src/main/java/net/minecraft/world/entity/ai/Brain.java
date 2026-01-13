@@ -58,6 +58,11 @@ public class Brain<E extends LivingEntity> {
     private Activity defaultActivity = Activity.IDLE;
     private long lastScheduleUpdate = -9999L;
 
+    public static <E extends LivingEntity> Brain.Provider<E> provider(final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes) {
+        return new Brain.Provider<>(ImmutableList.of(), sensorTypes);
+    }
+
+    @Deprecated
     public static <E extends LivingEntity> Brain.Provider<E> provider(
         final Collection<? extends MemoryModuleType<?>> memoryTypes, final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes
     ) {
@@ -374,10 +379,18 @@ public class Brain<E extends LivingEntity> {
         }
 
         for (Pair<Integer, ? extends BehaviorControl<? super E>> pair : behaviorPriorityPairs) {
+            BehaviorControl<? super E> behavior = (BehaviorControl<? super E>)pair.getSecond();
+
+            for (MemoryModuleType<?> requiredMemory : behavior.getRequiredMemories()) {
+                if (!this.memories.containsKey(requiredMemory)) {
+                    this.memories.put(requiredMemory, Optional.empty());
+                }
+            }
+
             this.availableBehaviorsByPriority
                 .computeIfAbsent(pair.getFirst(), key -> Maps.newHashMap())
                 .computeIfAbsent(activity, key -> Sets.newLinkedHashSet())
-                .add((BehaviorControl<? super E>)pair.getSecond());
+                .add(behavior);
         }
     }
 

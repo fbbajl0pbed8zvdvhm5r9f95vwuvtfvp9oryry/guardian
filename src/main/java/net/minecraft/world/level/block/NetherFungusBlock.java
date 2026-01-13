@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -20,29 +20,37 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class FungusBlock extends VegetationBlock implements BonemealableBlock {
-    public static final MapCodec<FungusBlock> CODEC = RecordCodecBuilder.mapCodec(
+public class NetherFungusBlock extends VegetationBlock implements BonemealableBlock {
+    public static final MapCodec<NetherFungusBlock> CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 ResourceKey.codec(Registries.CONFIGURED_FEATURE).fieldOf("feature").forGetter(b -> b.feature),
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("grows_on").forGetter(b -> b.requiredBlock),
+                TagKey.codec(Registries.BLOCK).fieldOf("support_blocks").forGetter(b -> b.supportBlocks),
                 propertiesCodec()
             )
-            .apply(i, FungusBlock::new)
+            .apply(i, NetherFungusBlock::new)
     );
     private static final double BONEMEAL_SUCCESS_PROBABILITY = 0.4;
     private static final VoxelShape SHAPE = Block.column(8.0, 0.0, 9.0);
     private final Block requiredBlock;
     private final ResourceKey<ConfiguredFeature<?, ?>> feature;
+    private final TagKey<Block> supportBlocks;
 
     @Override
-    public MapCodec<FungusBlock> codec() {
+    public MapCodec<NetherFungusBlock> codec() {
         return CODEC;
     }
 
-    protected FungusBlock(final ResourceKey<ConfiguredFeature<?, ?>> feature, final Block requiredBlock, final BlockBehaviour.Properties properties) {
+    protected NetherFungusBlock(
+        final ResourceKey<ConfiguredFeature<?, ?>> feature,
+        final Block requiredBlock,
+        final TagKey<Block> supportBlocks,
+        final BlockBehaviour.Properties properties
+    ) {
         super(properties);
         this.feature = feature;
         this.requiredBlock = requiredBlock;
+        this.supportBlocks = supportBlocks;
     }
 
     @Override
@@ -52,7 +60,7 @@ public class FungusBlock extends VegetationBlock implements BonemealableBlock {
 
     @Override
     protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
-        return state.is(BlockTags.NYLIUM) || state.is(Blocks.MYCELIUM) || state.is(Blocks.SOUL_SOIL) || super.mayPlaceOn(state, level, pos);
+        return state.is(this.supportBlocks);
     }
 
     private Optional<? extends Holder<ConfiguredFeature<?, ?>>> getFeature(final LevelReader level) {

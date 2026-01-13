@@ -88,6 +88,7 @@ import net.minecraft.util.datafix.fixes.ContainerBlockEntityLockPredicateFix;
 import net.minecraft.util.datafix.fixes.CopperGolemWeatherStateFix;
 import net.minecraft.util.datafix.fixes.CriteriaRenameFix;
 import net.minecraft.util.datafix.fixes.CustomModelDataExpandFix;
+import net.minecraft.util.datafix.fixes.DayTimeToClockFix;
 import net.minecraft.util.datafix.fixes.DebugProfileLookingAtSplitFix;
 import net.minecraft.util.datafix.fixes.DebugProfileOverlayReferenceFix;
 import net.minecraft.util.datafix.fixes.DecoratedPotFieldRenameFix;
@@ -1594,6 +1595,8 @@ public class DataFixers {
         fixerUpper.addFixer(new DebugProfileLookingAtSplitFix(v4763));
         fixerUpper.addFixer(new VillagerSetVillagerDataFinalized(v4763));
         fixerUpper.addFixer(new ZombieVillagerSetVillagerDataFinalized(v4763));
+        Schema v4766 = fixerUpper.addSchema(4766, SAME_NAMESPACED);
+        fixerUpper.addFixer(new DayTimeToClockFix(v4766));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

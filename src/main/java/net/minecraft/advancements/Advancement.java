@@ -20,7 +20,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.ValidationContextSource;
 import org.jspecify.annotations.Nullable;
@@ -138,7 +138,7 @@ public record Advancement(
         }
 
         public Advancement.Builder display(
-            final ItemStack icon,
+            final ItemStackTemplate icon,
             final Component title,
             final Component description,
             final @Nullable Identifier background,
@@ -166,7 +166,7 @@ public record Advancement(
         ) {
             return this.display(
                 new DisplayInfo(
-                    new ItemStack(icon.asItem()),
+                    new ItemStackTemplate(icon.asItem()),
                     title,
                     description,
                     Optional.ofNullable(background).map(ClientAsset.ResourceTexture::new),

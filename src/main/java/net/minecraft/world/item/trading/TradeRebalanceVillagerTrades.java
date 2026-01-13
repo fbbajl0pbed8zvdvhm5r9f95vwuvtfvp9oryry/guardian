@@ -12,7 +12,7 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -300,7 +300,7 @@ public class TradeRebalanceVillagerTrades {
                 new VillagerTrade(
                     new TradeCost(Items.EMERALD, 1),
                     Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStack(Items.ENCHANTED_BOOK),
+                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
                     12,
                     1,
                     0.2F,
@@ -314,7 +314,7 @@ public class TradeRebalanceVillagerTrades {
         VillagerTrades.register(
             context,
             VillagerTrades.LIBRARIAN_2_BOOK_EMERALD,
-            new VillagerTrade(new TradeCost(Items.BOOK, 4), new ItemStack(Items.EMERALD), 12, 10, 0.05F, Optional.empty(), List.of())
+            new VillagerTrade(new TradeCost(Items.BOOK, 4), new ItemStackTemplate(Items.EMERALD), 12, 10, 0.05F, Optional.empty(), List.of())
         );
 
         for (ImmutableTriple<ResourceKey<VillagerTrade>, ResourceKey<VillagerType>, TagKey<Enchantment>> entry : List.of(
@@ -332,7 +332,7 @@ public class TradeRebalanceVillagerTrades {
                 new VillagerTrade(
                     new TradeCost(Items.EMERALD, 1),
                     Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStack(Items.ENCHANTED_BOOK),
+                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
                     12,
                     5,
                     0.2F,
@@ -358,7 +358,7 @@ public class TradeRebalanceVillagerTrades {
                 new VillagerTrade(
                     new TradeCost(Items.EMERALD, 1),
                     Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStack(Items.ENCHANTED_BOOK),
+                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
                     12,
                     10,
                     0.2F,
@@ -384,7 +384,7 @@ public class TradeRebalanceVillagerTrades {
                 new VillagerTrade(
                     new TradeCost(Items.EMERALD, 1),
                     Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStack(Items.ENCHANTED_BOOK),
+                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
                     12,
                     10,
                     0.2F,
@@ -418,7 +418,7 @@ public class TradeRebalanceVillagerTrades {
                 new VillagerTrade(
                     new TradeCost(Items.EMERALD, Sum.sum(ConstantValue.exactly(3 * level + 2), UniformGenerator.between(0.0F, 5 + level * 10))),
                     Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStack(Items.ENCHANTED_BOOK),
+                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
                     12,
                     30,
                     0.2F,
@@ -439,7 +439,7 @@ public class TradeRebalanceVillagerTrades {
                 new VillagerTrade(
                     new TradeCost(Items.EMERALD, 1),
                     Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStack(Items.ENCHANTED_BOOK),
+                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
                     12,
                     30,
                     0.2F,
@@ -455,7 +455,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_1_IRON_INGOT_EMERALD,
             new VillagerTrade(
                 new TradeCost(Items.IRON_INGOT, 5),
-                new ItemStack(Items.IRON_BOOTS),
+                new ItemStackTemplate(Items.IRON_BOOTS),
                 12,
                 5,
                 0.05F,
@@ -472,7 +472,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_IRON_BOOTS_GROUP_1,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 4),
-                new ItemStack(Items.IRON_BOOTS),
+                new ItemStackTemplate(Items.IRON_BOOTS),
                 12,
                 5,
                 0.05F,
@@ -489,7 +489,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_IRON_HELMET_GROUP_1,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 5),
-                new ItemStack(Items.IRON_HELMET),
+                new ItemStackTemplate(Items.IRON_HELMET),
                 12,
                 5,
                 0.05F,
@@ -506,7 +506,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_IRON_LEGGINGS_GROUP_1,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 7),
-                new ItemStack(Items.IRON_HELMET),
+                new ItemStackTemplate(Items.IRON_HELMET),
                 12,
                 5,
                 0.05F,
@@ -523,7 +523,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_IRON_CHESTPLATE_GROUP_1,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.IRON_HELMET),
+                new ItemStackTemplate(Items.IRON_HELMET),
                 12,
                 5,
                 0.05F,
@@ -540,7 +540,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_GROUP_2,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 4),
-                new ItemStack(Items.CHAINMAIL_BOOTS),
+                new ItemStackTemplate(Items.CHAINMAIL_BOOTS),
                 12,
                 5,
                 0.05F,
@@ -553,7 +553,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_HELMET_GROUP_2,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 5),
-                new ItemStack(Items.CHAINMAIL_HELMET),
+                new ItemStackTemplate(Items.CHAINMAIL_HELMET),
                 12,
                 5,
                 0.05F,
@@ -566,7 +566,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_GROUP_2,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 7),
-                new ItemStack(Items.CHAINMAIL_LEGGINGS),
+                new ItemStackTemplate(Items.CHAINMAIL_LEGGINGS),
                 12,
                 5,
                 0.05F,
@@ -579,7 +579,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_GROUP_2,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.CHAINMAIL_CHESTPLATE),
+                new ItemStackTemplate(Items.CHAINMAIL_CHESTPLATE),
                 12,
                 5,
                 0.05F,
@@ -590,14 +590,14 @@ public class TradeRebalanceVillagerTrades {
         VillagerTrades.register(
             context,
             ARMORER_3_EMERALD_BELL,
-            new VillagerTrade(new TradeCost(Items.EMERALD, 36), new ItemStack(Items.CHAINMAIL_CHESTPLATE), 12, 10, 0.2F, Optional.empty(), List.of())
+            new VillagerTrade(new TradeCost(Items.EMERALD, 36), new ItemStackTemplate(Items.CHAINMAIL_CHESTPLATE), 12, 10, 0.2F, Optional.empty(), List.of())
         );
         VillagerTrades.register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_DESERT,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 8),
-                new ItemStack(Items.IRON_BOOTS),
+                new ItemStackTemplate(Items.IRON_BOOTS),
                 3,
                 15,
                 0.05F,
@@ -610,7 +610,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_DESERT,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.IRON_HELMET),
+                new ItemStackTemplate(Items.IRON_HELMET),
                 3,
                 15,
                 0.05F,
@@ -623,7 +623,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_DESERT,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 11),
-                new ItemStack(Items.IRON_LEGGINGS),
+                new ItemStackTemplate(Items.IRON_LEGGINGS),
                 3,
                 15,
                 0.05F,
@@ -636,7 +636,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_DESERT,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 13),
-                new ItemStack(Items.IRON_CHESTPLATE),
+                new ItemStackTemplate(Items.IRON_CHESTPLATE),
                 3,
                 15,
                 0.05F,
@@ -649,7 +649,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_PLAINS,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 8),
-                new ItemStack(Items.IRON_BOOTS),
+                new ItemStackTemplate(Items.IRON_BOOTS),
                 3,
                 15,
                 0.05F,
@@ -662,7 +662,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_PLAINS,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.IRON_HELMET),
+                new ItemStackTemplate(Items.IRON_HELMET),
                 3,
                 15,
                 0.05F,
@@ -675,7 +675,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_PLAINS,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 11),
-                new ItemStack(Items.IRON_LEGGINGS),
+                new ItemStackTemplate(Items.IRON_LEGGINGS),
                 3,
                 15,
                 0.05F,
@@ -688,7 +688,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_PLAINS,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 13),
-                new ItemStack(Items.IRON_CHESTPLATE),
+                new ItemStackTemplate(Items.IRON_CHESTPLATE),
                 3,
                 15,
                 0.05F,
@@ -701,7 +701,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SAVANNA,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 2),
-                new ItemStack(Items.IRON_BOOTS),
+                new ItemStackTemplate(Items.IRON_BOOTS),
                 3,
                 15,
                 0.05F,
@@ -714,7 +714,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SAVANNA,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 3),
-                new ItemStack(Items.IRON_HELMET),
+                new ItemStackTemplate(Items.IRON_HELMET),
                 3,
                 15,
                 0.05F,
@@ -727,7 +727,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_SAVANNA,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 5),
-                new ItemStack(Items.IRON_LEGGINGS),
+                new ItemStackTemplate(Items.IRON_LEGGINGS),
                 3,
                 15,
                 0.05F,
@@ -740,7 +740,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_SAVANNA,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 7),
-                new ItemStack(Items.IRON_CHESTPLATE),
+                new ItemStackTemplate(Items.IRON_CHESTPLATE),
                 3,
                 15,
                 0.05F,
@@ -753,7 +753,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SNOW,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 8),
-                new ItemStack(Items.IRON_BOOTS),
+                new ItemStackTemplate(Items.IRON_BOOTS),
                 3,
                 15,
                 0.05F,
@@ -766,7 +766,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SNOW,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.IRON_HELMET),
+                new ItemStackTemplate(Items.IRON_HELMET),
                 3,
                 15,
                 0.05F,
@@ -779,7 +779,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_JUNGLE,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 8),
-                new ItemStack(Items.CHAINMAIL_BOOTS),
+                new ItemStackTemplate(Items.CHAINMAIL_BOOTS),
                 3,
                 15,
                 0.05F,
@@ -792,7 +792,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_JUNGLE,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.CHAINMAIL_HELMET),
+                new ItemStackTemplate(Items.CHAINMAIL_HELMET),
                 3,
                 15,
                 0.05F,
@@ -805,7 +805,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_JUNGLE,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 11),
-                new ItemStack(Items.CHAINMAIL_LEGGINGS),
+                new ItemStackTemplate(Items.CHAINMAIL_LEGGINGS),
                 3,
                 15,
                 0.05F,
@@ -818,7 +818,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_JUNGLE,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 13),
-                new ItemStack(Items.CHAINMAIL_CHESTPLATE),
+                new ItemStackTemplate(Items.CHAINMAIL_CHESTPLATE),
                 3,
                 15,
                 0.05F,
@@ -831,7 +831,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_SWAMP,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 8),
-                new ItemStack(Items.CHAINMAIL_BOOTS),
+                new ItemStackTemplate(Items.CHAINMAIL_BOOTS),
                 3,
                 15,
                 0.05F,
@@ -844,7 +844,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_SWAMP,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.CHAINMAIL_HELMET),
+                new ItemStackTemplate(Items.CHAINMAIL_HELMET),
                 3,
                 15,
                 0.05F,
@@ -857,7 +857,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_SWAMP,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 11),
-                new ItemStack(Items.CHAINMAIL_LEGGINGS),
+                new ItemStackTemplate(Items.CHAINMAIL_LEGGINGS),
                 3,
                 15,
                 0.05F,
@@ -870,7 +870,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_SWAMP,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 13),
-                new ItemStack(Items.CHAINMAIL_CHESTPLATE),
+                new ItemStackTemplate(Items.CHAINMAIL_CHESTPLATE),
                 3,
                 15,
                 0.05F,
@@ -884,7 +884,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 4),
                 Optional.of(new TradeCost(Items.DIAMOND_BOOTS, 1)),
-                new ItemStack(Items.DIAMOND_LEGGINGS),
+                new ItemStackTemplate(Items.DIAMOND_LEGGINGS),
                 3,
                 15,
                 0.05F,
@@ -898,7 +898,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 4),
                 Optional.of(new TradeCost(Items.DIAMOND_LEGGINGS, 1)),
-                new ItemStack(Items.DIAMOND_CHESTPLATE),
+                new ItemStackTemplate(Items.DIAMOND_CHESTPLATE),
                 3,
                 15,
                 0.05F,
@@ -912,7 +912,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 4),
                 Optional.of(new TradeCost(Items.DIAMOND_HELMET, 1)),
-                new ItemStack(Items.DIAMOND_BOOTS),
+                new ItemStackTemplate(Items.DIAMOND_BOOTS),
                 3,
                 15,
                 0.05F,
@@ -926,7 +926,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 2),
                 Optional.of(new TradeCost(Items.DIAMOND_CHESTPLATE, 1)),
-                new ItemStack(Items.DIAMOND_HELMET),
+                new ItemStackTemplate(Items.DIAMOND_HELMET),
                 3,
                 15,
                 0.05F,
@@ -940,7 +940,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 16),
                 Optional.of(new TradeCost(Items.DIAMOND, 4)),
-                new ItemStack(Items.DIAMOND_CHESTPLATE),
+                new ItemStackTemplate(Items.DIAMOND_CHESTPLATE),
                 3,
                 30,
                 0.05F,
@@ -954,7 +954,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 16),
                 Optional.of(new TradeCost(Items.DIAMOND, 4)),
-                new ItemStack(Items.DIAMOND_LEGGINGS),
+                new ItemStackTemplate(Items.DIAMOND_LEGGINGS),
                 3,
                 30,
                 0.05F,
@@ -968,7 +968,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 16),
                 Optional.of(new TradeCost(Items.DIAMOND, 3)),
-                new ItemStack(Items.DIAMOND_LEGGINGS),
+                new ItemStackTemplate(Items.DIAMOND_LEGGINGS),
                 3,
                 30,
                 0.05F,
@@ -982,7 +982,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 12),
                 Optional.of(new TradeCost(Items.DIAMOND, 2)),
-                new ItemStack(Items.DIAMOND_BOOTS),
+                new ItemStackTemplate(Items.DIAMOND_BOOTS),
                 3,
                 30,
                 0.05F,
@@ -996,7 +996,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 6),
                 Optional.of(new TradeCost(Items.DIAMOND, 2)),
-                new ItemStack(Items.DIAMOND_HELMET),
+                new ItemStackTemplate(Items.DIAMOND_HELMET),
                 3,
                 30,
                 0.05F,
@@ -1010,7 +1010,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 6),
                 Optional.of(new TradeCost(Items.DIAMOND, 2)),
-                new ItemStack(Items.DIAMOND_CHESTPLATE),
+                new ItemStackTemplate(Items.DIAMOND_CHESTPLATE),
                 3,
                 30,
                 0.05F,
@@ -1024,7 +1024,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 12),
                 Optional.of(new TradeCost(Items.DIAMOND, 2)),
-                new ItemStack(Items.DIAMOND_BOOTS),
+                new ItemStackTemplate(Items.DIAMOND_BOOTS),
                 3,
                 30,
                 0.05F,
@@ -1038,7 +1038,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 12),
                 Optional.of(new TradeCost(Items.DIAMOND, 3)),
-                new ItemStack(Items.DIAMOND_HELMET),
+                new ItemStackTemplate(Items.DIAMOND_HELMET),
                 3,
                 30,
                 0.05F,
@@ -1051,7 +1051,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_5_EMERALD_CHAINMAIL_HELMET_JUNGLE,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.CHAINMAIL_HELMET),
+                new ItemStackTemplate(Items.CHAINMAIL_HELMET),
                 3,
                 30,
                 0.05F,
@@ -1064,7 +1064,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_5_EMERALD_CHAINMAIL_BOOTS_JUNGLE,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 8),
-                new ItemStack(Items.CHAINMAIL_BOOTS),
+                new ItemStackTemplate(Items.CHAINMAIL_BOOTS),
                 3,
                 30,
                 0.05F,
@@ -1077,7 +1077,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_5_EMERALD_CHAINMAIL_HELMET_SWAMP,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 9),
-                new ItemStack(Items.CHAINMAIL_HELMET),
+                new ItemStackTemplate(Items.CHAINMAIL_HELMET),
                 3,
                 30,
                 0.05F,
@@ -1090,7 +1090,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_5_EMERALD_CHAINMAIL_BOOTS_SWAMP,
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 8),
-                new ItemStack(Items.CHAINMAIL_BOOTS),
+                new ItemStackTemplate(Items.CHAINMAIL_BOOTS),
                 3,
                 30,
                 0.05F,
@@ -1104,7 +1104,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 18),
                 Optional.of(new TradeCost(Items.DIAMOND, 4)),
-                new ItemStack(Items.DIAMOND_CHESTPLATE),
+                new ItemStackTemplate(Items.DIAMOND_CHESTPLATE),
                 3,
                 30,
                 0.05F,
@@ -1118,7 +1118,7 @@ public class TradeRebalanceVillagerTrades {
             new VillagerTrade(
                 new TradeCost(Items.EMERALD, 18),
                 Optional.of(new TradeCost(Items.DIAMOND, 3)),
-                new ItemStack(Items.DIAMOND_LEGGINGS),
+                new ItemStackTemplate(Items.DIAMOND_LEGGINGS),
                 3,
                 30,
                 0.05F,
@@ -1131,7 +1131,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_5_DIAMOND_BLOCK_EMERALD_TAIGA,
             new VillagerTrade(
                 new TradeCost(Items.DIAMOND_BLOCK, 1),
-                new ItemStack(Items.EMERALD, 42),
+                new ItemStackTemplate(Items.EMERALD, 42),
                 12,
                 30,
                 0.05F,
@@ -1144,7 +1144,7 @@ public class TradeRebalanceVillagerTrades {
             ARMORER_5_IRON_BLOCK_EMERALD_NON_TAIGA,
             new VillagerTrade(
                 new TradeCost(Items.IRON_BLOCK, 1),
-                new ItemStack(Items.EMERALD, 4),
+                new ItemStackTemplate(Items.EMERALD, 4),
                 12,
                 30,
                 0.05F,

@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.clock.PackedClockStates;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.border.WorldBorder;
@@ -89,7 +90,9 @@ public interface ServerLevelData extends WritableLevelData {
 
     void setGameTime(final long time);
 
-    void setDayTime(final long time);
+    void setClockStates(PackedClockStates packedClocks);
+
+    PackedClockStates clockStates();
 
     GameRules getGameRules();
 }

@@ -12,21 +12,21 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.SmithingTransformRecipe;
-import net.minecraft.world.item.crafting.TransmuteResult;
 
 public class SmithingTransformRecipeBuilder {
     private final Ingredient template;
     private final Ingredient base;
     private final Ingredient addition;
     private final RecipeCategory category;
-    private final Item result;
+    private final ItemStackTemplate result;
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
     public SmithingTransformRecipeBuilder(
-        final Ingredient template, final Ingredient base, final Ingredient addition, final RecipeCategory category, final Item result
+        final Ingredient template, final Ingredient base, final Ingredient addition, final RecipeCategory category, final ItemStackTemplate result
     ) {
         this.category = category;
         this.template = template;
@@ -38,7 +38,7 @@ public class SmithingTransformRecipeBuilder {
     public static SmithingTransformRecipeBuilder smithing(
         final Ingredient template, final Ingredient base, final Ingredient addition, final RecipeCategory category, final Item result
     ) {
-        return new SmithingTransformRecipeBuilder(template, base, addition, category, result);
+        return new SmithingTransformRecipeBuilder(template, base, addition, category, new ItemStackTemplate(result));
     }
 
     public SmithingTransformRecipeBuilder unlocks(final String name, final Criterion<?> criterion) {
@@ -57,9 +57,7 @@ public class SmithingTransformRecipeBuilder {
             .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(advancement::addCriterion);
-        SmithingTransformRecipe recipe = new SmithingTransformRecipe(
-            Optional.of(this.template), this.base, Optional.of(this.addition), new TransmuteResult(this.result)
-        );
+        SmithingTransformRecipe recipe = new SmithingTransformRecipe(Optional.of(this.template), this.base, Optional.of(this.addition), this.result);
         output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 

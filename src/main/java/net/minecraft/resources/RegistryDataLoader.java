@@ -1,17 +1,10 @@
 package net.minecraft.resources;
 
-import com.google.gson.JsonElement;
-import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Decoder;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import java.io.PrintWriter;
-import java.io.Reader;
 import java.io.StringWriter;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -24,38 +17,23 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.RegistrationInfo;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistrySynchronization;
-import net.minecraft.core.WritableRegistry;
-import net.minecraft.core.registries.ConcurrentHolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.server.dialog.Dialog;
-import net.minecraft.server.packs.repository.KnownPack;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import net.minecraft.tags.TagKey;
-import net.minecraft.tags.TagLoader;
 import net.minecraft.tags.TagNetworkSerialization;
-import net.minecraft.util.StrictJsonParser;
-import net.minecraft.util.Util;
-import net.minecraft.util.thread.ParallelMapTransform;
+import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.animal.chicken.ChickenVariant;
 import net.minecraft.world.entity.animal.cow.CowVariant;
@@ -98,11 +76,6 @@ import org.slf4j.Logger;
 public class RegistryDataLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Comparator<ResourceKey<?>> ERROR_KEY_COMPARATOR = Comparator.comparing(ResourceKey::registry).thenComparing(ResourceKey::identifier);
-    private static final RegistrationInfo NETWORK_REGISTRATION_INFO = new RegistrationInfo(Optional.empty(), Lifecycle.experimental());
-    private static final Function<Optional<KnownPack>, RegistrationInfo> REGISTRATION_INFO_CACHE = Util.memoize(knownPack -> {
-        Lifecycle lifecycle = knownPack.map(KnownPack::isVanilla).map(info -> Lifecycle.stable()).orElse(Lifecycle.experimental());
-        return new RegistrationInfo(knownPack, lifecycle);
-    });
     public static final List<RegistryDataLoader.RegistryData<?>> WORLDGEN_REGISTRIES = List.of(
         new RegistryDataLoader.RegistryData<>(Registries.DIMENSION_TYPE, DimensionType.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.BIOME, Biome.DIRECT_CODEC),
@@ -122,15 +95,15 @@ public class RegistryDataLoader {
         new RegistryDataLoader.RegistryData<>(Registries.TRIM_PATTERN, TrimPattern.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TRIM_MATERIAL, TrimMaterial.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TRIAL_SPAWNER_CONFIG, TrialSpawnerConfig.DIRECT_CODEC),
-        new RegistryDataLoader.RegistryData<>(Registries.WOLF_VARIANT, WolfVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.WOLF_SOUND_VARIANT, WolfSoundVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.PIG_VARIANT, PigVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.FROG_VARIANT, FrogVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.CAT_VARIANT, CatVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.COW_VARIANT, CowVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.CHICKEN_VARIANT, ChickenVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.DIRECT_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.PAINTING_VARIANT, PaintingVariant.DIRECT_CODEC, true),
+        new RegistryDataLoader.RegistryData<>(Registries.WOLF_VARIANT, WolfVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.WOLF_SOUND_VARIANT, WolfSoundVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.PIG_VARIANT, PigVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.FROG_VARIANT, FrogVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.CAT_VARIANT, CatVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.COW_VARIANT, CowVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.CHICKEN_VARIANT, ChickenVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.PAINTING_VARIANT, PaintingVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
         new RegistryDataLoader.RegistryData<>(Registries.DAMAGE_TYPE, DamageType.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST, MultiNoiseBiomeSourceParameterList.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.BANNER_PATTERN, BannerPattern.DIRECT_CODEC),
@@ -141,7 +114,8 @@ public class RegistryDataLoader {
         new RegistryDataLoader.RegistryData<>(Registries.TEST_ENVIRONMENT, TestEnvironmentDefinition.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TEST_INSTANCE, GameTestInstance.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.DIALOG, Dialog.DIRECT_CODEC),
-        new RegistryDataLoader.RegistryData<>(Registries.TIMELINE, Timeline.DIRECT_CODEC),
+        new RegistryDataLoader.RegistryData<>(Registries.WORLD_CLOCK, WorldClock.DIRECT_CODEC),
+        new RegistryDataLoader.RegistryData<>(Registries.TIMELINE, Timeline.DIRECT_CODEC, Timeline::validateRegistry),
         new RegistryDataLoader.RegistryData<>(Registries.VILLAGER_TRADE, VillagerTrade.CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TRADE_SET, TradeSet.CODEC)
     );
@@ -153,15 +127,15 @@ public class RegistryDataLoader {
         new RegistryDataLoader.RegistryData<>(Registries.CHAT_TYPE, ChatType.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TRIM_PATTERN, TrimPattern.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TRIM_MATERIAL, TrimMaterial.DIRECT_CODEC),
-        new RegistryDataLoader.RegistryData<>(Registries.WOLF_VARIANT, WolfVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.WOLF_SOUND_VARIANT, WolfSoundVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.PIG_VARIANT, PigVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.FROG_VARIANT, FrogVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.CAT_VARIANT, CatVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.COW_VARIANT, CowVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.CHICKEN_VARIANT, ChickenVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.NETWORK_CODEC, true),
-        new RegistryDataLoader.RegistryData<>(Registries.PAINTING_VARIANT, PaintingVariant.DIRECT_CODEC, true),
+        new RegistryDataLoader.RegistryData<>(Registries.WOLF_VARIANT, WolfVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.WOLF_SOUND_VARIANT, WolfSoundVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.PIG_VARIANT, PigVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.FROG_VARIANT, FrogVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.CAT_VARIANT, CatVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.COW_VARIANT, CowVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.CHICKEN_VARIANT, ChickenVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariant.NETWORK_CODEC, RegistryValidator.nonEmpty()),
+        new RegistryDataLoader.RegistryData<>(Registries.PAINTING_VARIANT, PaintingVariant.DIRECT_CODEC, RegistryValidator.nonEmpty()),
         new RegistryDataLoader.RegistryData<>(Registries.DIMENSION_TYPE, DimensionType.NETWORK_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.DAMAGE_TYPE, DamageType.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.BANNER_PATTERN, BannerPattern.DIRECT_CODEC),
@@ -171,6 +145,7 @@ public class RegistryDataLoader {
         new RegistryDataLoader.RegistryData<>(Registries.TEST_ENVIRONMENT, TestEnvironmentDefinition.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TEST_INSTANCE, GameTestInstance.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.DIALOG, Dialog.DIRECT_CODEC),
+        new RegistryDataLoader.RegistryData<>(Registries.WORLD_CLOCK, WorldClock.DIRECT_CODEC),
         new RegistryDataLoader.RegistryData<>(Registries.TIMELINE, Timeline.NETWORK_CODEC)
     );
 
@@ -182,10 +157,8 @@ public class RegistryDataLoader {
     ) {
         RegistryDataLoader.LoaderFactory loaderFactory = new RegistryDataLoader.LoaderFactory() {
             @Override
-            public <T> RegistryDataLoader.RegistryLoadTask<T> create(
-                final RegistryDataLoader.RegistryData<T> data, final Map<ResourceKey<?>, Exception> loadingErrors
-            ) {
-                return new RegistryDataLoader.ResourceManagerRegistryLoadTask<>(data, Lifecycle.stable(), loadingErrors, resourceManager);
+            public <T> RegistryLoadTask<T> create(final RegistryDataLoader.RegistryData<T> data, final Map<ResourceKey<?>, Exception> loadingErrors) {
+                return new ResourceManagerRegistryLoadTask<>(data, Lifecycle.stable(), loadingErrors, resourceManager);
             }
         };
         return load(loaderFactory, contextRegistries, registriesToLoad, executor);
@@ -200,10 +173,8 @@ public class RegistryDataLoader {
     ) {
         RegistryDataLoader.LoaderFactory loaderFactory = new RegistryDataLoader.LoaderFactory() {
             @Override
-            public <T> RegistryDataLoader.RegistryLoadTask<T> create(
-                final RegistryDataLoader.RegistryData<T> data, final Map<ResourceKey<?>, Exception> loadingErrors
-            ) {
-                return new RegistryDataLoader.NetworkRegistryLoadTask<>(data, Lifecycle.stable(), loadingErrors, entries, knownDataSource);
+            public <T> RegistryLoadTask<T> create(final RegistryDataLoader.RegistryData<T> data, final Map<ResourceKey<?>, Exception> loadingErrors) {
+                return new NetworkRegistryLoadTask<>(data, Lifecycle.stable(), loadingErrors, entries, knownDataSource);
             }
         };
         return load(loaderFactory, contextRegistries, registriesToLoad, executor);
@@ -218,7 +189,7 @@ public class RegistryDataLoader {
         return CompletableFuture.<CompletableFuture<RegistryAccess.Frozen>>supplyAsync(
                 () -> {
                     Map<ResourceKey<?>, Exception> loadingErrors = new ConcurrentHashMap<>();
-                    List<RegistryDataLoader.RegistryLoadTask<?>> loadTasks = registriesToLoad.stream()
+                    List<RegistryLoadTask<?>> loadTasks = registriesToLoad.stream()
                         .map(r -> loaderFactory.create((RegistryDataLoader.RegistryData<?>)r, loadingErrors))
                         .collect(Collectors.toUnmodifiableList());
                     RegistryOps.RegistryInfoLookup contextAndNewRegistries = createContext(contextRegistries, loadTasks);
@@ -229,26 +200,25 @@ public class RegistryDataLoader {
                         loadCompletions[i] = loadTasks.get(i).load(contextAndNewRegistries, executor);
                     }
 
-                    return CompletableFuture.allOf(loadCompletions).thenApplyAsync(ignored -> {
-                        loadTasks.forEach(p -> {
-                            WritableRegistry<?> registry = p.registry;
-
-                            try {
-                                registry.freeze();
-                            } catch (Exception e) {
-                                loadingErrors.put(registry.key(), e);
-                            }
-
-                            if (p.data.requiredNonEmpty && registry.isEmpty()) {
-                                loadingErrors.put(registry.key(), new IllegalStateException("Registry must be non-empty: " + registry.key().identifier()));
-                            }
-                        });
-                        if (!loadingErrors.isEmpty()) {
-                            throw logErrors(loadingErrors);
-                        } else {
-                            return new RegistryAccess.ImmutableRegistryAccess(loadTasks.stream().map(task -> task.registry).toList()).freeze();
-                        }
-                    }, executor);
+                    return CompletableFuture.allOf(loadCompletions)
+                        .thenApplyAsync(
+                            ignored -> {
+                                List<RegistryLoadTask<?>> frozenRegistries = loadTasks.stream().filter(task -> task.freezeRegistry(loadingErrors)).toList();
+                                if (!loadingErrors.isEmpty()) {
+                                    throw logErrors(loadingErrors);
+                                } else {
+                                    List<? extends Registry<?>> registries = frozenRegistries.stream()
+                                        .flatMap(task -> task.validateRegistry(loadingErrors).stream())
+                                        .toList();
+                                    if (!loadingErrors.isEmpty()) {
+                                        throw logErrors(loadingErrors);
+                                    } else {
+                                        return new RegistryAccess.ImmutableRegistryAccess(registries).freeze();
+                                    }
+                                }
+                            },
+                            executor
+                        );
                 },
                 executor
             )
@@ -256,7 +226,7 @@ public class RegistryDataLoader {
     }
 
     private static RegistryOps.RegistryInfoLookup createContext(
-        final List<HolderLookup.RegistryLookup<?>> contextRegistries, final List<RegistryDataLoader.RegistryLoadTask<?>> newRegistriesAndLoaders
+        final List<HolderLookup.RegistryLookup<?>> contextRegistries, final List<RegistryLoadTask<?>> newRegistriesAndLoaders
     ) {
         final Map<ResourceKey<? extends Registry<?>>, RegistryOps.RegistryInfo<?>> result = new HashMap<>();
         contextRegistries.forEach(e -> result.put(e.key(), createInfoForContextRegistry((HolderLookup.RegistryLookup<?>)e)));
@@ -321,232 +291,19 @@ public class RegistryDataLoader {
 
     @FunctionalInterface
     private interface LoaderFactory {
-        <T> RegistryDataLoader.RegistryLoadTask<T> create(RegistryDataLoader.RegistryData<T> data, Map<ResourceKey<?>, Exception> loadingErrors);
-    }
-
-    private static class NetworkRegistryLoadTask<T> extends RegistryDataLoader.RegistryLoadTask<T> {
-        private final Map<ResourceKey<? extends Registry<?>>, RegistryDataLoader.NetworkedRegistryData> entries;
-        private final ResourceProvider knownDataSource;
-
-        private NetworkRegistryLoadTask(
-            final RegistryDataLoader.RegistryData<T> data,
-            final Lifecycle lifecycle,
-            final Map<ResourceKey<?>, Exception> loadingErrors,
-            final Map<ResourceKey<? extends Registry<?>>, RegistryDataLoader.NetworkedRegistryData> entries,
-            final ResourceProvider knownDataSource
-        ) {
-            super(data, lifecycle, loadingErrors);
-            this.entries = entries;
-            this.knownDataSource = knownDataSource;
-        }
-
-        @Override
-        public CompletableFuture<?> load(final RegistryOps.RegistryInfoLookup context, final Executor executor) {
-            RegistryDataLoader.NetworkedRegistryData registryEntries = this.entries.get(this.registryKey());
-            if (registryEntries == null) {
-                return CompletableFuture.completedFuture(null);
-            }
-
-            RegistryOps<Tag> nbtOps = RegistryOps.create(NbtOps.INSTANCE, context);
-            RegistryOps<JsonElement> jsonOps = RegistryOps.create(JsonOps.INSTANCE, context);
-            FileToIdConverter knownDataPathConverter = FileToIdConverter.registry(this.registryKey());
-            List<CompletableFuture<RegistryDataLoader.PendingRegistration<T>>> elements = new ArrayList<>(registryEntries.elements.size());
-
-            for (RegistrySynchronization.PackedRegistryEntry entry : registryEntries.elements) {
-                ResourceKey<T> elementKey = ResourceKey.create(this.registryKey(), entry.id());
-                Optional<Tag> networkContents = entry.data();
-                if (networkContents.isPresent()) {
-                    elements.add(
-                        CompletableFuture.supplyAsync(
-                            () -> new RegistryDataLoader.PendingRegistration<>(
-                                elementKey,
-                                RegistryDataLoader.PendingRegistration.loadFromNetwork(this.data.elementCodec, nbtOps, elementKey, networkContents.get()),
-                                RegistryDataLoader.NETWORK_REGISTRATION_INFO
-                            ),
-                            executor
-                        )
-                    );
-                } else {
-                    elements.add(
-                        CompletableFuture.supplyAsync(
-                            () -> new RegistryDataLoader.PendingRegistration<>(
-                                elementKey,
-                                RegistryDataLoader.PendingRegistration.findAndLoadFromResource(
-                                    this.data.elementCodec, jsonOps, elementKey, knownDataPathConverter, this.knownDataSource
-                                ),
-                                RegistryDataLoader.NETWORK_REGISTRATION_INFO
-                            ),
-                            executor
-                        )
-                    );
-                }
-            }
-
-            return Util.sequence(elements).thenAcceptAsync(pendingRegistrations -> {
-                this.registerElements(pendingRegistrations.stream());
-                Map<TagKey<T>, List<Holder<T>>> pendingTags = TagLoader.loadTagsFromNetwork(registryEntries.tags, this.readOnlyRegistry());
-                this.registerTags(pendingTags);
-            }, executor);
-        }
+        <T> RegistryLoadTask<T> create(RegistryDataLoader.RegistryData<T> data, Map<ResourceKey<?>, Exception> loadingErrors);
     }
 
     public record NetworkedRegistryData(List<RegistrySynchronization.PackedRegistryEntry> elements, TagNetworkSerialization.NetworkPayload tags) {
     }
 
-    private record PendingRegistration<T>(ResourceKey<T> key, Either<T, Exception> value, RegistrationInfo registrationInfo) {
-        public static <T> Either<T, Exception> loadFromResource(
-            final Decoder<T> elementDecoder, final RegistryOps<JsonElement> ops, final ResourceKey<T> elementKey, final Resource thunk
-        ) {
-            try (Reader reader = thunk.openAsReader()) {
-                JsonElement json = StrictJsonParser.parse(reader);
-                return Either.left(elementDecoder.parse(ops, json).getOrThrow());
-            } catch (Exception e) {
-                return Either.right(
-                    new IllegalStateException(String.format(Locale.ROOT, "Failed to parse %s from pack %s", elementKey.identifier(), thunk.sourcePackId()), e)
-                );
-            }
-        }
-
-        public static <T> Either<T, Exception> findAndLoadFromResource(
-            final Decoder<T> elementDecoder,
-            final RegistryOps<JsonElement> ops,
-            final ResourceKey<T> elementKey,
-            final FileToIdConverter converter,
-            final ResourceProvider resourceProvider
-        ) {
-            Identifier resourceId = converter.idToFile(elementKey.identifier());
-            return resourceProvider.getResource(resourceId)
-                .map(resource -> loadFromResource(elementDecoder, ops, elementKey, resource))
-                .orElseGet(
-                    () -> Either.right(
-                        new IllegalStateException(String.format(Locale.ROOT, "Failed to find resource %s for element %s", resourceId, elementKey.identifier()))
-                    )
-                );
-        }
-
-        public static <T> Either<T, Exception> loadFromNetwork(
-            final Decoder<T> elementDecoder, final RegistryOps<Tag> ops, final ResourceKey<T> elementKey, final Tag contents
-        ) {
-            try {
-                DataResult<T> parseResult = elementDecoder.parse(ops, contents);
-                return Either.left(parseResult.getOrThrow());
-            } catch (Exception e) {
-                return Either.right(
-                    new IllegalStateException(
-                        String.format(Locale.ROOT, "Failed to parse value %s for key %s from server", contents, elementKey.identifier()), e
-                    )
-                );
-            }
-        }
-    }
-
-    public record RegistryData<T>(ResourceKey<? extends Registry<T>> key, Codec<T> elementCodec, boolean requiredNonEmpty) {
+    public record RegistryData<T>(ResourceKey<? extends Registry<T>> key, Codec<T> elementCodec, RegistryValidator<T> validator) {
         private RegistryData(final ResourceKey<? extends Registry<T>> key, final Codec<T> elementCodec) {
-            this(key, elementCodec, false);
+            this(key, elementCodec, RegistryValidator.none());
         }
 
         public void runWithArguments(final BiConsumer<ResourceKey<? extends Registry<T>>, Codec<T>> output) {
             output.accept(this.key, this.elementCodec);
-        }
-    }
-
-    private abstract static class RegistryLoadTask<T> {
-        private final Object registryWriteLock = new Object();
-        protected final RegistryDataLoader.RegistryData<T> data;
-        private final WritableRegistry<T> registry;
-        protected final ConcurrentHolderGetter<T> concurrentRegistrationGetter;
-        protected final Map<ResourceKey<?>, Exception> loadingErrors;
-        private volatile boolean elementsRegistered;
-
-        private RegistryLoadTask(final RegistryDataLoader.RegistryData<T> data, final Lifecycle lifecycle, final Map<ResourceKey<?>, Exception> loadingErrors) {
-            this.data = data;
-            this.registry = new MappedRegistry<>(data.key, lifecycle);
-            this.loadingErrors = loadingErrors;
-            this.concurrentRegistrationGetter = new ConcurrentHolderGetter<>(this.registryWriteLock, this.registry.createRegistrationLookup());
-        }
-
-        protected ResourceKey<? extends Registry<T>> registryKey() {
-            return this.registry.key();
-        }
-
-        protected Registry<T> readOnlyRegistry() {
-            if (!this.elementsRegistered) {
-                throw new IllegalStateException("Elements not registered");
-            } else {
-                return this.registry;
-            }
-        }
-
-        public abstract CompletableFuture<?> load(RegistryOps.RegistryInfoLookup context, Executor executor);
-
-        public RegistryOps.RegistryInfo<?> createRegistryInfo() {
-            return new RegistryOps.RegistryInfo<>(this.registry, this.concurrentRegistrationGetter, this.registry.registryLifecycle());
-        }
-
-        protected void registerElements(final Stream<RegistryDataLoader.PendingRegistration<T>> elements) {
-            synchronized (this.registryWriteLock) {
-                elements.forEach(
-                    element -> element.value
-                        .ifLeft(value -> this.registry.register(element.key, (T)value, element.registrationInfo))
-                        .ifRight(error -> this.loadingErrors.put(element.key, error))
-                );
-                this.elementsRegistered = true;
-            }
-        }
-
-        protected void registerTags(final Map<TagKey<T>, List<Holder<T>>> pendingTags) {
-            synchronized (this.registryWriteLock) {
-                this.registry.bindTags(pendingTags);
-            }
-        }
-    }
-
-    private static class ResourceManagerRegistryLoadTask<T> extends RegistryDataLoader.RegistryLoadTask<T> {
-        private final ResourceManager resourceManager;
-
-        private ResourceManagerRegistryLoadTask(
-            final RegistryDataLoader.RegistryData<T> data,
-            final Lifecycle lifecycle,
-            final Map<ResourceKey<?>, Exception> loadingErrors,
-            final ResourceManager resourceManager
-        ) {
-            super(data, lifecycle, loadingErrors);
-            this.resourceManager = resourceManager;
-        }
-
-        @Override
-        public CompletableFuture<?> load(final RegistryOps.RegistryInfoLookup context, final Executor executor) {
-            FileToIdConverter lister = FileToIdConverter.registry(this.registryKey());
-            return CompletableFuture.<Map<Identifier, Resource>>supplyAsync(() -> lister.listMatchingResources(this.resourceManager), executor)
-                .thenCompose(
-                    registryResources -> {
-                        RegistryOps<JsonElement> ops = RegistryOps.create(JsonOps.INSTANCE, context);
-                        return ParallelMapTransform.schedule(
-                            (Map<Identifier, Resource>)registryResources,
-                            (resourceId, thunk) -> {
-                                ResourceKey<T> elementKey = ResourceKey.create(this.registryKey(), lister.fileToId(resourceId));
-                                RegistrationInfo registrationInfo = RegistryDataLoader.REGISTRATION_INFO_CACHE.apply(thunk.knownPackInfo());
-                                return new RegistryDataLoader.PendingRegistration<>(
-                                    elementKey,
-                                    RegistryDataLoader.PendingRegistration.loadFromResource(this.data.elementCodec, ops, elementKey, thunk),
-                                    registrationInfo
-                                );
-                            },
-                            executor
-                        );
-                    }
-                )
-                .thenAcceptAsync(
-                    loadedEntries -> {
-                        this.registerElements(loadedEntries.entrySet().stream().sorted(Entry.comparingByKey()).map(Entry::getValue));
-                        TagLoader.ElementLookup<Holder<T>> tagElementLookup = TagLoader.ElementLookup.fromGetters(
-                            this.registryKey(), this.concurrentRegistrationGetter, this.readOnlyRegistry()
-                        );
-                        Map<TagKey<T>, List<Holder<T>>> pendingTags = TagLoader.loadTagsForRegistry(this.resourceManager, this.registryKey(), tagElementLookup);
-                        this.registerTags(pendingTags);
-                    },
-                    executor
-                );
         }
     }
 }

@@ -35,7 +35,7 @@ import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.WaterlilyBlock;
+import net.minecraft.world.level.block.LilyPadBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
@@ -456,7 +456,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
                         if (edges <= 0 || y != y0 && y != y1 - 1) {
                             blockPos.set(x, y, z);
                             BlockState blockState = this.level().getBlockState(blockPos);
-                            if (!(blockState.getBlock() instanceof WaterlilyBlock)
+                            if (!(blockState.getBlock() instanceof LilyPadBlock)
                                 && Shapes.joinIsNotEmpty(blockState.getCollisionShape(this.level(), blockPos).move(blockPos), boatShape, BooleanOp.AND)) {
                                 friction += blockState.getBlock().getFriction();
                                 count++;
@@ -694,8 +694,8 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    public InteractionResult interact(final Player player, final InteractionHand hand) {
-        InteractionResult superInteraction = super.interact(player, hand);
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
+        InteractionResult superInteraction = super.interact(player, hand, location);
         if (superInteraction != InteractionResult.PASS) {
             return superInteraction;
         } else {

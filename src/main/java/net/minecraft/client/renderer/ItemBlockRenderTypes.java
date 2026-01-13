@@ -19,8 +19,6 @@ import net.minecraft.world.level.material.Fluids;
 @Environment(EnvType.CLIENT)
 public class ItemBlockRenderTypes {
     private static final Map<Block, ChunkSectionLayer> TYPE_BY_BLOCK = Util.make(Maps.newHashMap(), map -> {
-        ChunkSectionLayer tripwire = ChunkSectionLayer.TRIPWIRE;
-        map.put(Blocks.TRIPWIRE, tripwire);
         ChunkSectionLayer cutout = ChunkSectionLayer.CUTOUT;
         map.put(Blocks.GRASS_BLOCK, cutout);
         map.put(Blocks.IRON_BARS, cutout);
@@ -311,6 +309,7 @@ public class ItemBlockRenderTypes {
         map.put(Blocks.FIREFLY_BUSH, cutout);
         map.put(Blocks.CACTUS_FLOWER, cutout);
         map.put(Blocks.BEACON, cutout);
+        map.put(Blocks.TRIPWIRE, cutout);
         ChunkSectionLayer translucent = ChunkSectionLayer.TRANSLUCENT;
         map.put(Blocks.ICE, translucent);
         map.put(Blocks.NETHER_PORTAL, translucent);
@@ -383,7 +382,6 @@ public class ItemBlockRenderTypes {
                 case SOLID -> RenderTypes.solidMovingBlock();
                 case CUTOUT -> RenderTypes.cutoutMovingBlock();
                 case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
-                case TRIPWIRE -> RenderTypes.tripwireMovingBlock();
             };
         } else {
             return RenderTypes.solidMovingBlock();

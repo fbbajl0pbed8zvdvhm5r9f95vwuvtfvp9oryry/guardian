@@ -200,7 +200,7 @@ public class BlockItem extends Item {
     public void onDestroyed(final ItemEntity entity) {
         ItemContainerContents container = entity.getItem().set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
         if (container != null) {
-            ItemUtils.onContainerDestroyed(entity, container.nonEmptyItemsCopy());
+            ItemUtils.onContainerDestroyed(entity, container.nonEmptyItemCopyStream());
         }
     }
 

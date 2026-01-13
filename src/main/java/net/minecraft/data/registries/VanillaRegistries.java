@@ -26,6 +26,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.dialog.Dialogs;
 import net.minecraft.util.Util;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.animal.chicken.ChickenVariants;
 import net.minecraft.world.entity.animal.cow.CowVariants;
@@ -95,6 +96,7 @@ public class VanillaRegistries {
         .add(Registries.FROG_VARIANT, FrogVariants::bootstrap)
         .add(Registries.CAT_VARIANT, CatVariants::bootstrap)
         .add(Registries.DIALOG, Dialogs::bootstrap)
+        .add(Registries.WORLD_CLOCK, WorldClocks::bootstrap)
         .add(Registries.TIMELINE, Timelines::bootstrap)
         .add(Registries.VILLAGER_TRADE, VillagerTrades::bootstrap)
         .add(Registries.TRADE_SET, TradeSets::bootstrap);

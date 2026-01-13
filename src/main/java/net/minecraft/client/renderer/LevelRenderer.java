@@ -721,8 +721,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                 profiler.push("translucent");
                 chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT, this.chunkLayerSampler);
-                profiler.popPush("string");
-                chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.TRIPWIRE, this.chunkLayerSampler);
                 if (renderOutline) {
                     this.renderBlockOutline(bufferSource, poseStack, true, levelRenderState);
                 }
@@ -787,11 +785,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         pass.executes(() -> {
             RenderSystem.setShaderFog(fog);
-            MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
             CameraRenderState cameraState = this.levelRenderState.cameraRenderState;
-            this.weatherEffectRenderer.render(bufferSource, cameraState.pos, this.levelRenderState.weatherRenderState);
+            this.weatherEffectRenderer.render(cameraState.pos, this.levelRenderState.weatherRenderState);
             this.worldBorderRenderer.render(this.levelRenderState.worldBorderRenderState, cameraState.pos, renderDistance, depthFar);
-            bufferSource.endBatch();
         });
     }
 

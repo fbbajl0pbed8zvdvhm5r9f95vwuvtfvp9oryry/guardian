@@ -226,7 +226,7 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         if (level.getBlockEntity(pos) instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
             PotDecorations decorations = decoratedPotBlockEntity.getDecorations();
-            return DecoratedPotBlockEntity.createDecoratedPotItem(decorations);
+            return DecoratedPotBlockEntity.createDecoratedPotInstance(decorations);
         } else {
             return super.getCloneItemStack(level, pos, state, includeData);
         }

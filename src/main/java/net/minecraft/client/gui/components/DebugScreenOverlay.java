@@ -492,7 +492,8 @@ public class DebugScreenOverlay {
         modelViewStack.rotateY(camera.yRot() * (float) (Math.PI / 180.0));
         float crosshairScale = 0.01F * this.minecraft.getWindow().getGuiScale();
         modelViewStack.scale(-crosshairScale, crosshairScale, -crosshairScale);
-        RenderPipeline renderPipeline = RenderPipelines.LINES;
+        RenderPipeline renderPipelineOutline = RenderPipelines.LINES;
+        RenderPipeline renderPipelineFill = RenderPipelines.LINES_DEPTH_BIAS;
         RenderTarget mainRenderTarget = Minecraft.getInstance().getMainRenderTarget();
         GpuTextureView colorTexture = mainRenderTarget.getColorTextureView();
         GpuTextureView depthTexture = mainRenderTarget.getDepthTextureView();
@@ -503,12 +504,14 @@ public class DebugScreenOverlay {
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(() -> "3d crosshair", colorTexture, OptionalInt.empty(), depthTexture, OptionalDouble.empty())) {
-            renderPass.setPipeline(renderPipeline);
+            renderPass.setPipeline(renderPipelineOutline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.crosshairBuffer);
             renderPass.setIndexBuffer(indexBuffer, this.crosshairIndicies.type());
             renderPass.setUniform("DynamicTransforms", dynamicTransform);
-            renderPass.drawIndexed(0, 0, 36, 1);
+            renderPass.drawIndexed(0, 0, 18, 1);
+            renderPass.setPipeline(renderPipelineFill);
+            renderPass.drawIndexed(0, 18, 18, 1);
         }
 
         modelViewStack.popMatrix();

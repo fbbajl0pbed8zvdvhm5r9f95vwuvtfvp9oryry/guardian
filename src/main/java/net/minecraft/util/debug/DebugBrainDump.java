@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
 import net.minecraft.world.entity.ai.memory.ExpirableValue;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.InventoryCarrier;
@@ -189,6 +190,7 @@ public record DebugBrainDump(
                 Entity entity = damageSource.getEntity();
                 yield entity == null ? obj.toString() : getShortDescription(level, entity);
             }
+            case NearestVisibleLivingEntities visibleEntities -> getShortDescription(level, visibleEntities.nearbyEntities());
             case Collection<?> collection -> "["
                 + (String)collection.stream().map(element -> getShortDescription(level, element)).collect(Collectors.joining(", "))
                 + "]";

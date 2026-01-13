@@ -34,6 +34,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -472,7 +473,13 @@ public class Rabbit extends Animal {
     }
 
     private boolean shouldPlayIdleAnimation() {
-        return this.idleAnimationTimeout <= 0 && this.getLeashData() != null && this.getLeashData().leashHolder == null && !this.isNoAi();
+        return this.idleAnimationTimeout <= 0 && (this.getLeashData() == null || this.getLeashData().leashHolder == null) && !this.isNoAi();
+    }
+
+    @Override
+    public void setLeashData(final Leashable.@Nullable LeashData leashData) {
+        super.setLeashData(leashData);
+        this.idleHeadTiltAnimationState.stop();
     }
 
     @Override
@@ -648,9 +655,9 @@ public class Rabbit extends Animal {
         @Override
         protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
             BlockState state = level.getBlockState(pos);
-            if (state.is(Blocks.FARMLAND) && this.wantsToRaid && !this.canRaid) {
+            if (state.is(BlockTags.SUPPORTS_CROPS) && this.wantsToRaid && !this.canRaid) {
                 state = level.getBlockState(pos.above());
-                if (state.getBlock() instanceof CarrotBlock && ((CarrotBlock)state.getBlock()).isMaxAge(state)) {
+                if (state.getBlock() instanceof CarrotBlock carrotBlock && carrotBlock.isMaxAge(state)) {
                     this.canRaid = true;
                     return true;
                 }

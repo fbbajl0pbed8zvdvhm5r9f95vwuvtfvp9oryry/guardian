@@ -118,7 +118,6 @@ public class GameTestRunner {
                 }
 
                 private void testCompleted(final GameTestInfo testInfo) {
-                    testInfo.getTestInstanceBlockEntity().removeBarriers();
                     if (currentBatchTracker.isDone()) {
                         GameTestRunner.this.batchListeners.forEach(listener -> listener.testBatchFinished(currentBatch));
                         LongSet forcedChunks = new LongArraySet(GameTestRunner.this.level.getForceLoadedChunks());
@@ -134,6 +133,7 @@ public class GameTestRunner {
                 @Override
                 public void testPassed(final GameTestInfo testInfo, final GameTestRunner runner) {
                     this.testCompleted(testInfo);
+                    testInfo.getTestInstanceBlockEntity().removeBarriers();
                 }
 
                 @Override
@@ -143,7 +143,6 @@ public class GameTestRunner {
                         LongSet forcedChunks = new LongArraySet(GameTestRunner.this.level.getForceLoadedChunks());
                         forcedChunks.forEach(pos -> GameTestRunner.this.level.setChunkForced(ChunkPos.getX(pos), ChunkPos.getZ(pos), false));
                         GameTestTicker.SINGLETON.clear();
-                        testInfo.getTestInstanceBlockEntity().removeBarriers();
                     } else {
                         this.testCompleted(testInfo);
                     }

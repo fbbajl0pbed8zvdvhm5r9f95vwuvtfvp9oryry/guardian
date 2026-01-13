@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -43,6 +44,7 @@ public class AdvancementWidget {
     private final AdvancementTab tab;
     private final AdvancementNode advancementNode;
     private final DisplayInfo display;
+    private final ItemStack icon;
     private final List<FormattedCharSequence> titleLines;
     private final int width;
     private final List<FormattedCharSequence> description;
@@ -76,6 +78,7 @@ public class AdvancementWidget {
         }
 
         this.width = longestDescLine + 3 + 5;
+        this.icon = display.getIcon().create();
     }
 
     private int getMaxProgressWidth() {
@@ -162,7 +165,7 @@ public class AdvancementWidget {
             }
 
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, iconFrame.frameSprite(this.display.getType()), xo + this.x + 3, yo + this.y, 26, 26);
-            graphics.renderFakeItem(this.display.getIcon(), xo + this.x + 8, yo + this.y + 5);
+            graphics.renderFakeItem(this.icon, xo + this.x + 8, yo + this.y + 5);
         }
 
         for (AdvancementWidget child : this.children) {
@@ -276,7 +279,7 @@ public class AdvancementWidget {
             this.drawMultilineText(graphics, this.description, descriptionLeft, titleBarBottom, -16711936);
         }
 
-        graphics.renderFakeItem(this.display.getIcon(), xo + this.x + 8, yo + this.y + 5);
+        graphics.renderFakeItem(this.icon, xo + this.x + 8, yo + this.y + 5);
     }
 
     private void drawMultilineText(final GuiGraphics graphics, final List<FormattedCharSequence> lines, final int x, final int y, final int color) {

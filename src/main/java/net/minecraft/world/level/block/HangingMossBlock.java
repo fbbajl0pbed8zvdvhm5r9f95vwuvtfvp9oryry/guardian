@@ -64,7 +64,7 @@ public class HangingMossBlock extends Block implements BonemealableBlock {
     private boolean canStayAtPosition(final BlockGetter level, final BlockPos pos) {
         BlockPos neighbourPos = pos.relative(Direction.UP);
         BlockState blockState = level.getBlockState(neighbourPos);
-        return MultifaceBlock.canAttachTo(level, Direction.UP, neighbourPos, blockState) || blockState.is(Blocks.PALE_HANGING_MOSS);
+        return MultifaceBlock.canAttachTo(level, Direction.UP, neighbourPos, blockState) || blockState.is(this);
     }
 
     @Override

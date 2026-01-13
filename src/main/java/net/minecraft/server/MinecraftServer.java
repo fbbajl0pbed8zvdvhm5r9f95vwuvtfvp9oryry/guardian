@@ -137,6 +137,9 @@ import net.minecraft.util.thread.ReentrantBlockableEventLoop;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.RandomSequences;
 import net.minecraft.world.Stopwatches;
+import net.minecraft.world.clock.ClockTimeMarkers;
+import net.minecraft.world.clock.ServerClockManager;
+import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.entity.ai.village.VillageSiege;
 import net.minecraft.world.entity.npc.CatSpawner;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTraderSpawner;
@@ -279,6 +282,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private final SuppressedExceptionCollector suppressedExceptions = new SuppressedExceptionCollector();
     private final DiscontinuousFrame tickFrame;
     private final PacketProcessor packetProcessor;
+    private final ServerClockManager clockManager;
 
     public static <S extends MinecraftServer> S spin(final Function<Thread, S> factory) {
         AtomicReference<S> serverReference = new AtomicReference<>();
@@ -333,6 +337,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.notificationManager = new NotificationManager();
         this.serverActivityMonitor = new ServerActivityMonitor(this.notificationManager, 30);
         this.packetProcessor = new PacketProcessor(serverThread);
+        this.clockManager = new ServerClockManager(this);
+        this.clockManager.loadFrom(this.worldData.overworldData().clockStates());
     }
 
     protected abstract boolean initServer() throws IOException;
@@ -566,7 +572,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         levelData.setRaining(false);
         levelData.setThundering(false);
         levelData.setClearWeatherTime(1000000000);
-        levelData.setDayTime(6000L);
+        this.clockManager.skipToTimeMarker(this.registryAccess().getOrThrow(WorldClocks.OVERWORLD), ClockTimeMarkers.NOON);
         levelData.setGameType(GameType.SPECTATOR);
     }
 
@@ -626,7 +632,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             result = true;
         }
 
+        ServerLevelData levelData = this.worldData.overworldData();
         this.worldData.setCustomBossEvents(this.getCustomBossEvents().save(this.registryAccess()));
+        levelData.setClockStates(this.clockManager.packState());
         this.storageSource.saveDataTag(this.registryAccess(), this.worldData, this.getPlayerList().getSingleplayerData());
         if (flush) {
             for (ServerLevel level : this.getAllLevels()) {
@@ -1130,17 +1138,24 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.getPlayerList().getPlayers().forEach(playerx -> playerx.connection.suspendFlushing());
         profiler.push("commandFunctions");
         this.getFunctions().tick();
-        profiler.popPush("levels");
+        profiler.pop();
+        if (this.tickRateManager.runsNormally()) {
+            profiler.push("clocks");
+            this.clockManager.tick();
+            profiler.pop();
+        }
+
+        if (this.tickCount % 20 == 0) {
+            profiler.push("timeSync");
+            this.forceGameTimeSynchronization();
+            profiler.pop();
+        }
+
+        profiler.push("levels");
         this.updateEffectiveRespawnData();
 
         for (ServerLevel level : this.getAllLevels()) {
             profiler.push(() -> level + " " + level.dimension().identifier());
-            if (this.tickCount % 20 == 0) {
-                profiler.push("timeSync");
-                this.synchronizeTime(level);
-                profiler.pop();
-            }
-
             profiler.push("tick");
 
             try {
@@ -1193,21 +1208,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.getConnection().tick();
     }
 
-    private void synchronizeTime(final ServerLevel level) {
-        this.playerList
-            .broadcastAll(
-                new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), level.getGameRules().get(GameRules.ADVANCE_TIME)), level.dimension()
-            );
-    }
-
-    public void forceTimeSynchronization() {
+    public void forceGameTimeSynchronization() {
         ProfilerFiller profiler = Profiler.get();
         profiler.push("timeSync");
-
-        for (ServerLevel level : this.getAllLevels()) {
-            this.synchronizeTime(level);
-        }
-
+        this.playerList.broadcastAll(new ClientboundSetTimePacket(this.overworld().getGameTime(), Map.of()));
         profiler.pop();
     }
 
@@ -1259,6 +1263,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public String getServerModName() {
         return "vanilla";
+    }
+
+    public ServerClockManager clockManager() {
+        return this.clockManager;
     }
 
     public SystemReport fillSystemReport(final SystemReport systemReport) {
@@ -1583,7 +1591,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 this.packRepository.setSelected(packsToEnable);
                 WorldDataConfiguration newConfig = new WorldDataConfiguration(getSelectedPacks(this.packRepository, true), this.worldData.enabledFeatures());
                 this.worldData.setDataConfiguration(newConfig);
-                this.resources.managers.updateStaticRegistryTags();
+                this.resources.managers.updateComponentsAndStaticRegistryTags();
                 this.resources.managers.getRecipeManager().finalizeRecipeLoading(this.worldData.enabledFeatures());
                 this.getPlayerList().saveAll();
                 this.getPlayerList().reloadResources();
@@ -2142,7 +2150,14 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             });
         } else if (rule == GameRules.SPAWN_MONSTERS) {
             this.updateMobSpawningFlags();
+        } else if (rule == GameRules.ADVANCE_TIME) {
+            this.getPlayerList().broadcastAll(this.clockManager().createFullSyncPacket());
         }
+    }
+
+    @Deprecated
+    public GameRules getGlobalGameRules() {
+        return this.overworld().getGameRules();
     }
 
     public boolean acceptsTransfers() {

@@ -2,7 +2,6 @@ package net.minecraft.world.item.crafting;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
@@ -47,7 +46,7 @@ public class FireworkStarFadeRecipe extends CustomRecipe {
         return star && color;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         IntList colors = new IntArrayList();
         ItemStack result = null;
 

@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.clock.PackedClockStates;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.border.WorldBorder;
@@ -28,11 +29,6 @@ public class DerivedLevelData implements ServerLevelData {
     @Override
     public long getGameTime() {
         return this.wrapped.getGameTime();
-    }
-
-    @Override
-    public long getDayTime() {
-        return this.wrapped.getDayTime();
     }
 
     @Override
@@ -79,10 +75,6 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setDayTime(final long time) {
-    }
-
-    @Override
     public void setSpawn(final LevelData.RespawnData respawnData) {
         this.wrapped.setSpawn(respawnData);
     }
@@ -101,6 +93,15 @@ public class DerivedLevelData implements ServerLevelData {
 
     @Override
     public void setRainTime(final int rainTime) {
+    }
+
+    @Override
+    public PackedClockStates clockStates() {
+        return this.wrapped.clockStates();
+    }
+
+    @Override
+    public void setClockStates(final PackedClockStates packedClocks) {
     }
 
     @Override

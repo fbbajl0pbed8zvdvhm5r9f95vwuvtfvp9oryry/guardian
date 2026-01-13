@@ -77,7 +77,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.targetSelector
             .addGoal(
                 3,
-                new NearestAttackableTargetGoal<>(this, Mob.class, 5, false, false, (target, level) -> target instanceof Enemy && !(target instanceof Creeper))
+                new NearestAttackableTargetGoal<>(this, Mob.class, 5, false, false, (target, var1) -> target instanceof Enemy && !(target instanceof Creeper))
             );
         this.targetSelector.addGoal(4, new ResetUniversalAngerTargetGoal<>(this, false));
     }
@@ -133,7 +133,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
     }
 
     @Override
-    public boolean canAttack(final Entity target) {
+    public boolean canAttack(final LivingEntity target) {
         if (this.isPlayerCreated() && target.is(EntityType.PLAYER)) {
             return false;
         } else {

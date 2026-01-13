@@ -77,7 +77,7 @@ public class WorldLoader {
                                                     }
                                                 })
                                                 .thenApplyAsync(managers -> {
-                                                    managers.updateStaticRegistryTags();
+                                                    managers.updateComponentsAndStaticRegistryTags();
                                                     return resultFactory.create(resources, managers, resourcesLoadContext, worldDataAndRegistries.cookie);
                                                 }, mainThreadExecutor);
                                         },

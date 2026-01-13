@@ -721,7 +721,7 @@ public class CreateWorldScreen extends Screen {
         private void openGameRulesScreen() {
             CreateWorldScreen.this.minecraft
                 .setScreen(
-                    new EditGameRulesScreen(
+                    new WorldCreationGameRulesScreen(
                         CreateWorldScreen.this.uiState.getGameRules().copy(CreateWorldScreen.this.uiState.getSettings().dataConfiguration().enabledFeatures()),
                         gameRules -> {
                             CreateWorldScreen.this.minecraft.setScreen(CreateWorldScreen.this);

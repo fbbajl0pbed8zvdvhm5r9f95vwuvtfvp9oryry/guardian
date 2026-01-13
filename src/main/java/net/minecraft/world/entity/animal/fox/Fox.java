@@ -84,6 +84,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -281,13 +282,15 @@ public class Fox extends Animal {
         if (id == 45) {
             ItemStack mouthItem = this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (!mouthItem.isEmpty()) {
+                ItemParticleOption breakParticle = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(mouthItem));
+
                 for (int i = 0; i < 8; i++) {
                     Vec3 direction = new Vec3((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, 0.0)
                         .xRot(-this.getXRot() * (float) (Math.PI / 180.0))
                         .yRot(-this.getYRot() * (float) (Math.PI / 180.0));
                     this.level()
                         .addParticle(
-                            new ItemParticleOption(ParticleTypes.ITEM, mouthItem),
+                            breakParticle,
                             this.getX() + this.getLookAngle().x / 2.0,
                             this.getY(),
                             this.getZ() + this.getLookAngle().z / 2.0,

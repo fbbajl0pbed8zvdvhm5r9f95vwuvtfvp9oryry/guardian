@@ -1,6 +1,5 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.ItemStack;
@@ -52,7 +51,7 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         return hasClearShield && hasPatternBanner;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         ItemStack patternBanner = ItemStack.EMPTY;
         ItemStack shield = ItemStack.EMPTY;
 

@@ -1,9 +1,9 @@
 package net.minecraft.world.item.crafting;
 
 import java.util.Map;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.component.MapPostProcessing;
@@ -16,7 +16,7 @@ public class MapExtendingRecipe extends ShapedRecipe {
             "",
             category,
             ShapedRecipePattern.of(Map.of('#', Ingredient.of(Items.PAPER), 'x', Ingredient.of(Items.FILLED_MAP)), "###", "#x#", "###"),
-            new ItemStack(Items.MAP)
+            new ItemStackTemplate(Items.MAP)
         );
     }
 
@@ -40,7 +40,7 @@ public class MapExtendingRecipe extends ShapedRecipe {
     }
 
     @Override
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         ItemStack map = findFilledMap(input).copyWithCount(1);
         map.set(DataComponents.MAP_POST_PROCESSING, MapPostProcessing.SCALE);
         return map;

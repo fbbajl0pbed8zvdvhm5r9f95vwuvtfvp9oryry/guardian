@@ -33,6 +33,7 @@ import net.minecraft.util.valueproviders.FloatProviderType;
 import net.minecraft.util.valueproviders.IntProviderType;
 import net.minecraft.world.attribute.AttributeType;
 import net.minecraft.world.attribute.EnvironmentAttribute;
+import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -291,6 +292,7 @@ public class Registries {
     public static final ResourceKey<Registry<VillagerTrade>> VILLAGER_TRADE = createRegistryKey("villager_trade");
     public static final ResourceKey<Registry<WolfVariant>> WOLF_VARIANT = createRegistryKey("wolf_variant");
     public static final ResourceKey<Registry<WolfSoundVariant>> WOLF_SOUND_VARIANT = createRegistryKey("wolf_sound_variant");
+    public static final ResourceKey<Registry<WorldClock>> WORLD_CLOCK = createRegistryKey("world_clock");
     public static final ResourceKey<Registry<WorldPreset>> WORLD_PRESET = createRegistryKey("worldgen/world_preset");
     public static final ResourceKey<Registry<Level>> DIMENSION = createRegistryKey("dimension");
     public static final ResourceKey<Registry<LevelStem>> LEVEL_STEM = createRegistryKey("dimension");
@@ -312,12 +314,20 @@ public class Registries {
         return ResourceKey.createRegistryKey(Identifier.withDefaultNamespace(name));
     }
 
-    public static String elementsDirPath(final ResourceKey<? extends Registry<?>> registryKey) {
+    private static String registryDirPath(final ResourceKey<? extends Registry<?>> registryKey) {
         return registryKey.identifier().getPath();
     }
 
+    public static String elementsDirPath(final ResourceKey<? extends Registry<?>> registryKey) {
+        return registryDirPath(registryKey);
+    }
+
     public static String tagsDirPath(final ResourceKey<? extends Registry<?>> registryKey) {
-        return "tags/" + registryKey.identifier().getPath();
+        return "tags/" + registryDirPath(registryKey);
+    }
+
+    public static String componentsDirPath(final ResourceKey<? extends Registry<?>> registryKey) {
+        return "components/" + registryDirPath(registryKey);
     }
 }
 

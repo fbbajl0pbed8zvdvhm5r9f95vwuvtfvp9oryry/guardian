@@ -3,7 +3,6 @@ package net.minecraft.world.item.crafting;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Map;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -94,7 +93,7 @@ public class FireworkStarRecipe extends CustomRecipe {
         return gunPowder && colors;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         FireworkExplosion.Shape shape = FireworkExplosion.Shape.SMALL_BALL;
         boolean hasTwinkle = false;
         boolean hasTrail = false;

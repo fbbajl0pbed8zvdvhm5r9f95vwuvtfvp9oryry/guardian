@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -56,6 +57,7 @@ public class LiquidBlock extends Block implements BucketPickup {
     public static final ImmutableList<Direction> POSSIBLE_FLOW_DIRECTIONS = ImmutableList.of(
         Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST
     );
+    private static final int BUBBLE_COLUMN_CHECK_DELAY = 20;
 
     @Override
     public MapCodec<LiquidBlock> codec() {
@@ -140,6 +142,20 @@ public class LiquidBlock extends Block implements BucketPickup {
         if (this.shouldSpreadLiquid(level, pos, state)) {
             level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
+
+        if (shouldBubbleColumnOccupy(state)) {
+            BlockState stateBelow = level.getBlockState(pos.below());
+            if (stateBelow.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN) || stateBelow.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP)) {
+                level.scheduleTick(pos, this, 20);
+            }
+        }
+    }
+
+    @Override
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (shouldBubbleColumnOccupy(state)) {
+            BubbleColumnBlock.updateColumn(Blocks.BUBBLE_COLUMN, level, pos, level.getBlockState(pos.below()));
+        }
     }
 
     @Override
@@ -157,7 +173,19 @@ public class LiquidBlock extends Block implements BucketPickup {
             ticks.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
 
+        if (directionToNeighbour == Direction.DOWN && shouldBubbleColumnOccupy(state)) {
+            boolean enablesBubbleColumns = neighbourState.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN)
+                || neighbourState.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP);
+            if (enablesBubbleColumns) {
+                ticks.scheduleTick(pos, this, 20);
+            }
+        }
+
         return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+    }
+
+    private static boolean shouldBubbleColumnOccupy(final BlockState state) {
+        return state.getFluidState().is(FluidTags.BUBBLE_COLUMN_CAN_OCCUPY) && state.getFluidState().isSource() && state.getFluidState().isFull();
     }
 
     @Override

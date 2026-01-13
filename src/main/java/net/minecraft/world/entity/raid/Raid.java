@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
@@ -49,6 +50,7 @@ import net.minecraft.world.entity.SpawnPlacementType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -627,8 +629,8 @@ public class Raid {
         level.getRaids().setDirty();
     }
 
-    public static ItemStack getOminousBannerInstance(final HolderGetter<BannerPattern> patternGetter) {
-        ItemStack banner = new ItemStack(Items.WHITE_BANNER);
+    public static DataComponentPatch getBannerComponentPatch(final HolderGetter<BannerPattern> patternGetter) {
+        DataComponentPatch.Builder builder = DataComponentPatch.builder();
         BannerPatternLayers patterns = new BannerPatternLayers.Builder()
             .addIfRegistered(patternGetter, BannerPatterns.RHOMBUS_MIDDLE, DyeColor.CYAN)
             .addIfRegistered(patternGetter, BannerPatterns.STRIPE_BOTTOM, DyeColor.LIGHT_GRAY)
@@ -639,11 +641,19 @@ public class Raid {
             .addIfRegistered(patternGetter, BannerPatterns.CIRCLE_MIDDLE, DyeColor.LIGHT_GRAY)
             .addIfRegistered(patternGetter, BannerPatterns.BORDER, DyeColor.BLACK)
             .build();
-        banner.set(DataComponents.BANNER_PATTERNS, patterns);
-        banner.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.BANNER_PATTERNS, true));
-        banner.set(DataComponents.ITEM_NAME, OMINOUS_BANNER_PATTERN_NAME);
-        banner.set(DataComponents.RARITY, Rarity.UNCOMMON);
-        return banner;
+        builder.set(DataComponents.BANNER_PATTERNS, patterns);
+        builder.set(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT.withHidden(DataComponents.BANNER_PATTERNS, true));
+        builder.set(DataComponents.ITEM_NAME, OMINOUS_BANNER_PATTERN_NAME);
+        builder.set(DataComponents.RARITY, Rarity.UNCOMMON);
+        return builder.build();
+    }
+
+    public static ItemStackTemplate getOminousBannerTemplate(final HolderGetter<BannerPattern> patternGetter) {
+        return new ItemStackTemplate(Items.WHITE_BANNER, getBannerComponentPatch(patternGetter));
+    }
+
+    public static ItemStack getOminousBannerInstance(final HolderGetter<BannerPattern> patternGetter) {
+        return getOminousBannerTemplate(patternGetter).create();
     }
 
     public @Nullable Raider getLeader(final int wave) {

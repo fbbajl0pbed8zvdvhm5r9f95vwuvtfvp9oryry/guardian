@@ -50,7 +50,7 @@ public class BuddingAmethystBlock extends AmethystBlock {
     }
 
     public static boolean canClusterGrowAtState(final BlockState state) {
-        return state.isAir() || state.is(Blocks.WATER) && state.getFluidState().getAmount() == 8;
+        return state.isAir() || state.is(Blocks.WATER) && state.getFluidState().isFull();
     }
 }
 

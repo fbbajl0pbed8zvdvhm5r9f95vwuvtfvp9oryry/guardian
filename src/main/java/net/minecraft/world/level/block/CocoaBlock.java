@@ -61,7 +61,7 @@ public class CocoaBlock extends HorizontalDirectionalBlock implements Bonemealab
     @Override
     protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
         BlockState relativeState = level.getBlockState(pos.relative(state.getValue(FACING)));
-        return relativeState.is(BlockTags.JUNGLE_LOGS);
+        return relativeState.is(BlockTags.SUPPORTS_COCOA);
     }
 
     @Override

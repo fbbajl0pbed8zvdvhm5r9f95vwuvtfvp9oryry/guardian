@@ -464,32 +464,6 @@ public class FriendlyByteBuf extends ByteBuf {
         output.writeFloat(value.w());
     }
 
-    public static Vec3 readVec3(final ByteBuf input) {
-        return new Vec3(input.readDouble(), input.readDouble(), input.readDouble());
-    }
-
-    public Vec3 readVec3() {
-        return readVec3(this);
-    }
-
-    public static void writeVec3(final ByteBuf output, final Vec3 v) {
-        output.writeDouble(v.x());
-        output.writeDouble(v.y());
-        output.writeDouble(v.z());
-    }
-
-    public void writeVec3(final Vec3 v) {
-        writeVec3(this, v);
-    }
-
-    public Vec3 readLpVec3() {
-        return LpVec3.read(this);
-    }
-
-    public void writeLpVec3(final Vec3 v) {
-        LpVec3.write(this, v);
-    }
-
     public <T extends Enum<T>> T readEnum(final Class<T> clazz) {
         return clazz.getEnumConstants()[this.readVarInt()];
     }

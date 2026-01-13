@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -24,9 +25,11 @@ public class AdvancementToast implements Toast {
     public static final int DISPLAY_TIME = 5000;
     private final AdvancementHolder advancement;
     private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
+    private final ItemStack iconItem;
 
     public AdvancementToast(final AdvancementHolder advancement) {
         this.advancement = advancement;
+        this.iconItem = advancement.value().display().map(d -> d.getIcon().create()).orElse(ItemStack.EMPTY);
     }
 
     @Override
@@ -83,7 +86,7 @@ public class AdvancementToast implements Toast {
                 }
             }
 
-            graphics.renderFakeItem(display.getIcon(), 8, 8);
+            graphics.renderFakeItem(this.iconItem, 8, 8);
         }
     }
 }

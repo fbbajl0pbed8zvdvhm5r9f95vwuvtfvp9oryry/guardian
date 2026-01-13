@@ -33,6 +33,10 @@ public class PackOutput {
         return this.createPathProvider(PackOutput.Target.DATA_PACK, Registries.tagsDirPath(registryKey));
     }
 
+    public PackOutput.PathProvider createRegistryComponentPathProvider(final ResourceKey<? extends Registry<?>> registryKey) {
+        return this.createPathProvider(PackOutput.Target.REPORTS, Registries.componentsDirPath(registryKey));
+    }
+
     public static class PathProvider {
         private final Path root;
         private final String kind;

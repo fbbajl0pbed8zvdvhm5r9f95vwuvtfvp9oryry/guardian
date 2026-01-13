@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
@@ -18,10 +19,12 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import org.slf4j.Logger;
 
@@ -60,6 +63,11 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     }
 
     @Override
+    public Set<ContextKey<?>> getReferencedContextParams() {
+        return this.includeAdditionalCostComponent ? Set.of(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED) : Set.of();
+    }
+
+    @Override
     public ItemStack run(final ItemStack itemStack, final LootContext context) {
         RandomSource random = context.getRandom();
         boolean targetIsBook = itemStack.is(Items.BOOK);
@@ -86,7 +94,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         }
 
         itemStack.enchant(enchantment, level);
-        if (this.includeAdditionalCostComponent) {
+        if (this.includeAdditionalCostComponent && context.hasParameter(LootContextParams.ADDITIONAL_COST_COMPONENT_ALLOWED)) {
             itemStack.set(DataComponents.ADDITIONAL_TRADE_COST, 2 + random.nextInt(5 + level * 10) + 3 * level);
         }
 

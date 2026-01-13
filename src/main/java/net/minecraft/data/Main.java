@@ -18,8 +18,8 @@ import net.minecraft.data.info.BiomeParametersDumpReport;
 import net.minecraft.data.info.BlockListReport;
 import net.minecraft.data.info.CommandsReport;
 import net.minecraft.data.info.DatapackStructureReport;
-import net.minecraft.data.info.ItemListReport;
 import net.minecraft.data.info.PacketReport;
+import net.minecraft.data.info.RegistryComponentsReport;
 import net.minecraft.data.info.RegistryDumpReport;
 import net.minecraft.data.loot.packs.TradeRebalanceLootTableProvider;
 import net.minecraft.data.loot.packs.VanillaLootTableProvider;
@@ -136,7 +136,7 @@ public class Main {
         serverVanillaPack.addProvider(o -> new NbtToSnbt(o, input));
         serverVanillaPack = generator.getVanillaPack(reports);
         serverVanillaPack.addProvider(bindRegistries(BiomeParametersDumpReport::new, vanillaRegistries));
-        serverVanillaPack.addProvider(bindRegistries(ItemListReport::new, vanillaRegistries));
+        serverVanillaPack.addProvider(bindRegistries(RegistryComponentsReport::new, vanillaRegistries));
         serverVanillaPack.addProvider(bindRegistries(BlockListReport::new, vanillaRegistries));
         serverVanillaPack.addProvider(bindRegistries(CommandsReport::new, vanillaRegistries));
         serverVanillaPack.addProvider(RegistryDumpReport::new);

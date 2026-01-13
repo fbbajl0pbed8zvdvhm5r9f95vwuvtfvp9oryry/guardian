@@ -1,11 +1,11 @@
 package net.minecraft.world.item.crafting;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
@@ -60,7 +60,7 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         return hasSource && hasTarget;
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+    public ItemStack assemble(final CraftingInput input) {
         for (int slot = 0; slot < input.size(); slot++) {
             ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
@@ -81,9 +81,9 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         for (int slot = 0; slot < result.size(); slot++) {
             ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty()) {
-                ItemStack remainder = itemStack.getItem().getCraftingRemainder();
-                if (!remainder.isEmpty()) {
-                    result.set(slot, remainder);
+                ItemStackTemplate remainder = itemStack.getItem().getCraftingRemainder();
+                if (remainder != null) {
+                    result.set(slot, remainder.create());
                 } else if (!itemStack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers().isEmpty()) {
                     result.set(slot, itemStack.copyWithCount(1));
                 }

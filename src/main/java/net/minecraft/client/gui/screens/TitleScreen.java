@@ -121,7 +121,7 @@ public class TitleScreen extends Screen {
         topPos += 36;
         language.setPosition(var10001, topPos);
         this.addRenderableWidget(
-            Button.builder(Component.translatable("menu.options"), button -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options)))
+            Button.builder(Component.translatable("menu.options"), button -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options, false)))
                 .bounds(this.width / 2 - 100, topPos, 98, 20)
                 .build()
         );

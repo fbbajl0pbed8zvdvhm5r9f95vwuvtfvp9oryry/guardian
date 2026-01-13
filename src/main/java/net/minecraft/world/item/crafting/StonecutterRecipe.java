@@ -1,14 +1,14 @@
 package net.minecraft.world.item.crafting;
 
 import java.util.List;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
 
 public class StonecutterRecipe extends SingleItemRecipe {
-    public StonecutterRecipe(final String group, final Ingredient ingredient, final ItemStack result) {
+    public StonecutterRecipe(final String group, final Ingredient ingredient, final ItemStackTemplate result) {
         super(group, ingredient, result);
     }
 

@@ -55,11 +55,16 @@ public interface NeutralMob {
     }
 
     default void updatePersistentAnger(final ServerLevel level, final boolean stayAngryIfTargetPresent) {
-        LivingEntity target = this.getTarget();
+        LivingEntity previousTarget = this.getTargetUnchecked();
         EntityReference<LivingEntity> persistentAngerTarget = this.getPersistentAngerTarget();
-        if (target != null && target.isDeadOrDying() && persistentAngerTarget != null && persistentAngerTarget.matches(target) && target instanceof Mob) {
+        if (previousTarget != null
+            && previousTarget.isDeadOrDying()
+            && persistentAngerTarget != null
+            && persistentAngerTarget.matches(previousTarget)
+            && previousTarget instanceof Mob) {
             this.stopBeingAngry();
         } else {
+            LivingEntity target = this.getTarget();
             if (target != null) {
                 if (persistentAngerTarget == null || !persistentAngerTarget.matches(target)) {
                     this.setPersistentAngerTarget(EntityReference.of(target));
@@ -139,5 +144,7 @@ public interface NeutralMob {
     boolean canAttack(final LivingEntity target);
 
     @Nullable LivingEntity getTarget();
+
+    @Nullable LivingEntity getTargetUnchecked();
 }
 

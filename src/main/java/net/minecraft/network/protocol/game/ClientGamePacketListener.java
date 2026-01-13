@@ -90,6 +90,8 @@ public interface ClientGamePacketListener extends ClientCommonPacketListener, Cl
 
     void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket packet);
 
+    void handleGameRuleValues(ClientboundGameRuleValuesPacket packet);
+
     void handlePlayerInfoRemove(ClientboundPlayerInfoRemovePacket packet);
 
     void handlePlayerInfoUpdate(ClientboundPlayerInfoUpdatePacket packet);

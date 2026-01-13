@@ -87,7 +87,7 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
         }
 
         BlockState belowState = context.getLevel().getBlockState(context.getClickedPos().below());
-        if (belowState.is(BlockTags.BAMBOO_PLANTABLE_ON)) {
+        if (belowState.is(BlockTags.SUPPORTS_BAMBOO)) {
             if (belowState.is(Blocks.BAMBOO_SAPLING)) {
                 return this.defaultBlockState().setValue(AGE, 0);
             } else if (belowState.is(Blocks.BAMBOO)) {
@@ -130,7 +130,7 @@ public class BambooStalkBlock extends Block implements BonemealableBlock {
 
     @Override
     protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
-        return level.getBlockState(pos.below()).is(BlockTags.BAMBOO_PLANTABLE_ON);
+        return level.getBlockState(pos.below()).is(BlockTags.SUPPORTS_BAMBOO);
     }
 
     @Override

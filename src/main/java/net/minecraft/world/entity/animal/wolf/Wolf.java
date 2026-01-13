@@ -414,15 +414,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             if (Crackiness.WOLF_ARMOR.byDamage(damageBefore, maxDamage) != Crackiness.WOLF_ARMOR.byDamage(this.getBodyArmorItem())) {
                 this.playSound(SoundEvents.WOLF_ARMOR_CRACK);
                 level.sendParticles(
-                    new ItemParticleOption(ParticleTypes.ITEM, Items.ARMADILLO_SCUTE.getDefaultInstance()),
-                    this.getX(),
-                    this.getY() + 1.0,
-                    this.getZ(),
-                    20,
-                    0.2,
-                    0.1,
-                    0.2,
-                    0.1
+                    new ItemParticleOption(ParticleTypes.ITEM, Items.ARMADILLO_SCUTE), this.getX(), this.getY() + 1.0, this.getZ(), 20, 0.2, 0.1, 0.2, 0.1
                 );
             }
         }

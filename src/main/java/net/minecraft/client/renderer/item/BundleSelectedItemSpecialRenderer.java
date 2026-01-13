@@ -9,6 +9,7 @@ import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -26,9 +27,9 @@ public class BundleSelectedItemSpecialRenderer implements ItemModel {
         final int seed
     ) {
         output.appendModelIdentityElement(this);
-        ItemStack selectedItemStack = BundleItem.getSelectedItemStack(item);
-        if (!selectedItemStack.isEmpty()) {
-            resolver.appendItemLayers(output, selectedItemStack, displayContext, level, owner, seed);
+        ItemStackTemplate selectedItem = BundleItem.getSelectedItem(item);
+        if (selectedItem != null) {
+            resolver.appendItemLayers(output, selectedItem.create(), displayContext, level, owner, seed);
         }
     }
 

@@ -8,7 +8,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
@@ -22,7 +22,7 @@ public abstract class AbstractCookingRecipe extends SingleItemRecipe {
         final String group,
         final CookingBookCategory category,
         final Ingredient ingredient,
-        final ItemStack result,
+        final ItemStackTemplate result,
         final float experience,
         final int cookingTime
     ) {
@@ -68,7 +68,7 @@ public abstract class AbstractCookingRecipe extends SingleItemRecipe {
 
     @FunctionalInterface
     public interface Factory<T extends AbstractCookingRecipe> {
-        T create(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime);
+        T create(String group, CookingBookCategory category, Ingredient ingredient, ItemStackTemplate result, float experience, int cookingTime);
     }
 
     public static class Serializer<T extends AbstractCookingRecipe> implements RecipeSerializer<T> {
@@ -81,7 +81,7 @@ public abstract class AbstractCookingRecipe extends SingleItemRecipe {
                         Codec.STRING.optionalFieldOf("group", "").forGetter(SingleItemRecipe::group),
                         CookingBookCategory.CODEC.fieldOf("category").orElse(CookingBookCategory.MISC).forGetter(AbstractCookingRecipe::category),
                         Ingredient.CODEC.fieldOf("ingredient").forGetter(SingleItemRecipe::input),
-                        ItemStack.STRICT_SINGLE_ITEM_CODEC.fieldOf("result").forGetter(SingleItemRecipe::result),
+                        ItemStackTemplate.CODEC.fieldOf("result").forGetter(SingleItemRecipe::result),
                         Codec.FLOAT.fieldOf("experience").orElse(0.0F).forGetter(AbstractCookingRecipe::experience),
                         Codec.INT.fieldOf("cookingtime").orElse(defaultCookingTime).forGetter(AbstractCookingRecipe::cookingTime)
                     )
@@ -94,7 +94,7 @@ public abstract class AbstractCookingRecipe extends SingleItemRecipe {
                 AbstractCookingRecipe::category,
                 Ingredient.CONTENTS_STREAM_CODEC,
                 SingleItemRecipe::input,
-                ItemStack.STREAM_CODEC,
+                ItemStackTemplate.STREAM_CODEC,
                 SingleItemRecipe::result,
                 ByteBufCodecs.FLOAT,
                 AbstractCookingRecipe::experience,

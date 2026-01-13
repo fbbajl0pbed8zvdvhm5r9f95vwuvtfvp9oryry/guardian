@@ -122,7 +122,7 @@ public class IntegratedServer extends MinecraftServer {
             this.tickPaused();
         } else {
             if (wasPaused) {
-                this.forceTimeSynchronization();
+                this.forceGameTimeSynchronization();
             }
 
             super.tickServer(haveTime);

@@ -57,9 +57,9 @@ public class ZombieHorse extends AbstractHorse {
     }
 
     @Override
-    public InteractionResult interact(final Player player, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
         this.setPersistenceRequired();
-        return super.interact(player, hand);
+        return super.interact(player, hand, location);
     }
 
     @Override

@@ -38,7 +38,7 @@ public class BundleMouseActions implements ItemSlotMouseAction {
         Vector2i wheelXY = this.scrollWheelHandler.onMouseScroll(scrollX, scrollY);
         int wheel = wheelXY.y == 0 ? -wheelXY.x : wheelXY.y;
         if (wheel != 0) {
-            int selectedItem = BundleItem.getSelectedItem(itemStack);
+            int selectedItem = BundleItem.getSelectedItemIndex(itemStack);
             int updatedSelectedItem = ScrollWheelHandler.getNextScrollWheelSelection(wheel, selectedItem, amountOfShownItems);
             if (selectedItem != updatedSelectedItem) {
                 this.toggleSelectedBundleItem(itemStack, slotIndex, updatedSelectedItem);

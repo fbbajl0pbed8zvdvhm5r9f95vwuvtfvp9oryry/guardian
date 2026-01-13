@@ -22,7 +22,7 @@ public record BundleHasSelectedItem() implements ConditionalItemModelProperty {
         final int seed,
         final ItemDisplayContext displayContext
     ) {
-        return BundleItem.hasSelectedItem(itemStack);
+        return BundleItem.getSelectedItem(itemStack) != null;
     }
 
     @Override

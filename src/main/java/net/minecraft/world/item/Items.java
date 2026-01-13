@@ -1382,13 +1382,13 @@ public class Items {
     public static final Item BOOK = registerItem("book", new Item.Properties().enchantable(1));
     public static final Item SLIME_BALL = registerItem("slime_ball");
     public static final Item EGG = registerItem(
-        "egg", EggItem::new, new Item.Properties().stacksTo(16).component(DataComponents.CHICKEN_VARIANT, new EitherHolder<>(ChickenVariants.TEMPERATE))
+        "egg", EggItem::new, new Item.Properties().stacksTo(16).delayedHolderComponent(DataComponents.CHICKEN_VARIANT, ChickenVariants.TEMPERATE)
     );
     public static final Item BLUE_EGG = registerItem(
-        "blue_egg", EggItem::new, new Item.Properties().stacksTo(16).component(DataComponents.CHICKEN_VARIANT, new EitherHolder<>(ChickenVariants.COLD))
+        "blue_egg", EggItem::new, new Item.Properties().stacksTo(16).delayedHolderComponent(DataComponents.CHICKEN_VARIANT, ChickenVariants.COLD)
     );
     public static final Item BROWN_EGG = registerItem(
-        "brown_egg", EggItem::new, new Item.Properties().stacksTo(16).component(DataComponents.CHICKEN_VARIANT, new EitherHolder<>(ChickenVariants.WARM))
+        "brown_egg", EggItem::new, new Item.Properties().stacksTo(16).delayedHolderComponent(DataComponents.CHICKEN_VARIANT, ChickenVariants.WARM)
     );
     public static final Item COMPASS = registerItem("compass", CompassItem::new);
     public static final Item RECOVERY_COMPASS = registerItem("recovery_compass", new Item.Properties().rarity(Rarity.UNCOMMON));
@@ -2049,7 +2049,10 @@ public class Items {
     public static final Item GOAT_HORN = registerItem(
         "goat_horn",
         InstrumentItem::new,
-        new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1).component(DataComponents.INSTRUMENT, new InstrumentComponent(Instruments.PONDER_GOAT_HORN))
+        new Item.Properties()
+            .rarity(Rarity.UNCOMMON)
+            .stacksTo(1)
+            .delayedComponent(DataComponents.INSTRUMENT, context -> new InstrumentComponent(context.getOrThrow(Instruments.PONDER_GOAT_HORN)))
     );
     public static final Item COMPOSTER = registerBlock(Blocks.COMPOSTER);
     public static final Item BARREL = registerBlock(Blocks.BARREL, p -> p.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));

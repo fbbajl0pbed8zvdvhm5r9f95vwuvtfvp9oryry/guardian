@@ -4,15 +4,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.Fluids;
 
-public class TryLaySpawnOnWaterNearLand {
+public class TryLaySpawnOnFluidNearLand {
     public static BehaviorControl<LivingEntity> create(final Block spawnBlock) {
         return BehaviorBuilder.create(
             i -> i.group(i.absent(MemoryModuleType.ATTACK_TARGET), i.present(MemoryModuleType.WALK_TARGET), i.present(MemoryModuleType.IS_PREGNANT))
@@ -25,7 +26,10 @@ public class TryLaySpawnOnWaterNearLand {
                             for (Direction direction : Direction.Plane.HORIZONTAL) {
                                 BlockPos relativePos = belowPos.relative(direction);
                                 if (level.getBlockState(relativePos).getCollisionShape(level, relativePos).getFaceShape(Direction.UP).isEmpty()
-                                    && level.getFluidState(relativePos).is(Fluids.WATER)) {
+                                    && (
+                                        level.getFluidState(relativePos).is(FluidTags.SUPPORTS_FROGSPAWN)
+                                            || level.getBlockState(relativePos).is(BlockTags.SUPPORTS_FROGSPAWN)
+                                    )) {
                                     BlockPos spawnPos = relativePos.above();
                                     if (level.getBlockState(spawnPos).isAir()) {
                                         BlockState newState = spawnBlock.defaultBlockState();

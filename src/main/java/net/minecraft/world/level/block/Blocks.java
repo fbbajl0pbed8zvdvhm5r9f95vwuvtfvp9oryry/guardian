@@ -17,6 +17,7 @@ import net.minecraft.references.Items;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
@@ -1398,7 +1399,7 @@ public class Blocks {
     );
     public static final Block FARMLAND = register(
         "farmland",
-        FarmBlock::new,
+        FarmlandBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.DIRT)
             .randomTicks()
@@ -2455,17 +2456,27 @@ public class Blocks {
     );
     public static final Block ATTACHED_PUMPKIN_STEM = register(
         net.minecraft.references.Blocks.ATTACHED_PUMPKIN_STEM,
-        p -> new AttachedStemBlock(net.minecraft.references.Blocks.PUMPKIN_STEM, net.minecraft.references.Blocks.PUMPKIN, Items.PUMPKIN_SEEDS, p),
+        p -> new AttachedStemBlock(
+            net.minecraft.references.Blocks.PUMPKIN_STEM, net.minecraft.references.Blocks.PUMPKIN, Items.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, p
+        ),
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block ATTACHED_MELON_STEM = register(
         net.minecraft.references.Blocks.ATTACHED_MELON_STEM,
-        p -> new AttachedStemBlock(net.minecraft.references.Blocks.MELON_STEM, net.minecraft.references.Blocks.MELON, Items.MELON_SEEDS, p),
+        p -> new AttachedStemBlock(
+            net.minecraft.references.Blocks.MELON_STEM, net.minecraft.references.Blocks.MELON, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, p
+        ),
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block PUMPKIN_STEM = register(
         net.minecraft.references.Blocks.PUMPKIN_STEM,
-        p -> new StemBlock(net.minecraft.references.Blocks.PUMPKIN, net.minecraft.references.Blocks.ATTACHED_PUMPKIN_STEM, Items.PUMPKIN_SEEDS, p),
+        p -> new StemBlock(
+            net.minecraft.references.Blocks.PUMPKIN,
+            net.minecraft.references.Blocks.ATTACHED_PUMPKIN_STEM,
+            Items.PUMPKIN_SEEDS,
+            BlockTags.SUPPORTS_PUMPKIN_STEM,
+            p
+        ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollision()
@@ -2476,7 +2487,9 @@ public class Blocks {
     );
     public static final Block MELON_STEM = register(
         net.minecraft.references.Blocks.MELON_STEM,
-        p -> new StemBlock(net.minecraft.references.Blocks.MELON, net.minecraft.references.Blocks.ATTACHED_MELON_STEM, Items.MELON_SEEDS, p),
+        p -> new StemBlock(
+            net.minecraft.references.Blocks.MELON, net.minecraft.references.Blocks.ATTACHED_MELON_STEM, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, p
+        ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollision()
@@ -2540,7 +2553,7 @@ public class Blocks {
     );
     public static final Block LILY_PAD = register(
         "lily_pad",
-        WaterlilyBlock::new,
+        LilyPadBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).instabreak().sound(SoundType.LILY_PAD).noOcclusion().pushReaction(PushReaction.DESTROY)
     );
     public static final Block RESIN_BLOCK = register(
@@ -5592,7 +5605,7 @@ public class Blocks {
     );
     public static final Block WARPED_FUNGUS = register(
         "warped_fungus",
-        p -> new FungusBlock(TreeFeatures.WARPED_FUNGUS_PLANTED, WARPED_NYLIUM, p),
+        p -> new NetherFungusBlock(TreeFeatures.WARPED_FUNGUS_PLANTED, WARPED_NYLIUM, BlockTags.SUPPORTS_WARPED_FUNGUS, p),
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).instabreak().noCollision().sound(SoundType.FUNGUS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block WARPED_WART_BLOCK = register(
@@ -5600,7 +5613,7 @@ public class Blocks {
     );
     public static final Block WARPED_ROOTS = register(
         "warped_roots",
-        RootsBlock::new,
+        p -> new NetherRootsBlock(BlockTags.SUPPORTS_WARPED_ROOTS, p),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_CYAN)
             .replaceable()
@@ -5647,7 +5660,7 @@ public class Blocks {
     );
     public static final Block CRIMSON_FUNGUS = register(
         "crimson_fungus",
-        p -> new FungusBlock(TreeFeatures.CRIMSON_FUNGUS_PLANTED, CRIMSON_NYLIUM, p),
+        p -> new NetherFungusBlock(TreeFeatures.CRIMSON_FUNGUS_PLANTED, CRIMSON_NYLIUM, BlockTags.SUPPORTS_CRIMSON_FUNGUS, p),
         BlockBehaviour.Properties.of().mapColor(MapColor.NETHER).instabreak().noCollision().sound(SoundType.FUNGUS).pushReaction(PushReaction.DESTROY)
     );
     public static final Block SHROOMLIGHT = register(
@@ -5692,7 +5705,7 @@ public class Blocks {
     );
     public static final Block CRIMSON_ROOTS = register(
         "crimson_roots",
-        RootsBlock::new,
+        p -> new NetherRootsBlock(BlockTags.SUPPORTS_CRIMSON_ROOTS, p),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.NETHER)
             .replaceable()

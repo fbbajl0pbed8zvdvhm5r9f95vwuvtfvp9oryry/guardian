@@ -11,7 +11,6 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public final class GuiItemRenderState implements ScreenArea {
-    private final String name;
     private final Matrix3x2f pose;
     private final TrackingItemStackRenderState itemStackRenderState;
     private final int x;
@@ -21,14 +20,8 @@ public final class GuiItemRenderState implements ScreenArea {
     private final @Nullable ScreenRectangle bounds;
 
     public GuiItemRenderState(
-        final String name,
-        final Matrix3x2f pose,
-        final TrackingItemStackRenderState itemStackRenderState,
-        final int x,
-        final int y,
-        final @Nullable ScreenRectangle scissorArea
+        final Matrix3x2f pose, final TrackingItemStackRenderState itemStackRenderState, final int x, final int y, final @Nullable ScreenRectangle scissorArea
     ) {
-        this.name = name;
         this.pose = pose;
         this.itemStackRenderState = itemStackRenderState;
         this.x = x;
@@ -58,10 +51,6 @@ public final class GuiItemRenderState implements ScreenArea {
     private @Nullable ScreenRectangle calculateBounds(final ScreenRectangle itemBounds) {
         ScreenRectangle bounds = itemBounds.transformMaxBounds(this.pose);
         return this.scissorArea != null ? this.scissorArea.intersection(bounds) : bounds;
-    }
-
-    public String name() {
-        return this.name;
     }
 
     public Matrix3x2f pose() {

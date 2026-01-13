@@ -4,11 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
@@ -19,11 +19,11 @@ import org.jspecify.annotations.Nullable;
 public class ShapelessRecipe implements CraftingRecipe {
     private final String group;
     private final CraftingBookCategory category;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
     private final List<Ingredient> ingredients;
     private @Nullable PlacementInfo placementInfo;
 
-    public ShapelessRecipe(final String group, final CraftingBookCategory category, final ItemStack result, final List<Ingredient> ingredients) {
+    public ShapelessRecipe(final String group, final CraftingBookCategory category, final ItemStackTemplate result, final List<Ingredient> ingredients) {
         this.group = group;
         this.category = category;
         this.result = result;
@@ -64,8 +64,8 @@ public class ShapelessRecipe implements CraftingRecipe {
         }
     }
 
-    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
-        return this.result.copy();
+    public ItemStack assemble(final CraftingInput input) {
+        return this.result.create();
     }
 
     @Override
@@ -84,7 +84,7 @@ public class ShapelessRecipe implements CraftingRecipe {
             r -> r.group(
                     Codec.STRING.optionalFieldOf("group", "").forGetter(o -> o.group),
                     CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(o -> o.category),
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(o -> o.result),
+                    ItemStackTemplate.CODEC.fieldOf("result").forGetter(o -> o.result),
                     Ingredient.CODEC.listOf(1, 9).fieldOf("ingredients").forGetter(o -> o.ingredients)
                 )
                 .apply(r, ShapelessRecipe::new)
@@ -94,7 +94,7 @@ public class ShapelessRecipe implements CraftingRecipe {
             r -> r.group,
             CraftingBookCategory.STREAM_CODEC,
             r -> r.category,
-            ItemStack.STREAM_CODEC,
+            ItemStackTemplate.STREAM_CODEC,
             r -> r.result,
             Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()),
             r -> r.ingredients,

@@ -58,6 +58,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -420,17 +421,21 @@ public class Panda extends Animal {
     private void addEatingParticles() {
         if (this.getEatCounter() % 5 == 0) {
             this.playSound(SoundEvents.PANDA_EAT, 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            ItemStack heldItem = this.getItemBySlot(EquipmentSlot.MAINHAND);
+            if (!heldItem.isEmpty()) {
+                ItemParticleOption breakParticle = new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(heldItem));
 
-            for (int i = 0; i < 6; i++) {
-                Vec3 d = new Vec3((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, (this.random.nextFloat() - 0.5) * 0.1);
-                d = d.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
-                d = d.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
-                double y1 = -this.random.nextFloat() * 0.6 - 0.3;
-                Vec3 p = new Vec3((this.random.nextFloat() - 0.5) * 0.8, y1, 1.0 + (this.random.nextFloat() - 0.5) * 0.4);
-                p = p.yRot(-this.yBodyRot * (float) (Math.PI / 180.0));
-                p = p.add(this.getX(), this.getEyeY() + 1.0, this.getZ());
-                this.level()
-                    .addParticle(new ItemParticleOption(ParticleTypes.ITEM, this.getItemBySlot(EquipmentSlot.MAINHAND)), p.x, p.y, p.z, d.x, d.y + 0.05, d.z);
+                for (int i = 0; i < 6; i++) {
+                    Vec3 velocity = new Vec3((this.random.nextFloat() - 0.5) * 0.1, this.random.nextFloat() * 0.1 + 0.1, (this.random.nextFloat() - 0.5) * 0.1)
+                        .xRot(-this.getXRot() * (float) (Math.PI / 180.0))
+                        .yRot(-this.getYRot() * (float) (Math.PI / 180.0));
+                    Vec3 position = new Vec3(
+                            (this.random.nextFloat() - 0.5) * 0.8, -this.random.nextFloat() * 0.6 - 0.3, 1.0 + (this.random.nextFloat() - 0.5) * 0.4
+                        )
+                        .yRot(-this.yBodyRot * (float) (Math.PI / 180.0))
+                        .add(this.getX(), this.getEyeY() + 1.0, this.getZ());
+                    this.level().addParticle(breakParticle, position.x, position.y, position.z, velocity.x, velocity.y + 0.05, velocity.z);
+                }
             }
         }
     }

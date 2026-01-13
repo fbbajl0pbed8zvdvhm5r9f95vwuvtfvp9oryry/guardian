@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -19,6 +20,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
+import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.timeline.Timeline;
@@ -37,7 +39,8 @@ public record DimensionType(
     DimensionType.Skybox skybox,
     DimensionType.CardinalLightType cardinalLightType,
     EnvironmentAttributeMap attributes,
-    HolderSet<Timeline> timelines
+    HolderSet<Timeline> timelines,
+    Optional<Holder<WorldClock>> defaultClock
 ) {
     public static final int BITS_FOR_Y = BlockPos.PACKED_Y_LENGTH;
     public static final int MIN_HEIGHT = 16;
@@ -93,7 +96,8 @@ public record DimensionType(
                             .optionalFieldOf("cardinal_light", DimensionType.CardinalLightType.DEFAULT)
                             .forGetter(DimensionType::cardinalLightType),
                         attributeMapCodec.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(DimensionType::attributes),
-                        RegistryCodecs.homogeneousList(Registries.TIMELINE).optionalFieldOf("timelines", HolderSet.empty()).forGetter(DimensionType::timelines)
+                        RegistryCodecs.homogeneousList(Registries.TIMELINE).optionalFieldOf("timelines", HolderSet.empty()).forGetter(DimensionType::timelines),
+                        WorldClock.CODEC.optionalFieldOf("default_clock").forGetter(DimensionType::defaultClock)
                     )
                     .apply(i, DimensionType::new)
             )

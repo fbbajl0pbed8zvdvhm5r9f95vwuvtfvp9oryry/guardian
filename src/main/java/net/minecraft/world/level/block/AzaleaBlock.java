@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -35,7 +36,7 @@ public class AzaleaBlock extends VegetationBlock implements BonemealableBlock {
 
     @Override
     protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
-        return state.is(Blocks.CLAY) || super.mayPlaceOn(state, level, pos);
+        return state.is(BlockTags.SUPPORTS_AZALEA);
     }
 
     @Override
