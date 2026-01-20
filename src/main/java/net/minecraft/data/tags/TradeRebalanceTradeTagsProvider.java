@@ -79,14 +79,14 @@ public class TradeRebalanceTradeTagsProvider extends KeyTagProvider<VillagerTrad
             .add(VillagerTrades.COMMON_SMITH_1_COAL_EMERALD, TradeRebalanceVillagerTrades.ARMORER_1_IRON_INGOT_EMERALD);
         this.tag(VillagerTradeTags.ARMORER_LEVEL_2, true)
             .add(
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_IRON_BOOTS_GROUP_1,
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_IRON_CHESTPLATE_GROUP_1,
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_IRON_LEGGINGS_GROUP_1,
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_IRON_HELMET_GROUP_1,
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_HELMET_GROUP_2,
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_GROUP_2,
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_GROUP_2,
-                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_GROUP_2
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_IRON_BOOTS_GROUP_1,
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_IRON_CHESTPLATE_GROUP_1,
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_IRON_LEGGINGS_GROUP_1,
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_IRON_HELMET_GROUP_1,
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_CHAINMAIL_HELMET_GROUP_2,
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_CHAINMAIL_BOOTS_GROUP_2,
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_CHAINMAIL_CHESTPLATE_GROUP_2,
+                TradeRebalanceVillagerTrades.ARMORER_2_EMERALD_CHAINMAIL_LEGGINGS_GROUP_2
             );
         this.tag(VillagerTradeTags.ARMORER_LEVEL_3, true)
             .add(VillagerTrades.ARMORER_3_LAVA_BUCKET_EMERALD, VillagerTrades.ARMORER_3_EMERALD_SHIELD, TradeRebalanceVillagerTrades.ARMORER_3_EMERALD_BELL);
@@ -119,7 +119,7 @@ public class TradeRebalanceTradeTagsProvider extends KeyTagProvider<VillagerTrad
                 TradeRebalanceVillagerTrades.ARMORER_4_EMERALD_AND_DIAMOND_HELMET_DIAMOND_BOOTS_TAIGA,
                 TradeRebalanceVillagerTrades.ARMORER_4_EMERALD_AND_DIAMOND_CHESTPLATE_DIAMOND_HELMET_TAIGA
             );
-        this.tag(VillagerTradeTags.ARMORER_LEVEL_5)
+        this.tag(VillagerTradeTags.ARMORER_LEVEL_5, true)
             .add(
                 TradeRebalanceVillagerTrades.ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_DESERT,
                 TradeRebalanceVillagerTrades.ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_DESERT,

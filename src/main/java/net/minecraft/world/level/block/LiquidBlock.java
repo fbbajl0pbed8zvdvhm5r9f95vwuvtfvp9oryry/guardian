@@ -36,6 +36,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
@@ -53,7 +54,6 @@ public class LiquidBlock extends Block implements BucketPickup {
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL;
     protected final FlowingFluid fluid;
     private final List<FluidState> stateCache;
-    public static final VoxelShape SHAPE_STABLE = Block.column(16.0, 0.0, 8.0);
     public static final ImmutableList<Direction> POSSIBLE_FLOW_DIRECTIONS = ImmutableList.of(
         Direction.DOWN, Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.WEST
     );
@@ -83,12 +83,22 @@ public class LiquidBlock extends Block implements BucketPickup {
         if (context.alwaysCollideWithFluid()) {
             return Shapes.block();
         } else {
-            return context.isAbove(SHAPE_STABLE, pos, true)
-                    && state.getValue(LEVEL) == 0
-                    && context.canStandOnFluid(level.getFluidState(pos.above()), state.getFluidState())
-                ? SHAPE_STABLE
-                : Shapes.empty();
+            return state.getValue(LEVEL) != 0
+                ? Shapes.empty()
+                : this.ifMobIsColliding(context)
+                    .map(LivingEntity::getLiquidCollisionShape)
+                    .filter(
+                        liquidStableShape -> context.isAbove(liquidStableShape, pos, true)
+                            && context.canStandOnFluid(level.getFluidState(pos.above()), state.getFluidState())
+                    )
+                    .orElse(Shapes.empty());
         }
+    }
+
+    private Optional<LivingEntity> ifMobIsColliding(final CollisionContext context) {
+        return context instanceof EntityCollisionContext entityCollisionContext && entityCollisionContext.getEntity() instanceof LivingEntity mob
+            ? Optional.of(mob)
+            : Optional.empty();
     }
 
     @Override
@@ -143,12 +153,7 @@ public class LiquidBlock extends Block implements BucketPickup {
             level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
 
-        if (shouldBubbleColumnOccupy(state)) {
-            BlockState stateBelow = level.getBlockState(pos.below());
-            if (stateBelow.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN) || stateBelow.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP)) {
-                level.scheduleTick(pos, this, 20);
-            }
-        }
+        this.tryScheduleBubbleColumn(level, state, pos, level.getBlockState(pos.below()));
     }
 
     @Override
@@ -173,12 +178,8 @@ public class LiquidBlock extends Block implements BucketPickup {
             ticks.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
         }
 
-        if (directionToNeighbour == Direction.DOWN && shouldBubbleColumnOccupy(state)) {
-            boolean enablesBubbleColumns = neighbourState.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN)
-                || neighbourState.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP);
-            if (enablesBubbleColumns) {
-                ticks.scheduleTick(pos, this, 20);
-            }
+        if (directionToNeighbour == Direction.DOWN) {
+            this.tryScheduleBubbleColumn(ticks, state, pos, neighbourState);
         }
 
         return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
@@ -194,6 +195,15 @@ public class LiquidBlock extends Block implements BucketPickup {
     ) {
         if (this.shouldSpreadLiquid(level, pos, state)) {
             level.scheduleTick(pos, state.getFluidState().getType(), this.fluid.getTickDelay(level));
+        }
+
+        this.tryScheduleBubbleColumn(level, state, pos, level.getBlockState(pos.below()));
+    }
+
+    private void tryScheduleBubbleColumn(final ScheduledTickAccess ticks, final BlockState state, final BlockPos pos, final BlockState stateBelow) {
+        if (shouldBubbleColumnOccupy(state)
+            && (stateBelow.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN) || stateBelow.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP))) {
+            ticks.scheduleTick(pos, this, 20);
         }
     }
 

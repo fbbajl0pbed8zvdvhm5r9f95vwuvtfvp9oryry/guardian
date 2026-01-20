@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.goat;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -97,12 +96,7 @@ public class Goat extends Animal {
 
     @Override
     protected Brain.Provider<Goat> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return GoatAi.makeBrain(this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, GoatAi.getActivities());
     }
 
     public static AttributeSupplier.Builder createAttributes() {

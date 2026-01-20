@@ -288,7 +288,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         if (this.endFlashState != null) {
-            this.endFlashState.tick(this.getGameTime());
+            this.endFlashState.tick(this.getDefaultClockTime());
             if (this.endFlashState.flashStartedThisTick() && !(this.minecraft.screen instanceof WinScreen)) {
                 this.minecraft
                     .getSoundManager()

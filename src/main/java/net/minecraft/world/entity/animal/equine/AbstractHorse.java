@@ -99,6 +99,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
     private static final int FLAG_EATING = 16;
     private static final int FLAG_STANDING = 32;
     private static final int FLAG_OPEN_MOUTH = 64;
+    protected static final float BABY_SCALE = 0.7F;
     public static final int INVENTORY_ROWS = 3;
     private static final int DEFAULT_TEMPER = 0;
     private static final boolean DEFAULT_EATING_HAYSTACK = false;
@@ -277,7 +278,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
     @Override
     public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
         if (fallDistance > 1.0) {
-            this.playSound(SoundEvents.HORSE_LAND, 0.4F, 1.0F);
+            this.playSound(this.isBaby() ? SoundEvents.HORSE_LAND_BABY : SoundEvents.HORSE_LAND, 0.4F, 1.0F);
         }
 
         int dmg = this.calculateFallDamage(fallDistance, damageModifier);
@@ -356,7 +357,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
             } else if (this.isWoodSoundType(soundType)) {
                 this.playSound(SoundEvents.HORSE_STEP_WOOD, soundType.getVolume() * 0.15F, soundType.getPitch());
             } else {
-                this.playSound(SoundEvents.HORSE_STEP, soundType.getVolume() * 0.15F, soundType.getPitch());
+                this.playSound(this.isBaby() ? SoundEvents.HORSE_STEP_BABY : SoundEvents.HORSE_STEP, soundType.getVolume() * 0.15F, soundType.getPitch());
             }
         }
     }

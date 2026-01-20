@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster.hoglin;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -124,12 +123,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     @Override
     protected Brain.Provider<Hoglin> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return HoglinAi.makeBrain(this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, HoglinAi.getActivities());
     }
 
     @Override

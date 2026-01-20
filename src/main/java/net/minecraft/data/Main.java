@@ -85,8 +85,9 @@ public class Main {
             boolean dev = allOptions || optionSet.has(devOption);
             boolean reports = allOptions || optionSet.has(reportsOption);
             Collection<Path> input = optionSet.valuesOf(inputOption).stream().map(x$0 -> Paths.get(x$0)).toList();
-            DataGenerator generator = new DataGenerator(output, SharedConstants.getCurrentVersion(), true);
-            addServerProviders(generator, input, server, dev, reports);
+            DataGenerator generator = new DataGenerator.Cached(output, SharedConstants.getCurrentVersion(), true);
+            addServerDefinitionProviders(generator, server, reports);
+            addServerConverters(generator, input, server, dev);
             generator.run();
             Util.shutdownExecutors();
         } else {
@@ -100,11 +101,14 @@ public class Main {
         return output -> target.apply(output, registries);
     }
 
-    public static void addServerProviders(
-        final DataGenerator generator, final Collection<Path> input, final boolean server, final boolean dev, final boolean reports
-    ) {
+    public static void addServerConverters(final DataGenerator generator, final Collection<Path> input, final boolean server, final boolean dev) {
         DataGenerator.PackGenerator commonVanillaPack = generator.getVanillaPack(server);
         commonVanillaPack.addProvider(o -> new SnbtToNbt(o, input).addFilter(new StructureUpdater()));
+        DataGenerator.PackGenerator devVanillaPack = generator.getVanillaPack(dev);
+        devVanillaPack.addProvider(o -> new NbtToSnbt(o, input));
+    }
+
+    public static void addServerDefinitionProviders(final DataGenerator generator, final boolean server, final boolean reports) {
         CompletableFuture<HolderLookup.Provider> vanillaRegistries = CompletableFuture.supplyAsync(VanillaRegistries::createLookup, Util.backgroundExecutor());
         DataGenerator.PackGenerator serverVanillaPack = generator.getVanillaPack(server);
         serverVanillaPack.addProvider(bindRegistries(RegistriesDatapackGenerator::new, vanillaRegistries));
@@ -132,8 +136,6 @@ public class Main {
         serverVanillaPack.addProvider(bindRegistries(TimelineTagsProvider::new, vanillaRegistries));
         serverVanillaPack.addProvider(bindRegistries(PotionTagsProvider::new, vanillaRegistries));
         serverVanillaPack.addProvider(bindRegistries(VillagerTradesTagsProvider::new, vanillaRegistries));
-        serverVanillaPack = generator.getVanillaPack(dev);
-        serverVanillaPack.addProvider(o -> new NbtToSnbt(o, input));
         serverVanillaPack = generator.getVanillaPack(reports);
         serverVanillaPack.addProvider(bindRegistries(BiomeParametersDumpReport::new, vanillaRegistries));
         serverVanillaPack.addProvider(bindRegistries(RegistryComponentsReport::new, vanillaRegistries));

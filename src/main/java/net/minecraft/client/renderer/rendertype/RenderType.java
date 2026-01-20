@@ -49,6 +49,10 @@ public class RenderType {
         return "RenderType[" + this.name + ":" + this.state + "]";
     }
 
+    public boolean hasBlending() {
+        return this.state.pipeline.getBlendFunction().isPresent();
+    }
+
     public void draw(final MeshData mesh) {
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
         Consumer<Matrix4fStack> modelViewModifier = this.state.layeringTransform.getModifier();

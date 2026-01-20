@@ -1,8 +1,8 @@
 package net.minecraft.world.entity.animal.allay;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalPanic;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
@@ -53,17 +54,12 @@ public class AllayAi {
     private static final int DISTANCE_TO_WANTED_ITEM = 32;
     private static final int GIVE_ITEM_TIMEOUT_DURATION = 20;
 
-    protected static Brain<?> makeBrain(final Brain<Allay> brain) {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-        return brain;
+    protected static List<ActivityData<Allay>> getActivities() {
+        return List.of(initCoreActivity(), initIdleActivity());
     }
 
-    private static void initCoreActivity(final Brain<Allay> brain) {
-        brain.addActivity(
+    private static ActivityData<Allay> initCoreActivity() {
+        return ActivityData.create(
             Activity.CORE,
             0,
             ImmutableList.of(
@@ -77,8 +73,8 @@ public class AllayAi {
         );
     }
 
-    private static void initIdleActivity(final Brain<Allay> brain) {
-        brain.addActivity(
+    private static ActivityData<Allay> initIdleActivity() {
+        return ActivityData.create(
             Activity.IDLE,
             0,
             ImmutableList.of(

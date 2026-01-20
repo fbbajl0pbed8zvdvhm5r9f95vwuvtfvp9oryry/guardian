@@ -37,6 +37,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableObject;
@@ -59,18 +60,28 @@ public class Brain<E extends LivingEntity> {
     private long lastScheduleUpdate = -9999L;
 
     public static <E extends LivingEntity> Brain.Provider<E> provider(final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes) {
-        return new Brain.Provider<>(ImmutableList.of(), sensorTypes);
+        return new Brain.Provider<>(ImmutableList.of(), sensorTypes, ImmutableList.of());
+    }
+
+    public static <E extends LivingEntity> Brain.Provider<E> provider(
+        final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes, final List<ActivityData<E>> activities
+    ) {
+        return new Brain.Provider<>(ImmutableList.of(), sensorTypes, activities);
     }
 
     @Deprecated
     public static <E extends LivingEntity> Brain.Provider<E> provider(
-        final Collection<? extends MemoryModuleType<?>> memoryTypes, final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes
+        final Collection<? extends MemoryModuleType<?>> memoryTypes,
+        final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
+        final List<ActivityData<E>> activities
     ) {
-        return new Brain.Provider<>(memoryTypes, sensorTypes);
+        return new Brain.Provider<>(memoryTypes, sensorTypes, activities);
     }
 
     public static <E extends LivingEntity> Codec<Brain<E>> codec(
-        final Collection<? extends MemoryModuleType<?>> memoryTypes, final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes
+        final Collection<? extends MemoryModuleType<?>> memoryTypes,
+        final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
+        final List<ActivityData<E>> activities
     ) {
         final MutableObject<Codec<Brain<E>>> codecReference = new MutableObject<>();
         codecReference.setValue(
@@ -99,7 +110,7 @@ public class Brain<E extends LivingEntity> {
                             .resultOrPartial(Brain.LOGGER::error)
                             .map(Builder::build)
                             .orElseGet(ImmutableList::of);
-                        return DataResult.success(new Brain<>(memoryTypes, sensorTypes, memories, codecReference));
+                        return DataResult.success(new Brain<>(memoryTypes, sensorTypes, activities, memories, codecReference));
                     }
 
                     private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(final MemoryModuleType<U> type, final DynamicOps<T> ops, final T input) {
@@ -124,6 +135,7 @@ public class Brain<E extends LivingEntity> {
     public Brain(
         final Collection<? extends MemoryModuleType<?>> memoryTypes,
         final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
+        final List<ActivityData<E>> activities,
         final ImmutableList<Brain.MemoryValue<?>> memories,
         final Supplier<Codec<Brain<E>>> codec
     ) {
@@ -143,9 +155,16 @@ public class Brain<E extends LivingEntity> {
             }
         }
 
+        for (ActivityData<E> activity : activities) {
+            this.addActivity(activity.activityType(), activity.behaviorPriorityPairs(), activity.conditions(), activity.memoriesToEraseWhenStopped());
+        }
+
         for (Brain.MemoryValue<?> memory : memories) {
             memory.setMemoryInternal(this);
         }
+
+        this.setCoreActivities(ImmutableSet.of(Activity.CORE));
+        this.useDefaultActivity();
     }
 
     public <T> DataResult<T> serializeStart(final DynamicOps<T> ops) {
@@ -327,47 +346,7 @@ public class Brain<E extends LivingEntity> {
         this.defaultActivity = activity;
     }
 
-    public void addActivity(final Activity activity, final int priorityOfFirstBehavior, final ImmutableList<? extends BehaviorControl<? super E>> behaviorList) {
-        this.addActivity(activity, this.createPriorityPairs(priorityOfFirstBehavior, behaviorList));
-    }
-
-    public void addActivityAndRemoveMemoryWhenStopped(
-        final Activity activity,
-        final int priorityOfFirstBehavior,
-        final ImmutableList<? extends BehaviorControl<? super E>> behaviorList,
-        final MemoryModuleType<?> memoryThatMustHaveValueAndWillBeErasedAfter
-    ) {
-        Set<Pair<MemoryModuleType<?>, MemoryStatus>> conditions = ImmutableSet.of(
-            Pair.of(memoryThatMustHaveValueAndWillBeErasedAfter, MemoryStatus.VALUE_PRESENT)
-        );
-        Set<MemoryModuleType<?>> memoriesToEraseWhenStopped = ImmutableSet.of(memoryThatMustHaveValueAndWillBeErasedAfter);
-        this.addActivityAndRemoveMemoriesWhenStopped(
-            activity, this.createPriorityPairs(priorityOfFirstBehavior, behaviorList), conditions, memoriesToEraseWhenStopped
-        );
-    }
-
-    public void addActivity(final Activity activity, final ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> behaviorPriorityPairs) {
-        this.addActivityAndRemoveMemoriesWhenStopped(activity, behaviorPriorityPairs, ImmutableSet.of(), Sets.newHashSet());
-    }
-
-    public void addActivityWithConditions(
-        final Activity activity,
-        final int priorityOfFirstBehavior,
-        final ImmutableList<? extends BehaviorControl<? super E>> behaviorList,
-        final Set<Pair<MemoryModuleType<?>, MemoryStatus>> conditions
-    ) {
-        this.addActivityWithConditions(activity, this.createPriorityPairs(priorityOfFirstBehavior, behaviorList), conditions);
-    }
-
-    public void addActivityWithConditions(
-        final Activity activity,
-        final ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> behaviorPriorityPairs,
-        final Set<Pair<MemoryModuleType<?>, MemoryStatus>> conditions
-    ) {
-        this.addActivityAndRemoveMemoriesWhenStopped(activity, behaviorPriorityPairs, conditions, Sets.newHashSet());
-    }
-
-    public void addActivityAndRemoveMemoriesWhenStopped(
+    public void addActivity(
         final Activity activity,
         final ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> behaviorPriorityPairs,
         final Set<Pair<MemoryModuleType<?>, MemoryStatus>> conditions,
@@ -403,17 +382,13 @@ public class Brain<E extends LivingEntity> {
         return this.activeActivities.contains(activity);
     }
 
-    public Brain<E> copyWithoutBehaviors() {
-        Brain<E> brain = new Brain<>(this.memories.keySet(), this.sensors.keySet(), ImmutableList.of(), this.codec);
-
-        for (Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memoryEntry : this.memories.entrySet()) {
+    public void copyMemoryValuesFrom(final Brain<Villager> oldBrain) {
+        for (Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memoryEntry : oldBrain.memories.entrySet()) {
             MemoryModuleType<?> memoryModuleType = memoryEntry.getKey();
             if (memoryEntry.getValue().isPresent()) {
-                brain.memories.put(memoryModuleType, memoryEntry.getValue());
+                this.memories.put(memoryModuleType, memoryEntry.getValue());
             }
         }
-
-        return brain;
     }
 
     public void tick(final ServerLevel level, final E body) {
@@ -495,19 +470,6 @@ public class Brain<E extends LivingEntity> {
         return object instanceof Collection && ((Collection)object).isEmpty();
     }
 
-    ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> createPriorityPairs(
-        final int priorityOfFirstBehavior, final ImmutableList<? extends BehaviorControl<? super E>> behaviorList
-    ) {
-        int nextPrio = priorityOfFirstBehavior;
-        Builder<Pair<Integer, ? extends BehaviorControl<? super E>>> listBuilder = ImmutableList.builder();
-
-        for (BehaviorControl<? super E> behavior : behaviorList) {
-            listBuilder.add(Pair.of(nextPrio++, behavior));
-        }
-
-        return listBuilder.build();
-    }
-
     public boolean isBrainDead() {
         return this.memories.isEmpty() && this.sensors.isEmpty() && this.availableBehaviorsByPriority.isEmpty();
     }
@@ -547,20 +509,25 @@ public class Brain<E extends LivingEntity> {
         private final Collection<? extends MemoryModuleType<?>> memoryTypes;
         private final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes;
         private final Codec<Brain<E>> codec;
+        private final List<ActivityData<E>> activities;
 
         private Provider(
-            final Collection<? extends MemoryModuleType<?>> memoryTypes, final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes
+            final Collection<? extends MemoryModuleType<?>> memoryTypes,
+            final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
+            final List<ActivityData<E>> activities
         ) {
             this.memoryTypes = memoryTypes;
             this.sensorTypes = sensorTypes;
-            this.codec = Brain.codec(memoryTypes, sensorTypes);
+            this.activities = activities;
+            this.codec = Brain.codec(memoryTypes, sensorTypes, activities);
         }
 
         public Brain<E> makeBrain(final Dynamic<?> input) {
-            return this.codec
-                .parse(input)
-                .resultOrPartial(Brain.LOGGER::error)
-                .orElseGet(() -> new Brain<>(this.memoryTypes, this.sensorTypes, ImmutableList.of(), () -> this.codec));
+            return this.codec.parse(input).resultOrPartial(Brain.LOGGER::error).orElseGet(this::makeBrain);
+        }
+
+        public Brain<E> makeBrain() {
+            return new Brain<>(this.memoryTypes, this.sensorTypes, this.activities, ImmutableList.of(), () -> this.codec);
         }
     }
 }

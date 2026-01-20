@@ -58,8 +58,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -69,6 +69,7 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class Strider extends Animal implements ItemSteerable {
@@ -317,13 +318,18 @@ public class Strider extends Animal implements ItemSteerable {
     private void floatStrider() {
         if (this.isInLava()) {
             CollisionContext context = CollisionContext.of(this);
-            if (context.isAbove(LiquidBlock.SHAPE_STABLE, this.blockPosition(), true)
+            if (context.isAbove(this.getLiquidCollisionShape(), this.blockPosition(), true)
                 && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
                 this.setOnGround(true);
             } else {
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.5).add(0.0, 0.05, 0.0));
             }
         }
+    }
+
+    @Override
+    public VoxelShape getLiquidCollisionShape() {
+        return Block.column(16.0, 0.0, 8.0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {

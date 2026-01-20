@@ -4,8 +4,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
+import java.util.List;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.ChargeAttack;
 import net.minecraft.world.entity.ai.behavior.CountDownCooldownTicks;
 import net.minecraft.world.entity.ai.behavior.FollowTemptation;
@@ -17,8 +18,6 @@ import net.minecraft.world.entity.ai.behavior.SetWalkTargetFromLookTarget;
 import net.minecraft.world.entity.ai.behavior.StartAttacking;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.ai.sensing.Sensor;
-import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
 
 public class ZombieNautilusAi {
@@ -29,29 +28,13 @@ public class ZombieNautilusAi {
     private static final int TIME_BETWEEN_ATTACKS = 80;
     private static final double MAX_CHARGE_DISTANCE = 12.0;
     private static final double MAX_TARGET_DETECTION_DISTANCE = 11.0;
-    protected static final ImmutableList<SensorType<? extends Sensor<? super ZombieNautilus>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NAUTILUS_TEMPTATIONS
-    );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.ANGRY_AT, MemoryModuleType.ATTACK_TARGET_COOLDOWN
-    );
 
-    protected static Brain.Provider<ZombieNautilus> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
+    public static List<ActivityData<ZombieNautilus>> getActivities() {
+        return List.of(initCoreActivity(), initIdleActivity(), initFightActivity());
     }
 
-    protected static Brain<?> makeBrain(final Brain<ZombieNautilus> brain) {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initFightActivity(brain);
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-        return brain;
-    }
-
-    private static void initCoreActivity(final Brain<ZombieNautilus> brain) {
-        brain.addActivity(
+    private static ActivityData<ZombieNautilus> initCoreActivity() {
+        return ActivityData.create(
             Activity.CORE,
             0,
             ImmutableList.of(
@@ -64,8 +47,8 @@ public class ZombieNautilusAi {
         );
     }
 
-    private static void initIdleActivity(final Brain<ZombieNautilus> brain) {
-        brain.addActivity(
+    private static ActivityData<ZombieNautilus> initIdleActivity() {
+        return ActivityData.create(
             Activity.IDLE,
             ImmutableList.of(
                 Pair.of(1, new FollowTemptation(mob -> 0.9F, mob -> mob.isBaby() ? 2.5 : 3.5)),
@@ -84,8 +67,8 @@ public class ZombieNautilusAi {
         );
     }
 
-    private static void initFightActivity(final Brain<ZombieNautilus> brain) {
-        brain.addActivityWithConditions(
+    private static ActivityData<ZombieNautilus> initFightActivity() {
+        return ActivityData.create(
             Activity.FIGHT,
             ImmutableList.of(Pair.of(0, new ChargeAttack(80, NautilusAi.ATTACK_TARGET_CONDITIONS, 0.5F, 2.0F, 12.0, 11.0, SoundEvents.ZOMBIE_NAUTILUS_DASH))),
             ImmutableSet.of(

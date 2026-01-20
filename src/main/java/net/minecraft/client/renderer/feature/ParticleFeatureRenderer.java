@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -28,7 +29,15 @@ public class ParticleFeatureRenderer implements AutoCloseable {
     private final Queue<ParticleFeatureRenderer.ParticleBufferCache> availableBuffers = new ArrayDeque<>();
     private final List<ParticleFeatureRenderer.ParticleBufferCache> usedBuffers = new ArrayList<>();
 
-    public void render(final SubmitNodeCollection nodeCollection) {
+    public void renderSolid(final SubmitNodeCollection nodeCollection) {
+        this.render(nodeCollection, false);
+    }
+
+    public void renderTranslucent(final SubmitNodeCollection nodeCollection) {
+        this.render(nodeCollection, true);
+    }
+
+    private void render(final SubmitNodeCollection nodeCollection, final boolean translucent) {
         if (!nodeCollection.getParticleGroupRenderers().isEmpty()) {
             GpuDevice device = RenderSystem.getDevice();
             Minecraft minecraft = Minecraft.getInstance();
@@ -37,40 +46,29 @@ public class ParticleFeatureRenderer implements AutoCloseable {
             RenderTarget particleTarget = minecraft.levelRenderer.getParticlesTarget();
 
             for (SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer : nodeCollection.getParticleGroupRenderers()) {
-                ParticleFeatureRenderer.ParticleBufferCache buffer = this.availableBuffers.poll();
-                if (buffer == null) {
-                    buffer = new ParticleFeatureRenderer.ParticleBufferCache();
-                }
-
-                this.usedBuffers.add(buffer);
-                QuadParticleRenderState.PreparedBuffers prepared = particleGroupRenderer.prepare(buffer);
-                if (prepared != null) {
-                    try (RenderPass renderPass = device.createCommandEncoder()
-                            .createRenderPass(
-                                () -> "Particles - Main",
-                                mainTarget.getColorTextureView(),
-                                OptionalInt.empty(),
-                                mainTarget.getDepthTextureView(),
-                                OptionalDouble.empty()
-                            )) {
-                        this.prepareRenderPass(renderPass);
-                        particleGroupRenderer.render(prepared, buffer, renderPass, textureManager, false);
-                        if (particleTarget == null) {
-                            particleGroupRenderer.render(prepared, buffer, renderPass, textureManager, true);
-                        }
+                if (!particleGroupRenderer.isEmpty()) {
+                    ParticleFeatureRenderer.ParticleBufferCache buffer = this.availableBuffers.poll();
+                    if (buffer == null) {
+                        buffer = new ParticleFeatureRenderer.ParticleBufferCache();
                     }
 
-                    if (particleTarget != null) {
+                    this.usedBuffers.add(buffer);
+                    QuadParticleRenderState.PreparedBuffers prepared = particleGroupRenderer.prepare(buffer, translucent);
+                    if (prepared != null) {
+                        boolean useParticleTarget = particleTarget != null && translucent;
+                        GpuTextureView colorTextureView = useParticleTarget ? particleTarget.getColorTextureView() : mainTarget.getColorTextureView();
+                        GpuTextureView depthTextureView = useParticleTarget ? particleTarget.getDepthTextureView() : mainTarget.getDepthTextureView();
+
                         try (RenderPass renderPass = device.createCommandEncoder()
                                 .createRenderPass(
-                                    () -> "Particles - Transparent",
-                                    particleTarget.getColorTextureView(),
+                                    () -> "Particles - " + (translucent ? "Translucent" : "Solid"),
+                                    colorTextureView,
                                     OptionalInt.empty(),
-                                    particleTarget.getDepthTextureView(),
+                                    depthTextureView,
                                     OptionalDouble.empty()
                                 )) {
                             this.prepareRenderPass(renderPass);
-                            particleGroupRenderer.render(prepared, buffer, renderPass, textureManager, true);
+                            particleGroupRenderer.render(prepared, buffer, renderPass, textureManager);
                         }
                     }
                 }

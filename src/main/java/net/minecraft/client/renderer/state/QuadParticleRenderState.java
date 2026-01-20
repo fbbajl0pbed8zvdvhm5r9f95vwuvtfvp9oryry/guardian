@@ -64,7 +64,16 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
     }
 
     @Override
-    public QuadParticleRenderState.@Nullable PreparedBuffers prepare(final ParticleFeatureRenderer.ParticleBufferCache cachedBuffer) {
+    public boolean isEmpty() {
+        return this.particleCount == 0;
+    }
+
+    @Override
+    public QuadParticleRenderState.@Nullable PreparedBuffers prepare(final ParticleFeatureRenderer.ParticleBufferCache cachedBuffer, final boolean translucent) {
+        if (this.isEmpty()) {
+            return null;
+        }
+
         int vertexCount = this.particleCount * 4;
 
         try (ByteBufferBuilder builder = ByteBufferBuilder.exactlySized(vertexCount * DefaultVertexFormat.PARTICLE.getVertexSize())) {
@@ -73,17 +82,19 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
             int offset = 0;
 
             for (Entry<SingleQuadParticle.Layer, QuadParticleRenderState.Storage> entry : this.particles.entrySet()) {
-                entry.getValue()
-                    .forEachParticle(
-                        (x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords) -> this.renderRotatedQuad(
-                            bufferBuilder, x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords
-                        )
-                    );
-                if (entry.getValue().count() > 0) {
-                    preparedLayers.put(entry.getKey(), new QuadParticleRenderState.PreparedLayer(offset, entry.getValue().count() * 6));
-                }
+                if (entry.getKey().translucent() == translucent) {
+                    entry.getValue()
+                        .forEachParticle(
+                            (x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords) -> this.renderRotatedQuad(
+                                bufferBuilder, x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords
+                            )
+                        );
+                    if (entry.getValue().count() > 0) {
+                        preparedLayers.put(entry.getKey(), new QuadParticleRenderState.PreparedLayer(offset, entry.getValue().count() * 6));
+                    }
 
-                offset += entry.getValue().count() * 4;
+                    offset += entry.getValue().count() * 4;
+                }
             }
 
             MeshData mesh = bufferBuilder.build();
@@ -104,8 +115,7 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
         final QuadParticleRenderState.PreparedBuffers preparedBuffers,
         final ParticleFeatureRenderer.ParticleBufferCache bufferCache,
         final RenderPass renderPass,
-        final TextureManager textureManager,
-        final boolean isTransparency
+        final TextureManager textureManager
     ) {
         RenderSystem.AutoStorageIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         renderPass.setVertexBuffer(0, bufferCache.get());
@@ -113,12 +123,10 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
         renderPass.setUniform("DynamicTransforms", preparedBuffers.dynamicTransforms);
 
         for (Entry<SingleQuadParticle.Layer, QuadParticleRenderState.PreparedLayer> entry : preparedBuffers.layers.entrySet()) {
-            if (isTransparency == entry.getKey().translucent()) {
-                renderPass.setPipeline(entry.getKey().pipeline());
-                AbstractTexture texture = textureManager.getTexture(entry.getKey().textureAtlasLocation());
-                renderPass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-                renderPass.drawIndexed(entry.getValue().vertexOffset, 0, entry.getValue().indexCount, 1);
-            }
+            renderPass.setPipeline(entry.getKey().pipeline());
+            AbstractTexture texture = textureManager.getTexture(entry.getKey().textureAtlasLocation());
+            renderPass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+            renderPass.drawIndexed(entry.getValue().vertexOffset, 0, entry.getValue().indexCount, 1);
         }
     }
 

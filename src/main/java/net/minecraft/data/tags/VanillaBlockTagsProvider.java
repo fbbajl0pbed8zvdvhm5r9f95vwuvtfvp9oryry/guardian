@@ -1184,9 +1184,12 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.SUPPORTS_DRY_VEGETATION).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.SUPPORTS_VEGETATION);
         this.tag(BlockTags.SUPPORTS_CROPS).add(Blocks.FARMLAND);
         this.tag(BlockTags.SUPPORTS_STEM_CROPS).addTag(BlockTags.SUPPORTS_CROPS);
+        this.tag(BlockTags.SUPPORTS_STEM_FRUIT).addTag(BlockTags.SUPPORTS_VEGETATION);
         this.tag(BlockTags.SUPPORTS_PUMPKIN_STEM).addTag(BlockTags.SUPPORTS_STEM_CROPS);
         this.tag(BlockTags.SUPPORTS_MELON_STEM).addTag(BlockTags.SUPPORTS_STEM_CROPS);
-        this.tag(BlockTags.SUPPORTS_SUGAR_CANE).addTag(BlockTags.DIRT).add(Blocks.SAND);
+        this.tag(BlockTags.SUPPORTS_PUMPKIN_STEM_FRUIT).addTag(BlockTags.SUPPORTS_STEM_FRUIT);
+        this.tag(BlockTags.SUPPORTS_MELON_STEM_FRUIT).addTag(BlockTags.SUPPORTS_STEM_FRUIT);
+        this.tag(BlockTags.SUPPORTS_SUGAR_CANE).addTag(BlockTags.DIRT).addTag(BlockTags.SAND);
         this.tag(BlockTags.SUPPORTS_SUGAR_CANE_ADJACENTLY).add(Blocks.FROSTED_ICE);
         this.tag(BlockTags.SUPPORTS_BAMBOO)
             .addTag(BlockTags.SAND)

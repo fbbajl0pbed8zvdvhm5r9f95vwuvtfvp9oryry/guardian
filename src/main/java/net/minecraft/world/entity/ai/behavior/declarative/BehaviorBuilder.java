@@ -63,8 +63,32 @@ public class BehaviorBuilder<E extends LivingEntity, M> implements App<BehaviorB
         };
     }
 
-    public static <E extends LivingEntity> OneShot<E> sequence(final Trigger<? super E> first, final Trigger<? super E> second) {
-        return create(i -> i.group(i.ifTriggered(first)).apply(i, unit -> second::trigger));
+    public static <E extends LivingEntity> OneShot<E> sequence(final Trigger<? super E> first, final OneShot<? super E> second) {
+        final OneShot<E> wrapped = create(i -> i.group(i.ifTriggered(first)).apply(i, var1x -> second::trigger));
+        return new OneShot<E>() {
+            @Override
+            public boolean trigger(final ServerLevel level, final E body, final long timestamp) {
+                return wrapped.trigger(level, body, timestamp);
+            }
+
+            @Override
+            public Set<MemoryModuleType<?>> getRequiredMemories() {
+                Set<MemoryModuleType<?>> memories = new HashSet<>();
+                memories.addAll(wrapped.getRequiredMemories());
+                memories.addAll(second.getRequiredMemories());
+                return memories;
+            }
+
+            @Override
+            public String debugString() {
+                return "OneShot[stuff]";
+            }
+
+            @Override
+            public String toString() {
+                return this.debugString();
+            }
+        };
     }
 
     public static <E extends LivingEntity> OneShot<E> triggerIf(final Predicate<E> predicate, final OneShot<? super E> behavior) {

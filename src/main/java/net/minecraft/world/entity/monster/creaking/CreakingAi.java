@@ -8,7 +8,7 @@ import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
 import net.minecraft.world.entity.ai.behavior.LookAtTargetSink;
 import net.minecraft.world.entity.ai.behavior.MeleeAttack;
@@ -23,32 +23,26 @@ import net.minecraft.world.entity.ai.behavior.StopAttackingIfTargetInvalid;
 import net.minecraft.world.entity.ai.behavior.Swim;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
-import net.minecraft.world.entity.ai.sensing.Sensor;
-import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 
 public class CreakingAi {
-    protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Creaking>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS
-    );
-
-    static void initCoreActivity(final Brain<Creaking> brain) {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(new Swim<Creaking>(0.8F) {
+    static ActivityData<Creaking> initCoreActivity() {
+        return ActivityData.create(Activity.CORE, 0, ImmutableList.of(new Swim<Creaking>(0.8F) {
             protected boolean checkExtraStartConditions(final ServerLevel level, final Creaking body) {
                 return body.canMove() && super.checkExtraStartConditions(level, body);
             }
         }, new LookAtTargetSink(45, 90), new MoveToTargetSink()));
     }
 
-    static void initIdleActivity(final Brain<Creaking> brain) {
-        brain.addActivity(
+    static ActivityData<Creaking> initIdleActivity() {
+        return ActivityData.create(
             Activity.IDLE,
             10,
             ImmutableList.of(
                 StartAttacking.create(
-                    (level, creaking) -> creaking.isActive(),
-                    (level, creaking) -> creaking.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER)
+                    (level, mob) -> mob instanceof Creaking creaking && creaking.isActive(),
+                    (level, mob) -> mob.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER)
                 ),
                 SetEntityLookTargetSometimes.create(8.0F, UniformInt.of(30, 60)),
                 new RunOne<>(
@@ -60,8 +54,8 @@ public class CreakingAi {
         );
     }
 
-    static void initFightActivity(final Creaking body, final Brain<Creaking> brain) {
-        brain.addActivityWithConditions(
+    static ActivityData<Creaking> initFightActivity(final Creaking body) {
+        return ActivityData.create(
             Activity.FIGHT,
             10,
             ImmutableList.of(
@@ -78,18 +72,8 @@ public class CreakingAi {
         return visibleAttackablePlayers.<Boolean>map(players -> target instanceof Player player && players.contains(player)).orElse(false);
     }
 
-    public static Brain.Provider<Creaking> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
-    }
-
-    public static Brain<Creaking> makeBrain(final Creaking creaking, final Brain<Creaking> brain) {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initFightActivity(creaking, brain);
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-        return brain;
+    protected static List<ActivityData<Creaking>> getActivities(final Creaking creaking) {
+        return List.of(initCoreActivity(), initIdleActivity(), initFightActivity(creaking));
     }
 
     public static void updateActivity(final Creaking creaking) {

@@ -121,7 +121,7 @@ public class DimensionTypes {
                     .set(EnvironmentAttributes.RESPAWN_ANCHOR_WORKS, false)
                     .build(),
                 timelines.getOrThrow(TimelineTags.IN_END),
-                Optional.empty()
+                Optional.of(clocks.getOrThrow(WorldClocks.THE_END))
             )
         );
         context.register(

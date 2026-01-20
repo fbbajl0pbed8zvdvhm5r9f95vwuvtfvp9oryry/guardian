@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal.frog;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -64,12 +63,7 @@ public class Tadpole extends AbstractFish {
 
     @Override
     protected Brain.Provider<Tadpole> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return TadpoleAi.makeBrain(this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, TadpoleAi.getActivities());
     }
 
     @Override

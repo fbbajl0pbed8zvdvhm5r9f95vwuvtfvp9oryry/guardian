@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,6 +55,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ReputationEventHandler;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -170,7 +172,35 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
 
     @Override
     protected Brain.Provider<Villager> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
+        Holder<VillagerProfession> profession = this.getVillagerData().profession();
+        List<ActivityData<Villager>> activities = new ArrayList<>();
+        if (this.isBaby()) {
+            activities.add(ActivityData.create(Activity.PLAY, VillagerGoalPackages.getPlayPackage(0.5F)));
+        } else {
+            activities.add(
+                ActivityData.create(
+                    Activity.WORK,
+                    VillagerGoalPackages.getWorkPackage(profession, 0.5F),
+                    ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT))
+                )
+            );
+        }
+
+        activities.add(ActivityData.create(Activity.CORE, VillagerGoalPackages.getCorePackage(profession, 0.5F)));
+        activities.add(
+            ActivityData.create(
+                Activity.MEET,
+                VillagerGoalPackages.getMeetPackage(profession, 0.5F),
+                ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT))
+            )
+        );
+        activities.add(ActivityData.create(Activity.REST, VillagerGoalPackages.getRestPackage(profession, 0.5F)));
+        activities.add(ActivityData.create(Activity.IDLE, VillagerGoalPackages.getIdlePackage(profession, 0.5F)));
+        activities.add(ActivityData.create(Activity.PANIC, VillagerGoalPackages.getPanicPackage(profession, 0.5F)));
+        activities.add(ActivityData.create(Activity.PRE_RAID, VillagerGoalPackages.getPreRaidPackage(profession, 0.5F)));
+        activities.add(ActivityData.create(Activity.RAID, VillagerGoalPackages.getRaidPackage(profession, 0.5F)));
+        activities.add(ActivityData.create(Activity.HIDE, VillagerGoalPackages.getHidePackage(profession, 0.5F)));
+        return Brain.provider(SENSOR_TYPES, activities);
     }
 
     @Override
@@ -183,39 +213,18 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     public void refreshBrain(final ServerLevel level) {
         Brain<Villager> oldBrain = this.getBrain();
         oldBrain.stopAll(level, this);
-        this.brain = oldBrain.copyWithoutBehaviors();
+        this.brain = this.brainProvider().makeBrain();
+        this.brain.copyMemoryValuesFrom(oldBrain);
         this.registerBrainGoals(this.getBrain());
     }
 
     private void registerBrainGoals(final Brain<Villager> brain) {
-        Holder<VillagerProfession> profession = this.getVillagerData().profession();
         if (this.isBaby()) {
             brain.setSchedule(EnvironmentAttributes.BABY_VILLAGER_ACTIVITY);
-            brain.addActivity(Activity.PLAY, VillagerGoalPackages.getPlayPackage(0.5F));
         } else {
             brain.setSchedule(EnvironmentAttributes.VILLAGER_ACTIVITY);
-            brain.addActivityWithConditions(
-                Activity.WORK,
-                VillagerGoalPackages.getWorkPackage(profession, 0.5F),
-                ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT))
-            );
         }
 
-        brain.addActivity(Activity.CORE, VillagerGoalPackages.getCorePackage(profession, 0.5F));
-        brain.addActivityWithConditions(
-            Activity.MEET,
-            VillagerGoalPackages.getMeetPackage(profession, 0.5F),
-            ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT))
-        );
-        brain.addActivity(Activity.REST, VillagerGoalPackages.getRestPackage(profession, 0.5F));
-        brain.addActivity(Activity.IDLE, VillagerGoalPackages.getIdlePackage(profession, 0.5F));
-        brain.addActivity(Activity.PANIC, VillagerGoalPackages.getPanicPackage(profession, 0.5F));
-        brain.addActivity(Activity.PRE_RAID, VillagerGoalPackages.getPreRaidPackage(profession, 0.5F));
-        brain.addActivity(Activity.RAID, VillagerGoalPackages.getRaidPackage(profession, 0.5F));
-        brain.addActivity(Activity.HIDE, VillagerGoalPackages.getHidePackage(profession, 0.5F));
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.setActiveActivityIfPossible(Activity.IDLE);
         brain.updateActivityFromSchedule(this.level().environmentAttributes(), this.level().getGameTime(), this.position());
     }
 

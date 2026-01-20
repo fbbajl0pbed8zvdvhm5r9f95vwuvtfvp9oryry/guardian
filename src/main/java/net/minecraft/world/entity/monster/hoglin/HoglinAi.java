@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster.hoglin;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.AnimalMakeLove;
 import net.minecraft.world.entity.ai.behavior.BabyFollowAdult;
@@ -55,23 +55,16 @@ public class HoglinAi {
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.4F;
     private static final float SPEED_MULTIPLIER_WHEN_FOLLOWING_ADULT = 0.6F;
 
-    protected static Brain<?> makeBrain(final Brain<Hoglin> brain) {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initFightActivity(brain);
-        initRetreatActivity(brain);
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-        return brain;
+    protected static List<ActivityData<Hoglin>> getActivities() {
+        return List.of(initCoreActivity(), initIdleActivity(), initFightActivity(), initRetreatActivity());
     }
 
-    private static void initCoreActivity(final Brain<Hoglin> brain) {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink()));
+    private static ActivityData<Hoglin> initCoreActivity() {
+        return ActivityData.create(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink()));
     }
 
-    private static void initIdleActivity(final Brain<Hoglin> brain) {
-        brain.addActivity(
+    private static ActivityData<Hoglin> initIdleActivity() {
+        return ActivityData.create(
             Activity.IDLE,
             10,
             ImmutableList.of(
@@ -87,8 +80,8 @@ public class HoglinAi {
         );
     }
 
-    private static void initFightActivity(final Brain<Hoglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Hoglin> initFightActivity() {
+        return ActivityData.create(
             Activity.FIGHT,
             10,
             ImmutableList.of(
@@ -104,8 +97,8 @@ public class HoglinAi {
         );
     }
 
-    private static void initRetreatActivity(final Brain<Hoglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Hoglin> initRetreatActivity() {
+        return ActivityData.create(
             Activity.AVOID,
             10,
             ImmutableList.of(

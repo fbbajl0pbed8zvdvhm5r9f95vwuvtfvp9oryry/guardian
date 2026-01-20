@@ -20,7 +20,7 @@ import org.joml.Vector3f;
 public class ShadowFeatureRenderer {
     private static final RenderType SHADOW_RENDER_TYPE = RenderTypes.entityShadow(Identifier.withDefaultNamespace("textures/misc/shadow.png"));
 
-    public void render(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
+    public void renderTranslucent(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
         VertexConsumer buffer = bufferSource.getBuffer(SHADOW_RENDER_TYPE);
 
         for (SubmitNodeStorage.ShadowSubmit submit : nodeCollection.getShadowSubmits()) {

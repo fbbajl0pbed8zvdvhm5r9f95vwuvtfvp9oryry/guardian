@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.sensing;
 
 import java.util.Optional;
+import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -10,6 +11,11 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
     protected abstract boolean isMatchingEntity(final ServerLevel level, LivingEntity body, LivingEntity mob);
 
     protected abstract MemoryModuleType<LivingEntity> getMemoryToSet();
+
+    @Override
+    public Set<MemoryModuleType<?>> requires() {
+        return Set.of(this.getMemoryToSet(), MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+    }
 
     @Override
     protected void doTick(final ServerLevel level, final LivingEntity body) {

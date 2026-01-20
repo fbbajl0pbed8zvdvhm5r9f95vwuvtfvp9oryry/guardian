@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal.axolotl;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.List;
@@ -459,12 +458,7 @@ public class Axolotl extends Animal implements Bucketable {
 
     @Override
     protected Brain.Provider<Axolotl> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return AxolotlAi.makeBrain(this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, AxolotlAi.getActivities());
     }
 
     @Override

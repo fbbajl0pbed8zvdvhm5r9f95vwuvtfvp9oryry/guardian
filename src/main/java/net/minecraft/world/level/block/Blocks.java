@@ -2475,6 +2475,7 @@ public class Blocks {
             net.minecraft.references.Blocks.ATTACHED_PUMPKIN_STEM,
             Items.PUMPKIN_SEEDS,
             BlockTags.SUPPORTS_PUMPKIN_STEM,
+            BlockTags.SUPPORTS_PUMPKIN_STEM_FRUIT,
             p
         ),
         BlockBehaviour.Properties.of()
@@ -2488,7 +2489,12 @@ public class Blocks {
     public static final Block MELON_STEM = register(
         net.minecraft.references.Blocks.MELON_STEM,
         p -> new StemBlock(
-            net.minecraft.references.Blocks.MELON, net.minecraft.references.Blocks.ATTACHED_MELON_STEM, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, p
+            net.minecraft.references.Blocks.MELON,
+            net.minecraft.references.Blocks.ATTACHED_MELON_STEM,
+            Items.MELON_SEEDS,
+            BlockTags.SUPPORTS_MELON_STEM,
+            BlockTags.SUPPORTS_MELON_STEM_FRUIT,
+            p
         ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)

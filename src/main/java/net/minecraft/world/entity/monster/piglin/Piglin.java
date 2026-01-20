@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster.piglin;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -79,8 +78,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5;
     private static final boolean DEFAULT_IS_BABY = false;
     private static final boolean DEFAULT_CANNOT_HUNT = false;
-    public static final int INVENTORY_SLOT_OFFSET = 300;
-    public static final int INVENTORY_SIZE = 8;
+    private static final int INVENTORY_SLOT_OFFSET = 300;
+    private static final int INVENTORY_SIZE = 8;
     private final SimpleContainer inventory = new SimpleContainer(8);
     private boolean cannotHunt = false;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES = ImmutableList.of(
@@ -210,12 +209,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     protected Brain.Provider<Piglin> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return PiglinAi.makeBrain(this, this.brainProvider().makeBrain(input));
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, PiglinAi.getActivities(this));
     }
 
     @Override

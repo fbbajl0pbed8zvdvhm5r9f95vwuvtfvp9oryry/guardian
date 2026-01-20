@@ -187,14 +187,22 @@ public class VillagerTrade implements Validatable {
             }
         }
 
-        return new MerchantOffer(
-            this.wants.toItemCost(lootContext, additionalCost),
-            this.additionalWants.map(tradeCost -> tradeCost.toItemCost(lootContext, 0)),
-            result,
-            Math.max(this.maxUses.getInt(lootContext), 1),
-            Math.max(this.xp.getInt(lootContext), 0),
-            Math.max(this.reputationDiscount.getFloat(lootContext), 0.0F)
-        );
+        ItemCost itemCost = this.wants.toItemCost(lootContext, additionalCost);
+        if (itemCost.count() < 1) {
+            return null;
+        }
+
+        Optional<ItemCost> additionalItemCost = this.additionalWants.map(tradeCost -> tradeCost.toItemCost(lootContext, 0));
+        return additionalItemCost.isPresent() && additionalItemCost.get().count() < 1
+            ? null
+            : new MerchantOffer(
+                itemCost,
+                additionalItemCost,
+                result,
+                Math.max(this.maxUses.getInt(lootContext), 1),
+                Math.max(this.xp.getInt(lootContext), 0),
+                Math.max(this.reputationDiscount.getFloat(lootContext), 0.0F)
+            );
     }
 }
 

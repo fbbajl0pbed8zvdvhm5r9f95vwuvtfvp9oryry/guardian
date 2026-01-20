@@ -17,7 +17,7 @@ import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
 public class FlameFeatureRenderer {
-    public void render(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final AtlasManager atlasManager) {
+    public void renderSolid(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final AtlasManager atlasManager) {
         for (SubmitNodeStorage.FlameSubmit flameSubmit : nodeCollection.getFlameSubmits()) {
             this.renderFlame(flameSubmit.pose(), bufferSource, flameSubmit.entityRenderState(), flameSubmit.rotation(), atlasManager);
         }

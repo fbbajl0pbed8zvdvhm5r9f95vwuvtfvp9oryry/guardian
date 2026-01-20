@@ -889,8 +889,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public long getOverworldClockTime() {
-        Optional<Holder.Reference<WorldClock>> clock = this.registryAccess().get(WorldClocks.OVERWORLD);
-        return clock.isEmpty() ? 0L : this.clockManager().getTotalTicks(clock.get());
+        return this.getClockTimeTicks(this.registryAccess().get(WorldClocks.OVERWORLD));
+    }
+
+    public long getDefaultClockTime() {
+        return this.getClockTimeTicks(this.dimensionType().defaultClock());
+    }
+
+    private long getClockTimeTicks(final Optional<? extends Holder<WorldClock>> clock) {
+        return clock.<Long>map(holder -> this.clockManager().getTotalTicks((Holder<WorldClock>)holder)).orElse(0L);
     }
 
     public boolean mayInteract(final Entity entity, final BlockPos pos) {

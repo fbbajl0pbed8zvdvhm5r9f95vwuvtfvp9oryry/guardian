@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster.piglin;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,6 +22,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.behavior.BackUpIfTooClose;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
@@ -88,6 +88,7 @@ public class PiglinAi {
     private static final int MAX_TIME_TO_WALK_TO_ITEM = 200;
     private static final int HOW_LONG_TIME_TO_DISABLE_ADMIRE_WALKING_IF_CANT_REACH_ITEM = 200;
     private static final int CELEBRATION_TIME = 300;
+    public static final int MAX_TIME_BETWEEN_HUNTS = 120;
     protected static final UniformInt TIME_BETWEEN_HUNTS = TimeUtil.rangeOfSeconds(30, 120);
     private static final int BABY_FLEE_DURATION_AFTER_GETTING_HIT = 100;
     private static final int HIT_BY_PLAYER_MEMORY_TIMEOUT = 400;
@@ -115,18 +116,16 @@ public class PiglinAi {
     private static final float SPEED_MULTIPLIER_WHEN_DANCING = 0.6F;
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.6F;
 
-    protected static Brain<?> makeBrain(final Piglin piglin, final Brain<Piglin> brain) {
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initAdmireItemActivity(brain);
-        initFightActivity(piglin, brain);
-        initCelebrateActivity(brain);
-        initRetreatActivity(brain);
-        initRideHoglinActivity(brain);
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-        return brain;
+    public static List<ActivityData<Piglin>> getActivities(final Piglin piglin) {
+        return List.of(
+            initCoreActivity(),
+            initIdleActivity(),
+            initAdmireItemActivity(),
+            initFightActivity(piglin),
+            initCelebrateActivity(),
+            initRetreatActivity(),
+            initRideHoglinActivity()
+        );
     }
 
     protected static void initMemories(final Piglin body, final RandomSource random) {
@@ -134,8 +133,8 @@ public class PiglinAi {
         body.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, true, delayUntilFirstHunt);
     }
 
-    private static void initCoreActivity(final Brain<Piglin> brain) {
-        brain.addActivity(
+    private static ActivityData<Piglin> initCoreActivity() {
+        return ActivityData.create(
             Activity.CORE,
             0,
             ImmutableList.of(
@@ -152,8 +151,8 @@ public class PiglinAi {
         );
     }
 
-    private static void initIdleActivity(final Brain<Piglin> brain) {
-        brain.addActivity(
+    private static ActivityData<Piglin> initIdleActivity() {
+        return ActivityData.create(
             Activity.IDLE,
             10,
             ImmutableList.of(
@@ -169,8 +168,8 @@ public class PiglinAi {
         );
     }
 
-    private static void initFightActivity(final Piglin body, final Brain<Piglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Piglin> initFightActivity(final Piglin body) {
+        return ActivityData.create(
             Activity.FIGHT,
             10,
             ImmutableList.of(
@@ -189,15 +188,17 @@ public class PiglinAi {
         );
     }
 
-    private static void initCelebrateActivity(final Brain<Piglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Piglin> initCelebrateActivity() {
+        return ActivityData.create(
             Activity.CELEBRATE,
             10,
             ImmutableList.of(
                 avoidRepellent(),
                 SetEntityLookTarget.create(PiglinAi::isPlayerHoldingLovedItem, 14.0F),
                 StartAttacking.<Piglin>create((level, piglin) -> piglin.isAdult(), PiglinAi::findNearestValidAttackTarget),
-                BehaviorBuilder.triggerIf(body -> !body.isDancing(), GoToTargetLocation.create(MemoryModuleType.CELEBRATE_LOCATION, 2, 1.0F)),
+                BehaviorBuilder.triggerIf(
+                    body -> body instanceof Piglin piglin && !piglin.isDancing(), GoToTargetLocation.create(MemoryModuleType.CELEBRATE_LOCATION, 2, 1.0F)
+                ),
                 BehaviorBuilder.triggerIf(Piglin::isDancing, GoToTargetLocation.create(MemoryModuleType.CELEBRATE_LOCATION, 4, 0.6F)),
                 new RunOne<LivingEntity>(
                     ImmutableList.of(
@@ -211,8 +212,8 @@ public class PiglinAi {
         );
     }
 
-    private static void initAdmireItemActivity(final Brain<Piglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Piglin> initAdmireItemActivity() {
+        return ActivityData.create(
             Activity.ADMIRE_ITEM,
             10,
             ImmutableList.of(
@@ -224,8 +225,8 @@ public class PiglinAi {
         );
     }
 
-    private static void initRetreatActivity(final Brain<Piglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Piglin> initRetreatActivity() {
+        return ActivityData.create(
             Activity.AVOID,
             10,
             ImmutableList.of(
@@ -238,8 +239,8 @@ public class PiglinAi {
         );
     }
 
-    private static void initRideHoglinActivity(final Brain<Piglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Piglin> initRideHoglinActivity() {
+        return ActivityData.create(
             Activity.RIDE,
             10,
             ImmutableList.of(
