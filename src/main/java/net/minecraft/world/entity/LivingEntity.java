@@ -301,7 +301,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected Brain.Provider<?> brainProvider() {
-        return Brain.provider(ImmutableList.of());
+        return Brain.provider(ImmutableList.of(), ImmutableList.of());
     }
 
     protected Brain<?> makeBrain(final Dynamic<?> input) {
@@ -2405,6 +2405,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         } else {
             this.travelInAir(input);
         }
+    }
+
+    public VoxelShape getLiquidCollisionShape() {
+        return Shapes.empty();
     }
 
     protected boolean shouldTravelInFluid(final FluidState fluidState) {

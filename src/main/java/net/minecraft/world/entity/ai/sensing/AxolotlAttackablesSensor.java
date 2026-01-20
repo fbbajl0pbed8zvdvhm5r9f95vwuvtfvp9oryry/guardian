@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.sensing;
 
+import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
@@ -36,7 +37,7 @@ public class AxolotlAttackablesSensor extends NearestVisibleLivingEntitySensor {
 
     @Override
     public Set<MemoryModuleType<?>> requires() {
-        return Set.of(this.getMemoryToSet(), MemoryModuleType.HAS_HUNTING_COOLDOWN);
+        return Sets.union(super.requires(), Set.of(MemoryModuleType.HAS_HUNTING_COOLDOWN));
     }
 }
 

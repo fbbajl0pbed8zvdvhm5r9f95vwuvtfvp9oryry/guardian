@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.animal.golem;
 
-import com.mojang.serialization.Dynamic;
+import com.google.common.collect.ImmutableList;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,6 +33,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -65,6 +67,9 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     private static final float TURN_TO_STATUE_CHANCE = 0.0058F;
     private static final int SPAWN_COOLDOWN_MIN = 60;
     private static final int SPAWN_COOLDOWN_MAX = 100;
+    private static final ImmutableList<SensorType<? extends Sensor<? super CopperGolem>>> SENSOR_TYPES = ImmutableList.of(
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY
+    );
     private static final EntityDataAccessor<WeatheringCopper.WeatherState> DATA_WEATHER_STATE = SynchedEntityData.defineId(
         CopperGolem.class, EntityDataSerializers.WEATHERING_COPPER_STATE
     );
@@ -144,12 +149,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
 
     @Override
     protected Brain.Provider<CopperGolem> brainProvider() {
-        return CopperGolemAi.brainProvider();
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return CopperGolemAi.makeBrain(this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, CopperGolemAi.getActivities());
     }
 
     @Override

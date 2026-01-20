@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.animal.happyghast;
 
-import com.mojang.serialization.Dynamic;
+import com.google.common.collect.ImmutableList;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
@@ -35,6 +35,8 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
@@ -61,6 +63,9 @@ public class HappyGhast extends Animal {
     public static final int MAX_PASSANGERS = 4;
     private static final int STILL_TIMEOUT_ON_LOAD_GRACE_PERIOD = 60;
     private static final int MAX_STILL_TIMEOUT = 10;
+    private static final ImmutableList<SensorType<? extends Sensor<? super HappyGhast>>> SENSOR_TYPES = ImmutableList.of(
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FOOD_TEMPTATIONS, SensorType.NEAREST_ADULT_ANY_TYPE, SensorType.NEAREST_PLAYERS
+    );
     public static final float SPEED_MULTIPLIER_WHEN_PANICKING = 2.0F;
     private int leashHolderTime = 0;
     private int serverStillTimeout;
@@ -373,12 +378,7 @@ public class HappyGhast extends Animal {
 
     @Override
     protected Brain.Provider<HappyGhast> brainProvider() {
-        return HappyGhastAi.brainProvider();
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return HappyGhastAi.makeBrain(this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, HappyGhastAi.getActivities());
     }
 
     @Override

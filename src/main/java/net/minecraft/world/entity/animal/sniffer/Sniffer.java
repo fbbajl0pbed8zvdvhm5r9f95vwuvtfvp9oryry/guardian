@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.animal.sniffer;
 
-import com.mojang.serialization.Dynamic;
+import com.google.common.collect.ImmutableList;
 import io.netty.buffer.ByteBuf;
 import java.util.Collection;
 import java.util.List;
@@ -44,6 +44,8 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -60,6 +62,10 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 
 public class Sniffer extends Animal {
+    static final List<SensorType<? extends Sensor<? super Sniffer>>> SENSOR_TYPES = ImmutableList.of(
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.FOOD_TEMPTATIONS
+    );
+    static final List<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.SNIFFER_EXPLORED_POSITIONS);
     private static final int DIGGING_PARTICLES_DELAY_TICKS = 1700;
     private static final int DIGGING_PARTICLES_DURATION_TICKS = 6000;
     private static final int DIGGING_PARTICLES_AMOUNT = 30;
@@ -436,18 +442,13 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return SnifferAi.makeBrain(this.brainProvider().makeBrain(input));
+    protected Brain.Provider<Sniffer> brainProvider() {
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, SnifferAi.getActivities());
     }
 
     @Override
     public Brain<Sniffer> getBrain() {
         return (Brain<Sniffer>)super.getBrain();
-    }
-
-    @Override
-    protected Brain.Provider<Sniffer> brainProvider() {
-        return Brain.provider(SnifferAi.MEMORY_TYPES, SnifferAi.SENSOR_TYPES);
     }
 
     @Override

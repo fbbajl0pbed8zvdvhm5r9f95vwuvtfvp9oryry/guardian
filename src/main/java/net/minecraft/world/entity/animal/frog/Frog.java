@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.frog;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -94,12 +93,7 @@ public class Frog extends Animal {
 
     @Override
     protected Brain.Provider<Frog> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return FrogAi.makeBrain(this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, FrogAi.getActivities());
     }
 
     @Override

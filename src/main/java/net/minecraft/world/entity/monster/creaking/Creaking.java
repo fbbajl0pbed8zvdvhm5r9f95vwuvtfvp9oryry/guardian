@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.monster.creaking;
 
-import com.mojang.serialization.Dynamic;
+import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,6 +32,8 @@ import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -58,6 +60,9 @@ public class Creaking extends Monster {
     private static final EntityDataAccessor<Boolean> IS_ACTIVE = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IS_TEARING_DOWN = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<BlockPos>> HOME_POS = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
+    private static final ImmutableList<? extends SensorType<? extends Sensor<? super Creaking>>> SENSOR_TYPES = ImmutableList.of(
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS
+    );
     private static final int ATTACK_ANIMATION_DURATION = 15;
     private static final int MAX_HEALTH = 1;
     private static final float ATTACK_DAMAGE = 3.0F;
@@ -110,12 +115,7 @@ public class Creaking extends Monster {
 
     @Override
     protected Brain.Provider<Creaking> brainProvider() {
-        return CreakingAi.brainProvider();
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return CreakingAi.makeBrain(this, this.brainProvider().makeBrain(input));
+        return Brain.provider(SENSOR_TYPES, CreakingAi.getActivities(this));
     }
 
     @Override

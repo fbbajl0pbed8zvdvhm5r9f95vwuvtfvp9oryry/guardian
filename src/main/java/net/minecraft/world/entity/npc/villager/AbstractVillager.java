@@ -54,8 +54,6 @@ import org.slf4j.Logger;
 public abstract class AbstractVillager extends AgeableMob implements Npc, Merchant, InventoryCarrier {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(AbstractVillager.class, EntityDataSerializers.INT);
-    public static final int VILLAGER_SLOT_OFFSET = 300;
-    private static final int VILLAGER_INVENTORY_SIZE = 8;
     private @Nullable Player tradingPlayer;
     protected @Nullable MerchantOffers offers;
     private final SimpleContainer inventory = new SimpleContainer(8);

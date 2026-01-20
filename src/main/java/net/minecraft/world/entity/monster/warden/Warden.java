@@ -1,8 +1,8 @@
 package net.minecraft.world.entity.monster.warden;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.serialization.Dynamic;
 import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -49,6 +49,8 @@ import net.minecraft.world.entity.ai.behavior.warden.SonicBoom;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
@@ -96,6 +98,10 @@ public class Warden extends Monster implements VibrationSystem {
     private static final float DIGGING_PARTICLES_DURATION = 4.5F;
     private static final float DIGGING_PARTICLES_OFFSET = 0.7F;
     private static final int PROJECTILE_ANGER_DISTANCE = 30;
+    private static final List<SensorType<? extends Sensor<? super Warden>>> SENSOR_TYPES = List.of(SensorType.NEAREST_PLAYERS, SensorType.WARDEN_ENTITY_SENSOR);
+    private static final List<MemoryModuleType<?>> MEMORY_TYPES = List.of(
+        MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.RECENT_PROJECTILE, MemoryModuleType.TOUCH_COOLDOWN, MemoryModuleType.VIBRATION_COOLDOWN
+    );
     private int tendrilAnimation;
     private int tendrilAnimationO;
     private int heartAnimation;
@@ -292,7 +298,7 @@ public class Warden extends Monster implements VibrationSystem {
             this.syncClientAngerLevel();
         }
 
-        WardenAi.updateActivity(this);
+        WardenAi.updateActivity(this.getBrain());
     }
 
     @Override
@@ -364,8 +370,8 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return WardenAi.makeBrain(this, input);
+    protected Brain.Provider<Warden> brainProvider() {
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, WardenAi.getActivities(this));
     }
 
     @Override

@@ -783,7 +783,7 @@ public class VillagerTrades {
             context,
             LIBRARIAN_1_EMERALD_AND_BOOK_ENCHANTED_BOOK,
             new VillagerTrade(
-                new TradeCost(Items.EMERALD, 1),
+                new TradeCost(Items.EMERALD, 0),
                 Optional.of(new TradeCost(Items.BOOK, 1)),
                 new ItemStackTemplate(Items.ENCHANTED_BOOK),
                 12,
@@ -808,7 +808,7 @@ public class VillagerTrades {
             context,
             LIBRARIAN_2_EMERALD_AND_BOOK_ENCHANTED_BOOK,
             new VillagerTrade(
-                new TradeCost(Items.EMERALD, 1),
+                new TradeCost(Items.EMERALD, 0),
                 Optional.of(new TradeCost(Items.BOOK, 1)),
                 new ItemStackTemplate(Items.ENCHANTED_BOOK),
                 12,
@@ -833,7 +833,7 @@ public class VillagerTrades {
             context,
             LIBRARIAN_3_EMERALD_AND_BOOK_ENCHANTED_BOOK,
             new VillagerTrade(
-                new TradeCost(Items.EMERALD, 1),
+                new TradeCost(Items.EMERALD, 0),
                 Optional.of(new TradeCost(Items.BOOK, 1)),
                 new ItemStackTemplate(Items.ENCHANTED_BOOK),
                 12,
@@ -858,7 +858,7 @@ public class VillagerTrades {
             context,
             LIBRARIAN_4_EMERALD_AND_BOOK_ENCHANTED_BOOK,
             new VillagerTrade(
-                new TradeCost(Items.EMERALD, 1),
+                new TradeCost(Items.EMERALD, 0),
                 Optional.of(new TradeCost(Items.BOOK, 1)),
                 new ItemStackTemplate(Items.ENCHANTED_BOOK),
                 12,
@@ -1568,7 +1568,7 @@ public class VillagerTrades {
                     DataComponentExactPredicate.expect(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER))
                 ),
                 new ItemStackTemplate(Items.EMERALD),
-                12,
+                2,
                 1,
                 0.05F,
                 Optional.empty(),

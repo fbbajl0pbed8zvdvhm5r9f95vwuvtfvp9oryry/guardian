@@ -49,22 +49,41 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         this.font = font;
     }
 
-    public void renderAllFeatures() {
+    public void renderSolidFeatures() {
         for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
-            this.shadowFeatureRenderer.render(collection, this.bufferSource);
-            this.modelFeatureRenderer.render(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.modelPartFeatureRenderer.render(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.flameFeatureRenderer.render(collection, this.bufferSource, this.atlasManager);
-            this.nameTagFeatureRenderer.render(collection, this.bufferSource, this.font);
-            this.textFeatureRenderer.render(collection, this.bufferSource);
-            this.leashFeatureRenderer.render(collection, this.bufferSource);
-            this.itemFeatureRenderer.render(collection, this.bufferSource, this.outlineBufferSource);
-            this.blockFeatureRenderer.render(collection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
-            this.customFeatureRenderer.render(collection, this.bufferSource);
-            this.particleFeatureRenderer.render(collection);
+            this.modelFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
+            this.modelPartFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
+            this.flameFeatureRenderer.renderSolid(collection, this.bufferSource, this.atlasManager);
+            this.leashFeatureRenderer.renderSolid(collection, this.bufferSource);
+            this.itemFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource);
+            this.blockFeatureRenderer.renderSolid(collection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
+            this.customFeatureRenderer.renderSolid(collection, this.bufferSource);
+            this.particleFeatureRenderer.renderSolid(collection);
         }
+    }
 
+    public void renderTranslucentFeatures() {
+        for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
+            this.shadowFeatureRenderer.renderTranslucent(collection, this.bufferSource);
+            this.modelFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
+            this.modelPartFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
+            this.nameTagFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.font);
+            this.textFeatureRenderer.renderTranslucent(collection, this.bufferSource);
+            this.itemFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource);
+            this.blockFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
+            this.customFeatureRenderer.renderTranslucent(collection, this.bufferSource);
+            this.particleFeatureRenderer.renderTranslucent(collection);
+        }
+    }
+
+    public void clearSubmitNodes() {
         this.submitNodeStorage.clear();
+    }
+
+    public void renderAllFeatures() {
+        this.renderSolidFeatures();
+        this.renderTranslucentFeatures();
+        this.clearSubmitNodes();
     }
 
     public void endFrame() {

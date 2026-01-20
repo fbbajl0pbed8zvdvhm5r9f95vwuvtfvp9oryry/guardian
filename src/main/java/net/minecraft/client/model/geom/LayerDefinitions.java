@@ -24,6 +24,7 @@ import net.minecraft.client.model.animal.cow.CowModel;
 import net.minecraft.client.model.animal.cow.WarmCowModel;
 import net.minecraft.client.model.animal.dolphin.DolphinModel;
 import net.minecraft.client.model.animal.equine.AbstractEquineModel;
+import net.minecraft.client.model.animal.equine.BabyDonkeyModel;
 import net.minecraft.client.model.animal.equine.DonkeyModel;
 import net.minecraft.client.model.animal.equine.EquineSaddleModel;
 import net.minecraft.client.model.animal.feline.AdultCatModel;
@@ -156,8 +157,7 @@ public class LayerDefinitions {
         LayerDefinition mobHeadLayer = SkullModel.createMobHeadLayer();
         LayerDefinition horseBodyLayer = LayerDefinition.create(AbstractEquineModel.createBodyMesh(CubeDeformation.NONE), 64, 64);
         LayerDefinition horseBabyLayer = LayerDefinition.create(AbstractEquineModel.createBabyMesh(CubeDeformation.NONE), 64, 64);
-        LayerDefinition horseSaddleLayer = EquineSaddleModel.createSaddleLayer(false);
-        LayerDefinition horseBabySaddleLayer = EquineSaddleModel.createSaddleLayer(true);
+        LayerDefinition horseSaddleLayer = EquineSaddleModel.createSaddleLayer();
         MeshTransformer villagerLikeScale = MeshTransformer.scaling(0.9375F);
         LayerDefinition illagerBodyLayer = IllagerModel.createBodyLayer().apply(villagerLikeScale);
         LayerDefinition axolotlBodyLayer = AxolotlModel.createBodyLayer();
@@ -280,9 +280,8 @@ public class LayerDefinitions {
         result.put(ModelLayers.DOLPHIN, dolphinBodyLayer);
         result.put(ModelLayers.DOLPHIN_BABY, dolphinBodyLayer.apply(DolphinModel.BABY_TRANSFORMER));
         result.put(ModelLayers.DONKEY, DonkeyModel.createBodyLayer(0.87F));
-        result.put(ModelLayers.DONKEY_BABY, DonkeyModel.createBabyLayer(0.87F));
-        result.put(ModelLayers.DONKEY_SADDLE, DonkeyModel.createSaddleLayer(0.87F, false));
-        result.put(ModelLayers.DONKEY_BABY_SADDLE, DonkeyModel.createSaddleLayer(0.87F, true));
+        result.put(ModelLayers.DONKEY_BABY, BabyDonkeyModel.createBabyLayer());
+        result.put(ModelLayers.DONKEY_SADDLE, DonkeyModel.createSaddleLayer(0.87F));
         result.put(ModelLayers.DOUBLE_CHEST_LEFT, ChestModel.createDoubleBodyLeftLayer());
         result.put(ModelLayers.DOUBLE_CHEST_RIGHT, ChestModel.createDoubleBodyRightLayer());
         result.put(ModelLayers.DRAGON_SKULL, DragonHeadModel.createHeadLayer());
@@ -329,11 +328,7 @@ public class LayerDefinitions {
         result.put(
             ModelLayers.HORSE_ARMOR, LayerDefinition.create(AbstractEquineModel.createBodyMesh(new CubeDeformation(0.1F)), 64, 64).apply(livingHorseScale)
         );
-        result.put(
-            ModelLayers.HORSE_BABY_ARMOR, LayerDefinition.create(AbstractEquineModel.createBabyMesh(new CubeDeformation(0.1F)), 64, 64).apply(livingHorseScale)
-        );
         result.put(ModelLayers.HORSE_SADDLE, horseSaddleLayer.apply(livingHorseScale));
-        result.put(ModelLayers.HORSE_BABY_SADDLE, horseBabySaddleLayer.apply(livingHorseScale));
         MeshTransformer huskScale = MeshTransformer.scaling(1.0625F);
         result.put(ModelLayers.HUSK, humanoidBodyLayer.apply(huskScale));
         ModelLayers.HUSK_ARMOR.putFrom(humanoidArmor.map(layer -> layer.apply(huskScale)), result);
@@ -352,9 +347,8 @@ public class LayerDefinitions {
         result.put(ModelLayers.MOOSHROOM, cowBodyLayer);
         result.put(ModelLayers.MOOSHROOM_BABY, BabyCowModel.createBodyLayer());
         result.put(ModelLayers.MULE, DonkeyModel.createBodyLayer(0.92F));
-        result.put(ModelLayers.MULE_BABY, DonkeyModel.createBabyLayer(0.92F));
-        result.put(ModelLayers.MULE_SADDLE, DonkeyModel.createSaddleLayer(0.92F, false));
-        result.put(ModelLayers.MULE_BABY_SADDLE, DonkeyModel.createSaddleLayer(0.92F, true));
+        result.put(ModelLayers.MULE_BABY, BabyDonkeyModel.createBabyLayer());
+        result.put(ModelLayers.MULE_SADDLE, DonkeyModel.createSaddleLayer(0.92F));
         result.put(ModelLayers.NAUTILUS, NautilusModel.createBodyLayer());
         result.put(ModelLayers.NAUTILUS_BABY, NautilusModel.createBabyBodyLayer());
         result.put(ModelLayers.NAUTILUS_SADDLE, nautilusSaddleLayer);
@@ -415,7 +409,6 @@ public class LayerDefinitions {
         result.put(ModelLayers.SKELETON_HORSE, horseBodyLayer);
         result.put(ModelLayers.SKELETON_HORSE_BABY, horseBabyLayer);
         result.put(ModelLayers.SKELETON_HORSE_SADDLE, horseSaddleLayer);
-        result.put(ModelLayers.SKELETON_HORSE_BABY_SADDLE, horseBabySaddleLayer);
         result.put(ModelLayers.SKELETON_SKULL, mobHeadLayer);
         result.put(ModelLayers.SLIME, SlimeModel.createInnerBodyLayer());
         result.put(ModelLayers.SLIME_OUTER, SlimeModel.createOuterBodyLayer());
@@ -445,7 +438,6 @@ public class LayerDefinitions {
         result.put(ModelLayers.TURTLE, turtleBodyLayer);
         result.put(ModelLayers.TURTLE_BABY, turtleBodyLayer.apply(TurtleModel.BABY_TRANSFORMER));
         result.put(ModelLayers.UNDEAD_HORSE_ARMOR, LayerDefinition.create(AbstractEquineModel.createBodyMesh(new CubeDeformation(0.1F)), 64, 64));
-        result.put(ModelLayers.UNDEAD_HORSE_BABY_ARMOR, LayerDefinition.create(AbstractEquineModel.createBabyMesh(new CubeDeformation(0.1F)), 64, 64));
         result.put(ModelLayers.VEX, VexModel.createBodyLayer());
         result.put(ModelLayers.VILLAGER, villagerBodyLayer);
         result.put(ModelLayers.VILLAGER_NO_HAT, villagerNoHatLayer);
@@ -482,7 +474,6 @@ public class LayerDefinitions {
         result.put(ModelLayers.ZOMBIE_HORSE, horseBodyLayer);
         result.put(ModelLayers.ZOMBIE_HORSE_BABY, horseBabyLayer);
         result.put(ModelLayers.ZOMBIE_HORSE_SADDLE, horseSaddleLayer);
-        result.put(ModelLayers.ZOMBIE_HORSE_BABY_SADDLE, horseBabySaddleLayer);
         result.put(ModelLayers.ZOMBIE_VILLAGER, zombieVillagerBodyLayer);
         result.put(ModelLayers.ZOMBIE_VILLAGER_NO_HAT, zombieVillagerNoHatLayer);
         ArmorModelSet<LayerDefinition> zombieVillagerArmor = ZombieVillagerModel.createArmorLayerSet(INNER_ARMOR_DEFORMATION, OUTER_ARMOR_DEFORMATION);

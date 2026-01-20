@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.sensing;
 
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -31,7 +32,7 @@ public class FrogAttackablesSensor extends NearestVisibleLivingEntitySensor {
 
     @Override
     public Set<MemoryModuleType<?>> requires() {
-        return Set.of(this.getMemoryToSet(), MemoryModuleType.UNREACHABLE_TONGUE_TARGETS);
+        return Sets.union(super.requires(), Set.of(MemoryModuleType.UNREACHABLE_TONGUE_TARGETS));
     }
 }
 

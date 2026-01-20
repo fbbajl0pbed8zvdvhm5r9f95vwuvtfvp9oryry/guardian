@@ -44,7 +44,7 @@ public class ZombieHorse extends AbstractHorse {
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.ZOMBIE_HORSE
         .getDimensions()
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.ZOMBIE_HORSE.getHeight() - 0.03125F, 0.0F))
-        .scale(0.5F);
+        .scale(0.7F);
 
     public ZombieHorse(final EntityType<? extends ZombieHorse> type, final Level level) {
         super(type, level);
@@ -116,7 +116,7 @@ public class ZombieHorse extends AbstractHorse {
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        return null;
+        return EntityType.ZOMBIE_HORSE.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override

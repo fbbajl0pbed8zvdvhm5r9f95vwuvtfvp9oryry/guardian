@@ -1,16 +1,13 @@
 package net.minecraft.client.model.animal.equine;
 
-import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.BabyModelTransform;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.EquineRenderState;
 import net.minecraft.util.Mth;
@@ -23,7 +20,6 @@ public abstract class AbstractEquineModel<T extends EquineRenderState> extends E
     private static final float DEG_30 = (float) (Math.PI / 6);
     private static final float DEG_15 = (float) (Math.PI / 12);
     protected static final String HEAD_PARTS = "head_parts";
-    protected static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(true, 16.2F, 1.36F, 2.7272F, 2.0F, 20.0F, Set.of("head_parts"));
     protected final ModelPart body;
     protected final ModelPart headParts;
     private final ModelPart rightHindLeg;
@@ -94,32 +90,45 @@ public abstract class AbstractEquineModel<T extends EquineRenderState> extends E
     }
 
     public static MeshDefinition createBabyMesh(final CubeDeformation g) {
-        return BABY_TRANSFORMER.apply(createFullScaleBabyMesh(g));
-    }
-
-    protected static MeshDefinition createFullScaleBabyMesh(final CubeDeformation g) {
-        MeshDefinition mesh = createBodyMesh(g);
+        MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        CubeDeformation babyLegFudge = g.extend(0.0F, 5.5F, 0.0F);
-        root.addOrReplaceChild(
-            "left_hind_leg",
-            CubeListBuilder.create().texOffs(48, 21).mirror().addBox(-3.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, babyLegFudge),
-            PartPose.offset(4.0F, 14.0F, 7.0F)
+        PartDefinition Body = root.addOrReplaceChild(
+            "body", CubeListBuilder.create().texOffs(0, 13).addBox(-4.0F, -3.5F, -7.0F, 8.0F, 7.0F, 14.0F, g), PartPose.offset(0.0F, 12.5F, 0.0F)
+        );
+        Body.addOrReplaceChild(
+            "tail",
+            CubeListBuilder.create().texOffs(24, 34).addBox(-1.5F, -1.5F, -1.0F, 3.0F, 3.0F, 8.0F, g),
+            PartPose.offsetAndRotation(0.0F, -1.0F, 7.0F, -0.7418F, 0.0F, 0.0F)
         );
         root.addOrReplaceChild(
-            "right_hind_leg",
-            CubeListBuilder.create().texOffs(48, 21).addBox(-1.0F, -1.01F, -1.0F, 4.0F, 11.0F, 4.0F, babyLegFudge),
-            PartPose.offset(-4.0F, 14.0F, 7.0F)
+            "left_hind_leg", CubeListBuilder.create().texOffs(12, 46).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(2.4F, 16.0F, 5.4F)
         );
         root.addOrReplaceChild(
-            "left_front_leg",
-            CubeListBuilder.create().texOffs(48, 21).mirror().addBox(-3.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, babyLegFudge),
-            PartPose.offset(4.0F, 14.0F, -10.0F)
+            "right_hind_leg", CubeListBuilder.create().texOffs(0, 46).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(-2.4F, 16.0F, 5.4F)
         );
         root.addOrReplaceChild(
-            "right_front_leg",
-            CubeListBuilder.create().texOffs(48, 21).addBox(-1.0F, -1.01F, -1.9F, 4.0F, 11.0F, 4.0F, babyLegFudge),
-            PartPose.offset(-4.0F, 14.0F, -10.0F)
+            "left_front_leg", CubeListBuilder.create().texOffs(12, 34).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(2.4F, 16.0F, -5.4F)
+        );
+        root.addOrReplaceChild(
+            "right_front_leg", CubeListBuilder.create().texOffs(0, 34).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 9.0F, 3.0F, g), PartPose.offset(-2.4F, 16.0F, -5.4F)
+        );
+        PartDefinition neck = root.addOrReplaceChild(
+            "head_parts",
+            CubeListBuilder.create().texOffs(30, 0).addBox(-2.0F, -6.0F, -2.0F, 4.0F, 8.0F, 4.0F, g),
+            PartPose.offsetAndRotation(0.0F, 10.0F, -6.0F, 0.6109F, 0.0F, 0.0F)
+        );
+        PartDefinition head = neck.addOrReplaceChild(
+            "head", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -3.9484F, -6.705F, 6.0F, 4.0F, 9.0F, g), PartPose.offset(0.0F, -6.0516F, -0.2951F)
+        );
+        head.addOrReplaceChild(
+            "left_ear",
+            CubeListBuilder.create().texOffs(0, 4).addBox(-1.0F, -2.5F, -0.8F, 2.0F, 3.0F, 1.0F, g),
+            PartPose.offsetAndRotation(2.0F, -4.2484F, 1.9451F, 0.0F, 0.0F, 0.2618F)
+        );
+        head.addOrReplaceChild(
+            "right_ear",
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -2.5F, -0.5F, 2.0F, 3.0F, 1.0F, g),
+            PartPose.offsetAndRotation(-2.0F, -4.2484F, 1.645F, 0.0F, 0.0F, -0.2618F)
         );
         return mesh;
     }
@@ -163,7 +172,12 @@ public abstract class AbstractEquineModel<T extends EquineRenderState> extends E
         this.rightHindLeg.xRot = standAngle + legAnim1 * 0.5F * animationSpeed * iStanding;
         this.leftFrontLeg.xRot = rlegRot;
         this.rightFrontLeg.xRot = llegRot;
-        this.tail.xRot = (float) (Math.PI / 6) + animationSpeed * 0.75F;
+        if (state.isBaby) {
+            this.tail.xRot = (float) (-Math.PI / 3) + animationSpeed * 0.75F;
+        } else {
+            this.tail.xRot = (float) (Math.PI / 6) + animationSpeed * 0.75F;
+        }
+
         this.tail.y += animationSpeed * ageScale;
         this.tail.z += animationSpeed * 2.0F * ageScale;
         if (animateTail) {

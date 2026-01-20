@@ -194,8 +194,11 @@ public final class BlockTags {
     public static final TagKey<Block> SUPPORTS_DRY_VEGETATION = create("supports_dry_vegetation");
     public static final TagKey<Block> SUPPORTS_CROPS = create("supports_crops");
     public static final TagKey<Block> SUPPORTS_STEM_CROPS = create("supports_stem_crops");
+    public static final TagKey<Block> SUPPORTS_STEM_FRUIT = create("supports_stem_fruit");
     public static final TagKey<Block> SUPPORTS_PUMPKIN_STEM = create("supports_pumpkin_stem");
     public static final TagKey<Block> SUPPORTS_MELON_STEM = create("supports_melon_stem");
+    public static final TagKey<Block> SUPPORTS_PUMPKIN_STEM_FRUIT = create("supports_pumpkin_stem_fruit");
+    public static final TagKey<Block> SUPPORTS_MELON_STEM_FRUIT = create("supports_melon_stem_fruit");
     public static final TagKey<Block> SUPPORTS_SUGAR_CANE = create("supports_sugar_cane");
     public static final TagKey<Block> SUPPORTS_SUGAR_CANE_ADJACENTLY = create("supports_sugar_cane_adjacently");
     public static final TagKey<Block> SUPPORTS_BAMBOO = create("supports_bamboo");

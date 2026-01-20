@@ -99,7 +99,6 @@ public class ModelLayers {
     public static final ModelLayerLocation DONKEY = register("donkey");
     public static final ModelLayerLocation DONKEY_BABY = register("donkey_baby");
     public static final ModelLayerLocation DONKEY_SADDLE = register("donkey", "saddle");
-    public static final ModelLayerLocation DONKEY_BABY_SADDLE = register("donkey_baby", "saddle");
     public static final ModelLayerLocation DOUBLE_CHEST_LEFT = register("double_chest_left");
     public static final ModelLayerLocation DOUBLE_CHEST_RIGHT = register("double_chest_right");
     public static final ModelLayerLocation DRAGON_SKULL = register("dragon_skull");
@@ -143,8 +142,6 @@ public class ModelLayers {
     public static final ModelLayerLocation HORSE_ARMOR = register("horse_armor");
     public static final ModelLayerLocation HORSE_SADDLE = register("horse", "saddle");
     public static final ModelLayerLocation HORSE_BABY = register("horse_baby");
-    public static final ModelLayerLocation HORSE_BABY_ARMOR = register("horse_armor_baby");
-    public static final ModelLayerLocation HORSE_BABY_SADDLE = register("horse_baby", "saddle");
     public static final ModelLayerLocation HUSK = register("husk");
     public static final ModelLayerLocation HUSK_BABY = register("husk_baby");
     public static final ArmorModelSet<ModelLayerLocation> HUSK_BABY_ARMOR = registerArmorSet("husk_baby");
@@ -168,7 +165,6 @@ public class ModelLayers {
     public static final ModelLayerLocation MULE = register("mule");
     public static final ModelLayerLocation MULE_BABY = register("mule_baby");
     public static final ModelLayerLocation MULE_SADDLE = register("mule", "saddle");
-    public static final ModelLayerLocation MULE_BABY_SADDLE = register("mule_baby", "saddle");
     public static final ModelLayerLocation NAUTILUS = register("nautilus");
     public static final ModelLayerLocation NAUTILUS_BABY = register("nautilus_baby");
     public static final ModelLayerLocation NAUTILUS_SADDLE = register("nautilus", "saddle");
@@ -230,7 +226,6 @@ public class ModelLayers {
     public static final ModelLayerLocation SKELETON_HORSE = register("skeleton_horse");
     public static final ModelLayerLocation SKELETON_HORSE_BABY = register("skeleton_horse_baby");
     public static final ModelLayerLocation SKELETON_HORSE_SADDLE = register("skeleton_horse", "saddle");
-    public static final ModelLayerLocation SKELETON_HORSE_BABY_SADDLE = register("skeleton_horse_baby", "saddle");
     public static final ArmorModelSet<ModelLayerLocation> SKELETON_ARMOR = registerArmorSet("skeleton");
     public static final ModelLayerLocation SKELETON_SKULL = register("skeleton_skull");
     public static final ModelLayerLocation SLIME = register("slime");
@@ -263,7 +258,6 @@ public class ModelLayers {
     public static final ModelLayerLocation TURTLE = register("turtle");
     public static final ModelLayerLocation TURTLE_BABY = register("turtle_baby");
     public static final ModelLayerLocation UNDEAD_HORSE_ARMOR = register("undead_horse_armor");
-    public static final ModelLayerLocation UNDEAD_HORSE_BABY_ARMOR = register("undead_horse_baby_armor");
     public static final ModelLayerLocation VEX = register("vex");
     public static final ModelLayerLocation VILLAGER = register("villager");
     public static final ModelLayerLocation VILLAGER_NO_HAT = register("villager_no_hat");
@@ -298,7 +292,6 @@ public class ModelLayers {
     public static final ModelLayerLocation ZOMBIE_HORSE = register("zombie_horse");
     public static final ModelLayerLocation ZOMBIE_HORSE_BABY = register("zombie_horse_baby");
     public static final ModelLayerLocation ZOMBIE_HORSE_SADDLE = register("zombie_horse", "saddle");
-    public static final ModelLayerLocation ZOMBIE_HORSE_BABY_SADDLE = register("zombie_horse_baby", "saddle");
     public static final ArmorModelSet<ModelLayerLocation> ZOMBIE_ARMOR = registerArmorSet("zombie");
     public static final ModelLayerLocation ZOMBIE_VILLAGER = register("zombie_villager");
     public static final ModelLayerLocation ZOMBIE_VILLAGER_NO_HAT = register("zombie_villager_no_hat");

@@ -375,6 +375,7 @@ public class RenderPipelines {
             .withLocation("pipeline/water_mask")
             .withVertexShader("core/rendertype_water_mask")
             .withFragmentShader("core/rendertype_water_mask")
+            .withBlend(BlendFunction.TRANSLUCENT)
             .withColorWrite(false)
             .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             .build()

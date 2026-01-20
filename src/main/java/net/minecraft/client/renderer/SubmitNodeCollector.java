@@ -21,14 +21,15 @@ public interface SubmitNodeCollector extends OrderedSubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     interface ParticleGroupRenderer {
-        QuadParticleRenderState.@Nullable PreparedBuffers prepare(ParticleFeatureRenderer.ParticleBufferCache buffer);
+        boolean isEmpty();
+
+        QuadParticleRenderState.@Nullable PreparedBuffers prepare(ParticleFeatureRenderer.ParticleBufferCache buffer, boolean translucent);
 
         void render(
             QuadParticleRenderState.PreparedBuffers buffers,
             ParticleFeatureRenderer.ParticleBufferCache bufferCache,
             RenderPass renderPass,
-            TextureManager textureManager,
-            boolean isTranslucent
+            TextureManager textureManager
         );
     }
 }

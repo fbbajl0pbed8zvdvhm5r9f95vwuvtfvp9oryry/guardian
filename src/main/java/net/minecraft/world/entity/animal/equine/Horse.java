@@ -41,7 +41,7 @@ public class Horse extends AbstractHorse {
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.HORSE
         .getDimensions()
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.HORSE.getHeight() + 0.125F, 0.0F))
-        .scale(0.5F);
+        .scale(0.7F);
     private static final int DEFAULT_VARIANT = 0;
 
     public Horse(final EntityType<? extends Horse> type, final Level level) {
@@ -124,33 +124,33 @@ public class Horse extends AbstractHorse {
     protected void playGallopSound(final SoundType soundType) {
         super.playGallopSound(soundType);
         if (this.random.nextInt(10) == 0) {
-            this.playSound(SoundEvents.HORSE_BREATHE, soundType.getVolume() * 0.6F, soundType.getPitch());
+            this.playSound(this.isBaby() ? SoundEvents.HORSE_BREATHE_BABY : SoundEvents.HORSE_BREATHE, soundType.getVolume() * 0.6F, soundType.getPitch());
         }
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.HORSE_AMBIENT;
+        return this.isBaby() ? SoundEvents.HORSE_AMBIENT_BABY : SoundEvents.HORSE_AMBIENT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.HORSE_DEATH;
+        return this.isBaby() ? SoundEvents.HORSE_DEATH_BABY : SoundEvents.HORSE_DEATH;
     }
 
     @Override
     protected SoundEvent getEatingSound() {
-        return SoundEvents.HORSE_EAT;
+        return this.isBaby() ? SoundEvents.HORSE_EAT_BABY : SoundEvents.HORSE_EAT;
     }
 
     @Override
     protected SoundEvent getHurtSound(final DamageSource source) {
-        return SoundEvents.HORSE_HURT;
+        return this.isBaby() ? SoundEvents.HORSE_HURT_BABY : SoundEvents.HORSE_HURT;
     }
 
     @Override
     protected SoundEvent getAngrySound() {
-        return SoundEvents.HORSE_ANGRY;
+        return this.isBaby() ? SoundEvents.HORSE_ANGRY_BABY : SoundEvents.HORSE_ANGRY;
     }
 
     @Override

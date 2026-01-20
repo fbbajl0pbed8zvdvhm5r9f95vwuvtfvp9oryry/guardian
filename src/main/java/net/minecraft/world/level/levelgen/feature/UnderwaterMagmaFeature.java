@@ -42,7 +42,9 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
                 .filter(pos -> random.nextFloat() < config.placementProbabilityPerValidPosition)
                 .filter(pos -> this.isValidPlacement(level, pos))
                 .mapToInt(pos -> {
-                    level.setBlock(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+                    BlockState state = Blocks.MAGMA_BLOCK.defaultBlockState();
+                    level.setBlock(pos, state, 2);
+                    level.neighborShapeChanged(Direction.DOWN, pos.above(), pos, state, 3, 512);
                     return 1;
                 })
                 .sum()

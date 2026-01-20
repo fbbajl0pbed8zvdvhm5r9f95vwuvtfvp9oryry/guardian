@@ -1,9 +1,8 @@
 package net.minecraft.world.entity.monster;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.Dynamic;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,7 +20,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -76,31 +77,23 @@ public class Zoglin extends Monster implements HoglinBase {
 
     @Override
     protected Brain.Provider<Zoglin> brainProvider() {
-        return Brain.provider(SENSOR_TYPES);
+        return Brain.provider(SENSOR_TYPES, getActivities());
     }
 
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        Brain<Zoglin> brain = this.brainProvider().makeBrain(input);
-        initCoreActivity(brain);
-        initIdleActivity(brain);
-        initFightActivity(brain);
-        brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
-        brain.setDefaultActivity(Activity.IDLE);
-        brain.useDefaultActivity();
-        return brain;
+    protected static List<ActivityData<Zoglin>> getActivities() {
+        return List.of(initCoreActivity(), initIdleActivity(), initFightActivity());
     }
 
-    private static void initCoreActivity(final Brain<Zoglin> brain) {
-        brain.addActivity(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink()));
+    private static ActivityData<Zoglin> initCoreActivity() {
+        return ActivityData.create(Activity.CORE, 0, ImmutableList.of(new LookAtTargetSink(45, 90), new MoveToTargetSink()));
     }
 
-    private static void initIdleActivity(final Brain<Zoglin> brain) {
-        brain.addActivity(
+    private static ActivityData<Zoglin> initIdleActivity() {
+        return ActivityData.create(
             Activity.IDLE,
             10,
             ImmutableList.of(
-                StartAttacking.create((level, zoglin) -> zoglin.findNearestValidAttackTarget(level)),
+                StartAttacking.create(Zoglin::findNearestValidAttackTarget),
                 SetEntityLookTargetSometimes.create(8.0F, UniformInt.of(30, 60)),
                 new RunOne<>(
                     ImmutableList.of(
@@ -111,8 +104,8 @@ public class Zoglin extends Monster implements HoglinBase {
         );
     }
 
-    private static void initFightActivity(final Brain<Zoglin> brain) {
-        brain.addActivityAndRemoveMemoryWhenStopped(
+    private static ActivityData<Zoglin> initFightActivity() {
+        return ActivityData.create(
             Activity.FIGHT,
             10,
             ImmutableList.of(
@@ -125,15 +118,11 @@ public class Zoglin extends Monster implements HoglinBase {
         );
     }
 
-    private Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level) {
-        return this.getBrain()
+    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final Mob mob) {
+        return mob.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .orElse(NearestVisibleLivingEntities.empty())
-            .findClosest(target -> this.isTargetable(level, target));
-    }
-
-    private boolean isTargetable(final ServerLevel level, final LivingEntity livingEntity) {
-        return !livingEntity.is(EntityType.ZOGLIN) && !livingEntity.is(EntityType.CREEPER) && Sensor.isEntityAttackable(level, this, livingEntity);
+            .findClosest(target -> !target.is(EntityType.ZOGLIN) && !target.is(EntityType.CREEPER) && Sensor.isEntityAttackable(level, mob, target));
     }
 
     @Override

@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class NameTagFeatureRenderer {
-    public void render(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final Font font) {
+    public void renderTranslucent(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final Font font) {
         NameTagFeatureRenderer.Storage storage = nodeCollection.getNameTagSubmits();
         storage.nameTagSubmitsSeethrough.sort(Comparator.comparing(SubmitNodeStorage.NameTagSubmit::distanceToCameraSq).reversed());
 

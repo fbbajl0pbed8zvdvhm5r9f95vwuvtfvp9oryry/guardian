@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.animal.camel;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.serialization.Dynamic;
+import com.google.common.collect.ImmutableList;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -41,6 +41,8 @@ import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.sensing.Sensor;
+import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
@@ -70,6 +72,9 @@ public class Camel extends AbstractHorse {
     private static final int IDLE_MINIMAL_DURATION_TICKS = 80;
     private static final float SITTING_HEIGHT_DIFFERENCE = 1.43F;
     private static final long DEFAULT_LAST_POSE_CHANGE_TICK = 0L;
+    private static final ImmutableList<SensorType<? extends Sensor<? super Camel>>> SENSOR_TYPES = ImmutableList.of(
+        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FOOD_TEMPTATIONS, SensorType.NEAREST_ADULT
+    );
     public static final EntityDataAccessor<Boolean> DASH = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Long> LAST_POSE_CHANGE_TICK = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.LONG);
     public final AnimationState sitAnimationState = new AnimationState();
@@ -140,16 +145,11 @@ public class Camel extends AbstractHorse {
 
     @Override
     protected Brain.Provider<Camel> brainProvider() {
-        return CamelAi.brainProvider();
+        return Brain.provider(SENSOR_TYPES, CamelAi.getActivities());
     }
 
     @Override
     protected void registerGoals() {
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return CamelAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override

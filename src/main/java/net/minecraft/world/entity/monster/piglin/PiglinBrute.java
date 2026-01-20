@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster.piglin;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -69,12 +68,7 @@ public class PiglinBrute extends AbstractPiglin {
 
     @Override
     protected Brain.Provider<PiglinBrute> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return PiglinBruteAi.makeBrain(this, this.brainProvider().makeBrain(input));
+        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, PiglinBruteAi.getActivities(this));
     }
 
     @Override

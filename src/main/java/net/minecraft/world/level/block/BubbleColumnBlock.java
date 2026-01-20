@@ -113,8 +113,10 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
             return belowState;
         } else if (belowState.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP)) {
             return bubbleColumn.defaultBlockState().setValue(DRAG_DOWN, false);
+        } else if (belowState.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN)) {
+            return bubbleColumn.defaultBlockState().setValue(DRAG_DOWN, true);
         } else {
-            return belowState.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN) ? bubbleColumn.defaultBlockState().setValue(DRAG_DOWN, true) : occupyState;
+            return occupyState.is(bubbleColumn) ? Blocks.WATER.defaultBlockState() : occupyState;
         }
     }
 
