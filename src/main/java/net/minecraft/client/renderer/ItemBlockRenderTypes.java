@@ -75,6 +75,7 @@ public class ItemBlockRenderTypes {
         map.put(Blocks.SEAGRASS, cutout);
         map.put(Blocks.TALL_SEAGRASS, cutout);
         map.put(Blocks.DANDELION, cutout);
+        map.put(Blocks.GOLDEN_DANDELION, cutout);
         map.put(Blocks.OPEN_EYEBLOSSOM, cutout);
         map.put(Blocks.CLOSED_EYEBLOSSOM, cutout);
         map.put(Blocks.POPPY, cutout);
@@ -157,6 +158,7 @@ public class ItemBlockRenderTypes {
         map.put(Blocks.POTTED_MANGROVE_PROPAGULE, cutout);
         map.put(Blocks.POTTED_FERN, cutout);
         map.put(Blocks.POTTED_DANDELION, cutout);
+        map.put(Blocks.POTTED_GOLDEN_DANDELION, cutout);
         map.put(Blocks.POTTED_POPPY, cutout);
         map.put(Blocks.POTTED_OPEN_EYEBLOSSOM, cutout);
         map.put(Blocks.POTTED_CLOSED_EYEBLOSSOM, cutout);

@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.monster.piglin;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -19,7 +19,6 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
@@ -34,10 +33,17 @@ public class PiglinBrute extends AbstractPiglin {
     private static final float MOVEMENT_SPEED_WHEN_FIGHTING = 0.35F;
     private static final int ATTACK_DAMAGE = 7;
     private static final double TARGETING_RANGE = 12.0;
-    protected static final ImmutableList<SensorType<? extends Sensor<? super PiglinBrute>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_BRUTE_SPECIFIC_SENSOR
+    public static final Brain.Provider<PiglinBrute> BRAIN_PROVIDER = Brain.provider(
+        List.of(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS),
+        List.of(
+            SensorType.NEAREST_LIVING_ENTITIES,
+            SensorType.NEAREST_PLAYERS,
+            SensorType.NEAREST_ITEMS,
+            SensorType.HURT_BY,
+            SensorType.PIGLIN_BRUTE_SPECIFIC_SENSOR
+        ),
+        PiglinBruteAi::getActivities
     );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS);
 
     public PiglinBrute(final EntityType<? extends PiglinBrute> type, final Level level) {
         super(type, level);
@@ -67,13 +73,13 @@ public class PiglinBrute extends AbstractPiglin {
     }
 
     @Override
-    protected Brain.Provider<PiglinBrute> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, PiglinBruteAi.getActivities(this));
+    protected Brain<PiglinBrute> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
     public Brain<PiglinBrute> getBrain() {
-        return (Brain<PiglinBrute>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

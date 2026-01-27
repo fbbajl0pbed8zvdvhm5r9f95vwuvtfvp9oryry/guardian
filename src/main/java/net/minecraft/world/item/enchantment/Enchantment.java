@@ -41,6 +41,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.effects.DamageImmunity;
 import net.minecraft.world.item.enchantment.effects.EnchantmentAttributeEffect;
@@ -415,7 +416,7 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         final DataComponentType<List<ConditionalEffect<EnchantmentValueEffect>>> effectType,
         final ServerLevel serverLevel,
         final int enchantmentLevel,
-        final ItemStack itemStack,
+        final ItemInstance itemStack,
         final MutableFloat value
     ) {
         applyEffects(
@@ -471,7 +472,7 @@ public record Enchantment(Component description, Enchantment.EnchantmentDefiniti
         return new LootContext.Builder(params).create(Optional.empty());
     }
 
-    private static LootContext itemContext(final ServerLevel serverLevel, final int enchantmentLevel, final ItemStack itemStack) {
+    private static LootContext itemContext(final ServerLevel serverLevel, final int enchantmentLevel, final ItemInstance itemStack) {
         LootParams params = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.TOOL, itemStack)
             .withParameter(LootContextParams.ENCHANTMENT_LEVEL, enchantmentLevel)

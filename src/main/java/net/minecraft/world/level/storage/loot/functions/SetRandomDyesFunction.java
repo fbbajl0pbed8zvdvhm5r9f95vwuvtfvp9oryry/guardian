@@ -4,11 +4,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -34,20 +32,16 @@ public class SetRandomDyesFunction extends LootItemConditionalFunction {
 
     @Override
     public ItemStack run(final ItemStack itemStack, final LootContext context) {
-        if (!itemStack.is(ItemTags.DYEABLE)) {
-            return itemStack;
-        }
-
         RandomSource random = context.getRandom();
         int rolls = this.numberOfDyes.getInt(context);
         if (rolls <= 0) {
             return itemStack;
         }
 
-        List<DyeItem> dyes = new ArrayList<>(rolls);
+        List<DyeColor> dyes = new ArrayList<>(rolls);
 
         for (int i = 0; i < rolls; i++) {
-            dyes.add(DyeItem.byColor(Util.getRandom(DyeColor.VALUES, random)));
+            dyes.add(Util.getRandom(DyeColor.VALUES, random));
         }
 
         return DyedItemColor.applyDyes(itemStack, dyes);

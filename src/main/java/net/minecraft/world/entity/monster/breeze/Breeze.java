@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.monster.breeze;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Dynamic;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -27,7 +25,6 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -49,8 +46,9 @@ public class Breeze extends Monster {
     private static final float FALL_DISTANCE_SOUND_TRIGGER_THRESHOLD = 3.0F;
     private static final int WHIRL_SOUND_FREQUENCY_MIN = 1;
     private static final int WHIRL_SOUND_FREQUENCY_MAX = 80;
-    private static final List<SensorType<? extends Sensor<? super Breeze>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.BREEZE_ATTACK_ENTITY_SENSOR
+    private static final Brain.Provider<Breeze> BRAIN_PROVIDER = Brain.provider(
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.NEAREST_PLAYERS, SensorType.BREEZE_ATTACK_ENTITY_SENSOR),
+        BreezeAi::getActivities
     );
     public final AnimationState idle = new AnimationState();
     public final AnimationState slide = new AnimationState();
@@ -82,17 +80,12 @@ public class Breeze extends Monster {
 
     @Override
     public Brain<Breeze> getBrain() {
-        return (Brain<Breeze>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override
-    protected Brain.Provider<Breeze> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, BreezeAi.getActivities(this));
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        Brain<?> brain = super.makeBrain(input);
+    protected Brain<Breeze> makeBrain(final Brain.Packed input) {
+        Brain<Breeze> brain = BRAIN_PROVIDER.makeBrain(this, input);
         brain.setDefaultActivity(Activity.FIGHT);
         brain.useDefaultActivity();
         return brain;

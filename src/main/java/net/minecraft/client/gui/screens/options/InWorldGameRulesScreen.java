@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.AbstractGameRulesScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,17 +24,19 @@ import net.minecraft.world.level.gamerules.GameRules;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class InWorldGameRulesScreen extends AbstractGameRulesScreen {
+public class InWorldGameRulesScreen extends AbstractGameRulesScreen implements HasGamemasterPermissionReaction {
     private static final Component PENDING_TEXT = Component.translatable("editGamerule.inGame.downloadingGamerules");
     private final Map<GameRule<?>, Object> initialValues = new HashMap<>();
     private final List<GameRule<?>> serverProvidedRules = new ArrayList<>();
     private final ClientPacketListener connection;
+    private final Screen lastScreen;
     private @Nullable LoadingDotsWidget loadingDotsWidget;
     private boolean receivedServerValues = false;
 
-    public InWorldGameRulesScreen(final ClientPacketListener connection, final Consumer<Optional<GameRules>> exitCallback) {
+    public InWorldGameRulesScreen(final ClientPacketListener connection, final Consumer<Optional<GameRules>> exitCallback, final Screen lastScreen) {
         super(new GameRules(connection.enabledFeatures()), exitCallback);
         this.connection = connection;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -122,6 +125,16 @@ public class InWorldGameRulesScreen extends AbstractGameRulesScreen {
             this.initialValues.put(rule, value);
             this.gameRules.set(rule, (T)value, null);
         });
+    }
+
+    @Override
+    public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
+        if (!hasGamemasterPermission) {
+            this.minecraft.setScreen(this.lastScreen);
+            if (this.minecraft.screen instanceof HasGamemasterPermissionReaction screen) {
+                screen.onGamemasterPermissionChanged(hasGamemasterPermission);
+            }
+        }
     }
 }
 

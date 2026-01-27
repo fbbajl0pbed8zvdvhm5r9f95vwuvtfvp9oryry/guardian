@@ -1,12 +1,10 @@
 package net.minecraft.world.entity.npc.villager;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -66,7 +64,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.sensing.GolemSensor;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -126,16 +123,49 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     private int numberOfRestocksToday = 0;
     private long lastRestockCheckDay;
     private boolean assignProfessionWhenSpawned = false;
-    private static final ImmutableList<SensorType<? extends Sensor<? super Villager>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES,
-        SensorType.NEAREST_PLAYERS,
-        SensorType.NEAREST_ITEMS,
-        SensorType.NEAREST_BED,
-        SensorType.HURT_BY,
-        SensorType.VILLAGER_HOSTILES,
-        SensorType.VILLAGER_BABIES,
-        SensorType.SECONDARY_POIS,
-        SensorType.GOLEM_DETECTED
+    private static final Brain.Provider<Villager> BRAIN_PROVIDER = Brain.provider(
+        List.of(
+            SensorType.NEAREST_LIVING_ENTITIES,
+            SensorType.NEAREST_PLAYERS,
+            SensorType.NEAREST_ITEMS,
+            SensorType.NEAREST_BED,
+            SensorType.HURT_BY,
+            SensorType.VILLAGER_HOSTILES,
+            SensorType.VILLAGER_BABIES,
+            SensorType.SECONDARY_POIS,
+            SensorType.GOLEM_DETECTED
+        ),
+        body -> {
+            Holder<VillagerProfession> profession = body.getVillagerData().profession();
+            List<ActivityData<Villager>> activities = new ArrayList<>();
+            if (body.isBaby()) {
+                activities.add(ActivityData.create(Activity.PLAY, VillagerGoalPackages.getPlayPackage(0.5F)));
+            } else {
+                activities.add(
+                    ActivityData.create(
+                        Activity.WORK,
+                        VillagerGoalPackages.getWorkPackage(profession, 0.5F),
+                        ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT))
+                    )
+                );
+            }
+
+            activities.add(ActivityData.create(Activity.CORE, VillagerGoalPackages.getCorePackage(profession, 0.5F)));
+            activities.add(
+                ActivityData.create(
+                    Activity.MEET,
+                    VillagerGoalPackages.getMeetPackage(0.5F),
+                    ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT))
+                )
+            );
+            activities.add(ActivityData.create(Activity.REST, VillagerGoalPackages.getRestPackage(0.5F)));
+            activities.add(ActivityData.create(Activity.IDLE, VillagerGoalPackages.getIdlePackage(0.5F)));
+            activities.add(ActivityData.create(Activity.PANIC, VillagerGoalPackages.getPanicPackage(0.5F)));
+            activities.add(ActivityData.create(Activity.PRE_RAID, VillagerGoalPackages.getPreRaidPackage(0.5F)));
+            activities.add(ActivityData.create(Activity.RAID, VillagerGoalPackages.getRaidPackage(0.5F)));
+            activities.add(ActivityData.create(Activity.HIDE, VillagerGoalPackages.getHidePackage(0.5F)));
+            return activities;
+        }
     );
     public static final Map<MemoryModuleType<GlobalPos>, BiPredicate<Villager, Holder<PoiType>>> POI_MEMORIES = ImmutableMap.of(
         MemoryModuleType.HOME,
@@ -167,45 +197,12 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
 
     @Override
     public Brain<Villager> getBrain() {
-        return (Brain<Villager>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override
-    protected Brain.Provider<Villager> brainProvider() {
-        Holder<VillagerProfession> profession = this.getVillagerData().profession();
-        List<ActivityData<Villager>> activities = new ArrayList<>();
-        if (this.isBaby()) {
-            activities.add(ActivityData.create(Activity.PLAY, VillagerGoalPackages.getPlayPackage(0.5F)));
-        } else {
-            activities.add(
-                ActivityData.create(
-                    Activity.WORK,
-                    VillagerGoalPackages.getWorkPackage(profession, 0.5F),
-                    ImmutableSet.of(Pair.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT))
-                )
-            );
-        }
-
-        activities.add(ActivityData.create(Activity.CORE, VillagerGoalPackages.getCorePackage(profession, 0.5F)));
-        activities.add(
-            ActivityData.create(
-                Activity.MEET,
-                VillagerGoalPackages.getMeetPackage(profession, 0.5F),
-                ImmutableSet.of(Pair.of(MemoryModuleType.MEETING_POINT, MemoryStatus.VALUE_PRESENT))
-            )
-        );
-        activities.add(ActivityData.create(Activity.REST, VillagerGoalPackages.getRestPackage(profession, 0.5F)));
-        activities.add(ActivityData.create(Activity.IDLE, VillagerGoalPackages.getIdlePackage(profession, 0.5F)));
-        activities.add(ActivityData.create(Activity.PANIC, VillagerGoalPackages.getPanicPackage(profession, 0.5F)));
-        activities.add(ActivityData.create(Activity.PRE_RAID, VillagerGoalPackages.getPreRaidPackage(profession, 0.5F)));
-        activities.add(ActivityData.create(Activity.RAID, VillagerGoalPackages.getRaidPackage(profession, 0.5F)));
-        activities.add(ActivityData.create(Activity.HIDE, VillagerGoalPackages.getHidePackage(profession, 0.5F)));
-        return Brain.provider(SENSOR_TYPES, activities);
-    }
-
-    @Override
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        Brain<Villager> brain = this.brainProvider().makeBrain(input);
+    protected Brain<Villager> makeBrain(final Brain.Packed packedBrain) {
+        Brain<Villager> brain = BRAIN_PROVIDER.makeBrain(this, packedBrain);
         this.registerBrainGoals(brain);
         return brain;
     }
@@ -213,8 +210,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     public void refreshBrain(final ServerLevel level) {
         Brain<Villager> oldBrain = this.getBrain();
         oldBrain.stopAll(level, this);
-        this.brain = this.brainProvider().makeBrain();
-        this.brain.copyMemoryValuesFrom(oldBrain);
+        this.brain = BRAIN_PROVIDER.makeBrain(this, oldBrain.pack());
         this.registerBrainGoals(this.getBrain());
     }
 

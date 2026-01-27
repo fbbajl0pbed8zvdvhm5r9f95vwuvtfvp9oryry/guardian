@@ -37,7 +37,7 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
             this.materials,
             poseStack,
             submitNodeStorage,
-            0,
+            15728880,
             OverlayTexture.NO_OVERLAY,
             renderState.flag(),
             0.0F,

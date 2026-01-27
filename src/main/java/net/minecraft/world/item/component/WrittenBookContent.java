@@ -40,7 +40,6 @@ public record WrittenBookContent(Filterable<String> title, String author, int ge
     public static final int TITLE_LENGTH = 16;
     public static final int TITLE_MAX_LENGTH = 32;
     public static final int MAX_GENERATION = 3;
-    public static final int MAX_CRAFTABLE_GENERATION = 2;
     public static final Codec<Component> CONTENT_CODEC = ComponentSerialization.flatRestrictedCodec(32767);
     public static final Codec<List<Filterable<Component>>> PAGES_CODEC = pagesCodec(CONTENT_CODEC);
     public static final Codec<WrittenBookContent> CODEC = RecordCodecBuilder.create(
@@ -87,8 +86,8 @@ public record WrittenBookContent(Filterable<String> title, String author, int ge
         return pageCodec(contentCodec).listOf();
     }
 
-    public @Nullable WrittenBookContent tryCraftCopy() {
-        return this.generation >= 2 ? null : new WrittenBookContent(this.title, this.author, this.generation + 1, this.pages, this.resolved);
+    public WrittenBookContent craftCopy() {
+        return new WrittenBookContent(this.title, this.author, this.generation + 1, this.pages, this.resolved);
     }
 
     public static boolean resolveForItem(final ItemStack itemStack, final CommandSourceStack source, final @Nullable Player player) {

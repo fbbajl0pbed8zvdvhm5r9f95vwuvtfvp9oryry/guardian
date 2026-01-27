@@ -22,6 +22,7 @@ import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.client.gui.screens.inventory.StructureBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.TestBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen;
+import net.minecraft.client.gui.screens.options.HasGamemasterPermissionReaction;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.resources.sounds.AmbientSoundHandler;
@@ -53,6 +54,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionSet;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -417,8 +419,13 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.permissions;
     }
 
-    public void setPermissions(final PermissionSet permissions) {
-        this.permissions = permissions;
+    public void setPermissions(final PermissionSet newPermissions) {
+        boolean previousGamemasterPermission = this.permissions.hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        boolean newGamemasterPermission = newPermissions.hasPermission(Permissions.COMMANDS_GAMEMASTER);
+        this.permissions = newPermissions;
+        if (previousGamemasterPermission != newGamemasterPermission && this.minecraft.screen instanceof HasGamemasterPermissionReaction screen) {
+            screen.onGamemasterPermissionChanged(newGamemasterPermission);
+        }
     }
 
     @Override

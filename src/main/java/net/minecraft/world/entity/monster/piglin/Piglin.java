@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster.piglin;
 
-import com.google.common.collect.ImmutableList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -37,7 +36,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
@@ -82,16 +80,17 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final int INVENTORY_SIZE = 8;
     private final SimpleContainer inventory = new SimpleContainer(8);
     private boolean cannotHunt = false;
-    protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR
-    );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.UNIVERSAL_ANGER,
-        MemoryModuleType.ATE_RECENTLY,
-        MemoryModuleType.SPEAR_FLEEING_TIME,
-        MemoryModuleType.SPEAR_FLEEING_POSITION,
-        MemoryModuleType.SPEAR_CHARGE_POSITION,
-        MemoryModuleType.SPEAR_ENGAGE_TIME
+    private static final Brain.Provider<Piglin> BRAIN_PROVIDER = Brain.provider(
+        List.of(
+            MemoryModuleType.UNIVERSAL_ANGER,
+            MemoryModuleType.ATE_RECENTLY,
+            MemoryModuleType.SPEAR_FLEEING_TIME,
+            MemoryModuleType.SPEAR_FLEEING_POSITION,
+            MemoryModuleType.SPEAR_CHARGE_POSITION,
+            MemoryModuleType.SPEAR_ENGAGE_TIME
+        ),
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR),
+        PiglinAi::getActivities
     );
 
     public Piglin(final EntityType<? extends AbstractPiglin> type, final Level level) {
@@ -208,13 +207,13 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected Brain.Provider<Piglin> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, PiglinAi.getActivities(this));
+    protected Brain<Piglin> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
     public Brain<Piglin> getBrain() {
-        return (Brain<Piglin>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

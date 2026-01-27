@@ -26,7 +26,6 @@ import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -145,7 +144,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                         buttonSprite = PATTERN_SELECTED_SPRITE;
                     } else if (isHighlighted) {
                         buttonSprite = PATTERN_HIGHLIGHTED_SPRITE;
-                        DyeColor patternColor = ((DyeItem)this.dyeStack.getItem()).getDyeColor();
+                        DyeColor patternColor = this.dyeStack.getOrDefault(DataComponents.DYE, DyeColor.WHITE);
                         graphics.setTooltipForNextFrame(Component.translatable(pattern.value().translationKey() + "." + patternColor.getName()), xm, ym);
                         graphics.requestCursor(CursorTypes.POINTING_HAND);
                     } else {

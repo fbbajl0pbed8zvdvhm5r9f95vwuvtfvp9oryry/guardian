@@ -72,8 +72,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -447,14 +445,13 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     @Override
     public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        Item item = itemStack.getItem();
         if (this.isTame()) {
             if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
                 this.feed(player, hand, itemStack, 2.0F, 2.0F);
                 return InteractionResult.SUCCESS;
             }
 
-            if (!(item instanceof DyeItem dyeItem && this.isOwnedBy(player))) {
+            if (!itemStack.is(ItemTags.WOLF_COLLAR_DYES) || !this.isOwnedBy(player)) {
                 if (this.isEquippableInSlot(itemStack, EquipmentSlot.BODY) && !this.isWearingBodyArmor() && this.isOwnedBy(player) && !this.isBaby()) {
                     this.setBodyArmorItem(itemStack.copyWithCount(1));
                     itemStack.consume(1, player);
@@ -486,8 +483,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
                 return interactionResult;
             }
 
-            DyeColor color = dyeItem.getDyeColor();
-            if (color != this.getCollarColor()) {
+            DyeColor color = itemStack.get(DataComponents.DYE);
+            if (color != null && color != this.getCollarColor()) {
                 this.setCollarColor(color);
                 itemStack.consume(1, player);
                 return InteractionResult.SUCCESS;

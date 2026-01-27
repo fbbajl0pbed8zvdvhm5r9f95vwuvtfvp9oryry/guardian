@@ -290,6 +290,7 @@ public class Items {
     public static final Item RED_WOOL = registerBlock(Blocks.RED_WOOL);
     public static final Item BLACK_WOOL = registerBlock(Blocks.BLACK_WOOL);
     public static final Item DANDELION = registerBlock(Blocks.DANDELION);
+    public static final Item GOLDEN_DANDELION = registerBlock(Blocks.GOLDEN_DANDELION);
     public static final Item OPEN_EYEBLOSSOM = registerBlock(Blocks.OPEN_EYEBLOSSOM);
     public static final Item CLOSED_EYEBLOSSOM = registerBlock(Blocks.CLOSED_EYEBLOSSOM);
     public static final Item POPPY = registerBlock(Blocks.POPPY);
@@ -1456,22 +1457,26 @@ public class Items {
     public static final Item INK_SAC = registerItem("ink_sac", InkSacItem::new);
     public static final Item GLOW_INK_SAC = registerItem("glow_ink_sac", GlowInkSacItem::new);
     public static final Item COCOA_BEANS = registerItem("cocoa_beans", createBlockItemWithCustomItemName(Blocks.COCOA));
-    public static final Item WHITE_DYE = registerItem("white_dye", p -> new DyeItem(DyeColor.WHITE, p));
-    public static final Item ORANGE_DYE = registerItem("orange_dye", p -> new DyeItem(DyeColor.ORANGE, p));
-    public static final Item MAGENTA_DYE = registerItem("magenta_dye", p -> new DyeItem(DyeColor.MAGENTA, p));
-    public static final Item LIGHT_BLUE_DYE = registerItem("light_blue_dye", p -> new DyeItem(DyeColor.LIGHT_BLUE, p));
-    public static final Item YELLOW_DYE = registerItem("yellow_dye", p -> new DyeItem(DyeColor.YELLOW, p));
-    public static final Item LIME_DYE = registerItem("lime_dye", p -> new DyeItem(DyeColor.LIME, p));
-    public static final Item PINK_DYE = registerItem("pink_dye", p -> new DyeItem(DyeColor.PINK, p));
-    public static final Item GRAY_DYE = registerItem("gray_dye", p -> new DyeItem(DyeColor.GRAY, p));
-    public static final Item LIGHT_GRAY_DYE = registerItem("light_gray_dye", p -> new DyeItem(DyeColor.LIGHT_GRAY, p));
-    public static final Item CYAN_DYE = registerItem("cyan_dye", p -> new DyeItem(DyeColor.CYAN, p));
-    public static final Item PURPLE_DYE = registerItem("purple_dye", p -> new DyeItem(DyeColor.PURPLE, p));
-    public static final Item BLUE_DYE = registerItem("blue_dye", p -> new DyeItem(DyeColor.BLUE, p));
-    public static final Item BROWN_DYE = registerItem("brown_dye", p -> new DyeItem(DyeColor.BROWN, p));
-    public static final Item GREEN_DYE = registerItem("green_dye", p -> new DyeItem(DyeColor.GREEN, p));
-    public static final Item RED_DYE = registerItem("red_dye", p -> new DyeItem(DyeColor.RED, p));
-    public static final Item BLACK_DYE = registerItem("black_dye", p -> new DyeItem(DyeColor.BLACK, p));
+    public static final Item WHITE_DYE = registerItem("white_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.WHITE));
+    public static final Item ORANGE_DYE = registerItem("orange_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.ORANGE));
+    public static final Item MAGENTA_DYE = registerItem("magenta_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.MAGENTA));
+    public static final Item LIGHT_BLUE_DYE = registerItem(
+        "light_blue_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.LIGHT_BLUE)
+    );
+    public static final Item YELLOW_DYE = registerItem("yellow_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.YELLOW));
+    public static final Item LIME_DYE = registerItem("lime_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.LIME));
+    public static final Item PINK_DYE = registerItem("pink_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.PINK));
+    public static final Item GRAY_DYE = registerItem("gray_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.GRAY));
+    public static final Item LIGHT_GRAY_DYE = registerItem(
+        "light_gray_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.LIGHT_GRAY)
+    );
+    public static final Item CYAN_DYE = registerItem("cyan_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.CYAN));
+    public static final Item PURPLE_DYE = registerItem("purple_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.PURPLE));
+    public static final Item BLUE_DYE = registerItem("blue_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.BLUE));
+    public static final Item BROWN_DYE = registerItem("brown_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.BROWN));
+    public static final Item GREEN_DYE = registerItem("green_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.GREEN));
+    public static final Item RED_DYE = registerItem("red_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.RED));
+    public static final Item BLACK_DYE = registerItem("black_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.BLACK));
     public static final Item BONE_MEAL = registerItem("bone_meal", BoneMealItem::new);
     public static final Item BONE = registerItem("bone");
     public static final Item SUGAR = registerItem("sugar");

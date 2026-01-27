@@ -433,7 +433,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
             heal = 1.0F;
             ageUp = 30;
             temper = 3;
-        } else if (itemStack.is(Blocks.HAY_BLOCK.asItem())) {
+        } else if (itemStack.is(Items.HAY_BLOCK)) {
             heal = 20.0F;
             ageUp = 180;
         } else if (itemStack.is(Items.APPLE)) {
@@ -471,7 +471,7 @@ public abstract class AbstractHorse extends Animal implements PlayerRideableJump
             itemUsed = true;
         }
 
-        if (this.isBaby() && ageUp > 0) {
+        if (this.isBaby() && ageUp > 0 && !this.isAgeLocked()) {
             this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
             if (!this.level().isClientSide()) {
                 this.ageUp(ageUp);

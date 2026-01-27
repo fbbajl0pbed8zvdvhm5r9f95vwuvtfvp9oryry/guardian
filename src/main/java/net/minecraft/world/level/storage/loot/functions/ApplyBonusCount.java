@@ -15,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -60,7 +61,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
 
     @Override
     public ItemStack run(final ItemStack itemStack, final LootContext context) {
-        ItemStack tool = context.getOptionalParameter(LootContextParams.TOOL);
+        ItemInstance tool = context.getOptionalParameter(LootContextParams.TOOL);
         if (tool != null) {
             int level = EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, tool);
             int newCount = this.formula.calculateNewCount(context.getRandom(), itemStack.getCount(), level);

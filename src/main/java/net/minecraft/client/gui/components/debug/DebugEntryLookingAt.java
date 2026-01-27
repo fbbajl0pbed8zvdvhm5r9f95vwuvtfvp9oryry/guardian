@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class DebugEntryLookingAt implements DebugScreenEntry {
+    private static final int RANGE = 20;
     private static final Identifier BLOCK_GROUP = Identifier.withDefaultNamespace("looking_at_block");
     private static final Identifier FLUID_GROUP = Identifier.withDefaultNamespace("looking_at_fluid");
 
@@ -40,7 +41,7 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
         Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
         Level clientOrServerLevel = SharedConstants.DEBUG_SHOW_SERVER_DEBUG_VALUES ? serverOrClientLevel : Minecraft.getInstance().level;
         if (cameraEntity != null && clientOrServerLevel != null) {
-            HitResult block = cameraEntity.pick(20.0, 0.0F, false);
+            HitResult block = this.getHitResult(cameraEntity);
             List<String> result = new ArrayList<>();
             if (block.getType() == HitResult.Type.BLOCK) {
                 BlockPos pos = ((BlockHitResult)block).getBlockPos();
@@ -50,6 +51,8 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
             displayer.addToGroup(this.group(), result);
         }
     }
+
+    public abstract HitResult getHitResult(final Entity cameraEntity);
 
     public abstract void extractInfo(List<String> result, Level level, BlockPos pos);
 
@@ -65,6 +68,11 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
             super("Targeted Block");
         }
 
+        @Override
+        public HitResult getHitResult(final Entity cameraEntity) {
+            return cameraEntity.pick(20.0, 0.0F, false);
+        }
+
         public BlockState getInstance(final Level level, final BlockPos pos) {
             return level.getBlockState(pos);
         }
@@ -77,6 +85,11 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
 
     @Environment(EnvType.CLIENT)
     public static class BlockTagInfo extends DebugEntryLookingAt.DebugEntryLookingAtTags<BlockState> {
+        @Override
+        public HitResult getHitResult(final Entity cameraEntity) {
+            return cameraEntity.pick(20.0, 0.0F, false);
+        }
+
         public BlockState getInstance(final Level level, final BlockPos pos) {
             return level.getBlockState(pos);
         }
@@ -143,6 +156,11 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
             super("Targeted Fluid");
         }
 
+        @Override
+        public HitResult getHitResult(final Entity cameraEntity) {
+            return cameraEntity.pick(20.0, 0.0F, true);
+        }
+
         public FluidState getInstance(final Level level, final BlockPos pos) {
             return level.getFluidState(pos);
         }
@@ -155,6 +173,11 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
 
     @Environment(EnvType.CLIENT)
     public static class FluidTagInfo extends DebugEntryLookingAt.DebugEntryLookingAtTags<FluidState> {
+        @Override
+        public HitResult getHitResult(final Entity cameraEntity) {
+            return cameraEntity.pick(20.0, 0.0F, true);
+        }
+
         public FluidState getInstance(final Level level, final BlockPos pos) {
             return level.getFluidState(pos);
         }

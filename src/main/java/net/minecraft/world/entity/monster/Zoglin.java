@@ -66,8 +66,8 @@ public class Zoglin extends Monster implements HoglinBase {
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.4F;
     private static final boolean DEFAULT_BABY = false;
     private int attackAnimationRemainingTicks;
-    protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Zoglin>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS
+    private static final Brain.Provider<Zoglin> BRAIN_PROVIDER = Brain.provider(
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS), var0 -> getActivities()
     );
 
     public Zoglin(final EntityType<? extends Zoglin> type, final Level level) {
@@ -76,8 +76,8 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected Brain.Provider<Zoglin> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, getActivities());
+    protected Brain<Zoglin> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     protected static List<ActivityData<Zoglin>> getActivities() {
@@ -208,7 +208,7 @@ public class Zoglin extends Monster implements HoglinBase {
 
     @Override
     public Brain<Zoglin> getBrain() {
-        return (Brain<Zoglin>)super.getBrain();
+        return super.getBrain();
     }
 
     protected void updateActivity() {

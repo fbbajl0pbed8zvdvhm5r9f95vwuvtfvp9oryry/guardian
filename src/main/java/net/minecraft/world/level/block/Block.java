@@ -45,6 +45,7 @@ import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -267,7 +268,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         final ResourceKey<LootTable> key,
         final BlockState interactedBlockState,
         final @Nullable BlockEntity interactedBlockEntity,
-        final @Nullable ItemStack tool,
+        final @Nullable ItemInstance tool,
         final @Nullable Entity interactingEntity,
         final BiConsumer<ServerLevel, ItemStack> consumer
     ) {
@@ -375,7 +376,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         final BlockPos pos,
         final @Nullable BlockEntity blockEntity,
         final @Nullable Entity breaker,
-        final ItemStack tool
+        final ItemInstance tool
     ) {
         LootParams.Builder params = new LootParams.Builder(level)
             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))

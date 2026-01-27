@@ -1,13 +1,7 @@
 package net.minecraft.data.recipes;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRequirements;
-import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -23,7 +17,7 @@ public class SmithingTransformRecipeBuilder {
     private final Ingredient addition;
     private final RecipeCategory category;
     private final ItemStackTemplate result;
-    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+    private final RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
 
     public SmithingTransformRecipeBuilder(
         final Ingredient template, final Ingredient base, final Ingredient addition, final RecipeCategory category, final ItemStackTemplate result
@@ -42,7 +36,7 @@ public class SmithingTransformRecipeBuilder {
     }
 
     public SmithingTransformRecipeBuilder unlocks(final String name, final Criterion<?> criterion) {
-        this.criteria.put(name, criterion);
+        this.advancementBuilder.unlockedBy(name, criterion);
         return this;
     }
 
@@ -51,20 +45,10 @@ public class SmithingTransformRecipeBuilder {
     }
 
     public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
-        this.ensureValid(id);
-        Advancement.Builder advancement = output.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-            .rewards(AdvancementRewards.Builder.recipe(id))
-            .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(advancement::addCriterion);
-        SmithingTransformRecipe recipe = new SmithingTransformRecipe(Optional.of(this.template), this.base, Optional.of(this.addition), this.result);
-        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
-    }
-
-    private void ensureValid(final ResourceKey<Recipe<?>> id) {
-        if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
-        }
+        SmithingTransformRecipe recipe = new SmithingTransformRecipe(
+            new Recipe.CommonInfo(true), Optional.of(this.template), this.base, Optional.of(this.addition), this.result
+        );
+        output.accept(id, recipe, this.advancementBuilder.build(output, id, this.category));
     }
 }
 

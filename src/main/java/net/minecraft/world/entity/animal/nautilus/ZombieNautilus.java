@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.animal.nautilus;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
@@ -25,7 +25,6 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
@@ -36,11 +35,10 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public class ZombieNautilus extends AbstractNautilus {
-    protected static final ImmutableList<SensorType<? extends Sensor<? super ZombieNautilus>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NAUTILUS_TEMPTATIONS
-    );
-    protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(
-        MemoryModuleType.ANGRY_AT, MemoryModuleType.ATTACK_TARGET_COOLDOWN
+    private static final Brain.Provider<ZombieNautilus> BRAIN_PROVIDER = Brain.provider(
+        List.of(MemoryModuleType.ANGRY_AT, MemoryModuleType.ATTACK_TARGET_COOLDOWN),
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.NAUTILUS_TEMPTATIONS),
+        var0 -> ZombieNautilusAi.getActivities()
     );
     private static final EntityDataAccessor<Holder<ZombieNautilusVariant>> DATA_VARIANT_ID = SynchedEntityData.defineId(
         ZombieNautilus.class, EntityDataSerializers.ZOMBIE_NAUTILUS_VARIANT
@@ -64,13 +62,13 @@ public class ZombieNautilus extends AbstractNautilus {
     }
 
     @Override
-    protected Brain.Provider<ZombieNautilus> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, ZombieNautilusAi.getActivities());
+    protected Brain<ZombieNautilus> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
     public Brain<ZombieNautilus> getBrain() {
-        return (Brain<ZombieNautilus>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

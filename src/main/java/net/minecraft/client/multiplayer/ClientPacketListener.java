@@ -39,12 +39,13 @@ import net.minecraft.client.DebugQueryHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
-import net.minecraft.client.gui.screens.DemoIntroScreen;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -260,6 +261,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.util.CommonLinks;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.HashOps;
 import net.minecraft.util.Mth;
@@ -1552,7 +1554,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             Options options = this.minecraft.options;
             Component message = null;
             if (paramFloat == 0.0F) {
-                this.minecraft.setScreen(new DemoIntroScreen());
+                this.openDemoIntroScreen(options);
             } else if (paramFloat == 101.0F) {
                 message = Component.translatable(
                     "demo.help.movement",
@@ -1593,6 +1595,34 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         } else if (event == ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START && this.levelLoadTracker != null) {
             this.levelLoadTracker.loadingPacketsReceived();
         }
+    }
+
+    private void openDemoIntroScreen(final Options options) {
+        this.minecraft
+            .setScreen(
+                new PopupScreen.Builder(null, Component.translatable("demo.help.title"))
+                    .addMessage(
+                        CommonComponents.joinLines(
+                            Component.translatable(
+                                "demo.help.movementShort",
+                                options.keyUp.getTranslatedKeyMessage(),
+                                options.keyLeft.getTranslatedKeyMessage(),
+                                options.keyDown.getTranslatedKeyMessage(),
+                                options.keyRight.getTranslatedKeyMessage()
+                            ),
+                            Component.translatable("demo.help.movementMouse"),
+                            Component.translatable("demo.help.jump", options.keyJump.getTranslatedKeyMessage()),
+                            Component.translatable("demo.help.inventory", options.keyInventory.getTranslatedKeyMessage())
+                        )
+                    )
+                    .addMessage(Component.translatable("demo.help.fullWrapped"))
+                    .addButton(Component.translatable("demo.help.buy"), popupScreen -> ConfirmLinkScreen.confirmLinkNow(null, CommonLinks.BUY_MINECRAFT_JAVA))
+                    .addButton(Component.translatable("demo.help.later"), popupScreen -> {
+                        this.minecraft.mouseHandler.grabMouse();
+                        popupScreen.onClose();
+                    })
+                    .build()
+            );
     }
 
     private void startWaitingForNewLevel(final LocalPlayer player, final ClientLevel level, final LevelLoadingScreen.Reason reason) {

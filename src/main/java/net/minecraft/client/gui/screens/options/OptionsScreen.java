@@ -20,9 +20,10 @@ import net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.permissions.Permissions;
 
 @Environment(EnvType.CLIENT)
-public class OptionsScreen extends Screen {
+public class OptionsScreen extends Screen implements HasGamemasterPermissionReaction {
     private static final Component TITLE = Component.translatable("options.title");
     private static final Component SKIN_CUSTOMIZATION = Component.translatable("options.skinCustomisation");
     private static final Component SOUNDS = Component.translatable("options.sounds");
@@ -54,7 +55,7 @@ public class OptionsScreen extends Screen {
         header.addChild(new StringWidget(TITLE, this.font), LayoutSettings::alignHorizontallyCenter);
         LinearLayout subHeader = header.addChild(LinearLayout.horizontal()).spacing(8);
         subHeader.addChild(this.options.fov().createButton(this.minecraft.options));
-        subHeader.addChild(this.inWorld ? this.createWorldOptionsButton() : this.createOnlineButton());
+        subHeader.addChild(this.inWorld ? this.createWorldOptionsButtonOrDifficultyButton() : this.createOnlineButton());
         GridLayout gridLayout = new GridLayout();
         gridLayout.defaultCellSetting().paddingHorizontal(4).paddingBottom(4).alignHorizontallyCenter();
         GridLayout.RowHelper helper = gridLayout.createRowHelper(2);
@@ -100,6 +101,10 @@ public class OptionsScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
+    public Screen getLastScreen() {
+        return this.lastScreen;
+    }
+
     private void applyPacks(final PackRepository packRepository) {
         this.options.updateResourcePacks(packRepository);
         this.minecraft.setScreen(this);
@@ -111,10 +116,10 @@ public class OptionsScreen extends Screen {
             .build();
     }
 
-    private LayoutElement createWorldOptionsButton() {
-        return Button.builder(Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this)))
-            .pos(this.width / 2 + 5, this.height / 6 - 12 + 24)
-            .build();
+    private LayoutElement createWorldOptionsButtonOrDifficultyButton() {
+        return this.minecraft.player != null && this.minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+            ? Button.builder(Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this))).build()
+            : DifficultyButtons.create(this.minecraft, this);
     }
 
     @Override
@@ -124,6 +129,11 @@ public class OptionsScreen extends Screen {
 
     private Button openScreenButton(final Component message, final Supplier<Screen> screenToScreen) {
         return Button.builder(message, button -> this.minecraft.setScreen(screenToScreen.get())).build();
+    }
+
+    @Override
+    public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
+        this.minecraft.setScreen(new OptionsScreen(this.lastScreen, this.minecraft.options, true));
     }
 }
 

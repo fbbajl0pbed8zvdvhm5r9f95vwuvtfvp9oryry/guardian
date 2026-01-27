@@ -676,7 +676,7 @@ public class RenderPipelines {
     public static final RenderPipeline VIGNETTE = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/vignette")
-            .withBlend(new BlendFunction(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR))
+            .withBlend(new BlendFunction(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE))
             .build()
     );
     public static final RenderPipeline CROSSHAIR = register(

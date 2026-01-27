@@ -147,7 +147,7 @@ public abstract class Animal extends AgeableMob {
                 return InteractionResult.SUCCESS_SERVER;
             }
 
-            if (this.isBaby()) {
+            if (this.canAgeUp()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.ageUp(getSpeedUpSecondsWhenFeeding(-age), true);
                 this.playEatingSound();

@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.animal.camel;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -41,12 +41,12 @@ import net.minecraft.world.entity.ai.control.BodyRotationControl;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -72,8 +72,8 @@ public class Camel extends AbstractHorse {
     private static final int IDLE_MINIMAL_DURATION_TICKS = 80;
     private static final float SITTING_HEIGHT_DIFFERENCE = 1.43F;
     private static final long DEFAULT_LAST_POSE_CHANGE_TICK = 0L;
-    private static final ImmutableList<SensorType<? extends Sensor<? super Camel>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FOOD_TEMPTATIONS, SensorType.NEAREST_ADULT
+    private static final Brain.Provider<Camel> BRAIN_PROVIDER = Brain.provider(
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY, SensorType.FOOD_TEMPTATIONS, SensorType.NEAREST_ADULT), var0 -> CamelAi.getActivities()
     );
     public static final EntityDataAccessor<Boolean> DASH = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Long> LAST_POSE_CHANGE_TICK = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.LONG);
@@ -144,8 +144,13 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected Brain.Provider<Camel> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, CamelAi.getActivities());
+    protected Brain<Camel> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
+    }
+
+    @Override
+    public Brain<Camel> getBrain() {
+        return super.getBrain();
     }
 
     @Override
@@ -161,8 +166,8 @@ public class Camel extends AbstractHorse {
     protected void customServerAiStep(final ServerLevel level) {
         ProfilerFiller profiler = Profiler.get();
         profiler.push("camelBrain");
-        Brain<?> brain = this.getBrain();
-        ((Brain<Camel>)brain).tick(level, this);
+        Brain<Camel> brain = this.getBrain();
+        brain.tick(level, this);
         profiler.pop();
         profiler.push("camelActivityUpdate");
         CamelAi.updateActivity(this);
@@ -387,7 +392,7 @@ public class Camel extends AbstractHorse {
             this.doPlayerRide(player);
         }
 
-        return InteractionResult.CONSUME;
+        return this.isBaby() && player.isHolding(Items.GOLDEN_DANDELION) ? super.mobInteract(player, hand) : InteractionResult.CONSUME;
     }
 
     @Override
@@ -423,7 +428,7 @@ public class Camel extends AbstractHorse {
             this.setInLove(player);
         }
 
-        boolean couldAgeUp = this.isBaby();
+        boolean couldAgeUp = this.canAgeUp();
         if (couldAgeUp) {
             this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
             if (!this.level().isClientSide()) {

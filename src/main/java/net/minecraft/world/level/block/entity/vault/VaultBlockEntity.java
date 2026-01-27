@@ -24,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.VaultBlock;
@@ -336,7 +337,7 @@ public class VaultBlockEntity extends BlockEntity {
         }
 
         private static List<ItemStack> resolveItemsToEject(
-            final ServerLevel serverLevel, final VaultConfig config, final BlockPos pos, final Player player, final ItemStack insertedStack
+            final ServerLevel serverLevel, final VaultConfig config, final BlockPos pos, final Player player, final ItemInstance insertedStack
         ) {
             LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(config.lootTable());
             LootParams params = new LootParams.Builder(serverLevel)

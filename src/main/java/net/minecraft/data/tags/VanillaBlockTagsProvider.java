@@ -113,7 +113,8 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.POTTED_FLOWERING_AZALEA,
                 Blocks.POTTED_MANGROVE_PROPAGULE,
                 Blocks.POTTED_CHERRY_SAPLING,
-                Blocks.POTTED_TORCHFLOWER
+                Blocks.POTTED_TORCHFLOWER,
+                Blocks.POTTED_GOLDEN_DANDELION
             );
         this.tag(BlockTags.BANNERS)
             .add(

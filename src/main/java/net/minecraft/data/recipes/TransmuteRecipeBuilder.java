@@ -1,13 +1,7 @@
 package net.minecraft.data.recipes;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Objects;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRequirements;
-import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -21,8 +15,10 @@ public class TransmuteRecipeBuilder implements RecipeBuilder {
     private final ItemStackTemplate result;
     private final Ingredient input;
     private final Ingredient material;
-    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+    private final RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
     private @Nullable String group;
+    private MinMaxBounds.Ints materialCount = TransmuteRecipe.DEFAULT_MATERIAL_COUNT;
+    private boolean addMaterialCountToOutput;
 
     private TransmuteRecipeBuilder(final RecipeCategory category, final ItemStackTemplate result, final Ingredient input, final Ingredient material) {
         this.category = category;
@@ -32,16 +28,32 @@ public class TransmuteRecipeBuilder implements RecipeBuilder {
     }
 
     public static TransmuteRecipeBuilder transmute(final RecipeCategory category, final Ingredient input, final Ingredient material, final Item result) {
-        return new TransmuteRecipeBuilder(category, new ItemStackTemplate(result), input, material);
+        return transmute(category, input, material, new ItemStackTemplate(result));
+    }
+
+    public static TransmuteRecipeBuilder transmute(
+        final RecipeCategory category, final Ingredient input, final Ingredient material, final ItemStackTemplate result
+    ) {
+        return new TransmuteRecipeBuilder(category, result, input, material);
     }
 
     public TransmuteRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
-        this.criteria.put(name, criterion);
+        this.advancementBuilder.unlockedBy(name, criterion);
         return this;
     }
 
     public TransmuteRecipeBuilder group(final @Nullable String group) {
         this.group = group;
+        return this;
+    }
+
+    public TransmuteRecipeBuilder addMaterialCountToOutput() {
+        this.addMaterialCountToOutput = true;
+        return this;
+    }
+
+    public TransmuteRecipeBuilder setMaterialCount(final MinMaxBounds.Ints materialCount) {
+        this.materialCount = materialCount;
         return this;
     }
 
@@ -52,22 +64,16 @@ public class TransmuteRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
-        this.ensureValid(id);
-        Advancement.Builder advancement = output.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-            .rewards(AdvancementRewards.Builder.recipe(id))
-            .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(advancement::addCriterion);
         TransmuteRecipe recipe = new TransmuteRecipe(
-            Objects.requireNonNullElse(this.group, ""), RecipeBuilder.determineBookCategory(this.category), this.input, this.material, this.result
+            RecipeBuilder.createCraftingCommonInfo(true),
+            RecipeBuilder.createCraftingBookInfo(this.category, this.group),
+            this.input,
+            this.material,
+            this.materialCount,
+            this.result,
+            this.addMaterialCountToOutput
         );
-        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
-    }
-
-    private void ensureValid(final ResourceKey<Recipe<?>> id) {
-        if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
-        }
+        output.accept(id, recipe, this.advancementBuilder.build(output, id, this.category));
     }
 }
 

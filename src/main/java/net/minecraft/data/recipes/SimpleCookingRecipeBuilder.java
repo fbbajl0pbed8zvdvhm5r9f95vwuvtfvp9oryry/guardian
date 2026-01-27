@@ -1,13 +1,7 @@
 package net.minecraft.data.recipes;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Objects;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRequirements;
-import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -28,7 +22,7 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     private final Ingredient ingredient;
     private final float experience;
     private final int cookingTime;
-    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+    private final RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
     private @Nullable String group;
     private final AbstractCookingRecipe.Factory<?> factory;
 
@@ -111,7 +105,7 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
     }
 
     public SimpleCookingRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
-        this.criteria.put(name, criterion);
+        this.advancementBuilder.unlockedBy(name, criterion);
         return this;
     }
 
@@ -127,21 +121,16 @@ public class SimpleCookingRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
-        this.ensureValid(id);
-        Advancement.Builder advancement = output.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-            .rewards(AdvancementRewards.Builder.recipe(id))
-            .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(advancement::addCriterion);
         AbstractCookingRecipe recipe = this.factory
-            .create(Objects.requireNonNullElse(this.group, ""), this.cookingCategory, this.ingredient, this.result, this.experience, this.cookingTime);
-        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.craftingCategory.getFolderName() + "/")));
-    }
-
-    private void ensureValid(final ResourceKey<Recipe<?>> id) {
-        if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
-        }
+            .create(
+                RecipeBuilder.createCraftingCommonInfo(true),
+                new AbstractCookingRecipe.CookingBookInfo(this.cookingCategory, Objects.requireNonNullElse(this.group, "")),
+                this.ingredient,
+                this.result,
+                this.experience,
+                this.cookingTime
+            );
+        output.accept(id, recipe, this.advancementBuilder.build(output, id, this.craftingCategory));
     }
 }
 

@@ -3686,7 +3686,6 @@ public class BlockModelGenerators {
         this.createTrivialCube(Blocks.CLAY);
         this.createTrivialCube(Blocks.COARSE_DIRT);
         this.createTrivialCube(Blocks.CRYING_OBSIDIAN);
-        this.createTrivialCube(Blocks.END_STONE);
         this.createTrivialCube(Blocks.GLOWSTONE);
         this.createTrivialCube(Blocks.GRAVEL);
         this.createTrivialCube(Blocks.HONEYCOMB_BLOCK);
@@ -4029,6 +4028,7 @@ public class BlockModelGenerators {
         this.createPlant(Blocks.FERN, Blocks.POTTED_FERN, BlockModelGenerators.PlantType.TINTED);
         this.createItemWithGrassTint(Blocks.FERN);
         this.createPlantWithDefaultItem(Blocks.DANDELION, Blocks.POTTED_DANDELION, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createPlantWithDefaultItem(Blocks.GOLDEN_DANDELION, Blocks.POTTED_GOLDEN_DANDELION, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createPlantWithDefaultItem(Blocks.POPPY, Blocks.POTTED_POPPY, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createPlantWithDefaultItem(Blocks.OPEN_EYEBLOSSOM, Blocks.POTTED_OPEN_EYEBLOSSOM, BlockModelGenerators.PlantType.EMISSIVE_NOT_TINTED);
         this.createPlantWithDefaultItem(Blocks.CLOSED_EYEBLOSSOM, Blocks.POTTED_CLOSED_EYEBLOSSOM, BlockModelGenerators.PlantType.NOT_TINTED);

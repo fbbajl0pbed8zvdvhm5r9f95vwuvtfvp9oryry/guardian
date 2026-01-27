@@ -55,8 +55,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.VariantUtils;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -371,12 +369,11 @@ public class Cat extends TamableAnimal {
     @Override
     public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        Item item = itemStack.getItem();
         if (this.isTame()) {
             if (this.isOwnedBy(player)) {
-                if (item instanceof DyeItem dyeItem) {
-                    DyeColor color = dyeItem.getDyeColor();
-                    if (color != this.getCollarColor()) {
+                if (itemStack.is(ItemTags.CAT_COLLAR_DYES)) {
+                    DyeColor color = itemStack.get(DataComponents.DYE);
+                    if (color != null && color != this.getCollarColor()) {
                         if (!this.level().isClientSide()) {
                             this.setCollarColor(color);
                             itemStack.consume(1, player);

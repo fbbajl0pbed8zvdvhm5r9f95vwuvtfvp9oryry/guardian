@@ -459,7 +459,7 @@ public class GuiRenderer implements AutoCloseable {
         RenderSystem.enableScissorForRenderTypeDraws(
             renderX, this.itemsAtlas.getHeight(0) - renderY - singleItemTextureSize, singleItemTextureSize, singleItemTextureSize
         );
-        itemStackRenderState.submit(poseStack, this.submitNodeCollector, 0, OverlayTexture.NO_OVERLAY, 0);
+        itemStackRenderState.submit(poseStack, this.submitNodeCollector, 15728880, OverlayTexture.NO_OVERLAY, 0);
         this.featureRenderDispatcher.renderAllFeatures();
         this.bufferSource.endBatch();
         RenderSystem.disableScissorForRenderTypeDraws();

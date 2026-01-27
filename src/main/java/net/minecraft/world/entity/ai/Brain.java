@@ -5,16 +5,9 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.MapLike;
-import com.mojang.serialization.RecordBuilder;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -22,9 +15,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
-import java.util.function.Supplier;
-import java.util.stream.Stream;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.attribute.EnvironmentAttribute;
@@ -33,20 +23,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.memory.ExpirableValue;
+import net.minecraft.world.entity.ai.memory.MemoryMap;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
-import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
 
 public class Brain<E extends LivingEntity> {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    private final Supplier<Codec<Brain<E>>> codec;
     private static final int SCHEDULE_UPDATE_DELAY = 20;
     private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
     private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
@@ -60,11 +46,11 @@ public class Brain<E extends LivingEntity> {
     private long lastScheduleUpdate = -9999L;
 
     public static <E extends LivingEntity> Brain.Provider<E> provider(final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes) {
-        return new Brain.Provider<>(ImmutableList.of(), sensorTypes, ImmutableList.of());
+        return new Brain.Provider<>(ImmutableList.of(), sensorTypes, var0 -> List.of());
     }
 
     public static <E extends LivingEntity> Brain.Provider<E> provider(
-        final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes, final List<ActivityData<E>> activities
+        final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes, final Brain.ActivitySupplier<E> activities
     ) {
         return new Brain.Provider<>(ImmutableList.of(), sensorTypes, activities);
     }
@@ -73,74 +59,18 @@ public class Brain<E extends LivingEntity> {
     public static <E extends LivingEntity> Brain.Provider<E> provider(
         final Collection<? extends MemoryModuleType<?>> memoryTypes,
         final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
-        final List<ActivityData<E>> activities
+        final Brain.ActivitySupplier<E> activities
     ) {
         return new Brain.Provider<>(memoryTypes, sensorTypes, activities);
     }
 
-    public static <E extends LivingEntity> Codec<Brain<E>> codec(
-        final Collection<? extends MemoryModuleType<?>> memoryTypes,
-        final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
-        final List<ActivityData<E>> activities
-    ) {
-        final MutableObject<Codec<Brain<E>>> codecReference = new MutableObject<>();
-        codecReference.setValue(
-            (new MapCodec<Brain<E>>() {
-                    @Override
-                    public <T> Stream<T> keys(final DynamicOps<T> ops) {
-                        return memoryTypes.stream()
-                            .flatMap(t -> t.getCodec().map(c -> BuiltInRegistries.MEMORY_MODULE_TYPE.getKey((MemoryModuleType<?>)t)).stream())
-                            .map(l -> ops.createString(l.toString()));
-                    }
-
-                    @Override
-                    public <T> DataResult<Brain<E>> decode(final DynamicOps<T> ops, final MapLike<T> input) {
-                        MutableObject<DataResult<Builder<Brain.MemoryValue<?>>>> result = new MutableObject<>(DataResult.success(ImmutableList.builder()));
-                        input.entries()
-                            .forEach(
-                                pair -> {
-                                    DataResult<MemoryModuleType<?>> typeResult = BuiltInRegistries.MEMORY_MODULE_TYPE.byNameCodec().parse(ops, pair.getFirst());
-                                    DataResult<? extends Brain.MemoryValue<?>> entryResult = typeResult.flatMap(
-                                        type -> this.captureRead((MemoryModuleType<T>)type, ops, (T)pair.getSecond())
-                                    );
-                                    result.setValue(result.get().apply2(Builder::add, entryResult));
-                                }
-                            );
-                        ImmutableList<Brain.MemoryValue<?>> memories = result.get()
-                            .resultOrPartial(Brain.LOGGER::error)
-                            .map(Builder::build)
-                            .orElseGet(ImmutableList::of);
-                        return DataResult.success(new Brain<>(memoryTypes, sensorTypes, activities, memories, codecReference));
-                    }
-
-                    private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(final MemoryModuleType<U> type, final DynamicOps<T> ops, final T input) {
-                        return type.getCodec()
-                            .map(DataResult::success)
-                            .orElseGet(() -> DataResult.error(() -> "No codec for memory: " + type))
-                            .<ExpirableValue<U>>flatMap(c -> c.parse(ops, input))
-                            .map(v -> new Brain.MemoryValue<>(type, Optional.of(v)));
-                    }
-
-                    public <T> RecordBuilder<T> encode(final Brain<E> input, final DynamicOps<T> ops, final RecordBuilder<T> prefix) {
-                        input.memories().forEach(m -> m.serialize(ops, prefix));
-                        return prefix;
-                    }
-                })
-                .fieldOf("memories")
-                .codec()
-        );
-        return codecReference.get();
-    }
-
-    public Brain(
+    @VisibleForTesting
+    protected Brain(
         final Collection<? extends MemoryModuleType<?>> memoryTypes,
         final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
         final List<ActivityData<E>> activities,
-        final ImmutableList<Brain.MemoryValue<?>> memories,
-        final Supplier<Codec<Brain<E>>> codec
+        final MemoryMap memories
     ) {
-        this.codec = codec;
-
         for (MemoryModuleType<?> memoryType : memoryTypes) {
             this.memories.put(memoryType, Optional.empty());
         }
@@ -159,20 +89,29 @@ public class Brain<E extends LivingEntity> {
             this.addActivity(activity.activityType(), activity.behaviorPriorityPairs(), activity.conditions(), activity.memoriesToEraseWhenStopped());
         }
 
-        for (Brain.MemoryValue<?> memory : memories) {
-            memory.setMemoryInternal(this);
+        for (MemoryMap.Value<?> memory : memories) {
+            this.setMemoryInternal(memory);
         }
 
         this.setCoreActivities(ImmutableSet.of(Activity.CORE));
         this.useDefaultActivity();
     }
 
-    public <T> DataResult<T> serializeStart(final DynamicOps<T> ops) {
-        return this.codec.get().encodeStart(ops, this);
+    public Brain() {
+        this.setCoreActivities(ImmutableSet.of(Activity.CORE));
+        this.useDefaultActivity();
     }
 
-    private Stream<Brain.MemoryValue<?>> memories() {
-        return this.memories.entrySet().stream().map(e -> Brain.MemoryValue.createUnchecked(e.getKey(), e.getValue()));
+    public Brain.Packed pack() {
+        return new Brain.Packed(
+            MemoryMap.of(
+                this.memories
+                    .entrySet()
+                    .stream()
+                    .filter(entry -> entry.getKey().getCodec().isPresent())
+                    .flatMap(entry -> entry.getValue().map(value -> MemoryMap.Value.createUnchecked(entry.getKey(), (ExpirableValue<?>)value)).stream())
+            )
+        );
     }
 
     public boolean hasMemoryValue(final MemoryModuleType<?> type) {
@@ -207,6 +146,10 @@ public class Brain<E extends LivingEntity> {
                 this.memories.put(type, optionalExpirableValue);
             }
         }
+    }
+
+    private <U> void setMemoryInternal(final MemoryMap.Value<U> value) {
+        this.setMemoryInternal(value.type(), Optional.of(value.value()));
     }
 
     public <U> Optional<U> getMemory(final MemoryModuleType<U> type) {
@@ -382,15 +325,6 @@ public class Brain<E extends LivingEntity> {
         return this.activeActivities.contains(activity);
     }
 
-    public void copyMemoryValuesFrom(final Brain<Villager> oldBrain) {
-        for (Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memoryEntry : oldBrain.memories.entrySet()) {
-            MemoryModuleType<?> memoryModuleType = memoryEntry.getKey();
-            if (memoryEntry.getValue().isPresent()) {
-                this.memories.put(memoryModuleType, memoryEntry.getValue());
-            }
-        }
-    }
-
     public void tick(final ServerLevel level, final E body) {
         this.forgetOutdatedMemories();
         this.tickSensors(level, body);
@@ -474,60 +408,36 @@ public class Brain<E extends LivingEntity> {
         return this.memories.isEmpty() && this.sensors.isEmpty() && this.availableBehaviorsByPriority.isEmpty();
     }
 
-    private static final class MemoryValue<U> {
-        private final MemoryModuleType<U> type;
-        private final Optional<? extends ExpirableValue<U>> value;
+    @FunctionalInterface
+    public interface ActivitySupplier<E extends LivingEntity> {
+        List<ActivityData<E>> createActivities(E body);
+    }
 
-        private static <U> Brain.MemoryValue<U> createUnchecked(final MemoryModuleType<U> type, final Optional<? extends ExpirableValue<?>> value) {
-            return new Brain.MemoryValue<>(type, (Optional<? extends ExpirableValue<U>>)value);
-        }
-
-        private MemoryValue(final MemoryModuleType<U> type, final Optional<? extends ExpirableValue<U>> value) {
-            this.type = type;
-            this.value = value;
-        }
-
-        private void setMemoryInternal(final Brain<?> brain) {
-            brain.setMemoryInternal(this.type, this.value);
-        }
-
-        public <T> void serialize(final DynamicOps<T> ops, final RecordBuilder<T> builder) {
-            this.type
-                .getCodec()
-                .ifPresent(
-                    codec -> this.value
-                        .ifPresent(
-                            v -> builder.add(
-                                BuiltInRegistries.MEMORY_MODULE_TYPE.byNameCodec().encodeStart(ops, this.type), codec.encodeStart(ops, (ExpirableValue<U>)v)
-                            )
-                        )
-                );
-        }
+    public record Packed(MemoryMap memories) {
+        public static final Brain.Packed EMPTY = new Brain.Packed(MemoryMap.EMPTY);
+        public static final Codec<Brain.Packed> CODEC = RecordCodecBuilder.create(
+            i -> i.group(MemoryMap.CODEC.fieldOf("memories").forGetter(Brain.Packed::memories)).apply(i, Brain.Packed::new)
+        );
     }
 
     public static final class Provider<E extends LivingEntity> {
         private final Collection<? extends MemoryModuleType<?>> memoryTypes;
         private final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes;
-        private final Codec<Brain<E>> codec;
-        private final List<ActivityData<E>> activities;
+        private final Brain.ActivitySupplier<E> activities;
 
         private Provider(
             final Collection<? extends MemoryModuleType<?>> memoryTypes,
             final Collection<? extends SensorType<? extends Sensor<? super E>>> sensorTypes,
-            final List<ActivityData<E>> activities
+            final Brain.ActivitySupplier<E> activities
         ) {
             this.memoryTypes = memoryTypes;
             this.sensorTypes = sensorTypes;
             this.activities = activities;
-            this.codec = Brain.codec(memoryTypes, sensorTypes, activities);
         }
 
-        public Brain<E> makeBrain(final Dynamic<?> input) {
-            return this.codec.parse(input).resultOrPartial(Brain.LOGGER::error).orElseGet(this::makeBrain);
-        }
-
-        public Brain<E> makeBrain() {
-            return new Brain<>(this.memoryTypes, this.sensorTypes, this.activities, ImmutableList.of(), () -> this.codec);
+        public Brain<E> makeBrain(final E body, final Brain.Packed packed) {
+            List<ActivityData<E>> activities = this.activities.createActivities(body);
+            return new Brain<>(this.memoryTypes, this.sensorTypes, activities, packed.memories);
         }
     }
 }

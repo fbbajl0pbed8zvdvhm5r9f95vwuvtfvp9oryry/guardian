@@ -32,9 +32,10 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
@@ -317,23 +318,24 @@ public abstract class AbstractGameRulesScreen extends Screen {
 
                         private <T> void addEntry(final GameRule<T> gameRule, final AbstractGameRulesScreen.EntryFactory<T> factory) {
                             Component readableName = Component.translatable(gameRule.getDescriptionId());
+                            String descriptionKey = gameRule.getDescriptionId() + ".description";
+                            Optional<MutableComponent> optionalDescription = Optional.of(Component.translatable(descriptionKey))
+                                .filter(ComponentUtils::isTranslationResolvable);
                             if (AbstractGameRulesScreen.RuleList.matchesFilter(
-                                gameRule.id(), readableName.getString(), gameRule.category().label().toString(), lowerCaseFilter
+                                gameRule.id(), readableName.getString(), gameRule.category().label().getString(), optionalDescription, lowerCaseFilter
                             )) {
                                 Component actualName = Component.literal(gameRule.id()).withStyle(ChatFormatting.YELLOW);
                                 Component defaultValue = Component.translatable(
                                         "editGamerule.default", Component.literal(gameRule.serialize(gameRule.defaultValue()))
                                     )
                                     .withStyle(ChatFormatting.GRAY);
-                                String descriptionKey = gameRule.getDescriptionId() + ".description";
                                 List<FormattedCharSequence> tooltip;
                                 String narration;
-                                if (I18n.exists(descriptionKey)) {
+                                if (optionalDescription.isPresent()) {
                                     Builder<FormattedCharSequence> result = ImmutableList.<FormattedCharSequence>builder().add(actualName.getVisualOrderText());
-                                    Component description = Component.translatable(descriptionKey);
-                                    AbstractGameRulesScreen.this.font.split(description, 150).forEach(result::add);
+                                    AbstractGameRulesScreen.this.font.split(optionalDescription.get(), 150).forEach(result::add);
                                     tooltip = result.add(defaultValue.getVisualOrderText()).build();
-                                    narration = description.getString() + "\n" + defaultValue.getString();
+                                    narration = optionalDescription.get().getString() + "\n" + defaultValue.getString();
                                 } else {
                                     tooltip = ImmutableList.of(actualName.getVisualOrderText(), defaultValue.getVisualOrderText());
                                     narration = defaultValue.getString();
@@ -362,10 +364,21 @@ public abstract class AbstractGameRulesScreen extends Screen {
                 );
         }
 
-        private static boolean matchesFilter(final String gameRuleId, final String readableName, final String descriptionId, final String lowerCaseFilter) {
-            return gameRuleId.toLowerCase(Locale.ROOT).contains(lowerCaseFilter)
-                || readableName.toLowerCase(Locale.ROOT).contains(lowerCaseFilter)
-                || descriptionId.toLowerCase(Locale.ROOT).contains(lowerCaseFilter);
+        private static boolean matchesFilter(
+            final String gameRuleId,
+            final String readableName,
+            final String categoryName,
+            final Optional<MutableComponent> optionalDescription,
+            final String lowerCaseFilter
+        ) {
+            return toLowerCaseMatchesFilter(gameRuleId, lowerCaseFilter)
+                || toLowerCaseMatchesFilter(readableName, lowerCaseFilter)
+                || toLowerCaseMatchesFilter(categoryName, lowerCaseFilter)
+                || optionalDescription.<Boolean>map(description -> toLowerCaseMatchesFilter(description.getString(), lowerCaseFilter)).orElse(false);
+        }
+
+        private static boolean toLowerCaseMatchesFilter(final String gameRuleId, final String lowerCaseFilter) {
+            return gameRuleId.toLowerCase(Locale.ROOT).contains(lowerCaseFilter);
         }
 
         @Override

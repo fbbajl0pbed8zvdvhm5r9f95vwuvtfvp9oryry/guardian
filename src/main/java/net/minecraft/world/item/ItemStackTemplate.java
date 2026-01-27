@@ -67,6 +67,10 @@ public record ItemStackTemplate(Holder<Item> item, int count, DataComponentPatch
         }
     }
 
+    public ItemStackTemplate withCount(final int count) {
+        return this.count == count ? this : new ItemStackTemplate(this.item, count, this.components);
+    }
+
     public ItemStack create() {
         return this.validate(new ItemStack(this.item, this.count, this.components));
     }
@@ -82,7 +86,11 @@ public record ItemStackTemplate(Holder<Item> item, int count, DataComponentPatch
     }
 
     public ItemStack apply(final DataComponentPatch additionalPatch) {
-        ItemStack result = new ItemStack(this.item, this.count, additionalPatch);
+        return this.apply(this.count, additionalPatch);
+    }
+
+    public ItemStack apply(final int count, final DataComponentPatch additionalPatch) {
+        ItemStack result = new ItemStack(this.item, count, additionalPatch);
         result.applyComponents(this.components);
         return this.validate(result);
     }

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.shaders.GpuDebugOptions;
 import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.BackendCreationException;
 import com.mojang.blaze3d.systems.GpuBackend;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.WindowAndDevice;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -54,7 +55,7 @@ public class GlBackend implements GpuBackend {
                 throw new BackendCreationException("Failed to create window with OpenGL context");
             }
 
-            error = new WindowAndDevice(window, new GlDevice(window, defaultShaderSource, debugOptions));
+            error = new WindowAndDevice(window, new GpuDevice(new GlDevice(window, defaultShaderSource, debugOptions)));
         }
 
         return error;

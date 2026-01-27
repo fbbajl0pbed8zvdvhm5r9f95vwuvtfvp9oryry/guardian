@@ -474,7 +474,8 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_PALE_MOSS_BLOCK,
                 VillagerTrades.WANDERING_TRADER_EMERALD_WILDFLOWERS,
                 VillagerTrades.WANDERING_TRADER_EMERALD_DRY_TALL_GRASS,
-                VillagerTrades.WANDERING_TRADER_EMERALD_FIREFLY_BUSH
+                VillagerTrades.WANDERING_TRADER_EMERALD_FIREFLY_BUSH,
+                VillagerTrades.WANDERING_TRADER_EMERALD_GOLDEN_DANDELION
             );
     }
 }

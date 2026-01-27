@@ -102,8 +102,8 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
             if (level instanceof ServerLevel serverLevel) {
                 if (hasApplicatorToUse && !sign.isWaxed() && !this.otherPlayerIsEditingSign(player, sign)) {
                     boolean isFrontText = sign.isFacingFrontText(player);
-                    if (signApplicator.canApplyToSign(sign.getText(isFrontText), player)
-                        && signApplicator.tryApplyToSign(serverLevel, sign, isFrontText, player)) {
+                    if (signApplicator.canApplyToSign(sign.getText(isFrontText), itemStack, player)
+                        && signApplicator.tryApplyToSign(serverLevel, sign, isFrontText, itemStack, player)) {
                         sign.executeClickCommandsIfPresent(serverLevel, player, pos, isFrontText);
                         player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
                         serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, sign.getBlockPos(), GameEvent.Context.of(player, sign.getBlockState()));

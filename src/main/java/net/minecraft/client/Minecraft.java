@@ -483,7 +483,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             public void run() {
                 if (!this.threadStarted) {
                     this.threadStarted = true;
-                    ClientShutdownWatchdog.startShutdownWatchdog(gameConfig.location.gameDirectory, Minecraft.this.gameThread.threadId());
+                    ClientShutdownWatchdog.startShutdownWatchdog(Minecraft.this, gameConfig.location.gameDirectory, Minecraft.this.gameThread.threadId());
                 }
             }
         });
