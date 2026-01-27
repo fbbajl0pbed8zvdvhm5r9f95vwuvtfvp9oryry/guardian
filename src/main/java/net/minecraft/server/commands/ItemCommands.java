@@ -78,7 +78,7 @@ public class ItemCommands {
                                                                         c.getSource(),
                                                                         BlockPosArgument.getLoadedBlockPos(c, "pos"),
                                                                         SlotArgument.getSlot(c, "slot"),
-                                                                        ItemArgument.getItem(c, "item").createItemStack(1, false)
+                                                                        ItemArgument.getItem(c, "item").createItemStack(1)
                                                                     )
                                                                 )
                                                                 .then(
@@ -89,7 +89,7 @@ public class ItemCommands {
                                                                                 BlockPosArgument.getLoadedBlockPos(c, "pos"),
                                                                                 SlotArgument.getSlot(c, "slot"),
                                                                                 ItemArgument.getItem(c, "item")
-                                                                                    .createItemStack(IntegerArgumentType.getInteger(c, "count"), true)
+                                                                                    .createItemStack(IntegerArgumentType.getInteger(c, "count"))
                                                                             )
                                                                         )
                                                                 )
@@ -178,7 +178,7 @@ public class ItemCommands {
                                                                         c.getSource(),
                                                                         EntityArgument.getEntities(c, "targets"),
                                                                         SlotArgument.getSlot(c, "slot"),
-                                                                        ItemArgument.getItem(c, "item").createItemStack(1, false)
+                                                                        ItemArgument.getItem(c, "item").createItemStack(1)
                                                                     )
                                                                 )
                                                                 .then(
@@ -189,7 +189,7 @@ public class ItemCommands {
                                                                                 EntityArgument.getEntities(c, "targets"),
                                                                                 SlotArgument.getSlot(c, "slot"),
                                                                                 ItemArgument.getItem(c, "item")
-                                                                                    .createItemStack(IntegerArgumentType.getInteger(c, "count"), true)
+                                                                                    .createItemStack(IntegerArgumentType.getInteger(c, "count"))
                                                                             )
                                                                         )
                                                                 )

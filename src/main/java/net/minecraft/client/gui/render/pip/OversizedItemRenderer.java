@@ -63,7 +63,7 @@ public class OversizedItemRenderer extends PictureInPictureRenderer<OversizedIte
 
         FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
         SubmitNodeStorage submitNodeStorage = featureRenderDispatcher.getSubmitNodeStorage();
-        itemStackRenderState.submit(poseStack, submitNodeStorage, 0, OverlayTexture.NO_OVERLAY, 0);
+        itemStackRenderState.submit(poseStack, submitNodeStorage, 15728880, OverlayTexture.NO_OVERLAY, 0);
         featureRenderDispatcher.renderAllFeatures();
         this.modelOnTextureIdentity = itemStackRenderState.getModelIdentity();
     }

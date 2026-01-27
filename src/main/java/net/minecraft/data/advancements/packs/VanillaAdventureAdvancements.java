@@ -488,7 +488,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         Advancement.Builder.advancement()
             .parent(root)
             .display(
-                Blocks.HONEY_BLOCK.asItem(),
+                Items.HONEY_BLOCK,
                 Component.translatable("advancements.adventure.honey_block_slide.title"),
                 Component.translatable("advancements.adventure.honey_block_slide.description"),
                 null,
@@ -502,7 +502,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         Advancement.Builder.advancement()
             .parent(shootArrow)
             .display(
-                Blocks.TARGET.asItem(),
+                Items.TARGET,
                 Component.translatable("advancements.adventure.bullseye.title"),
                 Component.translatable("advancements.adventure.bullseye.description"),
                 null,

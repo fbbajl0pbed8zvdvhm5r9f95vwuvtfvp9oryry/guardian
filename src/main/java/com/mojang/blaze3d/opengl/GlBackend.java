@@ -6,6 +6,7 @@ import com.mojang.blaze3d.shaders.GpuDebugOptions;
 import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.BackendCreationException;
 import com.mojang.blaze3d.systems.GpuBackend;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.WindowAndDevice;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -48,7 +49,7 @@ public class GlBackend implements GpuBackend {
                     throw new BackendCreationException(error.toString());
                 }
             } else {
-                return new WindowAndDevice(window, new GlDevice(window, defaultShaderSource, debugOptions));
+                return new WindowAndDevice(window, new GpuDevice(new GlDevice(window, defaultShaderSource, debugOptions)));
             }
         }
     }

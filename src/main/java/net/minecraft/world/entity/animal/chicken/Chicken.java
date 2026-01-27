@@ -132,17 +132,17 @@ public class Chicken extends Animal {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.CHICKEN_AMBIENT;
+        return this.isBaby() ? SoundEvents.CHICKEN_AMBIENT_BABY : SoundEvents.CHICKEN_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound(final DamageSource source) {
-        return SoundEvents.CHICKEN_HURT;
+        return this.isBaby() ? SoundEvents.CHICKEN_HURT_BABY : SoundEvents.CHICKEN_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.CHICKEN_DEATH;
+        return this.isBaby() ? SoundEvents.CHICKEN_DEATH_BABY : SoundEvents.CHICKEN_DEATH;
     }
 
     @Override

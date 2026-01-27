@@ -952,6 +952,7 @@ public class Blocks {
             .dynamicShape()
             .noLootTable()
             .noOcclusion()
+            .isValidSpawn(Blocks::never)
             .isRedstoneConductor(Blocks::never)
             .isSuffocating(Blocks::never)
             .isViewBlocking(Blocks::never)
@@ -959,6 +960,17 @@ public class Blocks {
     );
     public static final Block DANDELION = register(
         "dandelion",
+        p -> new FlowerBlock(MobEffects.SATURATION, 0.35F, p),
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.PLANT)
+            .noCollision()
+            .instabreak()
+            .sound(SoundType.GRASS)
+            .offsetType(BlockBehaviour.OffsetType.XZ)
+            .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block GOLDEN_DANDELION = register(
+        "golden_dandelion",
         p -> new FlowerBlock(MobEffects.SATURATION, 0.35F, p),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
@@ -2786,6 +2798,7 @@ public class Blocks {
     );
     public static final Block POTTED_FERN = register("potted_fern", p -> new FlowerPotBlock(FERN, p), flowerPotProperties());
     public static final Block POTTED_DANDELION = register("potted_dandelion", p -> new FlowerPotBlock(DANDELION, p), flowerPotProperties());
+    public static final Block POTTED_GOLDEN_DANDELION = register("potted_golden_dandelion", p -> new FlowerPotBlock(GOLDEN_DANDELION, p), flowerPotProperties());
     public static final Block POTTED_POPPY = register("potted_poppy", p -> new FlowerPotBlock(POPPY, p), flowerPotProperties());
     public static final Block POTTED_BLUE_ORCHID = register("potted_blue_orchid", p -> new FlowerPotBlock(BLUE_ORCHID, p), flowerPotProperties());
     public static final Block POTTED_ALLIUM = register("potted_allium", p -> new FlowerPotBlock(ALLIUM, p), flowerPotProperties());

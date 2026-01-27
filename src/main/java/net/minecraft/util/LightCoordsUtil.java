@@ -3,7 +3,6 @@ package net.minecraft.util;
 public class LightCoordsUtil {
     public static final int FULL_BRIGHT = 15728880;
     public static final int FULL_SKY = 15728640;
-    public static final int UI_FULL_BRIGHT = 0;
     private static final int MAX_SMOOTH_LIGHT_LEVEL = 240;
 
     public static int pack(final int block, final int sky) {

@@ -142,7 +142,7 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     @Override
     public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
         boolean shouldOpenInventory = !this.isBaby() && this.isTamed() && player.isSecondaryUseActive();
-        if (!this.isVehicle() && !shouldOpenInventory) {
+        if (!this.isVehicle() && !shouldOpenInventory && (!this.isBaby() || !player.isHolding(Items.GOLDEN_DANDELION))) {
             ItemStack itemStack = player.getItemInHand(hand);
             if (!itemStack.isEmpty()) {
                 if (this.isFood(itemStack)) {

@@ -7,10 +7,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.JavaOps;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
@@ -40,7 +36,6 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -98,6 +93,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -206,7 +202,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             return true;
         }
     };
-    private static final Dynamic<?> EMPTY_BRAIN = new Dynamic<>(JavaOps.INSTANCE, Map.of("memories", Map.of()));
     private final AttributeMap attributes;
     private final CombatTracker combatTracker = new CombatTracker(this);
     private final Map<Holder<MobEffect>, MobEffectInstance> activeEffects = Maps.newHashMap();
@@ -283,7 +278,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.reapplyPosition();
         this.setYRot(this.random.nextFloat() * (float) (Math.PI * 2));
         this.yHeadRot = this.getYRot();
-        this.brain = this.makeBrain(EMPTY_BRAIN);
+        this.brain = this.makeBrain(Brain.Packed.EMPTY);
     }
 
     @Override
@@ -296,16 +291,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return new EntityEquipment();
     }
 
-    public Brain<?> getBrain() {
-        return this.brain;
+    public Brain<? extends LivingEntity> getBrain() {
+        return (Brain<? extends LivingEntity>)this.brain;
     }
 
-    protected Brain.Provider<?> brainProvider() {
-        return Brain.provider(ImmutableList.of(), ImmutableList.of());
-    }
-
-    protected Brain<?> makeBrain(final Dynamic<?> input) {
-        return this.brainProvider().makeBrain(input);
+    protected Brain<? extends LivingEntity> makeBrain(final Brain.Packed packedBrain) {
+        return new Brain<>();
     }
 
     @Override
@@ -742,8 +733,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
 
         output.putBoolean("FallFlying", this.isFallFlying());
         this.getSleepingPos().ifPresent(sleepingPos -> output.store("sleeping_pos", BlockPos.CODEC, sleepingPos));
-        DataResult<Dynamic<?>> writtenBrain = this.brain.serializeStart(NbtOps.INSTANCE).map(t -> new Dynamic<>(NbtOps.INSTANCE, t));
-        writtenBrain.resultOrPartial(LOGGER::error).ifPresent(b -> output.store("Brain", Codec.PASSTHROUGH, (Dynamic<?>)b));
+        output.store("Brain", Brain.Packed.CODEC, this.brain.pack());
         if (this.lastHurtByPlayer != null) {
             this.lastHurtByPlayer.store(output, "last_hurt_by_player");
             output.putInt("last_hurt_by_player_memory_time", this.lastHurtByPlayerMemoryTime);
@@ -816,7 +806,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 this.setPosToBed(sleepingPos);
             }
         }, this::clearSleepingPos);
-        input.read("Brain", Codec.PASSTHROUGH).ifPresent(brainTag -> this.brain = this.makeBrain((Dynamic<?>)brainTag));
+        input.read("Brain", Brain.Packed.CODEC).ifPresent(packedBrain -> this.brain = this.makeBrain(packedBrain));
         this.lastHurtByPlayer = EntityReference.read(input, "last_hurt_by_player");
         this.lastHurtByPlayerMemoryTime = input.getIntOr("last_hurt_by_player_memory_time", 0);
         this.lastHurtByMob = EntityReference.read(input, "last_hurt_by_mob");
@@ -1562,7 +1552,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         final ServerLevel level,
         final ResourceKey<LootTable> key,
         final @Nullable Entity interactingEntity,
-        final ItemStack tool,
+        final ItemInstance tool,
         final BiConsumer<ServerLevel, ItemStack> consumer
     ) {
         return this.dropFromLootTable(
@@ -1588,7 +1578,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected void dropFromShearingLootTable(
-        final ServerLevel level, final ResourceKey<LootTable> key, final ItemStack tool, final BiConsumer<ServerLevel, ItemStack> consumer
+        final ServerLevel level, final ResourceKey<LootTable> key, final ItemInstance tool, final BiConsumer<ServerLevel, ItemStack> consumer
     ) {
         this.dropFromLootTable(
             level,

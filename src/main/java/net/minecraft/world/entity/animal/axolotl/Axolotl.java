@@ -37,10 +37,13 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -50,7 +53,6 @@ import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Bucketable;
@@ -71,8 +73,9 @@ import org.jspecify.annotations.Nullable;
 public class Axolotl extends Animal implements Bucketable {
     public static final int TOTAL_PLAYDEAD_TIME = 200;
     private static final int POSE_ANIMATION_TICKS = 10;
-    protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.FOOD_TEMPTATIONS
+    private static final Brain.Provider<Axolotl> BRAIN_PROVIDER = Brain.provider(
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.FOOD_TEMPTATIONS),
+        var0 -> AxolotlAi.getActivities()
     );
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_PLAYING_DEAD = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.BOOLEAN);
@@ -88,6 +91,21 @@ public class Axolotl extends Animal implements Bucketable {
     public final BinaryAnimator inWaterAnimator = new BinaryAnimator(10, EasingType.IN_OUT_SINE);
     public final BinaryAnimator onGroundAnimator = new BinaryAnimator(10, EasingType.IN_OUT_SINE);
     public final BinaryAnimator movingAnimator = new BinaryAnimator(10, EasingType.IN_OUT_SINE);
+    public final AnimationState swimAnimationState = new AnimationState();
+    public final AnimationState walkAnimationState = new AnimationState();
+    public final AnimationState walkUnderWaterAnimationState = new AnimationState();
+    public final AnimationState idleUnderWaterAnimationState = new AnimationState();
+    public final AnimationState idleUnderWaterOnGroundAnimationState = new AnimationState();
+    public final AnimationState idleOnGroundAnimationState = new AnimationState();
+    private final ImmutableList<AnimationState> ALL_ANIMATIONS = ImmutableList.of(
+        this.swimAnimationState,
+        this.walkAnimationState,
+        this.walkUnderWaterAnimationState,
+        this.idleUnderWaterAnimationState,
+        this.idleUnderWaterOnGroundAnimationState,
+        this.idleOnGroundAnimationState
+    );
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 0.25F).withEyeHeight(0.2F);
     private static final int REGEN_BUFF_BASE_DURATION = 100;
 
     public Axolotl(final EntityType<? extends Axolotl> type, final Level level) {
@@ -166,25 +184,64 @@ public class Axolotl extends Animal implements Bucketable {
         }
 
         if (this.level().isClientSide()) {
-            this.tickAnimations();
+            if (this.isBaby()) {
+                this.tickBabyAnimations();
+            } else {
+                this.tickAdultAnimations();
+            }
         }
     }
 
-    private void tickAnimations() {
-        Axolotl.AnimationState animationState;
+    private void tickBabyAnimations() {
+        boolean isPlayingDead = this.isPlayingDead();
+        boolean isInWater = this.isInWater();
+        boolean onGround = this.onGround();
+        boolean isMoving = this.walkAnimation.isMoving() || this.getXRot() != this.xRotO || this.getYRot() != this.yRotO;
+        this.movingAnimator.tick(isMoving);
+        if (!isPlayingDead) {
+            if (isMoving) {
+                if (isInWater && !onGround) {
+                    this.soloAnimation(this.swimAnimationState);
+                } else if (!isInWater && onGround) {
+                    this.soloAnimation(this.walkAnimationState);
+                } else {
+                    this.soloAnimation(this.walkUnderWaterAnimationState);
+                }
+            } else if (isInWater && !onGround) {
+                this.soloAnimation(this.idleUnderWaterAnimationState);
+            } else if (isInWater && onGround) {
+                this.soloAnimation(this.idleUnderWaterOnGroundAnimationState);
+            } else {
+                this.soloAnimation(this.idleOnGroundAnimationState);
+            }
+        }
+    }
+
+    private void soloAnimation(final AnimationState toStart) {
+        for (AnimationState animation : this.ALL_ANIMATIONS) {
+            if (animation == toStart) {
+                animation.startIfStopped(this.tickCount);
+            } else {
+                animation.stop();
+            }
+        }
+    }
+
+    private void tickAdultAnimations() {
+        Axolotl.AxolotlAnimationState animationState;
         if (this.isPlayingDead()) {
-            animationState = Axolotl.AnimationState.PLAYING_DEAD;
+            animationState = Axolotl.AxolotlAnimationState.PLAYING_DEAD;
         } else if (this.isInWater()) {
-            animationState = Axolotl.AnimationState.IN_WATER;
+            animationState = Axolotl.AxolotlAnimationState.IN_WATER;
         } else if (this.onGround()) {
-            animationState = Axolotl.AnimationState.ON_GROUND;
+            animationState = Axolotl.AxolotlAnimationState.ON_GROUND;
         } else {
-            animationState = Axolotl.AnimationState.IN_AIR;
+            animationState = Axolotl.AxolotlAnimationState.IN_AIR;
         }
 
-        this.playingDeadAnimator.tick(animationState == Axolotl.AnimationState.PLAYING_DEAD);
-        this.inWaterAnimator.tick(animationState == Axolotl.AnimationState.IN_WATER);
-        this.onGroundAnimator.tick(animationState == Axolotl.AnimationState.ON_GROUND);
+        this.playingDeadAnimator.tick(animationState == Axolotl.AxolotlAnimationState.PLAYING_DEAD);
+        this.inWaterAnimator.tick(animationState == Axolotl.AxolotlAnimationState.IN_WATER);
+        this.onGroundAnimator.tick(animationState == Axolotl.AxolotlAnimationState.ON_GROUND);
         boolean isMoving = this.walkAnimation.isMoving() || this.getXRot() != this.xRotO || this.getYRot() != this.yRotO;
         this.movingAnimator.tick(isMoving);
     }
@@ -457,13 +514,13 @@ public class Axolotl extends Animal implements Bucketable {
     }
 
     @Override
-    protected Brain.Provider<Axolotl> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, AxolotlAi.getActivities());
+    protected Brain<Axolotl> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
     public Brain<Axolotl> getBrain() {
-        return (Brain<Axolotl>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override
@@ -502,7 +559,12 @@ public class Axolotl extends Animal implements Bucketable {
         return level.getBlockState(pos.below()).is(BlockTags.AXOLOTLS_SPAWNABLE_ON);
     }
 
-    public enum AnimationState {
+    @Override
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
+        return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
+    }
+
+    public enum AxolotlAnimationState {
         PLAYING_DEAD,
         IN_WATER,
         ON_GROUND,

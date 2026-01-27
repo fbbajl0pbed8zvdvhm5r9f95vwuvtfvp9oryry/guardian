@@ -443,7 +443,7 @@ public abstract class BlockItemTagsProvider {
                 Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
                 Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
             );
-        this.tag(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS).add(smallFlowersInteractingWithBees).add(Blocks.CLOSED_EYEBLOSSOM);
+        this.tag(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS).add(smallFlowersInteractingWithBees).add(Blocks.CLOSED_EYEBLOSSOM, Blocks.GOLDEN_DANDELION);
         this.tag(BlockTags.FLOWERS, ItemTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).add(otherFlowers);
         this.tag(BlockTags.BEDS, ItemTags.BEDS)
             .add(

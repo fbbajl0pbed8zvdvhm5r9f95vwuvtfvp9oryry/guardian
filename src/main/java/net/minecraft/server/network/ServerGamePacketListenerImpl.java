@@ -1351,7 +1351,7 @@ public class ServerGamePacketListenerImpl
                             if (this.awaitingPositionFromClient == null && level.mayInteract(this.player, pos)) {
                                 InteractionResult interactionResult = this.player.gameMode.useItemOn(this.player, level, itemStack, hand, blockHit);
                                 if (interactionResult.consumesAction()) {
-                                    CriteriaTriggers.ANY_BLOCK_USE.trigger(this.player, blockHit.getBlockPos(), itemStack.copy());
+                                    CriteriaTriggers.ANY_BLOCK_USE.trigger(this.player, blockHit.getBlockPos(), itemStack);
                                 }
 
                                 if (direction == Direction.UP

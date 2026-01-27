@@ -72,6 +72,11 @@ public class FeatureRenderDispatcher implements AutoCloseable {
             this.itemFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource);
             this.blockFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource);
             this.customFeatureRenderer.renderTranslucent(collection, this.bufferSource);
+        }
+    }
+
+    public void renderTranslucentParticles() {
+        for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
             this.particleFeatureRenderer.renderTranslucent(collection);
         }
     }
@@ -83,6 +88,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     public void renderAllFeatures() {
         this.renderSolidFeatures();
         this.renderTranslucentFeatures();
+        this.renderTranslucentParticles();
         this.clearSubmitNodes();
     }
 

@@ -48,7 +48,6 @@ import net.minecraft.world.entity.ai.behavior.warden.SonicBoom;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -97,9 +96,12 @@ public class Warden extends Monster implements VibrationSystem {
     private static final float DIGGING_PARTICLES_DURATION = 4.5F;
     private static final float DIGGING_PARTICLES_OFFSET = 0.7F;
     private static final int PROJECTILE_ANGER_DISTANCE = 30;
-    private static final List<SensorType<? extends Sensor<? super Warden>>> SENSOR_TYPES = List.of(SensorType.NEAREST_PLAYERS, SensorType.WARDEN_ENTITY_SENSOR);
-    private static final List<MemoryModuleType<?>> MEMORY_TYPES = List.of(
-        MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.RECENT_PROJECTILE, MemoryModuleType.TOUCH_COOLDOWN, MemoryModuleType.VIBRATION_COOLDOWN
+    private static final Brain.Provider<Warden> BRAIN_PROVIDER = Brain.provider(
+        List.of(
+            MemoryModuleType.NEAREST_VISIBLE_NEMESIS, MemoryModuleType.RECENT_PROJECTILE, MemoryModuleType.TOUCH_COOLDOWN, MemoryModuleType.VIBRATION_COOLDOWN
+        ),
+        List.of(SensorType.NEAREST_PLAYERS, SensorType.WARDEN_ENTITY_SENSOR),
+        WardenAi::getActivities
     );
     private int tendrilAnimation;
     private int tendrilAnimationO;
@@ -369,13 +371,13 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     @Override
-    protected Brain.Provider<Warden> brainProvider() {
-        return Brain.provider(MEMORY_TYPES, SENSOR_TYPES, WardenAi.getActivities(this));
+    protected Brain<Warden> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
     public Brain<Warden> getBrain() {
-        return (Brain<Warden>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

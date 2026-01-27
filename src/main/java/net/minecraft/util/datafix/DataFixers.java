@@ -249,6 +249,7 @@ import net.minecraft.util.datafix.fixes.SignTextStrictJsonFix;
 import net.minecraft.util.datafix.fixes.SpawnerDataFix;
 import net.minecraft.util.datafix.fixes.StatsCounterFix;
 import net.minecraft.util.datafix.fixes.StatsRenameFix;
+import net.minecraft.util.datafix.fixes.StonecutterRecipeRenameFix;
 import net.minecraft.util.datafix.fixes.StriderGravityFix;
 import net.minecraft.util.datafix.fixes.StructureReferenceCountFix;
 import net.minecraft.util.datafix.fixes.StructureSettingsFlattenFix;
@@ -1597,6 +1598,13 @@ public class DataFixers {
         fixerUpper.addFixer(new ZombieVillagerSetVillagerDataFinalized(v4763));
         Schema v4766 = fixerUpper.addSchema(4766, SAME_NAMESPACED);
         fixerUpper.addFixer(new DayTimeToClockFix(v4766));
+        Schema v4769 = fixerUpper.addSchema(4769, SAME_NAMESPACED);
+        fixerUpper.addFixer(
+            new NamespacedTypeRenameFix(v4769, "Rename stonecutter recipes", References.RECIPE, createRenamer(StonecutterRecipeRenameFix.RECIPE_RENAMES))
+        );
+        fixerUpper.addFixer(
+            new AdvancementsRenameFix(v4769, false, "Rename stonecutter recipe advancements", createRenamer(StonecutterRecipeRenameFix.ADVANCEMENT_RENAMES))
+        );
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

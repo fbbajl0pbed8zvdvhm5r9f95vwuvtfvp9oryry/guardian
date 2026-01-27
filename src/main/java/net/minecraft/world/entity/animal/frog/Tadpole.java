@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.animal.frog;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +25,6 @@ import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Bucketable;
@@ -46,8 +45,9 @@ public class Tadpole extends AbstractFish {
     public static final float HITBOX_WIDTH = 0.4F;
     public static final float HITBOX_HEIGHT = 0.3F;
     private int age = 0;
-    protected static final ImmutableList<SensorType<? extends Sensor<? super Tadpole>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.FROG_TEMPTATIONS
+    private static final Brain.Provider<Tadpole> BRAIN_PROVIDER = Brain.provider(
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.HURT_BY, SensorType.FROG_TEMPTATIONS),
+        var0 -> TadpoleAi.getActivities()
     );
 
     public Tadpole(final EntityType<? extends AbstractFish> type, final Level level) {
@@ -62,13 +62,13 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    protected Brain.Provider<Tadpole> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, TadpoleAi.getActivities());
+    protected Brain<Tadpole> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
     public Brain<Tadpole> getBrain() {
-        return (Brain<Tadpole>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

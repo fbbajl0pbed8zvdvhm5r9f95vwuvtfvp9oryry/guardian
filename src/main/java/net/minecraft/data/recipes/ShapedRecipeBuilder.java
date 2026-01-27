@@ -2,15 +2,9 @@ package net.minecraft.data.recipes;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.advancements.AdvancementRequirements;
-import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
@@ -29,7 +23,7 @@ public class ShapedRecipeBuilder implements RecipeBuilder {
     private final ItemStackTemplate result;
     private final List<String> rows = Lists.newArrayList();
     private final Map<Character, Ingredient> key = Maps.newLinkedHashMap();
-    private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
+    private final RecipeUnlockAdvancementBuilder advancementBuilder = new RecipeUnlockAdvancementBuilder();
     private @Nullable String group;
     private boolean showNotification = true;
 
@@ -82,7 +76,7 @@ public class ShapedRecipeBuilder implements RecipeBuilder {
     }
 
     public ShapedRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
-        this.criteria.put(name, criterion);
+        this.advancementBuilder.unlockedBy(name, criterion);
         return this;
     }
 
@@ -103,24 +97,14 @@ public class ShapedRecipeBuilder implements RecipeBuilder {
 
     @Override
     public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
-        ShapedRecipePattern pattern = this.ensureValid(id);
-        Advancement.Builder advancement = output.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-            .rewards(AdvancementRewards.Builder.recipe(id))
-            .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(advancement::addCriterion);
+        ShapedRecipePattern pattern = ShapedRecipePattern.of(this.key, this.rows);
         ShapedRecipe recipe = new ShapedRecipe(
-            Objects.requireNonNullElse(this.group, ""), RecipeBuilder.determineBookCategory(this.category), pattern, this.result, this.showNotification
+            RecipeBuilder.createCraftingCommonInfo(this.showNotification),
+            RecipeBuilder.createCraftingBookInfo(this.category, this.group),
+            pattern,
+            this.result
         );
-        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
-    }
-
-    private ShapedRecipePattern ensureValid(final ResourceKey<Recipe<?>> id) {
-        if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
-        } else {
-            return ShapedRecipePattern.of(this.key, this.rows);
-        }
+        output.accept(id, recipe, this.advancementBuilder.build(output, id, this.category));
     }
 }
 

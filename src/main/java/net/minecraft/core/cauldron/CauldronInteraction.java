@@ -315,7 +315,7 @@ public interface CauldronInteraction {
     private static InteractionResult dyedItemIteration(
         final BlockState state, final Level level, final BlockPos pos, final Player player, final InteractionHand hand, final ItemStack itemInHand
     ) {
-        if (!itemInHand.is(ItemTags.DYEABLE)) {
+        if (!itemInHand.is(ItemTags.CAULDRON_CAN_REMOVE_DYE)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 

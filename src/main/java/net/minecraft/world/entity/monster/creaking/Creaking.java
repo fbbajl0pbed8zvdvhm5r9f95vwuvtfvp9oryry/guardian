@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster.creaking;
 
-import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -31,7 +30,6 @@ import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -59,8 +57,8 @@ public class Creaking extends Monster {
     private static final EntityDataAccessor<Boolean> IS_ACTIVE = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IS_TEARING_DOWN = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<BlockPos>> HOME_POS = SynchedEntityData.defineId(Creaking.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
-    private static final ImmutableList<? extends SensorType<? extends Sensor<? super Creaking>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS
+    private static final Brain.Provider<Creaking> BRAIN_PROVIDER = Brain.provider(
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS), CreakingAi::getActivities
     );
     private static final int ATTACK_ANIMATION_DURATION = 15;
     private static final int MAX_HEALTH = 1;
@@ -113,8 +111,8 @@ public class Creaking extends Monster {
     }
 
     @Override
-    protected Brain.Provider<Creaking> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, CreakingAi.getActivities(this));
+    protected Brain<Creaking> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
@@ -202,7 +200,7 @@ public class Creaking extends Monster {
 
     @Override
     public Brain<Creaking> getBrain() {
-        return (Brain<Creaking>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

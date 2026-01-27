@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.animal.golem;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +33,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -67,8 +66,8 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     private static final float TURN_TO_STATUE_CHANCE = 0.0058F;
     private static final int SPAWN_COOLDOWN_MIN = 60;
     private static final int SPAWN_COOLDOWN_MAX = 100;
-    private static final ImmutableList<SensorType<? extends Sensor<? super CopperGolem>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY
+    private static final Brain.Provider<CopperGolem> BRAIN_PROVIDER = Brain.provider(
+        List.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.HURT_BY), var0 -> CopperGolemAi.getActivities()
     );
     private static final EntityDataAccessor<WeatheringCopper.WeatherState> DATA_WEATHER_STATE = SynchedEntityData.defineId(
         CopperGolem.class, EntityDataSerializers.WEATHERING_COPPER_STATE
@@ -148,13 +147,13 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    protected Brain.Provider<CopperGolem> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, CopperGolemAi.getActivities());
+    protected Brain<CopperGolem> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     @Override
     public Brain<CopperGolem> getBrain() {
-        return (Brain<CopperGolem>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

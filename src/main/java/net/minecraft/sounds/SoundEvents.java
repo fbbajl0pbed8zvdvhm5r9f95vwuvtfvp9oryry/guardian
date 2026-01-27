@@ -353,9 +353,12 @@ public class SoundEvents {
     public static final SoundEvent CHEST_LOCKED = register("block.chest.locked");
     public static final SoundEvent CHEST_OPEN = register("block.chest.open");
     public static final SoundEvent CHICKEN_AMBIENT = register("entity.chicken.ambient");
+    public static final SoundEvent CHICKEN_AMBIENT_BABY = register("entity.baby_chicken.ambient");
     public static final SoundEvent CHICKEN_DEATH = register("entity.chicken.death");
+    public static final SoundEvent CHICKEN_DEATH_BABY = register("entity.baby_chicken.death");
     public static final SoundEvent CHICKEN_EGG = register("entity.chicken.egg");
     public static final SoundEvent CHICKEN_HURT = register("entity.chicken.hurt");
+    public static final SoundEvent CHICKEN_HURT_BABY = register("entity.baby_chicken.hurt");
     public static final SoundEvent CHICKEN_STEP = register("entity.chicken.step");
     public static final SoundEvent CHISELED_BOOKSHELF_BREAK = register("block.chiseled_bookshelf.break");
     public static final SoundEvent CHISELED_BOOKSHELF_FALL = register("block.chiseled_bookshelf.fall");
@@ -744,6 +747,8 @@ public class SoundEvents {
     public static final SoundEvent GOAT_SCREAMING_PREPARE_RAM = register("entity.goat.screaming.prepare_ram");
     public static final SoundEvent GOAT_SCREAMING_RAM_IMPACT = register("entity.goat.screaming.ram_impact");
     public static final SoundEvent GOAT_STEP = register("entity.goat.step");
+    public static final SoundEvent GOLDEN_DANDELION_USE = register("item.golden_dandelion.use");
+    public static final SoundEvent GOLDEN_DANDELION_UNUSE = register("item.golden_dandelion.unuse");
     public static final SoundEvent GRASS_BREAK = register("block.grass.break");
     public static final SoundEvent GRASS_FALL = register("block.grass.fall");
     public static final SoundEvent GRASS_HIT = register("block.grass.hit");

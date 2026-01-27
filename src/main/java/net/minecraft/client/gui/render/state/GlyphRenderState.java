@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 public record GlyphRenderState(Matrix3x2fc pose, TextRenderable renderable, @Nullable ScreenRectangle scissorArea) implements GuiElementRenderState {
     @Override
     public void buildVertices(final VertexConsumer vertexConsumer) {
-        this.renderable.render(new Matrix4f().mul(this.pose), vertexConsumer, 0, true);
+        this.renderable.render(new Matrix4f().mul(this.pose), vertexConsumer, 15728880, true);
     }
 
     @Override

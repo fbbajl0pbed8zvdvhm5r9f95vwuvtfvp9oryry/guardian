@@ -483,7 +483,7 @@ public class EndDragonFight {
             BlockPos center = location.above(1);
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                List<EndCrystal> found = this.level.getEntitiesOfClass(EndCrystal.class, new AABB(center.relative(direction, 2)));
+                List<EndCrystal> found = this.level.getEntitiesOfClass(EndCrystal.class, new AABB(center.relative(direction, 3)));
                 if (found.isEmpty()) {
                     return;
                 }

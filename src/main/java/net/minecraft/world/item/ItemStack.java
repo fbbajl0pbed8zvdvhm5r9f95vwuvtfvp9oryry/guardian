@@ -270,7 +270,7 @@ public final class ItemStack implements DataComponentHolder, ItemInstance {
         this.components = new PatchedDataComponentMap(DataComponentMap.EMPTY);
     }
 
-    public static DataResult<?> validateComponents(final DataComponentMap components) {
+    private static DataResult<?> validateComponents(final DataComponentMap components) {
         if (components.has(DataComponents.MAX_DAMAGE) && components.getOrDefault(DataComponents.MAX_STACK_SIZE, 1) > 1) {
             return DataResult.error(() -> "Item cannot be both damageable and stackable");
         }

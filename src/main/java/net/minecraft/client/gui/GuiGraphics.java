@@ -1240,7 +1240,7 @@ public class GuiGraphics {
         final int x1,
         final int y1
     ) {
-        renderState.lightCoords = 0;
+        renderState.lightCoords = 15728880;
         this.guiRenderState
             .submitPicturesInPictureState(
                 new GuiEntityRenderState(renderState, translation, rotation, overrideCameraAngle, x0, y0, x1, y1, scale, this.scissorStack.peek())

@@ -694,7 +694,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                 profiler.push("translucentFeatures");
                 this.featureRenderDispatcher.renderTranslucentFeatures();
-                this.featureRenderDispatcher.clearSubmitNodes();
                 bufferSource.endBatch();
                 profiler.popPush("destroyProgress");
                 this.renderBlockDestroyAnimation(poseStack, crumblingBufferSource, levelRenderState);
@@ -718,6 +717,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                 bufferSource.endBatch();
                 profiler.pop();
+                this.featureRenderDispatcher.renderTranslucentParticles();
+                bufferSource.endBatch();
                 this.featureRenderDispatcher.clearSubmitNodes();
                 this.particlesRenderState.reset();
             }

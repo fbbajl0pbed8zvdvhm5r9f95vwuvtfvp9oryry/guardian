@@ -307,7 +307,7 @@ public class Dolphin extends AgeableWaterCreature {
                 this.playSound(SoundEvents.DOLPHIN_EAT, 1.0F, 1.0F);
             }
 
-            if (this.isBaby()) {
+            if (this.canAgeUp()) {
                 itemStack.consume(1, player);
                 this.ageUp(getSpeedUpSecondsWhenFeeding(-this.age), true);
             } else {

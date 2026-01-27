@@ -1,11 +1,13 @@
 package net.minecraft.data.recipes;
 
+import java.util.Objects;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import org.jspecify.annotations.Nullable;
 
@@ -34,13 +36,21 @@ public interface RecipeBuilder {
         this.save(output, overriddenKey);
     }
 
-    static CraftingBookCategory determineBookCategory(final RecipeCategory category) {
+    static CraftingBookCategory determineCraftingBookCategory(final RecipeCategory category) {
         return switch (category) {
             case BUILDING_BLOCKS -> CraftingBookCategory.BUILDING;
             case TOOLS, COMBAT -> CraftingBookCategory.EQUIPMENT;
             case REDSTONE -> CraftingBookCategory.REDSTONE;
             default -> CraftingBookCategory.MISC;
         };
+    }
+
+    static Recipe.CommonInfo createCraftingCommonInfo(final boolean showNotification) {
+        return new Recipe.CommonInfo(showNotification);
+    }
+
+    static CraftingRecipe.CraftingBookInfo createCraftingBookInfo(final RecipeCategory category, final @Nullable String group) {
+        return new CraftingRecipe.CraftingBookInfo(determineCraftingBookCategory(category), Objects.requireNonNullElse(group, ""));
     }
 
     static ResourceKey<Recipe<?>> getDefaultRecipeId(final ItemInstance result) {

@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.animal.goat;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -32,7 +32,6 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -56,13 +55,16 @@ public class Goat extends Animal {
     public static final EntityDimensions LONG_JUMPING_DIMENSIONS = EntityDimensions.scalable(0.9F, 1.3F).scale(0.7F);
     private static final int ADULT_ATTACK_DAMAGE = 2;
     private static final int BABY_ATTACK_DAMAGE = 1;
-    protected static final ImmutableList<SensorType<? extends Sensor<? super Goat>>> SENSOR_TYPES = ImmutableList.of(
-        SensorType.NEAREST_LIVING_ENTITIES,
-        SensorType.NEAREST_PLAYERS,
-        SensorType.NEAREST_ITEMS,
-        SensorType.NEAREST_ADULT,
-        SensorType.HURT_BY,
-        SensorType.FOOD_TEMPTATIONS
+    private static final Brain.Provider<Goat> BRAIN_PROVIDER = Brain.provider(
+        List.of(
+            SensorType.NEAREST_LIVING_ENTITIES,
+            SensorType.NEAREST_PLAYERS,
+            SensorType.NEAREST_ITEMS,
+            SensorType.NEAREST_ADULT,
+            SensorType.HURT_BY,
+            SensorType.FOOD_TEMPTATIONS
+        ),
+        var0 -> GoatAi.getActivities()
     );
     public static final int GOAT_FALL_DAMAGE_REDUCTION = 10;
     public static final double GOAT_SCREAMING_CHANCE = 0.02;
@@ -95,8 +97,8 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected Brain.Provider<Goat> brainProvider() {
-        return Brain.provider(SENSOR_TYPES, GoatAi.getActivities());
+    protected Brain<Goat> makeBrain(final Brain.Packed packedBrain) {
+        return BRAIN_PROVIDER.makeBrain(this, packedBrain);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -157,7 +159,7 @@ public class Goat extends Animal {
 
     @Override
     public Brain<Goat> getBrain() {
-        return (Brain<Goat>)super.getBrain();
+        return super.getBrain();
     }
 
     @Override

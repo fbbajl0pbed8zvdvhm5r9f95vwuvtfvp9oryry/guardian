@@ -2,8 +2,11 @@ package net.minecraft.world.item.crafting;
 
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -13,9 +16,10 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class RepairItemRecipe extends CustomRecipe {
-    public RepairItemRecipe(final CraftingBookCategory category) {
-        super(category);
-    }
+    public static final RepairItemRecipe INSTANCE = new RepairItemRecipe();
+    public static final MapCodec<RepairItemRecipe> MAP_CODEC = MapCodec.unit(INSTANCE);
+    public static final StreamCodec<RegistryFriendlyByteBuf, RepairItemRecipe> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+    public static final RecipeSerializer<RepairItemRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
 
     private static @Nullable Pair<ItemStack, ItemStack> getItemsToCombine(final CraftingInput input) {
         if (input.ingredientCount() != 2) {
@@ -82,7 +86,7 @@ public class RepairItemRecipe extends CustomRecipe {
 
     @Override
     public RecipeSerializer<RepairItemRecipe> getSerializer() {
-        return RecipeSerializer.REPAIR_ITEM;
+        return SERIALIZER;
     }
 }
 

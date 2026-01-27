@@ -423,6 +423,7 @@ public class FireBlock extends BaseFireBlock {
         fire.setFlammable(Blocks.TALL_GRASS, 60, 100);
         fire.setFlammable(Blocks.LARGE_FERN, 60, 100);
         fire.setFlammable(Blocks.DANDELION, 60, 100);
+        fire.setFlammable(Blocks.GOLDEN_DANDELION, 60, 100);
         fire.setFlammable(Blocks.POPPY, 60, 100);
         fire.setFlammable(Blocks.OPEN_EYEBLOSSOM, 60, 100);
         fire.setFlammable(Blocks.CLOSED_EYEBLOSSOM, 60, 100);

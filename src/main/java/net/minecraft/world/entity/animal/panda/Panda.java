@@ -58,6 +58,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -622,7 +623,7 @@ public class Panda extends Animal {
                 this.gotBamboo = true;
             }
 
-            if (this.isBaby()) {
+            if (this.canAgeUp()) {
                 this.usePlayerItem(player, hand, interactionItemStack);
                 this.ageUp((int)(-this.getAge() / 20 * 0.1F), true);
             } else if (!this.level().isClientSide() && this.getAge() == 0 && this.canFallInLove()) {
@@ -646,7 +647,7 @@ public class Panda extends Animal {
 
             return InteractionResult.SUCCESS_SERVER;
         } else {
-            return InteractionResult.PASS;
+            return this.isBaby() && player.isHolding(Items.GOLDEN_DANDELION) ? super.mobInteract(player, hand) : InteractionResult.PASS;
         }
     }
 

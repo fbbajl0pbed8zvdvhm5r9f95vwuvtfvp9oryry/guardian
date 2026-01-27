@@ -43,7 +43,7 @@ public class PiglinBruteAi {
     private static final int HOME_STROLL_AROUND_DISTANCE = 5;
 
     public static List<ActivityData<PiglinBrute>> getActivities(final PiglinBrute piglin) {
-        return List.of(initCoreActivity(piglin), initIdleActivity(piglin), initFightActivity(piglin));
+        return List.of(initCoreActivity(), initIdleActivity(), initFightActivity(piglin));
     }
 
     protected static void initMemories(final PiglinBrute body) {
@@ -51,7 +51,7 @@ public class PiglinBruteAi {
         body.getBrain().setMemory(MemoryModuleType.HOME, currentGlobalPos);
     }
 
-    private static ActivityData<PiglinBrute> initCoreActivity(final PiglinBrute body) {
+    private static ActivityData<PiglinBrute> initCoreActivity() {
         return ActivityData.create(
             Activity.CORE,
             0,
@@ -59,7 +59,7 @@ public class PiglinBruteAi {
         );
     }
 
-    private static ActivityData<PiglinBrute> initIdleActivity(final PiglinBrute body) {
+    private static ActivityData<PiglinBrute> initIdleActivity() {
         return ActivityData.create(
             Activity.IDLE,
             10,

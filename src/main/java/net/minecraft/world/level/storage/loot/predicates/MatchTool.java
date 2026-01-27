@@ -6,7 +6,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.util.context.ContextKey;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
@@ -26,7 +26,7 @@ public record MatchTool(Optional<ItemPredicate> predicate) implements LootItemCo
     }
 
     public boolean test(final LootContext context) {
-        ItemStack tool = context.getOptionalParameter(LootContextParams.TOOL);
+        ItemInstance tool = context.getOptionalParameter(LootContextParams.TOOL);
         return tool != null && (this.predicate.isEmpty() || this.predicate.get().test(tool));
     }
 

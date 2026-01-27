@@ -8,13 +8,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TextComponentTagVisitor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -120,11 +119,11 @@ public class NbtContents implements ComponentContents {
                     return Stream.empty();
                 }
             });
+            Component resolvedSeparator = DataFixUtils.orElse(
+                ComponentUtils.updateForEntity(source, this.separator, entity, recursionDepth), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR
+            );
             if (this.interpreting) {
                 RegistryOps<Tag> registryOps = source.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-                Component resolvedSeparator = DataFixUtils.orElse(
-                    ComponentUtils.updateForEntity(source, this.separator, entity, recursionDepth), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR
-                );
                 return elements.flatMap(tag -> {
                     try {
                         Component component = ComponentSerialization.CODEC.parse(registryOps, tag).getOrThrow();
@@ -135,22 +134,14 @@ public class NbtContents implements ComponentContents {
                     }
                 }).reduce((left, right) -> left.append(resolvedSeparator).append(right)).orElseGet(Component::empty);
             } else {
-                Stream<String> stringElements = elements.map(NbtContents::asString);
-                return ComponentUtils.updateForEntity(source, this.separator, entity, recursionDepth)
-                    .map(
-                        resolvedSeparatorx -> stringElements.map(Component::literal)
-                            .reduce((left, right) -> left.append(resolvedSeparatorx).append(right))
-                            .orElseGet(Component::empty)
-                    )
-                    .orElseGet(() -> Component.literal(stringElements.collect(Collectors.joining(", "))));
+                return elements.map(tag -> {
+                    TextComponentTagVisitor visitor = new TextComponentTagVisitor("");
+                    return (MutableComponent)visitor.visit(tag);
+                }).reduce((left, right) -> left.append(resolvedSeparator).append(right)).orElseGet(Component::empty);
             }
         } else {
             return Component.empty();
         }
-    }
-
-    private static String asString(final Tag tag) {
-        return tag instanceof StringTag(String var5) ? var5 : tag.toString();
     }
 
     @Override

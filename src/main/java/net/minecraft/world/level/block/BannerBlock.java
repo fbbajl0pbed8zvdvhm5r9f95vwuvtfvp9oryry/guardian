@@ -1,9 +1,7 @@
 package net.minecraft.world.level.block;
 
-import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -26,7 +24,6 @@ public class BannerBlock extends AbstractBannerBlock {
         i -> i.group(DyeColor.CODEC.fieldOf("color").forGetter(AbstractBannerBlock::getColor), propertiesCodec()).apply(i, BannerBlock::new)
     );
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
-    private static final Map<DyeColor, Block> BY_COLOR = Maps.newHashMap();
     private static final VoxelShape SHAPE = Block.column(8.0, 0.0, 16.0);
 
     @Override
@@ -37,7 +34,6 @@ public class BannerBlock extends AbstractBannerBlock {
     public BannerBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
         super(color, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0));
-        BY_COLOR.put(color, this);
     }
 
     @Override
@@ -84,10 +80,6 @@ public class BannerBlock extends AbstractBannerBlock {
     @Override
     protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ROTATION);
-    }
-
-    public static Block byColor(final DyeColor color) {
-        return BY_COLOR.getOrDefault(color, Blocks.WHITE_BANNER);
     }
 }
 

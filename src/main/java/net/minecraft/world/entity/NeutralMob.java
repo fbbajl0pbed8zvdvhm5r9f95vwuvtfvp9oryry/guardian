@@ -66,11 +66,14 @@ public interface NeutralMob {
         } else {
             LivingEntity target = this.getTarget();
             if (target != null) {
-                if (persistentAngerTarget == null || !persistentAngerTarget.matches(target)) {
+                boolean newTarget = persistentAngerTarget == null || !persistentAngerTarget.matches(target);
+                if (newTarget) {
                     this.setPersistentAngerTarget(EntityReference.of(target));
                 }
 
-                this.startPersistentAngerTimer();
+                if (newTarget || stayAngryIfTargetPresent) {
+                    this.startPersistentAngerTimer();
+                }
             }
 
             if (persistentAngerTarget != null && !this.isAngry() && (target == null || !isValidPlayerTarget(target) || !stayAngryIfTargetPresent)) {

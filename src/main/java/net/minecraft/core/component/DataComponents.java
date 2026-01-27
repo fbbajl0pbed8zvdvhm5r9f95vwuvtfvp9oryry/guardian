@@ -213,6 +213,7 @@ public class DataComponents {
     public static final DataComponentType<ItemEnchantments> STORED_ENCHANTMENTS = register(
         "stored_enchantments", b -> b.persistent(ItemEnchantments.CODEC).networkSynchronized(ItemEnchantments.STREAM_CODEC).cacheEncoding()
     );
+    public static final DataComponentType<DyeColor> DYE = register("dye", b -> b.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC));
     public static final DataComponentType<DyedItemColor> DYED_COLOR = register(
         "dyed_color", b -> b.persistent(DyedItemColor.CODEC).networkSynchronized(DyedItemColor.STREAM_CODEC)
     );

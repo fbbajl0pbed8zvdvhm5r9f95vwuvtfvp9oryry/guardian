@@ -622,7 +622,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     Minecraft.getInstance()
                         .setScreen(
                             new PopupScreen.Builder(cancelScreen, INCOMPATIBLE_POPUP_TITLE)
-                                .setMessage(
+                                .addMessage(
                                     Component.translatable(
                                         "mco.compatibility.incompatible.series.popup.message",
                                         Component.literal(server.activeVersion).withColor(-171),
@@ -637,7 +637,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     Minecraft.getInstance()
                         .setScreen(
                             new PopupScreen.Builder(cancelScreen, INCOMPATIBLE_POPUP_TITLE)
-                                .setMessage(INCOMPATIBLE_RELEASE_TYPE_POPUP_MESSAGE)
+                                .addMessage(INCOMPATIBLE_RELEASE_TYPE_POPUP_MESSAGE)
                                 .addButton(CommonComponents.GUI_BACK, PopupScreen::onClose)
                                 .build()
                         );
@@ -648,7 +648,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private static void confirmToPlay(
         final RealmsServer server, final Screen lastScreen, final Component title, final Component message, final Component confirmButton
     ) {
-        Minecraft.getInstance().setScreen(new PopupScreen.Builder(lastScreen, title).setMessage(message).addButton(confirmButton, popupScreen -> {
+        Minecraft.getInstance().setScreen(new PopupScreen.Builder(lastScreen, title).addMessage(message).addButton(confirmButton, popupScreen -> {
             Minecraft.getInstance().setScreen(new RealmsLongRunningMcoTaskScreen(lastScreen, new GetServerDetailsTask(lastScreen, server)));
             refreshServerList();
         }).addButton(CommonComponents.GUI_CANCEL, PopupScreen::onClose).build());
@@ -750,7 +750,7 @@ public class RealmsMainScreen extends RealmsScreen {
             RealmsMainScreen.this.minecraft
                 .setScreen(
                     new PopupScreen.Builder(RealmsMainScreen.this, Component.translatable("mco.snapshot.createSnapshotPopup.title"))
-                        .setMessage(Component.translatable("mco.snapshot.createSnapshotPopup.text"))
+                        .addMessage(Component.translatable("mco.snapshot.createSnapshotPopup.text"))
                         .addButton(
                             Component.translatable("mco.selectServer.create"),
                             popup -> RealmsMainScreen.this.minecraft.setScreen(new RealmsCreateRealmScreen(RealmsMainScreen.this, this.parent, true))

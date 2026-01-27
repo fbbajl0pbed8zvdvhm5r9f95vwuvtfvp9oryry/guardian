@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -31,14 +31,14 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<ItemUsedOn
         return ItemUsedOnLocationTrigger.TriggerInstance.CODEC;
     }
 
-    public void trigger(final ServerPlayer player, final BlockPos pos, final ItemStack itemStack) {
+    public void trigger(final ServerPlayer player, final BlockPos pos, final ItemInstance tool) {
         ServerLevel level = player.level();
         BlockState state = level.getBlockState(pos);
         LootParams params = new LootParams.Builder(level)
             .withParameter(LootContextParams.ORIGIN, pos.getCenter())
             .withParameter(LootContextParams.THIS_ENTITY, player)
             .withParameter(LootContextParams.BLOCK_STATE, state)
-            .withParameter(LootContextParams.TOOL, itemStack)
+            .withParameter(LootContextParams.TOOL, tool)
             .create(LootContextParamSets.ADVANCEMENT_LOCATION);
         LootContext context = new LootContext.Builder(params).create(Optional.empty());
         this.trigger(player, t -> t.matches(context));

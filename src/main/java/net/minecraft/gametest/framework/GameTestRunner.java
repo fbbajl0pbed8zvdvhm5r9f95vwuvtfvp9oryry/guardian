@@ -127,8 +127,8 @@ public class GameTestRunner {
 
                 @Override
                 public void testPassed(final GameTestInfo testInfo, final GameTestRunner runner) {
-                    this.testCompleted(testInfo);
                     testInfo.getTestInstanceBlockEntity().removeBarriers();
+                    this.testCompleted(testInfo);
                 }
 
                 @Override
