@@ -138,7 +138,7 @@ public class LootContext {
         public LootContext create(final Optional<Identifier> randomSequenceKey) {
             ServerLevel level = this.getLevel();
             MinecraftServer server = level.getServer();
-            RandomSource random = Optional.ofNullable(this.random).or(() -> randomSequenceKey.map(level::getRandomSequence)).orElseGet(level::getRandom);
+            RandomSource random = Optional.ofNullable(this.random).or(() -> randomSequenceKey.map(server::getRandomSequence)).orElseGet(level::getRandom);
             return new LootContext(this.params, random, server.reloadableRegistries().lookup());
         }
     }

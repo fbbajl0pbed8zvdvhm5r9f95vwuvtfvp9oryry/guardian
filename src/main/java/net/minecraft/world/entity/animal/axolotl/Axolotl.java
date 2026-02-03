@@ -98,13 +98,15 @@ public class Axolotl extends Animal implements Bucketable {
     public final AnimationState idleUnderWaterAnimationState = new AnimationState();
     public final AnimationState idleUnderWaterOnGroundAnimationState = new AnimationState();
     public final AnimationState idleOnGroundAnimationState = new AnimationState();
+    public final AnimationState playDeadAnimationState = new AnimationState();
     private final ImmutableList<AnimationState> ALL_ANIMATIONS = ImmutableList.of(
         this.swimAnimationState,
         this.walkAnimationState,
         this.walkUnderWaterAnimationState,
         this.idleUnderWaterAnimationState,
         this.idleUnderWaterOnGroundAnimationState,
-        this.idleOnGroundAnimationState
+        this.idleOnGroundAnimationState,
+        this.playDeadAnimationState
     );
     private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 0.25F).withEyeHeight(0.2F);
     private static final int REGEN_BUFF_BASE_DURATION = 100;
@@ -199,7 +201,9 @@ public class Axolotl extends Animal implements Bucketable {
         boolean onGround = this.onGround();
         boolean isMoving = this.walkAnimation.isMoving() || this.getXRot() != this.xRotO || this.getYRot() != this.yRotO;
         this.movingAnimator.tick(isMoving);
-        if (!isPlayingDead) {
+        if (isPlayingDead) {
+            this.soloAnimation(this.playDeadAnimationState);
+        } else {
             if (isMoving) {
                 if (isInWater && !onGround) {
                     this.soloAnimation(this.swimAnimationState);
@@ -428,6 +432,7 @@ public class Axolotl extends Animal implements Bucketable {
         bucket.copyFrom(DataComponents.AXOLOTL_VARIANT, this);
         CustomData.update(DataComponents.BUCKET_ENTITY_DATA, bucket, tag -> {
             tag.putInt("Age", this.getAge());
+            tag.putBoolean("AgeLocked", this.isAgeLocked());
             Brain<?> brain = this.getBrain();
             if (brain.hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)) {
                 tag.putLong("HuntingCooldown", brain.getTimeUntilExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN));
@@ -439,6 +444,7 @@ public class Axolotl extends Animal implements Bucketable {
     public void loadFromBucketTag(final CompoundTag tag) {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
         this.setAge(tag.getIntOr("Age", 0));
+        this.setAgeLocked(tag.getBooleanOr("AgeLocked", false));
         tag.getLong("HuntingCooldown")
             .ifPresentOrElse(
                 huntingCooldown -> this.getBrain().setMemoryWithExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, tag.getLongOr("HuntingCooldown", 0L)),

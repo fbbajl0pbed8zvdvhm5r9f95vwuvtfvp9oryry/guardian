@@ -264,7 +264,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
             model,
             state,
             poseStack,
-            material.renderType(RenderTypes::entityNoOutline),
+            material.renderType(texture -> RenderTypes.entityTranslucent(texture, false)),
             lightCoords,
             overlayCoords,
             diffuseColor,

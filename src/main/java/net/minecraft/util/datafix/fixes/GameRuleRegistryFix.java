@@ -40,6 +40,7 @@ public class GameRuleRegistryFix extends DataFix {
 
                         return gameRules.remove("spawnChunkRadius")
                             .remove("entitiesWithPassengersCanUsePortals")
+                            .remove("gameLoopFunction")
                             .remove("doFireTick")
                             .remove("allowFireTicksAwayFromPlayer")
                             .renameAndFixField(

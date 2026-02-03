@@ -10,6 +10,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
 import com.mojang.blaze3d.systems.GpuQuery;
 import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -50,12 +51,12 @@ class GlCommandEncoder implements CommandEncoderBackend {
     }
 
     @Override
-    public RenderPass createRenderPass(final Supplier<String> label, final GpuTextureView colorTexture, final OptionalInt clearColor) {
+    public RenderPassBackend createRenderPass(final Supplier<String> label, final GpuTextureView colorTexture, final OptionalInt clearColor) {
         return this.createRenderPass(label, colorTexture, clearColor, null, OptionalDouble.empty());
     }
 
     @Override
-    public RenderPass createRenderPass(
+    public RenderPassBackend createRenderPass(
         final Supplier<String> label,
         final GpuTextureView colorTexture,
         final OptionalInt clearColor,
@@ -87,7 +88,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
 
         GlStateManager._viewport(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0));
         this.lastPipeline = null;
-        return new RenderPass(new GlRenderPass(this, this.device, depthTexture != null), this.device);
+        return new GlRenderPass(this, this.device, depthTexture != null);
     }
 
     @Override

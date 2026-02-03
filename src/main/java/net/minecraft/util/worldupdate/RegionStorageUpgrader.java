@@ -15,7 +15,6 @@ import java.util.ListIterator;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.ReportedException;
@@ -26,7 +25,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.chunk.storage.LegacyTagFixer;
 import net.minecraft.world.level.chunk.storage.RecreatingSimpleRegionStorage;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
@@ -52,7 +50,6 @@ public class RegionStorageUpgrader {
     private @Nullable List<FileToUpgrade> files;
     private final int startIndex;
     private final @Nullable CompoundTag dataFixContextTag;
-    private final Supplier<LegacyTagFixer> legacyFixer;
     private final Int2ObjectMap<RegionStorageUpgrader.TagModifier> tagModifiers;
 
     protected RegionStorageUpgrader(
@@ -65,7 +62,6 @@ public class RegionStorageUpgrader {
         final UpgradeProgress upgradeProgress,
         final int startIndex,
         final @Nullable CompoundTag dataFixContextTag,
-        final Supplier<LegacyTagFixer> legacyFixer,
         final Int2ObjectMap<RegionStorageUpgrader.TagModifier> tagModifiers
     ) {
         this.dataFixer = dataFixer;
@@ -77,7 +73,6 @@ public class RegionStorageUpgrader {
         this.upgradeProgress = upgradeProgress;
         this.startIndex = startIndex;
         this.dataFixContextTag = dataFixContextTag;
-        this.legacyFixer = legacyFixer;
         this.tagModifiers = tagModifiers;
     }
 
@@ -95,7 +90,7 @@ public class RegionStorageUpgrader {
         }
 
         if (!this.files.isEmpty()) {
-            float totalSize = this.upgradeProgress.getTotalFiles();
+            float totalSize = this.upgradeProgress.getTotalFileFixStats().totalOperations();
             this.upgradeProgress.setStatus(UpgradeProgress.Status.UPGRADING);
             ListIterator<FileToUpgrade> iterator = this.files.listIterator();
 
@@ -150,15 +145,14 @@ public class RegionStorageUpgrader {
                 resolveRecreateDirectory(regionFolder),
                 this.dataFixer,
                 true,
-                this.dataFixType,
-                this.legacyFixer
+                this.dataFixType
             )
-            : new SimpleRegionStorage(info, regionFolder, this.dataFixer, true, this.dataFixType, this.legacyFixer);
+            : new SimpleRegionStorage(info, regionFolder, this.dataFixer, true, this.dataFixType);
     }
 
     private List<FileToUpgrade> getFilesToProcess(final RegionStorageInfo info, final Path regionFolder) {
         List<FileToUpgrade> filesToUpgrade = getAllChunkPositions(info, regionFolder);
-        this.upgradeProgress.addTotalFiles(filesToUpgrade.size());
+        this.upgradeProgress.addTotalFileFixOperations(filesToUpgrade.size());
         this.upgradeProgress.addTotalChunks(filesToUpgrade.stream().mapToInt(fileToUpgrade -> fileToUpgrade.chunksToUpgrade().size()).sum());
         return filesToUpgrade;
     }
@@ -295,7 +289,6 @@ public class RegionStorageUpgrader {
         private boolean recreateRegionFiles;
         private UpgradeProgress upgradeProgress = new UpgradeProgress.Noop();
         private @Nullable CompoundTag dataFixContextTag;
-        private Supplier<LegacyTagFixer> legacyFixer = LegacyTagFixer.EMPTY;
         private Int2ObjectAVLTreeMap<RegionStorageUpgrader.TagModifier> tagModifiers = new Int2ObjectAVLTreeMap<>();
 
         public Builder(final DataFixer dataFixer) {
@@ -341,11 +334,6 @@ public class RegionStorageUpgrader {
             return this;
         }
 
-        public RegionStorageUpgrader.Builder setLegacyFixer(final Supplier<LegacyTagFixer> legacyFixer) {
-            this.legacyFixer = legacyFixer;
-            return this;
-        }
-
         public RegionStorageUpgrader.Builder addTagModifier(final int version, final RegionStorageUpgrader.TagModifier tagModifier) {
             if (this.tagModifiers.containsKey(version)) {
                 throw new IllegalStateException("Can't add two fixers for the same data version");
@@ -369,7 +357,6 @@ public class RegionStorageUpgrader {
                 .setRecreateRegionFiles(this.recreateRegionFiles)
                 .trackProgress(this.upgradeProgress)
                 .setDataFixContextTag(this.dataFixContextTag)
-                .setLegacyFixer(this.legacyFixer)
                 .setTagModifiers(this.tagModifiers.clone());
         }
 
@@ -384,7 +371,6 @@ public class RegionStorageUpgrader {
                 this.upgradeProgress,
                 previousCopiesFileAmounts,
                 this.dataFixContextTag,
-                this.legacyFixer,
                 this.tagModifiers
             );
         }

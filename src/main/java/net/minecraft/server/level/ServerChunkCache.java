@@ -50,8 +50,8 @@ import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
-import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -63,7 +63,7 @@ public class ServerChunkCache extends ChunkSource {
     private final ThreadedLevelLightEngine lightEngine;
     private final ServerChunkCache.MainThreadExecutor mainThreadProcessor;
     public final ChunkMap chunkMap;
-    private final DimensionDataStorage dataStorage;
+    private final SavedDataStorage savedDataStorage;
     private final TicketStorage ticketStorage;
     private long lastInhabitedUpdate;
     private boolean spawnEnemies = true;
@@ -87,7 +87,7 @@ public class ServerChunkCache extends ChunkSource {
         final int simulationDistance,
         final boolean syncWrites,
         final ChunkStatusUpdateListener chunkStatusListener,
-        final Supplier<DimensionDataStorage> overworldDataStorage
+        final Supplier<SavedDataStorage> overworldDataStorage
     ) {
         this.level = level;
         this.mainThreadProcessor = new ServerChunkCache.MainThreadExecutor(level);
@@ -100,8 +100,8 @@ public class ServerChunkCache extends ChunkSource {
             LOGGER.error("Failed to create dimension data storage directory", e);
         }
 
-        this.dataStorage = new DimensionDataStorage(dataFolder, fixerUpper, level.registryAccess());
-        this.ticketStorage = this.dataStorage.computeIfAbsent(TicketStorage.TYPE);
+        this.savedDataStorage = new SavedDataStorage(dataFolder, fixerUpper, level.registryAccess());
+        this.ticketStorage = this.savedDataStorage.computeIfAbsent(TicketStorage.TYPE);
         this.chunkMap = new ChunkMap(
             level,
             levelStorage,
@@ -310,7 +310,7 @@ public class ServerChunkCache extends ChunkSource {
     @Override
     public void close() throws IOException {
         this.save(true);
-        this.dataStorage.close();
+        this.savedDataStorage.close();
         this.lightEngine.close();
         this.chunkMap.close();
     }
@@ -564,8 +564,8 @@ public class ServerChunkCache extends ChunkSource {
         return this.chunkMap.getChunkDebugData(pos);
     }
 
-    public DimensionDataStorage getDataStorage() {
-        return this.dataStorage;
+    public SavedDataStorage getDataStorage() {
+        return this.savedDataStorage;
     }
 
     public PoiManager getPoiManager() {

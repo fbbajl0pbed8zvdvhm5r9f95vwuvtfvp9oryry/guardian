@@ -1,198 +1,101 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
-import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Util;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FireBlock;
-import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
-import net.minecraft.world.phys.AABB;
 
 public class SpikeFeature extends Feature<SpikeConfiguration> {
-    public static final int NUMBER_OF_SPIKES = 10;
-    private static final int SPIKE_DISTANCE = 42;
-    private static final LoadingCache<Long, List<SpikeFeature.EndSpike>> SPIKE_CACHE = CacheBuilder.newBuilder()
-        .expireAfterWrite(5L, TimeUnit.MINUTES)
-        .build(new SpikeFeature.SpikeCacheLoader());
-
     public SpikeFeature(final Codec<SpikeConfiguration> codec) {
         super(codec);
     }
 
-    public static List<SpikeFeature.EndSpike> getSpikesForLevel(final WorldGenLevel level) {
-        RandomSource random = RandomSource.create(level.getSeed());
-        long key = random.nextLong() & 65535L;
-        return SPIKE_CACHE.getUnchecked(key);
-    }
-
     @Override
     public boolean place(final FeaturePlaceContext<SpikeConfiguration> context) {
-        SpikeConfiguration config = context.config();
-        WorldGenLevel level = context.level();
-        RandomSource random = context.random();
         BlockPos origin = context.origin();
-        List<SpikeFeature.EndSpike> spikes = config.getSpikes();
-        if (spikes.isEmpty()) {
-            spikes = getSpikesForLevel(level);
+        RandomSource random = context.random();
+        WorldGenLevel level = context.level();
+
+        while (level.isEmptyBlock(origin) && origin.getY() > level.getMinY() + 2) {
+            origin = origin.below();
         }
 
-        for (SpikeFeature.EndSpike spike : spikes) {
-            if (spike.isCenterWithinChunk(origin)) {
-                this.placeSpike(level, random, config, spike);
-            }
+        SpikeConfiguration config = context.config();
+        if (!config.canPlaceOn().test(level, origin)) {
+            return false;
         }
 
-        return true;
-    }
-
-    private void placeSpike(final ServerLevelAccessor level, final RandomSource random, final SpikeConfiguration config, final SpikeFeature.EndSpike spike) {
-        int radius = spike.getRadius();
-
-        for (BlockPos pos : BlockPos.betweenClosed(
-            new BlockPos(spike.getCenterX() - radius, level.getMinY(), spike.getCenterZ() - radius),
-            new BlockPos(spike.getCenterX() + radius, spike.getHeight() + 10, spike.getCenterZ() + radius)
-        )) {
-            if (pos.distToLowCornerSqr(spike.getCenterX(), pos.getY(), spike.getCenterZ()) <= radius * radius + 1 && pos.getY() < spike.getHeight()) {
-                this.setBlock(level, pos, Blocks.OBSIDIAN.defaultBlockState());
-            } else if (pos.getY() > 65) {
-                this.setBlock(level, pos, Blocks.AIR.defaultBlockState());
-            }
+        origin = origin.above(random.nextInt(4));
+        int height = random.nextInt(4) + 7;
+        int width = height / 4 + random.nextInt(2);
+        if (width > 1 && random.nextInt(60) == 0) {
+            origin = origin.above(10 + random.nextInt(30));
         }
 
-        if (spike.isGuarded()) {
-            int start = -2;
-            int end = 2;
-            int yEnd = 3;
-            BlockPos.MutableBlockPos posx = new BlockPos.MutableBlockPos();
+        for (int yOff = 0; yOff < height; yOff++) {
+            float scale = (1.0F - (float)yOff / height) * width;
+            int newWidth = Mth.ceil(scale);
 
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    for (int dy = 0; dy <= 3; dy++) {
-                        boolean isXSide = Mth.abs(dx) == 2;
-                        boolean isZSide = Mth.abs(dz) == 2;
-                        boolean top = dy == 3;
-                        if (isXSide || isZSide || top) {
-                            boolean xEdge = dx == -2 || dx == 2 || top;
-                            boolean zEdge = dz == -2 || dz == 2 || top;
-                            BlockState state = Blocks.IRON_BARS
-                                .defaultBlockState()
-                                .setValue(IronBarsBlock.NORTH, xEdge && dz != -2)
-                                .setValue(IronBarsBlock.SOUTH, xEdge && dz != 2)
-                                .setValue(IronBarsBlock.WEST, zEdge && dx != -2)
-                                .setValue(IronBarsBlock.EAST, zEdge && dx != 2);
-                            this.setBlock(level, posx.set(spike.getCenterX() + dx, spike.getHeight() + dy, spike.getCenterZ() + dz), state);
+            for (int xo = -newWidth; xo <= newWidth; xo++) {
+                float dx = Mth.abs(xo) - 0.25F;
+
+                for (int zo = -newWidth; zo <= newWidth; zo++) {
+                    float dz = Mth.abs(zo) - 0.25F;
+                    if ((xo == 0 && zo == 0 || !(dx * dx + dz * dz > scale * scale))
+                        && (xo != -newWidth && xo != newWidth && zo != -newWidth && zo != newWidth || !(random.nextFloat() > 0.75F))) {
+                        BlockPos positiveOffset = origin.offset(xo, yOff, zo);
+                        BlockState state = level.getBlockState(positiveOffset);
+                        if (state.isAir() || config.canReplace().test(level, positiveOffset)) {
+                            this.setBlock(level, positiveOffset, config.state());
+                        }
+
+                        if (yOff != 0 && newWidth > 1) {
+                            BlockPos negativeOffset = origin.offset(xo, -yOff, zo);
+                            state = level.getBlockState(negativeOffset);
+                            if (state.isAir() || config.canReplace().test(level, negativeOffset)) {
+                                this.setBlock(level, negativeOffset, config.state());
+                            }
                         }
                     }
                 }
             }
         }
 
-        EndCrystal endCrystal = EntityType.END_CRYSTAL.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
-        if (endCrystal != null) {
-            endCrystal.setBeamTarget(config.getCrystalBeamTarget());
-            endCrystal.setInvulnerable(config.isCrystalInvulnerable());
-            endCrystal.snapTo(spike.getCenterX() + 0.5, spike.getHeight() + 1, spike.getCenterZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
-            level.addFreshEntity(endCrystal);
-            BlockPos crystalPos = endCrystal.blockPosition();
-            this.setBlock(level, crystalPos.below(), Blocks.BEDROCK.defaultBlockState());
-            this.setBlock(level, crystalPos, FireBlock.getState(level, crystalPos));
-        }
-    }
-
-    public static class EndSpike {
-        public static final Codec<SpikeFeature.EndSpike> CODEC = RecordCodecBuilder.create(
-            i -> i.group(
-                    Codec.INT.fieldOf("centerX").orElse(0).forGetter(s -> s.centerX),
-                    Codec.INT.fieldOf("centerZ").orElse(0).forGetter(s -> s.centerZ),
-                    Codec.INT.fieldOf("radius").orElse(0).forGetter(s -> s.radius),
-                    Codec.INT.fieldOf("height").orElse(0).forGetter(s -> s.height),
-                    Codec.BOOL.fieldOf("guarded").orElse(false).forGetter(s -> s.guarded)
-                )
-                .apply(i, SpikeFeature.EndSpike::new)
-        );
-        private final int centerX;
-        private final int centerZ;
-        private final int radius;
-        private final int height;
-        private final boolean guarded;
-        private final AABB topBoundingBox;
-
-        public EndSpike(final int centerX, final int centerZ, final int radius, final int height, final boolean guarded) {
-            this.centerX = centerX;
-            this.centerZ = centerZ;
-            this.radius = radius;
-            this.height = height;
-            this.guarded = guarded;
-            this.topBoundingBox = new AABB(centerX - radius, DimensionType.MIN_Y, centerZ - radius, centerX + radius, DimensionType.MAX_Y, centerZ + radius);
+        int pillarWidth = width - 1;
+        if (pillarWidth < 0) {
+            pillarWidth = 0;
+        } else if (pillarWidth > 1) {
+            pillarWidth = 1;
         }
 
-        public boolean isCenterWithinChunk(final BlockPos chunkOrigin) {
-            return SectionPos.blockToSectionCoord(chunkOrigin.getX()) == SectionPos.blockToSectionCoord(this.centerX)
-                && SectionPos.blockToSectionCoord(chunkOrigin.getZ()) == SectionPos.blockToSectionCoord(this.centerZ);
-        }
+        for (int xo = -pillarWidth; xo <= pillarWidth; xo++) {
+            for (int zox = -pillarWidth; zox <= pillarWidth; zox++) {
+                BlockPos cursor = origin.offset(xo, -1, zox);
+                int runLength = 50;
+                if (Math.abs(xo) == 1 && Math.abs(zox) == 1) {
+                    runLength = random.nextInt(5);
+                }
 
-        public int getCenterX() {
-            return this.centerX;
-        }
+                while (cursor.getY() > 50) {
+                    BlockState statex = level.getBlockState(cursor);
+                    if (!statex.isAir() && !config.canReplace().test(level, cursor) && statex != config.state()) {
+                        break;
+                    }
 
-        public int getCenterZ() {
-            return this.centerZ;
-        }
-
-        public int getRadius() {
-            return this.radius;
-        }
-
-        public int getHeight() {
-            return this.height;
-        }
-
-        public boolean isGuarded() {
-            return this.guarded;
-        }
-
-        public AABB getTopBoundingBox() {
-            return this.topBoundingBox;
-        }
-    }
-
-    private static class SpikeCacheLoader extends CacheLoader<Long, List<SpikeFeature.EndSpike>> {
-        public List<SpikeFeature.EndSpike> load(final Long seed) {
-            IntArrayList sizes = Util.toShuffledList(IntStream.range(0, 10), RandomSource.create(seed));
-            List<SpikeFeature.EndSpike> result = Lists.newArrayList();
-
-            for (int i = 0; i < 10; i++) {
-                int x = Mth.floor(42.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 10) * i)));
-                int z = Mth.floor(42.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 10) * i)));
-                int size = sizes.get(i);
-                int radius = 2 + size / 3;
-                int height = 76 + size * 3;
-                boolean guarded = size == 1 || size == 2;
-                result.add(new SpikeFeature.EndSpike(x, z, radius, height, guarded));
+                    this.setBlock(level, cursor, config.state());
+                    cursor = cursor.below();
+                    if (--runLength <= 0) {
+                        cursor = cursor.below(random.nextInt(5) + 1);
+                        runLength = random.nextInt(5);
+                    }
+                }
             }
-
-            return result;
         }
+
+        return true;
     }
 }
 

@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.api.EnvType;
@@ -41,6 +42,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -68,10 +70,21 @@ public class IntegratedServer extends MinecraftServer {
         final LevelStorageSource.LevelStorageAccess levelStorageAccess,
         final PackRepository packRepository,
         final WorldStem worldStem,
+        final Optional<GameRules> gameRules,
         final Services services,
         final LevelLoadListener levelLoadListener
     ) {
-        super(serverThread, levelStorageAccess, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, levelLoadListener);
+        super(
+            serverThread,
+            levelStorageAccess,
+            packRepository,
+            worldStem,
+            gameRules,
+            minecraft.getProxy(),
+            minecraft.getFixerUpper(),
+            services,
+            levelLoadListener
+        );
         this.setSingleplayerProfile(minecraft.getGameProfile());
         this.setDemo(minecraft.isDemo());
         this.setPlayerList(new IntegratedPlayerList(this, this.registries(), this.playerDataStorage));
@@ -307,13 +320,18 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected GlobalPos selectLevelLoadFocusPos() {
-        CompoundTag loadedPlayerTag = this.worldData.getLoadedPlayerTag();
-        if (loadedPlayerTag == null) {
+        UUID lastSinglePlayerOwnerUUID = this.worldData.getSinglePlayerUUID();
+        if (lastSinglePlayerOwnerUUID == null) {
+            return super.selectLevelLoadFocusPos();
+        }
+
+        Optional<CompoundTag> playerData = this.playerDataStorage.load(new NameAndId(lastSinglePlayerOwnerUUID, "<single player owner>"));
+        if (playerData.isEmpty()) {
             return super.selectLevelLoadFocusPos();
         }
 
         try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
-            ValueInput input = TagValueInput.create(reporter, this.registryAccess(), loadedPlayerTag);
+            ValueInput input = TagValueInput.create(reporter, this.registryAccess(), playerData.get());
             ServerPlayer.SavedPosition loadedPosition = input.read(ServerPlayer.SavedPosition.MAP_CODEC).orElse(ServerPlayer.SavedPosition.EMPTY);
             if (loadedPosition.dimension().isPresent() && loadedPosition.position().isPresent()) {
                 return new GlobalPos(loadedPosition.dimension().get(), BlockPos.containing(loadedPosition.position().get()));

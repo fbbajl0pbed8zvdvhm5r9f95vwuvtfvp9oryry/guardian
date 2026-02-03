@@ -129,7 +129,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             submitNodeCollector.submitModelPart(
                 this.cage,
                 poseStack,
-                ACTIVE_SHELL_TEXTURE.renderType(RenderTypes::entityCutoutNoCull),
+                ACTIVE_SHELL_TEXTURE.renderType(RenderTypes::entityCutout),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(ACTIVE_SHELL_TEXTURE),
@@ -146,7 +146,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             }
 
             Material windMaterial = state.animationPhase == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE;
-            RenderType windRenderType = windMaterial.renderType(RenderTypes::entityCutoutNoCull);
+            RenderType windRenderType = windMaterial.renderType(RenderTypes::entityCutout);
             TextureAtlasSprite windSprite = this.materials.get(windMaterial);
             submitNodeCollector.submitModelPart(this.wind, poseStack, windRenderType, state.lightCoords, OverlayTexture.NO_OVERLAY, windSprite);
             poseStack.popPose();
@@ -167,7 +167,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             submitNodeCollector.submitModelPart(
                 this.eye,
                 poseStack,
-                eyeMaterial.renderType(RenderTypes::entityCutoutNoCull),
+                eyeMaterial.renderType(RenderTypes::entityCutout),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 this.materials.get(eyeMaterial)

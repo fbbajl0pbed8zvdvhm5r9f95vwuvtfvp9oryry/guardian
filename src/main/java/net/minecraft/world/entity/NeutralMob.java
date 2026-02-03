@@ -2,6 +2,7 @@ package net.minecraft.world.entity;
 
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -80,14 +81,15 @@ public interface NeutralMob {
                 this.stopBeingAngry();
             }
 
-            if (EntityReference.getLivingEntity(persistentAngerTarget, level) instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            if (EntityReference.getLivingEntity(persistentAngerTarget, level) instanceof Player player
+                && (player.isCreative() || player.isSpectator() || level.getDifficulty() == Difficulty.PEACEFUL)) {
                 this.stopBeingAngry();
             }
         }
     }
 
     private static boolean isValidPlayerTarget(final LivingEntity target) {
-        return target instanceof Player player && !player.isCreative() && !player.isSpectator();
+        return target instanceof Player player && !player.isCreative() && !player.isSpectator() && player.level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
     default boolean isAngryAt(final LivingEntity entity, final ServerLevel level) {

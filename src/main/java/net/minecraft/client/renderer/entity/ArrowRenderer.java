@@ -31,7 +31,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
             this.model,
             state,
             poseStack,
-            RenderTypes.entityCutout(this.getTextureLocation(state)),
+            RenderTypes.entityCutoutCull(this.getTextureLocation(state)),
             state.lightCoords,
             OverlayTexture.NO_OVERLAY,
             state.outlineColor,

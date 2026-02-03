@@ -13,7 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -69,14 +69,14 @@ public class CherryTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random,
         final int treeHeight,
         final BlockPos origin,
         final TreeConfiguration config
     ) {
-        setDirtAt(level, trunkSetter, random, origin.below(), config);
+        placeBelowTrunkBlock(level, trunkSetter, random, origin.below(), config);
         int firstBranchOffsetFromOrigin = Math.max(0, treeHeight - 1 + this.branchStartOffsetFromTop.sample(random));
         int secondBranchOffsetFromOrigin = Math.max(0, treeHeight - 1 + this.secondBranchStartOffsetFromTop.sample(random));
         if (secondBranchOffsetFromOrigin >= firstBranchOffsetFromOrigin) {
@@ -144,7 +144,7 @@ public class CherryTrunkPlacer extends TrunkPlacer {
     }
 
     private FoliagePlacer.FoliageAttachment generateBranch(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random,
         final int treeHeight,

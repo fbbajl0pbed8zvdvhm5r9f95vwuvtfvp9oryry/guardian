@@ -38,7 +38,7 @@ public class MissingItemModel implements ItemModel {
     ) {
         output.appendModelIdentityElement(this);
         ItemStackRenderState.LayerRenderState layer = output.newLayer();
-        layer.setRenderType(Sheets.cutoutBlockSheet());
+        layer.setRenderType(Sheets.cutoutBlockItemSheet());
         this.properties.applyToLayer(layer, displayContext);
         layer.setExtents(this.extents);
         layer.prepareQuadList().addAll(this.quads);

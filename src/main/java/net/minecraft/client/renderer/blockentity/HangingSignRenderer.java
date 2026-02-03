@@ -19,7 +19,6 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.util.StringRepresentable;
@@ -62,7 +61,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     public static Model.Simple createSignModel(
         final EntityModelSet entityModelSet, final WoodType woodType, final HangingSignRenderer.AttachmentType attachmentType
     ) {
-        return new Model.Simple(entityModelSet.bakeLayer(ModelLayers.createHangingSignModelName(woodType, attachmentType)), RenderTypes::entityCutoutNoCull);
+        return new Model.Simple(entityModelSet.bakeLayer(ModelLayers.createHangingSignModelName(woodType, attachmentType)), RenderTypes::entityCutout);
     }
 
     @Override
@@ -115,16 +114,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
         translateBase(poseStack, 0.0F);
         poseStack.scale(1.0F, -1.0F, -1.0F);
         submitNodeCollector.submitModel(
-            model,
-            Unit.INSTANCE,
-            poseStack,
-            material.renderType(model::renderType),
-            lightCoords,
-            overlayCoords,
-            -1,
-            materials.get(material),
-            OverlayTexture.NO_OVERLAY,
-            null
+            model, Unit.INSTANCE, poseStack, material.renderType(model::renderType), lightCoords, overlayCoords, -1, materials.get(material), 0, null
         );
         poseStack.popPose();
     }

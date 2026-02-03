@@ -19,7 +19,7 @@ public class ClientClockManager implements ClockManager {
     }
 
     public void tick(final long gameTime) {
-        int gameTimeDelta = Math.toIntExact(gameTime - this.lastTickGameTime);
+        long gameTimeDelta = gameTime - this.lastTickGameTime;
         this.lastTickGameTime = gameTime;
 
         for (ClientClockManager.ClockInstance instance : this.clocks.values()) {

@@ -53,6 +53,7 @@ import org.jspecify.annotations.Nullable;
 
 public class Goat extends Animal {
     public static final EntityDimensions LONG_JUMPING_DIMENSIONS = EntityDimensions.scalable(0.9F, 1.3F).scale(0.7F);
+    private static final float BABY_SCALE = 0.55F;
     private static final int ADULT_ATTACK_DAMAGE = 2;
     private static final int BABY_ATTACK_DAMAGE = 1;
     private static final Brain.Provider<Goat> BRAIN_PROVIDER = Brain.provider(
@@ -107,13 +108,7 @@ public class Goat extends Animal {
 
     @Override
     protected void ageBoundaryReached() {
-        if (this.isBaby()) {
-            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(1.0);
-            this.removeHorns();
-        } else {
-            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(2.0);
-            this.addHorns();
-        }
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(this.isBaby() ? 1.0 : 2.0);
     }
 
     @Override
@@ -155,6 +150,11 @@ public class Goat extends Animal {
         }
 
         return newGoat;
+    }
+
+    @Override
+    public float getAgeScale() {
+        return this.isBaby() ? 0.55F : 1.0F;
     }
 
     @Override
@@ -300,6 +300,10 @@ public class Goat extends Animal {
     }
 
     public boolean dropHorn() {
+        if (this.isBaby()) {
+            return false;
+        }
+
         boolean hasLeft = this.hasLeftHorn();
         boolean hasRight = this.hasRightHorn();
         if (!hasLeft && !hasRight) {
@@ -324,16 +328,6 @@ public class Goat extends Animal {
         ItemEntity itemEntity = new ItemEntity(this.level(), bodyPosition.x(), bodyPosition.y(), bodyPosition.z(), item, deltaX, deltaY, deltaZ);
         this.level().addFreshEntity(itemEntity);
         return true;
-    }
-
-    public void addHorns() {
-        this.entityData.set(DATA_HAS_LEFT_HORN, true);
-        this.entityData.set(DATA_HAS_RIGHT_HORN, true);
-    }
-
-    public void removeHorns() {
-        this.entityData.set(DATA_HAS_LEFT_HORN, false);
-        this.entityData.set(DATA_HAS_RIGHT_HORN, false);
     }
 
     public boolean isScreamingGoat() {
