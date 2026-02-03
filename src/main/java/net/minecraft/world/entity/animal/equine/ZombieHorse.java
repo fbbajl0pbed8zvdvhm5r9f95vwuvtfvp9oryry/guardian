@@ -203,5 +203,10 @@ public class ZombieHorse extends AbstractHorse {
     public float chargeSpeedModifier() {
         return 1.4F;
     }
+
+    @Override
+    public boolean canAgeUp() {
+        return false;
+    }
 }
 

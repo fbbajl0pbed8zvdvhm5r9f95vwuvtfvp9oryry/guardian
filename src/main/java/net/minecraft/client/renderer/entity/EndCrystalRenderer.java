@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class EndCrystalRenderer extends EntityRenderer<EndCrystal, EndCrystalRenderState> {
     private static final Identifier END_CRYSTAL_LOCATION = Identifier.withDefaultNamespace("textures/entity/end_crystal/end_crystal.png");
-    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(END_CRYSTAL_LOCATION);
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutout(END_CRYSTAL_LOCATION);
     private final EndCrystalModel model;
 
     public EndCrystalRenderer(final EntityRendererProvider.Context context) {

@@ -102,11 +102,22 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         final LevelStorageSource.LevelStorageAccess levelStorageSource,
         final PackRepository packRepository,
         final WorldStem worldStem,
+        final Optional<GameRules> gameRules,
         final DedicatedServerSettings settings,
         final DataFixer fixerUpper,
         final Services services
     ) {
-        super(serverThread, levelStorageSource, packRepository, worldStem, Proxy.NO_PROXY, fixerUpper, services, LoggingLevelLoadListener.forDedicatedServer());
+        super(
+            serverThread,
+            levelStorageSource,
+            packRepository,
+            worldStem,
+            gameRules,
+            Proxy.NO_PROXY,
+            fixerUpper,
+            services,
+            LoggingLevelLoadListener.forDedicatedServer()
+        );
         this.settings = settings;
         this.rconConsoleSource = new RconConsoleSource(this);
         this.serverTextFilter = ServerTextFilter.createFromConfig(settings.getProperties());
@@ -260,7 +271,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             this.services.nameToIdCache().save();
         }
 
-        if (!OldUsersConverter.serverReadyAfterUserconversion(this)) {
+        if (!OldUsersConverter.areOldUserlistsRemoved()) {
             return false;
         }
 
@@ -274,7 +285,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         String time = String.format(Locale.ROOT, "%.3fs", elapsed / 1.0E9);
         LOGGER.info("Done ({})! For help, type \"help\"", time);
         if (properties.announcePlayerAchievements != null) {
-            this.worldData.getGameRules().set(GameRules.SHOW_ADVANCEMENT_MESSAGES, properties.announcePlayerAchievements, this);
+            this.getGameRules().set(GameRules.SHOW_ADVANCEMENT_MESSAGES, properties.announcePlayerAchievements, this);
         }
 
         if (properties.enableQuery) {

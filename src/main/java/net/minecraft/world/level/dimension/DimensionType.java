@@ -29,6 +29,7 @@ public record DimensionType(
     boolean hasFixedTime,
     boolean hasSkyLight,
     boolean hasCeiling,
+    boolean hasEnderDragonFight,
     double coordinateScale,
     int minY,
     int height,
@@ -84,6 +85,7 @@ public record DimensionType(
                         Codec.BOOL.optionalFieldOf("has_fixed_time", false).forGetter(DimensionType::hasFixedTime),
                         Codec.BOOL.fieldOf("has_skylight").forGetter(DimensionType::hasSkyLight),
                         Codec.BOOL.fieldOf("has_ceiling").forGetter(DimensionType::hasCeiling),
+                        Codec.BOOL.fieldOf("has_ender_dragon_fight").forGetter(DimensionType::hasEnderDragonFight),
                         Codec.doubleRange(1.0E-5F, 3.0E7).fieldOf("coordinate_scale").forGetter(DimensionType::coordinateScale),
                         Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY),
                         Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height),
@@ -111,15 +113,7 @@ public record DimensionType(
     }
 
     public static Path getStorageFolder(final ResourceKey<Level> name, final Path baseFolder) {
-        if (name == Level.OVERWORLD) {
-            return baseFolder;
-        } else if (name == Level.END) {
-            return baseFolder.resolve("DIM1");
-        } else {
-            return name == Level.NETHER
-                ? baseFolder.resolve("DIM-1")
-                : baseFolder.resolve("dimensions").resolve(name.identifier().getNamespace()).resolve(name.identifier().getPath());
-        }
+        return name.identifier().resolveAgainst(baseFolder.resolve("dimensions"));
     }
 
     public IntProvider monsterSpawnLightTest() {

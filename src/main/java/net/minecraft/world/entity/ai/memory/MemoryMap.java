@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.ai.memory;
 
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -13,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 public final class MemoryMap implements Iterable<MemoryMap.Value<?>> {
     private static final Codec<MemoryModuleType<?>> SERIALIZABLE_MEMORY_MODULE_CODEC = BuiltInRegistries.MEMORY_MODULE_TYPE
         .byNameCodec()
-        .validate(type -> type.getCodec().isPresent() ? DataResult.success(type) : DataResult.error(() -> "Memory module " + type + " cannot be encoded"));
+        .validate(type -> type.canSerialize() ? DataResult.success(type) : DataResult.error(() -> "Memory module " + type + " cannot be encoded"));
     public static final Codec<MemoryMap> CODEC = Codec.<MemoryModuleType<?>, ExpirableValue<?>>dispatchedMap(
             SERIALIZABLE_MEMORY_MODULE_CODEC, type -> type.getCodec().orElseThrow()
         )
@@ -51,6 +52,19 @@ public final class MemoryMap implements Iterable<MemoryMap.Value<?>> {
     @Override
     public Iterator<MemoryMap.Value<?>> iterator() {
         return Iterators.transform(this.memories.entrySet().iterator(), entry -> MemoryMap.Value.createUnchecked(entry.getKey(), entry.getValue()));
+    }
+
+    public static class Builder {
+        private final ImmutableMap.Builder<MemoryModuleType<?>, ExpirableValue<?>> builder = ImmutableMap.builder();
+
+        public <U> MemoryMap.Builder add(final MemoryModuleType<U> type, final ExpirableValue<U> value) {
+            this.builder.put(type, value);
+            return this;
+        }
+
+        public MemoryMap build() {
+            return new MemoryMap(this.builder.buildOrThrow());
+        }
     }
 
     public record Value<U>(MemoryModuleType<U> type, ExpirableValue<U> value) {

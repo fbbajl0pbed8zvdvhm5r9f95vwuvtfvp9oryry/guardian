@@ -113,10 +113,12 @@ public class Raid {
     private int raidOmenLevel;
     private boolean active;
     private int groupsSpawned;
-    private final ServerBossEvent raidEvent = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
     private int postRaidTicks;
     private int raidCooldownTicks;
     private final RandomSource random = RandomSource.create();
+    private final ServerBossEvent raidEvent = new ServerBossEvent(
+        Mth.createInsecureUUID(this.random), RAID_NAME_COMPONENT, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10
+    );
     private final int numGroups;
     private Raid.RaidStatus status;
     private int celebrationTicks;

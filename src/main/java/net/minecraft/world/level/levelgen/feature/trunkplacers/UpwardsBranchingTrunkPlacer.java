@@ -13,7 +13,7 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -60,7 +60,7 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random,
         final int treeHeight,
@@ -91,7 +91,7 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
     }
 
     private void placeBranch(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random,
         final int treeHeight,
@@ -133,7 +133,7 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
     }
 
     @Override
-    protected boolean validTreePos(final LevelSimulatedReader level, final BlockPos pos) {
+    protected boolean validTreePos(final WorldGenLevel level, final BlockPos pos) {
         return super.validTreePos(level, pos) || level.isStateAtPosition(pos, s -> s.is(this.canGrowThrough));
     }
 }

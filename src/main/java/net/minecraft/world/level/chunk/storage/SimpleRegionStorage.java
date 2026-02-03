@@ -1,6 +1,5 @@
 package net.minecraft.world.level.chunk.storage;
 
-import com.google.common.base.Suppliers;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
 import java.io.IOException;
@@ -23,26 +22,13 @@ public class SimpleRegionStorage implements AutoCloseable {
     private final IOWorker worker;
     private final DataFixer fixerUpper;
     private final DataFixTypes dataFixType;
-    private final Supplier<LegacyTagFixer> legacyFixer;
 
     public SimpleRegionStorage(
         final RegionStorageInfo info, final Path folder, final DataFixer fixerUpper, final boolean syncWrites, final DataFixTypes dataFixType
     ) {
-        this(info, folder, fixerUpper, syncWrites, dataFixType, LegacyTagFixer.EMPTY);
-    }
-
-    public SimpleRegionStorage(
-        final RegionStorageInfo info,
-        final Path folder,
-        final DataFixer fixerUpper,
-        final boolean syncWrites,
-        final DataFixTypes dataFixType,
-        final Supplier<LegacyTagFixer> legacyFixer
-    ) {
         this.fixerUpper = fixerUpper;
         this.dataFixType = dataFixType;
         this.worker = new IOWorker(info, folder, syncWrites);
-        this.legacyFixer = Suppliers.memoize(legacyFixer::get);
     }
 
     public boolean isOldChunkAround(final ChunkPos pos, final int range) {
@@ -58,7 +44,6 @@ public class SimpleRegionStorage implements AutoCloseable {
     }
 
     public CompletableFuture<Void> write(final ChunkPos pos, final Supplier<CompoundTag> supplier) {
-        this.markChunkDone(pos);
         return this.worker.store(pos, supplier);
     }
 
@@ -69,16 +54,16 @@ public class SimpleRegionStorage implements AutoCloseable {
         }
 
         try {
-            chunkTag = this.legacyFixer.get().applyFix(chunkTag);
             injectDatafixingContext(chunkTag, dataFixContextTag);
-            chunkTag = this.dataFixType.updateToCurrentVersion(this.fixerUpper, chunkTag, Math.max(this.legacyFixer.get().targetDataVersion(), version));
+            chunkTag = this.dataFixType.update(this.fixerUpper, chunkTag, version, targetVersion);
             removeDatafixingContext(chunkTag);
-            NbtUtils.addCurrentDataVersion(chunkTag);
+            NbtUtils.addDataVersion(chunkTag, targetVersion);
             return chunkTag;
         } catch (Exception e) {
             CrashReport report = CrashReport.forThrowable(e, "Updated chunk");
             CrashReportCategory details = report.addCategory("Updated chunk details");
             details.setDetail("Data version", version);
+            details.setDetail("Target version", targetVersion);
             throw new ReportedException(report);
         }
     }
@@ -102,10 +87,6 @@ public class SimpleRegionStorage implements AutoCloseable {
 
     private static void removeDatafixingContext(final CompoundTag chunkTag) {
         chunkTag.remove("__context");
-    }
-
-    protected void markChunkDone(final ChunkPos pos) {
-        this.legacyFixer.get().markChunkDone(pos);
     }
 
     public CompletableFuture<Void> synchronize(final boolean flush) {

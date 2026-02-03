@@ -50,13 +50,13 @@ public class RenderPipelines {
         .withFragmentShader("core/entity")
         .withSampler("Sampler0")
         .withSampler("Sampler2")
-        .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
+        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet ENTITY_EMISSIVE_SNIPPET = RenderPipeline.builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
         .withVertexShader("core/entity")
         .withFragmentShader("core/entity")
         .withSampler("Sampler0")
-        .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
+        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
         .withShaderDefine("EMISSIVE")
         .buildSnippet();
     private static final RenderPipeline.Snippet BEACON_BEAM_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
@@ -64,6 +64,13 @@ public class RenderPipelines {
         .withFragmentShader("core/rendertype_beacon_beam")
         .withSampler("Sampler0")
         .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
+        .buildSnippet();
+    private static final RenderPipeline.Snippet ITEM_SNIPPET = RenderPipeline.builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
+        .withVertexShader("core/item")
+        .withFragmentShader("core/item")
+        .withSampler("Sampler0")
+        .withSampler("Sampler2")
+        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet TEXT_SNIPPET = RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
         .withBlend(BlendFunction.TRANSLUCENT)
@@ -204,24 +211,39 @@ public class RenderPipelines {
     public static final RenderPipeline ENTITY_SOLID_Z_OFFSET_FORWARD = register(
         RenderPipeline.builder(ENTITY_SNIPPET).withLocation("pipeline/entity_solid_offset_forward").withSampler("Sampler1").build()
     );
-    public static final RenderPipeline ENTITY_CUTOUT = register(
-        RenderPipeline.builder(ENTITY_SNIPPET).withLocation("pipeline/entity_cutout").withShaderDefine("ALPHA_CUTOUT", 0.1F).withSampler("Sampler1").build()
-    );
-    public static final RenderPipeline ENTITY_CUTOUT_NO_CULL = register(
+    public static final RenderPipeline ENTITY_CUTOUT_CULL = register(
         RenderPipeline.builder(ENTITY_SNIPPET)
-            .withLocation("pipeline/entity_cutout_no_cull")
+            .withLocation("pipeline/entity_cutout_cull")
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withSampler("Sampler1")
+            .build()
+    );
+    public static final RenderPipeline ENTITY_CUTOUT = register(
+        RenderPipeline.builder(ENTITY_SNIPPET)
+            .withLocation("pipeline/entity_cutout")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withShaderDefine("PER_FACE_LIGHTING")
             .withSampler("Sampler1")
             .withCull(false)
             .build()
     );
-    public static final RenderPipeline ENTITY_CUTOUT_NO_CULL_Z_OFFSET = register(
+    public static final RenderPipeline ENTITY_CUTOUT_Z_OFFSET = register(
         RenderPipeline.builder(ENTITY_SNIPPET)
-            .withLocation("pipeline/entity_cutout_no_cull_z_offset")
+            .withLocation("pipeline/entity_cutout_z_offset")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withShaderDefine("PER_FACE_LIGHTING")
             .withSampler("Sampler1")
+            .withCull(false)
+            .build()
+    );
+    public static final RenderPipeline ENTITY_CUTOUT_DISSOLVE = register(
+        RenderPipeline.builder(ENTITY_SNIPPET)
+            .withLocation("pipeline/entity_cutout_dissolve")
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withShaderDefine("PER_FACE_LIGHTING")
+            .withShaderDefine("DISSOLVE")
+            .withSampler("Sampler1")
+            .withSampler("DissolveMaskSampler")
             .withCull(false)
             .build()
     );
@@ -246,22 +268,20 @@ public class RenderPipelines {
             .withDepthWrite(false)
             .build()
     );
-    public static final RenderPipeline ENTITY_SMOOTH_CUTOUT = register(
+    public static final RenderPipeline ENTITY_TRANSLUCENT_CULL = register(
         RenderPipeline.builder(ENTITY_SNIPPET)
-            .withLocation("pipeline/entity_smooth_cutout")
+            .withLocation("pipeline/entity_translucent_cull")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withSampler("Sampler1")
-            .withCull(false)
+            .withBlend(BlendFunction.TRANSLUCENT)
             .build()
     );
-    public static final RenderPipeline ENTITY_NO_OUTLINE = register(
+    public static final RenderPipeline END_CRYSTAL_BEAM = register(
         RenderPipeline.builder(ENTITY_SNIPPET)
-            .withLocation("pipeline/entity_no_outline")
+            .withLocation("pipeline/end_crystal_beam")
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withShaderDefine("NO_OVERLAY")
-            .withShaderDefine("PER_FACE_LIGHTING")
-            .withBlend(BlendFunction.TRANSLUCENT)
             .withCull(false)
-            .withDepthWrite(false)
             .build()
     );
     public static final RenderPipeline BREEZE_WIND = register(
@@ -288,7 +308,7 @@ public class RenderPipelines {
             .withSampler("Sampler0")
             .withBlend(BlendFunction.ADDITIVE)
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
+            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
             .build()
     );
     public static final RenderPipeline EYES = register(
@@ -302,20 +322,7 @@ public class RenderPipelines {
             .withSampler("Sampler0")
             .withBlend(BlendFunction.TRANSLUCENT)
             .withDepthWrite(false)
-            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
-            .build()
-    );
-    public static final RenderPipeline ENTITY_DECAL = register(
-        RenderPipeline.builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
-            .withLocation("pipeline/entity_decal")
-            .withVertexShader("core/rendertype_entity_decal")
-            .withFragmentShader("core/rendertype_entity_decal")
-            .withSampler("Sampler0")
-            .withSampler("Sampler1")
-            .withSampler("Sampler2")
-            .withDepthTestFunction(DepthTestFunction.EQUAL_DEPTH_TEST)
-            .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
+            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
             .build()
     );
     public static final RenderPipeline ENTITY_SHADOW = register(
@@ -326,18 +333,17 @@ public class RenderPipelines {
             .withSampler("Sampler0")
             .withBlend(BlendFunction.TRANSLUCENT)
             .withDepthWrite(false)
-            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
+            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
             .build()
     );
-    public static final RenderPipeline ITEM_ENTITY_TRANSLUCENT_CULL = register(
-        RenderPipeline.builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
-            .withLocation("pipeline/item_entity_translucent_cull")
-            .withVertexShader("core/rendertype_item_entity_translucent_cull")
-            .withFragmentShader("core/rendertype_item_entity_translucent_cull")
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
+    public static final RenderPipeline ITEM_CUTOUT = register(
+        RenderPipeline.builder(ITEM_SNIPPET).withLocation("pipeline/item_cutout").withShaderDefine("ALPHA_CUTOUT", 0.1F).build()
+    );
+    public static final RenderPipeline ITEM_TRANSLUCENT = register(
+        RenderPipeline.builder(ITEM_SNIPPET)
+            .withLocation("pipeline/item_translucent")
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withBlend(BlendFunction.TRANSLUCENT)
-            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
             .build()
     );
     public static final RenderPipeline BEACON_BEAM_OPAQUE = register(
@@ -348,16 +354,6 @@ public class RenderPipelines {
             .withLocation("pipeline/beacon_beam_translucent")
             .withDepthWrite(false)
             .withBlend(BlendFunction.TRANSLUCENT)
-            .build()
-    );
-    public static final RenderPipeline DRAGON_EXPLOSION_ALPHA = register(
-        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
-            .withLocation("pipeline/dragon_explosion_alpha")
-            .withVertexShader("core/rendertype_entity_alpha")
-            .withFragmentShader("core/rendertype_entity_alpha")
-            .withSampler("Sampler0")
-            .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
             .build()
     );
     public static final RenderPipeline LEASH = register(
@@ -719,7 +715,7 @@ public class RenderPipelines {
             .withFragmentShader("core/panorama")
             .withSampler("Sampler0")
             .withDepthWrite(false)
-            .withColorWrite(true, false)
+            .withColorWrite(true)
             .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             .build()
     );

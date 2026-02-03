@@ -38,7 +38,7 @@ public class WolfCollarLayer extends RenderLayer<WolfRenderState, WolfModel> {
                     this.getParentModel(),
                     state,
                     poseStack,
-                    RenderTypes.entityCutoutNoCull(collarLocation),
+                    RenderTypes.entityCutout(collarLocation),
                     lightCoords,
                     OverlayTexture.NO_OVERLAY,
                     color,

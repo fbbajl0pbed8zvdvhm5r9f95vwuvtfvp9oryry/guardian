@@ -136,10 +136,6 @@ public class StructureCheck {
             return null;
         } else {
             int version = NbtUtils.getDataVersion(chunkTag);
-            if (version <= 1493) {
-                return StructureCheckResult.CHUNK_LOAD_NEEDED;
-            }
-
             SimpleRegionStorage.injectDatafixingContext(
                 chunkTag, ChunkMap.getChunkDataFixContextTag(this.dimension, this.chunkGenerator.getTypeNameForDataFixer())
             );

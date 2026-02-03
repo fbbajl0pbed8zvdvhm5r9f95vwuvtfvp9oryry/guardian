@@ -52,7 +52,6 @@ import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.DataPackConfig;
@@ -63,9 +62,11 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.level.storage.LevelDataAndDimensions;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import org.jspecify.annotations.Nullable;
@@ -103,9 +104,7 @@ public class GameTestServer extends MinecraftServer {
         enabledPacks.remove("vanilla");
         enabledPacks.addFirst("vanilla");
         WorldDataConfiguration defaultTestConfig = new WorldDataConfiguration(new DataPackConfig(enabledPacks, List.of()), ENABLED_FEATURES);
-        LevelSettings testSettings = new LevelSettings(
-            "Test Level", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(ENABLED_FEATURES), defaultTestConfig
-        );
+        LevelSettings testSettings = new LevelSettings("Test Level", GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, defaultTestConfig);
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, defaultTestConfig, false, true);
         WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, LevelBasedPermissionSet.OWNER);
 
@@ -117,14 +116,15 @@ public class GameTestServer extends MinecraftServer {
                         initConfig,
                         context -> {
                             Registry<LevelStem> noDatapackDimensions = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
-                            WorldDimensions.Complete dimensions = context.datapackWorldgen()
+                            WorldDimensions worldDimensions = context.datapackWorldgen()
                                 .lookupOrThrow(Registries.WORLD_PRESET)
                                 .getOrThrow(WorldPresets.FLAT)
                                 .value()
-                                .createWorldDimensions()
-                                .bake(noDatapackDimensions);
+                                .createWorldDimensions();
+                            WorldDimensions.Complete dimensions = worldDimensions.bake(noDatapackDimensions);
+                            PrimaryLevelData levelData = new PrimaryLevelData(testSettings, dimensions.specialWorldProperty(), dimensions.lifecycle());
                             return new WorldLoader.DataLoadOutput<>(
-                                new PrimaryLevelData(testSettings, WORLD_OPTIONS, dimensions.specialWorldProperty(), dimensions.lifecycle()),
+                                new LevelDataAndDimensions.WorldDataAndGenSettings(levelData, new WorldGenSettings(WORLD_OPTIONS, worldDimensions)),
                                 dimensions.dimensionsRegistryAccess()
                             );
                         },
@@ -158,6 +158,7 @@ public class GameTestServer extends MinecraftServer {
             levelStorageSource,
             packRepository,
             worldStem,
+            Optional.of(new GameRules(ENABLED_FEATURES)),
             Proxy.NO_PROXY,
             DataFixers.getDataFixer(),
             NO_SERVICES,

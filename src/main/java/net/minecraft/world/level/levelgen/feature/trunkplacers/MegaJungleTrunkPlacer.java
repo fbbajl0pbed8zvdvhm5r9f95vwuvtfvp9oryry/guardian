@@ -8,7 +8,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
@@ -27,7 +27,7 @@ public class MegaJungleTrunkPlacer extends GiantTrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random,
         final int treeHeight,

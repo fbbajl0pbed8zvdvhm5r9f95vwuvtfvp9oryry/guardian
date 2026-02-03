@@ -94,8 +94,16 @@ public class GameRules {
     }
 
     public GameRules(final FeatureFlagSet enabledFeatures, final GameRuleMap map) {
-        this(enabledFeatures);
-        this.rules.setFromIf(map, this.rules::has);
+        BuiltInRegistries.GAME_RULE.stream().forEach(gameRule -> {
+            if (gameRule.isEnabled(enabledFeatures)) {
+                if (!map.has((GameRule<?>)gameRule)) {
+                    map.reset((GameRule<?>)gameRule);
+                }
+            } else if (map.has((GameRule<?>)gameRule)) {
+                map.remove((GameRule<?>)gameRule);
+            }
+        });
+        this.rules = map;
     }
 
     public GameRules(final FeatureFlagSet enabledFeatures) {

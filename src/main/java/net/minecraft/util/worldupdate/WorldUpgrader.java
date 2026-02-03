@@ -25,9 +25,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.structure.LegacyStructureDataHandler;
-import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import net.minecraft.world.level.storage.SavedDataStorage;
 import org.slf4j.Logger;
 
 public class WorldUpgrader implements AutoCloseable {
@@ -42,7 +41,7 @@ public class WorldUpgrader implements AutoCloseable {
     private final Thread thread;
     private final DataFixer dataFixer;
     private final UpgradeProgress upgradeProgress = new UpgradeProgress();
-    private final DimensionDataStorage overworldDataStorage;
+    private final SavedDataStorage overworldSavedDataStorage;
 
     public WorldUpgrader(
         final LevelStorageSource.LevelStorageAccess levelSource,
@@ -56,7 +55,7 @@ public class WorldUpgrader implements AutoCloseable {
         this.eraseCache = eraseCache;
         this.dataFixer = dataFixer;
         this.levelStorage = levelSource;
-        this.overworldDataStorage = new DimensionDataStorage(this.levelStorage.getDimensionPath(Level.OVERWORLD).resolve("data"), dataFixer, registryAccess);
+        this.overworldSavedDataStorage = new SavedDataStorage(this.levelStorage.getDimensionPath(Level.OVERWORLD).resolve("data"), dataFixer, registryAccess);
         this.recreateRegionFiles = recreateRegionFiles;
         this.thread = THREAD_FACTORY.newThread(this::work);
         this.thread.setUncaughtExceptionHandler((t, e) -> {
@@ -141,10 +140,9 @@ public class WorldUpgrader implements AutoCloseable {
                 .setRecreateRegionFiles(this.recreateRegionFiles)
                 .trackProgress(this.upgradeProgress),
             (levelSpecificBuilder, level) -> levelSpecificBuilder.setDataFixContextTag(getDataFixContextTag(this.dimensions, level))
-                .setLegacyFixer(LegacyStructureDataHandler.getLegacyTagFixer(level, () -> this.overworldDataStorage, this.dataFixer))
                 .addTagModifier(currentVersion, this.eraseCache ? WorldUpgrader::verifyChunkPosAndEraseCache : WorldUpgrader::verifyChunkPos)
         );
-        this.overworldDataStorage.saveAndJoin();
+        this.overworldSavedDataStorage.saveAndJoin();
         conversionTime = Util.getMillis() - conversionTime;
         LOGGER.info("World optimization finished after {} seconds", conversionTime / 1000L);
         this.upgradeProgress.setFinished(true);
@@ -161,6 +159,7 @@ public class WorldUpgrader implements AutoCloseable {
     ) {
         List<RegionStorageUpgrader> upgraders = new ArrayList<>();
         this.upgradeProgress.reset(dataFixType);
+        this.upgradeProgress.setType(UpgradeProgress.Type.REGIONS);
         builder.setDataFixType(dataFixType);
         int previousCopiesFileAmounts = 0;
 
@@ -208,7 +207,7 @@ public class WorldUpgrader implements AutoCloseable {
 
     @Override
     public void close() {
-        this.overworldDataStorage.close();
+        this.overworldSavedDataStorage.close();
     }
 }
 

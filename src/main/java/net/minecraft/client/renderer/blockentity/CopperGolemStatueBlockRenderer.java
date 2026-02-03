@@ -59,7 +59,7 @@ public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<Coppe
             poseStack.translate(0.5F, 0.0F, 0.5F);
             CopperGolemStatueModel model = this.models.get(state.pose);
             Direction direction = state.direction;
-            RenderType renderType = RenderTypes.entityCutoutNoCull(
+            RenderType renderType = RenderTypes.entityCutout(
                 CopperGolemOxidationLevels.getOxidationLevel(copperGolemStatueBlock.getWeatheringState()).texture()
             );
             submitNodeCollector.submitModel(model, direction, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, 0, state.breakProgress);

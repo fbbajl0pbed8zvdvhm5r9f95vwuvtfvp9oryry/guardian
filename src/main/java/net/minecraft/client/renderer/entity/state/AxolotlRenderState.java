@@ -18,5 +18,6 @@ public class AxolotlRenderState extends LivingEntityRenderState {
     public final AnimationState idleUnderWaterAnimationState = new AnimationState();
     public final AnimationState idleUnderWaterOnGroundAnimationState = new AnimationState();
     public final AnimationState idleOnGroundAnimationState = new AnimationState();
+    public final AnimationState playDeadAnimationState = new AnimationState();
 }
 

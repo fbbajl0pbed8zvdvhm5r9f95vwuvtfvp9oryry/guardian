@@ -175,6 +175,10 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
             : 15;
     }
 
+    default int getEffectiveSkyBrightness(final BlockPos pos) {
+        return this.getBrightness(LightLayer.SKY, pos) - this.getSkyDarken();
+    }
+
     @Deprecated
     default boolean hasChunkAt(final int blockX, final int blockZ) {
         return this.hasChunk(SectionPos.blockToSectionCoord(blockX), SectionPos.blockToSectionCoord(blockZ));

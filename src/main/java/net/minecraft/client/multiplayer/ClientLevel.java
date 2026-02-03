@@ -10,6 +10,7 @@ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
@@ -237,9 +238,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         this.serverSimulationDistance = serverSimulationDistance;
         this.environmentAttributes = this.addEnvironmentAttributeLayers(EnvironmentAttributeSystem.builder()).build();
         this.updateSkyBrightness();
-        if (this.canHaveWeather()) {
-            this.prepareWeather();
-        }
     }
 
     private EnvironmentAttributeSystem.Builder addEnvironmentAttributeLayers(final EnvironmentAttributeSystem.Builder environmentAttributes) {
@@ -548,6 +546,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             "Server type", () -> this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server"
         );
         category.setDetail("Tracked entity count", () -> String.valueOf(this.getEntityCount()));
+        category.setDetail("Client weather", () -> String.format(Locale.ROOT, "Raining: %b, thundering: %b", this.isRaining(), this.isThundering()));
         return category;
     }
 
@@ -911,6 +910,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
+    public boolean isThundering() {
+        return false;
+    }
+
+    @Override
     public String toString() {
         return "ClientLevel";
     }
@@ -1084,7 +1088,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         private final boolean isFlat;
         private LevelData.RespawnData respawnData;
         private long gameTime;
-        private boolean raining;
         private Difficulty difficulty;
         private boolean difficultyLocked;
 
@@ -1111,21 +1114,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         @Override
         public void setSpawn(final LevelData.RespawnData respawnData) {
             this.respawnData = respawnData;
-        }
-
-        @Override
-        public boolean isThundering() {
-            return false;
-        }
-
-        @Override
-        public boolean isRaining() {
-            return this.raining;
-        }
-
-        @Override
-        public void setRaining(final boolean raining) {
-            this.raining = raining;
         }
 
         @Override

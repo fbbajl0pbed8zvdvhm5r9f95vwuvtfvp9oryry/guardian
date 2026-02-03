@@ -41,7 +41,7 @@ public class ChunkStatusTasks {
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
-        if (level.getServer().getWorldData().worldGenOptions().generateStructures()) {
+        if (level.getServer().getWorldGenSettings().options().generateStructures()) {
             context.generator()
                 .createStructures(
                     level.registryAccess(),

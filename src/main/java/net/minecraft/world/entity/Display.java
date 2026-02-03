@@ -623,9 +623,7 @@ public abstract class Display extends Entity {
 
         @Override
         protected void updateRenderSubState(final boolean shouldInterpolate, final float progress) {
-            ItemStack itemStack = this.getItemStack();
-            itemStack.setEntityRepresentation(this);
-            this.itemRenderState = new Display.ItemDisplay.ItemRenderState(itemStack, this.getItemTransform());
+            this.itemRenderState = new Display.ItemDisplay.ItemRenderState(this.getItemStack(), this.getItemTransform());
         }
 
         public record ItemRenderState(ItemStack itemStack, ItemDisplayContext itemTransform) {

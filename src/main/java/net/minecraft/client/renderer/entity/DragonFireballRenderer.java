@@ -17,7 +17,7 @@ import net.minecraft.world.entity.projectile.hurtingprojectile.DragonFireball;
 @Environment(EnvType.CLIENT)
 public class DragonFireballRenderer extends EntityRenderer<DragonFireball, EntityRenderState> {
     private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon_fireball.png");
-    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(TEXTURE_LOCATION);
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutout(TEXTURE_LOCATION);
 
     public DragonFireballRenderer(final EntityRendererProvider.Context context) {
         super(context);

@@ -33,10 +33,10 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
     private static final Identifier DRAGON_EXPLODING_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier DRAGON_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon.png");
     private static final Identifier DRAGON_EYES_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon_eyes.png");
-    private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(DRAGON_LOCATION);
-    private static final RenderType DECAL = RenderTypes.entityDecal(DRAGON_LOCATION);
+    private static final RenderType RENDER_TYPE = RenderTypes.entityCutout(DRAGON_LOCATION);
+    private static final RenderType DYING_RENDER_TYPE = RenderTypes.entityCutoutDissolve(DRAGON_LOCATION, DRAGON_EXPLODING_LOCATION);
     private static final RenderType EYES = RenderTypes.eyes(DRAGON_EYES_LOCATION);
-    private static final RenderType BEAM = RenderTypes.entitySmoothCutout(CRYSTAL_BEAM_LOCATION);
+    private static final RenderType BEAM = RenderTypes.endCrystalBeam(CRYSTAL_BEAM_LOCATION);
     private static final float HALF_SQRT_3 = (float)(Math.sqrt(3.0) / 2.0);
     private final EnderDragonModel model;
 
@@ -59,24 +59,12 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         poseStack.translate(0.0F, -1.501F, 0.0F);
         int overlayCoords = OverlayTexture.pack(0.0F, state.hasRedOverlay);
         if (state.deathTime > 0.0F) {
-            int color = ARGB.white(state.deathTime / 200.0F);
-            submitNodeCollector.order(0)
-                .submitModel(
-                    this.model,
-                    state,
-                    poseStack,
-                    RenderTypes.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
-                    state.lightCoords,
-                    OverlayTexture.NO_OVERLAY,
-                    color,
-                    null,
-                    state.outlineColor,
-                    null
-                );
-            submitNodeCollector.order(1).submitModel(this.model, state, poseStack, DECAL, state.lightCoords, overlayCoords, -1, null, state.outlineColor, null);
+            int color = ARGB.white(1.0F - state.deathTime / 200.0F);
+            submitNodeCollector.submitModel(
+                this.model, state, poseStack, DYING_RENDER_TYPE, state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null
+            );
         } else {
-            submitNodeCollector.order(0)
-                .submitModel(this.model, state, poseStack, RENDER_TYPE, state.lightCoords, overlayCoords, -1, null, state.outlineColor, null);
+            submitNodeCollector.submitModel(this.model, state, poseStack, RENDER_TYPE, state.lightCoords, overlayCoords, -1, null, state.outlineColor, null);
         }
 
         submitNodeCollector.submitModel(this.model, state, poseStack, EYES, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);

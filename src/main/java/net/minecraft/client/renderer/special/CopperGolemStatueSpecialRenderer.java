@@ -42,7 +42,7 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
     ) {
         positionModel(poseStack);
         submitNodeCollector.submitModel(
-            this.model, Direction.SOUTH, poseStack, RenderTypes.entityCutoutNoCull(this.texture), lightCoords, overlayCoords, -1, null, outlineColor, null
+            this.model, Direction.SOUTH, poseStack, RenderTypes.entityCutout(this.texture), lightCoords, overlayCoords, -1, null, outlineColor, null
         );
     }
 

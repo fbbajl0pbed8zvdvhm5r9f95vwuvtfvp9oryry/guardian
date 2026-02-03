@@ -28,7 +28,7 @@ public class GpuDevice {
     }
 
     public CommandEncoder createCommandEncoder() {
-        return new CommandEncoder(this.backend.createCommandEncoder());
+        return new CommandEncoder(this.backend, this.backend.createCommandEncoder());
     }
 
     public GpuSampler createSampler(

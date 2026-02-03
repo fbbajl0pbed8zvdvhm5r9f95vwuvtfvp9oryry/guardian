@@ -178,5 +178,10 @@ public class SkeletonHorse extends AbstractHorse {
     public boolean canUseSlot(final EquipmentSlot slot) {
         return true;
     }
+
+    @Override
+    public boolean canAgeUp() {
+        return false;
+    }
 }
 

@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -43,7 +43,7 @@ public class BendingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> trunkSetter,
         final RandomSource random,
         final int treeHeight,
@@ -54,7 +54,7 @@ public class BendingTrunkPlacer extends TrunkPlacer {
         int logHeight = treeHeight - 1;
         BlockPos.MutableBlockPos pos = origin.mutable();
         BlockPos belowPos = pos.below();
-        setDirtAt(level, trunkSetter, random, belowPos, config);
+        placeBelowTrunkBlock(level, trunkSetter, random, belowPos, config);
         List<FoliagePlacer.FoliageAttachment> foliagePoints = Lists.newArrayList();
 
         for (int i = 0; i <= logHeight; i++) {

@@ -111,33 +111,33 @@ public class RenderTypes {
             return RenderType.create("entity_solid_z_offset_forward", state);
         }
     );
-    private static final Function<Identifier, RenderType> ENTITY_CUTOUT = Util.memoize(
+    private static final Function<Identifier, RenderType> ENTITY_CUTOUT_CULL = Util.memoize(
         texture -> {
-            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT)
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT_CULL)
                 .withTexture("Sampler0", texture)
                 .useLightmap()
                 .useOverlay()
                 .affectsCrumbling()
                 .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                 .createRenderSetup();
-            return RenderType.create("entity_cutout", state);
+            return RenderType.create("entity_cutout_cull", state);
         }
     );
-    private static final BiFunction<Identifier, Boolean, RenderType> ENTITY_CUTOUT_NO_CULL = Util.memoize(
+    private static final BiFunction<Identifier, Boolean, RenderType> ENTITY_CUTOUT = Util.memoize(
         (texture, affectsOutline) -> {
-            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT_NO_CULL)
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT)
                 .withTexture("Sampler0", texture)
                 .useLightmap()
                 .useOverlay()
                 .affectsCrumbling()
                 .setOutline(affectsOutline ? RenderSetup.OutlineProperty.AFFECTS_OUTLINE : RenderSetup.OutlineProperty.NONE)
                 .createRenderSetup();
-            return RenderType.create("entity_cutout_no_cull", state);
+            return RenderType.create("entity_cutout", state);
         }
     );
-    private static final BiFunction<Identifier, Boolean, RenderType> ENTITY_CUTOUT_NO_CULL_Z_OFFSET = Util.memoize(
+    private static final BiFunction<Identifier, Boolean, RenderType> ENTITY_CUTOUT_Z_OFFSET = Util.memoize(
         (texture, affectsOutline) -> {
-            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT_NO_CULL_Z_OFFSET)
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT_Z_OFFSET)
                 .withTexture("Sampler0", texture)
                 .useLightmap()
                 .useOverlay()
@@ -145,12 +145,25 @@ public class RenderTypes {
                 .affectsCrumbling()
                 .setOutline(affectsOutline ? RenderSetup.OutlineProperty.AFFECTS_OUTLINE : RenderSetup.OutlineProperty.NONE)
                 .createRenderSetup();
-            return RenderType.create("entity_cutout_no_cull_z_offset", state);
+            return RenderType.create("entity_cutout_z_offset", state);
         }
     );
-    private static final Function<Identifier, RenderType> ITEM_ENTITY_TRANSLUCENT_CULL = Util.memoize(
+    private static final BiFunction<Identifier, Identifier, RenderType> ENTITY_CUTOUT_DISSOLVE = Util.memoize(
+        (texture, maskTexture) -> {
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_CUTOUT_DISSOLVE)
+                .withTexture("Sampler0", texture)
+                .withTexture("DissolveMaskSampler", maskTexture)
+                .useLightmap()
+                .useOverlay()
+                .affectsCrumbling()
+                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .createRenderSetup();
+            return RenderType.create("entity_cutout_dissolve", state);
+        }
+    );
+    private static final Function<Identifier, RenderType> ENTITY_TRANSLUCENT_CULL_ITEM_TARGET = Util.memoize(
         texture -> {
-            RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_ENTITY_TRANSLUCENT_CULL)
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_CULL)
                 .withTexture("Sampler0", texture)
                 .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
                 .useLightmap()
@@ -159,7 +172,31 @@ public class RenderTypes {
                 .sortOnUpload()
                 .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                 .createRenderSetup();
-            return RenderType.create("item_entity_translucent_cull", state);
+            return RenderType.create("entity_translucent_cull_item_target", state);
+        }
+    );
+    private static final Function<Identifier, RenderType> ITEM_CUTOUT = Util.memoize(
+        texture -> {
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_CUTOUT)
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .affectsCrumbling()
+                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .createRenderSetup();
+            return RenderType.create("item_cutout", state);
+        }
+    );
+    private static final Function<Identifier, RenderType> ITEM_TRANSLUCENT = Util.memoize(
+        texture -> {
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_TRANSLUCENT)
+                .withTexture("Sampler0", texture)
+                .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
+                .useLightmap()
+                .affectsCrumbling()
+                .sortOnUpload()
+                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .createRenderSetup();
+            return RenderType.create("item_translucent", state);
         }
     );
     private static final BiFunction<Identifier, Boolean, RenderType> ENTITY_TRANSLUCENT = Util.memoize(
@@ -187,15 +224,14 @@ public class RenderTypes {
             return RenderType.create("entity_translucent_emissive", state);
         }
     );
-    private static final Function<Identifier, RenderType> ENTITY_SMOOTH_CUTOUT = Util.memoize(
+    private static final Function<Identifier, RenderType> END_CRYSTAL_BEAM = Util.memoize(
         texture -> {
-            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_SMOOTH_CUTOUT)
+            RenderSetup state = RenderSetup.builder(RenderPipelines.END_CRYSTAL_BEAM)
                 .withTexture("Sampler0", texture)
                 .useLightmap()
-                .useOverlay()
-                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .setOutline(RenderSetup.OutlineProperty.NONE)
                 .createRenderSetup();
-            return RenderType.create("entity_smooth_cutout", state);
+            return RenderType.create("end_crystal_beam", state);
         }
     );
     private static final BiFunction<Identifier, Boolean, RenderType> BEACON_BEAM = Util.memoize(
@@ -207,21 +243,6 @@ public class RenderTypes {
             return RenderType.create("beacon_beam", state);
         }
     );
-    private static final Function<Identifier, RenderType> ENTITY_DECAL = Util.memoize(texture -> {
-        RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_DECAL).withTexture("Sampler0", texture).useLightmap().useOverlay().createRenderSetup();
-        return RenderType.create("entity_decal", state);
-    });
-    private static final Function<Identifier, RenderType> ENTITY_NO_OUTLINE = Util.memoize(
-        texture -> {
-            RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_NO_OUTLINE)
-                .withTexture("Sampler0", texture)
-                .useLightmap()
-                .useOverlay()
-                .sortOnUpload()
-                .createRenderSetup();
-            return RenderType.create("entity_no_outline", state);
-        }
-    );
     private static final Function<Identifier, RenderType> ENTITY_SHADOW = Util.memoize(
         texture -> {
             RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_SHADOW)
@@ -231,15 +252,6 @@ public class RenderTypes {
                 .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
                 .createRenderSetup();
             return RenderType.create("entity_shadow", state);
-        }
-    );
-    private static final Function<Identifier, RenderType> DRAGON_EXPLOSION_ALPHA = Util.memoize(
-        texture -> {
-            RenderSetup state = RenderSetup.builder(RenderPipelines.DRAGON_EXPLOSION_ALPHA)
-                .withTexture("Sampler0", texture)
-                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-                .createRenderSetup();
-            return RenderType.create("entity_alpha", state);
         }
     );
     private static final Function<Identifier, RenderType> EYES = Util.memoize(
@@ -426,28 +438,40 @@ public class RenderTypes {
         return ENTITY_SOLID_Z_OFFSET_FORWARD.apply(texture);
     }
 
+    public static RenderType entityCutoutCull(final Identifier texture) {
+        return ENTITY_CUTOUT_CULL.apply(texture);
+    }
+
+    public static RenderType entityCutout(final Identifier texture, final boolean affectsOutline) {
+        return ENTITY_CUTOUT.apply(texture, affectsOutline);
+    }
+
     public static RenderType entityCutout(final Identifier texture) {
-        return ENTITY_CUTOUT.apply(texture);
+        return entityCutout(texture, true);
     }
 
-    public static RenderType entityCutoutNoCull(final Identifier texture, final boolean affectsOutline) {
-        return ENTITY_CUTOUT_NO_CULL.apply(texture, affectsOutline);
+    public static RenderType entityCutoutZOffset(final Identifier texture, final boolean affectsOutline) {
+        return ENTITY_CUTOUT_Z_OFFSET.apply(texture, affectsOutline);
     }
 
-    public static RenderType entityCutoutNoCull(final Identifier texture) {
-        return entityCutoutNoCull(texture, true);
+    public static RenderType entityCutoutZOffset(final Identifier texture) {
+        return entityCutoutZOffset(texture, true);
     }
 
-    public static RenderType entityCutoutNoCullZOffset(final Identifier texture, final boolean affectsOutline) {
-        return ENTITY_CUTOUT_NO_CULL_Z_OFFSET.apply(texture, affectsOutline);
+    public static RenderType entityCutoutDissolve(final Identifier texture, final Identifier maskTexture) {
+        return ENTITY_CUTOUT_DISSOLVE.apply(texture, maskTexture);
     }
 
-    public static RenderType entityCutoutNoCullZOffset(final Identifier texture) {
-        return entityCutoutNoCullZOffset(texture, true);
+    public static RenderType entityTranslucentCullItemTarget(final Identifier texture) {
+        return ENTITY_TRANSLUCENT_CULL_ITEM_TARGET.apply(texture);
     }
 
-    public static RenderType itemEntityTranslucentCull(final Identifier texture) {
-        return ITEM_ENTITY_TRANSLUCENT_CULL.apply(texture);
+    public static RenderType itemCutout(final Identifier texture) {
+        return ITEM_CUTOUT.apply(texture);
+    }
+
+    public static RenderType itemTranslucent(final Identifier texture) {
+        return ITEM_TRANSLUCENT.apply(texture);
     }
 
     public static RenderType entityTranslucent(final Identifier texture, final boolean affectsOutline) {
@@ -466,28 +490,16 @@ public class RenderTypes {
         return entityTranslucentEmissive(texture, true);
     }
 
-    public static RenderType entitySmoothCutout(final Identifier texture) {
-        return ENTITY_SMOOTH_CUTOUT.apply(texture);
+    public static RenderType endCrystalBeam(final Identifier texture) {
+        return END_CRYSTAL_BEAM.apply(texture);
     }
 
     public static RenderType beaconBeam(final Identifier texture, final boolean translucent) {
         return BEACON_BEAM.apply(texture, translucent);
     }
 
-    public static RenderType entityDecal(final Identifier texture) {
-        return ENTITY_DECAL.apply(texture);
-    }
-
-    public static RenderType entityNoOutline(final Identifier texture) {
-        return ENTITY_NO_OUTLINE.apply(texture);
-    }
-
     public static RenderType entityShadow(final Identifier texture) {
         return ENTITY_SHADOW.apply(texture);
-    }
-
-    public static RenderType dragonExplosionAlpha(final Identifier texture) {
-        return DRAGON_EXPLOSION_ALPHA.apply(texture);
     }
 
     public static RenderType eyes(final Identifier texture) {

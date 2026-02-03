@@ -120,7 +120,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     protected float thunderLevel;
     protected final RandomSource random = RandomSource.create();
     @Deprecated
-    private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
+    private final RandomSource soundSeedGenerator = RandomSource.createThreadSafe();
     private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
     private final boolean isClientSide;
@@ -442,7 +442,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         final float volume,
         final float pitch
     ) {
-        this.playSeededSound(except, x, y, z, sound, source, volume, pitch, this.threadSafeRandom.nextLong());
+        this.playSeededSound(except, x, y, z, sound, source, volume, pitch, this.soundSeedGenerator.nextLong());
     }
 
     public void playSound(
@@ -455,13 +455,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         final float volume,
         final float pitch
     ) {
-        this.playSeededSound(except, x, y, z, sound, source, volume, pitch, this.threadSafeRandom.nextLong());
+        this.playSeededSound(except, x, y, z, sound, source, volume, pitch, this.soundSeedGenerator.nextLong());
     }
 
     public void playSound(
         final @Nullable Entity except, final Entity sourceEntity, final SoundEvent sound, final SoundSource source, final float volume, final float pitch
     ) {
-        this.playSeededSound(except, sourceEntity, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source, volume, pitch, this.threadSafeRandom.nextLong());
+        this.playSeededSound(except, sourceEntity, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source, volume, pitch, this.soundSeedGenerator.nextLong());
     }
 
     public void playLocalSound(
@@ -753,15 +753,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             return LevelData.RespawnData.of(respawnData.dimension(), newPos, respawnData.yaw(), respawnData.pitch());
         } else {
             return respawnData;
-        }
-    }
-
-    protected void prepareWeather() {
-        if (this.levelData.isRaining()) {
-            this.rainLevel = 1.0F;
-            if (this.levelData.isThundering()) {
-                this.thunderLevel = 1.0F;
-            }
         }
     }
 
