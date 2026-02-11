@@ -289,7 +289,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private FuelValues fuelValues;
     private int emptyTicks;
     private volatile boolean isSaving;
-    private static final AtomicReference<@Nullable RuntimeException> fatalException = new AtomicReference<>();
     private final SuppressedExceptionCollector suppressedExceptions = new SuppressedExceptionCollector();
     private final DiscontinuousFrame tickFrame;
     private final PacketProcessor packetProcessor;
@@ -319,9 +318,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         final Proxy proxy,
         final DataFixer fixerUpper,
         final Services services,
-        final LevelLoadListener levelLoadListener
+        final LevelLoadListener levelLoadListener,
+        final boolean propagatesCrashes
     ) {
-        super("Server");
+        super("Server", propagatesCrashes);
         this.registries = worldStem.registries();
         if (!this.registries.compositeAccess().lookupOrThrow(Registries.LEVEL_STEM).containsKey(LevelStem.OVERWORLD)) {
             throw new IllegalStateException("Missing Overworld dimension data");
@@ -860,24 +860,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     private boolean haveTime() {
         return this.runningTask() || Util.getNanos() < (this.mayHaveDelayedTasks ? this.delayedTasksMaxNextTickTimeNanos : this.nextTickTimeNanos);
-    }
-
-    public static boolean throwIfFatalException() {
-        RuntimeException e = fatalException.get();
-        if (e != null) {
-            throw e;
-        } else {
-            return true;
-        }
-    }
-
-    public static void setFatalException(final RuntimeException exception) {
-        fatalException.compareAndSet(null, exception);
-    }
-
-    @Override
-    public void managedBlock(final BooleanSupplier condition) {
-        super.managedBlock(() -> throwIfFatalException() && condition.getAsBoolean());
     }
 
     public NotificationManager notificationManager() {

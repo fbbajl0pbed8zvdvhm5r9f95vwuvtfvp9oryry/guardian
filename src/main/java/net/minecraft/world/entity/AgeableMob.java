@@ -88,14 +88,11 @@ public abstract class AgeableMob extends PathfinderMob {
     ) {
         setAgeLockData.accept(mob);
         itemInHand.consume(1, player);
+        boolean isAgeLocked = isAgedLocked.get();
+        mob.setPersistenceRequired(isAgeLocked);
         mob.level()
             .playSound(
-                null,
-                mob.blockPosition(),
-                isAgedLocked.get() ? SoundEvents.GOLDEN_DANDELION_USE : SoundEvents.GOLDEN_DANDELION_UNUSE,
-                SoundSource.PLAYERS,
-                1.0F,
-                1.0F
+                null, mob.blockPosition(), isAgeLocked ? SoundEvents.GOLDEN_DANDELION_USE : SoundEvents.GOLDEN_DANDELION_UNUSE, SoundSource.PLAYERS, 1.0F, 1.0F
             );
     }
 
@@ -197,7 +194,7 @@ public abstract class AgeableMob extends PathfinderMob {
 
                 this.forcedAgeTimer--;
             }
-        } else if (this.isAlive() && !this.isAgeLocked()) {
+        } else if (this.isAlive() && this.canAgeUp()) {
             int age = this.getAge();
             if (age < 0) {
                 this.setAge(++age);

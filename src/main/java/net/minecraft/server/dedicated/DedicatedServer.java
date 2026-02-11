@@ -117,7 +117,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             Proxy.NO_PROXY,
             fixerUpper,
             services,
-            LoggingLevelLoadListener.forDedicatedServer()
+            LoggingLevelLoadListener.forDedicatedServer(),
+            true
         );
         this.settings = settings;
         this.rconConsoleSource = new RconConsoleSource(this);

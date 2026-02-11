@@ -162,8 +162,10 @@ public abstract class AbstractEquineModel<T extends EquineRenderState> extends E
         this.body.xRot = standing * (float) (-Math.PI / 4) + iStanding * this.body.xRot;
         float standAngle = (float) (Math.PI / 12) * standing;
         float bobValue = Mth.cos(state.ageInTicks * 0.6F + (float) Math.PI);
-        this.leftFrontLeg.y -= 12.0F * ageScale * standing;
-        this.leftFrontLeg.z += 4.0F * ageScale * standing;
+        float standingLegYOffset = state.isBaby ? 4.0F : 12.0F;
+        float standingLegZOffset = state.isBaby ? 0.0F : 4.0F;
+        this.leftFrontLeg.y -= standingLegYOffset * standing;
+        this.leftFrontLeg.z += standingLegZOffset * standing;
         this.rightFrontLeg.y = this.leftFrontLeg.y;
         this.rightFrontLeg.z = this.leftFrontLeg.z;
         float rlegRot = ((float) (-Math.PI / 3) + bobValue) * standing + legXRotAnim * iStanding;

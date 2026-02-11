@@ -182,10 +182,16 @@ public abstract class SingleQuadParticle extends Particle {
 
     @Environment(EnvType.CLIENT)
     public record Layer(boolean translucent, Identifier textureAtlasLocation, RenderPipeline pipeline) {
-        public static final SingleQuadParticle.Layer TERRAIN = new SingleQuadParticle.Layer(
+        public static final SingleQuadParticle.Layer OPAQUE_TERRAIN = new SingleQuadParticle.Layer(
+            false, TextureAtlas.LOCATION_BLOCKS, RenderPipelines.OPAQUE_PARTICLE
+        );
+        public static final SingleQuadParticle.Layer TRANSLUCENT_TERRAIN = new SingleQuadParticle.Layer(
             true, TextureAtlas.LOCATION_BLOCKS, RenderPipelines.TRANSLUCENT_PARTICLE
         );
-        public static final SingleQuadParticle.Layer ITEMS = new SingleQuadParticle.Layer(
+        public static final SingleQuadParticle.Layer OPAQUE_ITEMS = new SingleQuadParticle.Layer(
+            false, TextureAtlas.LOCATION_ITEMS, RenderPipelines.OPAQUE_PARTICLE
+        );
+        public static final SingleQuadParticle.Layer TRANSLUCENT_ITEMS = new SingleQuadParticle.Layer(
             true, TextureAtlas.LOCATION_ITEMS, RenderPipelines.TRANSLUCENT_PARTICLE
         );
         public static final SingleQuadParticle.Layer OPAQUE = new SingleQuadParticle.Layer(
@@ -194,6 +200,17 @@ public abstract class SingleQuadParticle extends Particle {
         public static final SingleQuadParticle.Layer TRANSLUCENT = new SingleQuadParticle.Layer(
             true, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.TRANSLUCENT_PARTICLE
         );
+
+        public static SingleQuadParticle.Layer bySprite(final TextureAtlasSprite sprite) {
+            boolean translucent = sprite.transparency().hasTranslucent();
+            if (sprite.atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)) {
+                return translucent ? TRANSLUCENT_TERRAIN : OPAQUE_TERRAIN;
+            } else if (sprite.atlasLocation().equals(TextureAtlas.LOCATION_ITEMS)) {
+                return translucent ? TRANSLUCENT_ITEMS : OPAQUE_ITEMS;
+            } else {
+                return translucent ? TRANSLUCENT : OPAQUE;
+            }
+        }
     }
 }
 

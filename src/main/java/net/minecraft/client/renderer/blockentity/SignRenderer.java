@@ -18,8 +18,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,8 +52,8 @@ public class SignRenderer extends AbstractSignRenderer {
     }
 
     @Override
-    protected Material getSignMaterial(final WoodType type) {
-        return Sheets.getSignMaterial(type);
+    protected SpriteId getSignSprite(final WoodType type) {
+        return Sheets.getSignSprite(type);
     }
 
     @Override
@@ -85,18 +85,18 @@ public class SignRenderer extends AbstractSignRenderer {
     }
 
     public static void submitSpecial(
-        final MaterialSet materials,
+        final SpriteGetter sprites,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
         final int overlayCoords,
         final Model.Simple model,
-        final Material material
+        final SpriteId sprite
     ) {
         poseStack.pushPose();
         applyInHandTransforms(poseStack);
         submitNodeCollector.submitModel(
-            model, Unit.INSTANCE, poseStack, material.renderType(model::renderType), lightCoords, overlayCoords, -1, materials.get(material), 0, null
+            model, Unit.INSTANCE, poseStack, sprite.renderType(model::renderType), lightCoords, overlayCoords, -1, sprites.get(sprite), 0, null
         );
         poseStack.popPose();
     }

@@ -45,12 +45,14 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ReputationEventHandler;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.ActivityData;
@@ -110,6 +112,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     private static final int DEFAULT_LAST_GOSSIP_DECAY = 0;
     private static final int DEFAULT_RESTOCKS_TODAY = 0;
     private static final boolean DEFAULT_ASSIGN_PROFESSION_WHEN_SPAWNED = false;
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 0.93F).withEyeHeight(0.63F);
     private int updateMerchantTimer;
     private boolean increaseProfessionLevelOnUpdate;
     private @Nullable Player lastTradedPlayer;
@@ -358,6 +361,11 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
                 offer.resetSpecialPriceDiff();
             }
         }
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
+        return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     @Override

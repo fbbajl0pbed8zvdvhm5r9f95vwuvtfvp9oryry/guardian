@@ -3,6 +3,8 @@ package net.minecraft.client.renderer.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.monster.piglin.AdultZombifiedPiglinModel;
+import net.minecraft.client.model.monster.piglin.BabyZombifiedPiglinModel;
 import net.minecraft.client.model.monster.piglin.ZombifiedPiglinModel;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.ZombifiedPiglinRenderState;
@@ -12,6 +14,7 @@ import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin;
 @Environment(EnvType.CLIENT)
 public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin, ZombifiedPiglinRenderState, ZombifiedPiglinModel> {
     private static final Identifier ZOMBIFIED_PIGLIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/piglin/zombified_piglin.png");
+    private static final Identifier BABY_ZOMBIFIED_PIGLIN_LOCATION = Identifier.withDefaultNamespace("textures/entity/piglin/zombified_piglin_baby.png");
 
     public ZombifiedPiglinRenderer(
         final EntityRendererProvider.Context context,
@@ -22,23 +25,23 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
     ) {
         super(
             context,
-            new ZombifiedPiglinModel(context.bakeLayer(body)),
-            new ZombifiedPiglinModel(context.bakeLayer(babyBody)),
+            new AdultZombifiedPiglinModel(context.bakeLayer(body)),
+            new BabyZombifiedPiglinModel(context.bakeLayer(babyBody)),
             0.5F,
             PiglinRenderer.PIGLIN_CUSTOM_HEAD_TRANSFORMS
         );
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                ArmorModelSet.bake(armorSet, context.getModelSet(), ZombifiedPiglinModel::new),
-                ArmorModelSet.bake(babyArmorSet, context.getModelSet(), ZombifiedPiglinModel::new),
+                ArmorModelSet.bake(armorSet, context.getModelSet(), AdultZombifiedPiglinModel::new),
+                ArmorModelSet.bake(babyArmorSet, context.getModelSet(), BabyZombifiedPiglinModel::new),
                 context.getEquipmentRenderer()
             )
         );
     }
 
     public Identifier getTextureLocation(final ZombifiedPiglinRenderState state) {
-        return ZOMBIFIED_PIGLIN_LOCATION;
+        return state.isBaby ? BABY_ZOMBIFIED_PIGLIN_LOCATION : ZOMBIFIED_PIGLIN_LOCATION;
     }
 
     public ZombifiedPiglinRenderState createRenderState() {

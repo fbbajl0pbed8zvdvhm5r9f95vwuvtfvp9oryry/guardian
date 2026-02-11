@@ -39,6 +39,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
@@ -83,7 +84,8 @@ public class IntegratedServer extends MinecraftServer {
             minecraft.getProxy(),
             minecraft.getFixerUpper(),
             services,
-            levelLoadListener
+            levelLoadListener,
+            false
         );
         this.setSingleplayerProfile(minecraft.getGameProfile());
         this.setDemo(minecraft.isDemo());
@@ -203,7 +205,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected void onServerCrash(final CrashReport report) {
-        this.minecraft.delayCrashRaw(report);
+        BlockableEventLoop.relayDelayCrash(report);
     }
 
     @Override
@@ -233,6 +235,7 @@ public class IntegratedServer extends MinecraftServer {
             this.getPlayerList().setAllowCommandsForAllPlayers(allowCommands);
             PermissionSet newProfilePermissions = this.getProfilePermissions(this.minecraft.player.nameAndId());
             this.minecraft.player.setPermissions(newProfilePermissions);
+            this.minecraft.player.refreshChatAbilities();
 
             for (ServerPlayer player : this.getPlayerList().getPlayers()) {
                 this.getCommands().sendCommands(player);

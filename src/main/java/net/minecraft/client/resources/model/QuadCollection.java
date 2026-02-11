@@ -74,6 +74,17 @@ public class QuadCollection {
             return this;
         }
 
+        public QuadCollection.Builder addAll(final QuadCollection quadCollection) {
+            this.culledFaces.putAll(Direction.UP, quadCollection.up);
+            this.culledFaces.putAll(Direction.DOWN, quadCollection.down);
+            this.culledFaces.putAll(Direction.NORTH, quadCollection.north);
+            this.culledFaces.putAll(Direction.SOUTH, quadCollection.south);
+            this.culledFaces.putAll(Direction.EAST, quadCollection.east);
+            this.culledFaces.putAll(Direction.WEST, quadCollection.west);
+            this.unculledFaces.addAll(quadCollection.unculled);
+            return this;
+        }
+
         private static QuadCollection createFromSublists(
             final List<BakedQuad> all,
             final int unculledCount,

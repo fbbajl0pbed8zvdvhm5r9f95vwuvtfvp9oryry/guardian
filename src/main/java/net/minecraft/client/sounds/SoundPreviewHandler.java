@@ -7,6 +7,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.animal.cow.CowSoundVariants;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +23,7 @@ public final class SoundPreviewHandler {
                 case WEATHER -> SoundEvents.LIGHTNING_BOLT_THUNDER;
                 case BLOCKS -> SoundEvents.GRASS_PLACE;
                 case HOSTILE -> SoundEvents.ZOMBIE_AMBIENT;
-                case NEUTRAL -> SoundEvents.COW_AMBIENT;
+                case NEUTRAL -> (SoundEvent)SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).ambientSound().value();
                 case PLAYERS -> (SoundEvent)SoundEvents.GENERIC_EAT.value();
                 case AMBIENT -> (SoundEvent)SoundEvents.AMBIENT_CAVE.value();
                 case UI -> (SoundEvent)SoundEvents.UI_BUTTON_CLICK.value();

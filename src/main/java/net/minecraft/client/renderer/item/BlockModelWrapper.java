@@ -7,19 +7,14 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.color.item.ItemTintSources;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.TextureSlots;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
@@ -28,7 +23,6 @@ import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.ItemOwner;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -37,36 +31,21 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelWrapper implements ItemModel {
-    private static final Function<ItemStack, RenderType> ITEM_RENDER_TYPE_GETTER = stack -> Sheets.translucentItemSheet();
-    private static final Function<ItemStack, RenderType> BLOCK_RENDER_TYPE_GETTER = stack -> {
-        if (stack.getItem() instanceof BlockItem blockItem) {
-            ChunkSectionLayer blockLayer = ItemBlockRenderTypes.getChunkRenderType(blockItem.getBlock().defaultBlockState());
-            if (blockLayer != ChunkSectionLayer.TRANSLUCENT) {
-                return Sheets.cutoutBlockItemSheet();
-            }
-        }
-
-        return Sheets.translucentBlockItemSheet();
-    };
     private final List<ItemTintSource> tints;
     private final List<BakedQuad> quads;
     private final Supplier<Vector3fc[]> extents;
     private final ModelRenderProperties properties;
     private final boolean animated;
-    private final Function<ItemStack, RenderType> renderType;
 
-    private BlockModelWrapper(
-        final List<ItemTintSource> tints, final List<BakedQuad> quads, final ModelRenderProperties properties, final Function<ItemStack, RenderType> renderType
-    ) {
+    private BlockModelWrapper(final List<ItemTintSource> tints, final List<BakedQuad> quads, final ModelRenderProperties properties) {
         this.tints = tints;
         this.quads = quads;
         this.properties = properties;
-        this.renderType = renderType;
         this.extents = Suppliers.memoize(() -> computeExtents(this.quads));
         boolean animated = false;
 
         for (BakedQuad quad : quads) {
-            if (quad.sprite().contents().isAnimated()) {
+            if (quad.spriteInfo().sprite().contents().isAnimated()) {
                 animated = true;
                 break;
             }
@@ -118,7 +97,6 @@ public class BlockModelWrapper implements ItemModel {
         }
 
         layer.setExtents(this.extents);
-        layer.setRenderType(this.renderType.apply(item));
         this.properties.applyToLayer(layer, displayContext);
         layer.prepareQuadList().addAll(this.quads);
         if (this.animated) {
@@ -126,28 +104,22 @@ public class BlockModelWrapper implements ItemModel {
         }
     }
 
-    private static Function<ItemStack, RenderType> detectRenderType(final List<BakedQuad> quads) {
+    private static void validateAtlasUsage(final List<BakedQuad> quads) {
         Iterator<BakedQuad> quadIterator = quads.iterator();
-        if (!quadIterator.hasNext()) {
-            return ITEM_RENDER_TYPE_GETTER;
-        }
+        if (quadIterator.hasNext()) {
+            Identifier expectedAtlas = quadIterator.next().spriteInfo().sprite().atlasLocation();
 
-        Identifier expectedAtlas = quadIterator.next().sprite().atlasLocation();
-
-        while (quadIterator.hasNext()) {
-            BakedQuad quad = quadIterator.next();
-            Identifier quadAtlas = quad.sprite().atlasLocation();
-            if (!quadAtlas.equals(expectedAtlas)) {
-                throw new IllegalStateException("Multiple atlases used in model, expected " + expectedAtlas + ", but also got " + quadAtlas);
+            while (quadIterator.hasNext()) {
+                BakedQuad quad = quadIterator.next();
+                Identifier quadAtlas = quad.spriteInfo().sprite().atlasLocation();
+                if (!quadAtlas.equals(expectedAtlas)) {
+                    throw new IllegalStateException("Multiple atlases used in model, expected " + expectedAtlas + ", but also got " + quadAtlas);
+                }
             }
-        }
 
-        if (expectedAtlas.equals(TextureAtlas.LOCATION_ITEMS)) {
-            return ITEM_RENDER_TYPE_GETTER;
-        } else if (expectedAtlas.equals(TextureAtlas.LOCATION_BLOCKS)) {
-            return BLOCK_RENDER_TYPE_GETTER;
-        } else {
-            throw new IllegalArgumentException("Atlas " + expectedAtlas + " can't be usef for item models");
+            if (!expectedAtlas.equals(TextureAtlas.LOCATION_ITEMS) && !expectedAtlas.equals(TextureAtlas.LOCATION_BLOCKS)) {
+                throw new IllegalArgumentException("Atlas " + expectedAtlas + " can't be usef for item models");
+            }
         }
     }
 
@@ -177,8 +149,8 @@ public class BlockModelWrapper implements ItemModel {
             TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
             List<BakedQuad> quads = resolvedModel.bakeTopGeometry(textureSlots, baker, BlockModelRotation.IDENTITY).getAll();
             ModelRenderProperties properties = ModelRenderProperties.fromResolvedModel(baker, resolvedModel, textureSlots);
-            Function<ItemStack, RenderType> renderTypeGetter = BlockModelWrapper.detectRenderType(quads);
-            return new BlockModelWrapper(this.tints, quads, properties, renderTypeGetter);
+            BlockModelWrapper.validateAtlasUsage(quads);
+            return new BlockModelWrapper(this.tints, quads, properties);
         }
 
         @Override

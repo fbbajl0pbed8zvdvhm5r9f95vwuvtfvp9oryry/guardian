@@ -5,24 +5,42 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.model.Material;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 
 @Environment(EnvType.CLIENT)
 public class WeightedVariants implements BlockStateModel {
     private final WeightedList<BlockStateModel> list;
-    private final TextureAtlasSprite particleIcon;
+    private final Material.Baked particleMaterial;
+    private final boolean hasTranslucency;
 
     public WeightedVariants(final WeightedList<BlockStateModel> list) {
         this.list = list;
         BlockStateModel firstModel = list.unwrap().getFirst().value();
-        this.particleIcon = firstModel.particleIcon();
+        this.particleMaterial = firstModel.particleMaterial();
+        this.hasTranslucency = hasTranslucency(list);
+    }
+
+    private static boolean hasTranslucency(final WeightedList<BlockStateModel> list) {
+        for (Weighted<BlockStateModel> entry : list.unwrap()) {
+            if (entry.value().hasTranslucency()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
-    public TextureAtlasSprite particleIcon() {
-        return this.particleIcon;
+    public Material.Baked particleMaterial() {
+        return this.particleMaterial;
+    }
+
+    @Override
+    public boolean hasTranslucency() {
+        return this.hasTranslucency;
     }
 
     @Override

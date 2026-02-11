@@ -4,7 +4,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.block.model.Material;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -17,8 +17,8 @@ public class BlockModelShaper {
         this.modelManager = modelManager;
     }
 
-    public TextureAtlasSprite getParticleIcon(final BlockState blockState) {
-        return this.getBlockModel(blockState).particleIcon();
+    public Material.Baked getParticleMaterial(final BlockState blockState) {
+        return this.getBlockModel(blockState).particleMaterial();
     }
 
     public BlockStateModel getBlockModel(final BlockState state) {

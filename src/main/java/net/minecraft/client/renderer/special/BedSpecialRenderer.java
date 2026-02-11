@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BedRenderer;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -18,11 +18,11 @@ import org.joml.Vector3fc;
 @Environment(EnvType.CLIENT)
 public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
     private final BedRenderer bedRenderer;
-    private final Material material;
+    private final SpriteId sprite;
 
-    public BedSpecialRenderer(final BedRenderer bedRenderer, final Material material) {
+    public BedSpecialRenderer(final BedRenderer bedRenderer, final SpriteId sprite) {
         this.bedRenderer = bedRenderer;
-        this.material = material;
+        this.sprite = sprite;
     }
 
     @Override
@@ -35,7 +35,7 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
         final boolean hasFoil,
         final int outlineColor
     ) {
-        this.bedRenderer.submitSpecial(poseStack, submitNodeCollector, lightCoords, overlayCoords, this.material, outlineColor);
+        this.bedRenderer.submitSpecial(poseStack, submitNodeCollector, lightCoords, overlayCoords, this.sprite, outlineColor);
     }
 
     @Override
@@ -50,7 +50,7 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
         );
 
         public Unbaked(final DyeColor dyeColor) {
-            this(Sheets.colorToResourceMaterial(dyeColor));
+            this(Sheets.colorToResourceSprite(dyeColor));
         }
 
         @Override

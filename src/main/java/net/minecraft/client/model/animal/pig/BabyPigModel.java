@@ -28,9 +28,9 @@ public class BabyPigModel extends PigModel {
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 15)
-                .addBox(-3.51F, -5.0F, -5.0F, 7.0F, 6.0F, 6.0F, new CubeDeformation(0.0F))
+                .addBox(-3.5F, -5.0F, -5.0F, 7.0F, 6.0F, 6.0F, new CubeDeformation(0.025F))
                 .texOffs(6, 27)
-                .addBox(-1.5F, -2.0F, -6.0F, 3.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)),
+                .addBox(-1.5F, -1.975F, -6.0F, 3.0F, 2.0F, 1.0F, new CubeDeformation(0.015F)),
             PartPose.offset(0.0F, 19.0F, -2.0F)
         );
         root.addOrReplaceChild(

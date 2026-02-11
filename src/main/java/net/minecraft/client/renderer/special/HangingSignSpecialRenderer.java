@@ -11,8 +11,8 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -20,14 +20,14 @@ import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
-    private final MaterialSet materials;
+    private final SpriteGetter sprites;
     private final Model.Simple model;
-    private final Material material;
+    private final SpriteId sprite;
 
-    public HangingSignSpecialRenderer(final MaterialSet materials, final Model.Simple model, final Material material) {
-        this.materials = materials;
+    public HangingSignSpecialRenderer(final SpriteGetter sprites, final Model.Simple model, final SpriteId sprite) {
+        this.sprites = sprites;
         this.model = model;
-        this.material = material;
+        this.sprite = sprite;
     }
 
     @Override
@@ -40,7 +40,7 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         final boolean hasFoil,
         final int outlineColor
     ) {
-        HangingSignRenderer.submitSpecial(this.materials, poseStack, submitNodeCollector, lightCoords, overlayCoords, this.model, this.material);
+        HangingSignRenderer.submitSpecial(this.sprites, poseStack, submitNodeCollector, lightCoords, overlayCoords, this.model, this.sprite);
     }
 
     @Override
@@ -73,8 +73,8 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         @Override
         public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
             Model.Simple model = HangingSignRenderer.createSignModel(context.entityModelSet(), this.woodType, HangingSignRenderer.AttachmentType.CEILING_MIDDLE);
-            Material material = this.texture.map(Sheets.HANGING_SIGN_MAPPER::apply).orElseGet(() -> Sheets.getHangingSignMaterial(this.woodType));
-            return new HangingSignSpecialRenderer(context.materials(), model, material);
+            SpriteId sprite = this.texture.map(Sheets.HANGING_SIGN_MAPPER::apply).orElseGet(() -> Sheets.getHangingSignSprite(this.woodType));
+            return new HangingSignSpecialRenderer(context.sprites(), model, sprite);
         }
     }
 }

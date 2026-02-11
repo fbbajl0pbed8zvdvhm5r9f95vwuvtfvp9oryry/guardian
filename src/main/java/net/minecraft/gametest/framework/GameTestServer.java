@@ -163,7 +163,8 @@ public class GameTestServer extends MinecraftServer {
             Proxy.NO_PROXY,
             DataFixers.getDataFixer(),
             NO_SERVICES,
-            LoggingLevelLoadListener.forDedicatedServer()
+            LoggingLevelLoadListener.forDedicatedServer(),
+            false
         );
         this.testSelection = testSelection;
         this.repeatCount = repeatCount;

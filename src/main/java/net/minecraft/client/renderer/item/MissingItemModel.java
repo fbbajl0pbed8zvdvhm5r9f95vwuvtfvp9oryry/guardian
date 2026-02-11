@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -38,7 +37,6 @@ public class MissingItemModel implements ItemModel {
     ) {
         output.appendModelIdentityElement(this);
         ItemStackRenderState.LayerRenderState layer = output.newLayer();
-        layer.setRenderType(Sheets.cutoutBlockItemSheet());
         this.properties.applyToLayer(layer, displayContext);
         layer.setExtents(this.extents);
         layer.prepareQuadList().addAll(this.quads);

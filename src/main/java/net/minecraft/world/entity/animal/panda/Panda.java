@@ -627,23 +627,29 @@ public class Panda extends Animal {
             if (this.canAgeUp()) {
                 this.usePlayerItem(player, hand, interactionItemStack);
                 this.ageUp((int)(-this.getAge() / 20 * 0.1F), true);
-            } else if (!this.level().isClientSide() && this.getAge() == 0 && this.canFallInLove()) {
-                this.usePlayerItem(player, hand, interactionItemStack);
-                this.setInLove(player);
             } else {
-                if (!(this.level() instanceof ServerLevel level) || this.isSitting() || this.isInWater()) {
+                if (this.isBaby()) {
                     return InteractionResult.PASS;
                 }
 
-                this.tryToSit();
-                this.eat(true);
-                ItemStack pandasCurrentItem = this.getItemBySlot(EquipmentSlot.MAINHAND);
-                if (!pandasCurrentItem.isEmpty() && !player.hasInfiniteMaterials()) {
-                    this.spawnAtLocation(level, pandasCurrentItem);
-                }
+                if (!this.level().isClientSide() && this.getAge() == 0 && this.canFallInLove()) {
+                    this.usePlayerItem(player, hand, interactionItemStack);
+                    this.setInLove(player);
+                } else {
+                    if (!(this.level() instanceof ServerLevel level) || this.isSitting() || this.isInWater()) {
+                        return InteractionResult.PASS;
+                    }
 
-                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(interactionItemStack.getItem(), 1));
-                this.usePlayerItem(player, hand, interactionItemStack);
+                    this.tryToSit();
+                    this.eat(true);
+                    ItemStack pandasCurrentItem = this.getItemBySlot(EquipmentSlot.MAINHAND);
+                    if (!pandasCurrentItem.isEmpty() && !player.hasInfiniteMaterials()) {
+                        this.spawnAtLocation(level, pandasCurrentItem);
+                    }
+
+                    this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(interactionItemStack.getItem(), 1));
+                    this.usePlayerItem(player, hand, interactionItemStack);
+                }
             }
 
             return InteractionResult.SUCCESS_SERVER;

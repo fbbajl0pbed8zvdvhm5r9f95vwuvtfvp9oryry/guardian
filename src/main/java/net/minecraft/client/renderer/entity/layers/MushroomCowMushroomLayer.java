@@ -84,7 +84,7 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
     ) {
         if (appearsGlowingWithInvisibility) {
             submitNodeCollector.submitBlockModel(
-                poseStack, RenderTypes.outline(TextureAtlas.LOCATION_BLOCKS), model, 0.0F, 0.0F, 0.0F, lightCoords, overlayCoords, outlineColor
+                poseStack, RenderTypes.outline(TextureAtlas.LOCATION_BLOCKS), model, -16777216, lightCoords, overlayCoords, outlineColor
             );
         } else {
             submitNodeCollector.submitBlock(poseStack, mushroomBlockState, lightCoords, overlayCoords, outlineColor);

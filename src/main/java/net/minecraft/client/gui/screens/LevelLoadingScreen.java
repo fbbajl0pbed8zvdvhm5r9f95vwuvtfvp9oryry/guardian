@@ -174,7 +174,11 @@ public class LevelLoadingScreen extends Screen {
             return this.cachedNetherPortalSprite;
         }
 
-        this.cachedNetherPortalSprite = this.minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(Blocks.NETHER_PORTAL.defaultBlockState());
+        this.cachedNetherPortalSprite = this.minecraft
+            .getBlockRenderer()
+            .getBlockModelShaper()
+            .getParticleMaterial(Blocks.NETHER_PORTAL.defaultBlockState())
+            .sprite();
         return this.cachedNetherPortalSprite;
     }
 

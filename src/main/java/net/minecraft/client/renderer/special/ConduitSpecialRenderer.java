@@ -10,17 +10,17 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
-    private final MaterialSet materials;
+    private final SpriteGetter sprites;
     private final ModelPart model;
 
-    public ConduitSpecialRenderer(final MaterialSet materials, final ModelPart model) {
-        this.materials = materials;
+    public ConduitSpecialRenderer(final SpriteGetter sprites, final ModelPart model) {
+        this.sprites = sprites;
         this.model = model;
     }
 
@@ -42,7 +42,7 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
             ConduitRenderer.SHELL_TEXTURE.renderType(RenderTypes::entitySolid),
             lightCoords,
             overlayCoords,
-            this.materials.get(ConduitRenderer.SHELL_TEXTURE),
+            this.sprites.get(ConduitRenderer.SHELL_TEXTURE),
             false,
             false,
             -1,
@@ -70,7 +70,7 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
 
         @Override
         public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
-            return new ConduitSpecialRenderer(context.materials(), context.entityModelSet().bakeLayer(ModelLayers.CONDUIT_SHELL));
+            return new ConduitSpecialRenderer(context.sprites(), context.entityModelSet().bakeLayer(ModelLayers.CONDUIT_SHELL));
         }
     }
 }

@@ -21,8 +21,8 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.BedBlock;
@@ -37,20 +37,20 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRenderState> {
-    private final MaterialSet materials;
+    private final SpriteGetter sprites;
     private final Model.Simple headModel;
     private final Model.Simple footModel;
 
     public BedRenderer(final BlockEntityRendererProvider.Context context) {
-        this(context.materials(), context.entityModelSet());
+        this(context.sprites(), context.entityModelSet());
     }
 
     public BedRenderer(final SpecialModelRenderer.BakingContext context) {
-        this(context.materials(), context.entityModelSet());
+        this(context.sprites(), context.entityModelSet());
     }
 
-    public BedRenderer(final MaterialSet materials, final EntityModelSet entityModelSet) {
-        this.materials = materials;
+    public BedRenderer(final SpriteGetter sprites, final EntityModelSet entityModelSet) {
+        this.sprites = sprites;
         this.headModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_HEAD), RenderTypes::entitySolid);
         this.footModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_FOOT), RenderTypes::entitySolid);
     }
@@ -120,13 +120,13 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
     }
 
     public void submit(final BedRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
-        Material material = Sheets.getBedMaterial(state.color);
+        SpriteId sprite = Sheets.getBedSprite(state.color);
         this.submitPiece(
             poseStack,
             submitNodeCollector,
             state.isHead ? this.headModel : this.footModel,
             state.facing,
-            material,
+            sprite,
             state.lightCoords,
             OverlayTexture.NO_OVERLAY,
             false,
@@ -140,11 +140,11 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
         final int overlayCoords,
-        final Material material,
+        final SpriteId sprite,
         final int outlineColor
     ) {
-        this.submitPiece(poseStack, submitNodeCollector, this.headModel, Direction.SOUTH, material, lightCoords, overlayCoords, false, null, outlineColor);
-        this.submitPiece(poseStack, submitNodeCollector, this.footModel, Direction.SOUTH, material, lightCoords, overlayCoords, true, null, outlineColor);
+        this.submitPiece(poseStack, submitNodeCollector, this.headModel, Direction.SOUTH, sprite, lightCoords, overlayCoords, false, null, outlineColor);
+        this.submitPiece(poseStack, submitNodeCollector, this.footModel, Direction.SOUTH, sprite, lightCoords, overlayCoords, true, null, outlineColor);
     }
 
     private void submitPiece(
@@ -152,7 +152,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         final SubmitNodeCollector submitNodeCollector,
         final Model.Simple model,
         final Direction direction,
-        final Material material,
+        final SpriteId sprite,
         final int lightCoords,
         final int overlayCoords,
         final boolean translateZ,
@@ -165,11 +165,11 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
             model,
             Unit.INSTANCE,
             poseStack,
-            material.renderType(RenderTypes::entitySolid),
+            sprite.renderType(RenderTypes::entitySolid),
             lightCoords,
             overlayCoords,
             -1,
-            this.materials.get(material),
+            this.sprites.get(sprite),
             outlineColor,
             breakProgress
         );

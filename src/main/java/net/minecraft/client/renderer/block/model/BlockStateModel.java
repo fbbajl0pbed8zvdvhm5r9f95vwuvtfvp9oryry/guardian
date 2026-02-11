@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.WeightedVariants;
@@ -31,7 +30,9 @@ public interface BlockStateModel {
         return parts;
     }
 
-    TextureAtlasSprite particleIcon();
+    Material.Baked particleMaterial();
+
+    boolean hasTranslucency();
 
     @Environment(EnvType.CLIENT)
     class SimpleCachedUnbakedRoot implements BlockStateModel.UnbakedRoot {

@@ -138,7 +138,7 @@ public interface OrderedSubmitNodeCollector {
     void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState);
 
     void submitBlockModel(
-        PoseStack poseStack, RenderType renderType, BlockStateModel model, float r, float g, float b, int lightCoords, int overlayCoords, int outlineColor
+        PoseStack poseStack, RenderType renderType, BlockStateModel model, int tintColor, int lightCoords, int overlayCoords, int outlineColor
     );
 
     void submitItem(
@@ -149,7 +149,6 @@ public interface OrderedSubmitNodeCollector {
         int outlineColor,
         int[] tintLayers,
         List<BakedQuad> quads,
-        RenderType renderType,
         ItemStackRenderState.FoilType foilType
     );
 

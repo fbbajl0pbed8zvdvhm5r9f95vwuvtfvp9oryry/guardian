@@ -135,6 +135,7 @@ public class RenderPass implements AutoCloseable {
         VertexFormat.@Nullable IndexType indexType,
         int firstIndex,
         int indexCount,
+        int baseVertex,
         @Nullable BiConsumer<T, RenderPass.UniformUploader> uniformUploaderConsumer
     ) {
         public Draw(
@@ -143,9 +144,10 @@ public class RenderPass implements AutoCloseable {
             final GpuBuffer indexBuffer,
             final VertexFormat.IndexType indexType,
             final int firstIndex,
-            final int indexCount
+            final int indexCount,
+            final int baseVertex
         ) {
-            this(slot, vertexBuffer, indexBuffer, indexType, firstIndex, indexCount, null);
+            this(slot, vertexBuffer, indexBuffer, indexType, firstIndex, indexCount, baseVertex, null);
         }
     }
 

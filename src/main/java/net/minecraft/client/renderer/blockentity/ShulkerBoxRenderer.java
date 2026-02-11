@@ -16,8 +16,8 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
@@ -28,19 +28,19 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity, ShulkerBoxRenderState> {
-    private final MaterialSet materials;
+    private final SpriteGetter sprites;
     private final ShulkerBoxRenderer.ShulkerBoxModel model;
 
     public ShulkerBoxRenderer(final BlockEntityRendererProvider.Context context) {
-        this(context.entityModelSet(), context.materials());
+        this(context.entityModelSet(), context.sprites());
     }
 
     public ShulkerBoxRenderer(final SpecialModelRenderer.BakingContext context) {
-        this(context.entityModelSet(), context.materials());
+        this(context.entityModelSet(), context.sprites());
     }
 
-    public ShulkerBoxRenderer(final EntityModelSet context, final MaterialSet materials) {
-        this.materials = materials;
+    public ShulkerBoxRenderer(final EntityModelSet context, final SpriteGetter sprites) {
+        this.sprites = sprites;
         this.model = new ShulkerBoxRenderer.ShulkerBoxModel(context.bakeLayer(ModelLayers.SHULKER_BOX));
     }
 
@@ -65,15 +65,15 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         final ShulkerBoxRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
         DyeColor color = state.color;
-        Material material;
+        SpriteId sprite;
         if (color == null) {
-            material = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION;
+            sprite = Sheets.DEFAULT_SHULKER_TEXTURE_LOCATION;
         } else {
-            material = Sheets.getShulkerBoxMaterial(color);
+            sprite = Sheets.getShulkerBoxSprite(color);
         }
 
         this.submit(
-            poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.direction, state.progress, state.breakProgress, material, 0
+            poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.direction, state.progress, state.breakProgress, sprite, 0
         );
     }
 
@@ -85,7 +85,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         final Direction direction,
         final float progress,
         final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
-        final Material material,
+        final SpriteId sprite,
         final int outlineColor
     ) {
         poseStack.pushPose();
@@ -94,11 +94,11 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
             this.model,
             progress,
             poseStack,
-            material.renderType(this.model::renderType),
+            sprite.renderType(this.model::renderType),
             lightCoords,
             overlayCoords,
             -1,
-            this.materials.get(material),
+            this.sprites.get(sprite),
             outlineColor,
             breakProgress
         );

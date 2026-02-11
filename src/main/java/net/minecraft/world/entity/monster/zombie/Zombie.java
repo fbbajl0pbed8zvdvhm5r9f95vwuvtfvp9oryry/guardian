@@ -84,7 +84,7 @@ public class Zombie extends Monster {
     public static final int REINFORCEMENT_RANGE_MAX = 40;
     public static final int REINFORCEMENT_RANGE_MIN = 7;
     private static final int NOT_CONVERTING = -1;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.ZOMBIE.getDimensions().scale(0.5F).withEyeHeight(0.93F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 1.07F).withEyeHeight(0.775F);
     private static final float BREAK_DOOR_CHANCE = 0.1F;
     private static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = d -> d == Difficulty.HARD;
     private static final boolean DEFAULT_BABY = false;

@@ -72,7 +72,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final float CHANCE_OF_WEARING_EACH_ARMOUR_ITEM = 0.1F;
     private static final int MAX_PASSENGERS_ON_ONE_HOGLIN = 3;
     private static final float PROBABILITY_OF_SPAWNING_AS_BABY = 0.2F;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.PIGLIN.getDimensions().scale(0.5F).withEyeHeight(0.97F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.55F, 0.95F).withEyeHeight(0.78F);
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5;
     private static final boolean DEFAULT_IS_BABY = false;
     private static final boolean DEFAULT_CANNOT_HUNT = false;

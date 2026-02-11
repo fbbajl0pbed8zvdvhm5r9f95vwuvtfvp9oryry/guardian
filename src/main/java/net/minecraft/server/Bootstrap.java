@@ -138,5 +138,9 @@ public class Bootstrap {
     public static void realStdoutPrintln(final String string) {
         STDOUT.println(string);
     }
+
+    public static void shutdownStdout() {
+        STDOUT.close();
+    }
 }
 

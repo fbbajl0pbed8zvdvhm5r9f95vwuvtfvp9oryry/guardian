@@ -26,6 +26,7 @@ import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DatapackLoadFailureScreen;
+import net.minecraft.client.gui.screens.FileFixerAbortedScreen;
 import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.NoticeWithLinkScreen;
 import net.minecraft.client.gui.screens.RecoverWorldDataScreen;
@@ -55,6 +56,9 @@ import net.minecraft.util.MemoryReserve;
 import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.filefix.AbortedFileFixException;
+import net.minecraft.util.filefix.FailedCleanupFileFixException;
+import net.minecraft.util.filefix.FileFixException;
 import net.minecraft.util.filefix.virtualfilesystem.exception.CowFSSymlinkException;
 import net.minecraft.util.worldupdate.UpgradeProgress;
 import net.minecraft.world.level.LevelSettings;
@@ -399,41 +403,82 @@ public class WorldOpenFlows {
         UpgradeProgress upgradeProgress = new UpgradeProgress();
         FileFixerProgressScreen progressScreen = new FileFixerProgressScreen(upgradeProgress);
         this.minecraft.setScreenAndShow(progressScreen);
+        Runnable cleanup = () -> {
+            worldAccess.safeClose();
+            onCancel.run();
+        };
+        int dataVersion = NbtUtils.getDataVersion(levelDataTag);
+        boolean requiresFileFixing = DataFixers.getFileFixer().requiresFileFixing(dataVersion);
         Util.backgroundExecutor().execute(() -> {
-            int dataVersion = NbtUtils.getDataVersion(levelDataTag);
-            boolean requiresFileFixing = DataFixers.getFileFixer().requiresFileFixing(dataVersion);
-
-            Dynamic<?> levelDataTagFixed;
-            try {
-                levelDataTagFixed = DataFixers.getFileFixer().fix(worldAccess, levelDataTag, upgradeProgress);
-            } catch (CowFSSymlinkException e) {
-                this.minecraft.execute(() -> this.minecraft.setScreenAndShow(new AlertScreen(() -> {
-                    worldAccess.safeClose();
-                    onCancel.run();
-                }, Component.translatable("upgradeWorld.symlink.title"), Component.translatable("upgradeWorld.symlink.message"))));
-                return;
-            } catch (IOException ex) {
-                LOGGER.error("Failed to upgrade the file structure of the world.", ex);
-                CrashReport report = CrashReport.forThrowable(ex, "Failed to update file structure");
-                throw new ReportedException(report);
+            Dynamic<?> levelDataTagFixed = this.tryFileFixAndReportErrors(worldAccess, levelDataTag, upgradeProgress, cleanup);
+            if (levelDataTagFixed != null) {
+                this.minecraft.execute(() -> {
+                    if (requiresFileFixing) {
+                        ConfirmScreen loadConfirmScreen = new ConfirmScreen(result -> {
+                            if (result) {
+                                this.openWorldLoadLevelStem(worldAccess, levelDataTagFixed, false, onCancel);
+                            } else {
+                                cleanup.run();
+                            }
+                        }, Component.translatable("upgradeWorld.done"), Component.translatable("upgradeWorld.joinNow"));
+                        this.minecraft.setScreenAndShow(loadConfirmScreen);
+                    } else {
+                        this.openWorldLoadLevelStem(worldAccess, levelDataTagFixed, false, onCancel);
+                    }
+                });
             }
-
-            this.minecraft.execute(() -> {
-                if (requiresFileFixing) {
-                    ConfirmScreen loadConfirmScreen = new ConfirmScreen(result -> {
-                        if (result) {
-                            this.openWorldLoadLevelStem(worldAccess, levelDataTagFixed, false, onCancel);
-                        } else {
-                            worldAccess.safeClose();
-                            onCancel.run();
-                        }
-                    }, Component.translatable("upgradeWorld.done"), Component.translatable("upgradeWorld.joinNow"));
-                    this.minecraft.setScreenAndShow(loadConfirmScreen);
-                } else {
-                    this.openWorldLoadLevelStem(worldAccess, levelDataTagFixed, false, onCancel);
-                }
-            });
         });
+    }
+
+    private @Nullable Dynamic<?> tryFileFixAndReportErrors(
+        final LevelStorageSource.LevelStorageAccess worldAccess, final Dynamic<?> levelDataTag, final UpgradeProgress upgradeProgress, final Runnable cleanup
+    ) {
+        try {
+            return DataFixers.getFileFixer().fix(worldAccess, levelDataTag, upgradeProgress);
+        } catch (AbortedFileFixException e) {
+            this.minecraft
+                .execute(
+                    () -> {
+                        if (e.getCause() instanceof CowFSSymlinkException) {
+                            this.minecraft
+                                .setScreenAndShow(
+                                    new AlertScreen(
+                                        cleanup, Component.translatable("upgradeWorld.symlink.title"), Component.translatable("upgradeWorld.symlink.message")
+                                    )
+                                );
+                        } else {
+                            this.minecraft.setScreenAndShow(new FileFixerAbortedScreen(cleanup, Component.translatable("upgradeWorld.aborted.message")));
+                        }
+
+                        throw e.makeReportedException();
+                    }
+                );
+            return null;
+        } catch (FailedCleanupFileFixException ex) {
+            this.minecraft
+                .execute(
+                    () -> {
+                        this.minecraft
+                            .setScreenAndShow(
+                                new AlertScreen(
+                                    cleanup,
+                                    Component.translatable("upgradeWorld.failed_cleanup.title"),
+                                    Component.translatable("upgradeWorld.failed_cleanup.message", Component.literal(e.newWorldFolderName()).withColor(-8355712))
+                                )
+                            );
+                        throw e.makeReportedException();
+                    }
+                );
+            return null;
+        } catch (FileFixException exx) {
+            this.minecraft.delayCrash(exx.makeReportedException().getReport());
+            return null;
+        } catch (Exception exxx) {
+            LOGGER.error("Failed to upgrade the file structure of the world.", exxx);
+            CrashReport report = CrashReport.forThrowable(exxx, "Failed to update file structure");
+            this.minecraft.delayCrash(report);
+            return null;
+        }
     }
 
     private void openWorldLoadLevelStem(

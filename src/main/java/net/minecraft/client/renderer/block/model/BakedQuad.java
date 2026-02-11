@@ -1,7 +1,12 @@
 package net.minecraft.client.renderer.block.model;
 
+import com.mojang.blaze3d.platform.Transparency;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import org.joml.Vector3fc;
@@ -18,7 +23,7 @@ public record BakedQuad(
     long packedUV3,
     int tintIndex,
     Direction direction,
-    TextureAtlasSprite sprite,
+    BakedQuad.SpriteInfo spriteInfo,
     boolean shade,
     int lightEmission
 ) {
@@ -46,6 +51,21 @@ public record BakedQuad(
             case 3 -> this.packedUV3;
             default -> throw new IndexOutOfBoundsException(vertex);
         };
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record SpriteInfo(TextureAtlasSprite sprite, ChunkSectionLayer layer, RenderType itemRenderType) {
+        public static BakedQuad.SpriteInfo of(final Material.Baked material, final Transparency transparency) {
+            ChunkSectionLayer layer = ChunkSectionLayer.byTransparency(transparency);
+            RenderType itemRenderType;
+            if (material.sprite().atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)) {
+                itemRenderType = transparency.hasTranslucent() ? Sheets.translucentBlockItemSheet() : Sheets.cutoutBlockItemSheet();
+            } else {
+                itemRenderType = transparency.hasTranslucent() ? Sheets.translucentItemSheet() : Sheets.cutoutItemSheet();
+            }
+
+            return new BakedQuad.SpriteInfo(material.sprite(), layer, itemRenderType);
+        }
     }
 }
 

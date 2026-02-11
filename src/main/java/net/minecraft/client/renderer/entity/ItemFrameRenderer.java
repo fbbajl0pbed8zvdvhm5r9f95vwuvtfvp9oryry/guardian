@@ -78,9 +78,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
                 poseStack,
                 RenderTypes.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS),
                 blockModel,
-                1.0F,
-                1.0F,
-                1.0F,
+                -1,
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 state.outlineColor
