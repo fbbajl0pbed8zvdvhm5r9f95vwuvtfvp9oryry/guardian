@@ -76,7 +76,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
             double viewBobbingScale = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
             Vec3 viewVec = this.entityRenderDispatcher
                 .camera
-                .getNearPlane()
+                .getNearPlane(this.entityRenderDispatcher.options.fov().get().intValue())
                 .getPointOnPlane(invert * 0.525F, -0.1F)
                 .scale(viewBobbingScale)
                 .yRot(swing * 0.5F)

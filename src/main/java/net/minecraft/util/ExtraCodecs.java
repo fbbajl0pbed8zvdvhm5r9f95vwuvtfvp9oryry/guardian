@@ -35,6 +35,7 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
@@ -64,6 +65,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.AxisAngle4f;
@@ -240,6 +242,14 @@ public class ExtraCodecs {
         }
 
         return DataResult.success(string);
+    });
+    public static final Codec<Path> PATH_CODEC = Codec.STRING.xmap(x$0 -> Path.of(x$0), path -> FilenameUtils.separatorsToUnix(path.toString()));
+    public static final Codec<Path> RELATIVE_NORMALIZED_SUB_PATH_CODEC = PATH_CODEC.xmap(Path::normalize, Path::normalize).validate(path -> {
+        if (path.isAbsolute()) {
+            return DataResult.error(() -> "Illegal absolute path: " + path);
+        } else {
+            return !path.startsWith("..") && !path.startsWith(".") ? DataResult.success(path) : DataResult.error(() -> "Illegal path traversal: " + path);
+        }
     });
 
     public static <T> Codec<T> converter(final DynamicOps<T> ops) {
@@ -648,6 +658,10 @@ public class ExtraCodecs {
                 return DataResult.error(() -> "No value with id: " + key);
             }
         }, Enum::toString);
+    }
+
+    public static Codec<Path> guardedPathCodec(final Path baseFolder) {
+        return RELATIVE_NORMALIZED_SUB_PATH_CODEC.xmap(baseFolder::resolve, baseFolder::relativize);
     }
 
     public static class LateBoundIdMapper<I, V> {

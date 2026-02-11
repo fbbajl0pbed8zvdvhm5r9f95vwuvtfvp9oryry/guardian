@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -20,12 +20,12 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, LecternRenderState> {
-    private final MaterialSet materials;
+    private final SpriteGetter sprites;
     private final BookModel bookModel;
     private final BookModel.State bookState = new BookModel.State(0.0F, 0.1F, 0.9F, 1.2F);
 
     public LecternRenderer(final BlockEntityRendererProvider.Context context) {
-        this.materials = context.materials();
+        this.sprites = context.sprites();
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
 
@@ -60,7 +60,7 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
-                this.materials.get(EnchantTableRenderer.BOOK_TEXTURE),
+                this.sprites.get(EnchantTableRenderer.BOOK_TEXTURE),
                 0,
                 state.breakProgress
             );

@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
@@ -22,13 +22,13 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
     private final ShulkerBoxRenderer shulkerBoxRenderer;
     private final float openness;
     private final Direction orientation;
-    private final Material material;
+    private final SpriteId sprite;
 
-    public ShulkerBoxSpecialRenderer(final ShulkerBoxRenderer shulkerBoxRenderer, final float openness, final Direction orientation, final Material material) {
+    public ShulkerBoxSpecialRenderer(final ShulkerBoxRenderer shulkerBoxRenderer, final float openness, final Direction orientation, final SpriteId sprite) {
         this.shulkerBoxRenderer = shulkerBoxRenderer;
         this.openness = openness;
         this.orientation = orientation;
-        this.material = material;
+        this.sprite = sprite;
     }
 
     @Override
@@ -42,7 +42,7 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
         final int outlineColor
     ) {
         this.shulkerBoxRenderer
-            .submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, this.orientation, this.openness, null, this.material, outlineColor);
+            .submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, this.orientation, this.openness, null, this.sprite, outlineColor);
     }
 
     @Override
@@ -66,7 +66,7 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         public Unbaked(final DyeColor color) {
-            this(Sheets.colorToShulkerMaterial(color), 0.0F, Direction.UP);
+            this(Sheets.colorToShulkerSprite(color), 0.0F, Direction.UP);
         }
 
         @Override

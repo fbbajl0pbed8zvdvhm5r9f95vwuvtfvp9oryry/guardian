@@ -131,14 +131,12 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         final PoseStack poseStack,
         final RenderType renderType,
         final BlockStateModel model,
-        final float r,
-        final float g,
-        final float b,
+        final int tintColor,
         final int lightCoords,
         final int overlayCoords,
         final int outlineColor
     ) {
-        this.order(0).submitBlockModel(poseStack, renderType, model, r, g, b, lightCoords, overlayCoords, outlineColor);
+        this.order(0).submitBlockModel(poseStack, renderType, model, tintColor, lightCoords, overlayCoords, outlineColor);
     }
 
     @Override
@@ -150,10 +148,9 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         final int outlineColor,
         final int[] tintLayers,
         final List<BakedQuad> quads,
-        final RenderType renderType,
         final ItemStackRenderState.FoilType foilType
     ) {
-        this.order(0).submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, renderType, foilType);
+        this.order(0).submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType);
     }
 
     @Override
@@ -183,7 +180,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     public record BlockModelSubmit(
-        PoseStack.Pose pose, RenderType renderType, BlockStateModel model, float r, float g, float b, int lightCoords, int overlayCoords, int outlineColor
+        PoseStack.Pose pose, RenderType renderType, BlockStateModel model, int tintColor, int lightCoords, int overlayCoords, int outlineColor
     ) {
     }
 
@@ -208,7 +205,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int outlineColor,
         int[] tintLayers,
         List<BakedQuad> quads,
-        RenderType renderType,
         ItemStackRenderState.FoilType foilType
     ) {
     }

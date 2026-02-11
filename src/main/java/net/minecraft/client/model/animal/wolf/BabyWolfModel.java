@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -23,9 +24,9 @@ public class BabyWolfModel extends WolfModel {
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 12)
-                .addBox(-3.0F, -3.25F, -3.0F, 6.0F, 5.0F, 5.0F)
+                .addBox(-3.01F, -3.25F, -3.0F, 6.02F, 5.0F, 5.0F, new CubeDeformation(0.025F))
                 .texOffs(17, 12)
-                .addBox(-1.5F, -0.25F, -5.0F, 3.0F, 2.0F, 2.0F),
+                .addBox(-1.5F, -0.24F, -5.0F, 3.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 18.25F, -4.0F)
         );
         head.addOrReplaceChild(
@@ -65,7 +66,7 @@ public class BabyWolfModel extends WolfModel {
     @Override
     protected void setSittingPose(final WolfRenderState state) {
         super.setSittingPose(state);
-        this.body.xRot += (float) (Math.PI / 2);
+        this.body.xRot -= (float) (Math.PI / 2);
     }
 }
 

@@ -180,6 +180,10 @@ public class SelectWorldScreen extends Screen {
                     this.editButton.setTooltip(Tooltip.create(Component.translatable("selectWorld.requiresFileFixingTooltip.edit")));
                     this.playWorldButton.setTooltip(Tooltip.create(Component.translatable("selectWorld.requiresFileFixingTooltip.play")));
                     this.recreateButton.setTooltip(Tooltip.create(Component.translatable("selectWorld.requiresFileFixingTooltip.recreate")));
+                } else {
+                    this.editButton.setTooltip(null);
+                    this.playWorldButton.setTooltip(null);
+                    this.recreateButton.setTooltip(null);
                 }
             }
         }

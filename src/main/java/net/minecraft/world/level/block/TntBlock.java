@@ -122,7 +122,7 @@ public class TntBlock extends Block {
 
             player.awardStat(Stats.ITEM_USED.get(item));
         } else if (level instanceof ServerLevel serverLevel && !serverLevel.getGameRules().get(GameRules.TNT_EXPLODES)) {
-            player.displayClientMessage(Component.translatable("block.minecraft.tnt.disabled"), true);
+            player.sendOverlayMessage(Component.translatable("block.minecraft.tnt.disabled"));
             return InteractionResult.PASS;
         }
 

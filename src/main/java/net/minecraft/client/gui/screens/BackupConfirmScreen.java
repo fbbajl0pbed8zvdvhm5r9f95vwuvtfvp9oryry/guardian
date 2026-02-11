@@ -78,7 +78,7 @@ public class BackupConfirmScreen extends Screen {
             .build();
         if (this.forceBackup) {
             skipAndJoinButton.active = false;
-            skipAndJoinButton.setTooltip(Tooltip.create(Component.translatable("selecteWorld.backupRequiredTooltip")));
+            skipAndJoinButton.setTooltip(Tooltip.create(Component.translatable("selectWorld.backupRequiredTooltip")));
         }
 
         this.addRenderableWidget(skipAndJoinButton);

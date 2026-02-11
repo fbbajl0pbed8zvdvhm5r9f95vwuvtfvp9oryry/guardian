@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.util.RandomSource;
@@ -23,8 +22,13 @@ public class SingleVariant implements BlockStateModel {
     }
 
     @Override
-    public TextureAtlasSprite particleIcon() {
-        return this.model.particleIcon();
+    public Material.Baked particleMaterial() {
+        return this.model.particleMaterial();
+    }
+
+    @Override
+    public boolean hasTranslucency() {
+        return this.model.hasTranslucency();
     }
 
     @Environment(EnvType.CLIENT)

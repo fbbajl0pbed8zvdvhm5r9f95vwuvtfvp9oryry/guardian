@@ -11,8 +11,6 @@ public class DefaultVertexFormat {
         .add("Color", VertexFormatElement.COLOR)
         .add("UV0", VertexFormatElement.UV0)
         .add("UV2", VertexFormatElement.UV2)
-        .add("Normal", VertexFormatElement.NORMAL)
-        .padding(1)
         .build();
     public static final VertexFormat ENTITY = VertexFormat.builder()
         .add("Position", VertexFormatElement.POSITION)

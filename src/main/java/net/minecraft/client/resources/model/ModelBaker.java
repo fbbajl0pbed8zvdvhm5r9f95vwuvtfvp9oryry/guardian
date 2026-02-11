@@ -2,9 +2,9 @@ package net.minecraft.client.resources.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.resources.Identifier;
-import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
@@ -13,19 +13,17 @@ public interface ModelBaker {
 
     BlockModelPart missingBlockModelPart();
 
-    SpriteGetter sprites();
+    MaterialBaker materials();
 
-    ModelBaker.PartCache parts();
+    ModelBaker.Interner interner();
 
     <T> T compute(ModelBaker.SharedOperationKey<T> key);
 
     @Environment(EnvType.CLIENT)
-    interface PartCache {
-        default Vector3fc vector(final float x, final float y, final float z) {
-            return this.vector(new Vector3f(x, y, z));
-        }
-
+    interface Interner {
         Vector3fc vector(Vector3fc vector);
+
+        BakedQuad.SpriteInfo spriteInfo(BakedQuad.SpriteInfo sprite);
     }
 
     @FunctionalInterface

@@ -19,8 +19,8 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
@@ -92,8 +92,8 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     }
 
     @Override
-    protected Material getSignMaterial(final WoodType type) {
-        return Sheets.getHangingSignMaterial(type);
+    protected SpriteId getSignSprite(final WoodType type) {
+        return Sheets.getHangingSignSprite(type);
     }
 
     @Override
@@ -102,19 +102,19 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     }
 
     public static void submitSpecial(
-        final MaterialSet materials,
+        final SpriteGetter sprites,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
         final int overlayCoords,
         final Model.Simple model,
-        final Material material
+        final SpriteId sprite
     ) {
         poseStack.pushPose();
         translateBase(poseStack, 0.0F);
         poseStack.scale(1.0F, -1.0F, -1.0F);
         submitNodeCollector.submitModel(
-            model, Unit.INSTANCE, poseStack, material.renderType(model::renderType), lightCoords, overlayCoords, -1, materials.get(material), 0, null
+            model, Unit.INSTANCE, poseStack, sprite.renderType(model::renderType), lightCoords, overlayCoords, -1, sprites.get(sprite), 0, null
         );
         poseStack.popPose();
     }

@@ -27,7 +27,6 @@ import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -44,6 +43,7 @@ import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.components.debugchart.TpsDebugChart;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -480,12 +480,12 @@ public class DebugScreenOverlay {
         this.bandwidthLogger.reset();
     }
 
-    public void render3dCrosshair(final Camera camera) {
+    public void render3dCrosshair(final CameraRenderState cameraState) {
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
         modelViewStack.translate(0.0F, 0.0F, -1.0F);
-        modelViewStack.rotateX(camera.xRot() * (float) (Math.PI / 180.0));
-        modelViewStack.rotateY(camera.yRot() * (float) (Math.PI / 180.0));
+        modelViewStack.rotateX(cameraState.xRot * (float) (Math.PI / 180.0));
+        modelViewStack.rotateY(cameraState.yRot * (float) (Math.PI / 180.0));
         float crosshairScale = 0.01F * this.minecraft.getWindow().getGuiScale();
         modelViewStack.scale(-crosshairScale, crosshairScale, -crosshairScale);
         RenderPipeline renderPipelineOutline = RenderPipelines.LINES;

@@ -173,16 +173,14 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         final PoseStack poseStack,
         final RenderType renderType,
         final BlockStateModel model,
-        final float r,
-        final float g,
-        final float b,
+        final int tintColor,
         final int lightCoords,
         final int overlayCoords,
         final int outlineColor
     ) {
         this.wasUsed = true;
         this.blockModelSubmits
-            .add(new SubmitNodeStorage.BlockModelSubmit(poseStack.last().copy(), renderType, model, r, g, b, lightCoords, overlayCoords, outlineColor));
+            .add(new SubmitNodeStorage.BlockModelSubmit(poseStack.last().copy(), renderType, model, tintColor, lightCoords, overlayCoords, outlineColor));
     }
 
     @Override
@@ -194,15 +192,12 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         final int outlineColor,
         final int[] tintLayers,
         final List<BakedQuad> quads,
-        final RenderType renderType,
         final ItemStackRenderState.FoilType foilType
     ) {
         this.wasUsed = true;
         this.itemSubmits
             .add(
-                new SubmitNodeStorage.ItemSubmit(
-                    poseStack.last().copy(), displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, renderType, foilType
-                )
+                new SubmitNodeStorage.ItemSubmit(poseStack.last().copy(), displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType)
             );
     }
 

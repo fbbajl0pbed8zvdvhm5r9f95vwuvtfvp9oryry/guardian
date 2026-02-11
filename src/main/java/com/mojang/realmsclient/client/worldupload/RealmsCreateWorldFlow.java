@@ -52,7 +52,7 @@ public class RealmsCreateWorldFlow {
                 try {
                     worldFolder = createTemporaryWorldFolder(worldDataAndGenSettings.data(), gameRules, tempDataPackDir);
                 } catch (IOException e) {
-                    LOGGER.warn("Failed to create temporary world folder.");
+                    LOGGER.warn("Failed to create temporary world folder", e);
                     minecraft.setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), lastScreen));
                     return true;
                 }

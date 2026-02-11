@@ -13,6 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.data.worldgen.features.VegetationFeatures;
+import net.minecraft.references.BlockIds;
 import net.minecraft.references.Items;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -81,12 +82,12 @@ public class Blocks {
     public static final Block GRASS_BLOCK = register(
         "grass_block", GrassBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.GRASS).randomTicks().strength(0.6F).sound(SoundType.GRASS)
     );
-    public static final Block DIRT = register("dirt", BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5F).sound(SoundType.GRAVEL));
+    public static final Block DIRT = register(BlockIds.DIRT, BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5F).sound(SoundType.GRAVEL));
     public static final Block COARSE_DIRT = register(
         "coarse_dirt", BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.5F).sound(SoundType.GRAVEL)
     );
     public static final Block PODZOL = register(
-        "podzol", SnowyDirtBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).strength(0.5F).sound(SoundType.GRAVEL)
+        "podzol", SnowyBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).strength(0.5F).sound(SoundType.GRAVEL)
     );
     public static final Block COBBLESTONE = register(
         "cobblestone",
@@ -2453,7 +2454,7 @@ public class Blocks {
         BlockBehaviour.Properties.of().instrument(NoteBlockInstrument.HAT).strength(0.3F).sound(SoundType.GLASS).noOcclusion()
     );
     public static final Block PUMPKIN = register(
-        net.minecraft.references.Blocks.PUMPKIN,
+        BlockIds.PUMPKIN,
         PumpkinBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_ORANGE)
@@ -2463,32 +2464,23 @@ public class Blocks {
             .pushReaction(PushReaction.DESTROY)
     );
     public static final Block MELON = register(
-        net.minecraft.references.Blocks.MELON,
+        BlockIds.MELON,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN).strength(1.0F).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block ATTACHED_PUMPKIN_STEM = register(
-        net.minecraft.references.Blocks.ATTACHED_PUMPKIN_STEM,
-        p -> new AttachedStemBlock(
-            net.minecraft.references.Blocks.PUMPKIN_STEM, net.minecraft.references.Blocks.PUMPKIN, Items.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, p
-        ),
+        BlockIds.ATTACHED_PUMPKIN_STEM,
+        p -> new AttachedStemBlock(BlockIds.PUMPKIN_STEM, BlockIds.PUMPKIN, Items.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, p),
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block ATTACHED_MELON_STEM = register(
-        net.minecraft.references.Blocks.ATTACHED_MELON_STEM,
-        p -> new AttachedStemBlock(
-            net.minecraft.references.Blocks.MELON_STEM, net.minecraft.references.Blocks.MELON, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, p
-        ),
+        BlockIds.ATTACHED_MELON_STEM,
+        p -> new AttachedStemBlock(BlockIds.MELON_STEM, BlockIds.MELON, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, p),
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block PUMPKIN_STEM = register(
-        net.minecraft.references.Blocks.PUMPKIN_STEM,
+        BlockIds.PUMPKIN_STEM,
         p -> new StemBlock(
-            net.minecraft.references.Blocks.PUMPKIN,
-            net.minecraft.references.Blocks.ATTACHED_PUMPKIN_STEM,
-            Items.PUMPKIN_SEEDS,
-            BlockTags.SUPPORTS_PUMPKIN_STEM,
-            BlockTags.SUPPORTS_PUMPKIN_STEM_FRUIT,
-            p
+            BlockIds.PUMPKIN, BlockIds.ATTACHED_PUMPKIN_STEM, Items.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, BlockTags.SUPPORTS_PUMPKIN_STEM_FRUIT, p
         ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
@@ -2499,14 +2491,9 @@ public class Blocks {
             .pushReaction(PushReaction.DESTROY)
     );
     public static final Block MELON_STEM = register(
-        net.minecraft.references.Blocks.MELON_STEM,
+        BlockIds.MELON_STEM,
         p -> new StemBlock(
-            net.minecraft.references.Blocks.MELON,
-            net.minecraft.references.Blocks.ATTACHED_MELON_STEM,
-            Items.MELON_SEEDS,
-            BlockTags.SUPPORTS_MELON_STEM,
-            BlockTags.SUPPORTS_MELON_STEM_FRUIT,
-            p
+            BlockIds.MELON, BlockIds.ATTACHED_MELON_STEM, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, BlockTags.SUPPORTS_MELON_STEM_FRUIT, p
         ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
@@ -6269,22 +6256,27 @@ public class Blocks {
     public static final Block COPPER_BLOCK = register(
         "copper_block",
         p -> new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.UNAFFECTED, p),
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER)
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_ORANGE)
+            .requiresCorrectToolForDrops()
+            .strength(3.0F, 6.0F)
+            .instrument(NoteBlockInstrument.TRUMPET)
+            .sound(SoundType.COPPER)
     );
     public static final Block EXPOSED_COPPER = register(
         "exposed_copper",
         p -> new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.EXPOSED, p),
-        BlockBehaviour.Properties.ofFullCopy(COPPER_BLOCK).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+        BlockBehaviour.Properties.ofFullCopy(COPPER_BLOCK).instrument(NoteBlockInstrument.TRUMPET_EXPOSED).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
     );
     public static final Block WEATHERED_COPPER = register(
         "weathered_copper",
         p -> new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.WEATHERED, p),
-        BlockBehaviour.Properties.ofFullCopy(COPPER_BLOCK).mapColor(MapColor.WARPED_STEM)
+        BlockBehaviour.Properties.ofFullCopy(COPPER_BLOCK).instrument(NoteBlockInstrument.TRUMPET_WEATHERED).mapColor(MapColor.WARPED_STEM)
     );
     public static final Block OXIDIZED_COPPER = register(
         "oxidized_copper",
         p -> new WeatheringCopperFullBlock(WeatheringCopper.WeatherState.OXIDIZED, p),
-        BlockBehaviour.Properties.ofFullCopy(COPPER_BLOCK).mapColor(MapColor.WARPED_NYLIUM)
+        BlockBehaviour.Properties.ofFullCopy(COPPER_BLOCK).instrument(NoteBlockInstrument.TRUMPET_OXIDIZED).mapColor(MapColor.WARPED_NYLIUM)
     );
     public static final Block COPPER_ORE = register(
         "copper_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p), BlockBehaviour.Properties.ofLegacyCopy(IRON_ORE)

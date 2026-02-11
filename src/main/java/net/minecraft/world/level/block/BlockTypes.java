@@ -204,7 +204,7 @@ public class BlockTypes {
         Registry.register(registry, "smoker", SmokerBlock.CODEC);
         Registry.register(registry, "sniffer_egg", SnifferEggBlock.CODEC);
         Registry.register(registry, "snow_layer", SnowLayerBlock.CODEC);
-        Registry.register(registry, "snowy_dirt", SnowyDirtBlock.CODEC);
+        Registry.register(registry, "snowy_dirt", SnowyBlock.CODEC);
         Registry.register(registry, "soul_fire", SoulFireBlock.CODEC);
         Registry.register(registry, "soul_sand", SoulSandBlock.CODEC);
         Registry.register(registry, "spawner", SpawnerBlock.CODEC);

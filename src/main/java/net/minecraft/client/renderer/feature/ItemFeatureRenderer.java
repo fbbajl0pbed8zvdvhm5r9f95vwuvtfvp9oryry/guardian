@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 
@@ -18,7 +19,7 @@ public class ItemFeatureRenderer {
         final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final OutlineBufferSource outlineBufferSource
     ) {
         for (SubmitNodeStorage.ItemSubmit submit : nodeCollection.getItemSubmits()) {
-            if (!submit.renderType().hasBlending()) {
+            if (!hasTranslucency(submit)) {
                 this.poseStack.pushPose();
                 this.poseStack.last().set(submit.pose());
                 ItemRenderer.renderItem(
@@ -29,7 +30,6 @@ public class ItemFeatureRenderer {
                     submit.overlayCoords(),
                     submit.tintLayers(),
                     submit.quads(),
-                    submit.renderType(),
                     submit.foilType()
                 );
                 if (submit.outlineColor() != 0) {
@@ -42,7 +42,6 @@ public class ItemFeatureRenderer {
                         submit.overlayCoords(),
                         submit.tintLayers(),
                         submit.quads(),
-                        submit.renderType(),
                         ItemStackRenderState.FoilType.NONE
                     );
                 }
@@ -56,7 +55,7 @@ public class ItemFeatureRenderer {
         final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final OutlineBufferSource outlineBufferSource
     ) {
         for (SubmitNodeStorage.ItemSubmit submit : nodeCollection.getItemSubmits()) {
-            if (submit.renderType().hasBlending()) {
+            if (hasTranslucency(submit)) {
                 this.poseStack.pushPose();
                 this.poseStack.last().set(submit.pose());
                 ItemRenderer.renderItem(
@@ -67,7 +66,6 @@ public class ItemFeatureRenderer {
                     submit.overlayCoords(),
                     submit.tintLayers(),
                     submit.quads(),
-                    submit.renderType(),
                     submit.foilType()
                 );
                 if (submit.outlineColor() != 0) {
@@ -80,7 +78,6 @@ public class ItemFeatureRenderer {
                         submit.overlayCoords(),
                         submit.tintLayers(),
                         submit.quads(),
-                        submit.renderType(),
                         ItemStackRenderState.FoilType.NONE
                     );
                 }
@@ -88,6 +85,16 @@ public class ItemFeatureRenderer {
                 this.poseStack.popPose();
             }
         }
+    }
+
+    private static boolean hasTranslucency(final SubmitNodeStorage.ItemSubmit submit) {
+        for (BakedQuad quad : submit.quads()) {
+            if (quad.spriteInfo().itemRenderType().hasBlending()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
 

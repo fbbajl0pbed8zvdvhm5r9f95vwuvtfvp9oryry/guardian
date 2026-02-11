@@ -116,9 +116,15 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
     }
 
     private LayoutElement createWorldOptionsButtonOrDifficultyButton() {
-        return this.minecraft.player != null && this.minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
-            ? Button.builder(Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this))).build()
-            : DifficultyButtons.create(this.minecraft, this);
+        return !this.canShowWorldOptions()
+            ? DifficultyButtons.create(this.minecraft, this)
+            : Button.builder(Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this))).build();
+    }
+
+    private boolean canShowWorldOptions() {
+        return this.minecraft.player == null
+            ? false
+            : this.minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) || this.minecraft.player.chatAbilities().hasAnyRestrictions();
     }
 
     @Override

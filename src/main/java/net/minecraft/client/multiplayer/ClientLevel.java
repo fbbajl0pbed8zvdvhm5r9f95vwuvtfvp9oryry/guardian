@@ -891,12 +891,12 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         while (cursor.advance()) {
             nextPos.set(cursor.nextX(), cursor.nextY(), cursor.nextZ());
             int color = colorResolver.getColor(this.getBiome(nextPos).value(), nextPos.getX(), nextPos.getZ());
-            totalRed += (color & 0xFF0000) >> 16;
-            totalGreen += (color & 0xFF00) >> 8;
-            totalBlue += color & 0xFF;
+            totalRed += ARGB.red(color);
+            totalGreen += ARGB.green(color);
+            totalBlue += ARGB.blue(color);
         }
 
-        return (totalRed / count & 0xFF) << 16 | (totalGreen / count & 0xFF) << 8 | totalBlue / count & 0xFF;
+        return ARGB.color(totalRed / count, totalGreen / count, totalBlue / count);
     }
 
     @Override

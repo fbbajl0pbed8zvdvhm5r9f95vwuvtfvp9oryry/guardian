@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.MaterialMapper;
+import net.minecraft.client.renderer.SpriteMapper;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.CondiutRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -21,8 +21,8 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.ConduitBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -32,21 +32,21 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, CondiutRenderState> {
-    public static final MaterialMapper MAPPER = new MaterialMapper(TextureAtlas.LOCATION_BLOCKS, "entity/conduit");
-    public static final Material SHELL_TEXTURE = MAPPER.defaultNamespaceApply("base");
-    public static final Material ACTIVE_SHELL_TEXTURE = MAPPER.defaultNamespaceApply("cage");
-    public static final Material WIND_TEXTURE = MAPPER.defaultNamespaceApply("wind");
-    public static final Material VERTICAL_WIND_TEXTURE = MAPPER.defaultNamespaceApply("wind_vertical");
-    public static final Material OPEN_EYE_TEXTURE = MAPPER.defaultNamespaceApply("open_eye");
-    public static final Material CLOSED_EYE_TEXTURE = MAPPER.defaultNamespaceApply("closed_eye");
-    private final MaterialSet materials;
+    public static final SpriteMapper MAPPER = new SpriteMapper(TextureAtlas.LOCATION_BLOCKS, "entity/conduit");
+    public static final SpriteId SHELL_TEXTURE = MAPPER.defaultNamespaceApply("base");
+    public static final SpriteId ACTIVE_SHELL_TEXTURE = MAPPER.defaultNamespaceApply("cage");
+    public static final SpriteId WIND_TEXTURE = MAPPER.defaultNamespaceApply("wind");
+    public static final SpriteId VERTICAL_WIND_TEXTURE = MAPPER.defaultNamespaceApply("wind_vertical");
+    public static final SpriteId OPEN_EYE_TEXTURE = MAPPER.defaultNamespaceApply("open_eye");
+    public static final SpriteId CLOSED_EYE_TEXTURE = MAPPER.defaultNamespaceApply("closed_eye");
+    private final SpriteGetter sprites;
     private final ModelPart eye;
     private final ModelPart wind;
     private final ModelPart shell;
     private final ModelPart cage;
 
     public ConduitRenderer(final BlockEntityRendererProvider.Context context) {
-        this.materials = context.materials();
+        this.sprites = context.sprites();
         this.eye = context.bakeLayer(ModelLayers.CONDUIT_EYE);
         this.wind = context.bakeLayer(ModelLayers.CONDUIT_WIND);
         this.shell = context.bakeLayer(ModelLayers.CONDUIT_SHELL);
@@ -113,7 +113,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
                 SHELL_TEXTURE.renderType(RenderTypes::entitySolid),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                this.materials.get(SHELL_TEXTURE),
+                this.sprites.get(SHELL_TEXTURE),
                 -1,
                 state.breakProgress
             );
@@ -132,7 +132,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
                 ACTIVE_SHELL_TEXTURE.renderType(RenderTypes::entityCutout),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
-                this.materials.get(ACTIVE_SHELL_TEXTURE),
+                this.sprites.get(ACTIVE_SHELL_TEXTURE),
                 -1,
                 state.breakProgress
             );
@@ -145,9 +145,9 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
                 poseStack.mulPose(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            Material windMaterial = state.animationPhase == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE;
-            RenderType windRenderType = windMaterial.renderType(RenderTypes::entityCutout);
-            TextureAtlasSprite windSprite = this.materials.get(windMaterial);
+            SpriteId windSpriteId = state.animationPhase == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE;
+            RenderType windRenderType = windSpriteId.renderType(RenderTypes::entityCutout);
+            TextureAtlasSprite windSprite = this.sprites.get(windSpriteId);
             submitNodeCollector.submitModelPart(this.wind, poseStack, windRenderType, state.lightCoords, OverlayTexture.NO_OVERLAY, windSprite);
             poseStack.popPose();
             poseStack.pushPose();
@@ -163,14 +163,9 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity, 
             poseStack.mulPose(new Quaternionf().rotationZ((float) Math.PI).rotateY((float) Math.PI));
             float scale = 1.3333334F;
             poseStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
-            Material eyeMaterial = state.isHunting ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
+            SpriteId eyeSprite = state.isHunting ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE;
             submitNodeCollector.submitModelPart(
-                this.eye,
-                poseStack,
-                eyeMaterial.renderType(RenderTypes::entityCutout),
-                state.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                this.materials.get(eyeMaterial)
+                this.eye, poseStack, eyeSprite.renderType(RenderTypes::entityCutout), state.lightCoords, OverlayTexture.NO_OVERLAY, this.sprites.get(eyeSprite)
             );
             poseStack.popPose();
         }

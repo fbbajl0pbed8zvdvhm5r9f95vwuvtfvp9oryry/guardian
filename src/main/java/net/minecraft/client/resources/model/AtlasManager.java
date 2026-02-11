@@ -27,7 +27,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class AtlasManager implements AutoCloseable, PreparableReloadListener, MaterialSet {
+public class AtlasManager implements AutoCloseable, PreparableReloadListener, SpriteGetter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final List<AtlasManager.AtlasConfig> KNOWN_ATLASES = List.of(
         new AtlasManager.AtlasConfig(Sheets.ARMOR_TRIMS_SHEET, AtlasIds.ARMOR_TRIMS, false),
@@ -49,7 +49,7 @@ public class AtlasManager implements AutoCloseable, PreparableReloadListener, Ma
     public static final PreparableReloadListener.StateKey<AtlasManager.PendingStitchResults> PENDING_STITCH = new PreparableReloadListener.StateKey<>();
     private final Map<Identifier, AtlasManager.AtlasEntry> atlasByTexture = new HashMap<>();
     private final Map<Identifier, AtlasManager.AtlasEntry> atlasById = new HashMap<>();
-    private Map<Material, TextureAtlasSprite> materialLookup = Map.of();
+    private Map<SpriteId, TextureAtlasSprite> spriteLookup = Map.of();
     private int maxMipmapLevels;
 
     public AtlasManager(final TextureManager textureManager, final int maxMipmapLevels) {
@@ -83,19 +83,19 @@ public class AtlasManager implements AutoCloseable, PreparableReloadListener, Ma
 
     @Override
     public void close() {
-        this.materialLookup = Map.of();
+        this.spriteLookup = Map.of();
         this.atlasById.values().forEach(AtlasManager.AtlasEntry::close);
         this.atlasById.clear();
         this.atlasByTexture.clear();
     }
 
     @Override
-    public TextureAtlasSprite get(final Material material) {
-        TextureAtlasSprite result = this.materialLookup.get(material);
+    public TextureAtlasSprite get(final SpriteId sprite) {
+        TextureAtlasSprite result = this.spriteLookup.get(sprite);
         if (result != null) {
             return result;
         } else {
-            Identifier atlasTextureId = material.atlasLocation();
+            Identifier atlasTextureId = sprite.atlasLocation();
             AtlasManager.AtlasEntry atlasEntry = this.atlasByTexture.get(atlasTextureId);
             if (atlasEntry == null) {
                 throw new IllegalArgumentException("Invalid atlas texture id: " + atlasTextureId);
@@ -144,18 +144,18 @@ public class AtlasManager implements AutoCloseable, PreparableReloadListener, Ma
     }
 
     private void updateSpriteMaps(final AtlasManager.PendingStitchResults pendingStitches) {
-        this.materialLookup = pendingStitches.joinAndUpload();
+        this.spriteLookup = pendingStitches.joinAndUpload();
         Map<Identifier, TextureAtlasSprite> globalSpriteLookup = new HashMap<>();
-        this.materialLookup
+        this.spriteLookup
             .forEach(
-                (material, sprite) -> {
-                    if (!material.texture().equals(MissingTextureAtlasSprite.getLocation())) {
-                        TextureAtlasSprite previous = globalSpriteLookup.putIfAbsent(material.texture(), sprite);
+                (id, sprite) -> {
+                    if (!id.texture().equals(MissingTextureAtlasSprite.getLocation())) {
+                        TextureAtlasSprite previous = globalSpriteLookup.putIfAbsent(id.texture(), sprite);
                         if (previous != null) {
                             LOGGER.warn(
                                 "Duplicate sprite {} from atlas {}, already defined in atlas {}. This will be rejected in a future version",
-                                material.texture(),
-                                material.atlasLocation(),
+                                id.texture(),
+                                id.atlasLocation(),
                                 previous.atlasLocation()
                             );
                         }
@@ -190,10 +190,10 @@ public class AtlasManager implements AutoCloseable, PreparableReloadListener, Ma
 
     @Environment(EnvType.CLIENT)
     private record PendingStitch(AtlasManager.AtlasEntry entry, CompletableFuture<SpriteLoader.Preparations> preparations) {
-        public void joinAndUpload(final Map<Material, TextureAtlasSprite> result) {
+        public void joinAndUpload(final Map<SpriteId, TextureAtlasSprite> result) {
             SpriteLoader.Preparations preparations = this.preparations.join();
             this.entry.atlas.upload(preparations);
-            preparations.regions().forEach((spriteId, spriteContents) -> result.put(new Material(this.entry.config.textureId, spriteId), spriteContents));
+            preparations.regions().forEach((spriteId, spriteContents) -> result.put(new SpriteId(this.entry.config.textureId, spriteId), spriteContents));
         }
     }
 
@@ -213,8 +213,8 @@ public class AtlasManager implements AutoCloseable, PreparableReloadListener, Ma
             this.allReadyToUpload = allReadyToUpload;
         }
 
-        public Map<Material, TextureAtlasSprite> joinAndUpload() {
-            Map<Material, TextureAtlasSprite> result = new HashMap<>();
+        public Map<SpriteId, TextureAtlasSprite> joinAndUpload() {
+            Map<SpriteId, TextureAtlasSprite> result = new HashMap<>();
             this.pendingStitches.forEach(pendingStitch -> pendingStitch.joinAndUpload(result));
             return result;
         }

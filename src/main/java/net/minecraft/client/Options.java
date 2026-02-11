@@ -44,6 +44,7 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.input.InputQuirks;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -249,7 +250,12 @@ public class Options {
         (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(Arrays.asList(ChatVisiblity.values()), ChatVisiblity.LEGACY_CODEC),
         ChatVisiblity.FULL,
-        value -> {}
+        var0 -> {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player != null) {
+                player.refreshChatAbilities();
+            }
+        }
     );
     private final OptionInstance<Double> chatOpacity = new OptionInstance<>(
         "options.chat.opacity",

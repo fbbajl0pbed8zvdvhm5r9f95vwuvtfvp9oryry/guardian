@@ -13,20 +13,20 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.SpriteId;
 import net.minecraft.world.level.block.entity.BellBlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRenderState> {
-    public static final Material BELL_TEXTURE = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("bell/bell_body");
-    private final MaterialSet materials;
+    public static final SpriteId BELL_TEXTURE = Sheets.BLOCK_ENTITIES_MAPPER.defaultNamespaceApply("bell/bell_body");
+    private final SpriteGetter sprites;
     private final BellModel model;
 
     public BellRenderer(final BlockEntityRendererProvider.Context context) {
-        this.materials = context.materials();
+        this.sprites = context.sprites();
         this.model = new BellModel(context.bakeLayer(ModelLayers.BELL));
     }
 
@@ -58,7 +58,7 @@ public class BellRenderer implements BlockEntityRenderer<BellBlockEntity, BellRe
             state.lightCoords,
             OverlayTexture.NO_OVERLAY,
             -1,
-            this.materials.get(BELL_TEXTURE),
+            this.sprites.get(BELL_TEXTURE),
             0,
             state.breakProgress
         );
