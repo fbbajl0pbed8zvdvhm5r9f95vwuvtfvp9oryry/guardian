@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.monster.hoglin.BabyHoglinModel;
 import net.minecraft.client.model.monster.hoglin.HoglinModel;
 import net.minecraft.client.renderer.entity.state.HoglinRenderState;
 import net.minecraft.world.entity.Mob;
@@ -13,7 +14,7 @@ public abstract class AbstractHoglinRenderer<T extends Mob & HoglinBase> extends
     public AbstractHoglinRenderer(
         final EntityRendererProvider.Context context, final ModelLayerLocation adultLayer, final ModelLayerLocation babyLayer, final float shadow
     ) {
-        super(context, new HoglinModel(context.bakeLayer(adultLayer)), new HoglinModel(context.bakeLayer(babyLayer)), shadow);
+        super(context, new HoglinModel(context.bakeLayer(adultLayer)), new BabyHoglinModel(context.bakeLayer(babyLayer)), shadow);
     }
 
     public HoglinRenderState createRenderState() {

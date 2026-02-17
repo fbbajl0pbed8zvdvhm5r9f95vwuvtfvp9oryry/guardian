@@ -778,6 +778,21 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         return new ItemStack(this.dropItem.get());
     }
 
+    @Override
+    protected @Nullable AABB modifyPassengerFluidInteractionBox(final AABB passengerBox) {
+        if (this.isUnderWater()) {
+            return passengerBox;
+        }
+
+        AABB boatBox = this.getBoundingBox();
+        if (boatBox.maxY >= passengerBox.maxY) {
+            return null;
+        }
+
+        double minY = Math.max(passengerBox.minY, boatBox.maxY);
+        return new AABB(passengerBox.minX, minY, passengerBox.minZ, passengerBox.maxX, passengerBox.maxY, passengerBox.maxZ);
+    }
+
     public enum Status {
         IN_WATER,
         UNDER_WATER,

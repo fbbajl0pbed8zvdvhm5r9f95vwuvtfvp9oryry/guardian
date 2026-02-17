@@ -20,6 +20,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.PreeditEvent;
 import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
 
@@ -94,6 +95,11 @@ public interface ContainerEventHandler extends GuiEventListener {
     @Override
     default boolean charTyped(final CharacterEvent event) {
         return this.getFocused() != null && this.getFocused().charTyped(event);
+    }
+
+    @Override
+    default boolean preeditUpdated(final @Nullable PreeditEvent event) {
+        return this.getFocused() != null && this.getFocused().preeditUpdated(event);
     }
 
     @Override

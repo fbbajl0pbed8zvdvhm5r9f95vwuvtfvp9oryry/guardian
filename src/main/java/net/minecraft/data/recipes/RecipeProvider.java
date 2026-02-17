@@ -89,6 +89,8 @@ public abstract class RecipeProvider {
         .put(BlockFamily.Variant.CHISELED, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
         .put(BlockFamily.Variant.POLISHED, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
         .put(BlockFamily.Variant.CUT, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
+        .put(BlockFamily.Variant.TILES, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
+        .put(BlockFamily.Variant.COBBLED, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
         .build();
 
     protected RecipeProvider(final HolderLookup.Provider registries, final RecipeOutput output) {
@@ -753,7 +755,8 @@ public abstract class RecipeProvider {
         if (variant == BlockFamily.Variant.POLISHED
             || variant == BlockFamily.Variant.CUT
             || variant == BlockFamily.Variant.BRICKS
-            || variant == BlockFamily.Variant.TILES) {
+            || variant == BlockFamily.Variant.TILES
+            || variant == BlockFamily.Variant.COBBLED) {
             BlockFamily childVariantFamily = BlockFamilies.getFamily(family.get(variant));
             if (childVariantFamily != null) {
                 childVariantFamily.getVariants().forEach((childVariant, r) -> this.generateStonecutterRecipe(childVariantFamily, childVariant, base));

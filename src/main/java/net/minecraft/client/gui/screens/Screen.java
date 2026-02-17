@@ -109,7 +109,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.renderBackground(graphics, mouseX, mouseY, a);
         graphics.nextStratum();
         this.render(graphics, mouseX, mouseY, a);
-        graphics.renderDeferredElements();
+        graphics.renderDeferredElements(mouseX, mouseY, a);
     }
 
     @Override

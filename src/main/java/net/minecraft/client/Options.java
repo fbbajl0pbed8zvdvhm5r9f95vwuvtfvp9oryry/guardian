@@ -86,7 +86,7 @@ public class Options {
     public static final int RENDER_DISTANCE_REALLY_FAR = 16;
     public static final int RENDER_DISTANCE_EXTREME = 32;
     private static final Splitter OPTION_SPLITTER = Splitter.on(':').limit(2);
-    public static final String DEFAULT_SOUND_DEVICE = "";
+    private static final String DEFAULT_SOUND_DEVICE = "";
     private static final Component ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND = Component.translatable("options.darkMojangStudiosBackgroundColor.tooltip");
     private final OptionInstance<Boolean> darkMojangStudiosBackground = OptionInstance.createBoolean(
         "options.darkMojangStudiosBackgroundColor", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND), false
@@ -877,7 +877,7 @@ public class Options {
         new OptionInstance.LazyEnum<>(
             () -> Stream.concat(Stream.of(""), Minecraft.getInstance().getSoundManager().getAvailableSoundDevices().stream()).toList(),
             device -> Minecraft.getInstance().isRunning()
-                    && device != ""
+                    && !isSoundDeviceDefault(device)
                     && !Minecraft.getInstance().getSoundManager().getAvailableSoundDevices().contains(device)
                 ? Optional.empty()
                 : Optional.of(device),
@@ -910,6 +910,10 @@ public class Options {
     );
     public boolean syncWrites;
     public boolean startedCleanly = true;
+
+    public static boolean isSoundDeviceDefault(final String deviceName) {
+        return deviceName.equals("");
+    }
 
     private static void operateOnLevelRenderer(final Consumer<LevelRenderer> consumer) {
         LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;

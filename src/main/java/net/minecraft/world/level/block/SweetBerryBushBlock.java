@@ -153,7 +153,7 @@ public class SweetBerryBushBlock extends VegetationBlock implements Bonemealable
 
     @Override
     public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
-        return state.getValue(AGE) < 3;
+        return state.getValue(AGE) < 3 && level.getBlockState(pos.above()).isAir() && level.isInsideBuildHeight(pos.above());
     }
 
     @Override

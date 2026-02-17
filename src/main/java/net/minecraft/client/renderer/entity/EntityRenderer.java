@@ -109,7 +109,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             }
         }
 
-        this.submitNameTag(state, poseStack, submitNodeCollector, camera);
+        this.submitNameDisplay(state, poseStack, submitNodeCollector, camera);
     }
 
     protected boolean shouldShowName(final T entity, final double distanceToCameraSq) {
@@ -120,10 +120,23 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return this.font;
     }
 
-    protected void submitNameTag(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+    protected void submitNameDisplay(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        this.submitNameDisplay(state, poseStack, submitNodeCollector, camera, 0);
+    }
+
+    protected final <S extends EntityRenderState> void submitNameDisplay(
+        final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera, final int offset
+    ) {
+        if (state.scoreText != null) {
+            submitNodeCollector.submitNameTag(
+                poseStack, state.nameTagAttachment, offset, state.scoreText, !state.isDiscrete, state.lightCoords, state.distanceToCameraSq, camera
+            );
+            poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
+        }
+
         if (state.nameTag != null) {
             submitNodeCollector.submitNameTag(
-                poseStack, state.nameTagAttachment, 0, state.nameTag, !state.isDiscrete, state.lightCoords, state.distanceToCameraSq, camera
+                poseStack, state.nameTagAttachment, offset, state.nameTag, !state.isDiscrete, state.lightCoords, state.distanceToCameraSq, camera
             );
         }
     }
@@ -179,6 +192,12 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
                 state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
             } else {
                 state.nameTag = null;
+            }
+
+            if (state.distanceToCameraSq < 100.0) {
+                state.scoreText = entity.belowNameDisplay();
+            } else {
+                state.scoreText = null;
             }
         }
 

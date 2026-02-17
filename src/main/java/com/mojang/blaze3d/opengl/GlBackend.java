@@ -8,12 +8,15 @@ import com.mojang.blaze3d.systems.BackendCreationException;
 import com.mojang.blaze3d.systems.GpuBackend;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.WindowAndDevice;
+import com.mojang.logging.LogUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class GlBackend implements GpuBackend {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int VERSION_MAJOR = 3;
     private static final int VERSION_MINOR = 3;
 
@@ -28,9 +31,8 @@ public class GlBackend implements GpuBackend {
     ) throws BackendCreationException {
         GLFWErrorCapture glfwErrors = new GLFWErrorCapture();
 
-        WindowAndDevice error;
-        try (GLFWErrorScope ignored = new GLFWErrorScope(glfwErrors)) {
-            GLFW.glfwDefaultWindowHints();
+        WindowAndDevice result;
+        try (GLFWErrorScope var10 = new GLFWErrorScope(glfwErrors)) {
             GLFW.glfwWindowHint(139265, 196609);
             GLFW.glfwWindowHint(139275, 221185);
             GLFW.glfwWindowHint(139266, 3);
@@ -39,26 +41,30 @@ public class GlBackend implements GpuBackend {
             GLFW.glfwWindowHint(139270, 1);
             long window = GLFW.glfwCreateWindow(width, height, title, monitor, 0L);
             if (window == 0L) {
-                GLFWErrorCapture.Error errorx = glfwErrors.firstError();
-                if (errorx != null) {
-                    if (errorx.error() == 65542) {
+                GLFWErrorCapture.Error error = glfwErrors.firstError();
+                if (error != null) {
+                    if (error.error() == 65542) {
                         throw new BackendCreationException("Driver does not support OpenGL");
                     }
 
-                    if (errorx.error() == 65543) {
+                    if (error.error() == 65543) {
                         throw new BackendCreationException("Driver does not support OpenGL 3.3");
                     }
 
-                    throw new BackendCreationException(errorx.toString());
+                    throw new BackendCreationException(error.toString());
                 }
 
                 throw new BackendCreationException("Failed to create window with OpenGL context");
             }
 
-            error = new WindowAndDevice(window, new GpuDevice(new GlDevice(window, defaultShaderSource, debugOptions)));
+            result = new WindowAndDevice(window, new GpuDevice(new GlDevice(window, defaultShaderSource, debugOptions)));
         }
 
-        return error;
+        for (GLFWErrorCapture.Error error : glfwErrors) {
+            LOGGER.error("GLFW error collected during GL backend initialization: {}", error);
+        }
+
+        return result;
     }
 }
 

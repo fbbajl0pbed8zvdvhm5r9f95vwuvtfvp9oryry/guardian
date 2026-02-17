@@ -112,7 +112,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     private static final int DEFAULT_LAST_GOSSIP_DECAY = 0;
     private static final int DEFAULT_RESTOCKS_TODAY = 0;
     private static final boolean DEFAULT_ASSIGN_PROFESSION_WHEN_SPAWNED = false;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 0.93F).withEyeHeight(0.63F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.49F, 0.99F).withEyeHeight(0.63F);
     private int updateMerchantTimer;
     private boolean increaseProfessionLevelOnUpdate;
     private @Nullable Player lastTradedPlayer;

@@ -461,7 +461,7 @@ public final class NativeImage implements AutoCloseable {
         }
 
         int components = this.format.components();
-        STBImageResize.nstbir_resize_uint8(
+        STBImageResize.nstbir_resize_uint8_linear(
             this.pixels + (sourceX + sourceY * this.getWidth()) * components,
             sizeX,
             sizeY,

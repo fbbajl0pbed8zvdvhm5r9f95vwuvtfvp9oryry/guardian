@@ -39,22 +39,19 @@ public class ChatScreen extends Screen {
     protected EditBox input;
     protected String initial;
     protected boolean isDraft;
-    private final ChatComponent.DisplayMode displayMode;
-    private final ChatAbilities chatAbilities;
+    private ChatComponent.DisplayMode displayMode = ChatComponent.DisplayMode.FOREGROUND;
     protected ChatScreen.ExitReason exitReason = ChatScreen.ExitReason.INTERRUPTED;
     private CommandSuggestions commandSuggestions;
 
-    public ChatScreen(final String initial, final boolean isDraft, final ChatAbilities chatAbilities) {
-        this(initial, isDraft, chatAbilities, true);
+    public ChatScreen(final String initial, final boolean isDraft) {
+        this(initial, isDraft, true);
     }
 
-    public ChatScreen(final String initial, final boolean isDraft, final ChatAbilities chatAbilities, final boolean closeOnSubmit) {
+    public ChatScreen(final String initial, final boolean isDraft, final boolean closeOnSubmit) {
         super(Component.translatable("chat_screen.title"));
         this.closeOnSubmit = closeOnSubmit;
         this.initial = initial;
         this.isDraft = isDraft;
-        this.chatAbilities = chatAbilities;
-        this.displayMode = chatAbilities.hasAnyRestrictions() ? ChatComponent.DisplayMode.FOREGROUND_RESTRICTED : ChatComponent.DisplayMode.FOREGROUND;
     }
 
     @Override
@@ -80,7 +77,9 @@ public class ChatScreen extends Screen {
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.input, this.font, false, false, 1, 10, true, -805306368);
         this.commandSuggestions.setAllowHiding(false);
         this.commandSuggestions.setAllowSuggestions(false);
-        this.commandSuggestions.setRestrictions(this.chatAbilities.canSendMessages(), this.chatAbilities.canSendCommands());
+        ChatAbilities chatAbilities = this.minecraft.player.chatAbilities();
+        this.displayMode = chatAbilities.hasAnyRestrictions() ? ChatComponent.DisplayMode.FOREGROUND_RESTRICTED : ChatComponent.DisplayMode.FOREGROUND;
+        this.commandSuggestions.setRestrictions(chatAbilities.canSendMessages(), chatAbilities.canSendCommands());
         this.commandSuggestions.updateCommandInfo();
     }
 
@@ -231,7 +230,7 @@ public class ChatScreen extends Screen {
                     }
                     break;
                 case ClickEvent.Custom customEventx when customEventx.id().equals(ChatComponent.GO_TO_RESTRICTIONS_SCREEN):
-                    this.minecraft.setScreen(new RestrictionsScreen(this, this.chatAbilities));
+                    this.minecraft.setScreen(new RestrictionsScreen(this, this.minecraft.player.chatAbilities()));
                     break;
                 default:
                     defaultHandleGameClickEvent(event, this.minecraft, this);
@@ -335,7 +334,7 @@ public class ChatScreen extends Screen {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface ChatConstructor<T extends ChatScreen> {
-        T create(String initial, boolean isDraft, ChatAbilities chatAbilities);
+        T create(String initial, boolean isDraft);
     }
 
     @Environment(EnvType.CLIENT)
