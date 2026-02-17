@@ -5,7 +5,7 @@ import java.util.function.ToIntFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -2646,7 +2646,7 @@ public class Blocks {
     );
     public static final Block WATER_CAULDRON = register(
         "water_cauldron",
-        p -> new LayeredCauldronBlock(Biome.Precipitation.RAIN, CauldronInteraction.WATER, p),
+        p -> new LayeredCauldronBlock(Biome.Precipitation.RAIN, CauldronInteractions.WATER, p),
         BlockBehaviour.Properties.ofLegacyCopy(CAULDRON)
     );
     public static final Block LAVA_CAULDRON = register(
@@ -2654,7 +2654,7 @@ public class Blocks {
     );
     public static final Block POWDER_SNOW_CAULDRON = register(
         "powder_snow_cauldron",
-        p -> new LayeredCauldronBlock(Biome.Precipitation.SNOW, CauldronInteraction.POWDER_SNOW, p),
+        p -> new LayeredCauldronBlock(Biome.Precipitation.SNOW, CauldronInteractions.POWDER_SNOW, p),
         BlockBehaviour.Properties.ofLegacyCopy(CAULDRON)
     );
     public static final Block END_PORTAL = register(

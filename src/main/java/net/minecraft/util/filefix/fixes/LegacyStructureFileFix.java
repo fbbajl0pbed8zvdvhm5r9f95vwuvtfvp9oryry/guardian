@@ -26,6 +26,7 @@ import net.minecraft.server.level.ChunkMap;
 import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.fixes.References;
+import net.minecraft.util.filefix.CanceledFileFixException;
 import net.minecraft.util.filefix.FileFix;
 import net.minecraft.util.filefix.access.ChunkNbt;
 import net.minecraft.util.filefix.access.CompressedNbt;
@@ -202,6 +203,10 @@ public class LegacyStructureFileFix extends FileFix {
             .stream()
             .sorted(Comparator.comparingLong(entryx -> ChunkPos.pack(ChunkPos.getRegionX(entryx.getLongKey()), ChunkPos.getRegionZ(entryx.getLongKey()))))
             .toList()) {
+            if (upgradeProgress.isCanceled()) {
+                throw new CanceledFileFixException();
+            }
+
             long pos = entry.getLongKey();
             LegacyStructureFileFix.LegacyStructureData legacyData = entry.getValue();
             chunksAccess.updateChunk(ChunkPos.unpack(pos), dataFixContext, tag -> {

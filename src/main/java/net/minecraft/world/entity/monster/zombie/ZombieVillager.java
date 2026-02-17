@@ -73,7 +73,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private @Nullable GossipContainer gossips;
     private @Nullable MerchantOffers tradeOffers;
     private int villagerXp = 0;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 1.0F).withEyeHeight(0.67F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.49F, 0.99F).withEyeHeight(0.67F);
 
     public ZombieVillager(final EntityType<? extends ZombieVillager> type, final Level level) {
         super(type, level);

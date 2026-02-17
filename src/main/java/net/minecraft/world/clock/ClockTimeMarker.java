@@ -17,9 +17,9 @@ public record ClockTimeMarker(Holder<WorldClock> clock, int ticks, Optional<Inte
         return totalTicks / periodTicks + (totalTicks % periodTicks >= this.ticks ? 1 : 0);
     }
 
-    public long getNextOccurenceAfter(final long totalTicks) {
+    public long resolveTimeToMoveTo(final long totalTicks) {
         if (this.periodTicks.isEmpty()) {
-            return Math.max(this.ticks, totalTicks);
+            return this.ticks;
         }
 
         int periodTicks = this.periodTicks.get();

@@ -236,6 +236,7 @@ public class BlockModelGenerators {
         .put(BlockFamily.Variant.WALL, BlockModelGenerators.BlockFamilyProvider::wall)
         .put(BlockFamily.Variant.BRICKS, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
         .put(BlockFamily.Variant.TILES, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
+        .put(BlockFamily.Variant.COBBLED, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
         .build();
     private static final Map<Direction, VariantMutator> MULTIFACE_GENERATOR = ImmutableMap.of(
         Direction.NORTH,

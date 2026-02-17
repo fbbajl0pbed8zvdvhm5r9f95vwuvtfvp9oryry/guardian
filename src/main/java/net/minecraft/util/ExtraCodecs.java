@@ -35,6 +35,7 @@ import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.nio.file.FileSystem;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
@@ -242,14 +243,6 @@ public class ExtraCodecs {
         }
 
         return DataResult.success(string);
-    });
-    public static final Codec<Path> PATH_CODEC = Codec.STRING.xmap(x$0 -> Path.of(x$0), path -> FilenameUtils.separatorsToUnix(path.toString()));
-    public static final Codec<Path> RELATIVE_NORMALIZED_SUB_PATH_CODEC = PATH_CODEC.xmap(Path::normalize, Path::normalize).validate(path -> {
-        if (path.isAbsolute()) {
-            return DataResult.error(() -> "Illegal absolute path: " + path);
-        } else {
-            return !path.startsWith("..") && !path.startsWith(".") ? DataResult.success(path) : DataResult.error(() -> "Illegal path traversal: " + path);
-        }
     });
 
     public static <T> Codec<T> converter(final DynamicOps<T> ops) {
@@ -660,8 +653,29 @@ public class ExtraCodecs {
         }, Enum::toString);
     }
 
+    public static Codec<Path> pathCodec(final Function<String, Path> pathFactory) {
+        return Codec.STRING.xmap(pathFactory, path -> FilenameUtils.separatorsToUnix(path.toString()));
+    }
+
+    public static Codec<Path> relaiveNormalizedSubPathCodec(final Function<String, Path> pathFactory) {
+        return pathCodec(pathFactory)
+            .xmap(Path::normalize, Path::normalize)
+            .validate(
+                path -> {
+                    if (path.isAbsolute()) {
+                        return DataResult.error(() -> "Illegal absolute path: " + path);
+                    } else {
+                        return !path.startsWith("..") && !path.startsWith(".") && !FileUtil.isEmptyPath(path)
+                            ? DataResult.success(path)
+                            : DataResult.error(() -> "Illegal path traversal: " + path);
+                    }
+                }
+            );
+    }
+
     public static Codec<Path> guardedPathCodec(final Path baseFolder) {
-        return RELATIVE_NORMALIZED_SUB_PATH_CODEC.xmap(baseFolder::resolve, baseFolder::relativize);
+        FileSystem var1 = baseFolder.getFileSystem();
+        return relaiveNormalizedSubPathCodec(x$0 -> var1.getPath(x$0)).xmap(baseFolder::resolve, baseFolder::relativize);
     }
 
     public static class LateBoundIdMapper<I, V> {

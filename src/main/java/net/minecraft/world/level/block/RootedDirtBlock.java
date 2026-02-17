@@ -23,7 +23,7 @@ public class RootedDirtBlock extends Block implements BonemealableBlock {
 
     @Override
     public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
-        return level.getBlockState(pos.below()).isAir();
+        return level.getBlockState(pos.below()).isAir() && level.isInsideBuildHeight(pos.below());
     }
 
     @Override

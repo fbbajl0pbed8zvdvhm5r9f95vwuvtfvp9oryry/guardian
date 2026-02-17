@@ -342,7 +342,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     @Override
     protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
         if (!this.isInWater()) {
-            this.updateInWaterStateAndDoWaterCurrentPushing();
+            this.updateFluidInteraction();
         }
 
         if (this.level() instanceof ServerLevel level && onGround && this.fallDistance > 0.0) {

@@ -51,6 +51,10 @@ public abstract class TrunkPlacer {
         final TreeConfiguration config
     );
 
+    public int getBaseHeight() {
+        return this.baseHeight;
+    }
+
     public int getTreeHeight(final RandomSource random) {
         return this.baseHeight + random.nextInt(this.heightRandA + 1) + random.nextInt(this.heightRandB + 1);
     }

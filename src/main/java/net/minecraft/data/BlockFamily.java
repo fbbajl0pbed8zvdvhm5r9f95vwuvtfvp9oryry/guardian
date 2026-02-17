@@ -154,6 +154,11 @@ public class BlockFamily {
             return this;
         }
 
+        public BlockFamily.Builder cobbled(final Block cobble) {
+            this.family.variants.put(BlockFamily.Variant.COBBLED, cobble);
+            return this;
+        }
+
         public BlockFamily.Builder bricks(final Block bricks) {
             this.family.variants.put(BlockFamily.Variant.BRICKS, bricks);
             return this;
@@ -205,6 +210,7 @@ public class BlockFamily {
         WALL("wall"),
         WALL_SIGN("wall_sign"),
         BRICKS("bricks"),
+        COBBLED("cobbled"),
         TILES("tiles");
 
         private final String recipeGroup;

@@ -42,7 +42,7 @@ public class RestrictionsScreen extends Screen {
         this.layout.addToHeader(new StringWidget(TITLE, this.font), LayoutSettings::alignHorizontallyCenter);
         LinearLayout body = LinearLayout.vertical();
         body.defaultCellSetting().alignHorizontallyCenter();
-        int maxTextWidth = this.width / 3 * 2;
+        int textBoxWidth = 250;
         this.chatAbilities
             .restrictions()
             .forEach(
@@ -51,7 +51,7 @@ public class RestrictionsScreen extends Screen {
                         FocusableTextWidget.builder(
                                 ComponentUtils.mergeStyles(restriction.display(), Style.EMPTY.withBold(true).withColor(ChatFormatting.RED)), this.font
                             )
-                            .maxWidth(maxTextWidth)
+                            .maxWidth(250)
                             .alwaysShowBorder(false)
                             .backgroundFill(FocusableTextWidget.BackgroundFill.ON_FOCUS)
                             .build()
@@ -77,7 +77,7 @@ public class RestrictionsScreen extends Screen {
         Component message = CommonComponents.joinLines(permissionEntries);
         body.addChild(
             FocusableTextWidget.builder(message, this.font)
-                .maxWidth(maxTextWidth)
+                .maxWidth(250)
                 .alwaysShowBorder(false)
                 .backgroundFill(FocusableTextWidget.BackgroundFill.ON_FOCUS)
                 .build()

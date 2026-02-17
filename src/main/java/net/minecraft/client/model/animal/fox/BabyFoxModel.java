@@ -102,15 +102,16 @@ public class BabyFoxModel extends FoxModel {
         this.body.zRot = (float) (-Math.PI / 2);
         this.body.xRot = (float) (-Math.PI / 18);
         this.body.y += 1.5F;
-        this.body.z += 2.5F;
-        this.body.x += 2.5F;
+        this.body.z -= 1.5F;
+        this.body.x -= 1.5F;
         this.tail.xRot = (float) (-Math.PI * 5.0 / 6.0);
         this.tail.xRot = -2.1816616F;
         this.tail.x -= 0.7F;
         this.tail.z += 0.6F;
         this.tail.y += 0.9F;
-        this.head.x += 2.0F;
+        this.head.x -= 2.0F;
         this.head.y += 2.8F;
+        this.head.z -= 4.0F;
         this.head.yRot = (float) (-Math.PI * 2.0 / 3.0);
         this.head.zRot = 0.0F;
     }

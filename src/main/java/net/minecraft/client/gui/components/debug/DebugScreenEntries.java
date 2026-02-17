@@ -14,6 +14,7 @@ public class DebugScreenEntries {
     public static final Identifier FPS = register("fps", new DebugEntryFps());
     public static final Identifier TPS = register("tps", new DebugEntryTps());
     public static final Identifier MEMORY = register("memory", new DebugEntryMemory());
+    public static final Identifier DETAILED_MEMORY = register("detailed_memory", new DebugEntryDetailedMemory());
     public static final Identifier SYSTEM_SPECS = register("system_specs", new DebugEntrySystemSpecs());
     public static final Identifier LOOKING_AT_BLOCK_STATE = register("looking_at_block_state", new DebugEntryLookingAt.BlockStateInfo());
     public static final Identifier LOOKING_AT_BLOCK_TAGS = register("looking_at_block_tags", new DebugEntryLookingAt.BlockTagInfo());

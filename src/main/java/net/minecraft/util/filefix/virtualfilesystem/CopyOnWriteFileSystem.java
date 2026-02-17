@@ -234,11 +234,13 @@ public class CopyOnWriteFileSystem extends FileSystem {
 
     public static void hardLinkFiles(final List<FileMove> moves) throws IOException {
         for (FileMove move : moves) {
-            if (!Files.isRegularFile(move.from())) {
-                throw new IllegalStateException("Not a regular file: " + move.from());
-            }
+            if (!Files.exists(move.to())) {
+                if (!Files.isRegularFile(move.from())) {
+                    throw new IllegalStateException("Not a regular file: " + move.from());
+                }
 
-            Files.createLink(move.to(), move.from());
+                Files.createLink(move.to(), move.from());
+            }
         }
     }
 

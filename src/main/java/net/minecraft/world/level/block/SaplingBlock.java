@@ -58,7 +58,12 @@ public class SaplingBlock extends VegetationBlock implements BonemealableBlock {
 
     @Override
     public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
-        return true;
+        if (level instanceof ServerLevel serverLevel) {
+            int heightOffset = this.treeGrower.getMinimumHeight(serverLevel).orElse(0);
+            return level.isInsideBuildHeight(pos.above(heightOffset));
+        } else {
+            return false;
+        }
     }
 
     @Override

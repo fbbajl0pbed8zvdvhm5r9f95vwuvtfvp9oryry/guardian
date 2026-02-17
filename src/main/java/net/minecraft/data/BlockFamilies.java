@@ -468,6 +468,7 @@ public class BlockFamilies {
         .button(Blocks.STONE_BUTTON)
         .stairs(Blocks.STONE_STAIRS)
         .bricks(Blocks.STONE_BRICKS)
+        .cobbled(Blocks.COBBLESTONE)
         .generateStonecutterRecipe()
         .getFamily();
     public static final BlockFamily STONE_BRICK = familyBuilder(Blocks.STONE_BRICKS)
@@ -479,7 +480,7 @@ public class BlockFamilies {
         .dontGenerateCraftingRecipe()
         .generateStonecutterRecipe()
         .getFamily();
-    public static final BlockFamily DEEPSLATE = familyBuilder(Blocks.DEEPSLATE).getFamily();
+    public static final BlockFamily DEEPSLATE = familyBuilder(Blocks.DEEPSLATE).cobbled(Blocks.COBBLED_DEEPSLATE).generateStonecutterRecipe().getFamily();
     public static final BlockFamily COBBLED_DEEPSLATE = familyBuilder(Blocks.COBBLED_DEEPSLATE)
         .slab(Blocks.COBBLED_DEEPSLATE_SLAB)
         .stairs(Blocks.COBBLED_DEEPSLATE_STAIRS)

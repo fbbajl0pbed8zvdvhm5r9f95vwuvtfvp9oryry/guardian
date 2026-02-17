@@ -70,7 +70,7 @@ public class NetherFungusBlock extends VegetationBlock implements BonemealableBl
     @Override
     public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
         BlockState belowState = level.getBlockState(pos.below());
-        return belowState.is(this.requiredBlock);
+        return belowState.is(this.requiredBlock) && level.isInsideBuildHeight(pos.above());
     }
 
     @Override

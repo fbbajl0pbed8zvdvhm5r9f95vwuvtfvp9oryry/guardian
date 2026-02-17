@@ -8,7 +8,6 @@ import java.lang.reflect.Method;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.system.Pointer;
 
 @Environment(EnvType.CLIENT)
 public class DebugMemoryUntracker {
@@ -35,10 +34,6 @@ public class DebugMemoryUntracker {
                 throw new RuntimeException(throwable);
             }
         }
-    }
-
-    public static void untrack(final Pointer ptr) {
-        untrack(ptr.address());
     }
 }
 

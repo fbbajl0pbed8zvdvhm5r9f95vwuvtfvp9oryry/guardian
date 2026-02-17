@@ -549,8 +549,10 @@ public class SectionRenderDispatcher {
                         .compile(sectionPos, this.region, RenderSection.this.createVertexSorting(sectionPos, cameraPos), buffers);
                 }
 
+                TranslucencyPointOfView translucencyPointOfView = TranslucencyPointOfView.of(cameraPos, sectionNode);
+                CompiledSectionMesh compiledSectionMesh = new CompiledSectionMesh(translucencyPointOfView, results);
                 if (results.renderedLayers.isEmpty()) {
-                    SectionMesh oldMesh = RenderSection.this.setSectionMesh(CompiledSectionMesh.EMPTY);
+                    SectionMesh oldMesh = RenderSection.this.setSectionMesh(compiledSectionMesh);
                     SectionRenderDispatcher.this.copyLock.lock();
 
                     try {
@@ -561,9 +563,6 @@ public class SectionRenderDispatcher {
 
                     return SectionRenderDispatcher.RenderSection.CompileTask.SectionTaskResult.SUCCESSFUL;
                 } else {
-                    TranslucencyPointOfView translucencyPointOfView = TranslucencyPointOfView.of(cameraPos, sectionNode);
-                    CompiledSectionMesh compiledSectionMesh = new CompiledSectionMesh(translucencyPointOfView, results);
-
                     for (Entry<ChunkSectionLayer, MeshData> entry : results.renderedLayers.entrySet()) {
                         MeshData meshData = entry.getValue();
                         boolean success = false;
