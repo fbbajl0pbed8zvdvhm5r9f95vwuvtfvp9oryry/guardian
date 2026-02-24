@@ -7,6 +7,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
+import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -24,6 +25,7 @@ public interface BlockEntityRendererProvider<T extends BlockEntity, S extends Bl
     record Context(
         BlockEntityRenderDispatcher blockEntityRenderDispatcher,
         BlockRenderDispatcher blockRenderDispatcher,
+        BlockModelResolver blockModelResolver,
         ItemModelResolver itemModelResolver,
         ItemRenderer itemRenderer,
         EntityRenderDispatcher entityRenderer,

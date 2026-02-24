@@ -16,6 +16,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -180,7 +181,7 @@ public final class ModelPart {
     }
 
     public ModelPart.Cube getRandomCube(final RandomSource random) {
-        return this.cubes.get(random.nextInt(this.cubes.size()));
+        return Util.getRandom(this.cubes, random);
     }
 
     public boolean isEmpty() {

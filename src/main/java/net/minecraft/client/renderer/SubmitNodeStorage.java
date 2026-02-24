@@ -20,7 +20,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -117,11 +116,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitBlock(final PoseStack poseStack, final BlockState state, final int lightCoords, final int overlayCoords, final int outlineColor) {
-        this.order(0).submitBlock(poseStack, state, lightCoords, overlayCoords, outlineColor);
-    }
-
-    @Override
     public void submitMovingBlock(final PoseStack poseStack, final MovingBlockRenderState movingBlockRenderState) {
         this.order(0).submitMovingBlock(poseStack, movingBlockRenderState);
     }
@@ -131,12 +125,12 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         final PoseStack poseStack,
         final RenderType renderType,
         final BlockStateModel model,
-        final int tintColor,
+        final int[] tintLayers,
         final int lightCoords,
         final int overlayCoords,
         final int outlineColor
     ) {
-        this.order(0).submitBlockModel(poseStack, renderType, model, tintColor, lightCoords, overlayCoords, outlineColor);
+        this.order(0).submitBlockModel(poseStack, renderType, model, tintLayers, lightCoords, overlayCoords, outlineColor);
     }
 
     @Override
@@ -180,12 +174,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     public record BlockModelSubmit(
-        PoseStack.Pose pose, RenderType renderType, BlockStateModel model, int tintColor, int lightCoords, int overlayCoords, int outlineColor
+        PoseStack.Pose pose, RenderType renderType, BlockStateModel model, int[] tintLayers, int lightCoords, int overlayCoords, int outlineColor
     ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record BlockSubmit(PoseStack.Pose pose, BlockState state, int lightCoords, int overlayCoords, int outlineColor) {
     }
 
     @Environment(EnvType.CLIENT)

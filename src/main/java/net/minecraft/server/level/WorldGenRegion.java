@@ -11,7 +11,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
@@ -175,11 +174,6 @@ public class WorldGenRegion implements WorldGenLevel {
     @Override
     public Holder<Biome> getUncachedNoiseBiome(final int quartX, final int quartY, final int quartZ) {
         return this.level.getUncachedNoiseBiome(quartX, quartY, quartZ);
-    }
-
-    @Override
-    public float getShade(final Direction direction, final boolean shade) {
-        return 1.0F;
     }
 
     @Override

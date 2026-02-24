@@ -21,6 +21,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.clock.WorldClock;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.timeline.Timeline;
@@ -38,7 +39,7 @@ public record DimensionType(
     float ambientLight,
     DimensionType.MonsterSettings monsterSettings,
     DimensionType.Skybox skybox,
-    DimensionType.CardinalLightType cardinalLightType,
+    CardinalLighting.Type cardinalLightType,
     EnvironmentAttributeMap attributes,
     HolderSet<Timeline> timelines,
     Optional<Holder<WorldClock>> defaultClock
@@ -94,8 +95,8 @@ public record DimensionType(
                         Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
                         DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings),
                         DimensionType.Skybox.CODEC.optionalFieldOf("skybox", DimensionType.Skybox.OVERWORLD).forGetter(DimensionType::skybox),
-                        DimensionType.CardinalLightType.CODEC
-                            .optionalFieldOf("cardinal_light", DimensionType.CardinalLightType.DEFAULT)
+                        CardinalLighting.Type.CODEC
+                            .optionalFieldOf("cardinal_light", CardinalLighting.Type.DEFAULT)
                             .forGetter(DimensionType::cardinalLightType),
                         attributeMapCodec.optionalFieldOf("attributes", EnvironmentAttributeMap.EMPTY).forGetter(DimensionType::attributes),
                         RegistryCodecs.homogeneousList(Registries.TIMELINE).optionalFieldOf("timelines", HolderSet.empty()).forGetter(DimensionType::timelines),
@@ -126,23 +127,6 @@ public record DimensionType(
 
     public boolean hasEndFlashes() {
         return this.skybox == DimensionType.Skybox.END;
-    }
-
-    public enum CardinalLightType implements StringRepresentable {
-        DEFAULT("default"),
-        NETHER("nether");
-
-        public static final Codec<DimensionType.CardinalLightType> CODEC = StringRepresentable.fromEnum(DimensionType.CardinalLightType::values);
-        private final String name;
-
-        CardinalLightType(final String name) {
-            this.name = name;
-        }
-
-        @Override
-        public String getSerializedName() {
-            return this.name;
-        }
     }
 
     public record MonsterSettings(IntProvider monsterSpawnLightTest, int monsterSpawnBlockLightLimit) {

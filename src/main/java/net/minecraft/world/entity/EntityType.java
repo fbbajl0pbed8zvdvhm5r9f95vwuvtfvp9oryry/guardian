@@ -860,7 +860,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         "pufferfish", EntityType.Builder.of(Pufferfish::new, MobCategory.WATER_AMBIENT).sized(0.7F, 0.7F).eyeHeight(0.455F).clientTrackingRange(4)
     );
     public static final EntityType<Rabbit> RABBIT = register(
-        "rabbit", EntityType.Builder.of(Rabbit::new, MobCategory.CREATURE).sized(0.49F, 0.6F).eyeHeight(0.63F).clientTrackingRange(8)
+        "rabbit", EntityType.Builder.of(Rabbit::new, MobCategory.CREATURE).sized(0.49F, 0.6F).eyeHeight(0.59F).clientTrackingRange(8)
     );
     public static final EntityType<Ravager> RAVAGER = register(
         "ravager",

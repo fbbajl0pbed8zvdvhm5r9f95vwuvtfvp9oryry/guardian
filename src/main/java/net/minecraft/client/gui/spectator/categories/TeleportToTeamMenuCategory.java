@@ -95,7 +95,7 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
                 return Optional.empty();
             }
 
-            PlayerInfo playerInfo = players.get(RandomSource.create().nextInt(players.size()));
+            PlayerInfo playerInfo = players.get(RandomSource.createThreadLocalInstance().nextInt(players.size()));
             return Optional.of(new TeleportToTeamMenuCategory.TeamSelectionItem(team, players, playerInfo::getSkin));
         }
 

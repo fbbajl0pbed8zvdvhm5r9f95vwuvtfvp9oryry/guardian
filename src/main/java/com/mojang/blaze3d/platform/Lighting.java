@@ -9,7 +9,7 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.CardinalLighting;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
@@ -54,7 +54,7 @@ public class Lighting implements AutoCloseable {
         );
     }
 
-    public void updateLevel(final DimensionType.CardinalLightType type) {
+    public void updateLevel(final CardinalLighting.Type type) {
         switch (type) {
             case DEFAULT:
                 this.updateBuffer(Lighting.Entry.LEVEL, DIFFUSE_LIGHT_0, DIFFUSE_LIGHT_1);

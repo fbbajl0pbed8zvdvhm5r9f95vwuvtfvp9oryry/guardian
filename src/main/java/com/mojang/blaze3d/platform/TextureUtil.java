@@ -80,11 +80,7 @@ public class TextureUtil {
                         return ARGB.color(luminance, luminance, luminance);
                     };
                     case RGBA8 -> byteOffset -> data.getInt(byteOffset);
-                    case DEPTH32 -> byteOffset -> {
-                        float depth = data.getFloat(byteOffset);
-                        int luminance = ARGB.as8BitChannel(depth);
-                        return ARGB.color(luminance, luminance, luminance);
-                    };
+                    case DEPTH32 -> byteOffset -> ARGB.gray(data.getFloat(byteOffset));
                 };
                 int offsetx = 0;
 

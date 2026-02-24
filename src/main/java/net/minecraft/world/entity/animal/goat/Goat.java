@@ -87,7 +87,7 @@ public class Goat extends Animal {
     }
 
     public ItemStack createHorn() {
-        RandomSource random = RandomSource.create(this.getUUID().hashCode());
+        RandomSource random = RandomSource.createThreadLocalInstance(this.getUUID().hashCode());
         TagKey<Instrument> key = this.isScreamingGoat() ? InstrumentTags.SCREAMING_GOAT_HORNS : InstrumentTags.REGULAR_GOAT_HORNS;
         return this.level()
             .registryAccess()

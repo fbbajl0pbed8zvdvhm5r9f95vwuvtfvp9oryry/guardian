@@ -341,7 +341,7 @@ public interface SlotDisplay {
 
         @Override
         public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
-            RandomSource randomSource = RandomSource.create(System.identityHashCode(this));
+            RandomSource randomSource = RandomSource.createThreadLocalInstance(System.identityHashCode(this));
             BinaryOperator<ItemStack> tranformation = (base, material) -> SmithingTrimRecipe.applyTrim(base, material, this.pattern);
             return SlotDisplay.applyDemoTransformation(context, factory, this.base, this.material, randomSource, tranformation);
         }

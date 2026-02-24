@@ -5,11 +5,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.entity.state.MinecartTntRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
-import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, MinecartTntRenderState> {
@@ -19,7 +19,7 @@ public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, M
 
     protected void submitMinecartContents(
         final MinecartTntRenderState state,
-        final BlockState blockState,
+        final BlockModelRenderState blockModel,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords
@@ -34,11 +34,11 @@ public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, M
             poseStack.scale(s, s, s);
         }
 
-        submitWhiteSolidBlock(blockState, poseStack, submitNodeCollector, lightCoords, fuse > -1.0F && (int)fuse / 5 % 2 == 0, state.outlineColor);
+        submitWhiteSolidBlock(blockModel, poseStack, submitNodeCollector, lightCoords, fuse > -1.0F && (int)fuse / 5 % 2 == 0, state.outlineColor);
     }
 
     public static void submitWhiteSolidBlock(
-        final BlockState blockState,
+        final BlockModelRenderState blockModel,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
@@ -52,7 +52,7 @@ public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, M
             overlayCoords = OverlayTexture.NO_OVERLAY;
         }
 
-        submitNodeCollector.submitBlock(poseStack, blockState, lightCoords, overlayCoords, outlineColor);
+        blockModel.submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, outlineColor);
     }
 
     public MinecartTntRenderState createRenderState() {

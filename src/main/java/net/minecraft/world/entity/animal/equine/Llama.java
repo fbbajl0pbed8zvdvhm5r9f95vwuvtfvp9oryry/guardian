@@ -70,7 +70,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.LLAMA
         .getDimensions()
-        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.LLAMA.getHeight() - 0.8125F, -0.3F))
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.LLAMA.getHeight() - 0.25F, -0.3F))
         .scale(0.5F);
     private boolean didSpit;
     private @Nullable Llama caravanHead;

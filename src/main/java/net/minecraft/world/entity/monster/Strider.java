@@ -298,8 +298,8 @@ public class Strider extends Animal implements ItemSteerable {
             boolean inWarmBlocks = stateInside.is(BlockTags.STRIDER_WARM_BLOCKS)
                 || stateOn.is(BlockTags.STRIDER_WARM_BLOCKS)
                 || this.getFluidHeight(FluidTags.LAVA) > 0.0;
-            boolean vehicleSuffocating = this.getVehicle() instanceof Strider strider && strider.isSuffocating();
-            this.setSuffocating(!inWarmBlocks || vehicleSuffocating);
+            boolean onWarmStrider = this.getVehicle() instanceof Strider strider && !strider.isSuffocating();
+            this.setSuffocating(!inWarmBlocks && !onWarmStrider);
         }
 
         super.tick();

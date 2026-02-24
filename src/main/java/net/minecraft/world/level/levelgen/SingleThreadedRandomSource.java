@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen;
 
 import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
 
 public class SingleThreadedRandomSource implements BitRandomSource {
     private static final int MODULUS_BITS = 48;
@@ -8,7 +9,7 @@ public class SingleThreadedRandomSource implements BitRandomSource {
     private static final long MULTIPLIER = 25214903917L;
     private static final long INCREMENT = 11L;
     private long seed;
-    private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
+    private @Nullable MarsagliaPolarGaussian gaussianSource;
 
     public SingleThreadedRandomSource(final long seed) {
         this.setSeed(seed);
@@ -27,7 +28,9 @@ public class SingleThreadedRandomSource implements BitRandomSource {
     @Override
     public void setSeed(final long seed) {
         this.seed = (seed ^ 25214903917L) & 281474976710655L;
-        this.gaussianSource.reset();
+        if (this.gaussianSource != null) {
+            this.gaussianSource.reset();
+        }
     }
 
     @Override
@@ -39,6 +42,10 @@ public class SingleThreadedRandomSource implements BitRandomSource {
 
     @Override
     public double nextGaussian() {
+        if (this.gaussianSource == null) {
+            this.gaussianSource = new MarsagliaPolarGaussian(this);
+        }
+
         return this.gaussianSource.nextGaussian();
     }
 }

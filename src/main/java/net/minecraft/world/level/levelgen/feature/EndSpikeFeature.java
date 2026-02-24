@@ -40,7 +40,7 @@ public class EndSpikeFeature extends Feature<EndSpikeConfiguration> {
     }
 
     public static List<EndSpikeFeature.EndSpike> getSpikesForLevel(final WorldGenLevel level) {
-        RandomSource random = RandomSource.create(level.getSeed());
+        RandomSource random = RandomSource.createThreadLocalInstance(level.getSeed());
         long key = random.nextLong() & 65535L;
         return SPIKE_CACHE.getUnchecked(key);
     }
@@ -180,7 +180,7 @@ public class EndSpikeFeature extends Feature<EndSpikeConfiguration> {
 
     private static class SpikeCacheLoader extends CacheLoader<Long, List<EndSpikeFeature.EndSpike>> {
         public List<EndSpikeFeature.EndSpike> load(final Long seed) {
-            IntArrayList sizes = Util.toShuffledList(IntStream.range(0, 10), RandomSource.create(seed));
+            IntArrayList sizes = Util.toShuffledList(IntStream.range(0, 10), RandomSource.createThreadLocalInstance(seed));
             List<EndSpikeFeature.EndSpike> result = Lists.newArrayList();
 
             for (int i = 0; i < 10; i++) {

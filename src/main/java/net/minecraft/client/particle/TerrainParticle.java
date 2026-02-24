@@ -35,7 +35,7 @@ public class TerrainParticle extends SingleQuadParticle {
         final BlockState blockState,
         final BlockPos pos
     ) {
-        super(level, x, y, z, xa, ya, za, Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleMaterial(blockState).sprite());
+        super(level, x, y, z, xa, ya, za, Minecraft.getInstance().getModelManager().getBlockModelSet().getParticleMaterial(blockState).sprite());
         this.pos = pos;
         this.gravity = 1.0F;
         this.rCol = 0.6F;

@@ -201,7 +201,7 @@ public class Options {
         "options.improvedTransparency", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_IMPROVED_TRANSPARENCY), false, value -> {
             Minecraft minecraftx = Minecraft.getInstance();
             GpuWarnlistManager gpuWarnlistManager = minecraftx.getGpuWarnlistManager();
-            if (value && gpuWarnlistManager.willShowWarning()) {
+            if (!this.isApplyingGraphicsPreset && value && gpuWarnlistManager.willShowWarning()) {
                 gpuWarnlistManager.showWarning();
             } else {
                 operateOnLevelRenderer(LevelRenderer::allChanged);

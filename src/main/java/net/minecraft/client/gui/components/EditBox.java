@@ -531,6 +531,8 @@ public class EditBox extends AbstractWidget {
             if (focused) {
                 this.focusedTime = Util.getMillis();
             }
+
+            Minecraft.getInstance().getWindow().onTextInputFocusChange(focused);
         }
     }
 

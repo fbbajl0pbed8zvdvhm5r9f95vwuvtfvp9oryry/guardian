@@ -11,7 +11,8 @@ public class BlockBreakingRenderState extends MovingBlockRenderState {
     public final int progress;
 
     public BlockBreakingRenderState(final ClientLevel level, final BlockPos pos, final int progress) {
-        this.level = level;
+        this.cardinalLighting = level.cardinalLighting();
+        this.lightEngine = level.getLightEngine();
         this.blockPos = pos;
         this.blockState = level.getBlockState(pos);
         this.progress = progress;

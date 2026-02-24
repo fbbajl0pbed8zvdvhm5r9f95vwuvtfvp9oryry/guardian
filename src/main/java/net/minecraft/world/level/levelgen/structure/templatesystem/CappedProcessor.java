@@ -53,7 +53,7 @@ public class CappedProcessor extends StructureProcessor {
                 return processedBlockInfoList;
             }
 
-            RandomSource random = RandomSource.create(level.getLevel().getSeed()).forkPositional().at(position);
+            RandomSource random = RandomSource.createThreadLocalInstance(level.getLevel().getSeed()).forkPositional().at(position);
             int maxToReplace = Math.min(this.limit.sample(random), processedBlockInfoList.size());
             if (maxToReplace < 1) {
                 return processedBlockInfoList;

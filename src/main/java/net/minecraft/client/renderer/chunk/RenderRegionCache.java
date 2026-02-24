@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public class RenderRegionCache {
     private final Long2ObjectMap<SectionCopy> sectionCopyCache = new Long2ObjectOpenHashMap<>();
 
-    public RenderSectionRegion createRegion(final Level level, final long sectionNode) {
+    public RenderSectionRegion createRegion(final ClientLevel level, final long sectionNode) {
         int sectionX = SectionPos.x(sectionNode);
         int sectionY = SectionPos.y(sectionNode);
         int sectionZ = SectionPos.z(sectionNode);

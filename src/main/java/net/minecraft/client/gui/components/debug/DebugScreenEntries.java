@@ -36,6 +36,7 @@ public class DebugScreenEntries {
     public static final Identifier DAY_COUNT = register("day_count", new DebugEntryDayCount());
     public static final Identifier ENTITY_SPAWN_COUNTS = register("entity_spawn_counts", new DebugEntrySpawnCounts());
     public static final Identifier SOUND_MOOD = register("sound_mood", new DebugEntrySoundMood());
+    public static final Identifier SOUND_CACHE = register("sound_cache", new DebugEntrySoundCache());
     public static final Identifier POST_EFFECT = register("post_effect", new DebugEntryPostEffect());
     public static final Identifier ENTITY_HITBOXES = register("entity_hitboxes", new DebugEntryNoop());
     public static final Identifier CHUNK_BORDERS = register("chunk_borders", new DebugEntryNoop());
