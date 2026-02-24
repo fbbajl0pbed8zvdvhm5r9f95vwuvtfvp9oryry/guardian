@@ -18,6 +18,7 @@ import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.timeline.Timeline;
@@ -54,7 +55,7 @@ public class DimensionTypes {
                 0.0F,
                 new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
                 DimensionType.Skybox.OVERWORLD,
-                DimensionType.CardinalLightType.DEFAULT,
+                CardinalLighting.Type.DEFAULT,
                 overworldAttributes,
                 timelines.getOrThrow(TimelineTags.IN_OVERWORLD),
                 Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))
@@ -75,7 +76,7 @@ public class DimensionTypes {
                 0.1F,
                 new DimensionType.MonsterSettings(ConstantInt.of(7), 15),
                 DimensionType.Skybox.NONE,
-                DimensionType.CardinalLightType.NETHER,
+                CardinalLighting.Type.NETHER,
                 EnvironmentAttributeMap.builder()
                     .set(EnvironmentAttributes.FOG_START_DISTANCE, 10.0F)
                     .set(EnvironmentAttributes.FOG_END_DISTANCE, 96.0F)
@@ -111,7 +112,7 @@ public class DimensionTypes {
                 0.25F,
                 new DimensionType.MonsterSettings(ConstantInt.of(15), 0),
                 DimensionType.Skybox.END,
-                DimensionType.CardinalLightType.DEFAULT,
+                CardinalLighting.Type.DEFAULT,
                 EnvironmentAttributeMap.builder()
                     .set(EnvironmentAttributes.FOG_COLOR, -15199464)
                     .set(EnvironmentAttributes.SKY_LIGHT_COLOR, -5480243)
@@ -142,7 +143,7 @@ public class DimensionTypes {
                 0.0F,
                 new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
                 DimensionType.Skybox.OVERWORLD,
-                DimensionType.CardinalLightType.DEFAULT,
+                CardinalLighting.Type.DEFAULT,
                 overworldAttributes,
                 timelines.getOrThrow(TimelineTags.IN_OVERWORLD),
                 Optional.of(clocks.getOrThrow(WorldClocks.OVERWORLD))

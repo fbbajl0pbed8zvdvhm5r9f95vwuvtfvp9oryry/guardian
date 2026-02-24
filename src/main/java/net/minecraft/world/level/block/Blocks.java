@@ -14,7 +14,7 @@ import net.minecraft.data.worldgen.features.CaveFeatures;
 import net.minecraft.data.worldgen.features.TreeFeatures;
 import net.minecraft.data.worldgen.features.VegetationFeatures;
 import net.minecraft.references.BlockIds;
-import net.minecraft.references.Items;
+import net.minecraft.references.ItemIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
@@ -2469,18 +2469,18 @@ public class Blocks {
     );
     public static final Block ATTACHED_PUMPKIN_STEM = register(
         BlockIds.ATTACHED_PUMPKIN_STEM,
-        p -> new AttachedStemBlock(BlockIds.PUMPKIN_STEM, BlockIds.PUMPKIN, Items.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, p),
+        p -> new AttachedStemBlock(BlockIds.PUMPKIN_STEM, BlockIds.PUMPKIN, ItemIds.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, p),
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block ATTACHED_MELON_STEM = register(
         BlockIds.ATTACHED_MELON_STEM,
-        p -> new AttachedStemBlock(BlockIds.MELON_STEM, BlockIds.MELON, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, p),
+        p -> new AttachedStemBlock(BlockIds.MELON_STEM, BlockIds.MELON, ItemIds.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, p),
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)
     );
     public static final Block PUMPKIN_STEM = register(
         BlockIds.PUMPKIN_STEM,
         p -> new StemBlock(
-            BlockIds.PUMPKIN, BlockIds.ATTACHED_PUMPKIN_STEM, Items.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, BlockTags.SUPPORTS_PUMPKIN_STEM_FRUIT, p
+            BlockIds.PUMPKIN, BlockIds.ATTACHED_PUMPKIN_STEM, ItemIds.PUMPKIN_SEEDS, BlockTags.SUPPORTS_PUMPKIN_STEM, BlockTags.SUPPORTS_PUMPKIN_STEM_FRUIT, p
         ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
@@ -2493,7 +2493,7 @@ public class Blocks {
     public static final Block MELON_STEM = register(
         BlockIds.MELON_STEM,
         p -> new StemBlock(
-            BlockIds.MELON, BlockIds.ATTACHED_MELON_STEM, Items.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, BlockTags.SUPPORTS_MELON_STEM_FRUIT, p
+            BlockIds.MELON, BlockIds.ATTACHED_MELON_STEM, ItemIds.MELON_SEEDS, BlockTags.SUPPORTS_MELON_STEM, BlockTags.SUPPORTS_MELON_STEM_FRUIT, p
         ),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)

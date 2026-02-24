@@ -67,7 +67,7 @@ public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderL
     ) {
         int count = this.numStuck(state);
         if (count > 0) {
-            RandomSource random = RandomSource.create(state.id);
+            RandomSource random = RandomSource.createThreadLocalInstance(state.id);
 
             for (int i = 0; i < count; i++) {
                 poseStack.pushPose();

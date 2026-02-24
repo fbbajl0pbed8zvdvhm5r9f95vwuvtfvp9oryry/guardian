@@ -221,5 +221,11 @@ public abstract class Feature<FC extends FeatureConfiguration> {
             level.getChunk(pos).markPosForPostprocessing(pos);
         }
     }
+
+    public static void markForPostProcessing(final WorldGenLevel level, final BlockPos pos) {
+        if (!level.getBlockState(pos).isAir()) {
+            level.getChunk(pos).markPosForPostprocessing(pos);
+        }
+    }
 }
 

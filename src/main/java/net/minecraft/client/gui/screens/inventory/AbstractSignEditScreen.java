@@ -55,6 +55,7 @@ public abstract class AbstractSignEditScreen extends Screen {
 
     @Override
     protected void init() {
+        this.minecraft.getWindow().startTextInput();
         this.cursorBlinkStartTime = Util.getMillis();
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_DONE, button -> this.onDone()).bounds(this.width / 2 - 100, this.height / 4 + 144, 200, 20).build()
@@ -128,6 +129,8 @@ public abstract class AbstractSignEditScreen extends Screen {
                 )
             );
         }
+
+        this.minecraft.getWindow().stopTextInput();
     }
 
     @Override

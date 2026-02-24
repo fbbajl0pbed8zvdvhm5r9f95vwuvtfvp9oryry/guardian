@@ -38,18 +38,22 @@ public class AdultStriderModel extends StriderModel {
         this.leftMiddleBristle.zRot = 1.134464F;
         this.leftBottomBristle.zRot = 1.2217305F;
         float bristleFlow = Mth.cos(animationPos * 1.5F + (float) Math.PI) * animationSpeed;
-        this.rightBottomBristle.zRot += bristleFlow * 1.3F;
-        this.rightMiddleBristle.zRot += bristleFlow * 1.2F;
-        this.rightTopBristle.zRot += bristleFlow * 0.6F;
-        this.leftTopBristle.zRot += bristleFlow * 0.6F;
-        this.leftMiddleBristle.zRot += bristleFlow * 1.2F;
-        this.leftBottomBristle.zRot += bristleFlow * 1.3F;
-        this.rightBottomBristle.zRot = this.rightBottomBristle.zRot + 0.05F * Mth.sin(ageInTicks * -0.4F);
-        this.rightMiddleBristle.zRot = this.rightMiddleBristle.zRot + 0.1F * Mth.sin(ageInTicks * 0.2F);
-        this.rightTopBristle.zRot = this.rightTopBristle.zRot + 0.1F * Mth.sin(ageInTicks * 0.4F);
-        this.leftTopBristle.zRot = this.leftTopBristle.zRot + 0.1F * Mth.sin(ageInTicks * 0.4F);
-        this.leftMiddleBristle.zRot = this.leftMiddleBristle.zRot + 0.1F * Mth.sin(ageInTicks * 0.2F);
-        this.leftBottomBristle.zRot = this.leftBottomBristle.zRot + 0.05F * Mth.sin(ageInTicks * -0.4F);
+        this.animateBristle(
+            ageInTicks,
+            bristleFlow,
+            this.rightTopBristle,
+            this.rightMiddleBristle,
+            this.rightBottomBristle,
+            (modelPart, rotation) -> modelPart.zRot = modelPart.zRot + rotation
+        );
+        this.animateBristle(
+            ageInTicks,
+            bristleFlow,
+            this.leftTopBristle,
+            this.leftMiddleBristle,
+            this.leftBottomBristle,
+            (modelPart, rotation) -> modelPart.zRot = modelPart.zRot + rotation
+        );
         this.body.y = 2.0F;
         this.body.y = this.body.y - 2.0F * Mth.cos(animationPos * 1.5F) * 2.0F * animationSpeed;
         this.leftLeg.y = 8.0F + 2.0F * Mth.sin(animationPos * 1.5F * 0.5F + (float) Math.PI) * 2.0F * animationSpeed;

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -256,6 +257,8 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         if (focused) {
             this.focusedTime = Util.getMillis();
         }
+
+        Minecraft.getInstance().getWindow().onTextInputFocusChange(focused);
     }
 
     public static MultiLineEditBox.Builder builder() {

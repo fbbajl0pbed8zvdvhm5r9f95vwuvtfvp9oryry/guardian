@@ -456,7 +456,7 @@ public class PiglinAi {
     }
 
     private static boolean wantsToDance(final LivingEntity body, final LivingEntity killedTarget) {
-        return !killedTarget.is(EntityType.HOGLIN) ? false : RandomSource.create(body.level().getGameTime()).nextFloat() < 0.1F;
+        return !killedTarget.is(EntityType.HOGLIN) ? false : RandomSource.createThreadLocalInstance(body.level().getGameTime()).nextFloat() < 0.1F;
     }
 
     protected static boolean wantsToPickup(final Piglin body, final ItemStack itemStack) {

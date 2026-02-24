@@ -3704,6 +3704,10 @@ public abstract class Entity
         return this.position.y + this.getBbHeight() * progress;
     }
 
+    public double getRandomY(final double spread) {
+        return this.getY((2.0 * this.random.nextDouble() - 1.0) * spread);
+    }
+
     public double getRandomY() {
         return this.getY(this.random.nextDouble());
     }

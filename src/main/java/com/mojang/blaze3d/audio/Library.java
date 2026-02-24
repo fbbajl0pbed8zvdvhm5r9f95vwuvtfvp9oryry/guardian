@@ -217,7 +217,7 @@ public class Library {
         }
     }
 
-    public String getDebugString() {
+    public String getChannelDebugString() {
         return String.format(
             Locale.ROOT,
             "Sounds: %d/%d + %d/%d",

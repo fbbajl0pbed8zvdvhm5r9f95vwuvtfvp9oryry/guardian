@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.chunk;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Transparency;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -47,6 +48,10 @@ public enum ChunkSectionLayer {
 
     public boolean translucent() {
         return this.translucent;
+    }
+
+    public VertexFormat vertexFormat() {
+        return this.pipeline.getVertexFormat();
     }
 }
 

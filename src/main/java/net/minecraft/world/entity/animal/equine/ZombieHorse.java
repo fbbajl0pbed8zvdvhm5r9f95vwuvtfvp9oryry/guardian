@@ -42,7 +42,7 @@ public class ZombieHorse extends AbstractHorse {
     private static final double PER_RANDOM_SPEED = 1.0;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.ZOMBIE_HORSE
         .getDimensions()
-        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.ZOMBIE_HORSE.getHeight() - 0.03125F, 0.0F))
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.ZOMBIE_HORSE.getHeight() - 0.25F, 0.0F))
         .scale(0.7F);
 
     public ZombieHorse(final EntityType<? extends ZombieHorse> type, final Level level) {

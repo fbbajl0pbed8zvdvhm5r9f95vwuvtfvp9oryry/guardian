@@ -535,7 +535,7 @@ public class VillagerTrades {
         register(
             context,
             FARMER_3_EMERALD_COOKIE,
-            new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(Items.COOKIE, 4), 12, 10, 0.05F, Optional.empty(), List.of())
+            new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(Items.COOKIE, 18), 12, 10, 0.05F, Optional.empty(), List.of())
         );
         register(
             context,

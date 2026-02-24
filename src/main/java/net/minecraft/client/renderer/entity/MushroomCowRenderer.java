@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.animal.cow.BabyCowModel;
 import net.minecraft.client.model.animal.cow.CowModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.block.BlockModelResolver;
 import net.minecraft.client.renderer.entity.layers.MushroomCowMushroomLayer;
 import net.minecraft.client.renderer.entity.state.MushroomCowRenderState;
 import net.minecraft.resources.Identifier;
@@ -34,10 +35,12 @@ public class MushroomCowRenderer extends AgeableMobRenderer<MushroomCow, Mushroo
             );
         }
     );
+    private final BlockModelResolver blockModelResolver;
 
     public MushroomCowRenderer(final EntityRendererProvider.Context context) {
         super(context, new CowModel(context.bakeLayer(ModelLayers.MOOSHROOM)), new BabyCowModel(context.bakeLayer(ModelLayers.MOOSHROOM_BABY)), 0.7F);
-        this.addLayer(new MushroomCowMushroomLayer(this, context.getBlockRenderDispatcher()));
+        this.blockModelResolver = context.getBlockModelResolver();
+        this.addLayer(new MushroomCowMushroomLayer(this));
     }
 
     public Identifier getTextureLocation(final MushroomCowRenderState state) {
@@ -51,6 +54,7 @@ public class MushroomCowRenderer extends AgeableMobRenderer<MushroomCow, Mushroo
     public void extractRenderState(final MushroomCow entity, final MushroomCowRenderState state, final float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.variant = entity.getVariant();
+        this.blockModelResolver.update(state.mushroomModel, state.variant.getBlockState());
     }
 
     @Environment(EnvType.CLIENT)
