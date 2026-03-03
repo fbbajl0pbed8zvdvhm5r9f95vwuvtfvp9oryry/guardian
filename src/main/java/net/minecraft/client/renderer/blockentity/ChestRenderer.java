@@ -2,6 +2,8 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.mojang.math.Transformation;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -12,13 +14,14 @@ import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.SpriteGetter;
-import net.minecraft.client.resources.model.SpriteId;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
 import net.minecraft.util.SpecialDates;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperChestBlock;
@@ -31,10 +34,12 @@ import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements BlockEntityRenderer<T, ChestRenderState> {
+    private static final Map<Direction, Transformation> TRANSFORMATIONS = Util.makeEnumMap(Direction.class, ChestRenderer::createModelTransformation);
     private final SpriteGetter sprites;
     private final ChestModel singleModel;
     private final ChestModel doubleLeftModel;
@@ -68,8 +73,8 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
         boolean hasLevel = blockEntity.getLevel() != null;
         BlockState blockState = hasLevel ? blockEntity.getBlockState() : Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
         state.type = blockState.hasProperty(ChestBlock.TYPE) ? blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
-        state.angle = blockState.getValue(ChestBlock.FACING).toYRot();
-        state.material = this.getChestMaterial(blockEntity, this.xmasTextures);
+        state.facing = blockState.getValue(ChestBlock.FACING);
+        state.material = getChestMaterial(blockEntity, this.xmasTextures);
         DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combineResult;
         if (hasLevel && blockState.getBlock() instanceof ChestBlock chestBlock) {
             combineResult = chestBlock.combine(blockState, blockEntity.getLevel(), blockEntity.getBlockPos(), true);
@@ -85,35 +90,24 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
 
     public void submit(final ChestRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-state.angle));
-        poseStack.translate(-0.5F, -0.5F, -0.5F);
+        poseStack.mulPose(modelTransformation(state.facing));
         float open = state.open;
         open = 1.0F - open;
         open = 1.0F - open * open * open;
         SpriteId spriteId = Sheets.chooseSprite(state.material, state.type);
         RenderType renderType = spriteId.renderType(RenderTypes::entityCutoutCull);
         TextureAtlasSprite sprite = this.sprites.get(spriteId);
-        if (state.type != ChestType.SINGLE) {
-            if (state.type == ChestType.LEFT) {
-                submitNodeCollector.submitModel(
-                    this.doubleLeftModel, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress
-                );
-            } else {
-                submitNodeCollector.submitModel(
-                    this.doubleRightModel, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress
-                );
-            }
-        } else {
-            submitNodeCollector.submitModel(
-                this.singleModel, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress
-            );
-        }
 
+        ChestModel model = switch (state.type) {
+            case SINGLE -> this.singleModel;
+            case LEFT -> this.doubleLeftModel;
+            case RIGHT -> this.doubleRightModel;
+        };
+        submitNodeCollector.submitModel(model, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress);
         poseStack.popPose();
     }
 
-    private ChestRenderState.ChestMaterialType getChestMaterial(final BlockEntity entity, final boolean xmasTextures) {
+    private static ChestRenderState.ChestMaterialType getChestMaterial(final BlockEntity entity, final boolean xmasTextures) {
         if (entity.getBlockState().getBlock() instanceof CopperChestBlock copperChestBlock) {
             return switch (copperChestBlock.getState()) {
                 case UNAFFECTED -> ChestRenderState.ChestMaterialType.COPPER_UNAFFECTED;
@@ -128,6 +122,14 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
         } else {
             return entity instanceof TrappedChestBlockEntity ? ChestRenderState.ChestMaterialType.TRAPPED : ChestRenderState.ChestMaterialType.REGULAR;
         }
+    }
+
+    public static Transformation modelTransformation(final Direction facing) {
+        return TRANSFORMATIONS.get(facing);
+    }
+
+    private static Transformation createModelTransformation(final Direction facing) {
+        return new Transformation(new Matrix4f().rotationAround(Axis.YP.rotationDegrees(-facing.toYRot()), 0.5F, 0.0F, 0.5F));
     }
 }
 

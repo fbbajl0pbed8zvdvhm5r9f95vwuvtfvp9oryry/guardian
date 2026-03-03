@@ -93,7 +93,7 @@ public class TraderLlama extends Llama {
     }
 
     private boolean canDespawn() {
-        return !this.isTamed() && !this.isLeashedToSomethingOtherThanTheWanderingTrader() && !this.hasExactlyOnePlayerPassenger();
+        return !this.isTamed() && !this.isLeashedToSomethingOtherThanTheWanderingTrader() && !this.hasExactlyOnePlayerPassenger() && !this.isAgeLocked();
     }
 
     private boolean isLeashedToWanderingTrader() {

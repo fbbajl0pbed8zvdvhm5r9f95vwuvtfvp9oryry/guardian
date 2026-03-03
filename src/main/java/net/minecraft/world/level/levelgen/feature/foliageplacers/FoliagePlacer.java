@@ -9,7 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
@@ -37,7 +37,7 @@ public abstract class FoliagePlacer {
     protected abstract FoliagePlacerType<?> type();
 
     public void createFoliage(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final FoliagePlacer.FoliageSetter foliageSetter,
         final RandomSource random,
         final TreeConfiguration config,
@@ -50,7 +50,7 @@ public abstract class FoliagePlacer {
     }
 
     protected abstract void createFoliage(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final FoliagePlacer.FoliageSetter foliageSetter,
         final RandomSource random,
         final TreeConfiguration config,
@@ -92,7 +92,7 @@ public abstract class FoliagePlacer {
     }
 
     protected void placeLeavesRow(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final FoliagePlacer.FoliageSetter foliageSetter,
         final RandomSource random,
         final TreeConfiguration config,
@@ -115,7 +115,7 @@ public abstract class FoliagePlacer {
     }
 
     protected final void placeLeavesRowWithHangingLeavesBelow(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final FoliagePlacer.FoliageSetter foliageSetter,
         final RandomSource random,
         final TreeConfiguration config,
@@ -153,7 +153,7 @@ public abstract class FoliagePlacer {
     }
 
     private static boolean tryPlaceExtension(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final FoliagePlacer.FoliageSetter foliageSetter,
         final RandomSource random,
         final TreeConfiguration config,
@@ -169,7 +169,7 @@ public abstract class FoliagePlacer {
     }
 
     protected static boolean tryPlaceLeaf(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final FoliagePlacer.FoliageSetter foliageSetter,
         final RandomSource random,
         final TreeConfiguration config,
@@ -177,7 +177,7 @@ public abstract class FoliagePlacer {
     ) {
         boolean isPersistent = level.isStateAtPosition(pos, state -> state.getValueOrElse(BlockStateProperties.PERSISTENT, false));
         if (!isPersistent && TreeFeature.validTreePos(level, pos)) {
-            BlockState foliageState = config.foliageProvider.getState(random, pos);
+            BlockState foliageState = config.foliageProvider.getState(level, random, pos);
             if (foliageState.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 foliageState = foliageState.setValue(
                     BlockStateProperties.WATERLOGGED, level.isFluidAtPosition(pos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))

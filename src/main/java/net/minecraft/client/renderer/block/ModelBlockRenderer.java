@@ -1,14 +1,17 @@
 package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.QuadInstance;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.color.block.BlockColors;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -16,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ModelBlockRenderer {
@@ -25,12 +29,14 @@ public class ModelBlockRenderer {
     private final boolean cull;
     private final BlockColors blockColors;
     private final RandomSource random = RandomSource.createThreadLocalInstance(0L);
-    private final List<BlockModelPart> parts = new ObjectArrayList<>();
+    private final List<BlockStateModelPart> parts = new ObjectArrayList<>();
     private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
     private final QuadInstance quadInstance = new QuadInstance();
-    private final QuadInstance tintedQuadInstance = new QuadInstance();
     private int tintCacheIndex = -1;
     private int tintCacheValue;
+    private boolean tintSourcesInitialized;
+    private final List<@Nullable BlockTintSource> tintSources = new ObjectArrayList<>();
+    private final IntList computedTintValues = new IntArrayList();
 
     public ModelBlockRenderer(final boolean ambientOcclusion, final boolean cull, final BlockColors blockColors) {
         this.lighter = new BlockModelLighter();
@@ -66,8 +72,29 @@ public class ModelBlockRenderer {
                 }
             } finally {
                 this.parts.clear();
-                this.tintCacheIndex = -1;
+                this.resetTintCache();
             }
+        }
+    }
+
+    private void configureTintCache(final BlockState blockState) {
+        List<BlockTintSource> tintSources = this.blockColors.getTintSources(blockState);
+        int tintSourceCount = tintSources.size();
+        if (tintSourceCount > 0) {
+            this.tintSources.addAll(tintSources);
+
+            for (int i = 0; i < tintSourceCount; i++) {
+                this.computedTintValues.add(-1);
+            }
+        }
+    }
+
+    private void resetTintCache() {
+        this.tintCacheIndex = -1;
+        if (this.tintSourcesInitialized) {
+            this.tintSources.clear();
+            this.computedTintValues.clear();
+            this.tintSourcesInitialized = false;
         }
     }
 
@@ -76,7 +103,7 @@ public class ModelBlockRenderer {
         final float x,
         final float y,
         final float z,
-        final List<BlockModelPart> parts,
+        final List<BlockStateModelPart> parts,
         final BlockAndTintGetter level,
         final BlockState state,
         final BlockPos pos
@@ -84,7 +111,7 @@ public class ModelBlockRenderer {
         int cacheValid = 0;
         int shouldRenderFaceCache = 0;
 
-        for (BlockModelPart part : parts) {
+        for (BlockStateModelPart part : parts) {
             for (Direction direction : DIRECTIONS) {
                 int cacheMask = 1 << direction.ordinal();
                 boolean validCacheForDirection = (cacheValid & cacheMask) == 1;
@@ -122,7 +149,7 @@ public class ModelBlockRenderer {
         final float x,
         final float y,
         final float z,
-        final List<BlockModelPart> parts,
+        final List<BlockStateModelPart> parts,
         final BlockAndTintGetter level,
         final BlockState state,
         final BlockPos pos
@@ -130,7 +157,7 @@ public class ModelBlockRenderer {
         int cacheValid = 0;
         int shouldRenderFaceCache = 0;
 
-        for (BlockModelPart part : parts) {
+        for (BlockStateModelPart part : parts) {
             for (Direction direction : DIRECTIONS) {
                 int cacheMask = 1 << direction.ordinal();
                 boolean validCacheForDirection = (cacheValid & cacheMask) == 1;
@@ -187,12 +214,10 @@ public class ModelBlockRenderer {
     ) {
         int tintIndex = quad.tintIndex();
         if (tintIndex != -1) {
-            this.tintedQuadInstance.copyFrom(this.quadInstance);
-            this.tintedQuadInstance.multiplyColor(this.getTintColor(level, state, pos, tintIndex));
-            output.put(x, y, z, quad, this.tintedQuadInstance);
-        } else {
-            output.put(x, y, z, quad, this.quadInstance);
+            this.quadInstance.multiplyColor(this.getTintColor(level, state, pos, tintIndex));
         }
+
+        output.put(x, y, z, quad, this.quadInstance);
     }
 
     private int getTintColor(final BlockAndTintGetter level, final BlockState state, final BlockPos pos, final int tintIndex) {
@@ -200,10 +225,30 @@ public class ModelBlockRenderer {
             return this.tintCacheValue;
         }
 
-        int tintColor = this.blockColors.getColor(state, level, pos, tintIndex);
+        int tintColor = this.computeTintColor(level, state, pos, tintIndex);
         this.tintCacheIndex = tintIndex;
         this.tintCacheValue = tintColor;
         return tintColor;
+    }
+
+    private int computeTintColor(final BlockAndTintGetter level, final BlockState state, final BlockPos pos, final int tintIndex) {
+        if (!this.tintSourcesInitialized) {
+            this.configureTintCache(state);
+            this.tintSourcesInitialized = true;
+        }
+
+        if (tintIndex >= this.tintSources.size()) {
+            return -1;
+        } else {
+            BlockTintSource tintSource = this.tintSources.set(tintIndex, null);
+            if (tintSource != null) {
+                int computedTintValue = tintSource.colorInWorld(state, level, pos);
+                this.computedTintValues.set(tintIndex, computedTintValue);
+                return computedTintValue;
+            } else {
+                return this.computedTintValues.getInt(tintIndex);
+            }
+        }
     }
 }
 

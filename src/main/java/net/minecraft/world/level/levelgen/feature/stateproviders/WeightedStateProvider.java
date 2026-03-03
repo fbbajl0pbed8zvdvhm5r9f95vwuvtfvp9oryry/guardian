@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class WeightedStateProvider extends BlockStateProvider {
@@ -33,7 +34,7 @@ public class WeightedStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(final RandomSource random, final BlockPos pos) {
+    public BlockState getState(final WorldGenLevel level, final RandomSource random, final BlockPos pos) {
         return this.weightedList.getRandomOrThrow(random);
     }
 }

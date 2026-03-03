@@ -3,9 +3,8 @@ package net.minecraft.client.renderer.blockentity;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import java.util.Arrays;
+import com.mojang.math.Transformation;
 import java.util.Map;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -18,19 +17,29 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.state.HangingSignRenderState;
+import net.minecraft.client.renderer.blockentity.state.SignRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.SpriteGetter;
-import net.minecraft.client.resources.model.SpriteId;
-import net.minecraft.util.StringRepresentable;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
+import net.minecraft.world.level.block.HangingSignBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class HangingSignRenderer extends AbstractSignRenderer {
+public class HangingSignRenderer extends AbstractSignRenderer<HangingSignRenderState> {
     private static final String PLANK = "plank";
     private static final String V_CHAINS = "vChains";
     private static final String NORMAL_CHAINS = "normalChains";
@@ -39,66 +48,84 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     private static final String CHAIN_R_1 = "chainR1";
     private static final String CHAIN_R_2 = "chainR2";
     private static final String BOARD = "board";
-    public static final float MODEL_RENDER_SCALE = 1.0F;
+    private static final float MODEL_RENDER_SCALE = 1.0F;
     private static final float TEXT_RENDER_SCALE = 0.9F;
-    private static final Vec3 TEXT_OFFSET = new Vec3(0.0, -0.32F, 0.073F);
-    private final Map<HangingSignRenderer.ModelKey, Model.Simple> hangingSignModels;
+    private static final Vector3fc TEXT_OFFSET = new Vector3f(0.0F, -0.32F, 0.073F);
+    public static final WallAndGroundTransformations<SignRenderState.SignTransformations> TRANSFORMATIONS = new WallAndGroundTransformations<>(
+        HangingSignRenderer::createWallTransformation, HangingSignRenderer::createGroundTransformation, 16
+    );
+    private final Map<WoodType, HangingSignRenderer.Models> signModels;
 
     public HangingSignRenderer(final BlockEntityRendererProvider.Context context) {
         super(context);
-        Stream<HangingSignRenderer.ModelKey> modelKeys = WoodType.values()
-            .flatMap(
-                woodType -> Arrays.stream(HangingSignRenderer.AttachmentType.values())
-                    .map(attachmentType -> new HangingSignRenderer.ModelKey(woodType, attachmentType))
-            );
-        this.hangingSignModels = modelKeys.collect(
-            ImmutableMap.toImmutableMap(
-                type -> (HangingSignRenderer.ModelKey)type, type -> createSignModel(context.entityModelSet(), type.woodType, type.attachmentType)
-            )
-        );
+        this.signModels = WoodType.values()
+            .collect(ImmutableMap.toImmutableMap(type -> (WoodType)type, type -> HangingSignRenderer.Models.create(context, type)));
     }
 
-    public static Model.Simple createSignModel(
-        final EntityModelSet entityModelSet, final WoodType woodType, final HangingSignRenderer.AttachmentType attachmentType
+    public HangingSignRenderState createRenderState() {
+        return new HangingSignRenderState();
+    }
+
+    public void extractRenderState(
+        final SignBlockEntity blockEntity,
+        final HangingSignRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
+        super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        BlockState blockState = blockEntity.getBlockState();
+        state.attachmentType = HangingSignBlock.getAttachmentPoint(blockState);
+        if (blockState.getBlock() instanceof WallHangingSignBlock) {
+            state.transformations = TRANSFORMATIONS.wallTransformation(blockState.getValue(WallHangingSignBlock.FACING));
+        } else {
+            state.transformations = TRANSFORMATIONS.freeTransformations(blockState.getValue(CeilingHangingSignBlock.ROTATION));
+        }
+    }
+
+    public static Model.Simple createSignModel(final EntityModelSet entityModelSet, final WoodType woodType, final HangingSignBlock.Attachment attachmentType) {
         return new Model.Simple(entityModelSet.bakeLayer(ModelLayers.createHangingSignModelName(woodType, attachmentType)), RenderTypes::entityCutout);
     }
 
-    @Override
-    protected float getSignModelRenderScale() {
-        return 1.0F;
+    private static Matrix4f baseTransformation(final float angle) {
+        return new Matrix4f().translation(0.5F, 0.9375F, 0.5F).rotate(Axis.YP.rotationDegrees(-angle)).translate(0.0F, -0.3125F, 0.0F);
     }
 
-    @Override
-    protected float getSignTextRenderScale() {
-        return 0.9F;
+    private static Transformation bodyTransformation(final float angle) {
+        return new Transformation(baseTransformation(angle).scale(1.0F, -1.0F, -1.0F));
     }
 
-    public static void translateBase(final PoseStack poseStack, final float angle) {
-        poseStack.translate(0.5, 0.9375, 0.5);
-        poseStack.mulPose(Axis.YP.rotationDegrees(angle));
-        poseStack.translate(0.0F, -0.3125F, 0.0F);
+    private static Transformation textTransformation(final float angle, final boolean isFrontText) {
+        Matrix4f result = baseTransformation(angle);
+        if (!isFrontText) {
+            result.rotate(Axis.YP.rotationDegrees(180.0F));
+        }
+
+        float s = 0.0140625F;
+        result.translate(TEXT_OFFSET);
+        result.scale(0.0140625F, -0.0140625F, 0.0140625F);
+        return new Transformation(result);
     }
 
-    @Override
-    protected void translateSign(final PoseStack poseStack, final float angle, final BlockState blockState) {
-        translateBase(poseStack, angle);
+    private static SignRenderState.SignTransformations createTransformations(final float angle) {
+        return new SignRenderState.SignTransformations(bodyTransformation(angle), textTransformation(angle, true), textTransformation(angle, false));
     }
 
-    @Override
-    protected Model.Simple getSignModel(final BlockState blockState, final WoodType type) {
-        HangingSignRenderer.AttachmentType attachmentType = HangingSignRenderer.AttachmentType.byBlockState(blockState);
-        return this.hangingSignModels.get(new HangingSignRenderer.ModelKey(type, attachmentType));
+    private static SignRenderState.SignTransformations createGroundTransformation(final int segment) {
+        return createTransformations(RotationSegment.convertToDegrees(segment));
+    }
+
+    private static SignRenderState.SignTransformations createWallTransformation(final Direction direction) {
+        return createTransformations(direction.toYRot());
+    }
+
+    protected Model.Simple getSignModel(final HangingSignRenderState state) {
+        return this.signModels.get(state.woodType).get(state.attachmentType);
     }
 
     @Override
     protected SpriteId getSignSprite(final WoodType type) {
         return Sheets.getHangingSignSprite(type);
-    }
-
-    @Override
-    protected Vec3 getTextOffset() {
-        return TEXT_OFFSET;
     }
 
     public static void submitSpecial(
@@ -110,24 +137,20 @@ public class HangingSignRenderer extends AbstractSignRenderer {
         final Model.Simple model,
         final SpriteId sprite
     ) {
-        poseStack.pushPose();
-        translateBase(poseStack, 0.0F);
-        poseStack.scale(1.0F, -1.0F, -1.0F);
         submitNodeCollector.submitModel(
             model, Unit.INSTANCE, poseStack, sprite.renderType(model::renderType), lightCoords, overlayCoords, -1, sprites.get(sprite), 0, null
         );
-        poseStack.popPose();
     }
 
-    public static LayerDefinition createHangingSignLayer(final HangingSignRenderer.AttachmentType type) {
+    public static LayerDefinition createHangingSignLayer(final HangingSignBlock.Attachment type) {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("board", CubeListBuilder.create().texOffs(0, 12).addBox(-7.0F, 0.0F, -1.0F, 14.0F, 10.0F, 2.0F), PartPose.ZERO);
-        if (type == HangingSignRenderer.AttachmentType.WALL) {
+        if (type == HangingSignBlock.Attachment.WALL) {
             root.addOrReplaceChild("plank", CubeListBuilder.create().texOffs(0, 0).addBox(-8.0F, -6.0F, -2.0F, 16.0F, 2.0F, 4.0F), PartPose.ZERO);
         }
 
-        if (type == HangingSignRenderer.AttachmentType.WALL || type == HangingSignRenderer.AttachmentType.CEILING) {
+        if (type == HangingSignBlock.Attachment.WALL || type == HangingSignBlock.Attachment.CEILING) {
             PartDefinition normalChains = root.addOrReplaceChild("normalChains", CubeListBuilder.create(), PartPose.ZERO);
             normalChains.addOrReplaceChild(
                 "chainL1",
@@ -151,7 +174,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
             );
         }
 
-        if (type == HangingSignRenderer.AttachmentType.CEILING_MIDDLE) {
+        if (type == HangingSignBlock.Attachment.CEILING_MIDDLE) {
             root.addOrReplaceChild("vChains", CubeListBuilder.create().texOffs(14, 6).addBox(-6.0F, -6.0F, 0.0F, 12.0F, 6.0F, 0.0F), PartPose.ZERO);
         }
 
@@ -159,33 +182,22 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public enum AttachmentType implements StringRepresentable {
-        WALL("wall"),
-        CEILING("ceiling"),
-        CEILING_MIDDLE("ceiling_middle");
-
-        private final String name;
-
-        AttachmentType(final String name) {
-            this.name = name;
+    private record Models(Model.Simple ceiling, Model.Simple ceilingMiddle, Model.Simple wall) {
+        public static HangingSignRenderer.Models create(final BlockEntityRendererProvider.Context context, final WoodType type) {
+            return new HangingSignRenderer.Models(
+                HangingSignRenderer.createSignModel(context.entityModelSet(), type, HangingSignBlock.Attachment.CEILING),
+                HangingSignRenderer.createSignModel(context.entityModelSet(), type, HangingSignBlock.Attachment.CEILING_MIDDLE),
+                HangingSignRenderer.createSignModel(context.entityModelSet(), type, HangingSignBlock.Attachment.WALL)
+            );
         }
 
-        public static HangingSignRenderer.AttachmentType byBlockState(final BlockState blockState) {
-            if (blockState.getBlock() instanceof CeilingHangingSignBlock) {
-                return blockState.getValue(BlockStateProperties.ATTACHED) ? CEILING_MIDDLE : CEILING;
-            } else {
-                return WALL;
-            }
+        public Model.Simple get(final HangingSignBlock.Attachment attachmentType) {
+            return switch (attachmentType) {
+                case CEILING -> this.ceiling;
+                case CEILING_MIDDLE -> this.ceilingMiddle;
+                case WALL -> this.wall;
+            };
         }
-
-        @Override
-        public String getSerializedName() {
-            return this.name;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record ModelKey(WoodType woodType, HangingSignRenderer.AttachmentType attachmentType) {
     }
 }
 

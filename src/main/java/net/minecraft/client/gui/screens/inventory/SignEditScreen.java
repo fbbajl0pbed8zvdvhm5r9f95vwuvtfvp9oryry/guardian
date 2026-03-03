@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.blockentity.SignRenderer;
-import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.client.renderer.blockentity.StandingSignRenderer;
+import net.minecraft.world.level.block.PlainSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -24,8 +24,8 @@ public class SignEditScreen extends AbstractSignEditScreen {
     @Override
     protected void init() {
         super.init();
-        boolean standing = this.sign.getBlockState().getBlock() instanceof StandingSignBlock;
-        this.signModel = SignRenderer.createSignModel(this.minecraft.getEntityModels(), this.woodType, standing);
+        PlainSignBlock.Attachment attachment = PlainSignBlock.getAttachmentPoint(this.sign.getBlockState());
+        this.signModel = StandingSignRenderer.createSignModel(this.minecraft.getEntityModels(), this.woodType, attachment);
     }
 
     @Override

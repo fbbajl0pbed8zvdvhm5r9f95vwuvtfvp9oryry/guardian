@@ -8,6 +8,7 @@ import net.minecraft.client.model.animal.cow.BabyCowModel;
 import net.minecraft.client.model.animal.cow.CowModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.layers.MushroomCowMushroomLayer;
 import net.minecraft.client.renderer.entity.state.MushroomCowRenderState;
 import net.minecraft.resources.Identifier;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.animal.cow.MushroomCow;
 
 @Environment(EnvType.CLIENT)
 public class MushroomCowRenderer extends AgeableMobRenderer<MushroomCow, MushroomCowRenderState, CowModel> {
+    public static final BlockDisplayContext BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();
     private static final Map<MushroomCow.Variant, MushroomCowRenderer.MushroomCowTexture> TEXTURES = Util.make(
         Maps.newHashMap(),
         map -> {
@@ -54,7 +56,7 @@ public class MushroomCowRenderer extends AgeableMobRenderer<MushroomCow, Mushroo
     public void extractRenderState(final MushroomCow entity, final MushroomCowRenderState state, final float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.variant = entity.getVariant();
-        this.blockModelResolver.update(state.mushroomModel, state.variant.getBlockState());
+        this.blockModelResolver.update(state.mushroomModel, state.variant.getBlockState(), BLOCK_DISPLAY_CONTEXT);
     }
 
     @Environment(EnvType.CLIENT)

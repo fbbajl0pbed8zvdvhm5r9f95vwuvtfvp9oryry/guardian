@@ -111,11 +111,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     @Override
-    public Component getNarrationMessage() {
-        return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
-    }
-
-    @Override
     public void onClose() {
         this.minecraft.setScreen(this.lastScreen);
     }

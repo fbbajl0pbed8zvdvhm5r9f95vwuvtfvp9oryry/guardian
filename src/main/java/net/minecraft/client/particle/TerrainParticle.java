@@ -3,6 +3,7 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -35,14 +36,15 @@ public class TerrainParticle extends SingleQuadParticle {
         final BlockState blockState,
         final BlockPos pos
     ) {
-        super(level, x, y, z, xa, ya, za, Minecraft.getInstance().getModelManager().getBlockModelSet().getParticleMaterial(blockState).sprite());
+        super(level, x, y, z, xa, ya, za, Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(blockState).sprite());
         this.pos = pos;
         this.gravity = 1.0F;
         this.rCol = 0.6F;
         this.gCol = 0.6F;
         this.bCol = 0.6F;
-        if (!blockState.is(Blocks.GRASS_BLOCK)) {
-            int col = Minecraft.getInstance().getBlockColors().getColor(blockState, level, pos, 0);
+        BlockTintSource tintSource = Minecraft.getInstance().getBlockColors().getTintSource(blockState, 0);
+        if (tintSource != null) {
+            int col = tintSource.colorAsTerrainParticle(blockState, level, pos);
             this.rCol *= (col >> 16 & 0xFF) / 255.0F;
             this.gCol *= (col >> 8 & 0xFF) / 255.0F;
             this.bCol *= (col & 0xFF) / 255.0F;

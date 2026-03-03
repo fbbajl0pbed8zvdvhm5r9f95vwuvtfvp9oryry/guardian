@@ -41,7 +41,7 @@ public abstract class LightEngine<M extends DataLayerStorageMap<M>, S extends La
     public static boolean hasDifferentLightProperties(final BlockState oldState, final BlockState newState) {
         return newState == oldState
             ? false
-            : newState.getLightBlock() != oldState.getLightBlock()
+            : newState.getLightDampening() != oldState.getLightDampening()
                 || newState.getLightEmission() != oldState.getLightEmission()
                 || newState.useShapeForLightOcclusion()
                 || oldState.useShapeForLightOcclusion();
@@ -75,7 +75,7 @@ public abstract class LightEngine<M extends DataLayerStorageMap<M>, S extends La
     }
 
     protected int getOpacity(final BlockState state) {
-        return Math.max(1, state.getLightBlock());
+        return Math.max(1, state.getLightDampening());
     }
 
     protected boolean shapeOccludes(final BlockState fromState, final BlockState toState, final Direction direction) {

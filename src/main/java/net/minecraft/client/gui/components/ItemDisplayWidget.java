@@ -49,7 +49,7 @@ public class ItemDisplayWidget extends AbstractWidget {
             graphics.renderOutline(this.getX(), this.getY(), this.getWidth(), this.getHeight(), -1);
         }
 
-        if (this.tooltip && this.isHoveredOrFocused()) {
+        if (this.tooltip && this.isHovered()) {
             this.renderTooltip(graphics, mouseX, mouseY);
         }
     }

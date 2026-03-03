@@ -843,7 +843,7 @@ public class Options {
             return !minecraftx.isRunning() ? 2147483646 : minecraftx.getWindow().calculateScale(0, minecraftx.isEnforceUnicode());
         }, 2147483646),
         0,
-        value -> this.minecraft.resizeDisplay()
+        value -> this.minecraft.resizeGui()
     );
     private final OptionInstance<ParticleStatus> particles = new OptionInstance<>(
         "options.particles",
@@ -1177,7 +1177,7 @@ public class Options {
         Minecraft instance = Minecraft.getInstance();
         if (instance.getWindow() != null) {
             instance.updateFontOptions();
-            instance.resizeDisplay();
+            instance.resizeGui();
         }
     }
 
@@ -1802,7 +1802,7 @@ public class Options {
         return this.modelParts.contains(part);
     }
 
-    public CloudStatus getCloudsType() {
+    public CloudStatus getCloudStatus() {
         return this.cloudStatus.get();
     }
 

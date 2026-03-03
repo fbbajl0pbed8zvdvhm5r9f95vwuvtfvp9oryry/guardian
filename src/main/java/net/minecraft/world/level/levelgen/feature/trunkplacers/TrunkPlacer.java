@@ -66,7 +66,7 @@ public abstract class TrunkPlacer {
         final BlockPos pos,
         final TreeConfiguration config
     ) {
-        BlockState blockBelowTrunk = config.belowTrunkProvider.getState(level, random, pos);
+        BlockState blockBelowTrunk = config.belowTrunkProvider.getOptionalState(level, random, pos);
         if (blockBelowTrunk != null) {
             trunkSetter.accept(pos, blockBelowTrunk);
         }
@@ -91,7 +91,7 @@ public abstract class TrunkPlacer {
         final Function<BlockState, BlockState> stateModifier
     ) {
         if (this.validTreePos(level, pos)) {
-            trunkSetter.accept(pos, stateModifier.apply(config.trunkProvider.getState(random, pos)));
+            trunkSetter.accept(pos, stateModifier.apply(config.trunkProvider.getState(level, random, pos)));
             return true;
         } else {
             return false;

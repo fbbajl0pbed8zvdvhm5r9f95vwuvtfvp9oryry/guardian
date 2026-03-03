@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.animal.equine.AbstractEquineModel;
+import net.minecraft.client.model.animal.equine.BabyHorseModel;
 import net.minecraft.client.model.animal.equine.EquineSaddleModel;
 import net.minecraft.client.model.animal.equine.HorseModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -25,7 +26,7 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
         final UndeadHorseRenderer.Type adult,
         final UndeadHorseRenderer.Type baby
     ) {
-        super(context, new HorseModel(context.bakeLayer(adult.model)), new HorseModel(context.bakeLayer(baby.model)));
+        super(context, new HorseModel(context.bakeLayer(adult.model)), new BabyHorseModel(context.bakeLayer(baby.model)));
         this.adultTexture = adult.texture;
         this.babyTexture = baby.texture;
         this.addLayer(

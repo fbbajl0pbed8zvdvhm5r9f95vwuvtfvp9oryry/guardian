@@ -1213,6 +1213,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             );
         this.tag(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN).add(Blocks.MAGMA_BLOCK);
         this.tag(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP).add(Blocks.SOUL_SAND);
+        this.tag(BlockTags.PREVENTS_NEARBY_LEAF_DECAY).addTag(BlockTags.LOGS);
         this.tag(BlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.SUBSTRATE_OVERWORLD).add(Blocks.FARMLAND);
         this.tag(BlockTags.SUPPORTS_DRY_VEGETATION).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.SUPPORTS_VEGETATION);
         this.tag(BlockTags.SUPPORTS_CROPS).add(Blocks.FARMLAND);

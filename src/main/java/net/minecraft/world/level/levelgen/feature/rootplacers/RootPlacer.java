@@ -12,6 +12,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -42,7 +43,7 @@ public abstract class RootPlacer {
     protected abstract RootPlacerType<?> type();
 
     public abstract boolean placeRoots(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> rootSetter,
         final RandomSource random,
         final BlockPos origin,
@@ -55,19 +56,21 @@ public abstract class RootPlacer {
     }
 
     protected void placeRoot(
-        final LevelSimulatedReader level,
+        final WorldGenLevel level,
         final BiConsumer<BlockPos, BlockState> rootSetter,
         final RandomSource random,
         final BlockPos pos,
         final TreeConfiguration config
     ) {
         if (this.canPlaceRoot(level, pos)) {
-            rootSetter.accept(pos, this.getPotentiallyWaterloggedState(level, pos, this.rootProvider.getState(random, pos)));
+            rootSetter.accept(pos, this.getPotentiallyWaterloggedState(level, pos, this.rootProvider.getState(level, random, pos)));
             if (this.aboveRootPlacement.isPresent()) {
                 AboveRootPlacement abovePlacement = this.aboveRootPlacement.get();
                 BlockPos above = pos.above();
                 if (random.nextFloat() < abovePlacement.aboveRootPlacementChance() && level.isStateAtPosition(above, BlockBehaviour.BlockStateBase::isAir)) {
-                    rootSetter.accept(above, this.getPotentiallyWaterloggedState(level, above, abovePlacement.aboveRootProvider().getState(random, above)));
+                    rootSetter.accept(
+                        above, this.getPotentiallyWaterloggedState(level, above, abovePlacement.aboveRootProvider().getState(level, random, above))
+                    );
                 }
             }
         }

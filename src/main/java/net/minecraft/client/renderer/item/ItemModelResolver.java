@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.item;
 
-import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,12 +16,18 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelResolver {
-    private final Function<Identifier, ItemModel> modelGetter;
-    private final Function<Identifier, ClientItem.Properties> clientProperties;
+    private final ModelManager modelManager;
 
     public ItemModelResolver(final ModelManager modelManager) {
-        this.modelGetter = modelManager::getItemModel;
-        this.clientProperties = modelManager::getItemProperties;
+        this.modelManager = modelManager;
+    }
+
+    private ClientItem.Properties getItemProperties(final Identifier modelId) {
+        return this.modelManager.getItemProperties(modelId);
+    }
+
+    private ItemModel getItemModel(final Identifier modelId) {
+        return this.modelManager.getItemModel(modelId);
     }
 
     public void updateForLiving(final ItemStackRenderState output, final ItemStack item, final ItemDisplayContext displayContext, final LivingEntity entity) {
@@ -58,21 +63,19 @@ public class ItemModelResolver {
     ) {
         Identifier modelId = item.get(DataComponents.ITEM_MODEL);
         if (modelId != null) {
-            output.setOversizedInGui(this.clientProperties.apply(modelId).oversizedInGui());
-            this.modelGetter
-                .apply(modelId)
-                .update(output, item, this, displayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, owner, seed);
+            output.setOversizedInGui(this.getItemProperties(modelId).oversizedInGui());
+            this.getItemModel(modelId).update(output, item, this, displayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, owner, seed);
         }
     }
 
     public boolean shouldPlaySwapAnimation(final ItemStack stack) {
         Identifier modelId = stack.get(DataComponents.ITEM_MODEL);
-        return modelId == null ? true : this.clientProperties.apply(modelId).handAnimationOnSwap();
+        return modelId == null ? true : this.getItemProperties(modelId).handAnimationOnSwap();
     }
 
     public float swapAnimationScale(final ItemStack stack) {
         Identifier modelId = stack.get(DataComponents.ITEM_MODEL);
-        return modelId == null ? 1.0F : this.clientProperties.apply(modelId).swapAnimationScale();
+        return modelId == null ? 1.0F : this.getItemProperties(modelId).swapAnimationScale();
     }
 }
 

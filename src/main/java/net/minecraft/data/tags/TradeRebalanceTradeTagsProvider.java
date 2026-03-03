@@ -66,7 +66,8 @@ public class TradeRebalanceTradeTagsProvider extends KeyTagProvider<VillagerTrad
             );
         this.tag(VillagerTradeTags.LIBRARIAN_LEVEL_5, true)
             .add(
-                VillagerTrades.LIBRARIAN_5_EMERALD_NAME_TAG,
+                VillagerTrades.LIBRARIAN_5_EMERALD_YELLOW_CANDLE,
+                VillagerTrades.LIBRARIAN_5_EMERALD_RED_CANDLE,
                 TradeRebalanceVillagerTrades.LIBRARIAN_5_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK,
                 TradeRebalanceVillagerTrades.LIBRARIAN_5_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK,
                 TradeRebalanceVillagerTrades.LIBRARIAN_5_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK,

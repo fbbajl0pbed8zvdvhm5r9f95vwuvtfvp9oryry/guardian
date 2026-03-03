@@ -9,14 +9,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -124,13 +124,13 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     public void submitBlockModel(
         final PoseStack poseStack,
         final RenderType renderType,
-        final BlockStateModel model,
+        final List<BlockStateModelPart> modelParts,
         final int[] tintLayers,
         final int lightCoords,
         final int overlayCoords,
         final int outlineColor
     ) {
-        this.order(0).submitBlockModel(poseStack, renderType, model, tintLayers, lightCoords, overlayCoords, outlineColor);
+        this.order(0).submitBlockModel(poseStack, renderType, modelParts, tintLayers, lightCoords, overlayCoords, outlineColor);
     }
 
     @Override
@@ -174,7 +174,13 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     public record BlockModelSubmit(
-        PoseStack.Pose pose, RenderType renderType, BlockStateModel model, int[] tintLayers, int lightCoords, int overlayCoords, int outlineColor
+        PoseStack.Pose pose,
+        RenderType renderType,
+        List<BlockStateModelPart> modelParts,
+        int[] tintLayers,
+        int lightCoords,
+        int overlayCoords,
+        int outlineColor
     ) {
     }
 

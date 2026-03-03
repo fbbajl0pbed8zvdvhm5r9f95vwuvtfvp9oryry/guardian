@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 public interface WindowEventHandler {
     void setWindowActive(final boolean windowActive);
 
-    void resizeDisplay();
+    void resizeGui();
 
     void cursorEntered();
 }

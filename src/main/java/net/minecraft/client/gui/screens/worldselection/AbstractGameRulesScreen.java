@@ -213,7 +213,7 @@ public abstract class AbstractGameRulesScreen extends Screen {
             Objects.requireNonNull(AbstractGameRulesScreen.this);
             super(tooltip);
             this.children = Lists.newArrayList();
-            this.label = AbstractGameRulesScreen.this.minecraft.font.split(label, 175);
+            this.label = AbstractGameRulesScreen.this.minecraft.font.split(label, 170);
         }
 
         @Override

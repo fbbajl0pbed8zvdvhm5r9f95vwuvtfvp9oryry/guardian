@@ -121,8 +121,7 @@ public class EditWorldScreen extends Screen {
                                 OPTIMIZE_TITLE,
                                 OPTIMIZE_DESCRIPTION,
                                 OPTIMIZE_CONFIRMATION,
-                                true,
-                                false
+                                true
                             )
                         )
                     )

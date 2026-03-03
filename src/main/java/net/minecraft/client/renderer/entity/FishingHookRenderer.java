@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.FishingHookRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -51,7 +51,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
         float xa = (float)state.lineOriginOffset.x;
         float ya = (float)state.lineOriginOffset.y;
         float za = (float)state.lineOriginOffset.z;
-        float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+        float width = Minecraft.getInstance().gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
         submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
             int steps = 16;
 
@@ -73,10 +73,11 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHook
     private Vec3 getPlayerHandPos(final Player owner, final float swing, final float partialTicks) {
         int invert = getHoldingArm(owner) == HumanoidArm.RIGHT ? 1 : -1;
         if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && owner == Minecraft.getInstance().player) {
-            double viewBobbingScale = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
+            float fov = this.entityRenderDispatcher.options.fov().get().intValue();
+            double viewBobbingScale = 960.0 / fov;
             Vec3 viewVec = this.entityRenderDispatcher
                 .camera
-                .getNearPlane(this.entityRenderDispatcher.options.fov().get().intValue())
+                .getNearPlane(fov)
                 .getPointOnPlane(invert * 0.525F, -0.1F)
                 .scale(viewBobbingScale)
                 .yRot(swing * 0.5F)

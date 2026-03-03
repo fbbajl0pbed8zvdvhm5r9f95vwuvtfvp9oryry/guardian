@@ -18,28 +18,34 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.block.model.Material;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
-import net.minecraft.client.renderer.block.model.SingleVariant;
-import net.minecraft.client.renderer.block.model.TextureSlots;
+import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.MaterialBaker;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.thread.ParallelMapTransform;
 import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Matrix4f;
 import org.joml.Vector3fc;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelBakery {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final SpriteId FIRE_0 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_0");
     public static final SpriteId FIRE_1 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_1");
     public static final SpriteId LAVA_STILL = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("lava_still");
@@ -55,7 +61,7 @@ public class ModelBakery {
         .map(location -> location.withPath(path -> "textures/" + path + ".png"))
         .collect(Collectors.toList());
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderTypes::crumbling).collect(Collectors.toList());
-    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Matrix4f IDENTITY = new Matrix4f();
     private final EntityModelSet entityModelSet;
     private final SpriteGetter sprites;
     private final PlayerSkinRenderCache playerSkinRenderCache;
@@ -104,7 +110,8 @@ public class ModelBakery {
                         .bake(
                             new ItemModel.BakingContext(
                                 baker, this.entityModelSet, this.sprites, this.playerSkinRenderCache, missingModels.item, clientInfo.registrySwapper()
-                            )
+                            ),
+                            IDENTITY
                         );
                 } catch (Exception e) {
                     LOGGER.warn("Unable to bake item model: '{}'", location, e);
@@ -138,6 +145,9 @@ public class ModelBakery {
         Map<Identifier, ItemModel> itemStackModels,
         Map<Identifier, ClientItem.Properties> itemProperties
     ) {
+        public BlockStateModel getBlockStateModel(final BlockState blockState) {
+            return this.blockStateModels.getOrDefault(blockState, this.missingModels.block);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -157,7 +167,7 @@ public class ModelBakery {
     }
 
     @Environment(EnvType.CLIENT)
-    public record MissingModels(BlockModelPart blockPart, BlockStateModel block, ItemModel item) {
+    public record MissingModels(BlockStateModelPart blockPart, BlockStateModel block, MissingItemModel item) {
         public static ModelBakery.MissingModels bake(final ResolvedModel unbaked, final MaterialBaker materials, final ModelBaker.Interner interner) {
             ModelBaker missingModelBakery = new ModelBaker() {
                 @Override
@@ -166,7 +176,7 @@ public class ModelBakery {
                 }
 
                 @Override
-                public BlockModelPart missingBlockModelPart() {
+                public BlockStateModelPart missingBlockModelPart() {
                     throw new IllegalStateException();
                 }
 
@@ -193,7 +203,7 @@ public class ModelBakery {
             Material.Baked particleMaterial = unbaked.resolveParticleMaterial(textureSlots, missingModelBakery);
             SimpleModelWrapper missingModelPart = new SimpleModelWrapper(geometry, hasAmbientOcclusion, particleMaterial, false);
             BlockStateModel bakedBlockModel = new SingleVariant(missingModelPart);
-            ItemModel bakedItemModel = new MissingItemModel(geometry.getAll(), new ModelRenderProperties(usesBlockLight, particleMaterial, transforms));
+            MissingItemModel bakedItemModel = new MissingItemModel(geometry.getAll(), new ModelRenderProperties(usesBlockLight, particleMaterial, transforms));
             return new ModelBakery.MissingModels(missingModelPart, bakedBlockModel, bakedItemModel);
         }
     }
@@ -217,7 +227,7 @@ public class ModelBakery {
         }
 
         @Override
-        public BlockModelPart missingBlockModelPart() {
+        public BlockStateModelPart missingBlockModelPart() {
             return this.missingModels.blockPart;
         }
 

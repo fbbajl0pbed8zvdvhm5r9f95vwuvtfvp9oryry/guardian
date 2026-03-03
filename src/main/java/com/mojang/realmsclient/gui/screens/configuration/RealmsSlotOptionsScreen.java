@@ -4,24 +4,26 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsSlot;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
-import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.CommonLayouts;
+import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.realms.RealmsLabel;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSlotOptionsScreen extends RealmsScreen {
@@ -29,26 +31,30 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     public static final List<Difficulty> DIFFICULTIES = ImmutableList.of(Difficulty.PEACEFUL, Difficulty.EASY, Difficulty.NORMAL, Difficulty.HARD);
     private static final int DEFAULT_GAME_MODE = 0;
     public static final List<GameType> GAME_MODES = ImmutableList.of(GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE);
-    private static final Component NAME_LABEL = Component.translatable("mco.configure.world.edit.slot.name");
+    private static final Component TITLE = Component.translatable("mco.configure.world.buttons.options");
+    private static final Component WORLD_NAME_EDIT_LABEL = Component.translatable("mco.configure.world.edit.slot.name");
     private static final Component SPAWN_PROTECTION_TEXT = Component.translatable("mco.configure.world.spawnProtection");
-    private EditBox nameEdit;
-    protected final RealmsConfigureWorldScreen parentScreen;
-    private int column1X;
-    private int columnWidth;
+    private static final Component GAME_MODE_BUTTON = Component.translatable("selectWorld.gameMode");
+    private static final Component DIFFICULTY_BUTTON = Component.translatable("options.difficulty");
+    private static final Component FORCE_GAME_MODE_BUTTON = Component.translatable("mco.configure.world.forceGameMode");
+    private static final int SPACING = 8;
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    private final RealmsConfigureWorldScreen parentScreen;
     private final RealmsSlot slot;
     private final RealmsServer.WorldType worldType;
-    private Difficulty difficulty;
-    private GameType gameMode;
     private final String defaultSlotName;
-    private String worldName;
     private int spawnProtection;
     private boolean forceGameMode;
-    private RealmsSlotOptionsScreen.SettingsSlider spawnProtectionButton;
+    private Difficulty difficulty;
+    private GameType gameMode;
+    private String worldName;
+    private @Nullable StringWidget warningHeader;
+    private RealmsSlotOptionsScreen.@Nullable SettingsSlider spawnProtectionButton;
 
     public RealmsSlotOptionsScreen(
         final RealmsConfigureWorldScreen configureWorldScreen, final RealmsSlot slot, final RealmsServer.WorldType worldType, final int activeSlot
     ) {
-        super(Component.translatable("mco.configure.world.buttons.options"));
+        super(TITLE);
         this.parentScreen = configureWorldScreen;
         this.slot = slot;
         this.worldType = worldType;
@@ -66,70 +72,43 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     }
 
     @Override
-    public void onClose() {
-        this.minecraft.setScreen(this.parentScreen);
-    }
-
-    private static <T> T findByIndex(final List<T> values, final int index, final int defaultIndex) {
-        try {
-            return values.get(index);
-        } catch (IndexOutOfBoundsException e) {
-            return values.get(defaultIndex);
-        }
-    }
-
-    private static <T> int findIndex(final List<T> values, final T value, final int defaultIndex) {
-        int result = values.indexOf(value);
-        return result == -1 ? defaultIndex : result;
-    }
-
-    @Override
     public void init() {
-        this.columnWidth = 170;
-        this.column1X = this.width / 2 - this.columnWidth;
-        int column2X = this.width / 2 + 10;
-        if (this.worldType != RealmsServer.WorldType.NORMAL) {
-            Component warning;
-            if (this.worldType == RealmsServer.WorldType.ADVENTUREMAP) {
-                warning = Component.translatable("mco.configure.world.edit.subscreen.adventuremap");
-            } else if (this.worldType == RealmsServer.WorldType.INSPIRATION) {
-                warning = Component.translatable("mco.configure.world.edit.subscreen.inspiration");
-            } else {
-                warning = Component.translatable("mco.configure.world.edit.subscreen.experience");
-            }
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(8));
+        header.defaultCellSetting().alignHorizontallyCenter();
+        header.addChild(new StringWidget(TITLE, this.minecraft.font));
 
-            this.addLabel(new RealmsLabel(warning, this.width / 2, 26, -65536));
+        Component warning = switch (this.worldType) {
+            case ADVENTUREMAP -> Component.translatable("mco.configure.world.edit.subscreen.adventuremap").withColor(-65536);
+            case INSPIRATION -> Component.translatable("mco.configure.world.edit.subscreen.inspiration").withColor(-65536);
+            case EXPERIENCE -> Component.translatable("mco.configure.world.edit.subscreen.experience").withColor(-65536);
+            default -> null;
+        };
+        if (warning != null) {
+            this.layout.setHeaderHeight(41 + 9 + 8);
+            this.warningHeader = header.addChild(new StringWidget(warning, this.font));
         }
 
-        this.nameEdit = this.addWidget(
-            new EditBox(this.minecraft.font, this.column1X, row(1), this.columnWidth, 20, null, Component.translatable("mco.configure.world.edit.slot.name"))
-        );
-        this.nameEdit.setValue(this.worldName);
-        this.nameEdit.setResponder(this::setWorldName);
-        CycleButton<Difficulty> difficultyCycleButton = this.addRenderableWidget(
+        GridLayout contentGrid = this.layout.addToContents(new GridLayout().spacing(8));
+        contentGrid.defaultCellSetting().alignHorizontallyCenter();
+        GridLayout.RowHelper rowHelper = contentGrid.createRowHelper(2);
+        EditBox worldNameEdit = new EditBox(this.minecraft.font, 0, 0, 150, 20, null, WORLD_NAME_EDIT_LABEL);
+        worldNameEdit.setValue(this.worldName);
+        worldNameEdit.setResponder(this::setWorldName);
+        rowHelper.addChild(CommonLayouts.labeledElement(this.font, worldNameEdit, WORLD_NAME_EDIT_LABEL), 2);
+        CycleButton<Difficulty> difficultyCycleButton = rowHelper.addChild(
             CycleButton.builder(Difficulty::getDisplayName, this.difficulty)
                 .withValues(DIFFICULTIES)
-                .create(column2X, row(1), this.columnWidth, 20, Component.translatable("options.difficulty"), (button, value) -> this.difficulty = value)
+                .create(0, 0, 150, 20, DIFFICULTY_BUTTON, (var1x, value) -> this.difficulty = value)
         );
-        CycleButton<GameType> gameTypeCycleButton = this.addRenderableWidget(
+        CycleButton<GameType> gameTypeCycleButton = rowHelper.addChild(
             CycleButton.builder(GameType::getShortDisplayName, this.gameMode)
                 .withValues(GAME_MODES)
-                .create(this.column1X, row(3), this.columnWidth, 20, Component.translatable("selectWorld.gameMode"), (button, value) -> this.gameMode = value)
+                .create(0, 0, 150, 20, GAME_MODE_BUTTON, (var1x, value) -> this.gameMode = value)
         );
-        CycleButton<Boolean> forceGameModeButton = this.addRenderableWidget(
-            CycleButton.onOffBuilder(this.forceGameMode)
-                .create(
-                    column2X,
-                    row(3),
-                    this.columnWidth,
-                    20,
-                    Component.translatable("mco.configure.world.forceGameMode"),
-                    (button, value) -> this.forceGameMode = value
-                )
+        CycleButton<Boolean> forceGameModeButton = rowHelper.addChild(
+            CycleButton.onOffBuilder(this.forceGameMode).create(0, 0, 150, 20, FORCE_GAME_MODE_BUTTON, (var1x, value) -> this.forceGameMode = value)
         );
-        this.spawnProtectionButton = this.addRenderableWidget(
-            new RealmsSlotOptionsScreen.SettingsSlider(this.column1X, row(5), this.columnWidth, this.spawnProtection, 0.0F, 16.0F)
-        );
+        this.spawnProtectionButton = rowHelper.addChild(new RealmsSlotOptionsScreen.SettingsSlider(0, 0, 150, this.spawnProtection, 0.0F, 16.0F));
         if (this.worldType != RealmsServer.WorldType.NORMAL) {
             this.spawnProtectionButton.active = false;
             forceGameModeButton.active = false;
@@ -141,38 +120,36 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
             forceGameModeButton.active = false;
         }
 
-        this.addRenderableWidget(
-            Button.builder(Component.translatable("mco.configure.world.buttons.done"), button -> this.saveSettings())
-                .bounds(this.column1X, row(13), this.columnWidth, 20)
-                .build()
-        );
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(column2X, row(13), this.columnWidth, 20).build());
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        footer.addChild(Button.builder(CommonComponents.GUI_CONTINUE, var1x -> this.saveSettings()).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, var1x -> this.onClose()).build());
+        RealmsSlotOptionsScreen var10 = this;
+        this.layout.visitWidgets(x$0 -> var10.addRenderableWidget(x$0));
+        this.repositionElements();
     }
 
-    private CycleButton.OnValueChange<Boolean> confirmDangerousOption(final Component message, final Consumer<Boolean> setter) {
-        return (button, value) -> {
-            if (value) {
-                setter.accept(true);
-            } else {
-                this.minecraft.setScreen(RealmsPopups.warningPopupScreen(this, message, popupScreen -> {
-                    setter.accept(false);
-                    popupScreen.onClose();
-                }));
-            }
-        };
+    @Override
+    protected void repositionElements() {
+        this.layout.arrangeElements();
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.setScreen(this.parentScreen);
+    }
+
+    private static <T> T findByIndex(final List<T> values, final int index, final int defaultIndex) {
+        return index >= 0 && index < values.size() ? values.get(index) : values.get(defaultIndex);
+    }
+
+    private static <T> int findIndex(final List<T> values, final T value, final int defaultIndex) {
+        int result = values.indexOf(value);
+        return result == -1 ? defaultIndex : result;
     }
 
     @Override
     public Component getNarrationMessage() {
-        return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
-    }
-
-    @Override
-    public void render(final GuiGraphics graphics, final int xm, final int ym, final float a) {
-        super.render(graphics, xm, ym, a);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
-        graphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, -1);
-        this.nameEdit.render(graphics, xm, ym, a);
+        return this.warningHeader == null ? super.getNarrationMessage() : CommonComponents.joinForNarration(this.getTitle(), this.warningHeader.getMessage());
     }
 
     private void setWorldName(final String value) {

@@ -10,11 +10,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.blockentity.SignRenderer;
-import net.minecraft.client.resources.model.SpriteGetter;
-import net.minecraft.client.resources.model.SpriteId;
+import net.minecraft.client.renderer.blockentity.StandingSignRenderer;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.PlainSignBlock;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import org.joml.Vector3fc;
 
@@ -40,28 +41,30 @@ public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         final boolean hasFoil,
         final int outlineColor
     ) {
-        SignRenderer.submitSpecial(this.sprites, poseStack, submitNodeCollector, lightCoords, overlayCoords, this.model, this.sprite);
+        StandingSignRenderer.submitSpecial(this.sprites, poseStack, submitNodeCollector, lightCoords, overlayCoords, this.model, this.sprite);
     }
 
     @Override
     public void getExtents(final Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
-        SignRenderer.applyInHandTransforms(poseStack);
         this.model.root().getExtentsForGui(poseStack, output);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(WoodType woodType, Optional<Identifier> texture) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(WoodType woodType, PlainSignBlock.Attachment attachment, Optional<Identifier> texture) implements NoDataSpecialModelRenderer.Unbaked {
         public static final MapCodec<StandingSignSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             i -> i.group(
                     WoodType.CODEC.fieldOf("wood_type").forGetter(StandingSignSpecialRenderer.Unbaked::woodType),
+                    PlainSignBlock.Attachment.CODEC
+                        .optionalFieldOf("attachement", PlainSignBlock.Attachment.GROUND)
+                        .forGetter(StandingSignSpecialRenderer.Unbaked::attachment),
                     Identifier.CODEC.optionalFieldOf("texture").forGetter(StandingSignSpecialRenderer.Unbaked::texture)
                 )
                 .apply(i, StandingSignSpecialRenderer.Unbaked::new)
         );
 
-        public Unbaked(final WoodType woodType) {
-            this(woodType, Optional.empty());
+        public Unbaked(final WoodType woodType, final PlainSignBlock.Attachment attachment) {
+            this(woodType, attachment, Optional.empty());
         }
 
         @Override
@@ -69,9 +72,8 @@ public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
             return MAP_CODEC;
         }
 
-        @Override
-        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
-            Model.Simple model = SignRenderer.createSignModel(context.entityModelSet(), this.woodType, true);
+        public StandingSignSpecialRenderer bake(final SpecialModelRenderer.BakingContext context) {
+            Model.Simple model = StandingSignRenderer.createSignModel(context.entityModelSet(), this.woodType, this.attachment);
             SpriteId sprite = this.texture.map(Sheets.SIGN_MAPPER::apply).orElseGet(() -> Sheets.getSignSprite(this.woodType));
             return new StandingSignSpecialRenderer(context.sprites(), model, sprite);
         }

@@ -7,7 +7,7 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
@@ -61,13 +61,13 @@ public class BlockModelLighter {
         int light3 = this.cache.getLightCoords(state3, level, pos);
         float shade3 = this.cache.getShadeBrightness(state3, level, pos);
         BlockState corner0 = level.getBlockState(pos.setWithOffset(basePosition, info.corners[0]).move(direction));
-        boolean translucent0 = !corner0.isViewBlocking(level, pos) || corner0.getLightBlock() == 0;
+        boolean translucent0 = !corner0.isViewBlocking(level, pos) || corner0.getLightDampening() == 0;
         BlockState corner1 = level.getBlockState(pos.setWithOffset(basePosition, info.corners[1]).move(direction));
-        boolean translucent1 = !corner1.isViewBlocking(level, pos) || corner1.getLightBlock() == 0;
+        boolean translucent1 = !corner1.isViewBlocking(level, pos) || corner1.getLightDampening() == 0;
         BlockState corner2 = level.getBlockState(pos.setWithOffset(basePosition, info.corners[2]).move(direction));
-        boolean translucent2 = !corner2.isViewBlocking(level, pos) || corner2.getLightBlock() == 0;
+        boolean translucent2 = !corner2.isViewBlocking(level, pos) || corner2.getLightDampening() == 0;
         BlockState corner3 = level.getBlockState(pos.setWithOffset(basePosition, info.corners[3]).move(direction));
-        boolean translucent3 = !corner3.isViewBlocking(level, pos) || corner3.getLightBlock() == 0;
+        boolean translucent3 = !corner3.isViewBlocking(level, pos) || corner3.getLightDampening() == 0;
         float shadeCorner02;
         int lightCorner02;
         if (!translucent2 && !translucent0) {

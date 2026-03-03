@@ -979,8 +979,8 @@ public class GameTestHelper {
 
     public BlockPos absolutePos(final BlockPos relativePos) {
         BlockPos testPos = this.testInfo.getTestOrigin();
-        BlockPos absolutePosBeforeTranform = testPos.offset(relativePos);
-        return StructureTemplate.transform(absolutePosBeforeTranform, Mirror.NONE, this.testInfo.getRotation(), testPos);
+        BlockPos absolutePosBeforeTransform = testPos.offset(relativePos);
+        return StructureTemplate.transform(absolutePosBeforeTransform, Mirror.NONE, this.testInfo.getRotation(), testPos);
     }
 
     public BlockPos relativePos(final BlockPos absolutePos) {

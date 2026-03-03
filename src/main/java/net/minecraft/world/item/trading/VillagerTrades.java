@@ -202,7 +202,8 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> LIBRARIAN_4_EMERALD_AND_BOOK_ENCHANTED_BOOK = resourceKey("librarian/4/emerald_book_and_enchanted_book");
     public static final ResourceKey<VillagerTrade> LIBRARIAN_4_EMERALD_CLOCK = resourceKey("librarian/4/emerald_clock");
     public static final ResourceKey<VillagerTrade> LIBRARIAN_4_EMERALD_COMPASS = resourceKey("librarian/4/emerald_compass");
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_NAME_TAG = resourceKey("librarian/5/emerald_name_tag");
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_YELLOW_CANDLE = resourceKey("librarian/5/emerald_yellow_candle");
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_RED_CANDLE = resourceKey("librarian/5/emerald_red_candle");
     public static final ResourceKey<VillagerTrade> CARTOGRAPHER_1_PAPER_EMERALD = resourceKey("cartographer/1/paper_emerald");
     public static final ResourceKey<VillagerTrade> CARTOGRAPHER_1_EMERALD_MAP = resourceKey("cartographer/1/emerald_map");
     public static final ResourceKey<VillagerTrade> CARTOGRAPHER_2_GLASS_PANE_EMERALD = resourceKey("cartographer/2/glass_pane_emerald");
@@ -478,6 +479,7 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_WILDFLOWERS = resourceKey("wandering_trader/emerald_wildflowers");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_DRY_TALL_GRASS = resourceKey("wandering_trader/emerald_dry_tall_grass");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_FIREFLY_BUSH = resourceKey("wandering_trader/emerald_firefly_bush");
+    public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_NAME_TAG = resourceKey("wandering_trader/emerald_name_tag");
 
     public static Holder<VillagerTrade> bootstrap(final BootstrapContext<VillagerTrade> context) {
         HolderGetter<Item> items = context.lookup(Registries.ITEM);
@@ -882,8 +884,13 @@ public class VillagerTrades {
         );
         register(
             context,
-            LIBRARIAN_5_EMERALD_NAME_TAG,
-            new VillagerTrade(new TradeCost(Items.EMERALD, 20), new ItemStackTemplate(Items.NAME_TAG), 12, 30, 0.05F, Optional.empty(), List.of())
+            LIBRARIAN_5_EMERALD_YELLOW_CANDLE,
+            new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(Items.YELLOW_CANDLE), 12, 30, 0.05F, Optional.empty(), List.of())
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_RED_CANDLE,
+            new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(Items.RED_CANDLE), 12, 30, 0.05F, Optional.empty(), List.of())
         );
         register(
             context,
@@ -1764,9 +1771,13 @@ public class VillagerTrades {
             WANDERING_TRADER_EMERALD_PALE_MOSS_BLOCK,
             new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.PALE_MOSS_BLOCK, 2), 5, 1, 0.05F, Optional.empty(), List.of())
         );
-        return context.register(
+        context.register(
             WANDERING_TRADER_EMERALD_FIREFLY_BUSH,
             new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(Items.FIREFLY_BUSH), 12, 1, 0.05F, Optional.empty(), List.of())
+        );
+        return context.register(
+            WANDERING_TRADER_EMERALD_NAME_TAG,
+            new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.NAME_TAG), 5, 1, 0.05F, Optional.empty(), List.of())
         );
     }
 

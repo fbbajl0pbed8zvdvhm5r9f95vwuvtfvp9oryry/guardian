@@ -79,8 +79,13 @@ public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMe
             ARGB.white(this.alpha)
         );
         this.renderScrollingStringOverContents(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE), this.getMessage(), 2);
+        this.handleCursor(graphics);
+    }
+
+    @Override
+    protected void handleCursor(final GuiGraphics graphics) {
         if (this.isHovered()) {
-            graphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
+            graphics.requestCursor(this.isActive() ? (this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND) : CursorTypes.NOT_ALLOWED);
         }
     }
 

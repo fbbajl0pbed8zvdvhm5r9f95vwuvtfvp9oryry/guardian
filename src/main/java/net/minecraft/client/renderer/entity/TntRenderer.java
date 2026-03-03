@@ -6,13 +6,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.state.TntRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.PrimedTnt;
 
 @Environment(EnvType.CLIENT)
 public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
+    public static final BlockDisplayContext BLOCK_DISPLAY_CONTEXT = BlockDisplayContext.create();
     private final BlockModelResolver blockModelResolver;
 
     public TntRenderer(final EntityRendererProvider.Context context) {
@@ -54,7 +56,7 @@ public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
     public void extractRenderState(final PrimedTnt entity, final TntRenderState state, final float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         state.fuseRemainingInTicks = entity.getFuse() - partialTicks + 1.0F;
-        this.blockModelResolver.update(state.blockState, entity.getBlockState());
+        this.blockModelResolver.update(state.blockState, entity.getBlockState(), BLOCK_DISPLAY_CONTEXT);
     }
 }
 

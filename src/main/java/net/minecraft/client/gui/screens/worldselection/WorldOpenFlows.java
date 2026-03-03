@@ -272,7 +272,6 @@ public class WorldOpenFlows {
                         .thenAcceptAsync(var1x -> proceedCallback.run(), this.minecraft),
                     backupQuestion,
                     backupWarning,
-                    false,
                     false
                 )
             );
@@ -364,29 +363,18 @@ public class WorldOpenFlows {
         } else {
             LevelSummary.BackupStatus backupStatus = summary.backupStatus();
             if (backupStatus.shouldBackup()) {
-                boolean forceBackup = backupStatus == LevelSummary.BackupStatus.FILE_FIXING_REQUIRED && !SharedConstants.getCurrentVersion().stable();
                 String questionKey = "selectWorld.backupQuestion." + backupStatus.getTranslationKey();
                 String warningKey = "selectWorld.backupWarning." + backupStatus.getTranslationKey();
                 MutableComponent backupQuestion = Component.translatable(questionKey);
-                if (backupStatus.isSevere() || forceBackup) {
+                if (backupStatus.isSevere()) {
                     backupQuestion.withColor(-2142128);
                 }
 
                 Component backupWarning = Component.translatable(warningKey, summary.getWorldVersionName(), SharedConstants.getCurrentVersion().name());
-                this.minecraft
-                    .setScreen(
-                        new BackupConfirmScreen(
-                            () -> {
-                                worldAccess.safeClose();
-                                onCancel.run();
-                            },
-                            (backup, eraseCache) -> this.createBackupAndOpenWorld(worldAccess, levelDataTag, onCancel, backup),
-                            backupQuestion,
-                            backupWarning,
-                            false,
-                            forceBackup && !SharedConstants.IS_RUNNING_IN_IDE
-                        )
-                    );
+                this.minecraft.setScreen(new BackupConfirmScreen(() -> {
+                    worldAccess.safeClose();
+                    onCancel.run();
+                }, (backup, eraseCache) -> this.createBackupAndOpenWorld(worldAccess, levelDataTag, onCancel, backup), backupQuestion, backupWarning, false));
             } else {
                 this.upgradeAndOpenWorld(worldAccess, levelDataTag, onCancel);
             }
@@ -468,25 +456,20 @@ public class WorldOpenFlows {
                         } else {
                             this.minecraft.setScreenAndShow(new FileFixerAbortedScreen(cleanup, Component.translatable("upgradeWorld.aborted.message")));
                         }
-
-                        throw e.makeReportedException();
                     }
                 );
             return null;
         } catch (FailedCleanupFileFixException exx) {
             this.minecraft
                 .execute(
-                    () -> {
-                        this.minecraft
-                            .setScreenAndShow(
-                                new AlertScreen(
-                                    cleanup,
-                                    Component.translatable("upgradeWorld.failed_cleanup.title"),
-                                    Component.translatable("upgradeWorld.failed_cleanup.message", Component.literal(e.newWorldFolderName()).withColor(-8355712))
-                                )
-                            );
-                        throw e.makeReportedException();
-                    }
+                    () -> this.minecraft
+                        .setScreenAndShow(
+                            new AlertScreen(
+                                cleanup,
+                                Component.translatable("upgradeWorld.failed_cleanup.title"),
+                                Component.translatable("upgradeWorld.failed_cleanup.message", Component.literal(e.newWorldFolderName()).withColor(-8355712))
+                            )
+                        )
                 );
             return null;
         } catch (FileFixException exxx) {
