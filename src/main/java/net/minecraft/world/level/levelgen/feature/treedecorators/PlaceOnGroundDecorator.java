@@ -80,7 +80,7 @@ public class PlaceOnGroundDecorator extends TreeDecorator {
         if (context.level().isStateAtPosition(abovePos, state -> state.isAir() || state.is(Blocks.VINE))
             && context.checkBlock(pos, BlockBehaviour.BlockStateBase::isSolidRender)
             && context.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY() <= abovePos.getY()) {
-            context.setBlock(abovePos, this.blockStateProvider.getState(context.random(), abovePos));
+            context.setBlock(abovePos, this.blockStateProvider.getState(context.level(), context.random(), abovePos));
         }
     }
 }

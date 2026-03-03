@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.DiskConfigurati
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedBlockStateProvider;
+import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedStateProvider;
 import net.minecraft.world.level.material.Fluids;
 
 public class MiscOverworldFeatures {
@@ -58,7 +58,7 @@ public class MiscOverworldFeatures {
             ICE_PATCH,
             Feature.DISK,
             new DiskConfiguration(
-                RuleBasedBlockStateProvider.always(Blocks.PACKED_ICE),
+                BlockStateProvider.simple(Blocks.PACKED_ICE),
                 BlockPredicate.matchesBlocks(
                     List.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.MYCELIUM, Blocks.SNOW_BLOCK, Blocks.ICE)
                 ),
@@ -88,7 +88,7 @@ public class MiscOverworldFeatures {
             DISK_CLAY,
             Feature.DISK,
             new DiskConfiguration(
-                RuleBasedBlockStateProvider.always(Blocks.CLAY), BlockPredicate.matchesBlocks(List.of(Blocks.DIRT, Blocks.CLAY)), UniformInt.of(2, 3), 1
+                BlockStateProvider.simple(Blocks.CLAY), BlockPredicate.matchesBlocks(List.of(Blocks.DIRT, Blocks.CLAY)), UniformInt.of(2, 3), 1
             )
         );
         FeatureUtils.register(
@@ -96,10 +96,7 @@ public class MiscOverworldFeatures {
             DISK_GRAVEL,
             Feature.DISK,
             new DiskConfiguration(
-                RuleBasedBlockStateProvider.always(Blocks.GRAVEL),
-                BlockPredicate.matchesBlocks(List.of(Blocks.DIRT, Blocks.GRASS_BLOCK)),
-                UniformInt.of(2, 5),
-                2
+                BlockStateProvider.simple(Blocks.GRAVEL), BlockPredicate.matchesBlocks(List.of(Blocks.DIRT, Blocks.GRASS_BLOCK)), UniformInt.of(2, 5), 2
             )
         );
         FeatureUtils.register(
@@ -107,10 +104,10 @@ public class MiscOverworldFeatures {
             DISK_SAND,
             Feature.DISK,
             new DiskConfiguration(
-                new RuleBasedBlockStateProvider(
+                new RuleBasedStateProvider(
                     BlockStateProvider.simple(Blocks.SAND),
                     List.of(
-                        new RuleBasedBlockStateProvider.Rule(
+                        new RuleBasedStateProvider.Rule(
                             BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(), Blocks.AIR), BlockStateProvider.simple(Blocks.SANDSTONE)
                         )
                     )
@@ -126,10 +123,10 @@ public class MiscOverworldFeatures {
             DISK_GRASS,
             Feature.DISK,
             new DiskConfiguration(
-                new RuleBasedBlockStateProvider(
+                new RuleBasedStateProvider(
                     BlockStateProvider.simple(Blocks.DIRT),
                     List.of(
-                        new RuleBasedBlockStateProvider.Rule(
+                        new RuleBasedStateProvider.Rule(
                             BlockPredicate.not(
                                 BlockPredicate.anyOf(
                                     BlockPredicate.solid(Direction.UP.getUnitVec3i()), BlockPredicate.matchesFluids(Direction.UP.getUnitVec3i(), Fluids.WATER)

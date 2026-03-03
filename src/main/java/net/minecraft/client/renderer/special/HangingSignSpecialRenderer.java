@@ -11,10 +11,11 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
-import net.minecraft.client.resources.model.SpriteGetter;
-import net.minecraft.client.resources.model.SpriteId;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.HangingSignBlock;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import org.joml.Vector3fc;
 
@@ -46,23 +47,25 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
     @Override
     public void getExtents(final Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
-        HangingSignRenderer.translateBase(poseStack, 0.0F);
-        poseStack.scale(1.0F, -1.0F, -1.0F);
         this.model.root().getExtentsForGui(poseStack, output);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(WoodType woodType, Optional<Identifier> texture) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(WoodType woodType, HangingSignBlock.Attachment attachment, Optional<Identifier> texture)
+        implements NoDataSpecialModelRenderer.Unbaked {
         public static final MapCodec<HangingSignSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             i -> i.group(
                     WoodType.CODEC.fieldOf("wood_type").forGetter(HangingSignSpecialRenderer.Unbaked::woodType),
+                    HangingSignBlock.Attachment.CODEC
+                        .optionalFieldOf("attachment", HangingSignBlock.Attachment.CEILING_MIDDLE)
+                        .forGetter(HangingSignSpecialRenderer.Unbaked::attachment),
                     Identifier.CODEC.optionalFieldOf("texture").forGetter(HangingSignSpecialRenderer.Unbaked::texture)
                 )
                 .apply(i, HangingSignSpecialRenderer.Unbaked::new)
         );
 
-        public Unbaked(final WoodType woodType) {
-            this(woodType, Optional.empty());
+        public Unbaked(final WoodType woodType, final HangingSignBlock.Attachment attachment) {
+            this(woodType, attachment, Optional.empty());
         }
 
         @Override
@@ -70,9 +73,8 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
             return MAP_CODEC;
         }
 
-        @Override
-        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
-            Model.Simple model = HangingSignRenderer.createSignModel(context.entityModelSet(), this.woodType, HangingSignRenderer.AttachmentType.CEILING_MIDDLE);
+        public HangingSignSpecialRenderer bake(final SpecialModelRenderer.BakingContext context) {
+            Model.Simple model = HangingSignRenderer.createSignModel(context.entityModelSet(), this.woodType, this.attachment);
             SpriteId sprite = this.texture.map(Sheets.HANGING_SIGN_MAPPER::apply).orElseGet(() -> Sheets.getHangingSignSprite(this.woodType));
             return new HangingSignSpecialRenderer(context.sprites(), model, sprite);
         }

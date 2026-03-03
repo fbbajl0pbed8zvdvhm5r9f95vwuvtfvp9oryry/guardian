@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Quadrant;
+import com.mojang.math.Transformation;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
@@ -12,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -37,11 +39,14 @@ import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.data.models.model.TextureSlot;
 import net.minecraft.client.data.models.model.TexturedModel;
-import net.minecraft.client.renderer.block.model.Material;
-import net.minecraft.client.renderer.block.model.Variant;
-import net.minecraft.client.renderer.block.model.VariantMutator;
-import net.minecraft.client.renderer.block.model.multipart.CombinedCondition;
-import net.minecraft.client.renderer.block.model.multipart.Condition;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.renderer.block.dispatch.VariantMutator;
+import net.minecraft.client.renderer.block.dispatch.multipart.CombinedCondition;
+import net.minecraft.client.renderer.block.dispatch.multipart.Condition;
+import net.minecraft.client.renderer.blockentity.BannerRenderer;
+import net.minecraft.client.renderer.blockentity.BedRenderer;
+import net.minecraft.client.renderer.blockentity.ConduitRenderer;
+import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.special.BannerSpecialRenderer;
 import net.minecraft.client.renderer.special.BedSpecialRenderer;
@@ -53,6 +58,7 @@ import net.minecraft.client.renderer.special.PlayerHeadSpecialRenderer;
 import net.minecraft.client.renderer.special.ShulkerBoxSpecialRenderer;
 import net.minecraft.client.renderer.special.SkullSpecialRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.data.BlockFamilies;
@@ -64,6 +70,7 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -87,6 +94,7 @@ import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -108,6 +116,8 @@ import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
 import net.minecraft.world.level.block.state.properties.Tilt;
 import net.minecraft.world.level.block.state.properties.WallSide;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -145,6 +155,9 @@ public class BlockModelGenerators {
     );
     private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_4_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.SEGMENT_AMOUNT, 4
+    );
+    private static final Transformation SKULL_TRANSFORM = new Transformation(
+        new Vector3f(0.5F, 0.0F, 0.5F), new Quaternionf().rotationX((float) Math.PI), null, null
     );
     private static final Map<Block, BlockModelGenerators.BlockStateGeneratorSupplier> FULL_BLOCK_MODEL_CUSTOM_GENERATORS = Map.of(
         Blocks.STONE,
@@ -3319,9 +3332,10 @@ public class BlockModelGenerators {
         this.createParticleOnlyBlock(block);
         Item item = block.asItem();
         Identifier baseModel = ModelTemplates.SHULKER_BOX_INVENTORY.create(item, TextureMapping.particle(block), this.modelOutput);
+        Transformation transformation = ShulkerBoxRenderer.modelTransform(Direction.UP);
         ItemModel.Unbaked itemModel = color != null
-            ? ItemModelUtils.specialModel(baseModel, new ShulkerBoxSpecialRenderer.Unbaked(color))
-            : ItemModelUtils.specialModel(baseModel, new ShulkerBoxSpecialRenderer.Unbaked());
+            ? ItemModelUtils.specialModel(baseModel, transformation, new ShulkerBoxSpecialRenderer.Unbaked(color))
+            : ItemModelUtils.specialModel(baseModel, transformation, new ShulkerBoxSpecialRenderer.Unbaked());
         this.itemModelOutput.accept(item, itemModel);
     }
 
@@ -3428,9 +3442,10 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createSimpleBlock(standAlone, blockModel));
         this.blockStateOutput.accept(createSimpleBlock(wall, blockModel));
         if (skullType == SkullBlock.Types.PLAYER) {
-            this.itemModelOutput.accept(standAlone.asItem(), ItemModelUtils.specialModel(itemBase, new PlayerHeadSpecialRenderer.Unbaked()));
+            this.itemModelOutput.accept(standAlone.asItem(), ItemModelUtils.specialModel(itemBase, SKULL_TRANSFORM, new PlayerHeadSpecialRenderer.Unbaked()));
         } else {
-            this.itemModelOutput.accept(standAlone.asItem(), ItemModelUtils.specialModel(itemBase, new SkullSpecialRenderer.Unbaked(skullType)));
+            this.itemModelOutput
+                .accept(standAlone.asItem(), ItemModelUtils.specialModel(itemBase, SKULL_TRANSFORM, new SkullSpecialRenderer.Unbaked(skullType)));
         }
     }
 
@@ -3467,7 +3482,11 @@ public class BlockModelGenerators {
                 block.asItem(),
                 ItemModelUtils.selectBlockItemProperty(
                     CopperGolemStatueBlock.POSE,
-                    ItemModelUtils.specialModel(itemBase, new CopperGolemStatueSpecialRenderer.Unbaked(state, CopperGolemStatueBlock.Pose.STANDING)),
+                    ItemModelUtils.specialModel(
+                        itemBase,
+                        new Transformation(new Vector3f(0.5F, 1.5F, 0.5F), null, new Vector3f(1.0F, -1.0F, -1.0F), null),
+                        new CopperGolemStatueSpecialRenderer.Unbaked(state, CopperGolemStatueBlock.Pose.STANDING)
+                    ),
                     Map.of(
                         CopperGolemStatueBlock.Pose.SITTING,
                         ItemModelUtils.specialModel(itemBase, new CopperGolemStatueSpecialRenderer.Unbaked(state, CopperGolemStatueBlock.Pose.SITTING)),
@@ -3486,7 +3505,15 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createSimpleBlock(standAlone, blockModel));
         this.blockStateOutput.accept(createSimpleBlock(wall, blockModel));
         Item item = standAlone.asItem();
-        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(itemModel, new BannerSpecialRenderer.Unbaked(baseColor)));
+        this.itemModelOutput
+            .accept(
+                item,
+                ItemModelUtils.specialModel(
+                    itemModel,
+                    BannerRenderer.TRANSFORMATIONS.freeTransformations(0),
+                    new BannerSpecialRenderer.Unbaked(baseColor, BannerBlock.AttachmentType.GROUND)
+                )
+            );
     }
 
     private void createBanners() {
@@ -3544,7 +3571,11 @@ public class BlockModelGenerators {
         Item bedItem = bed.asItem();
         Identifier baseModel = ModelTemplates.BED_INVENTORY
             .create(ModelLocationUtils.getModelLocation(bedItem), TextureMapping.particle(itemParticle), this.modelOutput);
-        this.itemModelOutput.accept(bedItem, ItemModelUtils.specialModel(baseModel, new BedSpecialRenderer.Unbaked(dyeColor)));
+        Transformation headTransformation = BedRenderer.modelTransform(Direction.SOUTH);
+        ItemModel.Unbaked headPart = ItemModelUtils.specialModel(baseModel, headTransformation, new BedSpecialRenderer.Unbaked(dyeColor, BedPart.HEAD));
+        Transformation footTransformation = new Transformation(new Vector3f(0.0F, 0.0F, -1.0F), null, null, null).compose(headTransformation);
+        ItemModel.Unbaked footPart = ItemModelUtils.specialModel(baseModel, footTransformation, new BedSpecialRenderer.Unbaked(dyeColor, BedPart.FOOT));
+        this.itemModelOutput.accept(bedItem, ItemModelUtils.composite(headPart, footPart));
     }
 
     private void createBeds() {
@@ -3566,10 +3597,12 @@ public class BlockModelGenerators {
         this.createBed(Blocks.BLACK_BED, Blocks.BLACK_WOOL, DyeColor.BLACK);
     }
 
-    private void generateSimpleSpecialItemModel(final Block block, final SpecialModelRenderer.Unbaked specialModel) {
+    private void generateSimpleSpecialItemModel(
+        final Block block, final Optional<Transformation> transformation, final SpecialModelRenderer.Unbaked<?> specialModel
+    ) {
         Item item = block.asItem();
         Identifier harcodedModelBase = ModelLocationUtils.getModelLocation(item);
-        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(harcodedModelBase, specialModel));
+        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(harcodedModelBase, transformation, specialModel));
     }
 
     public void run() {
@@ -3918,9 +3951,9 @@ public class BlockModelGenerators {
         this.createShulkerBox(Blocks.BLACK_SHULKER_BOX, DyeColor.BLACK);
         this.createCopperGolemStatues();
         this.createParticleOnlyBlock(Blocks.CONDUIT);
-        this.generateSimpleSpecialItemModel(Blocks.CONDUIT, new ConduitSpecialRenderer.Unbaked());
+        this.generateSimpleSpecialItemModel(Blocks.CONDUIT, Optional.of(ConduitRenderer.DEFAULT_TRANSFORMATION), new ConduitSpecialRenderer.Unbaked());
         this.createParticleOnlyBlock(Blocks.DECORATED_POT, Blocks.TERRACOTTA);
-        this.generateSimpleSpecialItemModel(Blocks.DECORATED_POT, new DecoratedPotSpecialRenderer.Unbaked());
+        this.generateSimpleSpecialItemModel(Blocks.DECORATED_POT, Optional.empty(), new DecoratedPotSpecialRenderer.Unbaked());
         this.createParticleOnlyBlock(Blocks.END_PORTAL, Blocks.OBSIDIAN);
         this.createParticleOnlyBlock(Blocks.END_GATEWAY, Blocks.OBSIDIAN);
         this.createTrivialCube(Blocks.AZALEA_LEAVES);

@@ -2,11 +2,11 @@ package net.minecraft.client.renderer.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.block.model.Material;
-import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.cuboid.ItemTransforms;
+import net.minecraft.client.resources.model.sprite.Material;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.world.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
@@ -19,7 +19,7 @@ public record ModelRenderProperties(boolean usesBlockLight, Material.Baked parti
     public void applyToLayer(final ItemStackRenderState.LayerRenderState layer, final ItemDisplayContext displayContext) {
         layer.setUsesBlockLight(this.usesBlockLight);
         layer.setParticleMaterial(this.particleMaterial);
-        layer.setTransform(this.transforms.getTransform(displayContext));
+        layer.setItemTransform(this.transforms.getTransform(displayContext));
     }
 }
 

@@ -9,11 +9,12 @@ import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.util.RegistryContextSwapper;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -34,16 +35,19 @@ public interface ItemModel {
         EntityModelSet entityModelSet,
         SpriteGetter sprites,
         PlayerSkinRenderCache playerSkinRenderCache,
-        ItemModel missingItemModel,
+        MissingItemModel missingItemModel,
         @Nullable RegistryContextSwapper contextSwapper
     ) implements SpecialModelRenderer.BakingContext {
+        public MissingItemModel missingItemModel(final Matrix4fc transformation) {
+            return this.missingItemModel.withTransform(transformation);
+        }
     }
 
     @Environment(EnvType.CLIENT)
     interface Unbaked extends ResolvableModel {
         MapCodec<? extends ItemModel.Unbaked> type();
 
-        ItemModel bake(ItemModel.BakingContext context);
+        ItemModel bake(ItemModel.BakingContext context, Matrix4fc transformation);
     }
 }
 

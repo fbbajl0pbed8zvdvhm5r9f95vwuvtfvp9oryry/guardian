@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
@@ -100,8 +99,7 @@ public class LoadingOverlay extends Overlay {
             graphics.fill(0, 0, width, height, replaceAlpha(BRAND_BACKGROUND.getAsInt(), alpha));
             logoAlpha = Mth.clamp(fadeInAnim, 0.0F, 1.0F);
         } else {
-            int col = BRAND_BACKGROUND.getAsInt();
-            RenderSystem.getDevice().createCommandEncoder().clearColorTexture(this.minecraft.getMainRenderTarget().getColorTexture(), col);
+            this.minecraft.gameRenderer.getGameRenderState().guiRenderState.clearColorOverride = BRAND_BACKGROUND.getAsInt();
             logoAlpha = 1.0F;
         }
 

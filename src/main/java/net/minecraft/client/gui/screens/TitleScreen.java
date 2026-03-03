@@ -27,7 +27,7 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.PanoramaRenderer;
+import net.minecraft.client.renderer.Panorama;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
@@ -82,7 +82,7 @@ public class TitleScreen extends Screen {
     public static void registerTextures(final TextureManager textureManager) {
         textureManager.registerForNextReload(LogoRenderer.MINECRAFT_LOGO);
         textureManager.registerForNextReload(LogoRenderer.MINECRAFT_EDITION);
-        textureManager.registerForNextReload(PanoramaRenderer.PANORAMA_OVERLAY);
+        textureManager.registerForNextReload(Panorama.PANORAMA_OVERLAY);
     }
 
     @Override

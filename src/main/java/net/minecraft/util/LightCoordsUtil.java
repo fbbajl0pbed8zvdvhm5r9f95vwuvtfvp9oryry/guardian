@@ -60,16 +60,28 @@ public class LightCoordsUtil {
 
     public static int smoothBlend(int neighbor1, int neighbor2, int neighbor3, final int center) {
         if (sky(center) > 2 || block(center) > 2) {
-            if (neighbor1 == 0) {
-                neighbor1 = center;
+            if (sky(neighbor1) == 0) {
+                neighbor1 |= center & 0xFF0000;
             }
 
-            if (neighbor2 == 0) {
-                neighbor2 = center;
+            if (block(neighbor1) == 0) {
+                neighbor1 |= center & 0xFF;
             }
 
-            if (neighbor3 == 0) {
-                neighbor3 = center;
+            if (sky(neighbor2) == 0) {
+                neighbor2 |= center & 0xFF0000;
+            }
+
+            if (block(neighbor2) == 0) {
+                neighbor2 |= center & 0xFF;
+            }
+
+            if (sky(neighbor3) == 0) {
+                neighbor3 |= center & 0xFF0000;
+            }
+
+            if (block(neighbor3) == 0) {
+                neighbor3 |= center & 0xFF;
             }
         }
 

@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.special;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.serialization.MapCodec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -36,5 +37,11 @@ public interface NoDataSpecialModelRenderer extends SpecialModelRenderer<Void> {
         boolean hasFoil,
         final int outlineColor
     );
+
+    @Environment(EnvType.CLIENT)
+    interface Unbaked extends SpecialModelRenderer.Unbaked<Void> {
+        @Override
+        MapCodec<? extends NoDataSpecialModelRenderer.Unbaked> type();
+    }
 }
 

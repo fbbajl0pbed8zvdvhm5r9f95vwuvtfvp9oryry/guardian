@@ -610,7 +610,6 @@ public class Gui {
     }
 
     private void renderSelectedItemName(final GuiGraphics graphics) {
-        Profiler.get().push("selectedItemName");
         if (this.toolHighlightTimer > 0 && !this.lastToolHighlight.isEmpty()) {
             MutableComponent str = Component.empty().append(this.lastToolHighlight.getHoverName()).withStyle(this.lastToolHighlight.getRarity().color());
             if (this.lastToolHighlight.has(DataComponents.CUSTOM_NAME)) {
@@ -633,8 +632,6 @@ public class Gui {
                 graphics.drawStringWithBackdrop(this.getFont(), str, x, y, strWidth, ARGB.white(alpha));
             }
         }
-
-        Profiler.get().pop();
     }
 
     private void renderDemoOverlay(final GuiGraphics graphics, final DeltaTracker deltaTracker) {
@@ -1099,7 +1096,11 @@ public class Gui {
         }
 
         int color = ARGB.white(alpha);
-        TextureAtlasSprite slot = this.minecraft.getModelManager().getBlockModelSet().getParticleMaterial(Blocks.NETHER_PORTAL.defaultBlockState()).sprite();
+        TextureAtlasSprite slot = this.minecraft
+            .getModelManager()
+            .getBlockStateModelSet()
+            .getParticleMaterial(Blocks.NETHER_PORTAL.defaultBlockState())
+            .sprite();
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, slot, 0, 0, graphics.guiWidth(), graphics.guiHeight(), color);
     }
 

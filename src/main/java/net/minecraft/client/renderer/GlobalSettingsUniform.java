@@ -7,7 +7,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -25,11 +24,9 @@ public class GlobalSettingsUniform implements AutoCloseable {
         final long gameTime,
         final DeltaTracker deltaTracker,
         final int menuBlurRadius,
-        final Camera mainCamera,
+        final Vec3 cameraPos,
         final boolean useRgss
     ) {
-        Vec3 cameraPos = mainCamera.position();
-
         try (MemoryStack stack = MemoryStack.stackPush()) {
             int cameraX = Mth.floor(cameraPos.x);
             int cameraY = Mth.floor(cameraPos.y);

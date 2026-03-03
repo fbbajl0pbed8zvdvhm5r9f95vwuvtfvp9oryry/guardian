@@ -46,7 +46,7 @@ import net.minecraft.world.level.levelgen.feature.rootplacers.MangroveRootPlacem
 import net.minecraft.world.level.levelgen.feature.rootplacers.MangroveRootPlacer;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.feature.stateproviders.RandomizedIntStateProvider;
-import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedBlockStateProvider;
+import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedStateProvider;
 import net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider;
 import net.minecraft.world.level.levelgen.feature.treedecorators.AlterGroundDecorator;
 import net.minecraft.world.level.levelgen.feature.treedecorators.AttachedToLeavesDecorator;
@@ -507,7 +507,7 @@ public class TreeFeatures {
                 .decorators(
                     ImmutableList.of(
                         new AlterGroundDecorator(
-                            RuleBasedBlockStateProvider.ifTrueThenProvide(BlockPredicate.matchesTag(BlockTags.BENEATH_TREE_PODZOL_REPLACEABLE), Blocks.PODZOL)
+                            RuleBasedStateProvider.ifTrueThenProvide(BlockPredicate.matchesTag(BlockTags.BENEATH_TREE_PODZOL_REPLACEABLE), Blocks.PODZOL)
                         )
                     )
                 )
@@ -527,7 +527,7 @@ public class TreeFeatures {
                 .decorators(
                     ImmutableList.of(
                         new AlterGroundDecorator(
-                            RuleBasedBlockStateProvider.ifTrueThenProvide(BlockPredicate.matchesTag(BlockTags.BENEATH_TREE_PODZOL_REPLACEABLE), Blocks.PODZOL)
+                            RuleBasedStateProvider.ifTrueThenProvide(BlockPredicate.matchesTag(BlockTags.BENEATH_TREE_PODZOL_REPLACEABLE), Blocks.PODZOL)
                         )
                     )
                 )
@@ -569,7 +569,7 @@ public class TreeFeatures {
                     new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), ConstantInt.of(2), 50),
                     new TwoLayersFeatureSize(1, 0, 1)
                 )
-                .belowTrunkProvider(RuleBasedBlockStateProvider.always(Blocks.ROOTED_DIRT))
+                .belowTrunkProvider(BlockStateProvider.simple(Blocks.ROOTED_DIRT))
                 .build()
         );
         FeatureUtils.register(

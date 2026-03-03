@@ -203,7 +203,7 @@ public abstract class AbstractGameRulesScreen extends Screen {
 
         public GameRuleEntry(final @Nullable List<FormattedCharSequence> tooltip, final Component label) {
             super(tooltip);
-            this.label = AbstractGameRulesScreen.this.minecraft.font.split(label, 175);
+            this.label = AbstractGameRulesScreen.this.minecraft.font.split(label, 170);
         }
 
         @Override

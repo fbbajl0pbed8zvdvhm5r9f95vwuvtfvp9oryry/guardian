@@ -1,10 +1,12 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -33,7 +35,7 @@ public class BannerBlock extends AbstractBannerBlock {
 
     public BannerBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
         super(color, properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0));
+        this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 8));
     }
 
     @Override
@@ -80,6 +82,23 @@ public class BannerBlock extends AbstractBannerBlock {
     @Override
     protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ROTATION);
+    }
+
+    public enum AttachmentType implements StringRepresentable {
+        WALL("wall"),
+        GROUND("ground");
+
+        public static final Codec<BannerBlock.AttachmentType> CODEC = StringRepresentable.fromEnum(BannerBlock.AttachmentType::values);
+        private final String name;
+
+        AttachmentType(final String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
     }
 }
 

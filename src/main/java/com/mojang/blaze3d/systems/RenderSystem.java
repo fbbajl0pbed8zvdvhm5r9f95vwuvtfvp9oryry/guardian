@@ -39,7 +39,6 @@ public class RenderSystem {
     public static final int PROJECTION_MATRIX_UBO_SIZE = new Std140SizeCalculator().putMat4f().get();
     private static @Nullable Thread renderThread;
     private static @Nullable GpuDevice DEVICE;
-    private static double lastDrawTime = Double.MIN_VALUE;
     private static final RenderSystem.AutoStorageIndexBuffer sharedSequential = new RenderSystem.AutoStorageIndexBuffer(1, 1, IntConsumer::accept);
     private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad = new RenderSystem.AutoStorageIndexBuffer(4, 6, (c, i) -> {
         c.accept(i);
@@ -121,17 +120,6 @@ public class RenderSystem {
 
         dynamicUniforms.reset();
         Minecraft.getInstance().levelRenderer.endFrame();
-    }
-
-    public static void limitDisplayFPS(final int framerateLimit) {
-        double targetTime = lastDrawTime + 1.0 / framerateLimit;
-
-        double drawTime;
-        for (drawTime = GLFW.glfwGetTime(); drawTime < targetTime; drawTime = GLFW.glfwGetTime()) {
-            GLFW.glfwWaitEventsTimeout(targetTime - drawTime);
-        }
-
-        lastDrawTime = drawTime;
     }
 
     public static void setShaderFog(final GpuBufferSlice fog) {

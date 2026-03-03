@@ -72,7 +72,9 @@ public class BabyGoatModel extends GoatModel {
     @Override
     public void setupAnim(final GoatRenderState state) {
         super.setupAnim(state);
-        this.head.xRot = (float) (Math.PI / 8);
+        if (state.rammingXHeadRot == 0.0F) {
+            this.head.xRot = (float) (Math.PI / 8);
+        }
     }
 }
 

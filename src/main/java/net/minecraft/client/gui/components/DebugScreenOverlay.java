@@ -43,7 +43,7 @@ import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.components.debugchart.TpsDebugChart;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -480,13 +480,13 @@ public class DebugScreenOverlay {
         this.bandwidthLogger.reset();
     }
 
-    public void render3dCrosshair(final CameraRenderState cameraState) {
+    public void render3dCrosshair(final CameraRenderState cameraState, final int guiScale) {
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
         modelViewStack.translate(0.0F, 0.0F, -1.0F);
         modelViewStack.rotateX(cameraState.xRot * (float) (Math.PI / 180.0));
         modelViewStack.rotateY(cameraState.yRot * (float) (Math.PI / 180.0));
-        float crosshairScale = 0.01F * this.minecraft.getWindow().getGuiScale();
+        float crosshairScale = 0.01F * guiScale;
         modelViewStack.scale(-crosshairScale, crosshairScale, -crosshairScale);
         RenderPipeline renderPipelineOutline = RenderPipelines.LINES;
         RenderPipeline renderPipelineFill = RenderPipelines.LINES_DEPTH_BIAS;

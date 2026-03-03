@@ -24,6 +24,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.ClientClockManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintCache;
+import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler;
 import net.minecraft.client.particle.FireworkParticles;
@@ -63,6 +64,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.random.WeightedList;
@@ -369,6 +371,15 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
                 this.tickPassenger(entity, passenger);
             }
         }
+    }
+
+    public void update() {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("populateLightUpdates");
+        this.pollLightUpdates();
+        profiler.popPush("runLightUpdates");
+        this.getChunkSource().getLightEngine().runLightUpdates();
+        profiler.pop();
     }
 
     public void unload(final LevelChunk levelChunk) {
@@ -1057,7 +1068,9 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
 
     @Override
     public int getClientLeafTintColor(final BlockPos pos) {
-        return Minecraft.getInstance().getBlockColors().getColor(this.getBlockState(pos), this, pos, 0);
+        BlockState state = this.getBlockState(pos);
+        BlockTintSource tintSource = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
+        return tintSource != null ? tintSource.colorInWorld(state, this, pos) : -1;
     }
 
     @Override

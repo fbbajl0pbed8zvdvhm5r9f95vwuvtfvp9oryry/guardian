@@ -47,7 +47,7 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked() implements SpecialModelRenderer.Unbaked {
+    public record Unbaked() implements SpecialModelRenderer.Unbaked<PotDecorations> {
         public static final MapCodec<DecoratedPotSpecialRenderer.Unbaked> MAP_CODEC = MapCodec.unit(new DecoratedPotSpecialRenderer.Unbaked());
 
         @Override
@@ -55,8 +55,7 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
             return MAP_CODEC;
         }
 
-        @Override
-        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+        public DecoratedPotSpecialRenderer bake(final SpecialModelRenderer.BakingContext context) {
             return new DecoratedPotSpecialRenderer(new DecoratedPotRenderer(context));
         }
     }

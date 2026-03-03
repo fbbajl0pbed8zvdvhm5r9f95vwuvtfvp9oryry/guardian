@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3fc;
@@ -38,18 +38,13 @@ public interface SpecialModelRenderer<T> {
         SpriteGetter sprites();
 
         PlayerSkinRenderCache playerSkinRenderCache();
-
-        @Environment(EnvType.CLIENT)
-        record Simple(EntityModelSet entityModelSet, SpriteGetter sprites, PlayerSkinRenderCache playerSkinRenderCache)
-            implements SpecialModelRenderer.BakingContext {
-        }
     }
 
     @Environment(EnvType.CLIENT)
-    interface Unbaked {
-        @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext context);
+    interface Unbaked<T> {
+        @Nullable SpecialModelRenderer<T> bake(SpecialModelRenderer.BakingContext context);
 
-        MapCodec<? extends SpecialModelRenderer.Unbaked> type();
+        MapCodec<? extends SpecialModelRenderer.Unbaked<T>> type();
     }
 }
 

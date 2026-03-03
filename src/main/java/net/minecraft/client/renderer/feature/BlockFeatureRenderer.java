@@ -14,29 +14,28 @@ import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.OptionsRenderState;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockFeatureRenderer {
     private static final Direction[] DIRECTIONS = Direction.values();
-    private static final long MODEL_SEED = 42L;
-    private final RandomSource random = RandomSource.create();
 
     public void renderSolid(
         final SubmitNodeCollection nodeCollection,
         final MultiBufferSource.BufferSource bufferSource,
         final BlockRenderDispatcher blockRenderDispatcher,
-        final OutlineBufferSource outlineBufferSource
+        final OutlineBufferSource outlineBufferSource,
+        final OptionsRenderState optionsState
     ) {
-        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockRenderDispatcher, false);
+        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockRenderDispatcher, optionsState, false);
         this.renderBlockModelSubmits(nodeCollection, bufferSource, outlineBufferSource, false);
     }
 
@@ -44,9 +43,10 @@ public class BlockFeatureRenderer {
         final SubmitNodeCollection nodeCollection,
         final MultiBufferSource.BufferSource bufferSource,
         final BlockRenderDispatcher blockRenderDispatcher,
-        final OutlineBufferSource outlineBufferSource
+        final OutlineBufferSource outlineBufferSource,
+        final OptionsRenderState optionsState
     ) {
-        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockRenderDispatcher, true);
+        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockRenderDispatcher, optionsState, true);
         this.renderBlockModelSubmits(nodeCollection, bufferSource, outlineBufferSource, true);
     }
 
@@ -54,14 +54,15 @@ public class BlockFeatureRenderer {
         final SubmitNodeCollection nodeCollection,
         final MultiBufferSource.BufferSource bufferSource,
         final BlockRenderDispatcher blockRenderDispatcher,
+        final OptionsRenderState optionsState,
         final boolean translucent
     ) {
         PoseStack poseStack = new PoseStack();
         BlockQuadOutput output = (x, y, z, quad, instance) -> putBakedQuad(poseStack, bufferSource, x, y, z, quad, instance, quad.spriteInfo().layer());
         BlockQuadOutput solidOutput = (x, y, z, quad, instance) -> putBakedQuad(poseStack, bufferSource, x, y, z, quad, instance, ChunkSectionLayer.SOLID);
         Minecraft minecraft = Minecraft.getInstance();
-        boolean ambientOcclusion = minecraft.options.ambientOcclusion().get();
-        boolean cutoutLeaves = minecraft.options.cutoutLeaves().get();
+        boolean ambientOcclusion = optionsState.ambientOcclusion;
+        boolean cutoutLeaves = optionsState.cutoutLeaves;
         ModelBlockRenderer blockRenderer = new ModelBlockRenderer(ambientOcclusion, false, minecraft.getBlockColors());
 
         for (SubmitNodeStorage.MovingBlockSubmit submit : nodeCollection.getMovingBlockSubmits()) {
@@ -122,9 +123,8 @@ public class BlockFeatureRenderer {
                 QuadInstance quadInstance = new QuadInstance();
                 quadInstance.setLightCoords(submit.lightCoords());
                 quadInstance.setOverlayCoords(submit.overlayCoords());
-                this.random.setSeed(42L);
 
-                for (BlockModelPart part : submit.model().collectParts(this.random)) {
+                for (BlockStateModelPart part : submit.modelParts()) {
                     putPartQuads(part, submit.pose(), quadInstance, submit.tintLayers(), buffer, outlineBuffer);
                 }
             }
@@ -132,7 +132,7 @@ public class BlockFeatureRenderer {
     }
 
     private static void putPartQuads(
-        final BlockModelPart part,
+        final BlockStateModelPart part,
         final PoseStack.Pose pose,
         final QuadInstance quadInstance,
         final int[] tintLayers,

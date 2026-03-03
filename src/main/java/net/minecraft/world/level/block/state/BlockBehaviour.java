@@ -303,7 +303,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         return Shapes.empty();
     }
 
-    protected int getLightBlock(final BlockState state) {
+    protected int getLightDampening(final BlockState state) {
         if (state.isSolidRender()) {
             return 15;
         } else {
@@ -459,7 +459,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private VoxelShape occlusionShape;
         private VoxelShape[] occlusionShapesByFace;
         private boolean propagatesSkylightDown;
-        private int lightBlock;
+        private int lightDampening;
 
         protected BlockStateBase(
             final Block owner, final Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, final MapCodec<BlockState> propertiesCodec
@@ -532,7 +532,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             }
 
             this.propagatesSkylightDown = this.owner.propagatesSkylightDown(this.asState());
-            this.lightBlock = this.owner.getLightBlock(this.asState());
+            this.lightDampening = this.owner.getLightDampening(this.asState());
         }
 
         public Block getBlock() {
@@ -563,8 +563,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.propagatesSkylightDown;
         }
 
-        public int getLightBlock() {
-            return this.lightBlock;
+        public int getLightDampening() {
+            return this.lightDampening;
         }
 
         public VoxelShape getFaceOcclusionShape(final Direction direction) {

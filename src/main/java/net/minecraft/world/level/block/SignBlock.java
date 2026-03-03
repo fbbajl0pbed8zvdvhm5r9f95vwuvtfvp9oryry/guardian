@@ -173,14 +173,7 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     public static WoodType getWoodType(final Block block) {
-        WoodType type;
-        if (block instanceof SignBlock) {
-            type = ((SignBlock)block).type();
-        } else {
-            type = WoodType.OAK;
-        }
-
-        return type;
+        return block instanceof SignBlock signBlock ? signBlock.type() : WoodType.OAK;
     }
 
     public void openTextEdit(final Player player, final SignBlockEntity sign, final boolean isFrontText) {

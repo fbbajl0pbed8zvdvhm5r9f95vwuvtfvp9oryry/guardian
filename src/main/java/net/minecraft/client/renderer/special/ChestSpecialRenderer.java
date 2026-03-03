@@ -7,15 +7,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.chest.ChestModel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.SpriteGetter;
-import net.minecraft.client.resources.model.SpriteId;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
@@ -72,17 +74,22 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(Identifier texture, float openness) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(Identifier texture, float openness, ChestType chestType) implements NoDataSpecialModelRenderer.Unbaked {
         public static final MapCodec<ChestSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
             i -> i.group(
                     Identifier.CODEC.fieldOf("texture").forGetter(ChestSpecialRenderer.Unbaked::texture),
-                    Codec.FLOAT.optionalFieldOf("openness", 0.0F).forGetter(ChestSpecialRenderer.Unbaked::openness)
+                    Codec.FLOAT.optionalFieldOf("openness", 0.0F).forGetter(ChestSpecialRenderer.Unbaked::openness),
+                    ChestType.CODEC.optionalFieldOf("chest_type", ChestType.SINGLE).forGetter(ChestSpecialRenderer.Unbaked::chestType)
                 )
                 .apply(i, ChestSpecialRenderer.Unbaked::new)
         );
 
+        public Unbaked(final Identifier texture, final ChestType chestType) {
+            this(texture, 0.0F, chestType);
+        }
+
         public Unbaked(final Identifier texture) {
-            this(texture, 0.0F);
+            this(texture, 0.0F, ChestType.SINGLE);
         }
 
         @Override
@@ -90,11 +97,18 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
             return MAP_CODEC;
         }
 
-        @Override
-        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
-            ChestModel model = new ChestModel(context.entityModelSet().bakeLayer(ModelLayers.CHEST));
+        public ChestSpecialRenderer bake(final SpecialModelRenderer.BakingContext context) {
+            ChestModel model = new ChestModel(context.entityModelSet().bakeLayer(getModel(this.chestType)));
             SpriteId fullTexture = Sheets.CHEST_MAPPER.apply(this.texture);
             return new ChestSpecialRenderer(context.sprites(), model, fullTexture, this.openness);
+        }
+
+        private static ModelLayerLocation getModel(final ChestType type) {
+            return switch (type) {
+                case SINGLE -> ModelLayers.CHEST;
+                case RIGHT -> ModelLayers.DOUBLE_CHEST_RIGHT;
+                case LEFT -> ModelLayers.DOUBLE_CHEST_LEFT;
+            };
         }
     }
 }

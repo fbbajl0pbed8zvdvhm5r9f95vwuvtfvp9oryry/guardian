@@ -211,7 +211,7 @@ public abstract class Display extends Entity {
 
     @Override
     protected void readAdditionalSaveData(final ValueInput input) {
-        this.setTransformation(input.read("transformation", Transformation.EXTENDED_CODEC).orElse(Transformation.identity()));
+        this.setTransformation(input.read("transformation", Transformation.EXTENDED_CODEC).orElse(Transformation.IDENTITY));
         this.setTransformationInterpolationDuration(input.getIntOr("interpolation_duration", 0));
         this.setTransformationInterpolationDelay(input.getIntOr("start_interpolation", 0));
         int teleportDuration = input.getIntOr("teleport_duration", 0);
@@ -227,10 +227,10 @@ public abstract class Display extends Entity {
     }
 
     private void setTransformation(final Transformation transformation) {
-        this.entityData.set(DATA_TRANSLATION_ID, transformation.getTranslation());
-        this.entityData.set(DATA_LEFT_ROTATION_ID, transformation.getLeftRotation());
-        this.entityData.set(DATA_SCALE_ID, transformation.getScale());
-        this.entityData.set(DATA_RIGHT_ROTATION_ID, transformation.getRightRotation());
+        this.entityData.set(DATA_TRANSLATION_ID, transformation.translation());
+        this.entityData.set(DATA_LEFT_ROTATION_ID, transformation.leftRotation());
+        this.entityData.set(DATA_SCALE_ID, transformation.scale());
+        this.entityData.set(DATA_RIGHT_ROTATION_ID, transformation.rightRotation());
     }
 
     @Override

@@ -188,11 +188,11 @@ public interface SlotDisplay {
 
         @Override
         public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
-            BinaryOperator<ItemStack> tranformation = (target, dye) -> {
+            BinaryOperator<ItemStack> transformation = (target, dye) -> {
                 DyeColor dyeValue = dye.getOrDefault(DataComponents.DYE, DyeColor.WHITE);
                 return DyedItemColor.applyDyes(target.copy(), List.of(dyeValue));
             };
-            return SlotDisplay.applyDemoTransformation(context, factory, this.target, this.dye, tranformation);
+            return SlotDisplay.applyDemoTransformation(context, factory, this.target, this.dye, transformation);
         }
     }
 
@@ -342,8 +342,8 @@ public interface SlotDisplay {
         @Override
         public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
             RandomSource randomSource = RandomSource.createThreadLocalInstance(System.identityHashCode(this));
-            BinaryOperator<ItemStack> tranformation = (base, material) -> SmithingTrimRecipe.applyTrim(base, material, this.pattern);
-            return SlotDisplay.applyDemoTransformation(context, factory, this.base, this.material, randomSource, tranformation);
+            BinaryOperator<ItemStack> transformation = (base, material) -> SmithingTrimRecipe.applyTrim(base, material, this.pattern);
+            return SlotDisplay.applyDemoTransformation(context, factory, this.base, this.material, randomSource, transformation);
         }
     }
 

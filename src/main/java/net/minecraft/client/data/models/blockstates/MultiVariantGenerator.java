@@ -10,9 +10,9 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.data.models.MultiVariant;
-import net.minecraft.client.renderer.block.model.BlockModelDefinition;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.VariantMutator;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelDispatcher;
+import net.minecraft.client.renderer.block.dispatch.VariantMutator;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -56,14 +56,14 @@ public class MultiVariantGenerator implements BlockModelDefinitionGenerator {
     }
 
     @Override
-    public BlockModelDefinition create() {
+    public BlockStateModelDispatcher create() {
         Map<String, BlockStateModel.Unbaked> variants = new HashMap<>();
 
         for (MultiVariantGenerator.Entry entry : this.entries) {
             variants.put(entry.properties.getKey(), entry.variant.toUnbaked());
         }
 
-        return new BlockModelDefinition(Optional.of(new BlockModelDefinition.SimpleModelSelectors(variants)), Optional.empty());
+        return new BlockStateModelDispatcher(Optional.of(new BlockStateModelDispatcher.SimpleModelSelectors(variants)), Optional.empty());
     }
 
     @Override

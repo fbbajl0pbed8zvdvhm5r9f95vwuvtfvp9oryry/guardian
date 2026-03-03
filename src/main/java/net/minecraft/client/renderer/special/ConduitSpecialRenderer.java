@@ -10,7 +10,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3fc;
 
@@ -34,8 +34,6 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
         final boolean hasFoil,
         final int outlineColor
     ) {
-        poseStack.pushPose();
-        poseStack.translate(0.5F, 0.5F, 0.5F);
         submitNodeCollector.submitModelPart(
             this.model,
             poseStack,
@@ -49,18 +47,16 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
             null,
             outlineColor
         );
-        poseStack.popPose();
     }
 
     @Override
     public void getExtents(final Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
-        poseStack.translate(0.5F, 0.5F, 0.5F);
         this.model.getExtentsForGui(poseStack, output);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked() implements SpecialModelRenderer.Unbaked {
+    public record Unbaked() implements NoDataSpecialModelRenderer.Unbaked {
         public static final MapCodec<ConduitSpecialRenderer.Unbaked> MAP_CODEC = MapCodec.unit(new ConduitSpecialRenderer.Unbaked());
 
         @Override
@@ -68,8 +64,7 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
             return MAP_CODEC;
         }
 
-        @Override
-        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+        public ConduitSpecialRenderer bake(final SpecialModelRenderer.BakingContext context) {
             return new ConduitSpecialRenderer(context.sprites(), context.entityModelSet().bakeLayer(ModelLayers.CONDUIT_SHELL));
         }
     }

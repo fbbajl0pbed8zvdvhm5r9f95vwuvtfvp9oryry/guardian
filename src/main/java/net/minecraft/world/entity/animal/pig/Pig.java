@@ -146,6 +146,11 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Override
+    protected void playEatingSound() {
+        this.makeSound(this.getSoundSet().eatSound().value());
+    }
+
+    @Override
     protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(this.getSoundSet().stepSound().value(), 0.15F, 1.0F);
     }

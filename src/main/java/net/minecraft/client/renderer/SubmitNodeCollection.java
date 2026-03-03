@@ -9,8 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -18,8 +17,9 @@ import net.minecraft.client.renderer.feature.ModelPartFeatureRenderer;
 import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -159,7 +159,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     public void submitBlockModel(
         final PoseStack poseStack,
         final RenderType renderType,
-        final BlockStateModel model,
+        final List<BlockStateModelPart> modelParts,
         final int[] tintLayers,
         final int lightCoords,
         final int overlayCoords,
@@ -167,7 +167,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     ) {
         this.wasUsed = true;
         this.blockModelSubmits
-            .add(new SubmitNodeStorage.BlockModelSubmit(poseStack.last().copy(), renderType, model, tintLayers, lightCoords, overlayCoords, outlineColor));
+            .add(new SubmitNodeStorage.BlockModelSubmit(poseStack.last().copy(), renderType, modelParts, tintLayers, lightCoords, overlayCoords, outlineColor));
     }
 
     @Override

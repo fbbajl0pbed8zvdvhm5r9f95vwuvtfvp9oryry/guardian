@@ -184,7 +184,7 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.LIBRARIAN_4_EMERALD_CLOCK,
                 VillagerTrades.LIBRARIAN_4_EMERALD_COMPASS
             );
-        this.tag(VillagerTradeTags.LIBRARIAN_LEVEL_5).add(VillagerTrades.LIBRARIAN_5_EMERALD_NAME_TAG);
+        this.tag(VillagerTradeTags.LIBRARIAN_LEVEL_5).add(VillagerTrades.LIBRARIAN_5_EMERALD_YELLOW_CANDLE, VillagerTrades.LIBRARIAN_5_EMERALD_RED_CANDLE);
         this.tag(VillagerTradeTags.CARTOGRAPHER_LEVEL_1).add(VillagerTrades.CARTOGRAPHER_1_PAPER_EMERALD, VillagerTrades.CARTOGRAPHER_1_EMERALD_MAP);
         this.tag(VillagerTradeTags.CARTOGRAPHER_LEVEL_2)
             .add(
@@ -475,7 +475,8 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_WILDFLOWERS,
                 VillagerTrades.WANDERING_TRADER_EMERALD_DRY_TALL_GRASS,
                 VillagerTrades.WANDERING_TRADER_EMERALD_FIREFLY_BUSH,
-                VillagerTrades.WANDERING_TRADER_EMERALD_GOLDEN_DANDELION
+                VillagerTrades.WANDERING_TRADER_EMERALD_GOLDEN_DANDELION,
+                VillagerTrades.WANDERING_TRADER_EMERALD_NAME_TAG
             );
     }
 }

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.components.debug;
 
+import com.mojang.serialization.Codec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringRepresentable;
@@ -10,7 +11,7 @@ public enum DebugScreenEntryStatus implements StringRepresentable {
     IN_OVERLAY("inOverlay"),
     NEVER("never");
 
-    public static final StringRepresentable.EnumCodec<DebugScreenEntryStatus> CODEC = StringRepresentable.fromEnum(DebugScreenEntryStatus::values);
+    public static final Codec<DebugScreenEntryStatus> CODEC = StringRepresentable.fromEnum(DebugScreenEntryStatus::values);
     private final String name;
 
     DebugScreenEntryStatus(final String name) {
