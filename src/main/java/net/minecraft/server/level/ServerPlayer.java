@@ -49,6 +49,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.network.chat.RemoteChatSession;
+import net.minecraft.network.chat.ResolutionContext;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
@@ -1402,7 +1403,7 @@ public class ServerPlayer extends Player {
     @Override
     public void openItemGui(final ItemStack itemStack, final InteractionHand hand) {
         if (itemStack.has(DataComponents.WRITTEN_BOOK_CONTENT)) {
-            if (WrittenBookContent.resolveForItem(itemStack, this.createCommandSourceStack(), this)) {
+            if (WrittenBookContent.resolveForItem(itemStack, ResolutionContext.create(this.createCommandSourceStack()), this.registryAccess())) {
                 this.containerMenu.broadcastChanges();
             }
 

@@ -50,7 +50,7 @@ public class SetEntityLookTargetSometimes {
         private int ticksUntilNextStart;
 
         public Ticker(final UniformInt interval) {
-            if (interval.getMinValue() <= 1) {
+            if (interval.minInclusive() <= 1) {
                 throw new IllegalArgumentException();
             }
 

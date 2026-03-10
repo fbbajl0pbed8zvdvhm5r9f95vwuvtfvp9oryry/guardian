@@ -6,17 +6,16 @@ import com.mojang.math.Transformation;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.chest.ChestModel;
+import net.minecraft.client.renderer.MultiblockChestResources;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Direction;
@@ -39,19 +38,18 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements BlockEntityRenderer<T, ChestRenderState> {
+    public static final MultiblockChestResources<ModelLayerLocation> LAYERS = new MultiblockChestResources<>(
+        ModelLayers.CHEST, ModelLayers.DOUBLE_CHEST_LEFT, ModelLayers.DOUBLE_CHEST_RIGHT
+    );
     private static final Map<Direction, Transformation> TRANSFORMATIONS = Util.makeEnumMap(Direction.class, ChestRenderer::createModelTransformation);
     private final SpriteGetter sprites;
-    private final ChestModel singleModel;
-    private final ChestModel doubleLeftModel;
-    private final ChestModel doubleRightModel;
+    private final MultiblockChestResources<ChestModel> models;
     private final boolean xmasTextures;
 
     public ChestRenderer(final BlockEntityRendererProvider.Context context) {
         this.sprites = context.sprites();
         this.xmasTextures = xmasTextures();
-        this.singleModel = new ChestModel(context.bakeLayer(ModelLayers.CHEST));
-        this.doubleLeftModel = new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_LEFT));
-        this.doubleRightModel = new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_RIGHT));
+        this.models = LAYERS.map(layer -> new ChestModel(context.bakeLayer(layer)));
     }
 
     public static boolean xmasTextures() {
@@ -95,15 +93,10 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
         open = 1.0F - open;
         open = 1.0F - open * open * open;
         SpriteId spriteId = Sheets.chooseSprite(state.material, state.type);
-        RenderType renderType = spriteId.renderType(RenderTypes::entityCutoutCull);
-        TextureAtlasSprite sprite = this.sprites.get(spriteId);
-
-        ChestModel model = switch (state.type) {
-            case SINGLE -> this.singleModel;
-            case LEFT -> this.doubleLeftModel;
-            case RIGHT -> this.doubleRightModel;
-        };
-        submitNodeCollector.submitModel(model, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress);
+        ChestModel model = this.models.select(state.type);
+        submitNodeCollector.submitModel(
+            model, open, poseStack, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, spriteId, this.sprites, 0, state.breakProgress
+        );
         poseStack.popPose();
     }
 

@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.InstrumentTags;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -2277,6 +2278,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
     }
 
     public LootTable.Builder pillagerOutpostLootTable() {
+        HolderLookup.RegistryLookup<Instrument> instruments = this.registries.lookupOrThrow(Registries.INSTRUMENT);
         return LootTable.lootTable()
             .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 1.0F)).add(LootItem.lootTableItem(Items.CROSSBOW)))
             .withPool(
@@ -2305,7 +2307,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                 LootPool.lootPool()
                     .setRolls(UniformGenerator.between(0.0F, 1.0F))
                     .add(LootItem.lootTableItem(Items.GOAT_HORN))
-                    .apply(SetInstrumentFunction.setInstrumentOptions(InstrumentTags.REGULAR_GOAT_HORNS))
+                    .apply(SetInstrumentFunction.setInstrumentOptions(instruments.getOrThrow(InstrumentTags.REGULAR_GOAT_HORNS)))
             )
             .withPool(
                 LootPool.lootPool()

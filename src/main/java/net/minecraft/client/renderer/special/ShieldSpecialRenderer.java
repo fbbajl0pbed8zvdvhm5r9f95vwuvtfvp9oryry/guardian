@@ -19,7 +19,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import org.joml.Vector3f;
@@ -43,7 +42,6 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
 
     public void submit(
         final @Nullable DataComponentMap components,
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
@@ -57,18 +55,7 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         DyeColor baseColor = components != null ? components.get(DataComponents.BASE_COLOR) : null;
         boolean hasPatterns = !patterns.layers().isEmpty() || baseColor != null;
         SpriteId base = hasPatterns ? Sheets.SHIELD_BASE : Sheets.SHIELD_BASE_NO_PATTERN;
-        submitNodeCollector.submitModel(
-            this.model,
-            Unit.INSTANCE,
-            poseStack,
-            this.model.renderType(base.atlasLocation()),
-            lightCoords,
-            overlayCoords,
-            -1,
-            this.sprites.get(base),
-            outlineColor,
-            null
-        );
+        submitNodeCollector.submitModel(this.model, Unit.INSTANCE, poseStack, lightCoords, overlayCoords, -1, base, this.sprites, outlineColor, null);
         if (hasPatterns) {
             BannerRenderer.submitPatterns(
                 this.sprites,

@@ -22,6 +22,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.client.resources.model.sprite.TextureSlots;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
@@ -36,30 +37,19 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class CuboidItemModelWrapper implements ItemModel {
     private final List<ItemTintSource> tints;
-    private final List<BakedQuad> quads;
+    private final QuadCollection quads;
     private final Supplier<Vector3fc[]> extents;
     private final ModelRenderProperties properties;
     private final Matrix4fc transformation;
-    private final boolean animated;
 
     private CuboidItemModelWrapper(
-        final List<ItemTintSource> tints, final List<BakedQuad> quads, final ModelRenderProperties properties, final Matrix4fc transformation
+        final List<ItemTintSource> tints, final QuadCollection quads, final ModelRenderProperties properties, final Matrix4fc transformation
     ) {
         this.tints = tints;
         this.quads = quads;
         this.properties = properties;
         this.transformation = transformation;
-        this.extents = Suppliers.memoize(() -> computeExtents(this.quads));
-        boolean animated = false;
-
-        for (BakedQuad quad : quads) {
-            if (quad.spriteInfo().sprite().contents().isAnimated()) {
-                animated = true;
-                break;
-            }
-        }
-
-        this.animated = animated;
+        this.extents = Suppliers.memoize(() -> computeExtents(quads.getAll()));
     }
 
     public static Vector3fc[] computeExtents(final List<BakedQuad> quads) {
@@ -108,8 +98,8 @@ public class CuboidItemModelWrapper implements ItemModel {
         layer.setExtents(this.extents);
         layer.setLocalTransform(this.transformation);
         this.properties.applyToLayer(layer, displayContext);
-        layer.prepareQuadList().addAll(this.quads);
-        if (this.animated) {
+        layer.prepareQuadList().addAll(this.quads.getAll());
+        if (this.quads.hasMaterialFlag(2)) {
             output.setAnimated();
         }
     }
@@ -117,11 +107,11 @@ public class CuboidItemModelWrapper implements ItemModel {
     private static void validateAtlasUsage(final List<BakedQuad> quads) {
         Iterator<BakedQuad> quadIterator = quads.iterator();
         if (quadIterator.hasNext()) {
-            Identifier expectedAtlas = quadIterator.next().spriteInfo().sprite().atlasLocation();
+            Identifier expectedAtlas = quadIterator.next().materialInfo().sprite().atlasLocation();
 
             while (quadIterator.hasNext()) {
                 BakedQuad quad = quadIterator.next();
-                Identifier quadAtlas = quad.spriteInfo().sprite().atlasLocation();
+                Identifier quadAtlas = quad.materialInfo().sprite().atlasLocation();
                 if (!quadAtlas.equals(expectedAtlas)) {
                     throw new IllegalStateException("Multiple atlases used in model, expected " + expectedAtlas + ", but also got " + quadAtlas);
                 }
@@ -158,9 +148,9 @@ public class CuboidItemModelWrapper implements ItemModel {
             ModelBaker baker = context.blockModelBaker();
             ResolvedModel resolvedModel = baker.getModel(this.model);
             TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
-            List<BakedQuad> quads = resolvedModel.bakeTopGeometry(textureSlots, baker, BlockModelRotation.IDENTITY).getAll();
+            QuadCollection quads = resolvedModel.bakeTopGeometry(textureSlots, baker, BlockModelRotation.IDENTITY);
             ModelRenderProperties properties = ModelRenderProperties.fromResolvedModel(baker, resolvedModel, textureSlots);
-            CuboidItemModelWrapper.validateAtlasUsage(quads);
+            CuboidItemModelWrapper.validateAtlasUsage(quads.getAll());
             Matrix4fc modelTransform = Transformation.compose(transformation, this.transformation);
             return new CuboidItemModelWrapper(this.tints, quads, properties, modelTransform);
         }

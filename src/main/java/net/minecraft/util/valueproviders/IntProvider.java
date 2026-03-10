@@ -1,46 +1,15 @@
 package net.minecraft.util.valueproviders;
 
-import com.mojang.datafixers.util.Either;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.util.RandomSource;
 
-public abstract class IntProvider {
-    private static final Codec<Either<Integer, IntProvider>> CONSTANT_OR_DISPATCH_CODEC = Codec.either(
-        Codec.INT, BuiltInRegistries.INT_PROVIDER_TYPE.byNameCodec().dispatch(IntProvider::getType, IntProviderType::codec)
-    );
-    public static final Codec<IntProvider> CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap(
-        either -> either.map(ConstantInt::of, f -> (IntProvider)f),
-        f -> f.getType() == IntProviderType.CONSTANT ? Either.left(((ConstantInt)f).getValue()) : Either.right(f)
-    );
-    public static final Codec<IntProvider> NON_NEGATIVE_CODEC = codec(0, Integer.MAX_VALUE);
-    public static final Codec<IntProvider> POSITIVE_CODEC = codec(1, Integer.MAX_VALUE);
+public interface IntProvider {
+    int sample(RandomSource random);
 
-    public static Codec<IntProvider> codec(final int minValue, final int maxValue) {
-        return validateCodec(minValue, maxValue, CODEC);
-    }
+    int minInclusive();
 
-    public static <T extends IntProvider> Codec<T> validateCodec(final int minValue, final int maxValue, final Codec<T> codec) {
-        return codec.validate(value -> validate(minValue, maxValue, value));
-    }
+    int maxInclusive();
 
-    private static <T extends IntProvider> DataResult<T> validate(final int minValue, final int maxValue, final T value) {
-        if (value.getMinValue() < minValue) {
-            return DataResult.error(() -> "Value provider too low: " + minValue + " [" + value.getMinValue() + "-" + value.getMaxValue() + "]");
-        } else {
-            return value.getMaxValue() > maxValue
-                ? DataResult.error(() -> "Value provider too high: " + maxValue + " [" + value.getMinValue() + "-" + value.getMaxValue() + "]")
-                : DataResult.success(value);
-        }
-    }
-
-    public abstract int sample(final RandomSource random);
-
-    public abstract int getMinValue();
-
-    public abstract int getMaxValue();
-
-    public abstract IntProviderType<?> getType();
+    MapCodec<? extends IntProvider> codec();
 }
 

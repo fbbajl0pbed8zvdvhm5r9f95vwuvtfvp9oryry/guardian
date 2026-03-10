@@ -8,6 +8,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -19,7 +20,7 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
         i -> i.group(
                 BlockStateProvider.CODEC.fieldOf("source").forGetter(c -> c.source),
                 Codec.STRING.fieldOf("property").forGetter(c -> c.propertyName),
-                IntProvider.CODEC.fieldOf("values").forGetter(c -> c.values)
+                IntProviders.CODEC.fieldOf("values").forGetter(c -> c.values)
             )
             .apply(i, RandomizedIntStateProvider::new)
     );
@@ -35,7 +36,7 @@ public class RandomizedIntStateProvider extends BlockStateProvider {
         this.values = values;
         Collection<Integer> possibleValues = property.getPossibleValues();
 
-        for (int i = values.getMinValue(); i <= values.getMaxValue(); i++) {
+        for (int i = values.minInclusive(); i <= values.maxInclusive(); i++) {
             if (!possibleValues.contains(i)) {
                 throw new IllegalArgumentException("Property value out of range: " + property.getName() + ": " + i);
             }

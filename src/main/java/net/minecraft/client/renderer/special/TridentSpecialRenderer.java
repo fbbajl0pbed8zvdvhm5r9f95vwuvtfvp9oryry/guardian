@@ -9,7 +9,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.projectile.TridentModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -24,7 +23,6 @@ public class TridentSpecialRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,

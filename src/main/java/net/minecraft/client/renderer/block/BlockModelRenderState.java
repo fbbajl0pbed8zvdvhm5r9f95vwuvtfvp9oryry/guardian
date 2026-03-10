@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 
@@ -117,7 +116,7 @@ public class BlockModelRenderState {
         final int overlayCoords,
         final int outlineColor
     ) {
-        renderer.submit(null, ItemDisplayContext.NONE, poseStack, submitNodeCollector, lightCoords, overlayCoords, false, outlineColor);
+        renderer.submit(null, poseStack, submitNodeCollector, lightCoords, overlayCoords, false, outlineColor);
     }
 
     public void submitOnlyOutline(

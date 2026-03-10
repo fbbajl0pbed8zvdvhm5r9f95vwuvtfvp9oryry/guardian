@@ -1,17 +1,16 @@
 package net.minecraft.client.renderer.rendertype;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuSampler;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.blockentity.AbstractEndPortalRenderer;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -28,36 +27,10 @@ public class RenderTypes {
                 .createRenderSetup()
         )
     );
-    public static final Supplier<GpuSampler> MOVING_BLOCK_SAMPLER = () -> RenderSystem.getSamplerCache()
-        .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true);
-    private static final RenderType SOLID_MOVING_BLOCK = RenderType.create(
-        "solid_moving_block",
-        RenderSetup.builder(RenderPipelines.SOLID_BLOCK)
-            .useLightmap()
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS, MOVING_BLOCK_SAMPLER)
-            .affectsCrumbling()
-            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-            .createRenderSetup()
-    );
-    private static final RenderType CUTOUT_MOVING_BLOCK = RenderType.create(
-        "cutout_moving_block",
-        RenderSetup.builder(RenderPipelines.CUTOUT_BLOCK)
-            .useLightmap()
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS, MOVING_BLOCK_SAMPLER)
-            .affectsCrumbling()
-            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-            .createRenderSetup()
-    );
+    private static final RenderType SOLID_MOVING_BLOCK = RenderType.create("solid_moving_block", createMovingBlockSetup(RenderPipelines.SOLID_BLOCK, false));
+    private static final RenderType CUTOUT_MOVING_BLOCK = RenderType.create("cutout_moving_block", createMovingBlockSetup(RenderPipelines.CUTOUT_BLOCK, false));
     private static final RenderType TRANSLUCENT_MOVING_BLOCK = RenderType.create(
-        "translucent_moving_block",
-        RenderSetup.builder(RenderPipelines.TRANSLUCENT_MOVING_BLOCK)
-            .useLightmap()
-            .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS, MOVING_BLOCK_SAMPLER)
-            .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
-            .sortOnUpload()
-            .bufferSize(786432)
-            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-            .createRenderSetup()
+        "translucent_moving_block", createMovingBlockSetup(RenderPipelines.TRANSLUCENT_BLOCK, true)
     );
     private static final Function<Identifier, RenderType> ARMOR_CUTOUT_NO_CULL = Util.memoize(
         texture -> {
@@ -243,6 +216,16 @@ public class RenderTypes {
             return RenderType.create("beacon_beam", state);
         }
     );
+    private static final Function<Identifier, RenderType> BANNER_PATTERN = Util.memoize(
+        texture -> {
+            RenderSetup state = RenderSetup.builder(RenderPipelines.BANNER_PATTERN)
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .sortOnUpload()
+                .createRenderSetup();
+            return RenderType.create("banner_pattern", state);
+        }
+    );
     private static final Function<Identifier, RenderType> ENTITY_SHADOW = Util.memoize(
         texture -> {
             RenderSetup state = RenderSetup.builder(RenderPipelines.ENTITY_SHADOW)
@@ -262,7 +245,7 @@ public class RenderTypes {
     private static final RenderType ARMOR_ENTITY_GLINT = RenderType.create(
         "armor_entity_glint",
         RenderSetup.builder(RenderPipelines.GLINT)
-            .withTexture("Sampler0", ItemRenderer.ENCHANTED_GLINT_ARMOR)
+            .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR)
             .setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
             .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
             .createRenderSetup()
@@ -270,7 +253,7 @@ public class RenderTypes {
     private static final RenderType GLINT_TRANSLUCENT = RenderType.create(
         "glint_translucent",
         RenderSetup.builder(RenderPipelines.GLINT)
-            .withTexture("Sampler0", ItemRenderer.ENCHANTED_GLINT_ITEM)
+            .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
             .setTextureTransform(TextureTransform.GLINT_TEXTURING)
             .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
             .createRenderSetup()
@@ -278,14 +261,14 @@ public class RenderTypes {
     private static final RenderType GLINT = RenderType.create(
         "glint",
         RenderSetup.builder(RenderPipelines.GLINT)
-            .withTexture("Sampler0", ItemRenderer.ENCHANTED_GLINT_ITEM)
+            .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
             .setTextureTransform(TextureTransform.GLINT_TEXTURING)
             .createRenderSetup()
     );
     private static final RenderType ENTITY_GLINT = RenderType.create(
         "entity_glint",
         RenderSetup.builder(RenderPipelines.GLINT)
-            .withTexture("Sampler0", ItemRenderer.ENCHANTED_GLINT_ITEM)
+            .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ITEM)
             .setTextureTransform(TextureTransform.ENTITY_GLINT_TEXTURING)
             .createRenderSetup()
     );
@@ -398,6 +381,25 @@ public class RenderTypes {
         )
     );
 
+    private static RenderSetup createMovingBlockSetup(final RenderPipeline pipeline, final boolean translucent) {
+        RenderSetup.RenderSetupBuilder setup = RenderSetup.builder(pipeline)
+            .useLightmap()
+            .withTexture(
+                "Sampler0",
+                TextureAtlas.LOCATION_BLOCKS,
+                () -> RenderSystem.getSamplerCache()
+                    .getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true)
+            )
+            .affectsCrumbling()
+            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE);
+        if (translucent) {
+            setup.sortOnUpload();
+            setup.setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET);
+        }
+
+        return setup.createRenderSetup();
+    }
+
     public static RenderType solidMovingBlock() {
         return SOLID_MOVING_BLOCK;
     }
@@ -496,6 +498,10 @@ public class RenderTypes {
 
     public static RenderType beaconBeam(final Identifier texture, final boolean translucent) {
         return BEACON_BEAM.apply(texture, translucent);
+    }
+
+    public static RenderType bannerPattern(final Identifier texture) {
+        return BANNER_PATTERN.apply(texture);
     }
 
     public static RenderType entityShadow(final Identifier texture) {

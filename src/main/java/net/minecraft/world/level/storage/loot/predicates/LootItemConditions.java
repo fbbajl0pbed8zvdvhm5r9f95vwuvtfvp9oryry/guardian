@@ -23,7 +23,8 @@ public class LootItemConditions {
         Registry.register(registry, "reference", ConditionReference.MAP_CODEC);
         Registry.register(registry, "time_check", TimeCheck.MAP_CODEC);
         Registry.register(registry, "value_check", ValueCheckCondition.MAP_CODEC);
-        return Registry.register(registry, "enchantment_active_check", EnchantmentActiveCheck.MAP_CODEC);
+        Registry.register(registry, "enchantment_active_check", EnchantmentActiveCheck.MAP_CODEC);
+        return Registry.register(registry, "environment_attribute_check", EnvironmentAttributeCheck.MAP_CODEC);
     }
 }
 

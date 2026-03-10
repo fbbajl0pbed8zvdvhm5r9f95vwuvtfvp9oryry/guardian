@@ -140,13 +140,11 @@ import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.client.renderer.block.BlockModelResolver;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
@@ -291,7 +289,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final BlockModelResolver blockModelResolver;
     private final ItemModelResolver itemModelResolver;
-    private final ItemRenderer itemRenderer;
     private final MapRenderer mapRenderer;
     public final ParticleEngine particleEngine;
     private final ParticleResources particleResources;
@@ -334,7 +331,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final SkinManager skinManager;
     private final AtlasManager atlasManager;
     private final ModelManager modelManager;
-    private final BlockRenderDispatcher blockRenderer;
     private final MapTextureManager mapTextureManager;
     private final WaypointStyleManager waypointStyles;
     private final ToastManager toastManager;
@@ -572,7 +568,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(equipmentAssets);
         this.blockModelResolver = new BlockModelResolver(this.modelManager);
         this.itemModelResolver = new ItemModelResolver(this.modelManager);
-        this.itemRenderer = new ItemRenderer();
         this.mapTextureManager = new MapTextureManager(this.textureManager);
         this.mapRenderer = new MapRenderer(this.atlasManager, this.mapTextureManager);
 
@@ -589,8 +584,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.playerSocialManager = new PlayerSocialManager(this, this.userApiService);
-        this.blockRenderer = new BlockRenderDispatcher(this.modelManager, this.atlasManager, this.blockColors);
-        this.resourceManager.registerReloadListener(this.blockRenderer);
         this.entityRenderDispatcher = new EntityRenderDispatcher(
             this,
             this.textureManager,
@@ -608,10 +601,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.blockEntityRenderDispatcher = new BlockEntityRenderDispatcher(
             this.font,
             this.modelManager.entityModels(),
-            this.blockRenderer,
             this.blockModelResolver,
             this.itemModelResolver,
-            this.itemRenderer,
             this.entityRenderDispatcher,
             this.atlasManager,
             this.playerSkinRenderCache
@@ -623,7 +614,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.particleResources.onReload(this.particleEngine::clearParticles);
         this.waypointStyles = new WaypointStyleManager();
         this.resourceManager.registerReloadListener(this.waypointStyles);
-        this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getItemInHandRenderer(), this.renderBuffers, this.blockRenderer);
+        this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getItemInHandRenderer(), this.renderBuffers, this.modelManager);
         this.levelRenderer = new LevelRenderer(
             this,
             this.entityRenderDispatcher,
@@ -1946,6 +1937,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.options.smoothCamera = !this.options.smoothCamera;
         }
 
+        while (this.options.keyToggleGui.consumeClick()) {
+            this.options.hideGui = !this.options.hideGui;
+        }
+
+        while (this.options.keyToggleSpectatorShaderEffects.consumeClick()) {
+            this.gameRenderer.togglePostEffect();
+        }
+
         for (int i = 0; i < 9; i++) {
             boolean savePressed = this.options.keySaveHotbarActivator.isDown();
             boolean loadPressed = this.options.keyLoadHotbarActivator.isDown();
@@ -2659,20 +2658,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return true;
     }
 
-    public BlockRenderDispatcher getBlockRenderer() {
-        return this.blockRenderer;
-    }
-
     public EntityRenderDispatcher getEntityRenderDispatcher() {
         return this.entityRenderDispatcher;
     }
 
     public BlockEntityRenderDispatcher getBlockEntityRenderDispatcher() {
         return this.blockEntityRenderDispatcher;
-    }
-
-    public ItemRenderer getItemRenderer() {
-        return this.itemRenderer;
     }
 
     public MapRenderer getMapRenderer() {

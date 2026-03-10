@@ -324,7 +324,7 @@ public class GuiRenderer implements AutoCloseable {
                 }
 
                 private void accept(final TextRenderable glyph) {
-                    GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(pose, glyph, scissor));
+                    GuiRenderer.this.renderState.addGlyphToCurrentLayer(new GlyphRenderState(pose, glyph, scissor));
                 }
             });
         });
@@ -380,7 +380,7 @@ public class GuiRenderer implements AutoCloseable {
 
     private void submitBlitFromItemAtlas(final GuiItemRenderState itemState, final GuiItemAtlas.SlotView slotView) {
         this.renderState
-            .submitBlitToCurrentLayer(
+            .addBlitToCurrentLayer(
                 new BlitRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     TextureSetup.singleTexture(slotView.textureView(), RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),

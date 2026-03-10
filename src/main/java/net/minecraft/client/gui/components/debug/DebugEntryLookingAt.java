@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components.debug;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -11,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.TypedInstance;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -120,22 +118,18 @@ public abstract class DebugEntryLookingAt implements DebugScreenEntry {
         }
 
         private static void addStateProperties(final List<String> result, final StateHolder<?, ?> stateHolder) {
-            for (Entry<Property<?>, Comparable<?>> entry : stateHolder.getValues().entrySet()) {
-                result.add(getPropertyValueString(entry));
-            }
+            stateHolder.getValues().forEach(entry -> result.add(getPropertyValueString((Property.Value<?>)entry)));
         }
 
-        private static String getPropertyValueString(final Entry<Property<?>, Comparable<?>> entry) {
-            Property<?> property = entry.getKey();
-            Comparable<?> value = entry.getValue();
-            String valueString = Util.getPropertyName(property, value);
-            if (Boolean.TRUE.equals(value)) {
+        private static String getPropertyValueString(final Property.Value<?> entry) {
+            String valueString = entry.valueName();
+            if (Boolean.TRUE.equals(entry.value())) {
                 valueString = ChatFormatting.GREEN + valueString;
-            } else if (Boolean.FALSE.equals(value)) {
+            } else if (Boolean.FALSE.equals(entry.value())) {
                 valueString = ChatFormatting.RED + valueString;
             }
 
-            return property.getName() + ": " + valueString;
+            return entry.property().getName() + ": " + valueString;
         }
     }
 

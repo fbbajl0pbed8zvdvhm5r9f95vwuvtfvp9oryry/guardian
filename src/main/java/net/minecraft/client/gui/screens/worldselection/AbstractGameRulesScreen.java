@@ -18,7 +18,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -150,11 +150,11 @@ public abstract class AbstractGameRulesScreen extends Screen {
         }
 
         @Override
-        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
-            this.renderLabel(graphics, this.getContentY(), this.getContentX());
+        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+            this.extractLabel(graphics, this.getContentY(), this.getContentX());
             this.checkbox.setX(this.getContentRight() - 45);
             this.checkbox.setY(this.getContentY());
-            this.checkbox.render(graphics, mouseX, mouseY, a);
+            this.checkbox.extractRenderState(graphics, mouseX, mouseY, a);
         }
     }
 
@@ -169,8 +169,8 @@ public abstract class AbstractGameRulesScreen extends Screen {
         }
 
         @Override
-        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
-            graphics.drawCenteredString(AbstractGameRulesScreen.this.minecraft.font, this.label, this.getContentXMiddle(), this.getContentY() + 5, -1);
+        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+            graphics.centeredText(AbstractGameRulesScreen.this.minecraft.font, this.label, this.getContentXMiddle(), this.getContentY() + 5, -1);
         }
 
         @Override
@@ -226,12 +226,12 @@ public abstract class AbstractGameRulesScreen extends Screen {
             return this.children;
         }
 
-        protected void renderLabel(final GuiGraphics graphics, final int rowTop, final int rowLeft) {
+        protected void extractLabel(final GuiGraphicsExtractor graphics, final int rowTop, final int rowLeft) {
             if (this.label.size() == 1) {
-                graphics.drawString(AbstractGameRulesScreen.this.minecraft.font, this.label.get(0), rowLeft, rowTop + 5, -1);
+                graphics.text(AbstractGameRulesScreen.this.minecraft.font, this.label.get(0), rowLeft, rowTop + 5, -1);
             } else if (this.label.size() >= 2) {
-                graphics.drawString(AbstractGameRulesScreen.this.minecraft.font, this.label.get(0), rowLeft, rowTop, -1);
-                graphics.drawString(AbstractGameRulesScreen.this.minecraft.font, this.label.get(1), rowLeft, rowTop + 10, -1);
+                graphics.text(AbstractGameRulesScreen.this.minecraft.font, this.label.get(0), rowLeft, rowTop, -1);
+                graphics.text(AbstractGameRulesScreen.this.minecraft.font, this.label.get(1), rowLeft, rowTop + 10, -1);
             }
         }
     }
@@ -260,11 +260,11 @@ public abstract class AbstractGameRulesScreen extends Screen {
         }
 
         @Override
-        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
-            this.renderLabel(graphics, this.getContentY(), this.getContentX());
+        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+            this.extractLabel(graphics, this.getContentY(), this.getContentX());
             this.input.setX(this.getContentRight() - 45);
             this.input.setY(this.getContentY());
-            this.input.render(graphics, mouseX, mouseY, a);
+            this.input.extractRenderState(graphics, mouseX, mouseY, a);
         }
     }
 
@@ -382,8 +382,8 @@ public abstract class AbstractGameRulesScreen extends Screen {
         }
 
         @Override
-        public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-            super.renderWidget(graphics, mouseX, mouseY, a);
+        public void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+            super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
             AbstractGameRulesScreen.RuleEntry hovered = this.getHovered();
             if (hovered != null && hovered.tooltip != null) {
                 graphics.setTooltipForNextFrame(hovered.tooltip, mouseX, mouseY);

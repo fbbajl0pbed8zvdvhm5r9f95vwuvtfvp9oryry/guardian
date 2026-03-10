@@ -1704,7 +1704,7 @@ public class Items {
         new Item.Properties()
             .rarity(Rarity.RARE)
             .component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
-            .component(DataComponents.DAMAGE_RESISTANT, new DamageResistant(DamageTypeTags.IS_EXPLOSION))
+            .delayedComponent(DataComponents.DAMAGE_RESISTANT, context -> new DamageResistant(context.getOrThrow(DamageTypeTags.IS_EXPLOSION)))
     );
     public static final Item PUMPKIN_PIE = registerItem("pumpkin_pie", new Item.Properties().food(Foods.PUMPKIN_PIE));
     public static final Item FIREWORK_ROCKET = registerItem(
@@ -1862,14 +1862,14 @@ public class Items {
             .component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
             .repairable(ItemTags.WOODEN_TOOL_MATERIALS)
             .equippableUnswappable(EquipmentSlot.OFFHAND)
-            .component(
+            .delayedComponent(
                 DataComponents.BLOCKS_ATTACKS,
-                new BlocksAttacks(
+                context -> new BlocksAttacks(
                     0.25F,
                     1.0F,
                     List.of(new BlocksAttacks.DamageReduction(90.0F, Optional.empty(), 0.0F, 1.0F)),
                     new BlocksAttacks.ItemDamageFunction(3.0F, 1.0F, 1.0F),
-                    Optional.of(DamageTypeTags.BYPASSES_SHIELD),
+                    Optional.of(context.getOrThrow(DamageTypeTags.BYPASSES_SHIELD)),
                     Optional.of(SoundEvents.SHIELD_BLOCK),
                     Optional.of(SoundEvents.SHIELD_BREAK)
                 )
@@ -2015,42 +2015,70 @@ public class Items {
     );
     public static final Item LOOM = registerBlock(Blocks.LOOM);
     public static final Item FLOWER_BANNER_PATTERN = registerItem(
-        "flower_banner_pattern", new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_FLOWER)
+        "flower_banner_pattern",
+        new Item.Properties()
+            .stacksTo(1)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_FLOWER))
     );
     public static final Item CREEPER_BANNER_PATTERN = registerItem(
         "creeper_banner_pattern",
-        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_CREEPER)
+        new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.UNCOMMON)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_CREEPER))
     );
     public static final Item SKULL_BANNER_PATTERN = registerItem(
         "skull_banner_pattern",
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_SKULL)
+        new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.RARE)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_SKULL))
     );
     public static final Item MOJANG_BANNER_PATTERN = registerItem(
         "mojang_banner_pattern",
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_MOJANG)
+        new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.RARE)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_MOJANG))
     );
     public static final Item GLOBE_BANNER_PATTERN = registerItem(
-        "globe_banner_pattern", new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_GLOBE)
+        "globe_banner_pattern",
+        new Item.Properties()
+            .stacksTo(1)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_GLOBE))
     );
     public static final Item PIGLIN_BANNER_PATTERN = registerItem(
         "piglin_banner_pattern",
-        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_PIGLIN)
+        new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.UNCOMMON)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_PIGLIN))
     );
     public static final Item FLOW_BANNER_PATTERN = registerItem(
         "flow_banner_pattern",
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_FLOW)
+        new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.RARE)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_FLOW))
     );
     public static final Item GUSTER_BANNER_PATTERN = registerItem(
         "guster_banner_pattern",
-        new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_GUSTER)
+        new Item.Properties()
+            .stacksTo(1)
+            .rarity(Rarity.RARE)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_GUSTER))
     );
     public static final Item FIELD_MASONED_BANNER_PATTERN = registerItem(
         "field_masoned_banner_pattern",
-        new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_FIELD_MASONED)
+        new Item.Properties()
+            .stacksTo(1)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_FIELD_MASONED))
     );
     public static final Item BORDURE_INDENTED_BANNER_PATTERN = registerItem(
         "bordure_indented_banner_pattern",
-        new Item.Properties().stacksTo(1).component(DataComponents.PROVIDES_BANNER_PATTERNS, BannerPatternTags.PATTERN_ITEM_BORDURE_INDENTED)
+        new Item.Properties()
+            .stacksTo(1)
+            .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context.getOrThrow(BannerPatternTags.PATTERN_ITEM_BORDURE_INDENTED))
     );
     public static final Item GOAT_HORN = registerItem(
         "goat_horn",

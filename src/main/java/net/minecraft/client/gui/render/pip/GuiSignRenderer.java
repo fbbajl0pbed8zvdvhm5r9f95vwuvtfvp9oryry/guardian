@@ -33,7 +33,7 @@ public class GuiSignRenderer extends PictureInPictureRenderer<GuiSignRenderState
         poseStack.translate(0.0F, -0.75F, 0.0F);
         SpriteId sprite = Sheets.getSignSprite(renderState.woodType());
         Model.Simple model = renderState.signModel();
-        VertexConsumer buffer = sprite.buffer(this.sprites, this.bufferSource, model::renderType);
+        VertexConsumer buffer = sprite.buffer(this.sprites, this.bufferSource, model.renderType());
         model.renderToBuffer(poseStack, buffer, 15728880, OverlayTexture.NO_OVERLAY);
     }
 

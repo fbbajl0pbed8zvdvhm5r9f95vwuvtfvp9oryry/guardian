@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.HangingSignBlock;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import org.joml.Vector3fc;
@@ -33,7 +32,6 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,

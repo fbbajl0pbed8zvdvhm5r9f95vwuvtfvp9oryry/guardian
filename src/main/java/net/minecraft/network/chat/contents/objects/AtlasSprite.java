@@ -31,7 +31,7 @@ public record AtlasSprite(Identifier atlas, Identifier sprite) implements Object
     }
 
     @Override
-    public String description() {
+    public String defaultFallback() {
         String shortName = toShortName(this.sprite);
         return this.atlas.equals(DEFAULT_ATLAS) ? "[" + shortName + "]" : "[" + shortName + "@" + toShortName(this.atlas) + "]";
     }

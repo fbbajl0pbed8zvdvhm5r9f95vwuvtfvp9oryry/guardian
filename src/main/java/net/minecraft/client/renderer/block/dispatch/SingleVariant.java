@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.util.RandomSource;
 
@@ -27,9 +28,10 @@ public class SingleVariant implements BlockStateModel {
         return this.model.particleMaterial();
     }
 
+    @BakedQuad.MaterialFlags
     @Override
-    public boolean hasTranslucency() {
-        return this.model.hasTranslucency();
+    public int materialFlags() {
+        return this.model.materialFlags();
     }
 
     @Environment(EnvType.CLIENT)

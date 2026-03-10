@@ -110,18 +110,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         final int outlineColor
     ) {
         this.model.setupAnim(progress);
-        submitNodeCollector.submitModel(
-            this.model,
-            progress,
-            poseStack,
-            sprite.renderType(this.model::renderType),
-            lightCoords,
-            overlayCoords,
-            -1,
-            this.sprites.get(sprite),
-            outlineColor,
-            breakProgress
-        );
+        submitNodeCollector.submitModel(this.model, progress, poseStack, lightCoords, overlayCoords, -1, sprite, this.sprites, outlineColor, breakProgress);
     }
 
     private static Transformation createModelTransform(final Direction direction) {

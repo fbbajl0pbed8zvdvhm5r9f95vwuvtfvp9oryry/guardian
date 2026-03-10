@@ -13,7 +13,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
@@ -84,9 +84,9 @@ public class DebugOptionsScreen extends Screen {
     }
 
     @Override
-    public void renderBlurredBackground(final GuiGraphics graphics) {
-        this.minecraft.gui.renderDebugOverlay(graphics);
-        super.renderBlurredBackground(graphics);
+    public void extractBlurredBackground(final GuiGraphicsExtractor graphics) {
+        this.minecraft.gui.extractDebugOverlay(graphics);
+        super.extractBlurredBackground(graphics);
     }
 
     @Override
@@ -139,8 +139,8 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
-            graphics.drawCenteredString(
+        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+            graphics.centeredText(
                 DebugOptionsScreen.this.minecraft.font, this.category, this.getContentX() + this.getContentWidth() / 2, this.getContentY() + 5, -1
             );
         }
@@ -250,10 +250,10 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
             int x = this.getContentX();
             int y = this.getContentY();
-            graphics.drawString(DebugOptionsScreen.this.minecraft.font, this.name, x, y + 5, this.isAllowed ? -1 : -8355712);
+            graphics.text(DebugOptionsScreen.this.minecraft.font, this.name, x, y + 5, this.isAllowed ? -1 : -8355712);
             int buttonsStartX = x + this.getContentWidth() - this.never.getWidth() - this.overlay.getWidth() - this.always.getWidth();
             if (!this.isAllowed && hovered && mouseX < buttonsStartX) {
                 graphics.setTooltipForNextFrame(DebugOptionsScreen.NOT_ALLOWED_TOOLTIP, mouseX, mouseY);
@@ -265,9 +265,9 @@ public class DebugOptionsScreen extends Screen {
             this.always.setY(y);
             this.overlay.setY(y);
             this.never.setY(y);
-            this.always.render(graphics, mouseX, mouseY, a);
-            this.overlay.render(graphics, mouseX, mouseY, a);
-            this.never.render(graphics, mouseX, mouseY, a);
+            this.always.extractRenderState(graphics, mouseX, mouseY, a);
+            this.overlay.extractRenderState(graphics, mouseX, mouseY, a);
+            this.never.extractRenderState(graphics, mouseX, mouseY, a);
         }
 
         @Override
@@ -303,8 +303,8 @@ public class DebugOptionsScreen extends Screen {
         }
 
         @Override
-        public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-            super.renderWidget(graphics, mouseX, mouseY, a);
+        public void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+            super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
         }
 
         @Override

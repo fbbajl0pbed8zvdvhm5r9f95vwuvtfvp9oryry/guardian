@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,9 +38,10 @@ public class MultiPartModel implements BlockStateModel {
         return this.shared.particleMaterial;
     }
 
+    @BakedQuad.MaterialFlags
     @Override
-    public boolean hasTranslucency() {
-        return this.shared.hasTranslucency;
+    public int materialFlags() {
+        return this.shared.materialFlags;
     }
 
     @Override
@@ -67,7 +69,8 @@ public class MultiPartModel implements BlockStateModel {
     private static final class SharedBakedState {
         private final List<MultiPartModel.Selector<BlockStateModel>> selectors;
         private final Material.Baked particleMaterial;
-        private final boolean hasTranslucency;
+        @BakedQuad.MaterialFlags
+        private final int materialFlags;
         private final Map<BitSet, List<BlockStateModel>> subsets = new ConcurrentHashMap<>();
 
         private static BlockStateModel getFirstModel(final List<MultiPartModel.Selector<BlockStateModel>> selectors) {
@@ -78,21 +81,22 @@ public class MultiPartModel implements BlockStateModel {
             }
         }
 
-        private static boolean hasTranslucency(final List<MultiPartModel.Selector<BlockStateModel>> selectors) {
+        @BakedQuad.MaterialFlags
+        private static int computeMaterialFlags(final List<MultiPartModel.Selector<BlockStateModel>> selectors) {
+            int flags = 0;
+
             for (MultiPartModel.Selector<BlockStateModel> selector : selectors) {
-                if (selector.model.hasTranslucency()) {
-                    return true;
-                }
+                flags |= selector.model.materialFlags();
             }
 
-            return false;
+            return flags;
         }
 
         public SharedBakedState(final List<MultiPartModel.Selector<BlockStateModel>> selectors) {
             this.selectors = selectors;
             BlockStateModel firstModel = getFirstModel(selectors);
             this.particleMaterial = firstModel.particleMaterial();
-            this.hasTranslucency = hasTranslucency(selectors);
+            this.materialFlags = computeMaterialFlags(selectors);
         }
 
         public List<BlockStateModel> selectModels(final BlockState state) {

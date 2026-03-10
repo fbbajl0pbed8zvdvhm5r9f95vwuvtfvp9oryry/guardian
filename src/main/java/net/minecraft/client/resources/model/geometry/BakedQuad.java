@@ -1,6 +1,10 @@
 package net.minecraft.client.resources.model.geometry;
 
 import com.mojang.blaze3d.platform.Transparency;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.Sheets;
@@ -22,17 +26,12 @@ public record BakedQuad(
     long packedUV1,
     long packedUV2,
     long packedUV3,
-    int tintIndex,
     Direction direction,
-    BakedQuad.SpriteInfo spriteInfo,
-    boolean shade,
-    int lightEmission
+    BakedQuad.MaterialInfo materialInfo
 ) {
     public static final int VERTEX_COUNT = 4;
-
-    public boolean isTinted() {
-        return this.tintIndex != -1;
-    }
+    public static final int FLAG_TRANSLUCENT = 1;
+    public static final int FLAG_ANIMATED = 2;
 
     public Vector3fc position(final int vertex) {
         return switch (vertex) {
@@ -54,9 +53,17 @@ public record BakedQuad(
         };
     }
 
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
     @Environment(EnvType.CLIENT)
-    public record SpriteInfo(TextureAtlasSprite sprite, ChunkSectionLayer layer, RenderType itemRenderType) {
-        public static BakedQuad.SpriteInfo of(final Material.Baked material, final Transparency transparency) {
+    public @interface MaterialFlags {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record MaterialInfo(TextureAtlasSprite sprite, ChunkSectionLayer layer, RenderType itemRenderType, int tintIndex, boolean shade, int lightEmission) {
+        public static BakedQuad.MaterialInfo of(
+            final Material.Baked material, final Transparency transparency, final int tintIndex, final boolean shade, final int lightEmission
+        ) {
             ChunkSectionLayer layer = ChunkSectionLayer.byTransparency(transparency);
             RenderType itemRenderType;
             if (material.sprite().atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)) {
@@ -65,7 +72,18 @@ public record BakedQuad(
                 itemRenderType = transparency.hasTranslucent() ? Sheets.translucentItemSheet() : Sheets.cutoutItemSheet();
             }
 
-            return new BakedQuad.SpriteInfo(material.sprite(), layer, itemRenderType);
+            return new BakedQuad.MaterialInfo(material.sprite(), layer, itemRenderType, tintIndex, shade, lightEmission);
+        }
+
+        public boolean isTinted() {
+            return this.tintIndex != -1;
+        }
+
+        @BakedQuad.MaterialFlags
+        public int flags() {
+            int flags = 0;
+            flags |= this.layer.translucent() ? 1 : 0;
+            return flags | (this.sprite.contents().isAnimated() ? 2 : 0);
         }
     }
 }

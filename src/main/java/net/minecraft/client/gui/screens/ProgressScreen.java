@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screens;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ProgressListener;
 import org.jspecify.annotations.Nullable;
@@ -59,19 +59,19 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
         if (this.stop) {
             if (this.clearScreenAfterStop) {
                 this.minecraft.setScreen(null);
             }
         } else {
-            super.render(graphics, mouseX, mouseY, a);
+            super.extractRenderState(graphics, mouseX, mouseY, a);
             if (this.header != null) {
-                graphics.drawCenteredString(this.font, this.header, this.width / 2, 70, -1);
+                graphics.centeredText(this.font, this.header, this.width / 2, 70, -1);
             }
 
             if (this.stage != null && this.progress != 0) {
-                graphics.drawCenteredString(this.font, Component.empty().append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, -1);
+                graphics.centeredText(this.font, Component.empty().append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, -1);
             }
         }
     }

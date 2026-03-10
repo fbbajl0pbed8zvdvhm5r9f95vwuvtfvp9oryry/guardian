@@ -489,9 +489,13 @@ public final class NativeImage implements AutoCloseable {
         }
 
         if (x0 >= 0 && y0 >= 0 && x1 <= this.width && y1 <= this.height) {
+            if ((long)this.width * this.height * 4L > 2147483647L) {
+                throw new IllegalArgumentException("Image of size " + this.width + "x" + this.height + " is too large to compute translucency");
+            }
+
             boolean hasTransparentPixel = false;
             boolean hasTranslucentPixel = false;
-            IntBuffer buffer = MemoryUtil.memIntBuffer(this.pixels, this.width * this.height * 4);
+            IntBuffer buffer = MemoryUtil.memIntBuffer(this.pixels, this.width * this.height);
 
             for (int y = y0; y < y1; y++) {
                 for (int x = x0; x < x1; x++) {

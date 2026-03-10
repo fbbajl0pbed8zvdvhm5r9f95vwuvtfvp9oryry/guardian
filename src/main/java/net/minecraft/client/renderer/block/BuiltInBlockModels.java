@@ -12,10 +12,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.MultiblockChestResources;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.BlockStateModelWrapper;
 import net.minecraft.client.renderer.block.model.CompositeBlockModel;
 import net.minecraft.client.renderer.block.model.ConditionalBlockModel;
+import net.minecraft.client.renderer.block.model.EmptyBlockModel;
 import net.minecraft.client.renderer.block.model.SpecialBlockModelWrapper;
 import net.minecraft.client.renderer.block.model.properties.conditional.IsXmas;
 import net.minecraft.client.renderer.block.model.properties.select.DisplayContext;
@@ -29,6 +31,7 @@ import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.blockentity.StandingSignRenderer;
+import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import net.minecraft.client.renderer.entity.CopperGolemRenderer;
 import net.minecraft.client.renderer.special.BannerSpecialRenderer;
 import net.minecraft.client.renderer.special.BedSpecialRenderer;
@@ -38,6 +41,7 @@ import net.minecraft.client.renderer.special.ChestSpecialRenderer;
 import net.minecraft.client.renderer.special.ConduitSpecialRenderer;
 import net.minecraft.client.renderer.special.CopperGolemStatueSpecialRenderer;
 import net.minecraft.client.renderer.special.DecoratedPotSpecialRenderer;
+import net.minecraft.client.renderer.special.EndCubeSpecialRenderer;
 import net.minecraft.client.renderer.special.HangingSignSpecialRenderer;
 import net.minecraft.client.renderer.special.PlayerHeadSpecialRenderer;
 import net.minecraft.client.renderer.special.ShulkerBoxSpecialRenderer;
@@ -76,6 +80,9 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class BuiltInBlockModels {
     private static void addDefaults(final BuiltInBlockModels.Builder builder) {
+        createAir(builder, Blocks.AIR);
+        createAir(builder, Blocks.CAVE_AIR);
+        createAir(builder, Blocks.VOID_AIR);
         createMobHeads(builder, SkullBlock.Types.SKELETON, Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL);
         createMobHeads(builder, SkullBlock.Types.ZOMBIE, Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD);
         createMobHeads(builder, SkullBlock.Types.CREEPER, Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD);
@@ -151,13 +158,13 @@ public class BuiltInBlockModels {
         createSigns(builder, WoodType.BAMBOO, Blocks.BAMBOO_SIGN, Blocks.BAMBOO_WALL_SIGN, Blocks.BAMBOO_HANGING_SIGN, Blocks.BAMBOO_WALL_HANGING_SIGN);
         createSigns(builder, WoodType.CRIMSON, Blocks.CRIMSON_SIGN, Blocks.CRIMSON_WALL_SIGN, Blocks.CRIMSON_HANGING_SIGN, Blocks.CRIMSON_WALL_HANGING_SIGN);
         createSigns(builder, WoodType.WARPED, Blocks.WARPED_SIGN, Blocks.WARPED_WALL_SIGN, Blocks.WARPED_HANGING_SIGN, Blocks.WARPED_WALL_HANGING_SIGN);
-        builder.put(createSingletonChest(ChestSpecialRenderer.ENDER_CHEST_TEXTURE), Blocks.ENDER_CHEST);
-        builder.put(createXmasChest(ChestSpecialRenderer.NORMAL_CHEST_TEXTURE), Blocks.CHEST);
-        builder.put(createXmasChest(ChestSpecialRenderer.TRAPPED_CHEST_TEXTURE), Blocks.TRAPPED_CHEST);
-        builder.put(createChest(ChestSpecialRenderer.COPPER_CHEST_TEXTURE), Blocks.COPPER_CHEST, Blocks.WAXED_COPPER_CHEST);
-        builder.put(createChest(ChestSpecialRenderer.EXPOSED_COPPER_CHEST_TEXTURE), Blocks.EXPOSED_COPPER_CHEST, Blocks.WAXED_EXPOSED_COPPER_CHEST);
-        builder.put(createChest(ChestSpecialRenderer.WEATHERED_COPPER_CHEST_TEXTURE), Blocks.WEATHERED_COPPER_CHEST, Blocks.WAXED_WEATHERED_COPPER_CHEST);
-        builder.put(createChest(ChestSpecialRenderer.OXIDIZED_COPPER_CHEST_TEXTURE), Blocks.OXIDIZED_COPPER_CHEST, Blocks.WAXED_OXIDIZED_COPPER_CHEST);
+        builder.put(createSingletonChest(ChestSpecialRenderer.ENDER_CHEST), Blocks.ENDER_CHEST);
+        builder.put(createXmasChest(ChestSpecialRenderer.REGULAR), Blocks.CHEST);
+        builder.put(createXmasChest(ChestSpecialRenderer.TRAPPED), Blocks.TRAPPED_CHEST);
+        builder.put(createChest(ChestSpecialRenderer.COPPER_UNAFFECTED), Blocks.COPPER_CHEST, Blocks.WAXED_COPPER_CHEST);
+        builder.put(createChest(ChestSpecialRenderer.COPPER_EXPOSED), Blocks.EXPOSED_COPPER_CHEST, Blocks.WAXED_EXPOSED_COPPER_CHEST);
+        builder.put(createChest(ChestSpecialRenderer.COPPER_WEATHERED), Blocks.WEATHERED_COPPER_CHEST, Blocks.WAXED_WEATHERED_COPPER_CHEST);
+        builder.put(createChest(ChestSpecialRenderer.COPPER_OXIDIZED), Blocks.OXIDIZED_COPPER_CHEST, Blocks.WAXED_OXIDIZED_COPPER_CHEST);
         builder.put(createCopperGolem(WeatheringCopper.WeatherState.UNAFFECTED), Blocks.COPPER_GOLEM_STATUE, Blocks.WAXED_COPPER_GOLEM_STATUE);
         builder.put(createCopperGolem(WeatheringCopper.WeatherState.EXPOSED), Blocks.EXPOSED_COPPER_GOLEM_STATUE, Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE);
         builder.put(
@@ -168,7 +175,13 @@ public class BuiltInBlockModels {
         builder.put(special(new ConduitSpecialRenderer.Unbaked(), ConduitRenderer.DEFAULT_TRANSFORMATION), Blocks.CONDUIT);
         builder.put(createDecoratedPot(), Blocks.DECORATED_POT);
         builder.put(createEnchantingTable(), Blocks.ENCHANTING_TABLE);
+        builder.put(special(new EndCubeSpecialRenderer.Unbaked(EndCubeSpecialRenderer.Type.GATEWAY)), Blocks.END_GATEWAY);
+        builder.put(special(new EndCubeSpecialRenderer.Unbaked(EndCubeSpecialRenderer.Type.PORTAL), TheEndPortalRenderer.TRANSFORMATION), Blocks.END_PORTAL);
         builder.put(BuiltInBlockModels::createFlowerBedModel, Blocks.WILDFLOWERS, Blocks.PINK_PETALS);
+    }
+
+    private static void createAir(final BuiltInBlockModels.Builder builder, final Block block) {
+        builder.put(new EmptyBlockModel.Unbaked(), block);
     }
 
     private static BlockModel.Unbaked special(final SpecialModelRenderer.Unbaked<?> model) {
@@ -309,16 +322,19 @@ public class BuiltInBlockModels {
         return specialModelWithPropertyDispatch(ChestBlock.FACING, facing -> createChest(texture, ChestType.SINGLE, facing));
     }
 
-    private static BuiltInBlockModels.SpecialModelFactory createChest(final Identifier texture) {
-        return specialModelWithPropertyDispatch(ChestBlock.FACING, ChestBlock.TYPE, (facing, type) -> createChest(texture, type, facing));
+    private static BuiltInBlockModels.SpecialModelFactory createChest(final MultiblockChestResources<Identifier> textures) {
+        return specialModelWithPropertyDispatch(ChestBlock.FACING, ChestBlock.TYPE, (facing, type) -> createChest(textures.select(type), type, facing));
     }
 
-    private static BuiltInBlockModels.SpecialModelFactory createXmasChest(final Identifier texture) {
+    private static BuiltInBlockModels.SpecialModelFactory createXmasChest(final MultiblockChestResources<Identifier> textures) {
         return specialModelWithPropertyDispatch(
             ChestBlock.FACING,
             ChestBlock.TYPE,
             (facing, type) -> new ConditionalBlockModel.Unbaked(
-                Optional.empty(), new IsXmas(), createChest(ChestSpecialRenderer.GIFT_CHEST_TEXTURE, type, facing), createChest(texture, type, facing)
+                Optional.empty(),
+                new IsXmas(),
+                createChest(ChestSpecialRenderer.CHRISTMAS.select(type), type, facing),
+                createChest(textures.select(type), type, facing)
             )
         );
     }

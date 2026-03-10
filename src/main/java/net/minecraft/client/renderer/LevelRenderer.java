@@ -49,6 +49,7 @@ import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -78,6 +79,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -105,6 +107,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -277,11 +280,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             Options options = this.minecraft.options;
             boolean ambientOcclusion = options.ambientOcclusion().get();
             boolean cutoutLeaves = options.cutoutLeaves().get();
+            ModelManager modelManager = this.minecraft.getModelManager();
             SectionCompiler sectionCompiler = new SectionCompiler(
                 ambientOcclusion,
                 cutoutLeaves,
-                this.minecraft.getBlockRenderer().getModelSet(),
-                this.minecraft.getBlockRenderer().getLiquidRenderer(),
+                modelManager.getBlockStateModelSet(),
+                modelManager.getFluidStateModelSet(),
                 this.minecraft.getBlockColors(),
                 this.minecraft.getBlockEntityRenderDispatcher()
             );
@@ -463,7 +467,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         final DeltaTracker deltaTracker,
         final boolean renderOutline,
         final CameraRenderState cameraState,
-        final Matrix4f modelViewMatrix,
+        final Matrix4fc modelViewMatrix,
         final GpuBufferSlice terrainFog,
         final Vector4f fogColor,
         final boolean shouldRenderSky,
@@ -473,7 +477,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.levelRenderState.gameTime = this.level.getGameTime();
         final ProfilerFiller profiler = Profiler.get();
         Frustum cullFrustum = cameraState.cullFrustum;
-        profiler.popPush("setupFrameGraph");
+        profiler.push("setupFrameGraph");
         Matrix4fStack modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
         modelViewStack.mul(modelViewMatrix);
@@ -556,6 +560,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 profiler.pop();
             }
         });
+        profiler.pop();
         this.targets.clear();
         modelViewStack.popMatrix();
         this.levelRenderState.reset();
@@ -612,7 +617,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private void addMainPass(
         final FrameGraphBuilder frame,
         final Frustum frustum,
-        final Matrix4f modelViewMatrix,
+        final Matrix4fc modelViewMatrix,
         final GpuBufferSlice terrainFog,
         final boolean renderOutline,
         final LevelRenderState levelRenderState,
@@ -681,6 +686,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.submitEntities(poseStack, levelRenderState, this.submitNodeStorage);
                 this.submitBlockEntities(poseStack, levelRenderState, this.submitNodeStorage);
                 levelRenderState.particlesRenderState.submit(this.submitNodeStorage, levelRenderState.cameraRenderState);
+                this.submitBlockDestroyAnimation(poseStack, this.submitNodeStorage, levelRenderState);
                 profiler.popPush("renderSolidFeatures");
                 this.featureRenderDispatcher.renderSolidFeatures();
                 bufferSource.endBatch();
@@ -701,8 +707,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 profiler.push("renderTranslucentFeatures");
                 this.featureRenderDispatcher.renderTranslucentFeatures();
                 bufferSource.endBatch();
-                profiler.popPush("destroyProgress");
-                this.renderBlockDestroyAnimation(poseStack, crumblingBufferSource, levelRenderState);
                 crumblingBufferSource.endBatch();
                 profiler.pop();
                 this.renderBuffers.outlineBufferSource().endOutlineBatch();
@@ -771,7 +775,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         );
     }
 
-    private void addLateDebugPass(final FrameGraphBuilder frame, final CameraRenderState camera, final GpuBufferSlice fog, final Matrix4f modelViewMatrix) {
+    private void addLateDebugPass(final FrameGraphBuilder frame, final CameraRenderState camera, final GpuBufferSlice fog, final Matrix4fc modelViewMatrix) {
         FramePass pass = frame.addPass("late_debug");
         this.targets.main = pass.readsAndWrites(this.targets.main);
         if (this.targets.itemEntity != null) {
@@ -927,26 +931,27 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 SortedSet<BlockDestructionProgress> progresses = entry.getValue();
                 if (progresses != null && !progresses.isEmpty()) {
                     int progress = progresses.last().getProgress();
-                    levelRenderState.blockBreakingRenderStates.add(new BlockBreakingRenderState(this.level, pos, progress));
+                    levelRenderState.blockBreakingRenderStates.add(new BlockBreakingRenderState(pos, this.level.getBlockState(pos), progress));
                 }
             }
         }
     }
 
-    private void renderBlockDestroyAnimation(
-        final PoseStack poseStack, final MultiBufferSource.BufferSource bufferSource, final LevelRenderState levelRenderState
-    ) {
+    private void submitBlockDestroyAnimation(final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final LevelRenderState levelRenderState) {
         Vec3 cameraPos = levelRenderState.cameraRenderState.pos;
         double camX = cameraPos.x();
         double camY = cameraPos.y();
         double camZ = cameraPos.z();
 
         for (BlockBreakingRenderState state : levelRenderState.blockBreakingRenderStates) {
-            poseStack.pushPose();
-            BlockPos pos = state.blockPos;
-            poseStack.translate(pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ);
-            this.minecraft.getBlockRenderer().renderBreakingTexture(state.blockState, pos, poseStack, bufferSource, state.progress);
-            poseStack.popPose();
+            if (state.blockState().getRenderShape() == RenderShape.MODEL) {
+                BlockPos pos = state.blockPos();
+                poseStack.pushPose();
+                poseStack.translate(pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ);
+                BlockStateModel model = this.minecraft.getModelManager().getBlockStateModelSet().get(state.blockState());
+                submitNodeCollector.submitBreakingBlockModel(poseStack, model, state.blockState().getSeed(pos), state.progress());
+                poseStack.popPose();
+            }
         }
     }
 
@@ -957,7 +962,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 BlockPos pos = blockHitResult.getBlockPos();
                 BlockState state = this.level.getBlockState(pos);
                 if (!state.isAir() && this.level.getWorldBorder().isWithinBounds(pos)) {
-                    boolean isBlockTranslucent = this.minecraft.getBlockRenderer().getBlockModel(state).hasTranslucency();
+                    BlockStateModel blockStateModel = this.minecraft.getModelManager().getBlockStateModelSet().get(state);
+                    boolean isBlockTranslucent = blockStateModel.hasMaterialFlag(1);
                     boolean highContrast = this.minecraft.options.highContrastBlockOutline().get();
                     CollisionContext context = CollisionContext.of(camera.entity());
                     VoxelShape shape = state.getShape(this.level, pos, context);

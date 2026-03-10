@@ -67,9 +67,7 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        submitNodeCollector.submitModel(
-            this.model, state, poseStack, this.model.renderType(MINECART_LOCATION), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
-        );
+        submitNodeCollector.submitModel(this.model, state, poseStack, MINECART_LOCATION, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         poseStack.popPose();
     }
 

@@ -46,14 +46,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull, WitherSkull
         poseStack.pushPose();
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         submitNodeCollector.submitModel(
-            this.model,
-            state.modelState,
-            poseStack,
-            this.model.renderType(this.getTextureLocation(state)),
-            state.lightCoords,
-            OverlayTexture.NO_OVERLAY,
-            state.outlineColor,
-            null
+            this.model, state.modelState, poseStack, this.getTextureLocation(state), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
         );
         poseStack.popPose();
         super.submit(state, poseStack, submitNodeCollector, camera);

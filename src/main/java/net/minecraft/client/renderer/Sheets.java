@@ -13,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.blockentity.state.ChestRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.special.ChestSpecialRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Holder;
@@ -83,28 +84,14 @@ public class Sheets {
         .sorted(Comparator.comparingInt(DyeColor::getId))
         .map(Sheets::createBedSprite)
         .toArray(SpriteId[]::new);
-    public static final SpriteId CHEST_TRAP_LOCATION = CHEST_MAPPER.defaultNamespaceApply("trapped");
-    public static final SpriteId CHEST_TRAP_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("trapped_left");
-    public static final SpriteId CHEST_TRAP_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("trapped_right");
-    public static final SpriteId CHEST_XMAS_LOCATION = CHEST_MAPPER.defaultNamespaceApply("christmas");
-    public static final SpriteId CHEST_XMAS_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("christmas_left");
-    public static final SpriteId CHEST_XMAS_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("christmas_right");
-    public static final SpriteId CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("normal");
-    public static final SpriteId CHEST_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("normal_left");
-    public static final SpriteId CHEST_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("normal_right");
     public static final SpriteId ENDER_CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("ender");
-    public static final SpriteId COPPER_CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("copper");
-    public static final SpriteId COPPER_CHEST_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("copper_left");
-    public static final SpriteId COPPER_CHEST_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("copper_right");
-    public static final SpriteId EXPOSED_COPPER_CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("copper_exposed");
-    public static final SpriteId EXPOSED_COPPER_CHEST_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("copper_exposed_left");
-    public static final SpriteId EXPOSED_COPPER_CHEST_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("copper_exposed_right");
-    public static final SpriteId WEATHERED_COPPER_CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("copper_weathered");
-    public static final SpriteId WEATHERED_COPPER_CHEST_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("copper_weathered_left");
-    public static final SpriteId WEATHERED_COPPER_CHEST_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("copper_weathered_right");
-    public static final SpriteId OXIDIZED_COPPER_CHEST_LOCATION = CHEST_MAPPER.defaultNamespaceApply("copper_oxidized");
-    public static final SpriteId OXIDIZED_COPPER_CHEST_LOCATION_LEFT = CHEST_MAPPER.defaultNamespaceApply("copper_oxidized_left");
-    public static final SpriteId OXIDIZED_COPPER_CHEST_LOCATION_RIGHT = CHEST_MAPPER.defaultNamespaceApply("copper_oxidized_right");
+    public static final MultiblockChestResources<SpriteId> CHEST_REGULAR = ChestSpecialRenderer.REGULAR.map(CHEST_MAPPER::apply);
+    public static final MultiblockChestResources<SpriteId> CHEST_TRAPPED = ChestSpecialRenderer.TRAPPED.map(CHEST_MAPPER::apply);
+    public static final MultiblockChestResources<SpriteId> CHEST_CHRISTMAS = ChestSpecialRenderer.CHRISTMAS.map(CHEST_MAPPER::apply);
+    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_UNAFFECTED = ChestSpecialRenderer.COPPER_UNAFFECTED.map(CHEST_MAPPER::apply);
+    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_EXPOSED = ChestSpecialRenderer.COPPER_EXPOSED.map(CHEST_MAPPER::apply);
+    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_WEATHERED = ChestSpecialRenderer.COPPER_WEATHERED.map(CHEST_MAPPER::apply);
+    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_OXIDIZED = ChestSpecialRenderer.COPPER_OXIDIZED.map(CHEST_MAPPER::apply);
 
     public static RenderType armorTrimsSheet(final boolean decal) {
         return decal ? ARMOR_TRIMS_DECAL_SHEET_TYPE : ARMOR_TRIMS_SHEET_TYPE;
@@ -189,30 +176,14 @@ public class Sheets {
     public static SpriteId chooseSprite(final ChestRenderState.ChestMaterialType materialType, final ChestType type) {
         return switch (materialType) {
             case ENDER_CHEST -> ENDER_CHEST_LOCATION;
-            case CHRISTMAS -> chooseSprite(type, CHEST_XMAS_LOCATION, CHEST_XMAS_LOCATION_LEFT, CHEST_XMAS_LOCATION_RIGHT);
-            case TRAPPED -> chooseSprite(type, CHEST_TRAP_LOCATION, CHEST_TRAP_LOCATION_LEFT, CHEST_TRAP_LOCATION_RIGHT);
-            case COPPER_UNAFFECTED -> chooseSprite(type, COPPER_CHEST_LOCATION, COPPER_CHEST_LOCATION_LEFT, COPPER_CHEST_LOCATION_RIGHT);
-            case COPPER_EXPOSED -> chooseSprite(type, EXPOSED_COPPER_CHEST_LOCATION, EXPOSED_COPPER_CHEST_LOCATION_LEFT, EXPOSED_COPPER_CHEST_LOCATION_RIGHT);
-            case COPPER_WEATHERED -> chooseSprite(
-                type, WEATHERED_COPPER_CHEST_LOCATION, WEATHERED_COPPER_CHEST_LOCATION_LEFT, WEATHERED_COPPER_CHEST_LOCATION_RIGHT
-            );
-            case COPPER_OXIDIZED -> chooseSprite(
-                type, OXIDIZED_COPPER_CHEST_LOCATION, OXIDIZED_COPPER_CHEST_LOCATION_LEFT, OXIDIZED_COPPER_CHEST_LOCATION_RIGHT
-            );
-            case REGULAR -> chooseSprite(type, CHEST_LOCATION, CHEST_LOCATION_LEFT, CHEST_LOCATION_RIGHT);
+            case REGULAR -> (SpriteId)CHEST_REGULAR.select(type);
+            case CHRISTMAS -> (SpriteId)CHEST_CHRISTMAS.select(type);
+            case TRAPPED -> (SpriteId)CHEST_TRAPPED.select(type);
+            case COPPER_UNAFFECTED -> (SpriteId)CHEST_COPPER_UNAFFECTED.select(type);
+            case COPPER_EXPOSED -> (SpriteId)CHEST_COPPER_EXPOSED.select(type);
+            case COPPER_WEATHERED -> (SpriteId)CHEST_COPPER_WEATHERED.select(type);
+            case COPPER_OXIDIZED -> (SpriteId)CHEST_COPPER_OXIDIZED.select(type);
         };
-    }
-
-    private static SpriteId chooseSprite(final ChestType type, final SpriteId single, final SpriteId left, final SpriteId right) {
-        switch (type) {
-            case LEFT:
-                return left;
-            case RIGHT:
-                return right;
-            case SINGLE:
-            default:
-                return single;
-        }
     }
 }
 

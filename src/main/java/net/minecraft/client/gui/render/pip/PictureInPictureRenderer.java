@@ -57,7 +57,7 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
     }
 
     protected void blitTexture(final T renderState, final GuiRenderState guiRenderState) {
-        guiRenderState.submitBlitToCurrentLayer(
+        guiRenderState.addBlitToCurrentLayer(
             new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.singleTexture(this.textureView, RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST)),

@@ -2,7 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.blockentity.StandingSignRenderer;
 import net.minecraft.world.level.block.PlainSignBlock;
@@ -34,14 +34,14 @@ public class SignEditScreen extends AbstractSignEditScreen {
     }
 
     @Override
-    protected void renderSignBackground(final GuiGraphics graphics) {
+    protected void extractSignBackground(final GuiGraphicsExtractor graphics) {
         if (this.signModel != null) {
             int centerX = this.width / 2;
             int x0 = centerX - 48;
             int y0 = 66;
             int x1 = centerX + 48;
             int y1 = 168;
-            graphics.submitSignRenderState(this.signModel, 62.500004F, this.woodType, x0, 66, x1, 168);
+            graphics.sign(this.signModel, 62.500004F, this.woodType, x0, 66, x1, 168);
         }
     }
 

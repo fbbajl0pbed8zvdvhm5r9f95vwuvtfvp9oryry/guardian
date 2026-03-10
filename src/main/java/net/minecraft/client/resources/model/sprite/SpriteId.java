@@ -5,7 +5,7 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 
@@ -26,7 +26,7 @@ public record SpriteId(Identifier atlasLocation, Identifier texture) {
         final boolean sheeted,
         final boolean hasFoil
     ) {
-        return sprites.get(this).wrap(ItemRenderer.getFoilBuffer(bufferSource, this.renderType(renderType), sheeted, hasFoil));
+        return sprites.get(this).wrap(ItemFeatureRenderer.getFoilBuffer(bufferSource, this.renderType(renderType), sheeted, hasFoil));
     }
 }
 

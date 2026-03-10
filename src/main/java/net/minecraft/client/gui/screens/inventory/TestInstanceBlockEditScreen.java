@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -154,14 +154,14 @@ public class TestInstanceBlockEditScreen extends Screen {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
         int leftEdge = this.width / 2 - 158;
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 10, -1);
-        graphics.drawString(this.font, ID_LABEL, leftEdge, 30, -6250336);
-        graphics.drawString(this.font, SIZE_LABEL, leftEdge, 150, -6250336);
-        graphics.drawString(this.font, ROTATION_LABEL, this.rotationButton.getX(), 150, -6250336);
-        graphics.drawString(this.font, INCLUDE_ENTITIES_LABEL, this.includeEntitiesButton.getX(), 150, -6250336);
+        graphics.centeredText(this.font, this.title, this.width / 2, 10, -1);
+        graphics.text(this.font, ID_LABEL, leftEdge, 30, -6250336);
+        graphics.text(this.font, SIZE_LABEL, leftEdge, 150, -6250336);
+        graphics.text(this.font, ROTATION_LABEL, this.rotationButton.getX(), 150, -6250336);
+        graphics.text(this.font, INCLUDE_ENTITIES_LABEL, this.includeEntitiesButton.getX(), 150, -6250336);
     }
 
     private void updateTestInfo(final boolean isInit) {

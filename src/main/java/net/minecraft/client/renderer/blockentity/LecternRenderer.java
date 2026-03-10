@@ -9,7 +9,6 @@ import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.LecternRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
@@ -56,11 +55,11 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
                 this.bookModel,
                 BOOK_STATE,
                 poseStack,
-                EnchantTableRenderer.BOOK_TEXTURE.renderType(RenderTypes::entitySolid),
                 state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
-                this.sprites.get(EnchantTableRenderer.BOOK_TEXTURE),
+                EnchantTableRenderer.BOOK_TEXTURE,
+                this.sprites,
                 0,
                 state.breakProgress
             );

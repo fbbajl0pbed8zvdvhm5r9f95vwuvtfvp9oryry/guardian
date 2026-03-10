@@ -13,8 +13,6 @@ import net.minecraft.client.model.object.statue.CopperGolemStatueModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.CopperGolemStatueRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -70,8 +68,16 @@ public class CopperGolemStatueBlockRenderer implements BlockEntityRenderer<Coppe
         poseStack.pushPose();
         poseStack.mulPose(modelTransformation(state.direction));
         CopperGolemStatueModel model = this.models.get(state.pose);
-        RenderType renderType = RenderTypes.entityCutout(CopperGolemOxidationLevels.getOxidationLevel(state.oxidationState).texture());
-        submitNodeCollector.submitModel(model, Unit.INSTANCE, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, 0, state.breakProgress);
+        submitNodeCollector.submitModel(
+            model,
+            Unit.INSTANCE,
+            poseStack,
+            CopperGolemOxidationLevels.getOxidationLevel(state.oxidationState).texture(),
+            state.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            0,
+            state.breakProgress
+        );
         poseStack.popPose();
     }
 

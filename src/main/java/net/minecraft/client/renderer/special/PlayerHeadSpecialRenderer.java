@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
 import org.joml.Vector3fc;
@@ -31,7 +30,6 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
 
     public void submit(
         final PlayerSkinRenderCache.@Nullable RenderInfo argument,
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,

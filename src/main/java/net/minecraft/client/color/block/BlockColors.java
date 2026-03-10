@@ -1,7 +1,7 @@
 package net.minecraft.client.color.block;
 
-import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -18,7 +18,7 @@ public class BlockColors {
     public static final int LILY_PAD_IN_WORLD = -14647248;
     public static final int LILY_PAD_DEFAULT = -9321636;
     private static final BlockTintSource BLANK_LAYER = BlockTintSources.constant(-1);
-    private final Map<Block, List<BlockTintSource>> sources = new Reference2ObjectArrayMap<>();
+    private final Map<Block, List<BlockTintSource>> sources = new IdentityHashMap<>();
 
     public static BlockColors createDefault() {
         BlockColors colors = new BlockColors();

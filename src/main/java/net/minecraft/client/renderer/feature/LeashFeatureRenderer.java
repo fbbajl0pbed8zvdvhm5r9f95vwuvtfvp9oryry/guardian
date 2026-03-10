@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
 public class LeashFeatureRenderer {
@@ -44,7 +45,7 @@ public class LeashFeatureRenderer {
 
     private static void addVertexPair(
         final VertexConsumer builder,
-        final Matrix4f pose,
+        final Matrix4fc pose,
         final float dx,
         final float dy,
         final float dz,

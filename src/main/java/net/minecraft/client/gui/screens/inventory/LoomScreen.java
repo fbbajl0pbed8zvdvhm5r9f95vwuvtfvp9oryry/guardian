@@ -6,7 +6,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -83,7 +83,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     @Override
-    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
         int xo = this.leftPos;
         int yo = this.topPos;
         graphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
@@ -108,7 +109,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         int scrollerX = xo + 119;
         int scrollerY = yo + 13 + sy;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, scrollerX, scrollerY, 12, 15);
-        if (xm >= scrollerX && xm < scrollerX + 12 && ym >= scrollerY && ym < scrollerY + 15) {
+        if (mouseX >= scrollerX && mouseX < scrollerX + 12 && mouseY >= scrollerY && mouseY < scrollerY + 15) {
             graphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
         }
 
@@ -116,7 +117,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             DyeColor baseColor = ((BannerItem)resultSlot.getItem().getItem()).getColor();
             int x0 = xo + 141;
             int y0 = yo + 8;
-            graphics.submitBannerPatternRenderState(this.flag, baseColor, this.resultBannerPatterns, x0, y0, x0 + 20, y0 + 40);
+            graphics.bannerPattern(this.flag, baseColor, this.resultBannerPatterns, x0, y0, x0 + 20, y0 + 40);
         } else if (this.hasMaxPatterns) {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, xo + resultSlot.x - 5, yo + resultSlot.y - 5, 26, 26);
         }
@@ -138,14 +139,14 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                     int posX = x + column * 14;
                     int posY = y + row * 14;
                     Holder<BannerPattern> pattern = selectablePatterns.get(index);
-                    boolean isHighlighted = xm >= posX && ym >= posY && xm < posX + 14 && ym < posY + 14;
+                    boolean isHighlighted = mouseX >= posX && mouseY >= posY && mouseX < posX + 14 && mouseY < posY + 14;
                     Identifier buttonSprite;
                     if (index == this.menu.getSelectedBannerPatternIndex()) {
                         buttonSprite = PATTERN_SELECTED_SPRITE;
                     } else if (isHighlighted) {
                         buttonSprite = PATTERN_HIGHLIGHTED_SPRITE;
                         DyeColor patternColor = this.dyeStack.getOrDefault(DataComponents.DYE, DyeColor.WHITE);
-                        graphics.setTooltipForNextFrame(Component.translatable(pattern.value().translationKey() + "." + patternColor.getName()), xm, ym);
+                        graphics.setTooltipForNextFrame(Component.translatable(pattern.value().translationKey() + "." + patternColor.getName()), mouseX, mouseY);
                         graphics.requestCursor(CursorTypes.POINTING_HAND);
                     } else {
                         buttonSprite = PATTERN_SPRITE;
@@ -153,7 +154,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
                     graphics.blitSprite(RenderPipelines.GUI_TEXTURED, buttonSprite, posX, posY, 14, 14);
                     TextureAtlasSprite bannerPatternSprite = graphics.getSprite(Sheets.getBannerSprite(pattern));
-                    this.renderBannerOnButton(graphics, posX, posY, bannerPatternSprite);
+                    this.extractBannerOnButton(graphics, posX, posY, bannerPatternSprite);
                 }
             }
         }
@@ -161,7 +162,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
     }
 
-    private void renderBannerOnButton(final GuiGraphics graphics, final int posX, final int posY, final TextureAtlasSprite bannerPatternSprite) {
+    private void extractBannerOnButton(final GuiGraphicsExtractor graphics, final int posX, final int posY, final TextureAtlasSprite bannerPatternSprite) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(posX + 4, posY + 2);
         float patternU0 = bannerPatternSprite.getU0();

@@ -7,57 +7,34 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-public class UniformFloat extends FloatProvider {
-    public static final MapCodec<UniformFloat> CODEC = RecordCodecBuilder.<UniformFloat>mapCodec(
-            i -> i.group(
-                    Codec.FLOAT.fieldOf("min_inclusive").forGetter(u -> u.minInclusive), Codec.FLOAT.fieldOf("max_exclusive").forGetter(u -> u.maxExclusive)
-                )
+public record UniformFloat(float min, float max) implements FloatProvider {
+    public static final MapCodec<UniformFloat> MAP_CODEC = RecordCodecBuilder.<UniformFloat>mapCodec(
+            i -> i.group(Codec.FLOAT.fieldOf("min_inclusive").forGetter(UniformFloat::min), Codec.FLOAT.fieldOf("max_exclusive").forGetter(UniformFloat::max))
                 .apply(i, UniformFloat::new)
         )
-        .validate(
-            u -> u.maxExclusive <= u.minInclusive
-                ? DataResult.error(() -> "Max must be larger than min, min_inclusive: " + u.minInclusive + ", max_exclusive: " + u.maxExclusive)
-                : DataResult.success(u)
-        );
-    private final float minInclusive;
-    private final float maxExclusive;
+        .validate(u -> u.max <= u.min ? DataResult.error(() -> "Max must be larger than min, min: " + u.min + ", max: " + u.max) : DataResult.success(u));
 
-    private UniformFloat(final float minInclusive, final float maxExclusive) {
-        this.minInclusive = minInclusive;
-        this.maxExclusive = maxExclusive;
-    }
-
-    public static UniformFloat of(final float minInclusive, final float maxExclusive) {
-        if (maxExclusive <= minInclusive) {
+    public static UniformFloat of(final float min, final float max) {
+        if (max <= min) {
             throw new IllegalArgumentException("Max must exceed min");
         } else {
-            return new UniformFloat(minInclusive, maxExclusive);
+            return new UniformFloat(min, max);
         }
     }
 
     @Override
     public float sample(final RandomSource random) {
-        return Mth.randomBetween(random, this.minInclusive, this.maxExclusive);
+        return Mth.randomBetween(random, this.min, this.max);
     }
 
     @Override
-    public float getMinValue() {
-        return this.minInclusive;
-    }
-
-    @Override
-    public float getMaxValue() {
-        return this.maxExclusive;
-    }
-
-    @Override
-    public FloatProviderType<?> getType() {
-        return FloatProviderType.UNIFORM;
+    public MapCodec<UniformFloat> codec() {
+        return MAP_CODEC;
     }
 
     @Override
     public String toString() {
-        return "[" + this.minInclusive + "-" + this.maxExclusive + "]";
+        return "[" + this.min + "-" + this.max + "]";
     }
 }
 

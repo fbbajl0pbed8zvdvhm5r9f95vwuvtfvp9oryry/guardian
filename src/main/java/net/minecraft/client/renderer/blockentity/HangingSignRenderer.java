@@ -137,9 +137,7 @@ public class HangingSignRenderer extends AbstractSignRenderer<HangingSignRenderS
         final Model.Simple model,
         final SpriteId sprite
     ) {
-        submitNodeCollector.submitModel(
-            model, Unit.INSTANCE, poseStack, sprite.renderType(model::renderType), lightCoords, overlayCoords, -1, sprites.get(sprite), 0, null
-        );
+        submitNodeCollector.submitModel(model, Unit.INSTANCE, poseStack, lightCoords, overlayCoords, -1, sprite, sprites, 0, null);
     }
 
     public static LayerDefinition createHangingSignLayer(final HangingSignBlock.Attachment type) {

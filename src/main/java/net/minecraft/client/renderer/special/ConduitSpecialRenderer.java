@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
-import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
@@ -26,7 +25,6 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,

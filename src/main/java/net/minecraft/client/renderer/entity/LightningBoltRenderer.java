@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LightningBolt;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
 public class LightningBoltRenderer extends EntityRenderer<LightningBolt, LightningBoltRenderState> {
@@ -37,7 +37,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
         float finalXOff = xOff;
         float finalZOff = zOff;
         submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
-            Matrix4f poseMatrix = pose.pose();
+            Matrix4fc poseMatrix = pose.pose();
 
             for (int r = 0; r < 4; r++) {
                 RandomSource randomx = RandomSource.createThreadLocalInstance(state.seed);
@@ -92,7 +92,7 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt, Lightni
     }
 
     private static void quad(
-        final Matrix4f pose,
+        final Matrix4fc pose,
         final VertexConsumer buffer,
         final float xo0,
         final float zo0,

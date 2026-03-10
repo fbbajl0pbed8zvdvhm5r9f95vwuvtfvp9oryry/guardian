@@ -1,6 +1,7 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -40,6 +41,7 @@ public class TimeCommand {
     private static final Dynamic2CommandExceptionType ERROR_WRONG_TIMELINE_FOR_CLOCK = new Dynamic2CommandExceptionType(
         (clock, timeline) -> Component.translatableEscape("commands.time.wrong_timeline_for_clock", timeline, clock)
     );
+    private static final int MAX_CLOCK_RATE = 1000;
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
         LiteralArgumentBuilder<CommandSourceStack> baseCommand = Commands.literal("time").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
@@ -89,6 +91,13 @@ public class TimeCommand {
             )
             .then(Commands.literal("pause").executes(c -> setPaused(c.getSource(), clockGetter.getClock(c), true)))
             .then(Commands.literal("resume").executes(c -> setPaused(c.getSource(), clockGetter.getClock(c), false)))
+            .then(
+                Commands.literal("rate")
+                    .then(
+                        Commands.argument("rate", FloatArgumentType.floatArg(1.0E-5F, 1000.0F))
+                            .executes(c -> setRate(c.getSource(), clockGetter.getClock(c), FloatArgumentType.getFloat(c, "rate")))
+                    )
+            )
             .then(
                 Commands.literal("query")
                     .then(Commands.literal("time").executes(c -> queryTime(c.getSource(), clockGetter.getClock(c))))
@@ -188,6 +197,12 @@ public class TimeCommand {
     private static int setPaused(final CommandSourceStack source, final Holder<WorldClock> clock, final boolean paused) {
         source.getServer().clockManager().setPaused(clock, paused);
         source.sendSuccess(() -> Component.translatable(paused ? "commands.time.pause" : "commands.time.resume", clock.getRegisteredName()), true);
+        return 1;
+    }
+
+    private static int setRate(final CommandSourceStack source, final Holder<WorldClock> clock, final float rate) {
+        source.getServer().clockManager().setRate(clock, rate);
+        source.sendSuccess(() -> Component.translatable("commands.time.rate", clock.getRegisteredName(), rate), true);
         return 1;
     }
 

@@ -32,9 +32,7 @@ public class SpinAttackEffectLayer extends RenderLayer<AvatarRenderState, Player
         final float xRot
     ) {
         if (state.isAutoSpinAttack) {
-            submitNodeCollector.submitModel(
-                this.model, state, poseStack, this.model.renderType(TEXTURE), lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
-            );
+            submitNodeCollector.submitModel(this.model, state, poseStack, TEXTURE, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         }
     }
 }

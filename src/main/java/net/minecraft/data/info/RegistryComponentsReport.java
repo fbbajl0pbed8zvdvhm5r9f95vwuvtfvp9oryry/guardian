@@ -39,17 +39,21 @@ public class RegistryComponentsReport implements DataProvider {
                                 PackOutput.PathProvider registryPathProvider = this.output.createRegistryComponentPathProvider(pendingComponents.key());
                                 pendingComponents.forEach(
                                     (element, components) -> {
-                                        Identifier elementId = element.key().identifier();
-                                        Path elementPath = registryPathProvider.json(elementId);
-                                        DataComponentPatch patch = DataComponentPatch.builder().set(components).build();
-                                        JsonObject root = new JsonObject();
-                                        root.add(
-                                            "components",
-                                            DataComponentPatch.CODEC
-                                                .encodeStart(registryOps, patch)
-                                                .getOrThrow(err -> new IllegalStateException("Failed to encode components for item " + elementId + ": " + err))
-                                        );
-                                        writes.add(DataProvider.saveStable(cache, root, elementPath));
+                                        if (!components.isEmpty()) {
+                                            Identifier elementId = element.key().identifier();
+                                            Path elementPath = registryPathProvider.json(elementId);
+                                            DataComponentPatch patch = DataComponentPatch.builder().set(components).build();
+                                            JsonObject root = new JsonObject();
+                                            root.add(
+                                                "components",
+                                                DataComponentPatch.CODEC
+                                                    .encodeStart(registryOps, patch)
+                                                    .getOrThrow(
+                                                        err -> new IllegalStateException("Failed to encode components for item " + elementId + ": " + err)
+                                                    )
+                                            );
+                                            writes.add(DataProvider.saveStable(cache, root, elementPath));
+                                        }
                                     }
                                 );
                             }

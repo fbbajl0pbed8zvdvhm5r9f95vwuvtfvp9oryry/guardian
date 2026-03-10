@@ -16,7 +16,7 @@ import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
@@ -59,7 +59,7 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
         this.isEmpty = false;
     }
 
-    public void render(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4f modelViewMatrix) {
+    public void render(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4fc modelViewMatrix) {
         this.opaque.render(poseStack, bufferSource, camera, modelViewMatrix);
         this.translucent.render(poseStack, bufferSource, camera, modelViewMatrix);
     }
@@ -81,7 +81,7 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
             this(opaque, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         }
 
-        public void render(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4f modelViewMatrix) {
+        public void render(final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4fc modelViewMatrix) {
             this.renderQuads(poseStack, bufferSource, camera);
             this.renderTriangleFans(poseStack, bufferSource, camera);
             this.renderLines(poseStack, bufferSource, camera, modelViewMatrix);
@@ -118,7 +118,7 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
         }
 
         private void renderLines(
-            final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4f modelViewMatrix
+            final PoseStack poseStack, final MultiBufferSource bufferSource, final CameraRenderState camera, final Matrix4fc modelViewMatrix
         ) {
             VertexConsumer builder = bufferSource.getBuffer(this.opaque ? RenderTypes.lines() : RenderTypes.linesTranslucent());
             PoseStack.Pose pose = poseStack.last();

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -47,7 +47,7 @@ public class IMEPreeditOverlay implements Renderable {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
         int preeditLeft = this.inputLeft;
         int preeditRight = preeditLeft + this.preEditTextWidth;
         if (preeditRight > graphics.guiWidth()) {
@@ -70,9 +70,9 @@ public class IMEPreeditOverlay implements Renderable {
         int backgroundWidth = preeditRight - preeditLeft + 10;
         int backgroundHeight = preeditBottom - preeditTop + 10;
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, preeditLeft - 5, preeditTop - 5, backgroundWidth, backgroundHeight);
-        graphics.drawString(this.font, this.preEditText, preeditLeft, preeditTop, -16777216, false);
+        graphics.text(this.font, this.preEditText, preeditLeft, preeditTop, -16777216, false);
         if (TextCursorUtils.isCursorVisible(Util.getMillis() - this.initTimeMs)) {
-            TextCursorUtils.drawInsertCursor(graphics, preeditLeft + this.caretPos, preeditTop, -16777216, 9 + 1);
+            TextCursorUtils.extractInsertCursor(graphics, preeditLeft + this.caretPos, preeditTop, -16777216, 9 + 1);
         }
     }
 }

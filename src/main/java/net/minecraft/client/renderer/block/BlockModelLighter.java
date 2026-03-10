@@ -204,7 +204,7 @@ public class BlockModelLighter {
         }
 
         CardinalLighting cardinalLighting = level.cardinalLighting();
-        outputInstance.scaleColor(quad.shade() ? cardinalLighting.byFace(direction) : cardinalLighting.up());
+        outputInstance.scaleColor(quad.materialInfo().shade() ? cardinalLighting.byFace(direction) : cardinalLighting.up());
     }
 
     public void prepareQuadFlat(
@@ -224,7 +224,7 @@ public class BlockModelLighter {
         }
 
         CardinalLighting cardinalLighting = level.cardinalLighting();
-        float directionalBrightness = quad.shade() ? cardinalLighting.byFace(quad.direction()) : cardinalLighting.up();
+        float directionalBrightness = quad.materialInfo().shade() ? cardinalLighting.byFace(quad.direction()) : cardinalLighting.up();
         outputInstance.setColor(ARGB.gray(directionalBrightness));
     }
 

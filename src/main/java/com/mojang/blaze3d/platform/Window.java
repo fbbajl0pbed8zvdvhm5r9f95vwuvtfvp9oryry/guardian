@@ -270,11 +270,11 @@ public final class Window implements AutoCloseable {
         if (handle == this.handle) {
             int oldWidth = this.getWidth();
             int oldHeight = this.getHeight();
-            if (newWidth != oldWidth || newHeight != oldHeight) {
-                this.framebufferWidth = newWidth;
-                this.framebufferHeight = newHeight;
-                if (newWidth != 0 && newHeight != 0) {
-                    this.minimized = false;
+            if (newWidth != 0 && newHeight != 0) {
+                this.minimized = false;
+                if (newWidth != oldWidth || newHeight != oldHeight) {
+                    this.framebufferWidth = newWidth;
+                    this.framebufferHeight = newHeight;
                     this.isResized = true;
 
                     try {
@@ -286,9 +286,9 @@ public final class Window implements AutoCloseable {
                         windowSizeDetails.setDetail("New", newWidth + "x" + newHeight);
                         throw new ReportedException(report);
                     }
-                } else {
-                    this.minimized = true;
                 }
+            } else {
+                this.minimized = true;
             }
         }
     }

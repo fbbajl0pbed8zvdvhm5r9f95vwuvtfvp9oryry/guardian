@@ -59,6 +59,7 @@ import net.minecraft.client.gui.screens.inventory.HorseInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.TestInstanceBlockEditScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerReconfigScreen;
+import net.minecraft.client.gui.screens.options.HasDifficultyReaction;
 import net.minecraft.client.gui.screens.options.InWorldGameRulesScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
 import net.minecraft.client.particle.ItemPickupParticle;
@@ -81,7 +82,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.RegistrySynchronization;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -1822,13 +1822,11 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void handleUpdateTags(final ClientboundUpdateTagsPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         List<Registry.PendingTags<?>> pendingTags = new ArrayList<>(packet.getTags().size());
-        boolean ignoreSharedTags = this.connection.isMemoryConnection();
-        packet.getTags().forEach((key, networkPayload) -> {
-            if (!ignoreSharedTags || RegistrySynchronization.isNetworkable((ResourceKey<? extends Registry<?>>)key)) {
-                pendingTags.add(this.updateTags((ResourceKey<? extends Registry<?>>)key, networkPayload));
-            }
-        });
-        pendingTags.forEach(Registry.PendingTags::apply);
+        packet.getTags().forEach((key, networkPayload) -> pendingTags.add(this.updateTags((ResourceKey<? extends Registry<?>>)key, networkPayload)));
+        if (!this.connection.isMemoryConnection()) {
+            pendingTags.forEach(Registry.PendingTags::apply);
+        }
+
         this.fuelValues = FuelValues.vanillaBurnTimes(this.registryAccess, this.enabledFeatures);
         List<ItemStack> searchItems = List.copyOf(CreativeModeTabs.searchTab().getDisplayItems());
         this.searchTrees.updateCreativeTags(searchItems);
@@ -1860,6 +1858,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         this.levelData.setDifficulty(packet.difficulty());
         this.levelData.setDifficultyLocked(packet.locked());
+        if (this.minecraft.screen instanceof HasDifficultyReaction screen) {
+            screen.onDifficultyChanged();
+        }
     }
 
     @Override

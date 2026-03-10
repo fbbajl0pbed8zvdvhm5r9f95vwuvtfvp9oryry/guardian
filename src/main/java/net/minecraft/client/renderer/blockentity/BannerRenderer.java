@@ -170,30 +170,8 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         final int outlineColor
     ) {
         SpriteId sprite = Sheets.BANNER_BASE;
-        submitNodeCollector.submitModel(
-            model,
-            Unit.INSTANCE,
-            poseStack,
-            sprite.renderType(RenderTypes::entitySolid),
-            lightCoords,
-            overlayCoords,
-            -1,
-            sprites.get(sprite),
-            outlineColor,
-            breakProgress
-        );
-        submitNodeCollector.submitModel(
-            flagModel,
-            phase,
-            poseStack,
-            sprite.renderType(RenderTypes::entitySolid),
-            lightCoords,
-            overlayCoords,
-            -1,
-            sprites.get(sprite),
-            outlineColor,
-            breakProgress
-        );
+        submitNodeCollector.submitModel(model, Unit.INSTANCE, poseStack, lightCoords, overlayCoords, -1, sprite, sprites, outlineColor, breakProgress);
+        submitNodeCollector.submitModel(flagModel, phase, poseStack, lightCoords, overlayCoords, -1, sprite, sprites, outlineColor, breakProgress);
         submitPatterns(sprites, poseStack, submitNodeCollector, lightCoords, overlayCoords, flagModel, phase, true, baseColor, patterns, breakProgress);
     }
 
@@ -247,7 +225,7 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
             model,
             state,
             poseStack,
-            sprite.renderType(texture -> RenderTypes.entityTranslucent(texture, false)),
+            sprite.renderType(RenderTypes::bannerPattern),
             lightCoords,
             overlayCoords,
             diffuseColor,

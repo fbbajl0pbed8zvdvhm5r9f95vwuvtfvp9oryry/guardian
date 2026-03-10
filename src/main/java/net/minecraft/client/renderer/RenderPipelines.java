@@ -170,15 +170,11 @@ public class RenderPipelines {
             .withShaderDefine("ALPHA_CUTOUT", 0.01F)
             .build()
     );
-    public static final RenderPipeline TRANSLUCENT_MOVING_BLOCK = register(
-        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
-            .withLocation("pipeline/translucent_moving_block")
-            .withVertexShader("core/rendertype_translucent_moving_block")
-            .withFragmentShader("core/rendertype_translucent_moving_block")
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
+    public static final RenderPipeline TRANSLUCENT_BLOCK = register(
+        RenderPipeline.builder(BLOCK_SNIPPET)
+            .withLocation("pipeline/translucent_block")
+            .withShaderDefine("ALPHA_CUTOUT", 0.01F)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -288,6 +284,14 @@ public class RenderPipelines {
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withShaderDefine("NO_OVERLAY")
             .withCull(false)
+            .build()
+    );
+    public static final RenderPipeline BANNER_PATTERN = register(
+        RenderPipeline.builder(ENTITY_SNIPPET)
+            .withLocation("pipeline/banner_pattern")
+            .withShaderDefine("NO_OVERLAY")
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline BREEZE_WIND = register(
@@ -469,6 +473,7 @@ public class RenderPipelines {
             .withVertexShader("core/rendertype_text_see_through")
             .withFragmentShader("core/rendertype_text_see_through")
             .withSampler("Sampler0")
+            .withDepthStencilState(Optional.empty())
             .build()
     );
     public static final RenderPipeline TEXT_BACKGROUND_SEE_THROUGH = register(
@@ -477,6 +482,7 @@ public class RenderPipelines {
             .withVertexShader("core/rendertype_text_background_see_through")
             .withFragmentShader("core/rendertype_text_background_see_through")
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS)
+            .withDepthStencilState(Optional.empty())
             .build()
     );
     public static final RenderPipeline TEXT_INTENSITY_SEE_THROUGH = register(
@@ -485,6 +491,7 @@ public class RenderPipelines {
             .withVertexShader("core/rendertype_text_intensity_see_through")
             .withFragmentShader("core/rendertype_text_intensity_see_through")
             .withSampler("Sampler0")
+            .withDepthStencilState(Optional.empty())
             .build()
     );
     public static final RenderPipeline LIGHTNING = register(

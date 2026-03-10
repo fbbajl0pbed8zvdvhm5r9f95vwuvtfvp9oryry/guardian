@@ -19,6 +19,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.ResolutionContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.bossevents.CustomBossEvents;
@@ -272,7 +273,7 @@ public class BossBarCommands {
     }
 
     private static int setName(final CommandSourceStack source, final CustomBossEvent bossBar, final Component name) throws CommandSyntaxException {
-        Component replaced = ComponentUtils.updateForEntity(source, name, null, 0);
+        Component replaced = ComponentUtils.resolve(ResolutionContext.createWithoutEntity(source), name);
         if (bossBar.getName().equals(replaced)) {
             throw ERROR_NO_NAME_CHANGE.create();
         }
@@ -327,7 +328,7 @@ public class BossBarCommands {
             throw ERROR_ALREADY_EXISTS.create(id.toString());
         }
 
-        CustomBossEvent event = events.create(source.getLevel().getRandom(), id, ComponentUtils.updateForEntity(source, name, null, 0));
+        CustomBossEvent event = events.create(source.getLevel().getRandom(), id, ComponentUtils.resolve(ResolutionContext.createWithoutEntity(source), name));
         source.sendSuccess(() -> Component.translatable("commands.bossbar.create.success", event.getDisplayName()), true);
         return events.getEvents().size();
     }
