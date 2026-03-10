@@ -43,7 +43,6 @@ public class UnderwaterMagmaFeature extends Feature<UnderwaterMagmaConfiguration
                 .filter(pos -> this.isValidPlacement(level, pos))
                 .mapToInt(pos -> {
                     level.setBlock(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
-                    markForPostProcessing(level, pos.above());
                     return 1;
                 })
                 .sum()

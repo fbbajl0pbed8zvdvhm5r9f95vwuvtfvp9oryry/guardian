@@ -20,8 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusion, Material.Baked particleMaterial, boolean hasTranslucency)
-    implements BlockStateModelPart {
+public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusion, Material.Baked particleMaterial) implements BlockStateModelPart {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static BlockStateModelPart bake(final ModelBaker modelBakery, final Identifier location, final ModelState state) {
@@ -30,11 +29,10 @@ public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusi
         boolean hasAmbientOcclusion = model.getTopAmbientOcclusion();
         Material.Baked particleMaterial = model.resolveParticleMaterial(textureSlots, modelBakery);
         QuadCollection geometry = model.bakeTopGeometry(textureSlots, modelBakery, state);
-        boolean hasTranslucency = false;
         Multimap<Identifier, Identifier> forbiddenSprites = null;
 
         for (BakedQuad bakedQuad : geometry.getAll()) {
-            TextureAtlasSprite sprite = bakedQuad.spriteInfo().sprite();
+            TextureAtlasSprite sprite = bakedQuad.materialInfo().sprite();
             if (!sprite.atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)) {
                 if (forbiddenSprites == null) {
                     forbiddenSprites = HashMultimap.create();
@@ -42,21 +40,24 @@ public record SimpleModelWrapper(QuadCollection quads, boolean useAmbientOcclusi
 
                 forbiddenSprites.put(sprite.atlasLocation(), sprite.contents().name());
             }
-
-            hasTranslucency |= bakedQuad.spriteInfo().layer().translucent();
         }
 
         if (forbiddenSprites != null) {
             LOGGER.warn("Rejecting block model {}, since it contains sprites from outside of supported atlas: {}", location, forbiddenSprites);
             return modelBakery.missingBlockModelPart();
         } else {
-            return new SimpleModelWrapper(geometry, hasAmbientOcclusion, particleMaterial, hasTranslucency);
+            return new SimpleModelWrapper(geometry, hasAmbientOcclusion, particleMaterial);
         }
     }
 
     @Override
     public List<BakedQuad> getQuads(final @Nullable Direction direction) {
         return this.quads.getQuads(direction);
+    }
+
+    @Override
+    public int materialFlags() {
+        return this.quads.materialFlags();
     }
 }
 

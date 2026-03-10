@@ -10,11 +10,9 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.statue.CopperGolemStatueModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.animal.golem.CopperGolemOxidationLevels;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import org.joml.Vector3fc;
@@ -31,7 +29,6 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
 
     @Override
     public void submit(
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
@@ -39,9 +36,7 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
         final boolean hasFoil,
         final int outlineColor
     ) {
-        submitNodeCollector.submitModel(
-            this.model, Unit.INSTANCE, poseStack, RenderTypes.entityCutout(this.texture), lightCoords, overlayCoords, -1, null, outlineColor, null
-        );
+        submitNodeCollector.submitModel(this.model, Unit.INSTANCE, poseStack, this.texture, lightCoords, overlayCoords, outlineColor, null);
     }
 
     @Override

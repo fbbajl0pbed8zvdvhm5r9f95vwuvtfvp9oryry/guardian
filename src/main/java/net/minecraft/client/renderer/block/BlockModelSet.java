@@ -12,10 +12,11 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.BlockStateModelWrapper;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelSet {
-    private static final Matrix4f IDENTITY = new Matrix4f();
+    private static final Matrix4fc IDENTITY = new Matrix4f();
     private final BlockStateModelSet fallback;
     private final BlockColors blockColors;
     private final Map<BlockState, BlockModel> blockModelByStateCache = new HashMap<>();

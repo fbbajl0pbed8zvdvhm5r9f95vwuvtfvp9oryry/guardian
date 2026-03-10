@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class QuadCollection {
     public static final QuadCollection EMPTY = new QuadCollection(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+    private static final int FLAGS_NOT_COMPUTED = -1;
     private final List<BakedQuad> all;
     private final List<BakedQuad> unculled;
     private final List<BakedQuad> north;
@@ -21,6 +22,7 @@ public class QuadCollection {
     private final List<BakedQuad> west;
     private final List<BakedQuad> up;
     private final List<BakedQuad> down;
+    private int materialFlags = -1;
 
     private QuadCollection(
         final List<BakedQuad> all,
@@ -42,6 +44,17 @@ public class QuadCollection {
         this.down = down;
     }
 
+    @BakedQuad.MaterialFlags
+    private static int computeMaterialFlags(final List<BakedQuad> quads) {
+        int flags = 0;
+
+        for (BakedQuad quad : quads) {
+            flags |= quad.materialInfo().flags();
+        }
+
+        return flags;
+    }
+
     public List<BakedQuad> getQuads(final @Nullable Direction direction) {
         return switch (direction) {
             case null -> this.unculled;
@@ -56,6 +69,19 @@ public class QuadCollection {
 
     public List<BakedQuad> getAll() {
         return this.all;
+    }
+
+    @BakedQuad.MaterialFlags
+    public int materialFlags() {
+        if (this.materialFlags == -1) {
+            this.materialFlags = computeMaterialFlags(this.all);
+        }
+
+        return this.materialFlags;
+    }
+
+    public boolean hasMaterialFlag(@BakedQuad.MaterialFlags final int flag) {
+        return (this.materialFlags & flag) != 0;
     }
 
     @Environment(EnvType.CLIENT)

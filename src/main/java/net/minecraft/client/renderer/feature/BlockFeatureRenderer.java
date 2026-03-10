@@ -2,7 +2,10 @@ package net.minecraft.client.renderer.feature;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -11,7 +14,7 @@ import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -19,46 +22,55 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.OptionsRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockFeatureRenderer {
     private static final Direction[] DIRECTIONS = Direction.values();
+    private static final int[] NO_TINT = new int[0];
+    private final QuadInstance quadInstance = new QuadInstance();
+    private final RandomSource random = RandomSource.createThreadLocalInstance(0L);
+    private final List<BlockStateModelPart> parts = new ArrayList<>();
 
     public void renderSolid(
         final SubmitNodeCollection nodeCollection,
         final MultiBufferSource.BufferSource bufferSource,
-        final BlockRenderDispatcher blockRenderDispatcher,
+        final BlockStateModelSet blockStateModelSet,
         final OutlineBufferSource outlineBufferSource,
         final OptionsRenderState optionsState
     ) {
-        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockRenderDispatcher, optionsState, false);
+        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockStateModelSet, optionsState, false);
         this.renderBlockModelSubmits(nodeCollection, bufferSource, outlineBufferSource, false);
     }
 
     public void renderTranslucent(
         final SubmitNodeCollection nodeCollection,
         final MultiBufferSource.BufferSource bufferSource,
-        final BlockRenderDispatcher blockRenderDispatcher,
+        final BlockStateModelSet blockStateModelSet,
         final OutlineBufferSource outlineBufferSource,
+        final MultiBufferSource.BufferSource crumblingBufferSource,
         final OptionsRenderState optionsState
     ) {
-        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockRenderDispatcher, optionsState, true);
+        this.renderMovingBlockSubmits(nodeCollection, bufferSource, blockStateModelSet, optionsState, true);
         this.renderBlockModelSubmits(nodeCollection, bufferSource, outlineBufferSource, true);
+        this.renderBreakingBlockModelSubmits(nodeCollection, crumblingBufferSource);
     }
 
     private void renderMovingBlockSubmits(
         final SubmitNodeCollection nodeCollection,
         final MultiBufferSource.BufferSource bufferSource,
-        final BlockRenderDispatcher blockRenderDispatcher,
+        final BlockStateModelSet blockStateModelSet,
         final OptionsRenderState optionsState,
         final boolean translucent
     ) {
         PoseStack poseStack = new PoseStack();
-        BlockQuadOutput output = (x, y, z, quad, instance) -> putBakedQuad(poseStack, bufferSource, x, y, z, quad, instance, quad.spriteInfo().layer());
+        BlockQuadOutput output = (x, y, z, quad, instance) -> putBakedQuad(poseStack, bufferSource, x, y, z, quad, instance, quad.materialInfo().layer());
         BlockQuadOutput solidOutput = (x, y, z, quad, instance) -> putBakedQuad(poseStack, bufferSource, x, y, z, quad, instance, ChunkSectionLayer.SOLID);
         Minecraft minecraft = Minecraft.getInstance();
         boolean ambientOcclusion = optionsState.ambientOcclusion;
@@ -68,8 +80,8 @@ public class BlockFeatureRenderer {
         for (SubmitNodeStorage.MovingBlockSubmit submit : nodeCollection.getMovingBlockSubmits()) {
             MovingBlockRenderState movingBlockRenderState = submit.movingBlockRenderState();
             BlockState blockState = movingBlockRenderState.blockState;
-            BlockStateModel model = blockRenderDispatcher.getBlockModel(blockState);
-            if (model.hasTranslucency() == translucent) {
+            BlockStateModel model = blockStateModelSet.get(blockState);
+            if (model.hasMaterialFlag(1) == translucent) {
                 poseStack.setIdentity();
                 poseStack.mulPose(submit.pose());
                 BlockQuadOutput blockOutput = ModelBlockRenderer.forceOpaque(cutoutLeaves, blockState) ? solidOutput : output;
@@ -120,13 +132,34 @@ public class BlockFeatureRenderer {
                     outlineBuffer = null;
                 }
 
-                QuadInstance quadInstance = new QuadInstance();
-                quadInstance.setLightCoords(submit.lightCoords());
-                quadInstance.setOverlayCoords(submit.overlayCoords());
+                this.quadInstance.setLightCoords(submit.lightCoords());
+                this.quadInstance.setOverlayCoords(submit.overlayCoords());
 
                 for (BlockStateModelPart part : submit.modelParts()) {
-                    putPartQuads(part, submit.pose(), quadInstance, submit.tintLayers(), buffer, outlineBuffer);
+                    putPartQuads(part, submit.pose(), this.quadInstance, submit.tintLayers(), buffer, outlineBuffer);
                 }
+            }
+        }
+    }
+
+    private void renderBreakingBlockModelSubmits(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
+        this.quadInstance.setLightCoords(15728880);
+        this.quadInstance.setOverlayCoords(OverlayTexture.NO_OVERLAY);
+
+        for (SubmitNodeStorage.BreakingBlockModelSubmit submit : nodeCollection.getBreakingBlockModelSubmits()) {
+            VertexConsumer buffer = new SheetedDecalTextureGenerator(
+                bufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(submit.progress())), submit.pose(), 1.0F
+            );
+            this.random.setSeed(submit.seed());
+
+            try {
+                submit.model().collectParts(this.random, this.parts);
+
+                for (BlockStateModelPart part : this.parts) {
+                    putPartQuads(part, submit.pose(), this.quadInstance, NO_TINT, buffer, null);
+                }
+            } finally {
+                this.parts.clear();
             }
         }
     }
@@ -158,7 +191,7 @@ public class BlockFeatureRenderer {
         final VertexConsumer buffer,
         final @Nullable VertexConsumer outlineBuffer
     ) {
-        int tintIndex = quad.tintIndex();
+        int tintIndex = quad.materialInfo().tintIndex();
         boolean tintColor = tintIndex != -1 && tintIndex < tintLayers.length;
         instance.setColor(tintColor ? tintLayers[tintIndex] : -1);
         buffer.putBakedQuad(pose, quad, instance);

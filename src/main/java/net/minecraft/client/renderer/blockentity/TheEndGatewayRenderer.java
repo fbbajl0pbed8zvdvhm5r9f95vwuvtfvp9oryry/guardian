@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.EndGatewayRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
@@ -55,22 +54,7 @@ public class TheEndGatewayRenderer extends AbstractEndPortalRenderer<TheEndGatew
             );
         }
 
-        super.submit(state, poseStack, submitNodeCollector, camera);
-    }
-
-    @Override
-    protected float getOffsetUp() {
-        return 1.0F;
-    }
-
-    @Override
-    protected float getOffsetDown() {
-        return 0.0F;
-    }
-
-    @Override
-    protected RenderType renderType() {
-        return RenderTypes.endGateway();
+        submitCube(state.facesToShow, RenderTypes.endGateway(), poseStack, submitNodeCollector);
     }
 
     @Override

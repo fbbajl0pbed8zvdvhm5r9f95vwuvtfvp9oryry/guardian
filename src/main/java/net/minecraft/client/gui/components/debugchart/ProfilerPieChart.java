@@ -8,7 +8,7 @@ import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ResultField;
 import org.jspecify.annotations.Nullable;
@@ -38,7 +38,7 @@ public class ProfilerPieChart {
         this.bottomOffset = bottomOffset;
     }
 
-    public void render(final GuiGraphics graphics) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
         if (this.profilerPieChartResults != null) {
             List<ResultField> list = this.profilerPieChartResults.getTimes(this.profilerTreePath);
             ResultField currentNode = list.removeFirst();
@@ -58,7 +58,7 @@ public class ProfilerPieChart {
             List<String> currentNodeNameLines = this.splitNodeName(currentNodeName, topTextMaxWidth, topTextMaxWidth - 10);
             int currentNodeNameTop = chartCenterY - 62 - (currentNodeNameLines.size() - 1) * 9;
             graphics.fill(left - 5, currentNodeNameTop - 5, right + 5, bottom + 5, -1873784752);
-            graphics.submitProfilerChartRenderState(list, left, chartCenterY - 62 + 10, right, chartCenterY + 62);
+            graphics.profilerChart(list, left, chartCenterY - 62 + 10, right, chartCenterY + 62);
             String firstLineText = "";
             if (!"unspecified".equals(currentNodeName) && !"root".equals(currentNodeName)) {
                 firstLineText = firstLineText + "[0] ";
@@ -66,13 +66,13 @@ public class ProfilerPieChart {
 
             firstLineText = firstLineText + currentNodeNameLines.getFirst();
             int col = -1;
-            graphics.drawString(this.font, firstLineText, left, currentNodeNameTop, -1);
+            graphics.text(this.font, firstLineText, left, currentNodeNameTop, -1);
 
             for (int i = 1; i < currentNodeNameLines.size(); i++) {
-                graphics.drawString(this.font, currentNodeNameLines.get(i), left + 10 + zeroPrefixWidth, currentNodeNameTop + i * 9, -1);
+                graphics.text(this.font, currentNodeNameLines.get(i), left + 10 + zeroPrefixWidth, currentNodeNameTop + i * 9, -1);
             }
 
-            graphics.drawString(this.font, globalPercentage, right - globalPercentageWidth, currentNodeNameTop, -1);
+            graphics.text(this.font, globalPercentage, right - globalPercentageWidth, currentNodeNameTop, -1);
 
             for (int i = 0; i < list.size(); i++) {
                 ResultField result = list.get(i);
@@ -85,11 +85,11 @@ public class ProfilerPieChart {
 
                 String msg = string.append(result.name).toString();
                 int textY = textStartY + i * 9;
-                graphics.drawString(this.font, msg, left, textY, result.getColor());
+                graphics.text(this.font, msg, left, textY, result.getColor());
                 msg = PERCENTAGE_FORMAT.format(result.percentage) + "%";
-                graphics.drawString(this.font, msg, right - 50 - this.font.width(msg), textY, result.getColor());
+                graphics.text(this.font, msg, right - 50 - this.font.width(msg), textY, result.getColor());
                 msg = PERCENTAGE_FORMAT.format(result.globalPercentage) + "%";
-                graphics.drawString(this.font, msg, right - this.font.width(msg), textY, result.getColor());
+                graphics.text(this.font, msg, right - this.font.width(msg), textY, result.getColor());
             }
         }
     }

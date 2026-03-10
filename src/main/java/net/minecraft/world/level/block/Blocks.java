@@ -1134,7 +1134,7 @@ public class Blocks {
             .instabreak()
             .sound(SoundType.GRASS)
             .lightLevel(statex -> 1)
-            .hasPostProcess(Blocks::always)
+            .postProcess(Blocks::postProcessSelf)
             .pushReaction(PushReaction.DESTROY)
     );
     public static final Block RED_MUSHROOM = register(
@@ -1146,7 +1146,7 @@ public class Blocks {
             .randomTicks()
             .instabreak()
             .sound(SoundType.GRASS)
-            .hasPostProcess(Blocks::always)
+            .postProcess(Blocks::postProcessSelf)
             .pushReaction(PushReaction.DESTROY)
     );
     public static final Block GOLD_BLOCK = register(
@@ -2149,6 +2149,7 @@ public class Blocks {
             .isRedstoneConductor(Blocks::always)
             .isViewBlocking(Blocks::always)
             .isSuffocating(Blocks::always)
+            .postProcess(Blocks::postProcessAbove)
     );
     public static final Block SOUL_SOIL = register(
         "soul_soil", BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.5F).sound(SoundType.SOUL_SOIL)
@@ -4504,7 +4505,7 @@ public class Blocks {
             .lightLevel(statex -> 3)
             .strength(0.5F)
             .isValidSpawn((statex, blockGetter, blockPos, entityType) -> entityType.fireImmune())
-            .hasPostProcess(Blocks::always)
+            .postProcess(Blocks::postProcessAbove)
             .emissiveRendering(Blocks::always)
     );
     public static final Block NETHER_WART_BLOCK = register(
@@ -7096,6 +7097,14 @@ public class Blocks {
 
     private static boolean never(final BlockState state, final BlockGetter blockGetter, final BlockPos blockPos) {
         return false;
+    }
+
+    private static BlockPos postProcessSelf(final BlockState state, final BlockGetter blockGetter, final BlockPos blockPos) {
+        return blockPos;
+    }
+
+    private static BlockPos postProcessAbove(final BlockState state, final BlockGetter blockGetter, final BlockPos blockPos) {
+        return blockPos.above();
     }
 
     private static Block registerStainedGlass(final String id, final DyeColor color) {

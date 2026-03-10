@@ -208,7 +208,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     private final Map<EquipmentSlot, ItemStack> lastEquipmentItems = Util.makeEnumMap(EquipmentSlot.class, slot -> ItemStack.EMPTY);
     public boolean swinging;
     private boolean discardFriction = false;
-    public InteractionHand swingingArm;
+    public @Nullable InteractionHand swingingArm;
     public int swingTime;
     public int removeArrowTime;
     public int removeStingerTime;
@@ -329,6 +329,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             .add(Attributes.SAFE_FALL_DISTANCE)
             .add(Attributes.FALL_DAMAGE_MULTIPLIER)
             .add(Attributes.JUMP_STRENGTH)
+            .add(Attributes.ENTITY_INTERACTION_RANGE)
             .add(Attributes.OXYGEN_BONUS)
             .add(Attributes.BURNING_TIME)
             .add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE)
@@ -1290,7 +1291,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
 
         BlocksAttacks blocksAttacks = blockingWith.get(DataComponents.BLOCKS_ATTACKS);
-        if (blocksAttacks != null && !blocksAttacks.bypassedBy().map(source::is).orElse(false)) {
+        if (blocksAttacks != null && !blocksAttacks.bypassedBy().map(t -> t.contains(source.typeHolder())).orElse(false)) {
             if (source.getDirectEntity() instanceof AbstractArrow abstractArrow && abstractArrow.getPierceLevel() > 0) {
                 return 0.0F;
             } else {

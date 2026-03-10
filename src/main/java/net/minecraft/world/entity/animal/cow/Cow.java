@@ -114,6 +114,7 @@ public class Cow extends AbstractCow {
     @Override
     protected void applyImplicitComponents(final DataComponentGetter components) {
         this.applyImplicitComponentIfPresent(components, DataComponents.COW_VARIANT);
+        this.applyImplicitComponentIfPresent(components, DataComponents.COW_SOUND_VARIANT);
         super.applyImplicitComponents(components);
     }
 

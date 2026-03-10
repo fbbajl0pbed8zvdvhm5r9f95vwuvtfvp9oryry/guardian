@@ -17,10 +17,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.MissingItemModel;
@@ -39,6 +41,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.thread.ParallelMapTransform;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 import org.slf4j.Logger;
 
@@ -47,11 +50,6 @@ public class ModelBakery {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final SpriteId FIRE_0 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_0");
     public static final SpriteId FIRE_1 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_1");
-    public static final SpriteId LAVA_STILL = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("lava_still");
-    public static final SpriteId LAVA_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("lava_flow");
-    public static final SpriteId WATER_STILL = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_still");
-    public static final SpriteId WATER_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_flow");
-    public static final SpriteId WATER_OVERLAY = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_overlay");
     public static final int DESTROY_STAGE_COUNT = 10;
     public static final List<Identifier> DESTROY_STAGES = IntStream.range(0, 10)
         .mapToObj(i -> Identifier.withDefaultNamespace("block/destroy_stage_" + i))
@@ -60,7 +58,7 @@ public class ModelBakery {
         .map(location -> location.withPath(path -> "textures/" + path + ".png"))
         .collect(Collectors.toList());
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderTypes::crumbling).collect(Collectors.toList());
-    private static final Matrix4f IDENTITY = new Matrix4f();
+    private static final Matrix4fc IDENTITY = new Matrix4f();
     private final EntityModelSet entityModelSet;
     private final SpriteGetter sprites;
     private final PlayerSkinRenderCache playerSkinRenderCache;
@@ -152,7 +150,7 @@ public class ModelBakery {
     @Environment(EnvType.CLIENT)
     private static class InternerImpl implements ModelBaker.Interner {
         private final Interner<Vector3fc> vectors = Interners.newStrongInterner();
-        private final Interner<BakedQuad.SpriteInfo> spriteInfos = Interners.newStrongInterner();
+        private final Interner<BakedQuad.MaterialInfo> materialInfos = Interners.newStrongInterner();
 
         @Override
         public Vector3fc vector(final Vector3fc v) {
@@ -160,13 +158,13 @@ public class ModelBakery {
         }
 
         @Override
-        public BakedQuad.SpriteInfo spriteInfo(final BakedQuad.SpriteInfo sprite) {
-            return this.spriteInfos.intern(sprite);
+        public BakedQuad.MaterialInfo materialInfo(final BakedQuad.MaterialInfo material) {
+            return this.materialInfos.intern(material);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record MissingModels(BlockStateModelPart blockPart, BlockStateModel block, MissingItemModel item) {
+    public record MissingModels(BlockStateModelPart blockPart, BlockStateModel block, MissingItemModel item, FluidModel fluid) {
         public static ModelBakery.MissingModels bake(final ResolvedModel unbaked, final MaterialBaker materials, final ModelBaker.Interner interner) {
             ModelBaker missingModelBakery = new ModelBaker() {
                 @Override
@@ -200,10 +198,11 @@ public class ModelBakery {
             ItemTransforms transforms = unbaked.getTopTransforms();
             QuadCollection geometry = unbaked.bakeTopGeometry(textureSlots, missingModelBakery, BlockModelRotation.IDENTITY);
             Material.Baked particleMaterial = unbaked.resolveParticleMaterial(textureSlots, missingModelBakery);
-            SimpleModelWrapper missingModelPart = new SimpleModelWrapper(geometry, hasAmbientOcclusion, particleMaterial, false);
+            SimpleModelWrapper missingModelPart = new SimpleModelWrapper(geometry, hasAmbientOcclusion, particleMaterial);
             BlockStateModel bakedBlockModel = new SingleVariant(missingModelPart);
             MissingItemModel bakedItemModel = new MissingItemModel(geometry.getAll(), new ModelRenderProperties(usesBlockLight, particleMaterial, transforms));
-            return new ModelBakery.MissingModels(missingModelPart, bakedBlockModel, bakedItemModel);
+            FluidModel bakedFluidModel = new FluidModel(ChunkSectionLayer.SOLID, particleMaterial, particleMaterial, null, null);
+            return new ModelBakery.MissingModels(missingModelPart, bakedBlockModel, bakedItemModel, bakedFluidModel);
         }
     }
 

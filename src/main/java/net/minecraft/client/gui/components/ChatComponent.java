@@ -16,7 +16,7 @@ import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -103,8 +103,8 @@ public class ChatComponent {
         return count;
     }
 
-    public void render(
-        final GuiGraphics graphics,
+    public void extractRenderState(
+        final GuiGraphicsExtractor graphics,
         final Font font,
         final int ticks,
         final int mouseX,
@@ -113,7 +113,7 @@ public class ChatComponent {
         final boolean changeCursorOnInsertions
     ) {
         graphics.pose().pushMatrix();
-        this.render(
+        this.extractRenderState(
             displayMode.foreground
                 ? new ChatComponent.DrawingFocusedGraphicsAccess(graphics, font, mouseX, mouseY, changeCursorOnInsertions)
                 : new ChatComponent.DrawingBackgroundGraphicsAccess(graphics),
@@ -127,10 +127,12 @@ public class ChatComponent {
     public void captureClickableText(
         final ActiveTextCollector activeTextCollector, final int screenHeight, final int ticks, final ChatComponent.DisplayMode displayMode
     ) {
-        this.render(new ChatComponent.ClickableTextOnlyGraphicsAccess(activeTextCollector), screenHeight, ticks, displayMode);
+        this.extractRenderState(new ChatComponent.ClickableTextOnlyGraphicsAccess(activeTextCollector), screenHeight, ticks, displayMode);
     }
 
-    private void render(final ChatComponent.ChatGraphicsAccess graphics, final int screenHeight, final int ticks, final ChatComponent.DisplayMode displayMode) {
+    private void extractRenderState(
+        final ChatComponent.ChatGraphicsAccess graphics, final int screenHeight, final int ticks, final ChatComponent.DisplayMode displayMode
+    ) {
         boolean isForeground = displayMode.foreground;
         boolean isRestricted = displayMode.showRestrictedPrompt;
         int total = this.trimmedMessages.size();
@@ -595,13 +597,13 @@ public class ChatComponent {
 
     @Environment(EnvType.CLIENT)
     private static class DrawingBackgroundGraphicsAccess implements ChatComponent.ChatGraphicsAccess {
-        private final GuiGraphics graphics;
+        private final GuiGraphicsExtractor graphics;
         private final ActiveTextCollector textRenderer;
         private ActiveTextCollector.Parameters parameters;
 
-        public DrawingBackgroundGraphicsAccess(final GuiGraphics graphics) {
+        public DrawingBackgroundGraphicsAccess(final GuiGraphicsExtractor graphics) {
             this.graphics = graphics;
-            this.textRenderer = graphics.textRenderer(GuiGraphics.HoveredTextEffects.NONE, null);
+            this.textRenderer = graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.NONE, null);
             this.parameters = this.textRenderer.defaultParameters();
         }
 
@@ -635,7 +637,7 @@ public class ChatComponent {
 
     @Environment(EnvType.CLIENT)
     private static class DrawingFocusedGraphicsAccess implements ChatComponent.ChatGraphicsAccess, Consumer<Style> {
-        private final GuiGraphics graphics;
+        private final GuiGraphicsExtractor graphics;
         private final Font font;
         private final ActiveTextCollector textRenderer;
         private ActiveTextCollector.Parameters parameters;
@@ -646,11 +648,11 @@ public class ChatComponent {
         private final boolean changeCursorOnInsertions;
 
         public DrawingFocusedGraphicsAccess(
-            final GuiGraphics graphics, final Font font, final int mouseX, final int mouseY, final boolean changeCursorOnInsertions
+            final GuiGraphicsExtractor graphics, final Font font, final int mouseX, final int mouseY, final boolean changeCursorOnInsertions
         ) {
             this.graphics = graphics;
             this.font = font;
-            this.textRenderer = graphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR, this);
+            this.textRenderer = graphics.textRenderer(GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR, this);
             this.globalMouseX = mouseX;
             this.globalMouseY = mouseY;
             this.changeCursorOnInsertions = changeCursorOnInsertions;
@@ -712,7 +714,7 @@ public class ChatComponent {
             }
 
             if (forceVisible || isMouseOver) {
-                icon.draw(this.graphics, left, top);
+                icon.extractRenderState(this.graphics, left, top);
             }
         }
 

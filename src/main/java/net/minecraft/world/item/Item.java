@@ -426,7 +426,7 @@ public class Item implements ItemLike, FeatureElement {
         }
 
         public Item.Properties fireResistant() {
-            return this.component(DataComponents.DAMAGE_RESISTANT, new DamageResistant(DamageTypeTags.IS_FIRE));
+            return this.delayedComponent(DataComponents.DAMAGE_RESISTANT, context -> new DamageResistant(context.getOrThrow(DamageTypeTags.IS_FIRE)));
         }
 
         public Item.Properties jukeboxPlayable(final ResourceKey<JukeboxSong> song) {

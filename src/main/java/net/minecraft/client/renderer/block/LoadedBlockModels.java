@@ -17,10 +17,11 @@ import net.minecraft.client.renderer.block.model.BlockStateModelWrapper;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
 public class LoadedBlockModels {
-    private static final Matrix4f IDENTITY = new Matrix4f();
+    private static final Matrix4fc IDENTITY = new Matrix4f();
     private final Map<BlockState, BlockModel.Unbaked> unbakedModels;
     private final EntityModelSet entityModelSet;
     private final SpriteGetter sprites;

@@ -1802,20 +1802,20 @@ public class ServerGamePacketListenerImpl
             this.player.resetLastActionTime();
             if (target != null && level.getWorldBorder().isWithinBounds(target.blockPosition())) {
                 AABB targetBounds = target.getBoundingBox();
-                if (this.player.isWithinAttackRange(this.player.getMainHandItem(), targetBounds, 3.0)) {
-                    if (!(target instanceof ItemEntity)
-                        && !(target instanceof ExperienceOrb)
-                        && target != this.player
-                        && !(target instanceof AbstractArrow abstractArrow && !abstractArrow.isAttackable())) {
-                        ItemStack heldItem = this.player.getItemInHand(InteractionHand.MAIN_HAND);
-                        if (heldItem.isItemEnabled(level.enabledFeatures())) {
-                            if (!this.player.cannotAttackWithItem(heldItem, 5)) {
+                ItemStack mainHandItem = this.player.getMainHandItem();
+                if (this.player.isWithinAttackRange(mainHandItem, targetBounds, 3.0)) {
+                    if (!mainHandItem.has(DataComponents.PIERCING_WEAPON)) {
+                        if (target instanceof ItemEntity
+                            || target instanceof ExperienceOrb
+                            || target == this.player
+                            || target instanceof AbstractArrow abstractArrow && !abstractArrow.isAttackable()) {
+                            this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
+                            LOGGER.warn("Player {} tried to attack an invalid entity", this.player.getPlainTextName());
+                        } else if (mainHandItem.isItemEnabled(level.enabledFeatures())) {
+                            if (!this.player.cannotAttackWithItem(mainHandItem, 5)) {
                                 this.player.attack(target);
                             }
                         }
-                    } else {
-                        this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
-                        LOGGER.warn("Player {} tried to attack an invalid entity", this.player.getPlainTextName());
                     }
                 }
             }

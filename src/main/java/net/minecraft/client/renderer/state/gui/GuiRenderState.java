@@ -53,40 +53,40 @@ public class GuiRenderState {
         this.current = this.current.up;
     }
 
-    public void submitItem(final GuiItemRenderState itemState) {
+    public void addItem(final GuiItemRenderState itemState) {
         if (this.findAppropriateNode(itemState)) {
             this.itemModelIdentities.add(itemState.itemStackRenderState().getModelIdentity());
-            this.current.submitItem(itemState);
-            this.sumbitDebugRectangleIfEnabled(itemState.bounds());
+            this.current.addItem(itemState);
+            this.addDebugRectangleIfEnabled(itemState.bounds());
         }
     }
 
-    public void submitText(final GuiTextRenderState textState) {
+    public void addText(final GuiTextRenderState textState) {
         if (this.findAppropriateNode(textState)) {
-            this.current.submitText(textState);
-            this.sumbitDebugRectangleIfEnabled(textState.bounds());
+            this.current.addText(textState);
+            this.addDebugRectangleIfEnabled(textState.bounds());
         }
     }
 
-    public void submitPicturesInPictureState(final PictureInPictureRenderState picturesInPictureState) {
+    public void addPicturesInPictureState(final PictureInPictureRenderState picturesInPictureState) {
         if (this.findAppropriateNode(picturesInPictureState)) {
-            this.current.submitPicturesInPictureState(picturesInPictureState);
-            this.sumbitDebugRectangleIfEnabled(picturesInPictureState.bounds());
+            this.current.addPicturesInPictureState(picturesInPictureState);
+            this.addDebugRectangleIfEnabled(picturesInPictureState.bounds());
         }
     }
 
-    public void submitGuiElement(final GuiElementRenderState blitState) {
+    public void addGuiElement(final GuiElementRenderState blitState) {
         if (this.findAppropriateNode(blitState)) {
-            this.current.submitGuiElement(blitState);
-            this.sumbitDebugRectangleIfEnabled(blitState.bounds());
+            this.current.addGuiElement(blitState);
+            this.addDebugRectangleIfEnabled(blitState.bounds());
         }
     }
 
-    private void sumbitDebugRectangleIfEnabled(final @Nullable ScreenRectangle bounds) {
+    private void addDebugRectangleIfEnabled(final @Nullable ScreenRectangle bounds) {
         if (SharedConstants.DEBUG_RENDER_UI_LAYERING_RECTANGLES && bounds != null) {
             this.up();
             this.current
-                .submitGuiElement(
+                .addGuiElement(
                     new ColoredRectangleRenderState(
                         RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(), 0, 0, 10000, 10000, 2000962815, 2000962815, bounds
                     )
@@ -152,12 +152,12 @@ public class GuiRenderState {
         return false;
     }
 
-    public void submitBlitToCurrentLayer(final BlitRenderState blitState) {
-        this.current.submitGuiElement(blitState);
+    public void addBlitToCurrentLayer(final BlitRenderState blitState) {
+        this.current.addGuiElement(blitState);
     }
 
-    public void submitGlyphToCurrentLayer(final GuiElementRenderState glyphState) {
-        this.current.submitGlyph(glyphState);
+    public void addGlyphToCurrentLayer(final GuiElementRenderState glyphState) {
+        this.current.addGlyph(glyphState);
     }
 
     public Set<Object> getItemModelIdentities() {
@@ -280,7 +280,7 @@ public class GuiRenderState {
             this.parent = parent;
         }
 
-        public void submitItem(final GuiItemRenderState itemState) {
+        public void addItem(final GuiItemRenderState itemState) {
             if (this.itemStates == null) {
                 this.itemStates = new ArrayList<>();
             }
@@ -288,7 +288,7 @@ public class GuiRenderState {
             this.itemStates.add(itemState);
         }
 
-        public void submitText(final GuiTextRenderState textState) {
+        public void addText(final GuiTextRenderState textState) {
             if (this.textStates == null) {
                 this.textStates = new ArrayList<>();
             }
@@ -296,7 +296,7 @@ public class GuiRenderState {
             this.textStates.add(textState);
         }
 
-        public void submitPicturesInPictureState(final PictureInPictureRenderState picturesInPictureState) {
+        public void addPicturesInPictureState(final PictureInPictureRenderState picturesInPictureState) {
             if (this.picturesInPictureStates == null) {
                 this.picturesInPictureStates = new ArrayList<>();
             }
@@ -304,7 +304,7 @@ public class GuiRenderState {
             this.picturesInPictureStates.add(picturesInPictureState);
         }
 
-        public void submitGuiElement(final GuiElementRenderState blitState) {
+        public void addGuiElement(final GuiElementRenderState blitState) {
             if (this.elementStates == null) {
                 this.elementStates = new ArrayList<>();
             }
@@ -312,7 +312,7 @@ public class GuiRenderState {
             this.elementStates.add(blitState);
         }
 
-        public void submitGlyph(final GuiElementRenderState glyphState) {
+        public void addGlyph(final GuiElementRenderState glyphState) {
             if (this.glyphStates == null) {
                 this.glyphStates = new ArrayList<>();
             }

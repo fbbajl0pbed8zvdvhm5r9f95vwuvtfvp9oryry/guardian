@@ -67,8 +67,6 @@ public class HorseMarkingLayer extends RenderLayer<HorseRenderState, HorseModel>
                     RenderTypes.entityTranslucent(texture),
                     lightCoords,
                     LivingEntityRenderer.getOverlayCoords(state, 0.0F),
-                    -1,
-                    null,
                     state.outlineColor,
                     null
                 );

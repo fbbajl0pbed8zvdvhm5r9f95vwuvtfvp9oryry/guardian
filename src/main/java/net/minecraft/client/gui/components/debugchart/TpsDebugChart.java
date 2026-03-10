@@ -5,7 +5,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.debugchart.SampleStorage;
 import net.minecraft.util.debugchart.TpsDebugDimensions;
@@ -23,13 +23,13 @@ public class TpsDebugChart extends AbstractDebugChart {
     }
 
     @Override
-    protected void renderAdditionalLinesAndLabels(final GuiGraphics graphics, final int left, final int width, final int bottom) {
+    protected void extractAdditionalLinesAndLabels(final GuiGraphicsExtractor graphics, final int left, final int width, final int bottom) {
         float tps = (float)TimeUtil.MILLISECONDS_PER_SECOND / this.msptSupplier.get();
-        this.drawStringWithShade(graphics, String.format(Locale.ROOT, "%.1f TPS", tps), left + 1, bottom - 60 + 1);
+        this.extractStringWithShade(graphics, String.format(Locale.ROOT, "%.1f TPS", tps), left + 1, bottom - 60 + 1);
     }
 
     @Override
-    protected void drawAdditionalDimensions(final GuiGraphics graphics, final int bottom, final int currentX, final int sampleIndex) {
+    protected void extractAdditionalSampleBars(final GuiGraphicsExtractor graphics, final int bottom, final int currentX, final int sampleIndex) {
         long tickMethodTime = this.sampleStorage.get(sampleIndex, TpsDebugDimensions.TICK_SERVER_METHOD.ordinal());
         int tickMethodHeight = this.getSampleHeight(tickMethodTime);
         graphics.fill(currentX, bottom - tickMethodHeight, currentX + 1, bottom, -6745839);

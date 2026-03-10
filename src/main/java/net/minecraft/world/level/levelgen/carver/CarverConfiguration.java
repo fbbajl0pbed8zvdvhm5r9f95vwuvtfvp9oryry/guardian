@@ -7,6 +7,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.valueproviders.FloatProvider;
+import net.minecraft.util.valueproviders.FloatProviders;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
@@ -17,7 +18,7 @@ public class CarverConfiguration extends ProbabilityFeatureConfiguration {
         i -> i.group(
                 Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(c -> c.probability),
                 HeightProvider.CODEC.fieldOf("y").forGetter(c -> c.y),
-                FloatProvider.CODEC.fieldOf("yScale").forGetter(c -> c.yScale),
+                FloatProviders.CODEC.fieldOf("yScale").forGetter(c -> c.yScale),
                 VerticalAnchor.CODEC.fieldOf("lava_level").forGetter(c -> c.lavaLevel),
                 CarverDebugSettings.CODEC.optionalFieldOf("debug_settings", CarverDebugSettings.DEFAULT).forGetter(c -> c.debugSettings),
                 RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("replaceable").forGetter(c -> c.replaceable)

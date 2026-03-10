@@ -135,6 +135,15 @@ public class ItemModelUtils {
         return new SelectItemModel.Unbaked(Optional.empty(), new SelectItemModel.UnbakedSwitch<>(property, cases), Optional.of(fallback));
     }
 
+    public static <T> ItemModel.Unbaked select(
+        final Transformation transformation,
+        final SelectItemModelProperty<T> property,
+        final ItemModel.Unbaked fallback,
+        final List<SelectItemModel.SwitchCase<T>> cases
+    ) {
+        return new SelectItemModel.Unbaked(Optional.of(transformation), new SelectItemModel.UnbakedSwitch<>(property, cases), Optional.of(fallback));
+    }
+
     @SafeVarargs
     public static <T> ItemModel.Unbaked select(final SelectItemModelProperty<T> property, final SelectItemModel.SwitchCase<T>... cases) {
         return select(property, List.of(cases));
@@ -156,14 +165,25 @@ public class ItemModelUtils {
         return select(new ContextDimension(), ifFalse, when(Level.OVERWORLD, ifTrue));
     }
 
-    public static <T extends Comparable<T>> ItemModel.Unbaked selectBlockItemProperty(
-        final Property<T> property, final ItemModel.Unbaked fallback, final Map<T, ItemModel.Unbaked> cases
+    private static <T extends Comparable<T>> List<SelectItemModel.SwitchCase<String>> createBlockPropertySwitchCases(
+        final Property<T> property, final Map<T, ItemModel.Unbaked> cases
     ) {
-        List<SelectItemModel.SwitchCase<String>> entries = cases.entrySet().stream().sorted(Entry.comparingByKey()).map(e -> {
+        return cases.entrySet().stream().sorted(Entry.comparingByKey()).map(e -> {
             String valueName = property.getName(e.getKey());
             return new SelectItemModel.SwitchCase<>(List.of(valueName), e.getValue());
         }).toList();
-        return select(new ItemBlockState(property.getName()), fallback, entries);
+    }
+
+    public static <T extends Comparable<T>> ItemModel.Unbaked selectBlockItemProperty(
+        final Property<T> property, final ItemModel.Unbaked fallback, final Map<T, ItemModel.Unbaked> cases
+    ) {
+        return select(new ItemBlockState(property.getName()), fallback, createBlockPropertySwitchCases(property, cases));
+    }
+
+    public static <T extends Comparable<T>> ItemModel.Unbaked selectBlockItemProperty(
+        final Transformation transformation, final Property<T> property, final ItemModel.Unbaked fallback, final Map<T, ItemModel.Unbaked> cases
+    ) {
+        return select(transformation, new ItemBlockState(property.getName()), fallback, createBlockPropertySwitchCases(property, cases));
     }
 
     public static ItemModel.Unbaked isXmas(final ItemModel.Unbaked onTrue, final ItemModel.Unbaked onFalse) {

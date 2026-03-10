@@ -12,10 +12,10 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.ResolutionContext;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.CompilableString;
 import net.minecraft.world.entity.Entity;
-import org.jspecify.annotations.Nullable;
 
 public record SelectorContents(CompilableString<EntitySelector> selector, Optional<Component> separator) implements ComponentContents {
     public static final MapCodec<SelectorContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
@@ -32,12 +32,13 @@ public record SelectorContents(CompilableString<EntitySelector> selector, Option
     }
 
     @Override
-    public MutableComponent resolve(final @Nullable CommandSourceStack source, final @Nullable Entity entity, final int recursionDepth) throws CommandSyntaxException {
+    public MutableComponent resolve(final ResolutionContext context, final int recursionDepth) throws CommandSyntaxException {
+        CommandSourceStack source = context.source();
         if (source == null) {
             return Component.empty();
         }
 
-        Optional<? extends Component> resolvedSeparator = ComponentUtils.updateForEntity(source, this.separator, entity, recursionDepth);
+        Optional<? extends Component> resolvedSeparator = ComponentUtils.resolve(context, this.separator, recursionDepth);
         return ComponentUtils.formatList(this.selector.compiled().findEntities(source), resolvedSeparator, Entity::getDisplayName);
     }
 

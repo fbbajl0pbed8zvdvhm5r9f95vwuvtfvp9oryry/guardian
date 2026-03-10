@@ -3,7 +3,6 @@ package net.minecraft.world.level.block.state;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -446,7 +445,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final BlockBehaviour.StatePredicate isRedstoneConductor;
         private final BlockBehaviour.StatePredicate isSuffocating;
         private final BlockBehaviour.StatePredicate isViewBlocking;
-        private final BlockBehaviour.StatePredicate hasPostProcess;
+        private final BlockBehaviour.PostProcess postProcess;
         private final BlockBehaviour.StatePredicate emissiveRendering;
         private final BlockBehaviour.@Nullable OffsetFunction offsetFunction;
         private final boolean spawnTerrainParticles;
@@ -461,10 +460,8 @@ public abstract class BlockBehaviour implements FeatureElement {
         private boolean propagatesSkylightDown;
         private int lightDampening;
 
-        protected BlockStateBase(
-            final Block owner, final Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, final MapCodec<BlockState> propertiesCodec
-        ) {
-            super(owner, values, propertiesCodec);
+        protected BlockStateBase(final Block owner, final Property<?>[] propertyKeys, final Comparable<?>[] propertyValues) {
+            super(owner, propertyKeys, propertyValues);
             BlockBehaviour.Properties properties = owner.properties;
             this.lightEmission = properties.lightEmission.applyAsInt(this.asState());
             this.useShapeForLightOcclusion = owner.useShapeForLightOcclusion(this.asState());
@@ -479,7 +476,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.isRedstoneConductor = properties.isRedstoneConductor;
             this.isSuffocating = properties.isSuffocating;
             this.isViewBlocking = properties.isViewBlocking;
-            this.hasPostProcess = properties.hasPostProcess;
+            this.postProcess = properties.postProcess;
             this.emissiveRendering = properties.emissiveRendering;
             this.offsetFunction = properties.offsetFunction;
             this.spawnTerrainParticles = properties.spawnTerrainParticles;
@@ -842,8 +839,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().canSurvive(this.asState(), level, pos);
         }
 
-        public boolean hasPostProcess(final BlockGetter level, final BlockPos pos) {
-            return this.hasPostProcess.test(this.asState(), level, pos);
+        public @Nullable BlockPos getPostProcessPos(final BlockGetter level, final BlockPos pos) {
+            return this.postProcess.getPostProcessPos(this.asState(), level, pos);
         }
 
         public @Nullable MenuProvider getMenuProvider(final Level level, final BlockPos pos) {
@@ -971,6 +968,11 @@ public abstract class BlockBehaviour implements FeatureElement {
         XYZ;
     }
 
+    @FunctionalInterface
+    public interface PostProcess {
+        @Nullable BlockPos getPostProcessPos(BlockState state, BlockGetter level, BlockPos pos);
+    }
+
     public static class Properties {
         public static final Codec<BlockBehaviour.Properties> CODEC = MapCodec.unitCodec(() -> of());
         private Function<BlockState, MapColor> mapColor = state -> MapColor.NONE;
@@ -1005,10 +1007,10 @@ public abstract class BlockBehaviour implements FeatureElement {
                 level, pos, Direction.UP
             )
             && state.getLightEmission() < 14;
-        private BlockBehaviour.StatePredicate isRedstoneConductor = (state, level, pos) -> state.isCollisionShapeFullBlock(level, pos);
+        private BlockBehaviour.StatePredicate isRedstoneConductor = BlockBehaviour.BlockStateBase::isCollisionShapeFullBlock;
         private BlockBehaviour.StatePredicate isSuffocating = (state, level, pos) -> state.blocksMotion() && state.isCollisionShapeFullBlock(level, pos);
         private BlockBehaviour.StatePredicate isViewBlocking = this.isSuffocating;
-        private BlockBehaviour.StatePredicate hasPostProcess = (state, level, pos) -> false;
+        private BlockBehaviour.PostProcess postProcess = (state, level, pos) -> null;
         private BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
         private boolean dynamicShape;
         private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
@@ -1027,7 +1029,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             copyTo.jumpFactor = copyFrom.jumpFactor;
             copyTo.isRedstoneConductor = copyFrom.isRedstoneConductor;
             copyTo.isValidSpawn = copyFrom.isValidSpawn;
-            copyTo.hasPostProcess = copyFrom.hasPostProcess;
+            copyTo.postProcess = copyFrom.postProcess;
             copyTo.isSuffocating = copyFrom.isSuffocating;
             copyTo.isViewBlocking = copyFrom.isViewBlocking;
             copyTo.drops = copyFrom.drops;
@@ -1205,8 +1207,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
-        public BlockBehaviour.Properties hasPostProcess(final BlockBehaviour.StatePredicate hasPostProcess) {
-            this.hasPostProcess = hasPostProcess;
+        public BlockBehaviour.Properties postProcess(final BlockBehaviour.PostProcess postProcess) {
+            this.postProcess = postProcess;
             return this;
         }
 

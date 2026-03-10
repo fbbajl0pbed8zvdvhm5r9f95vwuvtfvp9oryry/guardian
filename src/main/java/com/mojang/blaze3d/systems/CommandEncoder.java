@@ -401,7 +401,7 @@ public class CommandEncoder {
         }
 
         if (mipLevel >= 0 && mipLevel < source.getMipLevels()) {
-            if (source.getWidth(mipLevel) * source.getHeight(mipLevel) * source.getFormat().pixelSize() + offset > destination.size()) {
+            if ((long)width * height * source.getFormat().pixelSize() + offset > destination.size()) {
                 throw new IllegalArgumentException(
                     "Buffer of size "
                         + destination.size()

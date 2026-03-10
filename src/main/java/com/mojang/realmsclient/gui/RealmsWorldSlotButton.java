@@ -7,7 +7,7 @@ import com.mojang.realmsclient.util.RealmsTextureManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -79,7 +79,7 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     @Override
-    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+    public void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
         int x = this.getX();
         int y = this.getY();
         boolean hoveredOrFocused = this.isHoveredOrFocused();
@@ -120,9 +120,9 @@ public class RealmsWorldSlotButton extends Button {
 
         this.slotNameWidget.setMaxWidth(this.getWidth() - (this.state.activeSlot ? 2 : 0), StringWidget.TextOverflow.SCROLLING);
         this.slotNameWidget.setPosition(this.getX() + this.getWidth() / 2 - this.slotNameWidget.getWidth() / 2, y + this.height - 14);
-        this.slotNameWidget.render(graphics, mouseX, mouseY, a);
+        this.slotNameWidget.extractRenderState(graphics, mouseX, mouseY, a);
         if (this.state.activeSlot) {
-            graphics.drawCenteredString(
+            graphics.centeredText(
                 Minecraft.getInstance().font,
                 RealmsMainScreen.getVersionComponent(this.state.slotVersion, this.state.compatibility.isCompatible()),
                 x + this.width / 2,

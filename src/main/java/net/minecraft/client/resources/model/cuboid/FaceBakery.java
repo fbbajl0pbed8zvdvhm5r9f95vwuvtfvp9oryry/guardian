@@ -69,8 +69,8 @@ public class FaceBakery {
 
         Transparency transparency = computeMaterialTransparency(material, uvs);
         ModelBaker.Interner interner = modelBaker.interner();
-        BakedQuad.SpriteInfo spriteInfo = interner.spriteInfo(BakedQuad.SpriteInfo.of(material, transparency));
-        return bakeQuad(interner, from, to, uvs, face.rotation(), face.tintIndex(), spriteInfo, facing, modelState, elementRotation, shade, lightEmission);
+        BakedQuad.MaterialInfo materialInfo = interner.materialInfo(BakedQuad.MaterialInfo.of(material, transparency, face.tintIndex(), shade, lightEmission));
+        return bakeQuad(interner, from, to, uvs, face.rotation(), materialInfo, facing, modelState, elementRotation);
     }
 
     public static BakedQuad bakeQuad(
@@ -79,13 +79,10 @@ public class FaceBakery {
         final Vector3fc to,
         final CuboidFace.UVs uvs,
         final Quadrant uvRotation,
-        final int tintIndex,
-        final BakedQuad.SpriteInfo spriteInfo,
+        final BakedQuad.MaterialInfo materialInfo,
         final Direction facing,
         final ModelState modelState,
-        final @Nullable CuboidRotation elementRotation,
-        final boolean shade,
-        final int lightEmission
+        final @Nullable CuboidRotation elementRotation
     ) {
         Matrix4fc uvTransform = modelState.inverseFaceTransformation(facing);
         Vector3fc[] vertexPositions = new Vector3fc[4];
@@ -101,7 +98,7 @@ public class FaceBakery {
                 uvTransform,
                 from,
                 to,
-                spriteInfo,
+                materialInfo,
                 modelState.transformation(),
                 elementRotation,
                 vertexPositions,
@@ -124,11 +121,8 @@ public class FaceBakery {
             vertexPackedUvs[1],
             vertexPackedUvs[2],
             vertexPackedUvs[3],
-            tintIndex,
             Objects.requireNonNullElse(finalDirection, Direction.UP),
-            spriteInfo,
-            shade,
-            lightEmission
+            materialInfo
         );
     }
 
@@ -140,7 +134,7 @@ public class FaceBakery {
         final Matrix4fc uvTransform,
         final Vector3fc from,
         final Vector3fc to,
-        final BakedQuad.SpriteInfo spriteInfo,
+        final BakedQuad.MaterialInfo materialInfo,
         final Transformation rotation,
         final @Nullable CuboidRotation elementRotation,
         final Vector3fc[] positionOutput,
@@ -171,7 +165,7 @@ public class FaceBakery {
         }
 
         positionOutput[index] = interner.vector(vertex);
-        uvOutput[index] = UVPair.pack(spriteInfo.sprite().getU(transformedU), spriteInfo.sprite().getV(transformedV));
+        uvOutput[index] = UVPair.pack(materialInfo.sprite().getU(transformedU), materialInfo.sprite().getV(transformedV));
     }
 
     private static float cornerToCenter(final float value) {

@@ -11,6 +11,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.network.chat.ResolutionContext;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -775,7 +776,7 @@ public abstract class Display extends Entity {
                     if (this.level() instanceof ServerLevel serverLevel) {
                         CommandSourceStack context = this.createCommandSourceStackForNameResolution(serverLevel)
                             .withPermission(LevelBasedPermissionSet.GAMEMASTER);
-                        Component resolvedText = ComponentUtils.updateForEntity(context, text.get(), this, 0);
+                        Component resolvedText = ComponentUtils.resolve(ResolutionContext.create(context), text.get());
                         this.setText(resolvedText);
                     } else {
                         this.setText(Component.empty());

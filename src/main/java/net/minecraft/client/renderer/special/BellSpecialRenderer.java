@@ -9,10 +9,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.bell.BellModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BellRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
-import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
@@ -28,7 +25,6 @@ public class BellSpecialRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
@@ -36,9 +32,8 @@ public class BellSpecialRenderer implements NoDataSpecialModelRenderer {
         final boolean hasFoil,
         final int outlineColor
     ) {
-        RenderType renderType = BellRenderer.BELL_TEXTURE.renderType(RenderTypes::entitySolid);
         submitNodeCollector.submitModel(
-            this.model, STATE, poseStack, renderType, lightCoords, overlayCoords, -1, this.sprites.get(BellRenderer.BELL_TEXTURE), outlineColor, null
+            this.model, STATE, poseStack, lightCoords, overlayCoords, -1, BellRenderer.BELL_TEXTURE, this.sprites, outlineColor, null
         );
     }
 

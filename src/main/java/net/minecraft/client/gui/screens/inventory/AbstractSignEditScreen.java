@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screens.inventory;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.IMEPreeditOverlay;
 import net.minecraft.client.gui.components.TextCursorUtils;
@@ -108,10 +108,10 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 40, -1);
-        this.renderSign(graphics);
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        graphics.centeredText(this.font, this.title, this.width / 2, 40, -1);
+        this.extractSign(graphics);
     }
 
     @Override
@@ -143,24 +143,24 @@ public abstract class AbstractSignEditScreen extends Screen {
         return true;
     }
 
-    protected abstract void renderSignBackground(GuiGraphics graphics);
+    protected abstract void extractSignBackground(GuiGraphicsExtractor graphics);
 
     protected abstract Vector3f getSignTextScale();
 
     protected abstract float getSignYOffset();
 
-    private void renderSign(final GuiGraphics graphics) {
+    private void extractSign(final GuiGraphicsExtractor graphics) {
         graphics.pose().pushMatrix();
         float offsetX = this.width / 2.0F;
         float offsetY = this.getSignYOffset();
         graphics.pose().translate(offsetX, offsetY);
         graphics.pose().pushMatrix();
-        this.renderSignBackground(graphics);
+        this.extractSignBackground(graphics);
         graphics.pose().popMatrix();
         Vector3f textScale = this.getSignTextScale();
         graphics.pose().scale(textScale.x(), textScale.y());
         this.cursorPosScratch.zero();
-        this.renderSignText(graphics, this.cursorPosScratch);
+        this.extractSignText(graphics, this.cursorPosScratch);
         graphics.pose().popMatrix();
         if (this.preeditOverlay != null) {
             this.cursorPosScratch.mul(textScale.x(), textScale.y()).add(offsetX, offsetY);
@@ -169,7 +169,7 @@ public abstract class AbstractSignEditScreen extends Screen {
         }
     }
 
-    private void renderSignText(final GuiGraphics graphics, final Vector2f cursorPosOutput) {
+    private void extractSignText(final GuiGraphicsExtractor graphics, final Vector2f cursorPosOutput) {
         int color = this.text.hasGlowingText() ? this.text.getColor().getTextColor() : AbstractSignRenderer.getDarkColor(this.text);
         boolean showCursor = TextCursorUtils.isCursorVisible(Util.getMillis() - this.cursorBlinkStartTime);
         boolean needsValidCursorPos = this.preeditOverlay != null;
@@ -186,13 +186,13 @@ public abstract class AbstractSignEditScreen extends Screen {
                 }
 
                 int x1 = -this.font.width(line) / 2;
-                graphics.drawString(this.font, line, x1, i * this.sign.getTextLineHeight() - signMidpoint, color, false);
+                graphics.text(this.font, line, x1, i * this.sign.getTextLineHeight() - signMidpoint, color, false);
                 if (i == this.line && cursorPos >= 0 && (showCursor || needsValidCursorPos)) {
                     int cursorPosition = this.font.width(line.substring(0, Math.max(Math.min(cursorPos, line.length()), 0)));
                     int cursorX = cursorPosition - this.font.width(line) / 2;
                     if (cursorPos >= line.length()) {
                         if (showCursor) {
-                            TextCursorUtils.drawAppendCursor(graphics, this.font, cursorX, cursorY, color, false);
+                            TextCursorUtils.extractAppendCursor(graphics, this.font, cursorX, cursorY, color, false);
                         }
 
                         cursorPosOutput.set(cursorX, cursorY);
@@ -208,7 +208,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                 int cursorX = cursorPosition - this.font.width(line) / 2;
                 if (cursorPos < line.length()) {
                     if (showCursor) {
-                        TextCursorUtils.drawInsertCursor(graphics, cursorX, cursorY, ARGB.opaque(color), this.sign.getTextLineHeight());
+                        TextCursorUtils.extractInsertCursor(graphics, cursorX, cursorY, ARGB.opaque(color), this.sign.getTextLineHeight());
                     }
 
                     cursorPosOutput.set(cursorX, cursorY);

@@ -2,7 +2,7 @@ package net.minecraft.client.gui.screens.worldselection;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
@@ -41,43 +41,43 @@ public class FileFixerProgressScreen extends Screen {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int xCenter = this.width / 2;
         int yCenter = this.height / 2;
         int textTop = yCenter - 50;
-        this.renderTitle(graphics, xCenter, textTop);
+        this.extractTitle(graphics, xCenter, textTop);
         int totalFiles = this.upgradeProgress.getTotalFileFixStats().totalOperations();
         if (totalFiles > 0) {
-            this.renderProgress(graphics, xCenter, textTop);
+            this.extractProgress(graphics, xCenter, textTop);
         } else {
-            this.renderScanning(graphics, xCenter, textTop);
+            this.extractScanning(graphics, xCenter, textTop);
         }
     }
 
-    private void renderTitle(final GuiGraphics graphics, final int xCenter, final int yTop) {
-        graphics.drawCenteredString(this.font, this.title, xCenter, yTop, -1);
+    private void extractTitle(final GuiGraphicsExtractor graphics, final int xCenter, final int yTop) {
+        graphics.centeredText(this.font, this.title, xCenter, yTop, -1);
     }
 
-    private void renderProgress(final GuiGraphics graphics, final int xCenter, final int textTop) {
+    private void extractProgress(final GuiGraphicsExtractor graphics, final int xCenter, final int textTop) {
         UpgradeProgress.FileFixStats typeFileStats = this.upgradeProgress.getTypeFileFixStats();
         UpgradeProgress.FileFixStats totalFileStats = this.upgradeProgress.getTotalFileFixStats();
         UpgradeProgress.FileFixStats runningFileFixerStats = this.upgradeProgress.getRunningFileFixerStats();
         int y = textTop + 9 + 3;
-        this.renderProgressBar(graphics, xCenter, y, runningFileFixerStats.getProgress());
+        this.extractProgressBar(graphics, xCenter, y, runningFileFixerStats.getProgress());
         y += 7;
-        this.renderFileStats(graphics, xCenter, y, totalFileStats.finishedOperations(), totalFileStats.totalOperations());
+        this.extractFileStats(graphics, xCenter, y, totalFileStats.finishedOperations(), totalFileStats.totalOperations());
         y += 9 * 2 + 6;
-        this.renderFileFixerCount(graphics, xCenter, y, runningFileFixerStats.finishedOperations(), runningFileFixerStats.totalOperations());
+        this.extractFileFixerCount(graphics, xCenter, y, runningFileFixerStats.finishedOperations(), runningFileFixerStats.totalOperations());
         y += 9 + 30 - 5;
-        this.renderTypeText(graphics, xCenter, y);
+        this.extractTypeText(graphics, xCenter, y);
         y += 9 + 3;
-        this.renderProgressBar(graphics, xCenter, y, typeFileStats.getProgress());
+        this.extractProgressBar(graphics, xCenter, y, typeFileStats.getProgress());
         y += 7;
-        this.renderTypeProgress(graphics, xCenter, y, typeFileStats.getProgress());
+        this.extractTypeProgress(graphics, xCenter, y, typeFileStats.getProgress());
     }
 
-    private void renderProgressBar(final GuiGraphics graphics, final int xCenter, final int y, final float progress) {
+    private void extractProgressBar(final GuiGraphicsExtractor graphics, final int xCenter, final int y, final float progress) {
         int barLeft = xCenter - 100;
         int barRight = barLeft + 200;
         int barBottom = y + 2;
@@ -85,31 +85,31 @@ public class FileFixerProgressScreen extends Screen {
         graphics.fill(barLeft, y, barLeft + Math.round(progress * 200.0F), barBottom, -16711936);
     }
 
-    private void renderTypeText(final GuiGraphics graphics, final int xCenter, final int y) {
+    private void extractTypeText(final GuiGraphicsExtractor graphics, final int xCenter, final int y) {
         UpgradeProgress.Type upgradeProgressType = this.upgradeProgress.getType();
         if (upgradeProgressType != null) {
-            graphics.drawCenteredString(this.font, upgradeProgressType.label(), xCenter, y, -6250336);
+            graphics.centeredText(this.font, upgradeProgressType.label(), xCenter, y, -6250336);
         }
     }
 
-    private void renderTypeProgress(final GuiGraphics graphics, final int xCenter, final int y, final float progress) {
+    private void extractTypeProgress(final GuiGraphicsExtractor graphics, final int xCenter, final int y, final float progress) {
         Component percentageText = Component.translatable("upgradeWorld.progress.percentage", Mth.floor(progress * 100.0F));
-        graphics.drawCenteredString(this.font, percentageText, xCenter, y, -6250336);
+        graphics.centeredText(this.font, percentageText, xCenter, y, -6250336);
     }
 
-    private void renderFileStats(final GuiGraphics graphics, final int xCenter, final int yStart, final int converted, final int total) {
+    private void extractFileStats(final GuiGraphicsExtractor graphics, final int xCenter, final int yStart, final int converted, final int total) {
         int lineHeight = 9 + 3;
-        graphics.drawCenteredString(this.font, Component.translatable("upgradeWorld.info.converted", converted), xCenter, yStart, -6250336);
-        graphics.drawCenteredString(this.font, Component.translatable("upgradeWorld.info.total", total), xCenter, yStart + lineHeight, -6250336);
+        graphics.centeredText(this.font, Component.translatable("upgradeWorld.info.converted", converted), xCenter, yStart, -6250336);
+        graphics.centeredText(this.font, Component.translatable("upgradeWorld.info.total", total), xCenter, yStart + lineHeight, -6250336);
     }
 
-    private void renderScanning(final GuiGraphics graphics, final int xCenter, final int textTop) {
-        graphics.drawCenteredString(this.font, SCANNING, xCenter, textTop + 9 + 3, -6250336);
+    private void extractScanning(final GuiGraphicsExtractor graphics, final int xCenter, final int textTop) {
+        graphics.centeredText(this.font, SCANNING, xCenter, textTop + 9 + 3, -6250336);
     }
 
-    private void renderFileFixerCount(final GuiGraphics graphics, final int xCenter, final int y, final int current, final int total) {
+    private void extractFileFixerCount(final GuiGraphicsExtractor graphics, final int xCenter, final int y, final int current, final int total) {
         Component percentageText = Component.translatable("upgradeWorld.info.file_fix_stage", current, total);
-        graphics.drawCenteredString(this.font, percentageText, xCenter, y, -6250336);
+        graphics.centeredText(this.font, percentageText, xCenter, y, -6250336);
     }
 }
 

@@ -24,7 +24,7 @@ public interface ModelBaker {
     interface Interner {
         Vector3fc vector(Vector3fc vector);
 
-        BakedQuad.SpriteInfo spriteInfo(BakedQuad.SpriteInfo sprite);
+        BakedQuad.MaterialInfo materialInfo(BakedQuad.MaterialInfo material);
     }
 
     @FunctionalInterface

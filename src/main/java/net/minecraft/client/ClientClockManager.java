@@ -5,8 +5,9 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Holder;
+import net.minecraft.util.Mth;
 import net.minecraft.world.clock.ClockManager;
-import net.minecraft.world.clock.ClockState;
+import net.minecraft.world.clock.ClockNetworkState;
 import net.minecraft.world.clock.WorldClock;
 
 @Environment(EnvType.CLIENT)
@@ -15,7 +16,7 @@ public class ClientClockManager implements ClockManager {
     private long lastTickGameTime;
 
     private ClientClockManager.ClockInstance getInstance(final Holder<WorldClock> definition) {
-        return this.clocks.computeIfAbsent(definition, d -> new ClientClockManager.ClockInstance());
+        return this.clocks.computeIfAbsent(definition, var0 -> new ClientClockManager.ClockInstance());
     }
 
     public void tick(final long gameTime) {
@@ -23,18 +24,20 @@ public class ClientClockManager implements ClockManager {
         this.lastTickGameTime = gameTime;
 
         for (ClientClockManager.ClockInstance instance : this.clocks.values()) {
-            if (!instance.paused) {
-                instance.totalTicks += gameTimeDelta;
-            }
+            double newPartialTicks = instance.partialTick + (double)gameTimeDelta * instance.rate;
+            long fullTicks = Mth.floor(newPartialTicks);
+            instance.partialTick = (float)(newPartialTicks - fullTicks);
+            instance.totalTicks += fullTicks;
         }
     }
 
-    public void handleUpdates(final long gameTime, final Map<Holder<WorldClock>, ClockState> updates) {
+    public void handleUpdates(final long gameTime, final Map<Holder<WorldClock>, ClockNetworkState> updates) {
         this.tick(gameTime);
         updates.forEach((definition, state) -> {
             ClientClockManager.ClockInstance clock = this.getInstance((Holder<WorldClock>)definition);
             clock.totalTicks = state.totalTicks();
-            clock.paused = state.paused();
+            clock.partialTick = state.partialTick();
+            clock.rate = state.rate();
         });
     }
 
@@ -46,7 +49,8 @@ public class ClientClockManager implements ClockManager {
     @Environment(EnvType.CLIENT)
     private static class ClockInstance {
         private long totalTicks;
-        private boolean paused;
+        private float partialTick;
+        private float rate = 1.0F;
     }
 }
 

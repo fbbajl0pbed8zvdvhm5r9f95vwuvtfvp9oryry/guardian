@@ -149,7 +149,7 @@ public class GoatAi {
                 Pair.of(
                     1,
                     new PrepareRamNearestTarget<>(
-                        mob -> mob.isScreamingGoat() ? TIME_BETWEEN_RAMS_SCREAMER.getMinValue() : TIME_BETWEEN_RAMS.getMinValue(),
+                        mob -> mob.isScreamingGoat() ? TIME_BETWEEN_RAMS_SCREAMER.minInclusive() : TIME_BETWEEN_RAMS.minInclusive(),
                         4,
                         7,
                         1.25F,

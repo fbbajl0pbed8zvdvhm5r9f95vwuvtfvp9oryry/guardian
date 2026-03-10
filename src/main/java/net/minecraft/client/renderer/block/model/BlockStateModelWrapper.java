@@ -27,7 +27,7 @@ public class BlockStateModelWrapper implements BlockModel {
 
     @Override
     public void update(final BlockModelRenderState output, final BlockState blockState, final BlockDisplayContext displayContext, final long seed) {
-        List<BlockStateModelPart> partList = output.setupModel(this.transformation, this.model.hasTranslucency());
+        List<BlockStateModelPart> partList = output.setupModel(this.transformation, this.model.hasMaterialFlag(1));
         this.model.collectParts(output.scratchRandomSource(seed), partList);
         this.updateTints(output, blockState);
     }

@@ -570,10 +570,6 @@ public class KeyboardHandler {
                             optionList.children().forEach(DebugOptionsScreen.AbstractOptionEntry::refreshEntry);
                         }
                     }
-                } else if (handlesGlobalInput && options.keyToggleGui.matches(event)) {
-                    options.hideGui = !options.hideGui;
-                } else if (handlesGlobalInput && options.keyToggleSpectatorShaderEffects.matches(event)) {
-                    this.minecraft.gameRenderer.togglePostEffect();
                 }
 
                 if (modifierAndOverlayIsSame) {

@@ -81,31 +81,19 @@ public class ItemModelGenerator implements UnbakedModel {
     }
 
     private static void bakeExtrudedSprite(
-        final QuadCollection.Builder builder,
-        final ModelBaker.Interner interner,
-        final ModelState modelState,
-        final int tintIndex,
-        final BakedQuad.SpriteInfo spriteInfo
+        final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo
     ) {
         Vector3f from = new Vector3f(0.0F, 0.0F, 7.5F);
         Vector3f to = new Vector3f(16.0F, 16.0F, 8.5F);
-        builder.addUnculledFace(
-            FaceBakery.bakeQuad(interner, from, to, SOUTH_FACE_UVS, Quadrant.R0, tintIndex, spriteInfo, Direction.SOUTH, modelState, null, true, 0)
-        );
-        builder.addUnculledFace(
-            FaceBakery.bakeQuad(interner, from, to, NORTH_FACE_UVS, Quadrant.R0, tintIndex, spriteInfo, Direction.NORTH, modelState, null, true, 0)
-        );
-        bakeSideFaces(builder, interner, modelState, spriteInfo, tintIndex);
+        builder.addUnculledFace(FaceBakery.bakeQuad(interner, from, to, SOUTH_FACE_UVS, Quadrant.R0, materialInfo, Direction.SOUTH, modelState, null));
+        builder.addUnculledFace(FaceBakery.bakeQuad(interner, from, to, NORTH_FACE_UVS, Quadrant.R0, materialInfo, Direction.NORTH, modelState, null));
+        bakeSideFaces(builder, interner, modelState, materialInfo);
     }
 
     private static void bakeSideFaces(
-        final QuadCollection.Builder builder,
-        final ModelBaker.Interner interner,
-        final ModelState modelState,
-        final BakedQuad.SpriteInfo spriteInfo,
-        final int tintIndex
+        final QuadCollection.Builder builder, final ModelBaker.Interner interner, final ModelState modelState, final BakedQuad.MaterialInfo materialInfo
     ) {
-        SpriteContents sprite = spriteInfo.sprite().contents();
+        SpriteContents sprite = materialInfo.sprite().contents();
         float xScale = 16.0F / sprite.width();
         float yScale = 16.0F / sprite.height();
         Vector3f from = new Vector3f();
@@ -177,9 +165,7 @@ public class ItemModelGenerator implements UnbakedModel {
             }
 
             CuboidFace.UVs uvs = new CuboidFace.UVs(u0 * xScale, v0 * yScale, u1 * xScale, v1 * yScale);
-            builder.addUnculledFace(
-                FaceBakery.bakeQuad(interner, from, to, uvs, Quadrant.R0, tintIndex, spriteInfo, sideDirection.getDirection(), modelState, null, true, 0)
-            );
+            builder.addUnculledFace(FaceBakery.bakeQuad(interner, from, to, uvs, Quadrant.R0, materialInfo, sideDirection.getDirection(), modelState, null));
         }
     }
 
@@ -226,8 +212,9 @@ public class ItemModelGenerator implements UnbakedModel {
     private record ItemLayerKey(Material.Baked material, ModelState modelState, int layerIndex) implements ModelBaker.SharedOperationKey<QuadCollection> {
         public QuadCollection compute(final ModelBaker modelBakery) {
             QuadCollection.Builder builder = new QuadCollection.Builder();
-            BakedQuad.SpriteInfo spriteInfo = modelBakery.interner().spriteInfo(BakedQuad.SpriteInfo.of(this.material, this.material.sprite().transparency()));
-            ItemModelGenerator.bakeExtrudedSprite(builder, modelBakery.interner(), this.modelState, this.layerIndex, spriteInfo);
+            BakedQuad.MaterialInfo materialInfo = modelBakery.interner()
+                .materialInfo(BakedQuad.MaterialInfo.of(this.material, this.material.sprite().transparency(), this.layerIndex, true, 0));
+            ItemModelGenerator.bakeExtrudedSprite(builder, modelBakery.interner(), this.modelState, materialInfo);
             return builder.build();
         }
     }

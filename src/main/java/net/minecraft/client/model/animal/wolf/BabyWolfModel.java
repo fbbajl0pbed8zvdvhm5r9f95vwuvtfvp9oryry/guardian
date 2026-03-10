@@ -24,7 +24,7 @@ public class BabyWolfModel extends WolfModel {
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 12)
-                .addBox(-3.01F, -3.25F, -3.0F, 6.02F, 5.0F, 5.0F, new CubeDeformation(0.025F))
+                .addBox(-2.99F, -3.25F, -3.0F, 6.0F, 5.0F, 5.0F, new CubeDeformation(0.025F))
                 .texOffs(17, 12)
                 .addBox(-1.5F, -0.24F, -5.0F, 3.0F, 2.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 18.25F, -4.0F)
@@ -48,10 +48,11 @@ public class BabyWolfModel extends WolfModel {
         root.addOrReplaceChild(
             "left_front_leg", CubeListBuilder.create().texOffs(20, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 2.0F), PartPose.offset(1.5F, 21.0F, -3.0F)
         );
-        root.addOrReplaceChild(
-            "tail",
-            CubeListBuilder.create().texOffs(18, 16).addBox(-1.0F, -0.5F, -1.25F, 2.0F, 6.0F, 2.0F),
-            PartPose.offsetAndRotation(0.0F, 18.5F, 3.75F, 0.9599F, 0.0F, 0.0F)
+        PartDefinition tail = root.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 19.0F, 3.0F, -0.5236F, 0.0F, 0.0F));
+        tail.addOrReplaceChild(
+            "tail_r1",
+            CubeListBuilder.create().texOffs(22, 16).addBox(-1.0F, -5.7F, -1.0F, 2.0F, 6.0F, 2.0F, new CubeDeformation(0.0F)),
+            PartPose.offsetAndRotation(0.0F, -0.6F, 0.2F, -3.1F, 0.0F, 0.0F)
         );
         return LayerDefinition.create(mesh, 32, 32);
     }

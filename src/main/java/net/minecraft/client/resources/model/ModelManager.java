@@ -30,6 +30,8 @@ import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.block.BlockModelSet;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.BuiltInBlockModels;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.block.FluidStateModelSet;
 import net.minecraft.client.renderer.block.LoadedBlockModels;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -55,6 +57,7 @@ import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -72,6 +75,7 @@ public class ModelManager implements PreparableReloadListener {
     private ModelBakery.MissingModels missingModels;
     private @Nullable BlockStateModelSet blockStateModelSet;
     private @Nullable BlockModelSet blockModelSet;
+    private @Nullable FluidStateModelSet fluidStateModelSet;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
     public ModelManager(final BlockColors blockColors, final AtlasManager atlasManager, final PlayerSkinRenderCache playerSkinRenderCache) {
@@ -94,6 +98,10 @@ public class ModelManager implements PreparableReloadListener {
 
     public BlockModelSet getBlockModelSet() {
         return Objects.requireNonNull(this.blockModelSet, "Block models not yet initialized");
+    }
+
+    public FluidStateModelSet getFluidStateModelSet() {
+        return Objects.requireNonNull(this.fluidStateModelSet, "Fluid models not yet initialized");
     }
 
     @Override
@@ -213,7 +221,7 @@ public class ModelManager implements PreparableReloadListener {
     ) {
         final Multimap<String, Identifier> missingSprites = Multimaps.synchronizedMultimap(HashMultimap.create());
         final Multimap<String, String> missingReferences = Multimaps.synchronizedMultimap(HashMultimap.create());
-        CompletableFuture<ModelBakery.BakingResult> bakedStateResults = bakery.bakeModels(new MaterialBaker() {
+        MaterialBaker materialBaker = new MaterialBaker() {
             private final Material.Baked blockMissing = new Material.Baked(blockAtlas.missing(), false);
             private final Map<Material, Material.@Nullable Baked> bakedMaterials = new ConcurrentHashMap<>();
             private final Function<Material, Material.@Nullable Baked> bakerFunction = this::bake;
@@ -244,13 +252,15 @@ public class ModelManager implements PreparableReloadListener {
                 missingReferences.put(responsibleModel.debugName(), reference);
                 return this.blockMissing;
             }
-        }, taskExecutor);
+        };
+        CompletableFuture<ModelBakery.BakingResult> bakedStateResults = bakery.bakeModels(materialBaker, taskExecutor);
         CompletableFuture<Map<BlockState, BlockModel>> bakedModelsFuture = bakedStateResults.thenCompose(
             bakingResult -> blockModels.bake(bakingResult::getBlockStateModel, bakingResult.missingModels().block(), taskExecutor)
         );
         return bakedStateResults.thenCombine(
             bakedModelsFuture,
             (bakingResult, bakedModels) -> {
+                Map<Fluid, FluidModel> fluidModels = FluidStateModelSet.bake(materialBaker);
                 missingSprites.asMap()
                     .forEach(
                         (location, sprites) -> LOGGER.warn(
@@ -270,7 +280,9 @@ public class ModelManager implements PreparableReloadListener {
                 Map<BlockState, BlockStateModel> modelByStateCache = createBlockStateToModelDispatch(
                     bakingResult.blockStateModels(), bakingResult.missingModels().block()
                 );
-                return new ModelManager.ReloadState(bakingResult, modelGroups, modelByStateCache, (Map<BlockState, BlockModel>)bakedModels, entityModelSet);
+                return new ModelManager.ReloadState(
+                    bakingResult, modelGroups, modelByStateCache, (Map<BlockState, BlockModel>)bakedModels, fluidModels, entityModelSet
+                );
             }
         );
     }
@@ -307,6 +319,7 @@ public class ModelManager implements PreparableReloadListener {
         this.missingModels = bakedModels.missingModels();
         this.blockStateModelSet = new BlockStateModelSet(preparations.blockStateModels, this.missingModels.block());
         this.blockModelSet = new BlockModelSet(this.blockStateModelSet, preparations.blockModels, this.blockColors);
+        this.fluidStateModelSet = new FluidStateModelSet(preparations.fluidModels, this.missingModels.fluid());
         this.entityModelSet = preparations.entityModelSet;
     }
 
@@ -338,6 +351,7 @@ public class ModelManager implements PreparableReloadListener {
         Object2IntMap<BlockState> modelGroups,
         Map<BlockState, BlockStateModel> blockStateModels,
         Map<BlockState, BlockModel> blockModels,
+        Map<Fluid, FluidModel> fluidModels,
         EntityModelSet entityModelSet
     ) {
     }

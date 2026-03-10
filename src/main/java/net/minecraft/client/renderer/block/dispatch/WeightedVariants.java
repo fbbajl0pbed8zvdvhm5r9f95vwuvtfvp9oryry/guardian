@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
@@ -14,23 +15,25 @@ import net.minecraft.util.random.WeightedList;
 public class WeightedVariants implements BlockStateModel {
     private final WeightedList<BlockStateModel> list;
     private final Material.Baked particleMaterial;
-    private final boolean hasTranslucency;
+    @BakedQuad.MaterialFlags
+    private final int materialFlags;
 
     public WeightedVariants(final WeightedList<BlockStateModel> list) {
         this.list = list;
         BlockStateModel firstModel = list.unwrap().getFirst().value();
         this.particleMaterial = firstModel.particleMaterial();
-        this.hasTranslucency = hasTranslucency(list);
+        this.materialFlags = computeMaterialFlags(list);
     }
 
-    private static boolean hasTranslucency(final WeightedList<BlockStateModel> list) {
+    @BakedQuad.MaterialFlags
+    private static int computeMaterialFlags(final WeightedList<BlockStateModel> list) {
+        int flags = 0;
+
         for (Weighted<BlockStateModel> entry : list.unwrap()) {
-            if (entry.value().hasTranslucency()) {
-                return true;
-            }
+            flags |= entry.value().materialFlags();
         }
 
-        return false;
+        return flags;
     }
 
     @Override
@@ -38,9 +41,10 @@ public class WeightedVariants implements BlockStateModel {
         return this.particleMaterial;
     }
 
+    @BakedQuad.MaterialFlags
     @Override
-    public boolean hasTranslucency() {
-        return this.hasTranslucency;
+    public int materialFlags() {
+        return this.materialFlags;
     }
 
     @Override

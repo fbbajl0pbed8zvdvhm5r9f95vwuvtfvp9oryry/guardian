@@ -9,7 +9,6 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -18,7 +17,6 @@ import org.jspecify.annotations.Nullable;
 public interface SpecialModelRenderer<T> {
     void submit(
         @Nullable T argument,
-        ItemDisplayContext type,
         PoseStack poseStack,
         SubmitNodeCollector submitNodeCollector,
         int lightCoords,

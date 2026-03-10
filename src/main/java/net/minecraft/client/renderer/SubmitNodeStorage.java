@@ -9,6 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -22,6 +23,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -134,6 +136,11 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
+    public void submitBreakingBlockModel(final PoseStack poseStack, final BlockStateModel model, final long seed, final int progress) {
+        this.order(0).submitBreakingBlockModel(poseStack, model, seed, progress);
+    }
+
+    @Override
     public void submitItem(
         final PoseStack poseStack,
         final ItemDisplayContext displayContext,
@@ -182,6 +189,10 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         int overlayCoords,
         int outlineColor
     ) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record BreakingBlockModelSubmit(PoseStack.Pose pose, BlockStateModel model, long seed, int progress) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -239,20 +250,20 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Environment(EnvType.CLIENT)
-    public record MovingBlockSubmit(Matrix4f pose, MovingBlockRenderState movingBlockRenderState) {
+    public record MovingBlockSubmit(Matrix4fc pose, MovingBlockRenderState movingBlockRenderState) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record NameTagSubmit(Matrix4f pose, float x, float y, Component text, int lightCoords, int color, int backgroundColor, double distanceToCameraSq) {
+    public record NameTagSubmit(Matrix4fc pose, float x, float y, Component text, int lightCoords, int color, int backgroundColor, double distanceToCameraSq) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record ShadowSubmit(Matrix4f pose, float radius, List<EntityRenderState.ShadowPiece> pieces) {
+    public record ShadowSubmit(Matrix4fc pose, float radius, List<EntityRenderState.ShadowPiece> pieces) {
     }
 
     @Environment(EnvType.CLIENT)
     public record TextSubmit(
-        Matrix4f pose,
+        Matrix4fc pose,
         float x,
         float y,
         FormattedCharSequence string,

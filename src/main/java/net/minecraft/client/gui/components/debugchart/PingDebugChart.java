@@ -4,7 +4,7 @@ import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.debugchart.SampleStorage;
 
 @Environment(EnvType.CLIENT)
@@ -16,8 +16,8 @@ public class PingDebugChart extends AbstractDebugChart {
     }
 
     @Override
-    protected void renderAdditionalLinesAndLabels(final GuiGraphics graphics, final int left, final int width, final int bottom) {
-        this.drawStringWithShade(graphics, "500 ms", left + 1, bottom - 60 + 1);
+    protected void extractAdditionalLinesAndLabels(final GuiGraphicsExtractor graphics, final int left, final int width, final int bottom) {
+        this.extractStringWithShade(graphics, "500 ms", left + 1, bottom - 60 + 1);
     }
 
     @Override

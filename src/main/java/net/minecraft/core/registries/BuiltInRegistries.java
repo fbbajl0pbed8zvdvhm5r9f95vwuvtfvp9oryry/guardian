@@ -61,8 +61,10 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.Util;
 import net.minecraft.util.debug.DebugSubscription;
 import net.minecraft.util.debug.DebugSubscriptions;
-import net.minecraft.util.valueproviders.FloatProviderType;
-import net.minecraft.util.valueproviders.IntProviderType;
+import net.minecraft.util.valueproviders.FloatProvider;
+import net.minecraft.util.valueproviders.FloatProviders;
+import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.attribute.AttributeType;
 import net.minecraft.world.attribute.AttributeTypes;
 import net.minecraft.world.attribute.EnvironmentAttribute;
@@ -230,10 +232,10 @@ public class BuiltInRegistries {
     public static final Registry<MapCodec<? extends ScoreboardNameProvider>> LOOT_SCORE_PROVIDER_TYPE = registerSimple(
         Registries.LOOT_SCORE_PROVIDER_TYPE, ScoreboardNameProviders::bootstrap
     );
-    public static final Registry<FloatProviderType<?>> FLOAT_PROVIDER_TYPE = registerSimple(
-        Registries.FLOAT_PROVIDER_TYPE, registry -> FloatProviderType.CONSTANT
+    public static final Registry<MapCodec<? extends FloatProvider>> FLOAT_PROVIDER_TYPE = registerSimple(
+        Registries.FLOAT_PROVIDER_TYPE, FloatProviders::bootstrap
     );
-    public static final Registry<IntProviderType<?>> INT_PROVIDER_TYPE = registerSimple(Registries.INT_PROVIDER_TYPE, registry -> IntProviderType.CONSTANT);
+    public static final Registry<MapCodec<? extends IntProvider>> INT_PROVIDER_TYPE = registerSimple(Registries.INT_PROVIDER_TYPE, IntProviders::bootstrap);
     public static final Registry<HeightProviderType<?>> HEIGHT_PROVIDER_TYPE = registerSimple(
         Registries.HEIGHT_PROVIDER_TYPE, registry -> HeightProviderType.CONSTANT
     );

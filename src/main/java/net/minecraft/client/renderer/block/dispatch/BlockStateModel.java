@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
@@ -24,7 +25,12 @@ public interface BlockStateModel {
 
     Material.Baked particleMaterial();
 
-    boolean hasTranslucency();
+    @BakedQuad.MaterialFlags
+    int materialFlags();
+
+    default boolean hasMaterialFlag(@BakedQuad.MaterialFlags final int flag) {
+        return (this.materialFlags() & flag) != 0;
+    }
 
     @Environment(EnvType.CLIENT)
     class SimpleCachedUnbakedRoot implements BlockStateModel.UnbakedRoot {

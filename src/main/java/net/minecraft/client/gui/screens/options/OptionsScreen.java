@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.options;
 
+import java.util.Objects;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,9 +22,11 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class OptionsScreen extends Screen implements HasGamemasterPermissionReaction {
+public class OptionsScreen extends Screen implements HasGamemasterPermissionReaction, HasDifficultyReaction {
     private static final Component TITLE = Component.translatable("options.title");
     private static final Component SKIN_CUSTOMIZATION = Component.translatable("options.skinCustomisation");
     private static final Component SOUNDS = Component.translatable("options.sounds");
@@ -41,6 +44,7 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
     private final Screen lastScreen;
     private final Options options;
     private final boolean inWorld;
+    private @Nullable DifficultyButtons difficultyButtons;
 
     public OptionsScreen(final Screen lastScreen, final Options options, final boolean inWorld) {
         super(TITLE);
@@ -55,7 +59,12 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
         header.addChild(new StringWidget(TITLE, this.font), LayoutSettings::alignHorizontallyCenter);
         LinearLayout subHeader = header.addChild(LinearLayout.horizontal()).spacing(8);
         subHeader.addChild(this.options.fov().createButton(this.minecraft.options));
-        subHeader.addChild(this.inWorld ? this.createWorldOptionsButtonOrDifficultyButton() : this.createOnlineButton());
+        if (this.inWorld) {
+            subHeader.addChild(this.createWorldOptionsButtonOrDifficultyButton(Objects.requireNonNull(this.minecraft.level)));
+        } else {
+            subHeader.addChild(this.createOnlineButton());
+        }
+
         GridLayout gridLayout = new GridLayout();
         gridLayout.defaultCellSetting().paddingHorizontal(4).paddingBottom(4).alignHorizontallyCenter();
         GridLayout.RowHelper helper = gridLayout.createRowHelper(2);
@@ -115,10 +124,16 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
             .build();
     }
 
-    private LayoutElement createWorldOptionsButtonOrDifficultyButton() {
-        return !this.canShowWorldOptions()
-            ? DifficultyButtons.create(this.minecraft, this)
-            : Button.builder(Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this))).build();
+    private LayoutElement createWorldOptionsButtonOrDifficultyButton(final Level level) {
+        if (!this.canShowWorldOptions()) {
+            this.difficultyButtons = DifficultyButtons.create(this.minecraft, level, this);
+            return this.difficultyButtons.layout();
+        } else {
+            return Button.builder(
+                    Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this, level))
+                )
+                .build();
+        }
     }
 
     private boolean canShowWorldOptions() {
@@ -139,6 +154,20 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
     @Override
     public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
         this.minecraft.setScreen(new OptionsScreen(this.lastScreen, this.minecraft.options, true));
+    }
+
+    @Override
+    public void added() {
+        if (this.difficultyButtons != null) {
+            this.difficultyButtons.refresh(this.minecraft);
+        }
+    }
+
+    @Override
+    public void onDifficultyChanged() {
+        if (this.difficultyButtons != null) {
+            this.difficultyButtons.refresh(this.minecraft);
+        }
     }
 }
 

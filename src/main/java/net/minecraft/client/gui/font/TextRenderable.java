@@ -7,11 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
 public interface TextRenderable {
-    void render(Matrix4f pose, VertexConsumer buffer, int packedLightCoords, boolean flat);
+    void render(Matrix4fc pose, VertexConsumer buffer, int packedLightCoords, boolean flat);
 
     RenderType renderType(Font.DisplayMode displayMode);
 

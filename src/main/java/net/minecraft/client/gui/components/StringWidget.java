@@ -76,7 +76,7 @@ public class StringWidget extends AbstractStringWidget {
                     output.accept(x, y, clipText(message, font, maxWidth));
                     break;
                 case SCROLLING:
-                    this.renderScrollingStringOverContents(output, message, 2);
+                    this.extractScrollingStringOverContents(output, message, 2);
             }
         } else {
             output.accept(x, y, message.getVisualOrderText());

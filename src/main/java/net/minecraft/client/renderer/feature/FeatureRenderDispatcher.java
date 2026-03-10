@@ -7,14 +7,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.state.GameRenderState;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
 
 @Environment(EnvType.CLIENT)
 public class FeatureRenderDispatcher implements AutoCloseable {
     private final SubmitNodeStorage submitNodeStorage;
-    private final BlockRenderDispatcher blockRenderDispatcher;
+    private final ModelManager modelManager;
     private final MultiBufferSource.BufferSource bufferSource;
     private final AtlasManager atlasManager;
     private final OutlineBufferSource outlineBufferSource;
@@ -35,7 +35,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
 
     public FeatureRenderDispatcher(
         final SubmitNodeStorage submitNodeStorage,
-        final BlockRenderDispatcher blockRenderDispatcher,
+        final ModelManager modelManager,
         final MultiBufferSource.BufferSource bufferSource,
         final AtlasManager atlasManager,
         final OutlineBufferSource outlineBufferSource,
@@ -44,7 +44,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         final GameRenderState gameRenderState
     ) {
         this.submitNodeStorage = submitNodeStorage;
-        this.blockRenderDispatcher = blockRenderDispatcher;
+        this.modelManager = modelManager;
         this.bufferSource = bufferSource;
         this.atlasManager = atlasManager;
         this.outlineBufferSource = outlineBufferSource;
@@ -61,7 +61,9 @@ public class FeatureRenderDispatcher implements AutoCloseable {
             this.leashFeatureRenderer.renderSolid(collection, this.bufferSource);
             this.itemFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource);
             this.blockFeatureRenderer
-                .renderSolid(collection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource, this.gameRenderState.optionsRenderState);
+                .renderSolid(
+                    collection, this.bufferSource, this.modelManager.getBlockStateModelSet(), this.outlineBufferSource, this.gameRenderState.optionsRenderState
+                );
             this.customFeatureRenderer.renderSolid(collection, this.bufferSource);
             this.particleFeatureRenderer.renderSolid(collection);
         }
@@ -76,7 +78,14 @@ public class FeatureRenderDispatcher implements AutoCloseable {
             this.textFeatureRenderer.renderTranslucent(collection, this.bufferSource);
             this.itemFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource);
             this.blockFeatureRenderer
-                .renderTranslucent(collection, this.bufferSource, this.blockRenderDispatcher, this.outlineBufferSource, this.gameRenderState.optionsRenderState);
+                .renderTranslucent(
+                    collection,
+                    this.bufferSource,
+                    this.modelManager.getBlockStateModelSet(),
+                    this.outlineBufferSource,
+                    this.crumblingBufferSource,
+                    this.gameRenderState.optionsRenderState
+                );
             this.customFeatureRenderer.renderTranslucent(collection, this.bufferSource);
         }
     }

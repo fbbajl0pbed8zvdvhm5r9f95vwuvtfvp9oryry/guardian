@@ -31,7 +31,7 @@ public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit, LlamaSpitRender
         poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
         submitNodeCollector.submitModel(
-            this.model, state, poseStack, this.model.renderType(LLAMA_SPIT_LOCATION), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
+            this.model, state, poseStack, LLAMA_SPIT_LOCATION, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
         );
         poseStack.popPose();
         super.submit(state, poseStack, submitNodeCollector, camera);

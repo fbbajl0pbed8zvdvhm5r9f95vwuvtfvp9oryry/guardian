@@ -212,7 +212,7 @@ public class ModelBlockRenderer {
         final BlockPos pos,
         final BakedQuad quad
     ) {
-        int tintIndex = quad.tintIndex();
+        int tintIndex = quad.materialInfo().tintIndex();
         if (tintIndex != -1) {
             this.quadInstance.multiplyColor(this.getTintColor(level, state, pos, tintIndex));
         }

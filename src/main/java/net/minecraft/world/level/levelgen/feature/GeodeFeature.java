@@ -44,7 +44,7 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
         WorldgenRandom random1 = new WorldgenRandom(new LegacyRandomSource(level.getSeed()));
         NormalNoise noise = NormalNoise.create(random1, -4, 1.0);
         List<BlockPos> crackPoints = Lists.newLinkedList();
-        double crackSizeAdjustment = (double)numPoints / config.outerWallDistance.getMaxValue();
+        double crackSizeAdjustment = (double)numPoints / config.outerWallDistance.maxInclusive();
         GeodeLayerSettings layerSettings = config.geodeLayerSettings;
         GeodeBlockSettings blockSettings = config.geodeBlockSettings;
         GeodeCrackSettings crackSettings = config.geodeCrackSettings;

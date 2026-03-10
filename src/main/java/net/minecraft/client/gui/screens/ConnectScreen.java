@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.LevelLoadTracker;
@@ -240,15 +240,15 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        super.render(graphics, mouseX, mouseY, a);
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
         long current = Util.getMillis();
         if (current - this.lastNarration > 2000L) {
             this.lastNarration = current;
             this.minecraft.getNarrator().saySystemNow(Component.translatable("narrator.joining"));
         }
 
-        graphics.drawCenteredString(this.font, this.status, this.width / 2, this.height / 2 - 50, -1);
+        graphics.centeredText(this.font, this.status, this.width / 2, this.height / 2 - 50, -1);
     }
 }
 

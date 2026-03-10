@@ -18,7 +18,8 @@ public interface BlockStateModelPart {
 
     Material.Baked particleMaterial();
 
-    boolean hasTranslucency();
+    @BakedQuad.MaterialFlags
+    int materialFlags();
 
     @Environment(EnvType.CLIENT)
     interface Unbaked extends ResolvableModel {

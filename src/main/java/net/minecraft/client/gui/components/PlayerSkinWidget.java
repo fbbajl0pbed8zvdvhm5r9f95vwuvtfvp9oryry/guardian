@@ -4,7 +4,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ComponentPath;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -40,12 +40,12 @@ public class PlayerSkinWidget extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
         float scale = 0.97F * this.getHeight() / 2.125F;
         float pivotY = -1.0625F;
         PlayerSkin skin = this.skin.get();
         PlayerModel model = skin.model() == PlayerModelType.SLIM ? this.slimModel : this.wideModel;
-        graphics.submitSkinRenderState(
+        graphics.skin(
             model, skin.body().texturePath(), scale, this.rotationX, this.rotationY, -1.0625F, this.getX(), this.getY(), this.getRight(), this.getBottom()
         );
     }

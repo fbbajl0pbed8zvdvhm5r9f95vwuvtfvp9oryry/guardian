@@ -23,7 +23,8 @@ public class NumberProviders {
         Registry.register(registry, "score", ScoreboardValue.MAP_CODEC);
         Registry.register(registry, "storage", StorageValue.MAP_CODEC);
         Registry.register(registry, "sum", Sum.MAP_CODEC);
-        return Registry.register(registry, "enchantment_level", EnchantmentLevelProvider.MAP_CODEC);
+        Registry.register(registry, "enchantment_level", EnchantmentLevelProvider.MAP_CODEC);
+        return Registry.register(registry, "environment_attribute", EnvironmentAttributeValue.MAP_CODEC);
     }
 }
 

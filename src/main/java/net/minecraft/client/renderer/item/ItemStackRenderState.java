@@ -18,6 +18,7 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
@@ -123,7 +124,7 @@ public class ItemStackRenderState {
 
         AABB.Builder collector = new AABB.Builder();
         this.visitExtents(collector::include);
-        AABB aabb = collector.build();
+        AABB aabb = collector.isDefined() ? collector.build() : AABB.ofSize(Vec3.ZERO, 0.0, 0.0, 0.0);
         this.cachedModelBoundingBox = aabb;
         return aabb;
     }
@@ -229,7 +230,6 @@ public class ItemStackRenderState {
                 this.specialRenderer
                     .submit(
                         this.argumentForSpecialRendering,
-                        ItemStackRenderState.this.displayContext,
                         poseStack,
                         submitNodeCollector,
                         lightCoords,

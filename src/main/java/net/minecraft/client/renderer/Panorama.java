@@ -3,7 +3,7 @@ package net.minecraft.client.renderer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.state.gui.PanoramaRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -13,7 +13,7 @@ public class Panorama {
     public static final Identifier PANORAMA_OVERLAY = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
     private float spin;
 
-    public void render(final GuiGraphics graphics, final int width, final int height, final boolean shouldSpin) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics, final int width, final int height, final boolean shouldSpin) {
         Minecraft minecraft = Minecraft.getInstance();
         if (shouldSpin) {
             float a = minecraft.getDeltaTracker().getRealtimeDeltaTicks();

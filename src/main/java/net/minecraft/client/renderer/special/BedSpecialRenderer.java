@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.blockentity.BedRenderer;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import org.joml.Vector3fc;
 
@@ -30,7 +29,6 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,

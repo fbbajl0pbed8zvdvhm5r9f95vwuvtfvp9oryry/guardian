@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
@@ -22,7 +23,7 @@ public class BendingTrunkPlacer extends TrunkPlacer {
             .and(
                 i.group(
                     ExtraCodecs.POSITIVE_INT.optionalFieldOf("min_height_for_leaves", 1).forGetter(c -> c.minHeightForLeaves),
-                    IntProvider.codec(1, 64).fieldOf("bend_length").forGetter(c -> c.bendLength)
+                    IntProviders.codec(1, 64).fieldOf("bend_length").forGetter(c -> c.bendLength)
                 )
             )
             .apply(i, BendingTrunkPlacer::new)

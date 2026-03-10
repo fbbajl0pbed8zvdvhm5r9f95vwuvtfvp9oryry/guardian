@@ -11,10 +11,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.book.BookModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.resources.model.sprite.SpriteGetter;
-import net.minecraft.client.resources.model.sprite.SpriteId;
-import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
@@ -31,7 +28,6 @@ public class BookSpecialRenderer implements NoDataSpecialModelRenderer {
 
     @Override
     public void submit(
-        final ItemDisplayContext type,
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
         final int lightCoords,
@@ -39,18 +35,8 @@ public class BookSpecialRenderer implements NoDataSpecialModelRenderer {
         final boolean hasFoil,
         final int outlineColor
     ) {
-        SpriteId sprite = EnchantTableRenderer.BOOK_TEXTURE;
         submitNodeCollector.submitModel(
-            this.model,
-            this.state,
-            poseStack,
-            sprite.renderType(RenderTypes::entitySolid),
-            lightCoords,
-            overlayCoords,
-            -1,
-            this.sprites.get(sprite),
-            outlineColor,
-            null
+            this.model, this.state, poseStack, lightCoords, overlayCoords, -1, EnchantTableRenderer.BOOK_TEXTURE, this.sprites, outlineColor, null
         );
     }
 

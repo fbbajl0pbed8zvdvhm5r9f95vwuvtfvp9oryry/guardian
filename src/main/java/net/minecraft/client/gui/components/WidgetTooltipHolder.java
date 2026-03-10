@@ -4,7 +4,7 @@ import java.time.Duration;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
@@ -33,7 +33,12 @@ public class WidgetTooltipHolder {
     }
 
     public void refreshTooltipForNextRenderPass(
-        final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean isHovered, final boolean isFocused, final ScreenRectangle screenRectangle
+        final GuiGraphicsExtractor graphics,
+        final int mouseX,
+        final int mouseY,
+        final boolean isHovered,
+        final boolean isFocused,
+        final ScreenRectangle screenRectangle
     ) {
         if (this.tooltip == null) {
             this.wasDisplayed = false;

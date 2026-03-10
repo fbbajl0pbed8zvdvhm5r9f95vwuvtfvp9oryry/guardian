@@ -9,6 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
@@ -37,6 +38,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     private final List<SubmitNodeStorage.LeashSubmit> leashSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.MovingBlockSubmit> movingBlockSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.BlockModelSubmit> blockModelSubmits = new ArrayList<>();
+    private final List<SubmitNodeStorage.BreakingBlockModelSubmit> breakingBlockModelSubmits = new ArrayList<>();
     private final List<SubmitNodeStorage.ItemSubmit> itemSubmits = new ArrayList<>();
     private final List<SubmitNodeCollector.ParticleGroupRenderer> particleGroupRenderers = new ArrayList<>();
     private final ModelFeatureRenderer.Storage modelSubmits = new ModelFeatureRenderer.Storage();
@@ -171,6 +173,12 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
     }
 
     @Override
+    public void submitBreakingBlockModel(final PoseStack poseStack, final BlockStateModel model, final long seed, final int progress) {
+        this.wasUsed = true;
+        this.breakingBlockModelSubmits.add(new SubmitNodeStorage.BreakingBlockModelSubmit(poseStack.last().copy(), model, seed, progress));
+    }
+
+    @Override
     public void submitItem(
         final PoseStack poseStack,
         final ItemDisplayContext displayContext,
@@ -230,6 +238,10 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         return this.blockModelSubmits;
     }
 
+    public List<SubmitNodeStorage.BreakingBlockModelSubmit> getBreakingBlockModelSubmits() {
+        return this.breakingBlockModelSubmits;
+    }
+
     public ModelPartFeatureRenderer.Storage getModelPartSubmits() {
         return this.modelPartSubmits;
     }
@@ -262,6 +274,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         this.leashSubmits.clear();
         this.movingBlockSubmits.clear();
         this.blockModelSubmits.clear();
+        this.breakingBlockModelSubmits.clear();
         this.itemSubmits.clear();
         this.particleGroupRenderers.clear();
         this.modelSubmits.clear();
