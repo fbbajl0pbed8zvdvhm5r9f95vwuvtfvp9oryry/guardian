@@ -141,7 +141,8 @@ public class TitleCommand {
         final Function<Component, Packet<?>> factory
     ) throws CommandSyntaxException {
         for (ServerPlayer player : targets) {
-            player.connection.send(factory.apply(ComponentUtils.resolve(ResolutionContext.createWithEntityOverride(source, player), title)));
+            player.connection
+                .send(factory.apply(ComponentUtils.resolve(ResolutionContext.builder().withSource(source).withEntityOverride(player).build(), title)));
         }
 
         if (targets.size() == 1) {

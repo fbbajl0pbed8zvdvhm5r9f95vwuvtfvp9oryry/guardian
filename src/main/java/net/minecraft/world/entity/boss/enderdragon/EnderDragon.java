@@ -551,7 +551,7 @@ public class EnderDragon extends Mob implements Enemy {
             dragonPart.setPos(dragonPart.position().add(deathMove));
         }
 
-        if (this.dragonDeathTime == 200 && this.level() instanceof ServerLevel level) {
+        if (this.dragonDeathTime >= 200 && this.level() instanceof ServerLevel level) {
             if (level.getGameRules().get(GameRules.MOB_DROPS)) {
                 ExperienceOrb.award(level, this.position(), Mth.floor(xpCount * 0.2F));
             }

@@ -1359,7 +1359,9 @@ public class ServerGamePacketListenerImpl
                         } else if (pos.getY() < minY) {
                             this.player.sendBuildLimitMessage(false, minY);
                         } else {
-                            if (this.awaitingPositionFromClient == null && level.mayInteract(this.player, pos)) {
+                            if (this.server.isUnderSpawnProtection(level, pos, this.player)) {
+                                this.player.sendSpawnProtectionMessage(pos);
+                            } else if (this.awaitingPositionFromClient == null && level.mayInteract(this.player, pos)) {
                                 InteractionResult interactionResult = this.player.gameMode.useItemOn(this.player, level, itemStack, hand, blockHit);
                                 if (interactionResult.consumesAction()) {
                                     CriteriaTriggers.ANY_BLOCK_USE.trigger(this.player, blockHit.getBlockPos(), itemStack);

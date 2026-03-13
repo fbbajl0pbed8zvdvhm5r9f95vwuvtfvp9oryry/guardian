@@ -63,8 +63,8 @@ public class IMEPreeditOverlay implements Renderable {
 
         int preeditTop = preeditBottom - 9;
         Minecraft.getInstance()
-            .getWindow()
-            .setIMEPreeditArea(
+            .textInputManager()
+            .setTextInputArea(
                 Math.min(preeditLeft, this.inputLeft) - 2, Math.min(preeditTop, this.inputTop) - 2, preeditRight + 2, Math.max(preeditBottom, inputBottom) + 2
             );
         int backgroundWidth = preeditRight - preeditLeft + 10;

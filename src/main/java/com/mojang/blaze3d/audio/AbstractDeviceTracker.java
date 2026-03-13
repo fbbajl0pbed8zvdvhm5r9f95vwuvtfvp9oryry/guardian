@@ -3,7 +3,6 @@ package com.mojang.blaze3d.audio;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sounds.DeviceTracker;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)

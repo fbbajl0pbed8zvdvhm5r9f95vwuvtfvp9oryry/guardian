@@ -37,7 +37,9 @@ public class ComponentArgument extends ParserBasedArgument<Component> {
     }
 
     public static Component getResolvedComponent(final CommandContext<CommandSourceStack> context, final String name, final Entity contentEntity) throws CommandSyntaxException {
-        return ComponentUtils.resolve(ResolutionContext.createWithEntityOverride(context.getSource(), contentEntity), getRawComponent(context, name));
+        return ComponentUtils.resolve(
+            ResolutionContext.builder().withSource(context.getSource()).withEntityOverride(contentEntity).build(), getRawComponent(context, name)
+        );
     }
 
     public static Component getResolvedComponent(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {

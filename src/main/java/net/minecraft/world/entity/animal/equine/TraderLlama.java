@@ -38,7 +38,12 @@ public class TraderLlama extends Llama {
 
     @Override
     protected @Nullable Llama makeNewLlama() {
-        return EntityType.TRADER_LLAMA.create(this.level(), EntitySpawnReason.BREEDING);
+        TraderLlama baby = EntityType.TRADER_LLAMA.create(this.level(), EntitySpawnReason.BREEDING);
+        if (baby != null) {
+            baby.setPersistenceRequired();
+        }
+
+        return baby;
     }
 
     @Override
@@ -93,7 +98,11 @@ public class TraderLlama extends Llama {
     }
 
     private boolean canDespawn() {
-        return !this.isTamed() && !this.isLeashedToSomethingOtherThanTheWanderingTrader() && !this.hasExactlyOnePlayerPassenger() && !this.isAgeLocked();
+        return !this.isTamed()
+            && !this.isLeashedToSomethingOtherThanTheWanderingTrader()
+            && !this.hasExactlyOnePlayerPassenger()
+            && !this.isAgeLocked()
+            && !this.isPersistenceRequired();
     }
 
     private boolean isLeashedToWanderingTrader() {

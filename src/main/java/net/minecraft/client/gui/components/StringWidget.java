@@ -4,11 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
-import net.minecraft.locale.Language;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class StringWidget extends AbstractStringWidget {
@@ -73,7 +69,7 @@ public class StringWidget extends AbstractStringWidget {
         if (textOverflow) {
             switch (this.textOverflow) {
                 case CLAMPED:
-                    output.accept(x, y, clipText(message, font, maxWidth));
+                    output.accept(x, y, ComponentRenderUtils.clipText(message, font, maxWidth));
                     break;
                 case SCROLLING:
                     this.extractScrollingStringOverContents(output, message, 2);
@@ -81,11 +77,6 @@ public class StringWidget extends AbstractStringWidget {
         } else {
             output.accept(x, y, message.getVisualOrderText());
         }
-    }
-
-    public static FormattedCharSequence clipText(final Component text, final Font font, final int width) {
-        FormattedText clippedText = font.substrByWidth(text, width - font.width(CommonComponents.ELLIPSIS));
-        return Language.getInstance().getVisualOrder(FormattedText.composite(clippedText, CommonComponents.ELLIPSIS));
     }
 
     @Environment(EnvType.CLIENT)

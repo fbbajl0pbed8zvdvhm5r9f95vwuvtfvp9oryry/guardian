@@ -365,7 +365,7 @@ public class Item implements ItemLike, FeatureElement {
     }
 
     @Override
-    public FeatureFlagSet requiredFeatures() {
+    public final FeatureFlagSet requiredFeatures() {
         return this.requiredFeatures;
     }
 
@@ -545,7 +545,7 @@ public class Item implements ItemLike, FeatureElement {
         }
 
         public Item.Properties spawnEgg(final EntityType<?> type) {
-            return this.component(DataComponents.ENTITY_DATA, TypedEntityData.of(type, new CompoundTag()));
+            return this.component(DataComponents.ENTITY_DATA, TypedEntityData.of(type, new CompoundTag())).requiredFeatures(type.requiredFeatures());
         }
 
         public Item.Properties humanoidArmor(final ArmorMaterial material, final ArmorType type) {
@@ -617,6 +617,15 @@ public class Item implements ItemLike, FeatureElement {
 
         public Item.Properties requiredFeatures(final FeatureFlag... flags) {
             this.requiredFeatures = FeatureFlags.REGISTRY.subset(flags);
+            return this;
+        }
+
+        public Item.Properties requiredFeatures(final FeatureFlagSet flags) {
+            if (!FeatureFlags.REGISTRY.isSubset(flags)) {
+                throw new IllegalArgumentException("Mismatched flag sets");
+            }
+
+            this.requiredFeatures = flags;
             return this;
         }
 

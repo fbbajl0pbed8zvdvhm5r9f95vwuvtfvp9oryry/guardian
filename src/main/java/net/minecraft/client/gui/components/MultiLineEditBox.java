@@ -258,7 +258,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             this.focusedTime = Util.getMillis();
         }
 
-        Minecraft.getInstance().getWindow().onTextInputFocusChange(focused);
+        Minecraft.getInstance().onTextInputFocusChange(this, focused);
     }
 
     public static MultiLineEditBox.Builder builder() {

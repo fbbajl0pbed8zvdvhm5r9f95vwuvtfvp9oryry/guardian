@@ -6,6 +6,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
+import com.mojang.blaze3d.platform.BackendOptions;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.Tesselator;
@@ -158,8 +159,8 @@ public class RenderSystem {
         return apiDescription;
     }
 
-    public static TimeSource.NanoTimeSource initBackendSystem() {
-        return GLX._initGlfw()::getAsLong;
+    public static TimeSource.NanoTimeSource initBackendSystem(final BackendOptions options) {
+        return GLX._initGlfw(options)::getAsLong;
     }
 
     public static void initRenderer(final GpuDevice device) {

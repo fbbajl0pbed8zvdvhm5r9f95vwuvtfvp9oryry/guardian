@@ -1813,6 +1813,10 @@ public class ServerPlayer extends Player {
         this.sendOverlayMessage(Component.translatable(isTooHigh ? "build.tooHigh" : "build.tooLow", limit).withStyle(ChatFormatting.RED));
     }
 
+    public void sendSpawnProtectionMessage(final BlockPos pos) {
+        this.sendOverlayMessage(Component.translatable("build.spawn_protection", pos.toShortString()).withStyle(ChatFormatting.RED));
+    }
+
     public void sendSystemMessage(final Component message, final boolean overlay) {
         if (this.acceptsSystemMessages(overlay)) {
             this.connection

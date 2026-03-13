@@ -851,6 +851,10 @@ public abstract class Entity
         this.applyEffectsFromBlocks(this.finalMovementsThisTick);
     }
 
+    protected void applyEffectsFromBlocksForLastMovements() {
+        this.applyEffectsFromBlocks(this.finalMovementsThisTick);
+    }
+
     private void addMovementThisTick(final Entity.Movement movement) {
         if (this.movementThisTick.size() >= 100) {
             Entity.Movement first = this.movementThisTick.removeFirst();

@@ -87,6 +87,7 @@ public class Options {
     public static final int RENDER_DISTANCE_EXTREME = 32;
     private static final Splitter OPTION_SPLITTER = Splitter.on(':').limit(2);
     private static final String DEFAULT_SOUND_DEVICE = "";
+    private static final Component TOOLTIP_NEEDS_RESTART = Component.translatable("options.needsRestart");
     private static final Component ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND = Component.translatable("options.darkMojangStudiosBackgroundColor.tooltip");
     private final OptionInstance<Boolean> darkMojangStudiosBackground = OptionInstance.createBoolean(
         "options.darkMojangStudiosBackgroundColor", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_DARK_MOJANG_BACKGROUND), false
@@ -545,6 +546,24 @@ public class Options {
             this.fullscreen().set(minecraftx.getWindow().isFullscreen());
         }
     });
+    private boolean initialExclusiveFullscreen;
+    private static final Component TOOLTIP_EXCLUSIVE_FULLSCREEN_WARNING = Component.translatable("options.exclusiveFullscreen.warningTooltip");
+    private final OptionInstance<Boolean> exclusiveFullscreen = OptionInstance.createBoolean("options.exclusiveFullscreen", value -> {
+        List<Component> tooltipLines = new ArrayList<>();
+        if (value != this.initialExclusiveFullscreen) {
+            tooltipLines.add(TOOLTIP_NEEDS_RESTART);
+        }
+
+        if (value) {
+            if (!tooltipLines.isEmpty()) {
+                tooltipLines.add(CommonComponents.EMPTY);
+            }
+
+            tooltipLines.add(TOOLTIP_EXCLUSIVE_FULLSCREEN_WARNING);
+        }
+
+        return !tooltipLines.isEmpty() ? Tooltip.create(CommonComponents.joinLines(tooltipLines)) : null;
+    }, false);
     private final OptionInstance<Boolean> bobView = OptionInstance.createBoolean("options.viewBobbing", true);
     private static final Component KEY_TOGGLE = Component.translatable("options.key.toggle");
     private static final Component KEY_HOLD = Component.translatable("options.key.hold");
@@ -1266,6 +1285,10 @@ public class Options {
         return this.fullscreen;
     }
 
+    public OptionInstance<Boolean> exclusiveFullscreen() {
+        return this.exclusiveFullscreen;
+    }
+
     public OptionInstance<Boolean> bobView() {
         return this.bobView;
     }
@@ -1405,6 +1428,7 @@ public class Options {
         );
         this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
         this.load();
+        this.initialExclusiveFullscreen = this.exclusiveFullscreen.get();
     }
 
     public float getBackgroundOpacity(final float defaultOpacity) {
@@ -1437,6 +1461,7 @@ public class Options {
         access.process("graphicsPreset", this.graphicsPreset);
         access.process("prioritizeChunkUpdates", this.prioritizeChunkUpdates);
         access.process("fullscreen", this.fullscreen);
+        access.process("exclusiveFullscreen", this.exclusiveFullscreen);
         access.process("gamma", this.gamma);
         access.process("guiScale", this.guiScale);
         access.process("maxAnisotropyBit", this.maxAnisotropyBit);

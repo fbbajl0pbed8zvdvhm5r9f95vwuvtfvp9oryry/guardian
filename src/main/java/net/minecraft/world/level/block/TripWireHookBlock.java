@@ -162,6 +162,11 @@ public class TripWireHookBlock extends Block {
                 Direction opposite = direction.getOpposite();
                 level.setBlock(testPosx, newState.setValue(FACING, opposite), 3);
                 notifyNeighbors(block, level, testPosx, opposite);
+                if (!level.getBlockState(pos).is(Blocks.TRIPWIRE_HOOK)) {
+                    onRemoved(newState, level, pos);
+                    return;
+                }
+
                 emitState(level, testPosx, attached, powered, wasAttached, wasPowered);
             }
 
@@ -221,15 +226,19 @@ public class TripWireHookBlock extends Block {
     @Override
     protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
         if (!movedByPiston) {
-            boolean attached = state.getValue(ATTACHED);
-            boolean powered = state.getValue(POWERED);
-            if (attached || powered) {
-                calculateState(level, pos, state, true, false, -1, null);
-            }
+            onRemoved(state, level, pos);
+        }
+    }
 
-            if (powered) {
-                notifyNeighbors(this, level, pos, state.getValue(FACING));
-            }
+    private static void onRemoved(final BlockState state, final Level level, final BlockPos pos) {
+        boolean attached = state.getValue(ATTACHED);
+        boolean powered = state.getValue(POWERED);
+        if (attached || powered) {
+            calculateState(level, pos, state, true, false, -1, null);
+        }
+
+        if (powered) {
+            notifyNeighbors(state.getBlock(), level, pos, state.getValue(FACING));
         }
     }
 
