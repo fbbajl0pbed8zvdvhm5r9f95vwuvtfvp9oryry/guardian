@@ -27,8 +27,11 @@ public abstract class RabbitModel extends EntityModel<RabbitRenderState> {
 
     public void setupAnim(final RabbitRenderState state) {
         super.setupAnim(state);
-        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        if (!state.idleHeadTiltAnimationState.isStarted()) {
+            this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+            this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        }
+
         this.hopAnimation.apply(state.hopAnimationState, state.ageInTicks);
         this.idleHeadTiltAnimation.apply(state.idleHeadTiltAnimationState, state.ageInTicks);
     }

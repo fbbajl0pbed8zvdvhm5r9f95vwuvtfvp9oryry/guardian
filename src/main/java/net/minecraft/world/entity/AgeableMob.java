@@ -91,7 +91,10 @@ public abstract class AgeableMob extends PathfinderMob {
         setAgeLockData.accept(mob);
         itemInHand.consume(1, player);
         boolean isAgeLocked = isAgedLocked.get();
-        mob.setPersistenceRequired(isAgeLocked);
+        if (isAgeLocked) {
+            mob.setPersistenceRequired();
+        }
+
         mob.level()
             .playSound(
                 null, mob.blockPosition(), isAgeLocked ? SoundEvents.GOLDEN_DANDELION_USE : SoundEvents.GOLDEN_DANDELION_UNUSE, SoundSource.PLAYERS, 1.0F, 1.0F
@@ -115,10 +118,6 @@ public abstract class AgeableMob extends PathfinderMob {
         } else {
             return this.age;
         }
-    }
-
-    public boolean canAgeUp() {
-        return this.isBaby() && !this.isAgeLocked();
     }
 
     public void ageUp(final int seconds, final boolean forced) {
@@ -196,9 +195,9 @@ public abstract class AgeableMob extends PathfinderMob {
 
                 this.forcedAgeTimer--;
             }
-        } else if (this.isAlive() && !this.isAgeLocked()) {
+        } else if (this.isAlive()) {
             int age = this.getAge();
-            if (age < 0) {
+            if (this.canAgeUp()) {
                 this.setAge(++age);
             } else if (age > 0) {
                 this.setAge(--age);
@@ -206,6 +205,10 @@ public abstract class AgeableMob extends PathfinderMob {
         }
 
         this.ageLockParticleTimer = makeAgeLockedParticle(this.level(), this, this.ageLockParticleTimer, this.isAgeLocked());
+    }
+
+    public boolean canAgeUp() {
+        return this.isBaby() && !this.isAgeLocked();
     }
 
     public static int makeAgeLockedParticle(final Level level, final Mob mob, int ageLockParticleTimer, final boolean isAgeLocked) {

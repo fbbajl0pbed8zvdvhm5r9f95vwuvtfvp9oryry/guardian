@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -114,6 +115,10 @@ public class ServerClockManager extends SavedData implements ClockManager {
         Map<Holder<WorldClock>, ClockNetworkState> updates = Map.of(clock, instance.packNetworkState(this.server));
         this.server.getPlayerList().broadcastAll(new ClientboundSetTimePacket(this.getGameTime(), updates));
         this.setDirty();
+
+        for (ServerLevel level : this.server.getAllLevels()) {
+            level.environmentAttributes().invalidateTickCache();
+        }
     }
 
     @Override

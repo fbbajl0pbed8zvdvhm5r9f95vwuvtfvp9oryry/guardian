@@ -81,7 +81,7 @@ public class QuadCollection {
     }
 
     public boolean hasMaterialFlag(@BakedQuad.MaterialFlags final int flag) {
-        return (this.materialFlags & flag) != 0;
+        return (this.materialFlags() & flag) != 0;
     }
 
     @Environment(EnvType.CLIENT)

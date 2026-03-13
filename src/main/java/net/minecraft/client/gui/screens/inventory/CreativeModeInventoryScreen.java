@@ -661,7 +661,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         int yscr = yo + 18;
         int xscr2 = xscr + 14;
         int yscr2 = yscr + 112;
-        return xm >= xscr && ym >= yscr && xm < xscr2 && ym < yscr2;
+        return xm >= xscr && ym >= yscr && xm < xscr2 && ym < yscr2 && selectedTab.canScroll();
     }
 
     @Override

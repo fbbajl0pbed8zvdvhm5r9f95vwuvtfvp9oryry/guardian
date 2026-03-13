@@ -187,12 +187,12 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
         }
     }
 
-    public void syncBlockState(final BlockPos pos, final BlockState state, final Vec3 playerPos) {
+    public void syncBlockState(final BlockPos pos, final BlockState state, final @Nullable Vec3 playerPos) {
         BlockState oldState = this.getBlockState(pos);
         if (oldState != state) {
             this.setBlock(pos, state, 19);
             Player player = this.minecraft.player;
-            if (this == player.level() && player.isColliding(pos, state)) {
+            if (playerPos != null && this == player.level() && player.isColliding(pos, state)) {
                 player.absSnapTo(playerPos.x, playerPos.y, playerPos.z);
             }
         }

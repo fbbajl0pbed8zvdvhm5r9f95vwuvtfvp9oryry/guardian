@@ -23,14 +23,12 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.multiplayer.resolver.ResolvedServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.ResolutionContext;
-import net.minecraft.network.chat.contents.objects.ObjectInfo;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
 import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket;
 import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
@@ -42,30 +40,17 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.Util;
-import net.minecraft.world.entity.Entity;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerStatusPinger {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component CANT_CONNECT_MESSAGE = Component.translatable("multiplayer.status.cannot_connect").withColor(-65536);
-    private static final ResolutionContext DESCRIPTION_SANITIZE_CONTEXT = new ResolutionContext() {
-        @Override
-        public @Nullable CommandSourceStack source() {
-            return null;
-        }
-
-        @Override
-        public @Nullable Entity defaultScoreboardEntity() {
-            return null;
-        }
-
-        @Override
-        public @Nullable ObjectInfo validate(final ObjectInfo description) {
-            return description instanceof PlayerSprite ? null : description;
-        }
-    };
+    private static final ResolutionContext DESCRIPTION_SANITIZE_CONTEXT = ResolutionContext.builder()
+        .withObjectInfoValidator(description -> description instanceof PlayerSprite)
+        .setDepthLimit(16)
+        .setDepthLimitBehavior(ResolutionContext.LimitBehavior.DISCARD_REMAINING)
+        .build();
     private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
     public void pingServer(

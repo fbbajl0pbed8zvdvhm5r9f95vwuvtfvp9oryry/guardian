@@ -273,7 +273,7 @@ public class BossBarCommands {
     }
 
     private static int setName(final CommandSourceStack source, final CustomBossEvent bossBar, final Component name) throws CommandSyntaxException {
-        Component replaced = ComponentUtils.resolve(ResolutionContext.createWithoutEntity(source), name);
+        Component replaced = ComponentUtils.resolve(ResolutionContext.builder().withSource(source).withEntityOverride(null).build(), name);
         if (bossBar.getName().equals(replaced)) {
             throw ERROR_NO_NAME_CHANGE.create();
         }
@@ -328,7 +328,9 @@ public class BossBarCommands {
             throw ERROR_ALREADY_EXISTS.create(id.toString());
         }
 
-        CustomBossEvent event = events.create(source.getLevel().getRandom(), id, ComponentUtils.resolve(ResolutionContext.createWithoutEntity(source), name));
+        CustomBossEvent event = events.create(
+            source.getLevel().getRandom(), id, ComponentUtils.resolve(ResolutionContext.builder().withSource(source).withEntityOverride(null).build(), name)
+        );
         source.sendSuccess(() -> Component.translatable("commands.bossbar.create.success", event.getDisplayName()), true);
         return events.getEvents().size();
     }

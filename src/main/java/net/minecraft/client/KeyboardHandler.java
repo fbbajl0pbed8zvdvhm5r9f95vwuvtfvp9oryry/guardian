@@ -18,6 +18,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
@@ -70,6 +71,7 @@ public class KeyboardHandler {
     private long debugCrashKeyReportedTime = -1L;
     private long debugCrashKeyReportedCount = -1L;
     private boolean usedDebugKeyAsModifier;
+    private @Nullable PreeditEvent lastPreeditEvent;
 
     public KeyboardHandler(final Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -614,18 +616,30 @@ public class KeyboardHandler {
 
     private void preeditCallback(final long handle, final @Nullable PreeditEvent event) {
         if (handle == this.minecraft.getWindow().handle()) {
+            this.lastPreeditEvent = event;
             Screen screen = this.minecraft.screen;
             if (screen != null && this.minecraft.getOverlay() == null) {
-                try {
-                    screen.preeditUpdated(event);
-                } catch (Throwable t) {
-                    CrashReport report = CrashReport.forThrowable(t, "IME pre-edit event handler");
-                    screen.fillCrashDetails(report);
-                    CrashReportCategory keyDetails = report.addCategory("Event");
-                    keyDetails.setDetail("Contents", () -> String.valueOf(event));
-                    throw new ReportedException(report);
-                }
+                submitPreeditEvent(screen, event);
             }
+        }
+    }
+
+    public void resubmitLastPreeditEvent(final GuiEventListener screen) {
+        submitPreeditEvent(screen, this.lastPreeditEvent);
+    }
+
+    public static void submitPreeditEvent(final GuiEventListener element, final @Nullable PreeditEvent event) {
+        try {
+            element.preeditUpdated(event);
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "IME pre-edit event handler");
+            if (element instanceof Screen screen) {
+                screen.fillCrashDetails(report);
+            }
+
+            CrashReportCategory keyDetails = report.addCategory("Event");
+            keyDetails.setDetail("Contents", () -> String.valueOf(event));
+            throw new ReportedException(report);
         }
     }
 
@@ -639,7 +653,7 @@ public class KeyboardHandler {
         }, (window1, preeditSize, preeditPtr, blockCount, blockSizesPtr, focusedBlock, caret) -> {
             PreeditEvent event = PreeditEvent.createFromCallback(preeditSize, preeditPtr, blockCount, blockSizesPtr, focusedBlock, caret);
             this.minecraft.execute(() -> this.preeditCallback(window1, event));
-        }, window1 -> this.minecraft.notifyIMEChanged());
+        }, window1 -> this.minecraft.textInputManager().notifyIMEChanged());
     }
 
     public String getClipboard() {

@@ -15,6 +15,7 @@ import com.mojang.blaze3d.TracyFrameCapture;
 import com.mojang.blaze3d.opengl.GlBackend;
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.BackendOptions;
 import com.mojang.blaze3d.platform.ClientShutdownWatchdog;
 import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.platform.FramerateLimitTracker;
@@ -22,6 +23,7 @@ import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.IconSet;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.MessageBox;
+import com.mojang.blaze3d.platform.TextInputManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 import com.mojang.blaze3d.shaders.GpuDebugOptions;
@@ -82,6 +84,7 @@ import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
@@ -281,6 +284,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final ShaderManager shaderManager;
     private final DataFixer fixerUpper;
     private final Window window;
+    private final TextInputManager textInputManager;
     private final DeltaTracker.Timer deltaTracker = new DeltaTracker.Timer(20.0F, 0L, this::getTickTargetMillis);
     private final RenderBuffers renderBuffers;
     public final LevelRenderer levelRenderer;
@@ -341,7 +345,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final QuickPlayLog quickPlayLog;
     private final Services services;
     private final PlayerSkinRenderCache playerSkinRenderCache;
-    private volatile boolean imeStatusChanged;
     public @Nullable MultiPlayerGameMode gameMode;
     public @Nullable ClientLevel level;
     public @Nullable LocalPlayer player;
@@ -456,7 +459,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             LOGGER.warn("Detected unexpected shutdown during last game startup: resetting fullscreen mode");
         }
 
-        Util.timeSource = RenderSystem.initBackendSystem();
+        Util.timeSource = RenderSystem.initBackendSystem(new BackendOptions(this.options.exclusiveFullscreen().get()));
         GpuBackend[] backends = new GpuBackend[]{new GlBackend()};
         StringBuilder errorMsgBuilder = new StringBuilder("No supported graphics backend was found.");
         Window windowCandidate = null;
@@ -491,6 +494,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.window = windowCandidate;
+        this.textInputManager = new TextInputManager(this.window);
         this.window.setWindowCloseCallback(new Runnable() {
             private boolean threadStarted;
 
@@ -1145,7 +1149,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             KeyMapping.releaseAll();
             screen.init(this.window.getGuiScaledWidth(), this.window.getGuiScaledHeight());
         } else {
-            this.window.stopTextInput();
+            this.textInputManager.stopTextInput();
             if (this.level != null) {
                 KeyMapping.restoreToggleStatesOnScreenClosed();
             }
@@ -1781,6 +1785,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         ProfilerFiller profiler = Profiler.get();
         profiler.push("gui");
+        this.textInputManager.tick();
         this.chatListener.tick();
         this.gui.tick(this.pause);
         profiler.pop();
@@ -1814,9 +1819,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.screen.fillCrashDetails(report);
                 throw new ReportedException(report);
             }
-        } else if (this.imeStatusChanged) {
-            this.imeStatusChanged = false;
-            this.window.toggleIME(false);
         }
 
         if (this.overlay != null) {
@@ -2810,6 +2812,21 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.window;
     }
 
+    public TextInputManager textInputManager() {
+        return this.textInputManager;
+    }
+
+    public void onTextInputFocusChange(final GuiEventListener element, final boolean isFocused) {
+        this.textInputManager.onTextInputFocusChange(isFocused);
+        if (this.screen != null) {
+            if (isFocused) {
+                this.keyboardHandler.resubmitLastPreeditEvent(element);
+            } else {
+                KeyboardHandler.submitPreeditEvent(element, null);
+            }
+        }
+    }
+
     public FramerateLimitTracker getFramerateLimitTracker() {
         return this.framerateLimitTracker;
     }
@@ -2912,10 +2929,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public Collection<SimpleGizmoCollector.GizmoInstance> getPerTickGizmos() {
         return this.drainedLatestTickGizmos;
-    }
-
-    public void notifyIMEChanged() {
-        this.imeStatusChanged = true;
     }
 
     private void pick(final float partialTicks) {

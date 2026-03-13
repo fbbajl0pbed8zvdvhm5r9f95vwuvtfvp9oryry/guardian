@@ -5,6 +5,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -44,11 +46,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -379,6 +384,25 @@ public class GameTestHelper {
         BlockState blockState = this.getLevel().getBlockState(absolutePos);
         LeverBlock leverBlock = (LeverBlock)blockState.getBlock();
         leverBlock.pull(blockState, this.getLevel(), absolutePos, null);
+    }
+
+    public void placeBlock(final BlockPos relativePos, final Block block, final Direction relativePlaceDirection) {
+        BlockPos pos = this.absolutePos(relativePos);
+        Direction placeDirection = this.getAbsoluteDirection(relativePlaceDirection);
+        Item item = block.asItem();
+        if (item instanceof BlockItem blockItem) {
+            BlockHitResult hitResult = new BlockHitResult(Vec3.atCenterOf(pos), Direction.DOWN, pos, true);
+            BlockPlaceContext context = new GameTestHelper.TestBlockPlaceContext(
+                this.getLevel(), InteractionHand.MAIN_HAND, item.getDefaultInstance(), hitResult, placeDirection
+            );
+            blockItem.place(context);
+        } else {
+            this.fail(Component.translatable("test.error.not_a_block_item"));
+        }
+    }
+
+    public void placeBlock(final int x, final int y, final int z, final Block block, final Direction placeDirection) {
+        this.placeBlock(new BlockPos(x, y, z), block, placeDirection);
     }
 
     public void pulseRedstone(final BlockPos pos, final long duration) {
@@ -1098,6 +1122,29 @@ public class GameTestHelper {
 
     private static Component getItemName(final Item itemType) {
         return itemType.components().getOrDefault(DataComponents.ITEM_NAME, CommonComponents.EMPTY);
+    }
+
+    private class TestBlockPlaceContext extends BlockPlaceContext {
+        private final Direction placeDirection;
+
+        public TestBlockPlaceContext(
+            final Level level, final InteractionHand hand, final ItemStack itemStackInHand, final BlockHitResult hitResult, final Direction placeDirection
+        ) {
+            super(level, null, hand, itemStackInHand, hitResult);
+            this.placeDirection = placeDirection;
+        }
+
+        @Override
+        public Direction getNearestLookingDirection() {
+            return this.placeDirection;
+        }
+
+        @Override
+        public Direction[] getNearestLookingDirections() {
+            Direction[] directions = Direction.values();
+            Arrays.sort(directions, Comparator.comparingDouble(d -> d.getUnitVec3().distanceTo(this.placeDirection.getUnitVec3())));
+            return directions;
+        }
     }
 }
 

@@ -105,12 +105,16 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         }
 
         int sy = (int)(41.0F * this.scrollOffs);
-        Identifier sprite = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
+        Identifier sprite = this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
         int scrollerX = xo + 119;
-        int scrollerY = yo + 13 + sy;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, scrollerX, scrollerY, 12, 15);
-        if (mouseX >= scrollerX && mouseX < scrollerX + 12 && mouseY >= scrollerY && mouseY < scrollerY + 15) {
-            graphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        int scrollerY = yo + 13;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, scrollerX, scrollerY + sy, 12, 15);
+        if (mouseX >= scrollerX && mouseX < scrollerX + 12 && mouseY >= scrollerY && mouseY < scrollerY + 56) {
+            if (this.isScrollBarActive()) {
+                graphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+            } else {
+                graphics.requestCursor(CursorTypes.NOT_ALLOWED);
+            }
         }
 
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
@@ -127,13 +131,13 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             int y = yo + 13;
             List<Holder<BannerPattern>> selectablePatterns = this.menu.getSelectablePatterns();
 
-            label79:
+            label82:
             for (int row = 0; row < 4; row++) {
                 for (int column = 0; column < 4; column++) {
                     int actualRow = row + this.startRow;
                     int index = actualRow * 4 + column;
                     if (index >= selectablePatterns.size()) {
-                        break label79;
+                        break label82;
                     }
 
                     int posX = x + column * 14;
@@ -160,6 +164,10 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         }
 
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+    }
+
+    private boolean isScrollBarActive() {
+        return this.displayPatterns && this.menu.getSelectablePatterns().size() > 16;
     }
 
     private void extractBannerOnButton(final GuiGraphicsExtractor graphics, final int posX, final int posY, final TextureAtlasSprite bannerPatternSprite) {

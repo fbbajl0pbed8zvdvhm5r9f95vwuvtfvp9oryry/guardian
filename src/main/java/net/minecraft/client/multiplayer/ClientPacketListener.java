@@ -804,6 +804,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.connection.send(new ServerboundAcceptTeleportationPacket(packet.id()));
         this.connection
             .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), false, false));
+        this.minecraft.level.getBlockStatePredictionHandler().onTeleport();
     }
 
     private static boolean setValuesFromPositionPacket(
@@ -1137,6 +1138,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.level.setTimeFromServer(gameTime);
         this.telemetryManager.setTime(gameTime);
         this.clockManager.handleUpdates(gameTime, packet.clockUpdates());
+        this.level.environmentAttributes().invalidateTickCache();
     }
 
     @Override

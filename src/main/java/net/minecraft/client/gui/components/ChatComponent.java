@@ -25,6 +25,7 @@ import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.Style;
@@ -59,6 +60,9 @@ public class ChatComponent {
         .withStyle(
             Style.EMPTY.withColor(ChatFormatting.RED).withUnderlined(true).withClickEvent(new ClickEvent.Custom(GO_TO_RESTRICTIONS_SCREEN, Optional.empty()))
         );
+    private static final Component RESTRICTED_CHAT_MESSAGE_WITH_HOVER = ComponentUtils.mergeStyles(
+        RESTRICTED_CHAT_MESSAGE, Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat_screen.restricted")))
+    );
     private final Minecraft minecraft;
     private final ArrayListDeque<String> recentChat = new ArrayListDeque<>(100);
     private final List<GuiMessage> allMessages = Lists.newArrayList();
@@ -168,7 +172,7 @@ public class ChatComponent {
             }
 
             if (isRestricted) {
-                graphics.fill(-2, lineAboveMessagesY, maxWidth + 4 + 4, lineAboveMessagesY + messageHeight, ARGB.black(backgroundOpacity));
+                graphics.fill(-2, lineAboveMessagesY, maxWidth + 4 + 4, lineAboveMessagesY + entryHeight, ARGB.black(backgroundOpacity));
             }
 
             this.forEachLine(alphaCalculator, new ChatComponent.LineConsumer() {
@@ -207,7 +211,11 @@ public class ChatComponent {
             }
 
             if (isRestricted) {
-                graphics.handleMessage(lineAboveMessagesY, textOpacity, RESTRICTED_CHAT_MESSAGE.getVisualOrderText());
+                int restrictedMessageWidth = this.minecraft.font.width(RESTRICTED_CHAT_MESSAGE);
+                FormattedCharSequence restrictedMessage = restrictedMessageWidth > maxWidth
+                    ? ComponentRenderUtils.clipText(RESTRICTED_CHAT_MESSAGE_WITH_HOVER, this.minecraft.font, maxWidth)
+                    : RESTRICTED_CHAT_MESSAGE.getVisualOrderText();
+                graphics.handleMessage(lineAboveMessagesY + entryHeight - entryBottomToMessageY - 1, textOpacity, restrictedMessage);
             }
 
             if (total > 0 && isForeground) {

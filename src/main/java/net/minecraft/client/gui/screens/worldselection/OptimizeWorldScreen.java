@@ -103,6 +103,11 @@ public class OptimizeWorldScreen extends Screen {
     }
 
     @Override
+    public boolean shouldCloseOnEsc() {
+        return false;
+    }
+
+    @Override
     public void onClose() {
         this.callback.accept(false);
     }

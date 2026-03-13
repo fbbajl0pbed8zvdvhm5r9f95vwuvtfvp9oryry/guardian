@@ -1,6 +1,5 @@
-package net.minecraft.client.sounds;
+package com.mojang.blaze3d.audio;
 
-import com.mojang.blaze3d.audio.DeviceList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 

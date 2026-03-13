@@ -10,7 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -116,7 +116,7 @@ public class EffectsInInventory {
         boolean isCompact;
         if (maxTextWidth > 0) {
             boolean shouldClip = font.width(effectText) > maxTextWidth;
-            FormattedCharSequence clippedText = shouldClip ? StringWidget.clipText(effectText, font, maxTextWidth) : effectText.getVisualOrderText();
+            FormattedCharSequence clippedText = shouldClip ? ComponentRenderUtils.clipText(effectText, font, maxTextWidth) : effectText.getVisualOrderText();
             graphics.text(font, clippedText, textX, textY, -1);
             graphics.text(font, duration, textX, textY + 9, -8355712);
             isCompact = shouldClip;

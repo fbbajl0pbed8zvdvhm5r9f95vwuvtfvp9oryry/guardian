@@ -56,17 +56,20 @@ public class ComponentUtils {
     }
 
     public static MutableComponent resolve(final ResolutionContext context, final Component component, final int recursionDepth) throws CommandSyntaxException {
-        if (recursionDepth > 100) {
-            return component.copy();
+        if (recursionDepth > context.depthLimit()) {
+            return switch (context.depthLimitBehavior()) {
+                case DISCARD_REMAINING -> CommonComponents.ELLIPSIS.copy();
+                case STOP_PROCESSING_AND_COPY_REMAINING -> component.copy();
+            };
+        } else {
+            MutableComponent result = component.getContents().resolve(context, recursionDepth + 1);
+
+            for (Component sibling : component.getSiblings()) {
+                result.append(resolve(context, sibling, recursionDepth + 1));
+            }
+
+            return result.withStyle(resolveStyle(context, component.getStyle(), recursionDepth));
         }
-
-        MutableComponent result = component.getContents().resolve(context, recursionDepth + 1);
-
-        for (Component sibling : component.getSiblings()) {
-            result.append(resolve(context, sibling, recursionDepth + 1));
-        }
-
-        return result.withStyle(resolveStyle(context, component.getStyle(), recursionDepth));
     }
 
     private static Style resolveStyle(final ResolutionContext context, final Style style, final int recursionDepth) throws CommandSyntaxException {

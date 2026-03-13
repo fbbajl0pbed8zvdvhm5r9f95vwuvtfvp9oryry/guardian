@@ -94,8 +94,8 @@ public final class Window implements AutoCloseable {
 
         this.actuallyFullscreen = this.fullscreen = displayData.isFullscreen();
         Monitor initialMonitor = this.screenManager.getMonitor(GLFW.glfwGetPrimaryMonitor());
-        this.windowedWidth = this.width = Math.max(displayData.width(), 1);
-        this.windowedHeight = this.height = Math.max(displayData.height(), 1);
+        this.windowedWidth = this.width = allowedWindowMinSize(displayData.width());
+        this.windowedHeight = this.height = allowedWindowMinSize(displayData.height());
         this.handle = this.createWindow(backend, this.width, this.height, title, this.fullscreen && initialMonitor != null ? initialMonitor.getMonitor() : 0L);
         this.backend = backend;
         if (initialMonitor != null) {
@@ -365,14 +365,14 @@ public final class Window implements AutoCloseable {
                 if (!wasFullscreen) {
                     this.windowedX = this.x;
                     this.windowedY = this.y;
-                    this.windowedWidth = this.width;
-                    this.windowedHeight = this.height;
+                    this.windowedWidth = allowedWindowMinSize(this.width);
+                    this.windowedHeight = allowedWindowMinSize(this.height);
                 }
 
                 this.x = 0;
                 this.y = 0;
-                this.width = mode.getWidth();
-                this.height = mode.getHeight();
+                this.width = allowedWindowMinSize(mode.getWidth());
+                this.height = allowedWindowMinSize(mode.getHeight());
                 this.isResized = true;
                 GLFW.glfwSetWindowMonitor(this.handle, monitor.getMonitor(), this.x, this.y, this.width, this.height, mode.getRefreshRate());
                 if (MacosUtil.IS_MACOS) {
@@ -382,8 +382,8 @@ public final class Window implements AutoCloseable {
         } else {
             this.x = this.windowedX;
             this.y = this.windowedY;
-            this.width = this.windowedWidth;
-            this.height = this.windowedHeight;
+            this.width = allowedWindowMinSize(this.windowedWidth);
+            this.height = allowedWindowMinSize(this.windowedHeight);
             this.isResized = true;
             GLFW.glfwSetWindowMonitor(this.handle, 0L, this.x, this.y, this.width, this.height, -1);
         }
@@ -394,8 +394,8 @@ public final class Window implements AutoCloseable {
     }
 
     public void setWindowed(final int width, final int height) {
-        this.windowedWidth = width;
-        this.windowedHeight = height;
+        this.windowedWidth = allowedWindowMinSize(width);
+        this.windowedHeight = allowedWindowMinSize(height);
         this.fullscreen = false;
         this.setMode();
     }
@@ -542,36 +542,12 @@ public final class Window implements AutoCloseable {
         return Math.max(2.5F, this.getWidth() / 1920.0F * 2.5F);
     }
 
-    public void setIMEPreeditArea(final int x0, final int y0, final int x1, final int y1) {
-        GLFW.glfwSetPreeditCursorRectangle(this.handle, x0 * this.guiScale, y0 * this.guiScale, (x1 - x0) * this.guiScale, (y1 - y0) * this.guiScale);
-    }
-
-    public void startTextInput() {
-        this.toggleIME(true);
-    }
-
-    public void stopTextInput() {
-        this.toggleIME(false);
-    }
-
-    public void onTextInputFocusChange(final boolean focused) {
-        if (focused) {
-            this.startTextInput();
-        } else {
-            this.stopTextInput();
-        }
-    }
-
-    public void toggleIME(final boolean enable) {
-        int from = enable ? 0 : 1;
-        int to = enable ? 1 : 0;
-        if (GLFW.glfwGetInputMode(this.handle, 208903) == from) {
-            GLFW.glfwSetInputMode(this.handle, 208903, to);
-        }
-    }
-
     public GpuBackend backend() {
         return this.backend;
+    }
+
+    private static int allowedWindowMinSize(final int size) {
+        return Math.max(size, 1);
     }
 
     @Environment(EnvType.CLIENT)

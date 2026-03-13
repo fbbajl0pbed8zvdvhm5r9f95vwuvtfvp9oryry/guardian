@@ -506,6 +506,10 @@ public class Dolphin extends AgeableWaterCreature {
     private class PlayWithItemsGoal extends Goal {
         private int cooldown;
 
+        PlayWithItemsGoal() {
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
         @Override
         public boolean canUse() {
             if (this.cooldown > Dolphin.this.tickCount) {

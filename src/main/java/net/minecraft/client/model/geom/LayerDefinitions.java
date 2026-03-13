@@ -288,9 +288,9 @@ public class LayerDefinitions {
         result.put(ModelLayers.BREEZE_WIND, BreezeModel.createWindLayer());
         result.put(ModelLayers.BREEZE_EYES, BreezeModel.createEyesLayer());
         result.put(ModelLayers.CAT, felineBodyLayer.apply(AdultCatModel.CAT_TRANSFORMER));
-        result.put(ModelLayers.CAT_BABY, felineBabyBodyLayer.apply(AdultCatModel.CAT_TRANSFORMER));
+        result.put(ModelLayers.CAT_BABY, felineBabyBodyLayer);
         result.put(ModelLayers.CAT_COLLAR, felineCollarLayer.apply(AdultCatModel.CAT_TRANSFORMER));
-        result.put(ModelLayers.CAT_BABY_COLLAR, felineBabyBodyLayer.apply(AdultCatModel.CAT_TRANSFORMER).apply(BabyCatModel.COLLAR_TRANSFORMER));
+        result.put(ModelLayers.CAT_BABY_COLLAR, felineBabyBodyLayer.apply(BabyCatModel.COLLAR_TRANSFORMER));
         result.put(ModelLayers.CAMEL, camelBodyLayer);
         result.put(ModelLayers.CAMEL_BABY, camelBabyBodyLayer);
         result.put(ModelLayers.CAMEL_SADDLE, camelSaddleLayer);
@@ -371,7 +371,7 @@ public class LayerDefinitions {
         result.put(ModelLayers.HOPPER_MINECART, minecartBodyLayer);
         MeshTransformer livingHorseScale = MeshTransformer.scaling(1.1F);
         result.put(ModelLayers.HORSE, horseBodyLayer.apply(livingHorseScale));
-        result.put(ModelLayers.HORSE_BABY, horseBabyLayer.apply(livingHorseScale));
+        result.put(ModelLayers.HORSE_BABY, horseBabyLayer);
         result.put(
             ModelLayers.HORSE_ARMOR, LayerDefinition.create(AbstractEquineModel.createBodyMesh(new CubeDeformation(0.1F)), 64, 64).apply(livingHorseScale)
         );
