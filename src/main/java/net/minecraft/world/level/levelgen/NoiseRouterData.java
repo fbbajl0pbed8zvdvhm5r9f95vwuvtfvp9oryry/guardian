@@ -471,10 +471,10 @@ public class NoiseRouterData {
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
+            fullNoise,
             DensityFunctions.zero(),
             DensityFunctions.zero(),
-            DensityFunctions.zero(),
-            fullNoise
+            DensityFunctions.zero()
         );
     }
 

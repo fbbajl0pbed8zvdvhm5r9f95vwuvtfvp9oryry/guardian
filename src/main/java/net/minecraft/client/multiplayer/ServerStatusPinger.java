@@ -47,7 +47,7 @@ public class ServerStatusPinger {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component CANT_CONNECT_MESSAGE = Component.translatable("multiplayer.status.cannot_connect").withColor(-65536);
     private static final ResolutionContext DESCRIPTION_SANITIZE_CONTEXT = ResolutionContext.builder()
-        .withObjectInfoValidator(description -> description instanceof PlayerSprite)
+        .withObjectInfoValidator(description -> !(description instanceof PlayerSprite))
         .setDepthLimit(16)
         .setDepthLimitBehavior(ResolutionContext.LimitBehavior.DISCARD_REMAINING)
         .build();

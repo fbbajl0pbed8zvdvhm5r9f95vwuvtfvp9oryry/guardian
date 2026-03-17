@@ -183,12 +183,12 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         root.addOrReplaceChild(
             "right_arm",
             CubeListBuilder.create().texOffs(30, 25).addBox(-1.0F, 0.0F, -1.53F, 2.0F, 5.0F, 3.0F, g),
-            PartPose.offset(-3.5F - armOffset.x(), 15.5F + armOffset.y(), 1.0F + armOffset.z())
+            PartPose.offset(-3.5F - armOffset.x(), 15.5F + armOffset.y(), 0.0F + armOffset.z())
         );
         root.addOrReplaceChild(
             "left_arm",
             CubeListBuilder.create().texOffs(30, 17).addBox(-1.0F, 0.0F, -1.53F, 2.0F, 5.0F, 3.0F, g),
-            PartPose.offset(3.5F + armOffset.x(), 15.5F + armOffset.y(), 1.0F + armOffset.z())
+            PartPose.offset(3.5F + armOffset.x(), 15.5F + armOffset.y(), 0.0F + armOffset.z())
         );
         root.addOrReplaceChild(
             "inner_body", CubeListBuilder.create().texOffs(0, 17).addBox(-3.0F, -3.0F, -1.5F, 6.0F, 5.0F, 3.0F, g), PartPose.offset(0.0F, 18.0F, 0.0F)
