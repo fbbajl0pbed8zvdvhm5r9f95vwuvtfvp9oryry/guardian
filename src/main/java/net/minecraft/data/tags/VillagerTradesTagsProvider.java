@@ -151,7 +151,7 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
             );
         this.tag(VillagerTradeTags.SHEPHERD_LEVEL_5).add(VillagerTrades.SHEPHERD_5_EMERALD_PAINTING);
         this.tag(VillagerTradeTags.FLETCHER_LEVEL_1)
-            .add(VillagerTrades.FLETCHER_1_STICK_EMERALD, VillagerTrades.FLETCHER_1_EMERALD_ARROW, VillagerTrades.FLETCHER_1_GRAVEL_AND_EMERALD_ARROW);
+            .add(VillagerTrades.FLETCHER_1_STICK_EMERALD, VillagerTrades.FLETCHER_1_EMERALD_ARROW, VillagerTrades.FLETCHER_1_GRAVEL_AND_EMERALD_FLINT);
         this.tag(VillagerTradeTags.FLETCHER_LEVEL_2).add(VillagerTrades.FLETCHER_2_FLINT_EMERALD, VillagerTrades.FLETCHER_2_EMERALD_BOW);
         this.tag(VillagerTradeTags.FLETCHER_LEVEL_3).add(VillagerTrades.FLETCHER_3_STRING_EMERALD, VillagerTrades.FLETCHER_3_EMERALD_CROSSBOW);
         this.tag(VillagerTradeTags.FLETCHER_LEVEL_4).add(VillagerTrades.FLETCHER_4_FEATHER_EMERALD, VillagerTrades.FLETCHER_4_EMERALD_ENCHANTED_BOW);

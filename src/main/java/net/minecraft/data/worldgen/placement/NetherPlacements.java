@@ -130,7 +130,7 @@ public class NetherPlacements {
         PlacementUtils.register(context, PATCH_FIRE, fire, firePlacement(Blocks.NETHERRACK));
     }
 
-    private static List<PlacementModifier> firePlacement(final Block block) {
+    private static List<PlacementModifier> firePlacement(final Block onlyOnBlock) {
         return List.of(
             CountPlacement.of(UniformInt.of(0, 5)),
             InSquarePlacement.spread(),
@@ -139,9 +139,7 @@ public class NetherPlacements {
             CountPlacement.of(96),
             RandomOffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(
-                BlockPredicate.allOf(
-                    BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.not(BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(), block))
-                )
+                BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(), onlyOnBlock))
             )
         );
     }

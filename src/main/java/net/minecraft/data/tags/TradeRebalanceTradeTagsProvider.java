@@ -53,17 +53,7 @@ public class TradeRebalanceTradeTagsProvider extends KeyTagProvider<VillagerTrad
                 TradeRebalanceVillagerTrades.LIBRARIAN_3_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK
             );
         this.tag(VillagerTradeTags.LIBRARIAN_LEVEL_4, true)
-            .add(
-                VillagerTrades.LIBRARIAN_4_WRITABLE_BOOK_EMERALD,
-                VillagerTrades.LIBRARIAN_4_EMERALD_CLOCK,
-                TradeRebalanceVillagerTrades.LIBRARIAN_4_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK,
-                TradeRebalanceVillagerTrades.LIBRARIAN_4_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK,
-                TradeRebalanceVillagerTrades.LIBRARIAN_4_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK,
-                TradeRebalanceVillagerTrades.LIBRARIAN_4_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK,
-                TradeRebalanceVillagerTrades.LIBRARIAN_4_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK,
-                TradeRebalanceVillagerTrades.LIBRARIAN_4_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK,
-                TradeRebalanceVillagerTrades.LIBRARIAN_4_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK
-            );
+            .add(VillagerTrades.LIBRARIAN_4_WRITABLE_BOOK_EMERALD, VillagerTrades.LIBRARIAN_4_EMERALD_CLOCK, VillagerTrades.LIBRARIAN_4_EMERALD_COMPASS);
         this.tag(VillagerTradeTags.LIBRARIAN_LEVEL_5, true)
             .add(
                 VillagerTrades.LIBRARIAN_5_EMERALD_YELLOW_CANDLE,

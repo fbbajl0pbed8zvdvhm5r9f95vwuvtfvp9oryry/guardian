@@ -69,7 +69,7 @@ public class Sniffer extends Animal {
     private static final int DIGGING_PARTICLES_DURATION_TICKS = 6000;
     private static final int DIGGING_PARTICLES_AMOUNT = 30;
     private static final int DIGGING_DROP_SEED_OFFSET_TICKS = 120;
-    private static final int SNIFFER_BABY_AGE_TICKS = 48000;
+    private static final int SNIFFER_BABY_START_AGE = -48000;
     private static final float DIGGING_BB_HEIGHT_OFFSET = 0.4F;
     private static final EntityDimensions DIGGING_DIMENSIONS = EntityDimensions.scalable(EntityType.SNIFFER.getWidth(), EntityType.SNIFFER.getHeight() - 0.4F)
         .withEyeHeight(0.81F);
@@ -111,6 +111,11 @@ public class Sniffer extends Animal {
     @Override
     public void onPathfindingDone() {
         this.setPathfindingMalus(PathType.WATER, -1.0F);
+    }
+
+    @Override
+    public int getBabyStartAge() {
+        return -48000;
     }
 
     @Override
@@ -413,11 +418,6 @@ public class Sniffer extends Animal {
     @Override
     public int getMaxHeadYRot() {
         return 50;
-    }
-
-    @Override
-    public void setBaby(final boolean baby) {
-        this.setAge(baby ? -48000 : 0);
     }
 
     @Override
