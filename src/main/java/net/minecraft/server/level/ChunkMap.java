@@ -582,7 +582,10 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
         Throwable cause = unwrapped instanceof ReportedException ex ? ex.getCause() : unwrapped;
         boolean alwaysThrow = cause instanceof Error;
         boolean ioException = cause instanceof IOException || cause instanceof NbtException;
-        if (!alwaysThrow && ioException) {
+        if (!alwaysThrow) {
+            if (!ioException) {
+            }
+
             this.level.getServer().reportChunkLoadFailure(cause, this.storageInfo(), pos);
             return this.createEmptyChunk(pos);
         } else {
