@@ -65,6 +65,7 @@ public final class Window implements AutoCloseable {
     private boolean dirty;
     private boolean vsync;
     private boolean iconified;
+    private boolean focused = true;
     private boolean minimized;
     private boolean allowCursorChanges;
     private CursorType currentCursor = CursorType.DEFAULT;
@@ -308,7 +309,7 @@ public final class Window implements AutoCloseable {
 
     private void onFocus(final long handle, final boolean focused) {
         if (handle == this.handle) {
-            this.eventHandler.setWindowActive(focused);
+            this.focused = focused;
         }
     }
 
@@ -453,6 +454,10 @@ public final class Window implements AutoCloseable {
 
     public boolean isIconified() {
         return this.iconified;
+    }
+
+    public boolean isFocused() {
+        return this.focused;
     }
 
     public int getWidth() {

@@ -369,7 +369,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final FramerateLimitTracker framerateLimitTracker;
     public boolean wireframe;
     public boolean smartCull = true;
-    private boolean windowActive;
     private long lastActiveTime = Util.getMillis();
     private @Nullable CompletableFuture<Void> pendingReload;
     private @Nullable TutorialToast socialInteractionsToast;
@@ -468,7 +467,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         for (GpuBackend backend : backends) {
             try {
                 windowCandidate = new Window(this, displayData, this.options.fullscreenVideoModeString, this.createTitle(), backend);
-                this.setWindowActive(true);
                 device = windowCandidate.backend()
                     .createDevice(
                         windowCandidate.handle(),
@@ -1381,7 +1379,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     private void pauseIfInactive() {
-        if (!this.windowActive && this.options.pauseOnLostFocus && (!this.options.touchscreen().get() || !this.mouseHandler.isRightPressed())) {
+        if (!this.window.isFocused() && this.options.pauseOnLostFocus && (!this.options.touchscreen().get() || !this.mouseHandler.isRightPressed())) {
             if (Util.getMillis() - this.lastActiveTime > 500L) {
                 this.pauseGame(false);
             }
@@ -2686,7 +2684,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public boolean isWindowActive() {
-        return this.windowActive;
+        return this.window.isFocused();
     }
 
     public HotbarManager getHotbarManager() {
@@ -2707,11 +2705,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public WaypointStyleManager getWaypointStyles() {
         return this.waypointStyles;
-    }
-
-    @Override
-    public void setWindowActive(final boolean windowActive) {
-        this.windowActive = windowActive;
     }
 
     public Component grabPanoramixScreenshot(final File folder) {
