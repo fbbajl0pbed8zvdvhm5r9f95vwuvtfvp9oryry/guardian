@@ -43,7 +43,7 @@ public class TextInputManager {
     }
 
     private void tickOutsideTextInput() {
-        if (this.getIMEStatus()) {
+        if (this.window.isFocused() && this.getIMEStatus()) {
             this.setIMEInputMode(false);
         }
     }
