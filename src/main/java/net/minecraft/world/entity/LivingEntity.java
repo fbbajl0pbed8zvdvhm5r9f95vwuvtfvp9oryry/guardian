@@ -452,7 +452,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             this.invulnerableTime--;
         }
 
-        if ((this.isDeadOrDying() || this.dead) && this.level().shouldTickDeath(this)) {
+        if (this.isDeadOrDying() && this.level().shouldTickDeath(this)) {
             this.tickDeath();
         }
 

@@ -149,6 +149,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.GameRenderState;
+import net.minecraft.client.renderer.state.WindowRenderState;
 import net.minecraft.client.renderer.texture.SkinTextureDownloader;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -611,6 +612,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.waypointStyles = new WaypointStyleManager();
         this.resourceManager.registerReloadListener(this.waypointStyles);
         this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getItemInHandRenderer(), this.renderBuffers, this.modelManager);
+        WindowRenderState windowRenderState = this.gameRenderer.getGameRenderState().windowRenderState;
+        windowRenderState.width = this.window.getWidth();
+        windowRenderState.height = this.window.getHeight();
         this.levelRenderer = new LevelRenderer(
             this,
             this.entityRenderDispatcher,
@@ -642,7 +646,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 if (!messages.isEmpty()) {
                     message.append("\n\nReported GL debug messages:\n").append(String.join("\n", messages));
                 }
-            } catch (Throwable var20) {
+            } catch (Throwable var21) {
             }
 
             this.window.setWindowed(this.mainRenderTarget.width, this.mainRenderTarget.height);
