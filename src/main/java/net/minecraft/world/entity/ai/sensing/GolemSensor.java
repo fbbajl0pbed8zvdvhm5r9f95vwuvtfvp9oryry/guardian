@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -20,7 +21,6 @@ public class GolemSensor extends Sensor<LivingEntity> {
         super(scanRate);
     }
 
-    @Override
     protected void doTick(final ServerLevel level, final LivingEntity body) {
         checkForNearbyGolem(body);
     }
@@ -31,7 +31,7 @@ public class GolemSensor extends Sensor<LivingEntity> {
     }
 
     public static void checkForNearbyGolem(final LivingEntity body) {
-        Optional<List<LivingEntity>> livingEntitiesMemory = body.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
+        Optional<List<Entity>> livingEntitiesMemory = body.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
         if (!livingEntitiesMemory.isEmpty()) {
             boolean golemPresent = livingEntitiesMemory.get().stream().anyMatch(entity -> entity.is(EntityType.IRON_GOLEM));
             if (golemPresent) {

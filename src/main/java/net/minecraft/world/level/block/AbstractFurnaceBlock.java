@@ -5,8 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -20,7 +18,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 public abstract class AbstractFurnaceBlock extends BaseEntityBlock {
@@ -34,19 +31,6 @@ public abstract class AbstractFurnaceBlock extends BaseEntityBlock {
 
     @Override
     protected abstract MapCodec<? extends AbstractFurnaceBlock> codec();
-
-    @Override
-    protected InteractionResult useWithoutItem(
-        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
-    ) {
-        if (!level.isClientSide()) {
-            this.openContainer(level, pos, player);
-        }
-
-        return InteractionResult.SUCCESS;
-    }
-
-    protected abstract void openContainer(final Level level, final BlockPos pos, final Player player);
 
     @Override
     public BlockState getStateForPlacement(final BlockPlaceContext context) {

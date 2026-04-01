@@ -391,6 +391,7 @@ import net.minecraft.util.datafix.schemas.V4543;
 import net.minecraft.util.datafix.schemas.V4648;
 import net.minecraft.util.datafix.schemas.V4656;
 import net.minecraft.util.datafix.schemas.V4771;
+import net.minecraft.util.datafix.schemas.V5000;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -1628,6 +1629,8 @@ public class DataFixers {
         fileFixerUpper.addFixer(new RemoveObsoleteFilesFileFix(v4772));
         Schema v4773 = fileFixerUpper.addSchema(fixerUpper, 4773, SAME_NAMESPACED);
         fileFixerUpper.addFixer(new GeneratedStructuresRenameFileFix(v4773));
+        Schema v5000 = fixerUpper.addSchema(5000, V5000::new);
+        fixerUpper.addFixer(new AddNewChoices(v5000, "Added Crafting Grid", References.ENTITY));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

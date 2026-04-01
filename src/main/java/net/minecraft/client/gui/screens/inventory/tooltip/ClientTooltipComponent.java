@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.BundleTooltip;
+import net.minecraft.world.inventory.tooltip.RecipeTooltip;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
 @Environment(EnvType.CLIENT)
@@ -18,6 +19,7 @@ public interface ClientTooltipComponent {
         return switch (component) {
             case BundleTooltip bundleTooltip -> new ClientBundleTooltip(bundleTooltip.contents());
             case ClientActivePlayersTooltip.ActivePlayersTooltip activePlayersTooltip -> new ClientActivePlayersTooltip(activePlayersTooltip);
+            case RecipeTooltip recipeTooltip -> new ClientRecipeTooltip(recipeTooltip.ingredients());
             default -> throw new IllegalArgumentException("Unknown TooltipComponent");
         };
     }

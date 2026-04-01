@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 
 public class NearestItemSensor extends Sensor<Mob> {
     private static final long XZ_RANGE = 32L;
@@ -23,10 +23,10 @@ public class NearestItemSensor extends Sensor<Mob> {
 
     protected void doTick(final ServerLevel level, final Mob body) {
         Brain<?> brain = body.getBrain();
-        List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, body.getBoundingBox().inflate(32.0, 16.0, 32.0), item -> true);
+        List<LivingBlock> items = level.getEntitiesOfClass(LivingBlock.class, body.getBoundingBox().inflate(32.0, 16.0, 32.0), item -> true);
         items.sort(Comparator.comparingDouble(body::distanceToSqr));
-        Optional<ItemEntity> nearestVisibleLovedItem = items.stream()
-            .filter(itemEntity -> body.wantsToPickUp(level, itemEntity.getItem()))
+        Optional<LivingBlock> nearestVisibleLovedItem = items.stream()
+            .filter(itemEntity -> body.wantsToPickUp(level, itemEntity.getItemStack()))
             .filter(itemEntity -> itemEntity.closerThan(body, 32.0))
             .filter(body::hasLineOfSight)
             .findFirst();

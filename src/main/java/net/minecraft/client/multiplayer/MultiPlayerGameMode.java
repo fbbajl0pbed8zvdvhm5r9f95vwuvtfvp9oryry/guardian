@@ -52,7 +52,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ActionItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.PunchAction;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
@@ -62,7 +64,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -83,6 +84,7 @@ public class MultiPlayerGameMode {
     private boolean isDestroying;
     private GameType localPlayerMode = GameType.DEFAULT_MODE;
     private @Nullable GameType previousLocalPlayerMode;
+    private boolean isActioning;
     private int carriedIndex;
 
     public MultiPlayerGameMode(final Minecraft minecraft, final ClientPacketListener connection) {
@@ -134,78 +136,102 @@ public class MultiPlayerGameMode {
         }
 
         oldBlock.playerWillDestroy(level, pos, oldState, this.minecraft.player);
-        FluidState fluidState = level.getFluidState(pos);
-        boolean changed = level.setBlock(pos, fluidState.createLegacyBlock(), 11);
-        if (changed) {
-            oldBlock.destroy(level, pos, oldState);
-        }
-
+        oldBlock.destroy(level, pos, oldState);
         if (SharedConstants.DEBUG_BLOCK_BREAK) {
             LOGGER.error("client broke {} {} -> {}", pos, oldState, level.getBlockState(pos));
         }
 
-        return changed;
+        return true;
+    }
+
+    public boolean attackNothing() {
+        if (this.minecraft.player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof ActionItem action) {
+            if (action.actionOnNothing(this.minecraft.player)) {
+                this.startPrediction(
+                    this.minecraft.level,
+                    sequence -> new ServerboundPlayerActionPacket(
+                        ServerboundPlayerActionPacket.Action.COMMAND, this.minecraft.player.blockPosition(), Direction.NORTH, sequence
+                    )
+                );
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean startDestroyBlock(final BlockPos pos, final Direction direction) {
-        if (this.minecraft.player.blockActionRestricted(this.minecraft.level, pos, this.localPlayerMode)) {
-            return false;
-        }
-
-        if (!this.minecraft.level.getWorldBorder().isWithinBounds(pos)) {
-            return false;
-        }
-
-        if (this.minecraft.player.getAbilities().instabuild) {
-            BlockState state = this.minecraft.level.getBlockState(pos);
-            this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, pos, state, 1.0F);
-            if (SharedConstants.DEBUG_BLOCK_BREAK) {
-                LOGGER.info("Creative start {} {}", pos, state);
+        if (this.minecraft.player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof ActionItem action && !(action instanceof PunchAction)) {
+            if (!this.isActioning && action.actionOnBlock(this.minecraft.player, pos, direction)) {
+                this.isActioning = true;
+                this.startPrediction(
+                    this.minecraft.level,
+                    sequence -> new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.COMMAND_POS, pos, direction, sequence)
+                );
             }
 
-            this.startPrediction(this.minecraft.level, sequence -> {
-                this.destroyBlock(pos);
-                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
-            });
-            this.destroyDelay = 5;
-        } else if (!this.isDestroying || !this.sameDestroyTarget(pos)) {
-            if (this.isDestroying) {
+            return true;
+        } else {
+            if (this.minecraft.player.blockActionRestricted(this.minecraft.level, pos, this.localPlayerMode)) {
+                return false;
+            }
+
+            if (!this.minecraft.level.getWorldBorder().isWithinBounds(pos)) {
+                return false;
+            }
+
+            if (this.minecraft.player.getAbilities().instabuild) {
+                BlockState state = this.minecraft.level.getBlockState(pos);
+                this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, pos, state, 1.0F);
                 if (SharedConstants.DEBUG_BLOCK_BREAK) {
-                    LOGGER.info("Abort old break {} {}", pos, this.minecraft.level.getBlockState(pos));
+                    LOGGER.info("Creative start {} {}", pos, state);
                 }
 
-                this.connection
-                    .send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, direction));
-            }
-
-            BlockState state = this.minecraft.level.getBlockState(pos);
-            this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, pos, state, 0.0F);
-            if (SharedConstants.DEBUG_BLOCK_BREAK) {
-                LOGGER.info("Start break {} {}", pos, state);
-            }
-
-            this.startPrediction(this.minecraft.level, sequence -> {
-                boolean notAir = !state.isAir();
-                if (notAir && this.destroyProgress == 0.0F) {
-                    state.attack(this.minecraft.level, pos, this.minecraft.player);
-                }
-
-                if (notAir && state.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), pos) >= 1.0F) {
+                this.startPrediction(this.minecraft.level, sequence -> {
                     this.destroyBlock(pos);
-                } else {
-                    this.isDestroying = true;
-                    this.destroyBlockPos = pos;
-                    this.destroyingItem = this.minecraft.player.getMainHandItem();
-                    this.destroyProgress = 0.0F;
-                    this.destroyTicks = 0.0F;
-                    this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
+                    return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
+                });
+                this.destroyDelay = 5;
+            } else if (!this.isDestroying || !this.sameDestroyTarget(pos)) {
+                if (this.isDestroying) {
+                    if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                        LOGGER.info("Abort old break {} {}", pos, this.minecraft.level.getBlockState(pos));
+                    }
+
+                    this.connection
+                        .send(new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK, this.destroyBlockPos, direction));
                 }
 
-                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
-            });
-        }
+                BlockState state = this.minecraft.level.getBlockState(pos);
+                this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, pos, state, 0.0F);
+                if (SharedConstants.DEBUG_BLOCK_BREAK) {
+                    LOGGER.info("Start break {} {}", pos, state);
+                }
 
-        return true;
+                this.startPrediction(this.minecraft.level, sequence -> {
+                    boolean notAir = !state.isAir();
+                    if (notAir && this.destroyProgress == 0.0F) {
+                        state.attack(this.minecraft.level, pos, this.minecraft.player);
+                    }
+
+                    if (notAir && state.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), pos) >= 1.0F) {
+                        this.destroyBlock(pos);
+                    } else {
+                        this.isDestroying = true;
+                        this.destroyBlockPos = pos;
+                        this.destroyingItem = this.minecraft.player.getMainHandItem();
+                        this.destroyProgress = 0.0F;
+                        this.destroyTicks = 0.0F;
+                        this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
+                    }
+
+                    return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, pos, direction, sequence);
+                });
+            }
+
+            return true;
+        }
     }
 
     public void stopDestroyBlock() {
@@ -223,10 +249,16 @@ public class MultiPlayerGameMode {
             this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, -1);
             this.minecraft.player.resetAttackStrengthTicker();
         }
+
+        this.isActioning = false;
     }
 
     public boolean continueDestroyBlock(final BlockPos pos, final Direction direction) {
         this.ensureHasSentCarriedItem();
+        if (this.isActioning) {
+            return true;
+        }
+
         if (this.destroyDelay > 0) {
             this.destroyDelay--;
             return true;
@@ -428,8 +460,10 @@ public class MultiPlayerGameMode {
     public void attack(final Player player, final Entity entity) {
         this.ensureHasSentCarriedItem();
         this.connection.send(new ServerboundAttackPacket(entity.getId()));
-        player.attack(entity);
-        player.resetAttackStrengthTicker();
+        if (!(player.getItemInHand(InteractionHand.MAIN_HAND).getItem() instanceof ActionItem action && action.actionOnEntity(player, entity))) {
+            player.attack(entity);
+            player.resetAttackStrengthTicker();
+        }
     }
 
     public void spectate(final Entity entity) {
@@ -555,8 +589,8 @@ public class MultiPlayerGameMode {
         return this.destroyProgress > 0.0F ? (int)(this.destroyProgress * 10.0F) : -1;
     }
 
-    public void handlePickItemFromBlock(final BlockPos pos, final boolean includeData) {
-        this.connection.send(new ServerboundPickItemFromBlockPacket(pos, includeData));
+    public void handlePickItemFromBlock(final BlockHitResult hitResult, final boolean includeData) {
+        this.connection.send(new ServerboundPickItemFromBlockPacket(hitResult, includeData));
     }
 
     public void handlePickItemFromEntity(final Entity entity, final boolean includeData) {

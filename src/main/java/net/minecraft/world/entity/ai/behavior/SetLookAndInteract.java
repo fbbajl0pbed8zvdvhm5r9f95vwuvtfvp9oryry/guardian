@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import java.util.Optional;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -19,14 +20,14 @@ public class SetLookAndInteract {
                 .apply(
                     i,
                     (lookTarget, interactionTarget, nearestEntities) -> (level, body, timestamp) -> {
-                        Optional<LivingEntity> closest = i.<NearestVisibleLivingEntities>get(nearestEntities)
-                            .findClosest(e -> e.distanceToSqr(body) <= interactionRangeSqr && e.is(type));
+                        Optional<Entity> closest = i.<NearestVisibleLivingEntities>get(nearestEntities)
+                            .findClosestMatchingLivingEntityPredicate(e -> e.distanceToSqr(body) <= interactionRangeSqr && e.is(type));
                         if (closest.isEmpty()) {
                             return false;
                         }
 
-                        LivingEntity closestEntity = closest.get();
-                        interactionTarget.set(closestEntity);
+                        Entity closestEntity = closest.get();
+                        interactionTarget.set((LivingEntity)closestEntity);
                         lookTarget.set(new EntityTracker(closestEntity, true));
                         return true;
                     }

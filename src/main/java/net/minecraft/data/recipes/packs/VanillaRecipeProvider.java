@@ -4,12 +4,8 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.advancements.criterion.PlayerTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -606,17 +602,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("###")
             .pattern("# #")
             .pattern("###")
-            .unlockedBy(
-                "has_lots_of_items",
-                CriteriaTriggers.INVENTORY_CHANGED
-                    .createCriterion(
-                        new InventoryChangeTrigger.TriggerInstance(
-                            Optional.empty(),
-                            new InventoryChangeTrigger.TriggerInstance.Slots(MinMaxBounds.Ints.atLeast(10), MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY),
-                            List.of()
-                        )
-                    )
-            )
+            .unlockedBy("has_planks", this.has(ItemTags.PLANKS))
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHEST)
             .define('#', Items.COPPER_INGOT)

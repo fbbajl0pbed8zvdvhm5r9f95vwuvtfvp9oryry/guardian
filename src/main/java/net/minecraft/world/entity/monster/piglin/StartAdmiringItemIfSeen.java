@@ -4,7 +4,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 
 public class StartAdmiringItemIfSeen {
     public static BehaviorControl<LivingEntity> create(final int admireDuration) {
@@ -16,8 +16,8 @@ public class StartAdmiringItemIfSeen {
                     i.absent(MemoryModuleType.DISABLE_WALK_TO_ADMIRE_ITEM)
                 )
                 .apply(i, (nearestItem, admiring, admiringDisabled, walkDisabled) -> (level, body, timestamp) -> {
-                    ItemEntity itemEntity = i.get(nearestItem);
-                    if (!PiglinAi.isLovedItem(itemEntity.getItem())) {
+                    LivingBlock itemEntity = i.get(nearestItem);
+                    if (!PiglinAi.isLovedItem(itemEntity.getItemStack())) {
                         return false;
                     }
 

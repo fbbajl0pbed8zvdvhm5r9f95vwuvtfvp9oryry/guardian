@@ -9,7 +9,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
@@ -51,7 +50,7 @@ public class ShootTongue extends Behavior<Frog> {
     }
 
     protected boolean checkExtraStartConditions(final ServerLevel level, final Frog body) {
-        LivingEntity target = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
+        Entity target = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
         boolean canPathfindToTarget = this.canPathfindToTarget(body, target);
         if (!canPathfindToTarget) {
             body.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
@@ -68,7 +67,7 @@ public class ShootTongue extends Behavior<Frog> {
     }
 
     protected void start(final ServerLevel level, final Frog body, final long timestamp) {
-        LivingEntity target = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
+        Entity target = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
         BehaviorUtils.lookAtEntity(body, target);
         body.setTongueTarget(target);
         body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(target.position(), 2.0F, 0));
@@ -97,7 +96,7 @@ public class ShootTongue extends Behavior<Frog> {
     }
 
     protected void tick(final ServerLevel level, final Frog body, final long timestamp) {
-        LivingEntity target = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
+        Entity target = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
         body.setTongueTarget(target);
         switch (this.state) {
             case MOVE_TO_TARGET:
@@ -130,12 +129,12 @@ public class ShootTongue extends Behavior<Frog> {
         }
     }
 
-    private boolean canPathfindToTarget(final Frog body, final LivingEntity target) {
+    private boolean canPathfindToTarget(final Frog body, final Entity target) {
         Path path = body.getNavigation().createPath(target, 0);
         return path != null && path.getDistToTarget() < 1.75F;
     }
 
-    private void addUnreachableTargetToMemory(final Frog body, final LivingEntity entity) {
+    private void addUnreachableTargetToMemory(final Frog body, final Entity entity) {
         List<UUID> unreachableTargets = body.getBrain().getMemory(MemoryModuleType.UNREACHABLE_TONGUE_TARGETS).orElseGet(ArrayList::new);
         boolean shouldAddUnreachableTarget = !unreachableTargets.contains(entity.getUUID());
         if (unreachableTargets.size() == 5 && shouldAddUnreachableTarget) {

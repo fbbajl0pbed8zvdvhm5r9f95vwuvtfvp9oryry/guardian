@@ -442,7 +442,7 @@ public class Creaking extends Monster {
     }
 
     @Override
-    public @Nullable LivingEntity getTarget() {
+    public @Nullable Entity getTarget() {
         return this.getTargetFromBrain();
     }
 

@@ -4,7 +4,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.behavior.Behavior;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -34,7 +34,7 @@ public class Slide extends Behavior<Breeze> {
     }
 
     protected void start(final ServerLevel level, final Breeze breeze, final long timestamp) {
-        LivingEntity enemy = breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
+        Entity enemy = breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
         if (enemy != null) {
             boolean isWithinInnerRing = breeze.withinInnerCircleRange(enemy.position());
             Vec3 position = null;
@@ -57,7 +57,7 @@ public class Slide extends Behavior<Breeze> {
         }
     }
 
-    private static Vec3 randomPointInMiddleCircle(final Breeze breeze, final LivingEntity enemy) {
+    private static Vec3 randomPointInMiddleCircle(final Breeze breeze, final Entity enemy) {
         Vec3 direction = enemy.position().subtract(breeze.position());
         double distance = direction.length() - Mth.lerp(breeze.getRandom().nextDouble(), 8.0, 4.0);
         Vec3 target = direction.normalize().multiply(distance, distance, distance);

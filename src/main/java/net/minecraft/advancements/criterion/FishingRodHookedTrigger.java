@@ -8,7 +8,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -59,7 +59,7 @@ public class FishingRodHookedTrigger extends SimpleCriterionTrigger<FishingRodHo
             if (this.item.isPresent()) {
                 boolean matched = false;
                 Entity hookedInEntity = hookedIn.getOptionalParameter(LootContextParams.THIS_ENTITY);
-                if (hookedInEntity instanceof ItemEntity item && this.item.get().test(item.getItem())) {
+                if (hookedInEntity instanceof LivingBlock item && this.item.get().test(item.getItemStack())) {
                     matched = true;
                 }
 

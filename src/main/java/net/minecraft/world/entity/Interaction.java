@@ -134,7 +134,6 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return this.attack != null ? this.level().getPlayerByUUID(this.attack.player()) : null;
     }
 
-    @Override
     public @Nullable LivingEntity getTarget() {
         return this.interaction != null ? this.level().getPlayerByUUID(this.interaction.player()) : null;
     }

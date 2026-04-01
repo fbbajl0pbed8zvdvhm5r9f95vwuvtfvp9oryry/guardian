@@ -2,7 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -22,12 +22,12 @@ public class StartAttacking {
                         return false;
                     }
 
-                    Optional<? extends LivingEntity> target = targetFinderFunction.get(level, body);
+                    Optional<? extends Entity> target = targetFinderFunction.get(level, body);
                     if (target.isEmpty()) {
                         return false;
                     }
 
-                    LivingEntity targetEntity = target.get();
+                    Entity targetEntity = target.get();
                     if (!body.canAttack(targetEntity)) {
                         return false;
                     }
@@ -46,7 +46,7 @@ public class StartAttacking {
 
     @FunctionalInterface
     public interface TargetFinder<E> {
-        Optional<? extends LivingEntity> get(ServerLevel level, E body);
+        Optional<? extends Entity> get(ServerLevel level, E body);
     }
 }
 

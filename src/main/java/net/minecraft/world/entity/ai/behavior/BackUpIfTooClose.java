@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -17,7 +17,7 @@ public class BackUpIfTooClose {
                     i.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 )
                 .apply(i, (walkTarget, lookTarget, attackTarget, nearestVisible) -> (level, body, timestamp) -> {
-                    LivingEntity target = i.get(attackTarget);
+                    Entity target = i.get(attackTarget);
                     if (target.closerThan(body, tooCloseDistance) && i.<NearestVisibleLivingEntities>get(nearestVisible).contains(target)) {
                         lookTarget.set(new EntityTracker(target, true));
                         body.getMoveControl().strafe(-strafeSpeed, 0.0F);

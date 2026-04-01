@@ -22,7 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.PositionTracker;
 import net.minecraft.world.entity.ai.behavior.SpearAttack;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +36,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<GlobalPos> POTENTIAL_JOB_SITE = register("potential_job_site", GlobalPos.CODEC);
     public static final MemoryModuleType<GlobalPos> MEETING_POINT = register("meeting_point", GlobalPos.CODEC);
     public static final MemoryModuleType<List<GlobalPos>> SECONDARY_JOB_SITE = register("secondary_job_site");
-    public static final MemoryModuleType<List<LivingEntity>> NEAREST_LIVING_ENTITIES = register("mobs");
+    public static final MemoryModuleType<List<Entity>> NEAREST_LIVING_ENTITIES = register("mobs");
     public static final MemoryModuleType<NearestVisibleLivingEntities> NEAREST_VISIBLE_LIVING_ENTITIES = register("visible_mobs");
     public static final MemoryModuleType<List<LivingEntity>> VISIBLE_VILLAGER_BABIES = register("visible_villager_babies");
     public static final MemoryModuleType<List<Player>> NEAREST_PLAYERS = register("nearest_players");
@@ -45,7 +45,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<List<Player>> NEAREST_VISIBLE_ATTACKABLE_PLAYERS = register("nearest_visible_targetable_players");
     public static final MemoryModuleType<WalkTarget> WALK_TARGET = register("walk_target");
     public static final MemoryModuleType<PositionTracker> LOOK_TARGET = register("look_target");
-    public static final MemoryModuleType<LivingEntity> ATTACK_TARGET = register("attack_target");
+    public static final MemoryModuleType<Entity> ATTACK_TARGET = register("attack_target");
     public static final MemoryModuleType<Boolean> ATTACK_COOLING_DOWN = register("attack_cooling_down");
     public static final MemoryModuleType<LivingEntity> INTERACTION_TARGET = register("interaction_target");
     public static final MemoryModuleType<AgeableMob> BREED_TARGET = register("breed_target");
@@ -55,9 +55,9 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<BlockPos> NEAREST_BED = register("nearest_bed");
     public static final MemoryModuleType<DamageSource> HURT_BY = register("hurt_by");
     public static final MemoryModuleType<LivingEntity> HURT_BY_ENTITY = register("hurt_by_entity");
-    public static final MemoryModuleType<LivingEntity> AVOID_TARGET = register("avoid_target");
-    public static final MemoryModuleType<LivingEntity> NEAREST_HOSTILE = register("nearest_hostile");
-    public static final MemoryModuleType<LivingEntity> NEAREST_ATTACKABLE = register("nearest_attackable");
+    public static final MemoryModuleType<Entity> AVOID_TARGET = register("avoid_target");
+    public static final MemoryModuleType<Entity> NEAREST_HOSTILE = register("nearest_hostile");
+    public static final MemoryModuleType<Entity> NEAREST_ATTACKABLE = register("nearest_attackable");
     public static final MemoryModuleType<GlobalPos> HIDING_PLACE = register("hiding_place");
     public static final MemoryModuleType<Long> HEARD_BELL_TIME = register("heard_bell_time");
     public static final MemoryModuleType<Long> CANT_REACH_WALK_TARGET_SINCE = register("cant_reach_walk_target_since");
@@ -67,7 +67,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Long> LAST_WOKEN = register("last_woken", Codec.LONG);
     public static final MemoryModuleType<Long> LAST_WORKED_AT_POI = register("last_worked_at_poi", Codec.LONG);
     public static final MemoryModuleType<LivingEntity> NEAREST_VISIBLE_ADULT = register("nearest_visible_adult");
-    public static final MemoryModuleType<ItemEntity> NEAREST_VISIBLE_WANTED_ITEM = register("nearest_visible_wanted_item");
+    public static final MemoryModuleType<LivingBlock> NEAREST_VISIBLE_WANTED_ITEM = register("nearest_visible_wanted_item");
     public static final MemoryModuleType<Mob> NEAREST_VISIBLE_NEMESIS = register("nearest_visible_nemesis");
     public static final MemoryModuleType<Integer> PLAY_DEAD_TICKS = register("play_dead_ticks", Codec.INT);
     public static final MemoryModuleType<Player> TEMPTING_PLAYER = register("tempting_player");
@@ -113,7 +113,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<List<AbstractPiglin>> NEAREST_VISIBLE_ADULT_PIGLINS = register("nearest_visible_adult_piglins");
     public static final MemoryModuleType<List<Hoglin>> NEAREST_VISIBLE_ADULT_HOGLINS = register("nearest_visible_adult_hoglins");
     public static final MemoryModuleType<AbstractPiglin> NEAREST_VISIBLE_ADULT_PIGLIN = register("nearest_visible_adult_piglin");
-    public static final MemoryModuleType<LivingEntity> NEAREST_VISIBLE_ZOMBIFIED = register("nearest_visible_zombified");
+    public static final MemoryModuleType<Entity> NEAREST_VISIBLE_ZOMBIFIED = register("nearest_visible_zombified");
     public static final MemoryModuleType<Integer> VISIBLE_ADULT_PIGLIN_COUNT = register("visible_adult_piglin_count");
     public static final MemoryModuleType<Integer> VISIBLE_ADULT_HOGLIN_COUNT = register("visible_adult_hoglin_count");
     public static final MemoryModuleType<Player> NEAREST_PLAYER_HOLDING_WANTED_ITEM = register("nearest_player_holding_wanted_item");

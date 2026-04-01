@@ -3,7 +3,6 @@ package net.minecraft.world.entity.monster.illager;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.raid.Raider;
@@ -24,8 +23,8 @@ public abstract class AbstractIllager extends Raider {
     }
 
     @Override
-    public boolean canAttack(final LivingEntity target) {
-        return target instanceof AbstractVillager && target.isBaby() ? false : super.canAttack(target);
+    public boolean canAttack(final Entity target) {
+        return target instanceof AbstractVillager villager && villager.isBaby() ? false : super.canAttack(target);
     }
 
     @Override

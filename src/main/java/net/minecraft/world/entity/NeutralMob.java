@@ -23,9 +23,9 @@ public interface NeutralMob {
 
     void setPersistentAngerEndTime(long endTime);
 
-    @Nullable EntityReference<LivingEntity> getPersistentAngerTarget();
+    @Nullable EntityReference<Entity> getPersistentAngerTarget();
 
-    void setPersistentAngerTarget(final @Nullable EntityReference<LivingEntity> persistentAngerTarget);
+    void setPersistentAngerTarget(final @Nullable EntityReference<Entity> persistentAngerTarget);
 
     void startPersistentAngerTimer();
 
@@ -51,21 +51,21 @@ public interface NeutralMob {
 
         if (level instanceof ServerLevel) {
             this.setPersistentAngerTarget(EntityReference.read(input, "angry_at"));
-            this.setTarget(EntityReference.getLivingEntity(this.getPersistentAngerTarget(), level));
+            this.setTarget(EntityReference.getEntity(this.getPersistentAngerTarget(), level));
         }
     }
 
     default void updatePersistentAnger(final ServerLevel level, final boolean stayAngryIfTargetPresent) {
-        LivingEntity previousTarget = this.getTargetUnchecked();
-        EntityReference<LivingEntity> persistentAngerTarget = this.getPersistentAngerTarget();
-        if (previousTarget != null
-            && previousTarget.isDeadOrDying()
+        Entity previousTarget = this.getTargetUnchecked();
+        EntityReference<Entity> persistentAngerTarget = this.getPersistentAngerTarget();
+        if (previousTarget instanceof Targetable targetable
+            && targetable.isDeadOrDying()
             && persistentAngerTarget != null
             && persistentAngerTarget.matches(previousTarget)
             && previousTarget instanceof Mob) {
             this.stopBeingAngry();
         } else {
-            LivingEntity target = this.getTarget();
+            Entity target = this.getTarget();
             if (target != null) {
                 boolean newTarget = persistentAngerTarget == null || !persistentAngerTarget.matches(target);
                 if (newTarget) {
@@ -81,18 +81,18 @@ public interface NeutralMob {
                 this.stopBeingAngry();
             }
 
-            if (EntityReference.getLivingEntity(persistentAngerTarget, level) instanceof Player player
+            if (EntityReference.getEntity(persistentAngerTarget, level) instanceof Player player
                 && (player.isCreative() || player.isSpectator() || level.getDifficulty() == Difficulty.PEACEFUL)) {
                 this.stopBeingAngry();
             }
         }
     }
 
-    private static boolean isValidPlayerTarget(final LivingEntity target) {
+    private static boolean isValidPlayerTarget(final Entity target) {
         return target instanceof Player player && !player.isCreative() && !player.isSpectator() && player.level().getDifficulty() != Difficulty.PEACEFUL;
     }
 
-    default boolean isAngryAt(final LivingEntity entity, final ServerLevel level) {
+    default boolean isAngryAt(final Entity entity, final ServerLevel level) {
         if (!this.canAttack(entity)) {
             return false;
         }
@@ -101,7 +101,7 @@ public interface NeutralMob {
             return true;
         }
 
-        EntityReference<LivingEntity> persistentAngerTarget = this.getPersistentAngerTarget();
+        EntityReference<Entity> persistentAngerTarget = this.getPersistentAngerTarget();
         return persistentAngerTarget != null && persistentAngerTarget.matches(entity);
     }
 
@@ -121,7 +121,7 @@ public interface NeutralMob {
 
     default void playerDied(final ServerLevel level, final Player player) {
         if (level.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS)) {
-            EntityReference<LivingEntity> persistentAngerTarget = this.getPersistentAngerTarget();
+            EntityReference<Entity> persistentAngerTarget = this.getPersistentAngerTarget();
             if (persistentAngerTarget != null && persistentAngerTarget.matches(player)) {
                 this.stopBeingAngry();
             }
@@ -144,12 +144,12 @@ public interface NeutralMob {
 
     void setLastHurtByMob(final @Nullable LivingEntity hurtBy);
 
-    void setTarget(final @Nullable LivingEntity target);
+    void setTarget(final @Nullable Entity target);
 
-    boolean canAttack(final LivingEntity target);
+    boolean canAttack(final Entity target);
 
-    @Nullable LivingEntity getTarget();
+    @Nullable Entity getTarget();
 
-    @Nullable LivingEntity getTargetUnchecked();
+    @Nullable Entity getTargetUnchecked();
 }
 

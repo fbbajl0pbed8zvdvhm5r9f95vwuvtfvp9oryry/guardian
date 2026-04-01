@@ -2,13 +2,24 @@ package net.minecraft.world.inventory;
 
 import java.util.List;
 import java.util.Map;
+import net.minecraft.network.chat.Component;
+import net.minecraft.recipebook.PlaceRecipeHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.CraftingGrid;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.entity.EntityTypeTest;
 
 public class InventoryMenu extends AbstractCraftingMenu {
     public static final int CONTAINER_ID = 0;
@@ -49,8 +60,8 @@ public class InventoryMenu extends AbstractCraftingMenu {
         super(null, 0, 2, 2);
         this.active = active;
         this.owner = owner;
-        this.addResultSlot(owner, 154, 28);
-        this.addCraftingGridSlots(98, 18);
+        this.addResultSlot(owner, 155, 33);
+        this.addCraftingGridSlots(96, 15);
 
         for (int i = 0; i < 4; i++) {
             EquipmentSlot slot = SLOT_IDS[i];
@@ -187,6 +198,57 @@ public class InventoryMenu extends AbstractCraftingMenu {
     @Override
     protected Player owner() {
         return this.owner;
+    }
+
+    @Override
+    public RecipeBookMenu.PostPlaceAction handlePlacement(
+        final boolean useMaxItems,
+        final boolean allowDroppingItemsToClear,
+        final RecipeHolder<?> recipe,
+        final ServerLevel level,
+        final Inventory inventory,
+        final RecipeManager.ServerDisplayInfo displayInfo
+    ) {
+        List<? extends CraftingGrid> grids = level.getEntities(EntityTypeTest.forClass(CraftingGrid.class), entity -> entity.isOwnedBy(inventory.player));
+        if (!grids.isEmpty()) {
+            grids.forEach(CraftingGrid::clearGhostItems);
+            ContextMap context = SlotDisplayContext.fromLevel(level);
+            switch (displayInfo.display().display()) {
+                case ShapedCraftingRecipeDisplay shaped:
+                    PlaceRecipeHelper.placeRecipe(
+                        2,
+                        2,
+                        shaped.width(),
+                        shaped.height(),
+                        shaped.ingredients(),
+                        (ingredientx, gridIndex, gridXPos, gridYPos) -> grids.forEach(grid -> grid.setGhostItem(gridXPos, gridYPos, ingredientx))
+                    );
+                    break;
+                case ShapelessCraftingRecipeDisplay shapeless:
+                    label22: {
+                        int slotCount = Math.min(shapeless.ingredients().size(), 4);
+                        int y = 0;
+                        int x = 0;
+
+                        for (int i = 0; i < slotCount; i++) {
+                            SlotDisplay ingredient = shapeless.ingredients().get(i);
+                            int finalX = x;
+                            int finalY = y;
+                            grids.forEach(grid -> grid.setGhostItem(finalX, finalY, ingredient));
+                            if (++x > 2) {
+                                y++;
+                                x = 0;
+                            }
+                        }
+                        break label22;
+                    }
+                default:
+            }
+        } else {
+            inventory.player.sendOverlayMessage(Component.translatable("inventory.place_grid"));
+        }
+
+        return RecipeBookMenu.PostPlaceAction.NOTHING;
     }
 }
 

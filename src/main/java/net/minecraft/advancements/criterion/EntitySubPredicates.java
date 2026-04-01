@@ -9,6 +9,7 @@ public class EntitySubPredicates {
     public static final MapCodec<FishingHookPredicate> FISHING_HOOK = register("fishing_hook", FishingHookPredicate.CODEC);
     public static final MapCodec<PlayerPredicate> PLAYER = register("player", PlayerPredicate.CODEC);
     public static final MapCodec<SlimePredicate> SLIME = register("slime", SlimePredicate.CODEC);
+    public static final MapCodec<LivingBlockPredicate> LIVING_BLOCK = register("living_block", LivingBlockPredicate.CODEC);
     public static final MapCodec<RaiderPredicate> RAIDER = register("raider", RaiderPredicate.CODEC);
     public static final MapCodec<SheepPredicate> SHEEP = register("sheep", SheepPredicate.CODEC);
 

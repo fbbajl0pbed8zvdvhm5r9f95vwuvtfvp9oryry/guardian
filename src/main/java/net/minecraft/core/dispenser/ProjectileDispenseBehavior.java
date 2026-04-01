@@ -7,7 +7,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileItem;
-import net.minecraft.world.level.block.DispenserBlock;
 
 public class ProjectileDispenseBehavior extends DefaultDispenseItemBehavior {
     private final ProjectileItem projectileItem;
@@ -23,9 +22,9 @@ public class ProjectileDispenseBehavior extends DefaultDispenseItemBehavior {
     }
 
     @Override
-    public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+    public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
         ServerLevel level = source.level();
-        Direction direction = source.state().getValue(DispenserBlock.FACING);
+        Direction direction = source.direction();
         Position position = this.dispenseConfig.positionFunction().getDispensePosition(source, direction);
         Projectile.spawnProjectileUsingShoot(
             this.projectileItem.asProjectile(level, position, dispensed, direction),
@@ -42,7 +41,7 @@ public class ProjectileDispenseBehavior extends DefaultDispenseItemBehavior {
     }
 
     @Override
-    protected void playSound(final BlockSource source) {
+    protected void playSound(final DispenseSource source) {
         source.level().levelEvent(this.dispenseConfig.overrideDispenseEvent().orElse(1002), source.pos(), 0);
     }
 }

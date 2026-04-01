@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens.recipebook;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -17,9 +18,16 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
+import net.minecraft.world.inventory.tooltip.RecipeTooltip;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplayEntry;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
+import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RecipeButton extends AbstractWidget {
@@ -33,6 +41,7 @@ public class RecipeButton extends AbstractWidget {
     private RecipeCollection collection = RecipeCollection.EMPTY;
     private List<RecipeButton.ResolvedEntry> selectedEntries = List.of();
     private boolean allRecipesHaveSameResultDisplay;
+    private @Nullable ContextMap context;
     private final SlotSelectTime slotSelectTime;
     private float animationTime;
 
@@ -43,10 +52,13 @@ public class RecipeButton extends AbstractWidget {
 
     public void init(final RecipeCollection collection, final boolean isFiltering, final RecipeBookPage page, final ContextMap resolutionContext) {
         this.collection = collection;
+        this.context = resolutionContext;
         List<RecipeDisplayEntry> fittingRecipes = collection.getSelectedRecipes(
             isFiltering ? RecipeCollection.CraftableStatus.CRAFTABLE : RecipeCollection.CraftableStatus.ANY
         );
-        this.selectedEntries = fittingRecipes.stream().map(entry -> new RecipeButton.ResolvedEntry(entry.id(), entry.resultItems(resolutionContext))).toList();
+        this.selectedEntries = fittingRecipes.stream()
+            .map(entry -> new RecipeButton.ResolvedEntry(entry.id(), entry.display(), entry.resultItems(resolutionContext)))
+            .toList();
         this.allRecipesHaveSameResultDisplay = allRecipesHaveSameResultDisplay(this.selectedEntries);
         List<RecipeDisplayId> newlyShownRecipes = fittingRecipes.stream().map(RecipeDisplayEntry::id).filter(page.getRecipeBook()::willHighlight).toList();
         if (!newlyShownRecipes.isEmpty()) {
@@ -79,19 +91,6 @@ public class RecipeButton extends AbstractWidget {
 
     @Override
     public void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-        Identifier sprite;
-        if (this.collection.hasCraftable()) {
-            if (this.hasMultipleRecipes()) {
-                sprite = SLOT_MANY_CRAFTABLE_SPRITE;
-            } else {
-                sprite = SLOT_CRAFTABLE_SPRITE;
-            }
-        } else if (this.hasMultipleRecipes()) {
-            sprite = SLOT_MANY_UNCRAFTABLE_SPRITE;
-        } else {
-            sprite = SLOT_UNCRAFTABLE_SPRITE;
-        }
-
         boolean shouldAnimate = this.animationTime > 0.0F;
         if (shouldAnimate) {
             float squeeze = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
@@ -102,7 +101,7 @@ public class RecipeButton extends AbstractWidget {
             this.animationTime -= a;
         }
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_CRAFTABLE_SPRITE, this.getX(), this.getY(), this.width, this.height);
         ItemStack currentItemStack = this.getDisplayStack();
         int offset = 4;
         if (this.hasMultipleRecipes() && this.allRecipesHaveSameResultDisplay) {
@@ -129,6 +128,15 @@ public class RecipeButton extends AbstractWidget {
         return this.selectedEntries.get(index).id;
     }
 
+    public List<ItemStack> getCurrentRecipeIngredients() {
+        if (this.context == null) {
+            return List.of();
+        }
+
+        int index = this.slotSelectTime.currentIndex() % this.selectedEntries.size();
+        return this.selectedEntries.get(index).getIngredients(this.context);
+    }
+
     public ItemStack getDisplayStack() {
         int currentIndex = this.slotSelectTime.currentIndex();
         int entryCount = this.selectedEntries.size();
@@ -138,12 +146,12 @@ public class RecipeButton extends AbstractWidget {
     }
 
     public List<Component> getTooltipText(final ItemStack displayStack) {
-        List<Component> texts = new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), displayStack));
-        if (this.hasMultipleRecipes()) {
-            texts.add(MORE_RECIPES_TOOLTIP);
-        }
+        return new ArrayList<>(Screen.getTooltipFromItem(Minecraft.getInstance(), displayStack));
+    }
 
-        return texts;
+    public Optional<TooltipComponent> getTooltipImage() {
+        List<ItemStack> ingredients = this.getCurrentRecipeIngredients();
+        return ingredients.isEmpty() ? Optional.empty() : Optional.of(new RecipeTooltip(ingredients));
     }
 
     @Override
@@ -169,7 +177,7 @@ public class RecipeButton extends AbstractWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    private record ResolvedEntry(RecipeDisplayId id, List<ItemStack> displayItems) {
+    private record ResolvedEntry(RecipeDisplayId id, RecipeDisplay recipe, List<ItemStack> displayItems) {
         public ItemStack selectItem(final int index) {
             if (this.displayItems.isEmpty()) {
                 return ItemStack.EMPTY;
@@ -177,6 +185,17 @@ public class RecipeButton extends AbstractWidget {
 
             int offset = index % this.displayItems.size();
             return this.displayItems.get(offset);
+        }
+
+        public List<ItemStack> getIngredients(final ContextMap context) {
+            List<SlotDisplay> slots = switch (this.recipe) {
+                case ShapedCraftingRecipeDisplay shaped -> shaped.ingredients();
+                case ShapelessCraftingRecipeDisplay shapeless -> shapeless.ingredients();
+                default -> List.of();
+            };
+            List<ItemStack> ingredients = new ArrayList<>();
+            slots.forEach(s -> ingredients.add(s.resolveForFirstStack(context)));
+            return ingredients;
         }
     }
 }

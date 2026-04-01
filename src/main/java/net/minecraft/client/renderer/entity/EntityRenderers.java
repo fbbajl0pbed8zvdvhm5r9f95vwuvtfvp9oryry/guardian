@@ -80,6 +80,7 @@ public class EntityRenderers {
         register(EntityType.BIRCH_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.BIRCH_CHEST_BOAT));
         register(EntityType.BLAZE, BlazeRenderer::new);
         register(EntityType.BLOCK_DISPLAY, DisplayRenderer.BlockDisplayRenderer::new);
+        register(EntityType.LIVING_BLOCK, LivingBlockRenderer::new);
         register(EntityType.BOGGED, BoggedRenderer::new);
         register(EntityType.BREEZE, BreezeRenderer::new);
         register(EntityType.BREEZE_WIND_CHARGE, WindChargeRenderer::new);
@@ -95,6 +96,7 @@ public class EntityRenderers {
         register(EntityType.COMMAND_BLOCK_MINECART, context -> new MinecartRenderer(context, ModelLayers.COMMAND_BLOCK_MINECART));
         register(EntityType.COPPER_GOLEM, CopperGolemRenderer::new);
         register(EntityType.COW, CowRenderer::new);
+        register(EntityType.CRAFTING_GRID, CraftingGridRenderer::new);
         register(EntityType.CREAKING, CreakingRenderer::new);
         register(EntityType.CREEPER, CreeperRenderer::new);
         register(EntityType.DARK_OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.DARK_OAK_BOAT));
@@ -142,11 +144,11 @@ public class EntityRenderers {
         register(EntityType.HOGLIN, HoglinRenderer::new);
         register(EntityType.HOPPER_MINECART, context -> new MinecartRenderer(context, ModelLayers.HOPPER_MINECART));
         register(EntityType.HORSE, HorseRenderer::new);
+        register(EntityType.HOVERING_ITEM, HoveringItemRenderer::new);
         register(EntityType.HUSK, HuskRenderer::new);
         register(EntityType.ILLUSIONER, IllusionerRenderer::new);
         register(EntityType.INTERACTION, NoopRenderer::new);
         register(EntityType.IRON_GOLEM, IronGolemRenderer::new);
-        register(EntityType.ITEM, ItemEntityRenderer::new);
         register(EntityType.ITEM_DISPLAY, DisplayRenderer.ItemDisplayRenderer::new);
         register(EntityType.ITEM_FRAME, ItemFrameRenderer::new);
         register(EntityType.JUNGLE_BOAT, context -> new BoatRenderer(context, ModelLayers.JUNGLE_BOAT));
@@ -154,6 +156,7 @@ public class EntityRenderers {
         register(EntityType.LEASH_KNOT, LeashKnotRenderer::new);
         register(EntityType.LIGHTNING_BOLT, LightningBoltRenderer::new);
         register(EntityType.LINGERING_POTION, ThrownItemRenderer::new);
+        register(EntityType.LIVING_BLOCK_COMMAND, LivingBlockCommandRenderer::new);
         register(EntityType.LLAMA, context -> new LlamaRenderer(context, ModelLayers.LLAMA, ModelLayers.LLAMA_BABY));
         register(EntityType.LLAMA_SPIT, LlamaSpitRenderer::new);
         register(EntityType.MAGMA_CUBE, MagmaCubeRenderer::new);

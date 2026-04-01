@@ -526,6 +526,24 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         this.tag(ItemTags.GAZE_DISGUISE_EQUIPMENT).add(Items.CARVED_PUMPKIN);
         this.tag(ItemTags.SHEARABLE_FROM_COPPER_GOLEM).add(Items.POPPY);
         this.tag(ItemTags.METAL_NUGGETS).add(Items.COPPER_NUGGET, Items.IRON_NUGGET, Items.GOLD_NUGGET);
+        this.tag(ItemTags.BLOCK_PLACERS)
+            .add(
+                Items.REDSTONE,
+                Items.STRING,
+                Items.WHEAT_SEEDS,
+                Items.CARROT,
+                Items.POTATO,
+                Items.BEETROOT_SEEDS,
+                Items.MELON_SEEDS,
+                Items.PUMPKIN_SEEDS,
+                Items.NETHER_WART,
+                Items.TORCHFLOWER_SEEDS,
+                Items.PITCHER_POD,
+                Items.SWEET_BERRIES,
+                Items.GLOW_BERRIES,
+                Items.RESIN_CLUMP,
+                Items.POWDER_SNOW_BUCKET
+            );
         this.tag(ItemTags.LOOM_DYES).addTag(ItemTags.DYES);
         this.tag(ItemTags.LOOM_PATTERNS)
             .add(

@@ -2,7 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.function.Predicate;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -24,7 +24,7 @@ public class MeleeAttack {
                 .apply(
                     i,
                     (lookTarget, attackTarget, attackCoolingDown, nearestEntities) -> (level, body, timestamp) -> {
-                        LivingEntity target = i.get(attackTarget);
+                        Entity target = i.get(attackTarget);
                         if (canAttackPredicate.test(body)
                             && !isHoldingUsableNonMeleeWeapon(body)
                             && body.isWithinMeleeAttackRange(target)

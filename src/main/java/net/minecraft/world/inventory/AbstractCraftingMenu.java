@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
 
 public abstract class AbstractCraftingMenu extends RecipeBookMenu {
     private final int width;
@@ -36,7 +37,12 @@ public abstract class AbstractCraftingMenu extends RecipeBookMenu {
 
     @Override
     public RecipeBookMenu.PostPlaceAction handlePlacement(
-        final boolean useMaxItems, final boolean allowDroppingItemsToClear, final RecipeHolder<?> recipe, final ServerLevel level, final Inventory inventory
+        final boolean useMaxItems,
+        final boolean allowDroppingItemsToClear,
+        final RecipeHolder<?> recipe,
+        final ServerLevel level,
+        final Inventory inventory,
+        final RecipeManager.ServerDisplayInfo displayInfo
     ) {
         RecipeHolder<CraftingRecipe> typedRecipe = (RecipeHolder<CraftingRecipe>)recipe;
         this.beginPlacingRecipe();

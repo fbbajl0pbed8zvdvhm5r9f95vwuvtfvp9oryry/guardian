@@ -7,7 +7,7 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryAccessor;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 
 public class GoToWantedItem {
     public static BehaviorControl<LivingEntity> create(final float speedModifier, final boolean interruptOngoingWalk, final int maxDistToWalk) {
@@ -31,7 +31,7 @@ public class GoToWantedItem {
                     .apply(
                         i,
                         (lookTarget, walkTarget, wantedItem, cooldown) -> (level, body, timestamp) -> {
-                            ItemEntity item = i.get(wantedItem);
+                            LivingBlock item = i.get(wantedItem);
                             if (i.tryGet(cooldown).isEmpty()
                                 && predicate.test(body)
                                 && item.closerThan(body, maxDistToWalk)

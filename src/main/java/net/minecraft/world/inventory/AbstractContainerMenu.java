@@ -23,11 +23,11 @@ import net.minecraft.network.HashedStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.item.ActionItem;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -471,6 +471,10 @@ public abstract class AbstractContainerMenu {
         } else if (containerInput == ContainerInput.SWAP && (buttonNum >= 0 && buttonNum < 9 || buttonNum == 40)) {
             ItemStack source = inventory.getItem(buttonNum);
             Slot target = this.slots.get(slotIndex);
+            if (!source.isEmpty() && source.getItem() instanceof ActionItem) {
+                return;
+            }
+
             ItemStack targetItemStack = target.getItem();
             if (!source.isEmpty() || !targetItemStack.isEmpty()) {
                 if (source.isEmpty()) {
@@ -597,13 +601,7 @@ public abstract class AbstractContainerMenu {
     }
 
     private static void dropOrPlaceInInventory(final Player player, final ItemStack carried) {
-        boolean playerRemovedNotChangingDimension = player.isRemoved() && player.getRemovalReason() != Entity.RemovalReason.CHANGED_DIMENSION;
-        boolean serverPlayerHasDisconnected = player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected();
-        if (playerRemovedNotChangingDimension || serverPlayerHasDisconnected) {
-            player.drop(carried, false);
-        } else if (player instanceof ServerPlayer) {
-            player.getInventory().placeItemBackInInventory(carried);
-        }
+        player.drop(carried, true);
     }
 
     protected void clearContainer(final Player player, final Container container) {

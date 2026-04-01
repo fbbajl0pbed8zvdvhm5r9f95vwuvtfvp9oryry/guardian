@@ -52,6 +52,20 @@ public interface CollisionGetter extends BlockGetter {
         return this.noBlockCollision(entity, aabb, alwaysCollideWithFluids) && this.noEntityCollision(entity, aabb) && this.noBorderCollision(entity, aabb);
     }
 
+    default CollisionGetter.CollisionSource getCollisionSource(final @Nullable Entity entity, final AABB aabb) {
+        return this.getCollisionSource(entity, aabb, false);
+    }
+
+    default CollisionGetter.CollisionSource getCollisionSource(final @Nullable Entity entity, final AABB aabb, final boolean alwaysCollideWithFluids) {
+        if (!this.noBlockCollision(entity, aabb, alwaysCollideWithFluids)) {
+            return CollisionGetter.CollisionSource.BLOCK;
+        } else if (!this.noEntityCollision(entity, aabb)) {
+            return CollisionGetter.CollisionSource.ENTITY;
+        } else {
+            return !this.noBorderCollision(entity, aabb) ? CollisionGetter.CollisionSource.BORDER : CollisionGetter.CollisionSource.NONE;
+        }
+    }
+
     default boolean noBlockCollision(final @Nullable Entity entity, final AABB aabb) {
         return this.noBlockCollision(entity, aabb, false);
     }
@@ -168,6 +182,13 @@ public interface CollisionGetter extends BlockGetter {
             .reduce(Shapes.empty(), Shapes::or);
         VoxelShape freeSpots = Shapes.join(allowedCenters, expandedCollisions, BooleanOp.ONLY_FIRST);
         return freeSpots.closestPointTo(preferredCenter);
+    }
+
+    enum CollisionSource {
+        NONE,
+        BLOCK,
+        ENTITY,
+        BORDER;
     }
 }
 

@@ -2,6 +2,7 @@ package net.minecraft.advancements.criterion;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Collection;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
@@ -20,6 +21,10 @@ public class SummonedEntityTrigger extends SimpleCriterionTrigger<SummonedEntity
     public void trigger(final ServerPlayer player, final Entity entity) {
         LootContext context = EntityPredicate.createContext(player, entity);
         this.trigger(player, t -> t.matches(context));
+    }
+
+    public void trigger(final ServerPlayer player, final Collection<? extends Entity> entities) {
+        entities.forEach(e -> this.trigger(player, e));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> entity)

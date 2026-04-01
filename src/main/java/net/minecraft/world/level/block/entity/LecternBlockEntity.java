@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -229,9 +229,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             ItemStack book = this.getBook().copy();
             float xo = 0.25F * direction.getStepX();
             float zo = 0.25F * direction.getStepZ();
-            ItemEntity entity = new ItemEntity(this.level, pos.getX() + 0.5 + xo, pos.getY() + 1, pos.getZ() + 0.5 + zo, book);
-            entity.setDefaultPickUpDelay();
-            this.level.addFreshEntity(entity);
+            LivingBlock.createAt(this.level, BlockPos.containing(pos.getX() + 0.5 + xo, pos.getY() + 1, pos.getZ() + 0.5 + zo), book);
         }
     }
 

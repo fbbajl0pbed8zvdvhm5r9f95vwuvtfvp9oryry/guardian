@@ -16,7 +16,6 @@ import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -31,6 +30,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
@@ -91,6 +91,7 @@ public class Vex extends Monster implements TraceableEntity {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class).setAlertOthers());
         this.targetSelector.addGoal(2, new Vex.VexCopyOwnerTargetGoal(this));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingBlock.class, true));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -218,7 +219,7 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public boolean canUse() {
-            LivingEntity target = Vex.this.getTarget();
+            Entity target = Vex.this.getTarget();
             return target != null && target.isAlive() && !Vex.this.getMoveControl().hasWanted() && Vex.this.random.nextInt(reducedTickDelay(7)) == 0
                 ? Vex.this.distanceToSqr(target) > 4.0
                 : false;
@@ -231,7 +232,7 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public void start() {
-            LivingEntity attackTarget = Vex.this.getTarget();
+            Entity attackTarget = Vex.this.getTarget();
             if (attackTarget != null) {
                 Vec3 eyePosition = attackTarget.getEyePosition();
                 Vex.this.moveControl.setWantedPosition(eyePosition.x, eyePosition.y, eyePosition.z, 1.0);
@@ -253,7 +254,7 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public void tick() {
-            LivingEntity attackTarget = Vex.this.getTarget();
+            Entity attackTarget = Vex.this.getTarget();
             if (attackTarget != null) {
                 if (Vex.this.getBoundingBox().intersects(attackTarget.getBoundingBox())) {
                     Vex.this.doHurtTarget(getServerLevel(Vex.this.level()), attackTarget);

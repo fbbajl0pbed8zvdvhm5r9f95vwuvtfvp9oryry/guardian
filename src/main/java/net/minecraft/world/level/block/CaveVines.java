@@ -30,7 +30,7 @@ public interface CaveVines {
                     level.getBlockEntity(pos),
                     null,
                     sourceEntity,
-                    (serverlvl, itemStack) -> Block.popResource(serverlvl, pos, itemStack)
+                    (serverlvl, itemStack) -> Block.popResource(serverlvl, pos, itemStack, state)
                 );
                 float pitch = Mth.randomBetween(serverLevel.getRandom(), 0.8F, 1.2F);
                 serverLevel.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, pitch);

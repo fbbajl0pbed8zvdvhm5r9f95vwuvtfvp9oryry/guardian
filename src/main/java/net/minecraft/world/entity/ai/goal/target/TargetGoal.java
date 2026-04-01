@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.ai.goal.target;
 
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -20,7 +20,7 @@ public abstract class TargetGoal extends Goal {
     private int reachCache;
     private int reachCacheTime;
     private int unseenTicks;
-    protected @Nullable LivingEntity targetMob;
+    protected @Nullable Entity targetMob;
     protected int unseenMemoryTicks = 60;
 
     public TargetGoal(final Mob mob, final boolean mustSee) {
@@ -35,7 +35,7 @@ public abstract class TargetGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        LivingEntity target = this.mob.getTarget();
+        Entity target = this.mob.getTarget();
         if (target == null) {
             target = this.targetMob;
         }
@@ -88,7 +88,7 @@ public abstract class TargetGoal extends Goal {
         this.targetMob = null;
     }
 
-    protected boolean canAttack(final @Nullable LivingEntity target, final TargetingConditions targetConditions) {
+    protected boolean canAttack(final @Nullable Entity target, final TargetingConditions targetConditions) {
         if (target == null) {
             return false;
         }
@@ -118,7 +118,7 @@ public abstract class TargetGoal extends Goal {
         return true;
     }
 
-    private boolean canReach(final LivingEntity target) {
+    private boolean canReach(final Entity target) {
         this.reachCacheTime = reducedTickDelay(10 + this.mob.getRandom().nextInt(5));
         Path path = this.mob.getNavigation().createPath(target, 0);
         if (path == null) {

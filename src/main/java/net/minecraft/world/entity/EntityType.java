@@ -84,8 +84,8 @@ import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.ElderGuardian;
@@ -285,6 +285,15 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         "block_display",
         EntityType.Builder.of(Display.BlockDisplay::new, MobCategory.MISC).noLootTable().sized(0.0F, 0.0F).clientTrackingRange(10).updateInterval(1)
     );
+    public static final EntityType<LivingBlock> LIVING_BLOCK = register(
+        "living_block",
+        EntityType.Builder.of(LivingBlock.class, LivingBlock::new, MobCategory.MISC)
+            .noLootTable()
+            .sized(0.98F, 0.98F)
+            .eyeHeight(0.15F)
+            .clientTrackingRange(10)
+            .updateInterval(3)
+    );
     public static final EntityType<Bogged> BOGGED = register(
         "bogged",
         EntityType.Builder.of(Bogged::new, MobCategory.MONSTER).sized(0.6F, 1.99F).eyeHeight(1.74F).ridingOffset(-0.7F).clientTrackingRange(8).notInPeaceful()
@@ -346,6 +355,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     );
     public static final EntityType<CopperGolem> COPPER_GOLEM = register(
         "copper_golem", EntityType.Builder.of(CopperGolem::new, MobCategory.MISC).sized(0.49F, 0.98F).eyeHeight(0.8125F).clientTrackingRange(10)
+    );
+    public static final EntityType<CraftingGrid> CRAFTING_GRID = register(
+        "crafting_grid", EntityType.Builder.of(CraftingGrid::new, MobCategory.MISC).sized(3.0F, 1.0F).clientTrackingRange(10).noLootTable()
     );
     public static final EntityType<MinecartCommandBlock> COMMAND_BLOCK_MINECART = register(
         "command_block_minecart",
@@ -586,6 +598,16 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         "horse",
         EntityType.Builder.of(Horse::new, MobCategory.CREATURE).sized(1.3964844F, 1.6F).eyeHeight(1.52F).passengerAttachments(1.44375F).clientTrackingRange(10)
     );
+    public static final EntityType<CraftingGrid.HoveringItem> HOVERING_ITEM = register(
+        "hovering_item",
+        EntityType.Builder.<CraftingGrid.HoveringItem>of(CraftingGrid.HoveringItem::new, MobCategory.MISC)
+            .fireImmune()
+            .noLootTable()
+            .sized(0.25F, 0.25F)
+            .eyeHeight(0.2125F)
+            .clientTrackingRange(6)
+            .updateInterval(20)
+    );
     public static final EntityType<Husk> HUSK = register(
         "husk",
         EntityType.Builder.of(Husk::new, MobCategory.MONSTER)
@@ -610,15 +632,6 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     );
     public static final EntityType<IronGolem> IRON_GOLEM = register(
         "iron_golem", EntityType.Builder.of(IronGolem::new, MobCategory.MISC).sized(1.4F, 2.7F).clientTrackingRange(10)
-    );
-    public static final EntityType<ItemEntity> ITEM = register(
-        "item",
-        EntityType.Builder.<ItemEntity>of(ItemEntity::new, MobCategory.MISC)
-            .noLootTable()
-            .sized(0.25F, 0.25F)
-            .eyeHeight(0.2125F)
-            .clientTrackingRange(6)
-            .updateInterval(20)
     );
     public static final EntityType<Display.ItemDisplay> ITEM_DISPLAY = register(
         "item_display",
@@ -667,6 +680,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
             .sized(0.0F, 0.0F)
             .clientTrackingRange(16)
             .updateInterval(Integer.MAX_VALUE)
+    );
+    public static final EntityType<LivingBlockCommand> LIVING_BLOCK_COMMAND = register(
+        "living_block_command", EntityType.Builder.of(LivingBlockCommand::new, MobCategory.MISC).noLootTable().sized(1.0F, 0.0F)
     );
     public static final EntityType<Llama> LLAMA = register(
         "llama",
@@ -1208,6 +1224,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
             .updateInterval(5)
     );
     private static final Set<EntityType<?>> OP_ONLY_CUSTOM_DATA = Set.of(FALLING_BLOCK, COMMAND_BLOCK_MINECART, SPAWNER_MINECART);
+    private final Class<? super T> entityClass;
     private final EntityType.EntityFactory<T> factory;
     private final MobCategory category;
     private final ImmutableSet<Block> immuneTo;
@@ -1246,6 +1263,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     }
 
     public EntityType(
+        final Class<? super T> entityClass,
         final EntityType.EntityFactory<T> factory,
         final MobCategory category,
         final boolean serialize,
@@ -1262,6 +1280,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         final FeatureFlagSet requiredFeatures,
         final boolean allowedInPeaceful
     ) {
+        this.entityClass = entityClass;
         this.factory = factory;
         this.category = category;
         this.canSpawnFarFromPlayer = canSpawnFarFromPlayer;
@@ -1400,6 +1419,10 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
                 }
             }
         }
+    }
+
+    public boolean isInstance(final Entity entity) {
+        return this.entityClass.isInstance(entity);
     }
 
     public boolean canSerialize() {
@@ -1633,6 +1656,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     }
 
     public static class Builder<T extends Entity> {
+        private final Class<? super T> entityClass;
         private final EntityType.EntityFactory<T> factory;
         private final MobCategory category;
         private ImmutableSet<Block> immuneTo = ImmutableSet.of();
@@ -1652,18 +1676,25 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         private final DependantName<EntityType<?>, String> descriptionId = id -> Util.makeDescriptionId("entity", id.identifier());
         private boolean allowedInPeaceful = true;
 
-        private Builder(final EntityType.EntityFactory<T> factory, final MobCategory category) {
+        private Builder(final Class<? super T> entityClass, final EntityType.EntityFactory<T> factory, final MobCategory category) {
+            this.entityClass = entityClass;
             this.factory = factory;
             this.category = category;
             this.canSpawnFarFromPlayer = category == MobCategory.CREATURE || category == MobCategory.MISC;
         }
 
+        public static <T extends Entity> EntityType.Builder<T> of(
+            final Class<? super T> entityClass, final EntityType.EntityFactory<T> factory, final MobCategory category
+        ) {
+            return new EntityType.Builder<>(entityClass, factory, category);
+        }
+
         public static <T extends Entity> EntityType.Builder<T> of(final EntityType.EntityFactory<T> factory, final MobCategory category) {
-            return new EntityType.Builder<>(factory, category);
+            return new EntityType.Builder<>(Entity.class, factory, category);
         }
 
         public static <T extends Entity> EntityType.Builder<T> createNothing(final MobCategory category) {
-            return new EntityType.Builder<>((t, l) -> null, category);
+            return new EntityType.Builder<>(Entity.class, (t, l) -> null, category);
         }
 
         public EntityType.Builder<T> sized(final float width, final float height) {
@@ -1775,6 +1806,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
             }
 
             return new EntityType<>(
+                this.entityClass,
                 this.factory,
                 this.category,
                 this.serialize,

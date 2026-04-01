@@ -16,6 +16,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -77,7 +78,7 @@ public class LongJump extends Behavior<Breeze> {
             return true;
         }
 
-        LivingEntity attackTarget = breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
+        Entity attackTarget = breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
         if (attackTarget == null) {
             return false;
         }
@@ -201,11 +202,11 @@ public class LongJump extends Behavior<Breeze> {
         return surfaceAbove.getType() == HitResult.Type.BLOCK ? BlockPos.containing(surfaceAbove.getLocation()).above() : null;
     }
 
-    private static boolean outOfAggroRange(final Breeze breeze, final LivingEntity attackTarget) {
+    private static boolean outOfAggroRange(final Breeze breeze, final Entity attackTarget) {
         return !attackTarget.closerThan(breeze, breeze.getAttributeValue(Attributes.FOLLOW_RANGE));
     }
 
-    private static boolean tooCloseForJump(final Breeze breeze, final LivingEntity attackTarget) {
+    private static boolean tooCloseForJump(final Breeze breeze, final Entity attackTarget) {
         return attackTarget.distanceTo(breeze) - 4.0F <= 0.0F;
     }
 

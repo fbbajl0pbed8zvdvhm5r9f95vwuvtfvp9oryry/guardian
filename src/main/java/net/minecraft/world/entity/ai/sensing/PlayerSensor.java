@@ -24,7 +24,6 @@ public class PlayerSensor extends Sensor<LivingEntity> {
         );
     }
 
-    @Override
     protected void doTick(final ServerLevel level, final LivingEntity body) {
         List<Player> players = level.players()
             .stream()

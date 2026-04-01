@@ -588,7 +588,7 @@ public class Shulker extends AbstractGolem implements Enemy {
 
         @Override
         public boolean canUse() {
-            LivingEntity target = Shulker.this.getTarget();
+            Entity target = Shulker.this.getTarget();
             return target != null && target.isAlive() ? Shulker.this.level().getDifficulty() != Difficulty.PEACEFUL : false;
         }
 
@@ -612,7 +612,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         public void tick() {
             if (Shulker.this.level().getDifficulty() != Difficulty.PEACEFUL) {
                 this.attackTime--;
-                LivingEntity target = Shulker.this.getTarget();
+                Entity target = Shulker.this.getTarget();
                 if (target != null) {
                     Shulker.this.getLookControl().setLookAt(target, 180.0F, 180.0F);
                     double distance = Shulker.this.distanceToSqr(target);

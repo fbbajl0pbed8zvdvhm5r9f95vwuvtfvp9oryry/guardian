@@ -88,15 +88,17 @@ import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ActionItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.component.DeathProtection;
@@ -139,7 +141,7 @@ import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-public abstract class LivingEntity extends Entity implements Attackable, WaypointTransmitter {
+public abstract class LivingEntity extends Entity implements Attackable, WaypointTransmitter, Targetable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_ACTIVE_EFFECTS = "active_effects";
     public static final String TAG_ATTRIBUTES = "attributes";
@@ -170,7 +172,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     private static final int FREE_FALL_EVENTS_PER_ELYTRA_BREAK = 2;
     public static final float BASE_JUMP_POWER = 0.42F;
     protected static final float DEFAULT_KNOCKBACK = 0.4F;
-    protected static final int INVULNERABLE_DURATION = 20;
+    public static final int INVULNERABLE_DURATION = 20;
     private static final double MAX_LINE_OF_SIGHT_TEST_RANGE = 128.0;
     protected static final int LIVING_ENTITY_FLAG_IS_USING = 1;
     protected static final int LIVING_ENTITY_FLAG_OFF_HAND = 2;
@@ -754,22 +756,29 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
-    public @Nullable ItemEntity drop(final ItemStack itemStack, final boolean randomly, final boolean thrownFromHand) {
-        if (itemStack.isEmpty()) {
-            return null;
-        }
+    public void drop(final ItemStack itemStack, final boolean thrownFromHand) {
+        if (!itemStack.isEmpty() && !(itemStack.getItem() instanceof ActionItem)) {
+            if (this.level().isClientSide()) {
+                this.swing(InteractionHand.MAIN_HAND);
+            } else {
+                if (this.level() instanceof ServerLevel serverLevel) {
+                    if (SpawnEggItem.getType(itemStack) != null) {
+                        SpawnEggItem.spawnMob(this, itemStack, this.level(), this.blockPosition(), true, false);
+                        return;
+                    }
 
-        if (this.level().isClientSide()) {
-            this.swing(InteractionHand.MAIN_HAND);
-            return null;
+                    Collection<LivingBlock> stack = LivingBlock.createStack(
+                        serverLevel, this.blockPosition(), thrownFromHand && this instanceof ServerPlayer p ? p : null, itemStack
+                    );
+                    if (thrownFromHand && this instanceof ServerPlayer serverPlayer) {
+                        for (LivingBlock livingBlock : stack) {
+                            livingBlock.setOwner(serverPlayer);
+                            livingBlock.setSelected(true);
+                        }
+                    }
+                }
+            }
         }
-
-        ItemEntity entity = this.createItemStackToDrop(itemStack, randomly, thrownFromHand);
-        if (entity != null) {
-            this.level().addFreshEntity(entity);
-        }
-
-        return entity;
     }
 
     @Override
@@ -895,6 +904,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
+    @Override
     public double getVisibilityPercent(final @Nullable Entity targetingEntity) {
         double visibilityPercent = 1.0;
         if (this.isDiscrete()) {
@@ -924,14 +934,21 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return visibilityPercent;
     }
 
-    public boolean canAttack(final LivingEntity target) {
-        return target instanceof Player && this.level().getDifficulty() == Difficulty.PEACEFUL ? false : target.canBeSeenAsEnemy();
+    @Override
+    public boolean canAttack(final Entity target) {
+        if (target instanceof Player && this.level().getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        } else {
+            return target instanceof Targetable targetable ? targetable.canBeSeenAsEnemy() : false;
+        }
     }
 
+    @Override
     public boolean canBeSeenAsEnemy() {
         return !this.isInvulnerable() && this.canBeSeenByAnyone();
     }
 
+    @Override
     public boolean canBeSeenByAnyone() {
         return !this.isSpectator() && this.isAlive();
     }
@@ -1147,6 +1164,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.entityData.set(DATA_HEALTH_ID, Mth.clamp(health, 0.0F, this.getMaxHealth()));
     }
 
+    @Override
     public boolean isDeadOrDying() {
         return this.getHealth() <= 0.0F;
     }
@@ -1358,7 +1376,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         defender.knockback(0.5, defender.getX() - this.getX(), defender.getZ() - this.getZ());
     }
 
-    private boolean checkTotemDeathProtection(final DamageSource killingDamage) {
+    protected boolean checkTotemDeathProtection(final DamageSource killingDamage) {
         if (killingDamage.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
@@ -1391,6 +1409,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return protection != null;
     }
 
+    @Override
     public @Nullable DamageSource getLastDamageSource() {
         if (this.level().getGameTime() - this.lastDamageStamp > 40L) {
             this.lastDamageSource = null;
@@ -1460,8 +1479,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         if (this.level() instanceof ServerLevel serverLevel) {
             boolean plantedWitherRose = false;
             if (killer instanceof WitherBoss) {
+                BlockPos pos = this.blockPosition();
                 if (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
-                    BlockPos pos = this.blockPosition();
                     BlockState state = Blocks.WITHER_ROSE.defaultBlockState();
                     if (this.level().getBlockState(pos).isAir() && state.canSurvive(this.level(), pos)) {
                         this.level().setBlock(pos, state, 3);
@@ -1470,8 +1489,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 }
 
                 if (!plantedWitherRose) {
-                    ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), new ItemStack(Items.WITHER_ROSE));
-                    this.level().addFreshEntity(itemEntity);
+                    LivingBlock.createAt(this.level(), pos, new ItemStack(Items.WITHER_ROSE));
                 }
             }
         }
@@ -1609,6 +1627,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
+    @Override
     public void knockback(double power, double xd, double zd) {
         power *= 1.0 - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         if (!(power <= 0.0)) {
@@ -1656,7 +1675,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return 0.0F;
     }
 
-    protected AABB getHitbox() {
+    @Override
+    public AABB getHitbox() {
         AABB aabb = this.getBoundingBox();
         Entity vehicle = this.getVehicle();
         if (vehicle != null) {
@@ -1828,14 +1848,18 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     protected void playBlockFallSound() {
-        if (!this.isSilent()) {
-            int xx = Mth.floor(this.getX());
-            int yy = Mth.floor(this.getY() - 0.2F);
-            int zz = Mth.floor(this.getZ());
-            BlockState state = this.level().getBlockState(new BlockPos(xx, yy, zz));
+        playBlockFallSoundForEntity(this);
+    }
+
+    public static void playBlockFallSoundForEntity(final Entity entity) {
+        if (!entity.isSilent()) {
+            int xx = Mth.floor(entity.getX());
+            int yy = Mth.floor(entity.getY() - 0.2F);
+            int zz = Mth.floor(entity.getZ());
+            BlockState state = entity.level().getBlockState(new BlockPos(xx, yy, zz));
             if (!state.isAir()) {
                 SoundType soundType = state.getSoundType();
-                this.playSound(soundType.getFallSound(), soundType.getVolume() * 0.5F, soundType.getPitch() * 0.75F);
+                entity.playSound(soundType.getFallSound(), soundType.getVolume() * 0.5F, soundType.getPitch() * 0.75F);
             }
         }
     }
@@ -2249,6 +2273,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return true;
     }
 
+    @Override
     public ItemStack getItemBySlot(final EquipmentSlot slot) {
         return this.equipment.get(slot);
     }
@@ -3251,17 +3276,17 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.jumping = jump;
     }
 
-    public void onItemPickup(final ItemEntity entity) {
-        Entity thrower = entity.getOwner();
+    public void onItemPickup(final LivingBlock entity) {
+        Entity thrower = entity.getCommander();
         if (thrower instanceof ServerPlayer) {
-            CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayer)thrower, entity.getItem(), this);
+            CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayer)thrower, entity.getItemStack(), this);
         }
     }
 
     public void take(final Entity entity, final int orgCount) {
         if (!entity.isRemoved()
             && !this.level().isClientSide()
-            && (entity instanceof ItemEntity || entity instanceof AbstractArrow || entity instanceof ExperienceOrb)) {
+            && (entity instanceof LivingBlock || entity instanceof AbstractArrow || entity instanceof ExperienceOrb)) {
             ((ServerLevel)this.level())
                 .getChunkSource()
                 .sendToTrackingPlayers(entity, new ClientboundTakeItemEntityPacket(entity.getId(), this.getId(), orgCount));
@@ -3375,40 +3400,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 this.stopUsingItem();
             }
         }
-    }
-
-    private @Nullable ItemEntity createItemStackToDrop(final ItemStack itemStack, final boolean randomly, final boolean thrownFromHand) {
-        if (itemStack.isEmpty()) {
-            return null;
-        }
-
-        double yHandPos = this.getEyeY() - 0.3F;
-        ItemEntity entity = new ItemEntity(this.level(), this.getX(), yHandPos, this.getZ(), itemStack);
-        entity.setPickUpDelay(40);
-        if (thrownFromHand) {
-            entity.setThrower(this);
-        }
-
-        if (randomly) {
-            float pow = this.random.nextFloat() * 0.5F;
-            float dir = this.random.nextFloat() * (float) (Math.PI * 2);
-            entity.setDeltaMovement(-Mth.sin(dir) * pow, 0.2F, Mth.cos(dir) * pow);
-        } else {
-            float pow = 0.3F;
-            float sinX = Mth.sin(this.getXRot() * (float) (Math.PI / 180.0));
-            float cosX = Mth.cos(this.getXRot() * (float) (Math.PI / 180.0));
-            float sinY = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
-            float cosY = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
-            float dir = this.random.nextFloat() * (float) (Math.PI * 2);
-            float pow2 = 0.02F * this.random.nextFloat();
-            entity.setDeltaMovement(
-                -sinY * cosX * 0.3F + Math.cos(dir) * pow2,
-                -sinX * 0.3F + 0.1F + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F,
-                cosY * cosX * 0.3F + Math.sin(dir) * pow2
-            );
-        }
-
-        return entity;
     }
 
     protected void updateUsingItem(final ItemStack useItem) {
@@ -3732,7 +3723,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.setPos(bedPosition.getX() + 0.5, bedPosition.getY() + 0.6875, bedPosition.getZ() + 0.5);
     }
 
-    private boolean checkBedExists() {
+    public boolean checkBedExists() {
         return this.getSleepingPos().map(bedPosition -> this.level().getBlockState(bedPosition).getBlock() instanceof BedBlock).orElse(false);
     }
 
@@ -3786,6 +3777,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         };
     }
 
+    @Override
     public void onEquippedItemBroken(final Item brokenItem, final EquipmentSlot inSlot) {
         this.level().broadcastEntityEvent(this, entityEventForEquipmentBreak(inSlot));
         this.stopLocationBasedEffects(this.getItemBySlot(inSlot), inSlot, this.attributes);

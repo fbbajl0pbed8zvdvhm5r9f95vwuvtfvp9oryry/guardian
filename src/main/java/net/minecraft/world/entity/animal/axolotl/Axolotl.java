@@ -38,6 +38,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +46,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.Targetable;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -466,9 +468,9 @@ public class Axolotl extends Animal implements Bucketable {
         return !this.isPlayingDead() && super.canBeSeenAsEnemy();
     }
 
-    public static void onStopAttacking(final ServerLevel level, final Axolotl body, final LivingEntity target) {
-        if (target.isDeadOrDying()) {
-            DamageSource lastDamageSource = target.getLastDamageSource();
+    public static void onStopAttacking(final ServerLevel level, final Axolotl body, final Entity target) {
+        if (target instanceof Targetable targetable && targetable.isDeadOrDying()) {
+            DamageSource lastDamageSource = targetable.getLastDamageSource();
             if (lastDamageSource != null && lastDamageSource.getEntity() instanceof Player player) {
                 List<Player> playersInRange = level.getEntitiesOfClass(Player.class, body.getBoundingBox().inflate(20.0));
                 if (playersInRange.contains(player)) {
@@ -551,7 +553,7 @@ public class Axolotl extends Animal implements Bucketable {
     }
 
     @Override
-    public @Nullable LivingEntity getTarget() {
+    public @Nullable Entity getTarget() {
         return this.getTargetFromBrain();
     }
 

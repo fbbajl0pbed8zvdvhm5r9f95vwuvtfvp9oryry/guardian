@@ -45,7 +45,8 @@ public class TemptGoal extends Goal {
         this.canScare = canScare;
         this.stopDistance = stopDistance;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        this.targetingConditions = TEMPT_TARGETING.copy().selector((target, level) -> this.shouldFollow(target));
+        this.targetingConditions = TEMPT_TARGETING.copy()
+            .selector((target, level) -> target instanceof LivingEntity livingEntity && this.shouldFollow(livingEntity));
     }
 
     @Override

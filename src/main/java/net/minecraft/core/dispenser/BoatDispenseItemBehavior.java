@@ -8,7 +8,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.phys.Vec3;
 
 public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
@@ -20,8 +19,8 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
     }
 
     @Override
-    public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-        Direction direction = source.state().getValue(DispenserBlock.FACING);
+    public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
+        Direction direction = source.direction();
         ServerLevel level = source.level();
         Vec3 center = source.center();
         double justOutsideDispenser = 0.5625 + this.type.getWidth() / 2.0;
@@ -53,7 +52,7 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
     }
 
     @Override
-    protected void playSound(final BlockSource source) {
+    protected void playSound(final DispenseSource source) {
         source.level().levelEvent(1000, source.pos(), 0);
     }
 }

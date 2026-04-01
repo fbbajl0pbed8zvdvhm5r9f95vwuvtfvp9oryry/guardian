@@ -62,7 +62,7 @@ import net.minecraft.world.entity.ai.behavior.declarative.Trigger;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
@@ -335,12 +335,12 @@ public class PiglinAi {
         return vehicle instanceof Piglin riddenPiglin && riddenPiglin.isBaby() || vehicle instanceof Hoglin riddenHoglin && riddenHoglin.isBaby();
     }
 
-    protected static void pickUpItem(final ServerLevel level, final Piglin body, final ItemEntity itemEntity) {
+    protected static void pickUpItem(final ServerLevel level, final Piglin body, final LivingBlock itemEntity) {
         stopWalking(body);
         ItemStack taken;
-        if (itemEntity.getItem().is(Items.GOLD_NUGGET)) {
-            body.take(itemEntity, itemEntity.getItem().getCount());
-            taken = itemEntity.getItem();
+        if (itemEntity.getItemStack().is(Items.GOLD_NUGGET)) {
+            body.take(itemEntity, itemEntity.getItemStack().getCount());
+            taken = itemEntity.getItemStack();
             itemEntity.discard();
         } else {
             body.take(itemEntity, 1);
@@ -369,13 +369,13 @@ public class PiglinAi {
         body.holdInOffHand(itemStack);
     }
 
-    private static ItemStack removeOneItemFromItemEntity(final ItemEntity itemEntity) {
-        ItemStack sourceStack = itemEntity.getItem();
+    private static ItemStack removeOneItemFromItemEntity(final LivingBlock itemEntity) {
+        ItemStack sourceStack = itemEntity.getItemStack();
         ItemStack removedStack = sourceStack.split(1);
         if (sourceStack.isEmpty()) {
             itemEntity.discard();
         } else {
-            itemEntity.setItem(sourceStack);
+            itemEntity.setItemStack(sourceStack);
         }
 
         return removedStack;
@@ -455,7 +455,7 @@ public class PiglinAi {
         );
     }
 
-    private static boolean wantsToDance(final LivingEntity body, final LivingEntity killedTarget) {
+    private static boolean wantsToDance(final LivingEntity body, final Entity killedTarget) {
         return !killedTarget.is(EntityType.HOGLIN) ? false : RandomSource.createThreadLocalInstance(body.level().getGameTime()).nextFloat() < 0.1F;
     }
 
@@ -494,27 +494,27 @@ public class PiglinAi {
                 || mobBeingRidden instanceof Piglin && mobBeingRidden.getVehicle() == null;
     }
 
-    private static boolean isNearestValidAttackTarget(final ServerLevel level, final Piglin body, final LivingEntity target) {
+    private static boolean isNearestValidAttackTarget(final ServerLevel level, final Piglin body, final Entity target) {
         return findNearestValidAttackTarget(level, body).filter(nearestValidTarget -> nearestValidTarget == target).isPresent();
     }
 
     private static boolean isNearZombified(final Piglin body) {
         Brain<Piglin> brain = body.getBrain();
         if (brain.hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED)) {
-            LivingEntity zombified = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED).get();
+            Entity zombified = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED).get();
             return body.closerThan(zombified, 6.0);
         } else {
             return false;
         }
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final Piglin body) {
+    private static Optional<? extends Entity> findNearestValidAttackTarget(final ServerLevel level, final Piglin body) {
         Brain<Piglin> brain = body.getBrain();
         if (isNearZombified(body)) {
             return Optional.empty();
         }
 
-        Optional<LivingEntity> angryAt = BehaviorUtils.getLivingEntityFromUUIDMemory(body, MemoryModuleType.ANGRY_AT);
+        Optional<Entity> angryAt = BehaviorUtils.getLivingEntityFromUUIDMemory(body, MemoryModuleType.ANGRY_AT);
         if (angryAt.isPresent() && Sensor.isEntityAttackableIgnoringLineOfSight(level, body, angryAt.get())) {
             return angryAt;
         }
@@ -563,7 +563,7 @@ public class PiglinAi {
         return !isAdmiringDisabled(body) && !isAdmiringItem(body) && body.isAdult() && isBarterCurrency(playerHeldItemStack);
     }
 
-    protected static void wasHurtBy(final ServerLevel level, final Piglin body, final LivingEntity attacker) {
+    protected static void wasHurtBy(final ServerLevel level, final Piglin body, final Entity attacker) {
         if (!(attacker instanceof Piglin)) {
             if (isHoldingItemInOffHand(body)) {
                 stopHoldingOffHandItem(level, body, false);
@@ -596,7 +596,7 @@ public class PiglinAi {
         }
     }
 
-    protected static void maybeRetaliate(final ServerLevel level, final AbstractPiglin body, final LivingEntity attacker) {
+    protected static void maybeRetaliate(final ServerLevel level, final AbstractPiglin body, final Entity attacker) {
         if (!body.getBrain().isActive(Activity.AVOID)) {
             if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, attacker)) {
                 if (!BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(body, attacker, 4.0)) {
@@ -672,7 +672,7 @@ public class PiglinAi {
         );
     }
 
-    protected static void broadcastAngerTarget(final ServerLevel level, final AbstractPiglin body, final LivingEntity target) {
+    protected static void broadcastAngerTarget(final ServerLevel level, final AbstractPiglin body, final Entity target) {
         getAdultPiglins(body).forEach(piglin -> {
             if (!(target instanceof Hoglin hoglin && (!piglin.canHunt() || !hoglin.canBeHunted()))) {
                 setAngerTargetIfCloserThanCurrent(level, piglin, target);
@@ -684,7 +684,7 @@ public class PiglinAi {
         getAdultPiglins(body).forEach(piglin -> getNearestVisibleTargetablePlayer(piglin).ifPresent(player -> setAngerTarget(level, piglin, player)));
     }
 
-    protected static void setAngerTarget(final ServerLevel level, final AbstractPiglin body, final LivingEntity target) {
+    protected static void setAngerTarget(final ServerLevel level, final AbstractPiglin body, final Entity target) {
         if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, target)) {
             body.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             body.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, target.getUUID(), 600L);
@@ -698,9 +698,7 @@ public class PiglinAi {
         }
     }
 
-    private static void setAngerTargetToNearestTargetablePlayerIfFound(
-        final ServerLevel level, final AbstractPiglin body, final LivingEntity targetIfNoPlayerFound
-    ) {
+    private static void setAngerTargetToNearestTargetablePlayerIfFound(final ServerLevel level, final AbstractPiglin body, final Entity targetIfNoPlayerFound) {
         Optional<Player> nearestPlayer = getNearestVisibleTargetablePlayer(body);
         if (nearestPlayer.isPresent()) {
             setAngerTarget(level, body, nearestPlayer.get());
@@ -709,19 +707,19 @@ public class PiglinAi {
         }
     }
 
-    private static void setAngerTargetIfCloserThanCurrent(final ServerLevel level, final AbstractPiglin body, final LivingEntity newTarget) {
-        Optional<LivingEntity> currentTarget = getAngerTarget(body);
-        LivingEntity nearest = BehaviorUtils.getNearestTarget(body, currentTarget, newTarget);
+    private static void setAngerTargetIfCloserThanCurrent(final ServerLevel level, final AbstractPiglin body, final Entity newTarget) {
+        Optional<Entity> currentTarget = getAngerTarget(body);
+        Entity nearest = BehaviorUtils.getNearestTarget(body, currentTarget, newTarget);
         if (!currentTarget.isPresent() || currentTarget.get() != nearest) {
             setAngerTarget(level, body, nearest);
         }
     }
 
-    private static Optional<LivingEntity> getAngerTarget(final AbstractPiglin body) {
+    private static Optional<Entity> getAngerTarget(final AbstractPiglin body) {
         return BehaviorUtils.getLivingEntityFromUUIDMemory(body, MemoryModuleType.ANGRY_AT);
     }
 
-    public static Optional<LivingEntity> getAvoidTarget(final Piglin body) {
+    public static Optional<Entity> getAvoidTarget(final Piglin body) {
         return body.getBrain().hasMemoryValue(MemoryModuleType.AVOID_TARGET) ? body.getBrain().getMemory(MemoryModuleType.AVOID_TARGET) : Optional.empty();
     }
 
@@ -731,7 +729,7 @@ public class PiglinAi {
             : Optional.empty();
     }
 
-    private static void broadcastRetreat(final Piglin body, final LivingEntity target) {
+    private static void broadcastRetreat(final Piglin body, final Entity target) {
         getVisibleAdultPiglins(body).forEach(abstractPiglin -> {
             if (abstractPiglin instanceof Piglin piglin) {
                 retreatFromNearestTarget(piglin, target);
@@ -739,9 +737,9 @@ public class PiglinAi {
         });
     }
 
-    private static void retreatFromNearestTarget(final Piglin body, final LivingEntity newAvoidTarget) {
+    private static void retreatFromNearestTarget(final Piglin body, final Entity newAvoidTarget) {
         Brain<Piglin> brain = body.getBrain();
-        LivingEntity nearest = newAvoidTarget;
+        Entity nearest = newAvoidTarget;
         nearest = BehaviorUtils.getNearestTarget(body, brain.getMemory(MemoryModuleType.AVOID_TARGET), nearest);
         nearest = BehaviorUtils.getNearestTarget(body, brain.getMemory(MemoryModuleType.ATTACK_TARGET), nearest);
         setAvoidTargetAndDontHuntForAWhile(body, nearest);
@@ -752,7 +750,7 @@ public class PiglinAi {
         if (!brain.hasMemoryValue(MemoryModuleType.AVOID_TARGET)) {
             return true;
         } else {
-            LivingEntity avoidedEntity = brain.getMemory(MemoryModuleType.AVOID_TARGET).get();
+            Entity avoidedEntity = brain.getMemory(MemoryModuleType.AVOID_TARGET).get();
             if (avoidedEntity.is(EntityType.HOGLIN)) {
                 return piglinsEqualOrOutnumberHoglins(body);
             } else {
@@ -771,7 +769,7 @@ public class PiglinAi {
         return hoglinCount > piglinCount;
     }
 
-    private static void setAvoidTargetAndDontHuntForAWhile(final Piglin body, final LivingEntity target) {
+    private static void setAvoidTargetAndDontHuntForAWhile(final Piglin body, final Entity target) {
         body.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
         body.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
         body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
@@ -857,10 +855,10 @@ public class PiglinAi {
     }
 
     public static List<AbstractPiglin> findNearbyAdultPiglins(final Brain<?> brain) {
-        List<LivingEntity> livingEntities = brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(List.of());
+        List<Entity> livingEntities = brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(List.of());
         List<AbstractPiglin> adultPiglins = new ArrayList<>();
 
-        for (LivingEntity entity : livingEntities) {
+        for (Entity entity : livingEntities) {
             if (entity instanceof AbstractPiglin piglin && piglin.isAdult()) {
                 adultPiglins.add(piglin);
             }

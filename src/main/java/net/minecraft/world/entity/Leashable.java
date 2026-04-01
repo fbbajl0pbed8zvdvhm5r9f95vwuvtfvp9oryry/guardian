@@ -125,10 +125,6 @@ public interface Leashable {
             entity.setLeashData(null);
             entity.onLeashRemoved();
             if (entity.level() instanceof ServerLevel level) {
-                if (dropLead) {
-                    entity.spawnAtLocation(level, Items.LEAD);
-                }
-
                 if (sendPacket) {
                     level.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, null));
                 }

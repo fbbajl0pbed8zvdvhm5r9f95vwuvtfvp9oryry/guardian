@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mojang.math.Transformation;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -43,7 +42,6 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRenderState> {
     private static final Map<Direction, Transformation> TRANSFORMATIONS = Util.makeEnumMap(Direction.class, BedRenderer::createModelTransform);
-    private static final Set<Direction> VISIBLE_LEG_FACES = Util.allOfEnumExcept(Direction.DOWN);
     private final SpriteGetter sprites;
     private final Model.Simple headModel;
     private final Model.Simple footModel;
@@ -65,16 +63,15 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
     public static LayerDefinition createHeadLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        Set<Direction> visibleBodyFaces = Util.allOfEnumExcept(Direction.UP);
-        root.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F, visibleBodyFaces), PartPose.ZERO);
+        root.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
         root.addOrReplaceChild(
             "left_leg",
-            CubeListBuilder.create().texOffs(50, 6).addBox(0.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F, VISIBLE_LEG_FACES),
+            CubeListBuilder.create().texOffs(50, 6).addBox(0.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, (float) (Math.PI / 2))
         );
         root.addOrReplaceChild(
             "right_leg",
-            CubeListBuilder.create().texOffs(50, 18).addBox(-16.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F, VISIBLE_LEG_FACES),
+            CubeListBuilder.create().texOffs(50, 18).addBox(-16.0F, 6.0F, 0.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, (float) Math.PI)
         );
         return LayerDefinition.create(mesh, 64, 64);
@@ -83,16 +80,15 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
     public static LayerDefinition createFootLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        Set<Direction> visibleBodyFaces = Util.allOfEnumExcept(Direction.DOWN);
-        root.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 22).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F, visibleBodyFaces), PartPose.ZERO);
+        root.addOrReplaceChild("main", CubeListBuilder.create().texOffs(0, 22).addBox(0.0F, 0.0F, 0.0F, 16.0F, 16.0F, 6.0F), PartPose.ZERO);
         root.addOrReplaceChild(
             "left_leg",
-            CubeListBuilder.create().texOffs(50, 0).addBox(0.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F, VISIBLE_LEG_FACES),
+            CubeListBuilder.create().texOffs(50, 0).addBox(0.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, 0.0F)
         );
         root.addOrReplaceChild(
             "right_leg",
-            CubeListBuilder.create().texOffs(50, 12).addBox(-16.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F, VISIBLE_LEG_FACES),
+            CubeListBuilder.create().texOffs(50, 12).addBox(-16.0F, 6.0F, -16.0F, 3.0F, 3.0F, 3.0F),
             PartPose.rotation((float) (Math.PI / 2), 0.0F, (float) (Math.PI * 3.0 / 2.0))
         );
         return LayerDefinition.create(mesh, 64, 64);
@@ -112,7 +108,7 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
         state.color = blockEntity.getColor();
         state.facing = blockEntity.getBlockState().getValue(BedBlock.FACING);
-        state.part = blockEntity.getBlockState().getValue(BedBlock.PART);
+        state.isHead = blockEntity.getBlockState().getValue(BedBlock.PART) == BedPart.HEAD;
         if (blockEntity.getLevel() != null) {
             DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> combineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
@@ -132,29 +128,56 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         SpriteId sprite = Sheets.getBedSprite(state.color);
         poseStack.pushPose();
         poseStack.mulPose(modelTransform(state.facing));
-        this.submitPiece(state.part, sprite, poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.breakProgress, 0);
+        this.submitPiece(
+            poseStack,
+            submitNodeCollector,
+            state.isHead ? this.headModel : this.footModel,
+            sprite,
+            state.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            state.breakProgress,
+            0
+        );
         poseStack.popPose();
     }
 
-    public void submitPiece(
-        final BedPart part,
-        final SpriteId sprite,
+    public void submitSpecial(
         final PoseStack poseStack,
         final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final SpriteId sprite,
+        final int outlineColor
+    ) {
+        poseStack.pushPose();
+        this.submitPiece(poseStack, submitNodeCollector, this.headModel, sprite, lightCoords, overlayCoords, null, outlineColor);
+        translateToFoot(poseStack);
+        this.submitPiece(poseStack, submitNodeCollector, this.footModel, sprite, lightCoords, overlayCoords, null, outlineColor);
+        poseStack.popPose();
+    }
+
+    private void submitPiece(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final Model.Simple model,
+        final SpriteId sprite,
         final int lightCoords,
         final int overlayCoords,
         final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress,
         final int outlineColor
     ) {
-        Model.Simple model = this.getPieceModel(part);
-        submitNodeCollector.submitModel(model, Unit.INSTANCE, poseStack, lightCoords, overlayCoords, -1, sprite, this.sprites, outlineColor, breakProgress);
-    }
-
-    private Model.Simple getPieceModel(final BedPart part) {
-        return switch (part) {
-            case HEAD -> this.headModel;
-            case FOOT -> this.footModel;
-        };
+        submitNodeCollector.submitModel(
+            model,
+            Unit.INSTANCE,
+            poseStack,
+            sprite.renderType(RenderTypes::entitySolid),
+            lightCoords,
+            overlayCoords,
+            -1,
+            this.sprites.get(sprite),
+            outlineColor,
+            breakProgress
+        );
     }
 
     private static Transformation createModelTransform(final Direction direction) {
@@ -170,9 +193,15 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity, BedRende
         return TRANSFORMATIONS.get(direction);
     }
 
-    public void getExtents(final BedPart part, final Consumer<Vector3fc> output) {
+    public void getExtents(final Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
-        this.getPieceModel(part).root().getExtentsForGui(poseStack, output);
+        this.headModel.root().getExtentsForGui(poseStack, output);
+        translateToFoot(poseStack);
+        this.footModel.root().getExtentsForGui(poseStack, output);
+    }
+
+    private static void translateToFoot(final PoseStack poseStack) {
+        poseStack.translate(0.0F, 1.0F, 0.0F);
     }
 }
 

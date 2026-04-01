@@ -8,6 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -66,7 +67,7 @@ public class BowItem extends ProjectileWeaponItem {
         final float power,
         final float uncertainty,
         final float angle,
-        final @Nullable LivingEntity targetOverrride
+        final @Nullable Entity targetOverrride
     ) {
         projectileEntity.shootFromRotation(shooter, shooter.getXRot(), shooter.getYRot() + angle, 0.0F, power, uncertainty);
     }

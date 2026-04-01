@@ -34,7 +34,7 @@ public class TallFlowerBlock extends DoublePlantBlock implements BonemealableBlo
 
     @Override
     public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
-        popResource(level, pos, new ItemStack(this));
+        popResource(level, pos, new ItemStack(this), state);
     }
 }
 

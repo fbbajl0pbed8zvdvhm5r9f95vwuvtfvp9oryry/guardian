@@ -4,7 +4,7 @@ import java.util.EnumSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -69,7 +69,7 @@ public class RangedCrossbowAttackGoal<T extends Monster & RangedAttackMob & Cros
 
     @Override
     public void tick() {
-        LivingEntity target = this.mob.getTarget();
+        Entity target = this.mob.getTarget();
         if (target != null) {
             boolean hasLineOfSight = this.mob.getSensing().hasLineOfSight(target);
             boolean hadLineOfSight = this.seeTime > 0;

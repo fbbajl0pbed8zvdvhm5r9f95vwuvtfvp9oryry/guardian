@@ -5,7 +5,6 @@ import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.monster.Monster;
@@ -81,7 +80,7 @@ public class SpearUseGoal<T extends Monster> extends Goal {
     @Override
     public void tick() {
         if (this.state != null) {
-            LivingEntity target = this.mob.getTarget();
+            Entity target = this.mob.getTarget();
             double targetDistSqr = this.mob.distanceToSqr(target.getX(), target.getY(), target.getZ());
             Entity mount = this.mob.getRootVehicle();
             float speedModifier = 1.0F;

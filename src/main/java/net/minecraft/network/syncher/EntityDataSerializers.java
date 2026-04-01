@@ -38,9 +38,12 @@ import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.animal.wolf.WolfVariant;
 import net.minecraft.world.entity.decoration.painting.PaintingVariant;
+import net.minecraft.world.entity.livingblock.Target;
+import net.minecraft.world.entity.livingblock.movement.MovementData;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -144,6 +147,9 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<Quaternionfc> QUATERNION = EntityDataSerializer.forValueType(ByteBufCodecs.QUATERNIONF);
     public static final EntityDataSerializer<ResolvableProfile> RESOLVABLE_PROFILE = EntityDataSerializer.forValueType(ResolvableProfile.STREAM_CODEC);
     public static final EntityDataSerializer<HumanoidArm> HUMANOID_ARM = EntityDataSerializer.forValueType(HumanoidArm.STREAM_CODEC);
+    public static final EntityDataSerializer<Target> TARGET = EntityDataSerializer.forValueType(Target.STREAM_CODEC);
+    public static final EntityDataSerializer<MovementData> MOVEMENT_DATA = EntityDataSerializer.forValueType(MovementData.STREAM_CODEC);
+    public static final EntityDataSerializer<SlotDisplay> SLOT_DISPLAY = EntityDataSerializer.forValueType(SlotDisplay.STREAM_CODEC);
 
     public static void registerSerializer(final EntityDataSerializer<?> serializer) {
         SERIALIZERS.add(serializer);
@@ -204,6 +210,9 @@ public class EntityDataSerializers {
         registerSerializer(QUATERNION);
         registerSerializer(RESOLVABLE_PROFILE);
         registerSerializer(HUMANOID_ARM);
+        registerSerializer(TARGET);
+        registerSerializer(MOVEMENT_DATA);
+        registerSerializer(SLOT_DISPLAY);
     }
 }
 

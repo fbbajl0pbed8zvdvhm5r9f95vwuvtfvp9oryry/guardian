@@ -12,12 +12,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class MovingBlockRenderState implements BlockAndTintGetter {
     public BlockPos randomSeedPos = BlockPos.ZERO;
-    public BlockPos blockPos = BlockPos.ZERO;
+    public Vec3 pos = Vec3.ZERO;
     public BlockState blockState = Blocks.AIR.defaultBlockState();
     public @Nullable Holder<Biome> biome;
     public CardinalLighting cardinalLighting = CardinalLighting.DEFAULT;
@@ -45,7 +46,7 @@ public class MovingBlockRenderState implements BlockAndTintGetter {
 
     @Override
     public BlockState getBlockState(final BlockPos pos) {
-        return pos.equals(this.blockPos) ? this.blockState : Blocks.AIR.defaultBlockState();
+        return pos.getX() == this.pos.x() && pos.getY() == this.pos.y() && pos.getZ() == this.pos.z() ? this.blockState : Blocks.AIR.defaultBlockState();
     }
 
     @Override
@@ -60,7 +61,7 @@ public class MovingBlockRenderState implements BlockAndTintGetter {
 
     @Override
     public int getMinY() {
-        return this.blockPos.getY();
+        return (int)this.pos.y();
     }
 }
 

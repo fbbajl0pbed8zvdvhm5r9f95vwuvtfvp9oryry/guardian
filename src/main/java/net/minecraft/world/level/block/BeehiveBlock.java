@@ -24,8 +24,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull;
@@ -142,7 +142,13 @@ public class BeehiveBlock extends BaseEntityBlock {
         final BlockPos pos
     ) {
         dropFromBlockInteractLootTable(
-            level, BuiltInLootTables.HARVEST_BEEHIVE, blockState, blockEntity, tool, entity, (serverLevel, stack) -> popResource(serverLevel, pos, stack)
+            level,
+            BuiltInLootTables.HARVEST_BEEHIVE,
+            blockState,
+            blockEntity,
+            tool,
+            entity,
+            (serverLevel, stack) -> popResource(serverLevel, pos, stack, blockState)
         );
     }
 
@@ -301,9 +307,7 @@ public class BeehiveBlock extends BaseEntityBlock {
                 ItemStack itemStack = new ItemStack(this);
                 itemStack.applyComponents(beehiveBlockEntity.collectComponents());
                 itemStack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(HONEY_LEVEL, honeyLevel));
-                ItemEntity entity = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), itemStack);
-                entity.setDefaultPickUpDelay();
-                level.addFreshEntity(entity);
+                LivingBlock.createStack(level, pos, player, itemStack);
             }
         }
 

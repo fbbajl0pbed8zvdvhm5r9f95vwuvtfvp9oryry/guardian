@@ -118,7 +118,7 @@ public class Guardian extends Monster {
         return this.entityData.get(DATA_ID_ATTACK_TARGET) != 0;
     }
 
-    public @Nullable LivingEntity getActiveAttackTarget() {
+    public @Nullable Entity getActiveAttackTarget() {
         if (!this.hasActiveAttackTarget()) {
             return null;
         }
@@ -234,7 +234,7 @@ public class Guardian extends Monster {
                         this.clientSideAttackTime++;
                     }
 
-                    LivingEntity attackTarget = this.getActiveAttackTarget();
+                    Entity attackTarget = this.getActiveAttackTarget();
                     if (attackTarget != null) {
                         this.getLookControl().setLookAt(attackTarget, 90.0F, 90.0F);
                         this.getLookControl().tick();
@@ -358,7 +358,7 @@ public class Guardian extends Monster {
 
         @Override
         public boolean canUse() {
-            LivingEntity target = this.guardian.getTarget();
+            Entity target = this.guardian.getTarget();
             return target != null && target.isAlive();
         }
 
@@ -372,7 +372,7 @@ public class Guardian extends Monster {
         public void start() {
             this.attackTime = -10;
             this.guardian.getNavigation().stop();
-            LivingEntity target = this.guardian.getTarget();
+            Entity target = this.guardian.getTarget();
             if (target != null) {
                 this.guardian.getLookControl().setLookAt(target, 90.0F, 90.0F);
             }
@@ -394,7 +394,7 @@ public class Guardian extends Monster {
 
         @Override
         public void tick() {
-            LivingEntity target = this.guardian.getTarget();
+            Entity target = this.guardian.getTarget();
             if (target != null) {
                 this.guardian.getNavigation().stop();
                 this.guardian.getLookControl().setLookAt(target, 90.0F, 90.0F);
@@ -437,7 +437,7 @@ public class Guardian extends Monster {
         }
 
         @Override
-        public boolean test(final @Nullable LivingEntity target, final ServerLevel level) {
+        public boolean test(final @Nullable Entity target, final ServerLevel level) {
             return (target instanceof Player || target instanceof Squid || target instanceof Axolotl) && target.distanceToSqr(this.guardian) > 9.0;
         }
     }

@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -16,17 +17,16 @@ public class VillagerBabiesSensor extends Sensor<LivingEntity> {
         return ImmutableSet.of(MemoryModuleType.VISIBLE_VILLAGER_BABIES);
     }
 
-    @Override
     protected void doTick(final ServerLevel level, final LivingEntity body) {
         body.getBrain().setMemory(MemoryModuleType.VISIBLE_VILLAGER_BABIES, this.getNearestVillagerBabies(body));
     }
 
     private List<LivingEntity> getNearestVillagerBabies(final LivingEntity myBody) {
-        return ImmutableList.copyOf(this.getVisibleEntities(myBody).findAll(this::isVillagerBaby));
+        return ImmutableList.copyOf(this.getVisibleEntities(myBody).findAll(this::isVillagerBaby)).stream().map(entity -> (LivingEntity)entity).toList();
     }
 
-    private boolean isVillagerBaby(final LivingEntity entity) {
-        return entity.is(EntityType.VILLAGER) && entity.isBaby();
+    private boolean isVillagerBaby(final Entity entity) {
+        return !(entity instanceof LivingEntity livingEntity) ? false : livingEntity.is(EntityType.VILLAGER) && livingEntity.isBaby();
     }
 
     private NearestVisibleLivingEntities getVisibleEntities(final LivingEntity myBody) {

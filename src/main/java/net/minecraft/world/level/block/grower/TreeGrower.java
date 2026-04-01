@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import org.jspecify.annotations.Nullable;
 
-public final class TreeGrower {
+public sealed class TreeGrower permits LivingBlockTreeGrower {
     private static final Map<String, TreeGrower> GROWERS = new Object2ObjectArrayMap<>();
     public static final Codec<TreeGrower> CODEC = Codec.stringResolver(g -> g.name, GROWERS::get);
     public static final TreeGrower OAK = new TreeGrower(
@@ -124,7 +124,9 @@ public final class TreeGrower {
         return this.secondaryMegaTree.isPresent() && random.nextFloat() < this.secondaryChance ? this.secondaryMegaTree.get() : this.megaTree.orElse(null);
     }
 
-    public boolean growTree(final ServerLevel level, final ChunkGenerator generator, final BlockPos pos, final BlockState state, final RandomSource random) {
+    public TreeGrower.GrowthResult growTree(
+        final ServerLevel level, final ChunkGenerator generator, final BlockPos pos, final BlockState state, final RandomSource random
+    ) {
         ResourceKey<ConfiguredFeature<?, ?>> megaFeatureKey = this.getConfiguredMegaFeature(random);
         if (megaFeatureKey != null) {
             Holder<ConfiguredFeature<?, ?>> featureHolder = level.registryAccess()
@@ -134,7 +136,7 @@ public final class TreeGrower {
             if (featureHolder != null) {
                 for (int dx = 0; dx >= -1; dx--) {
                     for (int dz = 0; dz >= -1; dz--) {
-                        if (isTwoByTwoSapling(state, level, pos, dx, dz)) {
+                        if (this.isTwoByTwoSapling(state, level, pos, dx, dz)) {
                             ConfiguredFeature<?, ?> feature = featureHolder.value();
                             BlockState air = Blocks.AIR.defaultBlockState();
                             level.setBlock(pos.offset(dx, 0, dz), air, 260);
@@ -142,14 +144,14 @@ public final class TreeGrower {
                             level.setBlock(pos.offset(dx, 0, dz + 1), air, 260);
                             level.setBlock(pos.offset(dx + 1, 0, dz + 1), air, 260);
                             if (feature.place(level, generator, random, pos.offset(dx, 0, dz))) {
-                                return true;
+                                return TreeGrower.GrowthResult.MEGA;
                             }
 
                             level.setBlock(pos.offset(dx, 0, dz), state, 260);
                             level.setBlock(pos.offset(dx + 1, 0, dz), state, 260);
                             level.setBlock(pos.offset(dx, 0, dz + 1), state, 260);
                             level.setBlock(pos.offset(dx + 1, 0, dz + 1), state, 260);
-                            return false;
+                            return TreeGrower.GrowthResult.NONE;
                         }
                     }
                 }
@@ -158,12 +160,12 @@ public final class TreeGrower {
 
         ResourceKey<ConfiguredFeature<?, ?>> featureKey = this.getConfiguredFeature(random, this.hasFlowers(level, pos));
         if (featureKey == null) {
-            return false;
+            return TreeGrower.GrowthResult.NONE;
         }
 
         Holder<ConfiguredFeature<?, ?>> featureHolder = level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(featureKey).orElse(null);
         if (featureHolder == null) {
-            return false;
+            return TreeGrower.GrowthResult.NONE;
         }
 
         ConfiguredFeature<?, ?> feature = featureHolder.value();
@@ -174,14 +176,14 @@ public final class TreeGrower {
                 level.sendBlockUpdated(pos, state, emptyBlock, 2);
             }
 
-            return true;
+            return TreeGrower.GrowthResult.NORMAL;
         } else {
             level.setBlock(pos, state, 260);
-            return false;
+            return TreeGrower.GrowthResult.NONE;
         }
     }
 
-    private static boolean isTwoByTwoSapling(final BlockState state, final BlockGetter level, final BlockPos pos, final int ox, final int oz) {
+    protected boolean isTwoByTwoSapling(final BlockState state, final BlockGetter level, final BlockPos pos, final int ox, final int oz) {
         Block block = state.getBlock();
         return level.getBlockState(pos.offset(ox, 0, oz)).is(block)
             && level.getBlockState(pos.offset(ox + 1, 0, oz)).is(block)
@@ -189,7 +191,7 @@ public final class TreeGrower {
             && level.getBlockState(pos.offset(ox + 1, 0, oz + 1)).is(block);
     }
 
-    private boolean hasFlowers(final LevelAccessor level, final BlockPos pos) {
+    protected boolean hasFlowers(final LevelAccessor level, final BlockPos pos) {
         for (BlockPos p : BlockPos.MutableBlockPos.betweenClosed(pos.below().north(2).west(2), pos.above().south(2).east(2))) {
             if (level.getBlockState(p).is(BlockTags.FLOWERS)) {
                 return true;
@@ -209,6 +211,44 @@ public final class TreeGrower {
         return featureHolder != null && featureHolder.value().config() instanceof TreeConfiguration treeConfig
             ? OptionalInt.of(treeConfig.trunkPlacer.getBaseHeight())
             : OptionalInt.empty();
+    }
+
+    public String name() {
+        return this.name;
+    }
+
+    public float secondaryChance() {
+        return this.secondaryChance;
+    }
+
+    public Optional<ResourceKey<ConfiguredFeature<?, ?>>> megaTree() {
+        return this.megaTree;
+    }
+
+    public Optional<ResourceKey<ConfiguredFeature<?, ?>>> secondaryMegaTree() {
+        return this.secondaryMegaTree;
+    }
+
+    public Optional<ResourceKey<ConfiguredFeature<?, ?>>> tree() {
+        return this.tree;
+    }
+
+    public Optional<ResourceKey<ConfiguredFeature<?, ?>>> secondaryTree() {
+        return this.secondaryTree;
+    }
+
+    public Optional<ResourceKey<ConfiguredFeature<?, ?>>> flowers() {
+        return this.flowers;
+    }
+
+    public Optional<ResourceKey<ConfiguredFeature<?, ?>>> secondaryFlowers() {
+        return this.secondaryFlowers;
+    }
+
+    public enum GrowthResult {
+        MEGA,
+        NORMAL,
+        NONE;
     }
 }
 

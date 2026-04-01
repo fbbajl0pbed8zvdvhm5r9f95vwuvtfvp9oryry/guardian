@@ -26,6 +26,10 @@ public class ColorLerper {
         DyeColor.RED,
         DyeColor.MAGENTA
     };
+    public static final DyeColor[] LIVING_BLOCK_GROUP_COLORS = new DyeColor[]{
+        DyeColor.RED, DyeColor.YELLOW, DyeColor.LIME, DyeColor.CYAN, DyeColor.BLUE, DyeColor.PURPLE
+    };
+    public static final DyeColor[] HIGHLIGHT_COLORS = new DyeColor[]{DyeColor.WHITE, DyeColor.GRAY};
 
     public static int getLerpedColor(final ColorLerper.Type type, final float tick) {
         int tickCount = Mth.floor(tick);
@@ -51,7 +55,9 @@ public class ColorLerper {
     @Environment(EnvType.CLIENT)
     public enum Type {
         SHEEP(25, DyeColor.values(), 0.75F),
-        MUSIC_NOTE(30, ColorLerper.MUSIC_NOTE_COLORS, 1.25F);
+        MUSIC_NOTE(30, ColorLerper.MUSIC_NOTE_COLORS, 1.25F),
+        LIVING_BLOCK_GROUPS(30, ColorLerper.LIVING_BLOCK_GROUP_COLORS, 1.0F),
+        HIGHLIGHT(30, ColorLerper.HIGHLIGHT_COLORS, 1.0F);
 
         private final int colorDuration;
         private final Map<DyeColor, Integer> colorByDye;

@@ -2,6 +2,7 @@ package net.minecraft.advancements;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.advancements.criterion.AnyBlockInteractionTrigger;
+import net.minecraft.advancements.criterion.BarrelRollTrigger;
 import net.minecraft.advancements.criterion.BeeNestDestroyedTrigger;
 import net.minecraft.advancements.criterion.BredAnimalsTrigger;
 import net.minecraft.advancements.criterion.BrewedPotionTrigger;
@@ -42,6 +43,7 @@ import net.minecraft.advancements.criterion.SummonedEntityTrigger;
 import net.minecraft.advancements.criterion.TameAnimalTrigger;
 import net.minecraft.advancements.criterion.TargetBlockTrigger;
 import net.minecraft.advancements.criterion.TradeTrigger;
+import net.minecraft.advancements.criterion.UseItemTrigger;
 import net.minecraft.advancements.criterion.UsedEnderEyeTrigger;
 import net.minecraft.advancements.criterion.UsedTotemTrigger;
 import net.minecraft.advancements.criterion.UsingItemTrigger;
@@ -76,6 +78,7 @@ public class CriteriaTriggers {
     public static final TameAnimalTrigger TAME_ANIMAL = register("tame_animal", new TameAnimalTrigger());
     public static final ItemUsedOnLocationTrigger PLACED_BLOCK = register("placed_block", new ItemUsedOnLocationTrigger());
     public static final ConsumeItemTrigger CONSUME_ITEM = register("consume_item", new ConsumeItemTrigger());
+    public static final UseItemTrigger USE_ITEM = register("use_item", new UseItemTrigger());
     public static final EffectsChangedTrigger EFFECTS_CHANGED = register("effects_changed", new EffectsChangedTrigger());
     public static final UsedTotemTrigger USED_TOTEM = register("used_totem", new UsedTotemTrigger());
     public static final DistanceTrigger NETHER_TRAVEL = register("nether_travel", new DistanceTrigger());
@@ -103,11 +106,17 @@ public class CriteriaTriggers {
     public static final DistanceTrigger FALL_FROM_HEIGHT = register("fall_from_height", new DistanceTrigger());
     public static final DistanceTrigger RIDE_ENTITY_IN_LAVA_TRIGGER = register("ride_entity_in_lava", new DistanceTrigger());
     public static final KilledTrigger KILL_MOB_NEAR_SCULK_CATALYST = register("kill_mob_near_sculk_catalyst", new KilledTrigger());
+    public static final PlayerTrigger NETHER_PORTAL_CRAFTED = register("nether_portal_crafted", new PlayerTrigger());
+    public static final PlayerTrigger END_PORTAL_CRAFTED = register("end_portal_crafted", new PlayerTrigger());
     public static final ItemUsedOnLocationTrigger ALLAY_DROP_ITEM_ON_BLOCK = register("allay_drop_item_on_block", new ItemUsedOnLocationTrigger());
     public static final PlayerTrigger AVOID_VIBRATION = register("avoid_vibration", new PlayerTrigger());
     public static final RecipeCraftedTrigger RECIPE_CRAFTED = register("recipe_crafted", new RecipeCraftedTrigger());
     public static final RecipeCraftedTrigger CRAFTER_RECIPE_CRAFTED = register("crafter_recipe_crafted", new RecipeCraftedTrigger());
     public static final FallAfterExplosionTrigger FALL_AFTER_EXPLOSION = register("fall_after_explosion", new FallAfterExplosionTrigger());
+    public static final BarrelRollTrigger BARREL_ROLL = register("barrel_roll", new BarrelRollTrigger());
+    public static final PlayerTrigger HOUSE_BUILT = register("built_house", new PlayerTrigger());
+    public static final PlayerTrigger EYE_FRAME_COMBINATION = register("eye_frame_combination", new PlayerTrigger());
+    public static final PlayerTrigger TRAP_BUILT = register("built_trap", new PlayerTrigger());
 
     private static <T extends CriterionTrigger<?>> T register(final String name, final T criterion) {
         return Registry.register(BuiltInRegistries.TRIGGER_TYPES, name, criterion);

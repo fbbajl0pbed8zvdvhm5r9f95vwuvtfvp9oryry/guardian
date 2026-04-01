@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -61,11 +60,7 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
                     );
                     changes = true;
                 } else {
-                    ItemEntity drop = player.drop(itemStack, false);
-                    if (drop != null) {
-                        drop.setNoPickUpDelay();
-                        drop.setTarget(player.getUUID());
-                    }
+                    player.drop(itemStack, false);
                 }
             }
         }

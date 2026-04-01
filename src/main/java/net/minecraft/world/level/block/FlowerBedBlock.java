@@ -97,7 +97,7 @@ public class FlowerBedBlock extends VegetationBlock implements BonemealableBlock
         if (currentAmount < 4) {
             level.setBlock(pos, state.setValue(AMOUNT, currentAmount + 1), 2);
         } else {
-            popResource(level, pos, new ItemStack(this));
+            popResource(level, pos, new ItemStack(this), state);
         }
     }
 }

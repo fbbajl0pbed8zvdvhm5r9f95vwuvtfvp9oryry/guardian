@@ -5,7 +5,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 
 public class StopAdmiringIfItemTooFarAway<E extends Piglin> {
     public static BehaviorControl<LivingEntity> create(final int maxDistanceToItem) {
@@ -16,7 +16,7 @@ public class StopAdmiringIfItemTooFarAway<E extends Piglin> {
                         return false;
                     }
 
-                    Optional<ItemEntity> nearestVisibleWantedItem = i.tryGet(nearest);
+                    Optional<LivingBlock> nearestVisibleWantedItem = i.tryGet(nearest);
                     if (nearestVisibleWantedItem.isPresent() && nearestVisibleWantedItem.get().closerThan(body, maxDistanceToItem)) {
                         return false;
                     }

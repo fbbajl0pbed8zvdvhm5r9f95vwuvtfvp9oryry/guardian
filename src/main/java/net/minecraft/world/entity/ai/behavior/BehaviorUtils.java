@@ -17,7 +17,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -55,7 +55,7 @@ public class BehaviorUtils {
         lookAtEntity(entity2, entity1);
     }
 
-    public static void lookAtEntity(final LivingEntity looker, final LivingEntity targetEntity) {
+    public static void lookAtEntity(final LivingEntity looker, final Entity targetEntity) {
         looker.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(targetEntity, true));
     }
 
@@ -95,12 +95,10 @@ public class BehaviorUtils {
         final LivingEntity thrower, final ItemStack item, final Vec3 targetPos, final Vec3 throwVelocity, final float handYDistanceFromEye
     ) {
         double yHandPos = thrower.getEyeY() - handYDistanceFromEye;
-        ItemEntity itemEntity = new ItemEntity(thrower.level(), thrower.getX(), yHandPos, thrower.getZ(), item);
-        itemEntity.setThrower(thrower);
+        LivingBlock itemEntity = LivingBlock.createAt(thrower.level(), BlockPos.containing(thrower.getX(), yHandPos, thrower.getZ()), item);
         Vec3 throwVector = targetPos.subtract(thrower.position());
         throwVector = throwVector.normalize().multiply(throwVelocity.x, throwVelocity.y, throwVelocity.z);
         itemEntity.setDeltaMovement(throwVector);
-        itemEntity.setDefaultPickUpDelay();
         thrower.level().addFreshEntity(itemEntity);
     }
 
@@ -112,7 +110,7 @@ public class BehaviorUtils {
             .orElse(center);
     }
 
-    public static boolean isWithinAttackRange(final Mob body, final LivingEntity target, final int projectileAttackRangeMargin) {
+    public static boolean isWithinAttackRange(final Mob body, final Entity target, final int projectileAttackRangeMargin) {
         if (body.getMainHandItem().getItem() instanceof ProjectileWeaponItem weapon && body.canUseNonMeleeWeapon(body.getMainHandItem())) {
             int maxAllowedDistance = weapon.getDefaultProjectileRange() - projectileAttackRangeMargin;
             return body.closerThan(target, maxAllowedDistance);
@@ -122,9 +120,9 @@ public class BehaviorUtils {
     }
 
     public static boolean isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(
-        final LivingEntity body, final LivingEntity otherTarget, final double howMuchFurtherAway
+        final LivingEntity body, final Entity otherTarget, final double howMuchFurtherAway
     ) {
-        Optional<LivingEntity> currentTarget = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
+        Optional<Entity> currentTarget = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
         if (currentTarget.isEmpty()) {
             return false;
         }
@@ -134,26 +132,26 @@ public class BehaviorUtils {
         return distSqrToOtherTarget > distSqrToCurrentTarget + howMuchFurtherAway * howMuchFurtherAway;
     }
 
-    public static boolean canSee(final LivingEntity body, final LivingEntity target) {
+    public static boolean canSee(final LivingEntity body, final Entity target) {
         Brain<?> brain = body.getBrain();
         return !brain.hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             ? false
             : brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get().contains(target);
     }
 
-    public static LivingEntity getNearestTarget(final LivingEntity body, final Optional<LivingEntity> target1, final LivingEntity target2) {
+    public static Entity getNearestTarget(final LivingEntity body, final Optional<Entity> target1, final Entity target2) {
         return target1.isEmpty() ? target2 : getTargetNearestMe(body, target1.get(), target2);
     }
 
-    public static LivingEntity getTargetNearestMe(final LivingEntity body, final LivingEntity target1, final LivingEntity target2) {
+    public static Entity getTargetNearestMe(final LivingEntity body, final Entity target1, final Entity target2) {
         Vec3 pos1 = target1.position();
         Vec3 pos2 = target2.position();
         return body.distanceToSqr(pos1) < body.distanceToSqr(pos2) ? target1 : target2;
     }
 
-    public static Optional<LivingEntity> getLivingEntityFromUUIDMemory(final LivingEntity body, final MemoryModuleType<UUID> memoryType) {
+    public static Optional<Entity> getLivingEntityFromUUIDMemory(final LivingEntity body, final MemoryModuleType<UUID> memoryType) {
         Optional<UUID> uuidMemory = body.getBrain().getMemory(memoryType);
-        return uuidMemory.<Entity>map(uuid -> body.level().getEntity(uuid)).map(entity -> entity instanceof LivingEntity livingEntity ? livingEntity : null);
+        return uuidMemory.map(uuid -> body.level().getEntity(uuid));
     }
 
     public static @Nullable Vec3 getRandomSwimmablePos(final PathfinderMob body, final int maxHorizontalDistance, final int maxVerticalDistance) {

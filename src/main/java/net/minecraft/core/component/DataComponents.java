@@ -163,6 +163,7 @@ public class DataComponents {
     public static final DataComponentType<Boolean> ENCHANTMENT_GLINT_OVERRIDE = register(
         "enchantment_glint_override", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
     );
+    public static final DataComponentType<Boolean> FOLLOW = register("follow", b -> b.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
     public static final DataComponentType<Unit> INTANGIBLE_PROJECTILE = register("intangible_projectile", b -> b.persistent(Unit.CODEC));
     public static final DataComponentType<FoodProperties> FOOD = register(
         "food", b -> b.persistent(FoodProperties.DIRECT_CODEC).networkSynchronized(FoodProperties.DIRECT_STREAM_CODEC).cacheEncoding()

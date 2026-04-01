@@ -329,6 +329,23 @@ public class PlaceCommand {
         final boolean strict
     ) throws CommandSyntaxException {
         ServerLevel level = source.getLevel();
+        placeTemplate(template, pos, rotation, mirror, integrity, seed, strict, level);
+        source.sendSuccess(
+            () -> Component.translatable("commands.place.template.success", Component.translationArg(template), pos.getX(), pos.getY(), pos.getZ()), true
+        );
+        return 1;
+    }
+
+    public static void placeTemplate(
+        final Identifier template,
+        final BlockPos pos,
+        final Rotation rotation,
+        final Mirror mirror,
+        final float integrity,
+        final int seed,
+        final boolean strict,
+        final ServerLevel level
+    ) throws CommandSyntaxException {
         StructureTemplateManager manager = level.getStructureManager();
 
         Optional<StructureTemplate> maybeStructureTemplate;
@@ -353,11 +370,6 @@ public class PlaceCommand {
         if (!placed) {
             throw ERROR_TEMPLATE_FAILED.create();
         }
-
-        source.sendSuccess(
-            () -> Component.translatable("commands.place.template.success", Component.translationArg(template), pos.getX(), pos.getY(), pos.getZ()), true
-        );
-        return 1;
     }
 
     private static void checkLoaded(final ServerLevel level, final ChunkPos chunkMin, final ChunkPos chunkMax) throws CommandSyntaxException {

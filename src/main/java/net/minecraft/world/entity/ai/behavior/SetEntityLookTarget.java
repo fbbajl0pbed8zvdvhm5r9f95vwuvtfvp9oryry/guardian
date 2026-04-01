@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
@@ -29,8 +30,8 @@ public class SetEntityLookTarget {
                 .apply(
                     i,
                     (lookTarget, nearestEntities) -> (level, body, timestamp) -> {
-                        Optional<LivingEntity> target = i.<NearestVisibleLivingEntities>get(nearestEntities)
-                            .findClosest(predicate.and(mob -> mob.distanceToSqr(body) <= maxDistSqr && !body.hasPassenger(mob)));
+                        Optional<Entity> target = i.<NearestVisibleLivingEntities>get(nearestEntities)
+                            .findClosestMatchingLivingEntityPredicate(predicate.and(mob -> mob.distanceToSqr(body) <= maxDistSqr && !body.hasPassenger(mob)));
                         if (target.isEmpty()) {
                             return false;
                         }

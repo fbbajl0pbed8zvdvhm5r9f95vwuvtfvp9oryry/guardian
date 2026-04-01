@@ -14,7 +14,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
@@ -246,10 +246,10 @@ public class BundleItem extends Item {
     }
 
     @Override
-    public void onDestroyed(final ItemEntity entity) {
-        BundleContents contents = entity.getItem().get(DataComponents.BUNDLE_CONTENTS);
+    public void onDestroyed(final LivingBlock entity) {
+        BundleContents contents = entity.getItemStack().get(DataComponents.BUNDLE_CONTENTS);
         if (contents != null) {
-            entity.getItem().set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
+            entity.getItemStack().set(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY);
             ItemUtils.onContainerDestroyed(entity, contents.itemCopyStream());
         }
     }

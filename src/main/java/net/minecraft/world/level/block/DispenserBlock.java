@@ -11,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseSource;
 import net.minecraft.core.dispenser.EquipmentDispenseItemBehavior;
 import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
 import net.minecraft.core.dispenser.SpawnEggItemBehavior;
@@ -76,7 +77,6 @@ public class DispenserBlock extends BaseEntityBlock {
         final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
     ) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof DispenserBlockEntity dispenser) {
-            player.openMenu(dispenser);
             player.awardStat(dispenser instanceof DropperBlockEntity ? Stats.INSPECT_DROPPER : Stats.INSPECT_DISPENSER);
         }
 
@@ -88,7 +88,7 @@ public class DispenserBlock extends BaseEntityBlock {
         if (blockEntity == null) {
             LOGGER.warn("Ignoring dispensing attempt for Dispenser without matching block entity at {}", pos);
         } else {
-            BlockSource source = new BlockSource(level, pos, state, blockEntity);
+            DispenseSource source = new BlockSource(level, pos, state, blockEntity);
             int slot = blockEntity.getRandomSlot(level.getRandom());
             if (slot < 0) {
                 level.levelEvent(1001, pos, 0);
@@ -104,6 +104,10 @@ public class DispenserBlock extends BaseEntityBlock {
     }
 
     protected DispenseItemBehavior getDispenseMethod(final Level level, final ItemStack itemStack) {
+        return getDispenseItemBehavior(level, itemStack);
+    }
+
+    public static DispenseItemBehavior getDispenseItemBehavior(final Level level, final ItemStack itemStack) {
         if (!itemStack.isItemEnabled(level.enabledFeatures())) {
             return DEFAULT_BEHAVIOR;
         }
@@ -154,12 +158,12 @@ public class DispenserBlock extends BaseEntityBlock {
         Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
-    public static Position getDispensePosition(final BlockSource source) {
+    public static Position getDispensePosition(final DispenseSource source) {
         return getDispensePosition(source, 0.7, Vec3.ZERO);
     }
 
-    public static Position getDispensePosition(final BlockSource source, final double scale, final Vec3 offset) {
-        Direction direction = source.state().getValue(FACING);
+    public static Position getDispensePosition(final DispenseSource source, final double scale, final Vec3 offset) {
+        Direction direction = source.direction();
         return source.center()
             .add(scale * direction.getStepX() + offset.x(), scale * direction.getStepY() + offset.y(), scale * direction.getStepZ() + offset.z());
     }

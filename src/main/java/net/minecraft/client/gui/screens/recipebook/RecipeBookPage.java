@@ -145,7 +145,9 @@ public class RecipeBookPage {
         if (this.minecraft.screen != null && this.hoveredButton != null && !this.overlay.isVisible()) {
             ItemStack displayStack = this.hoveredButton.getDisplayStack();
             Identifier tooltipStyle = displayStack.get(DataComponents.TOOLTIP_STYLE);
-            graphics.setComponentTooltipForNextFrame(this.minecraft.font, this.hoveredButton.getTooltipText(displayStack), mouseX, mouseY, tooltipStyle);
+            graphics.setTooltipForNextFrame(
+                this.minecraft.font, this.hoveredButton.getTooltipText(displayStack), this.hoveredButton.getTooltipImage(), mouseX, mouseY, tooltipStyle
+            );
         }
     }
 
@@ -188,27 +190,11 @@ public class RecipeBookPage {
                 return true;
             }
 
-            ContextMap context = SlotDisplayContext.fromLevel(this.minecraft.level);
-
             for (RecipeButton button : this.buttons) {
-                if (button.mouseClicked(event, doubleClick)) {
-                    if (event.button() == 0) {
-                        this.lastClickedRecipe = button.getCurrentRecipe();
-                        this.lastClickedRecipeCollection = button.getCollection();
-                    } else if (event.button() == 1 && !this.overlay.isVisible() && !button.isOnlyOption()) {
-                        this.overlay
-                            .init(
-                                button.getCollection(),
-                                context,
-                                this.isFiltering,
-                                button.getX(),
-                                button.getY(),
-                                xo + imageWidth / 2,
-                                yo + 13 + imageHeight / 2,
-                                button.getWidth()
-                            );
-                    }
-
+                if (button.mouseClicked(event, doubleClick) && event.button() == 0) {
+                    this.lastClickedRecipe = button.getCurrentRecipe();
+                    this.lastClickedRecipeCollection = button.getCollection();
+                    this.minecraft.setScreen(null);
                     return true;
                 }
             }

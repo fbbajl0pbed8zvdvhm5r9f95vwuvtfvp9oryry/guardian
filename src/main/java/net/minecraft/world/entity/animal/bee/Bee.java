@@ -129,7 +129,7 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     private static final int DEFAULT_CANNOT_ENTER_HIVE_TICKS = 0;
     private static final int DEFAULT_CROPS_GROWN_SINCE_POLLINATION = 0;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
-    private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
+    private @Nullable EntityReference<Entity> persistentAngerTarget;
     private float rollAmount;
     private float rollAmountO;
     private int timeSinceSting;
@@ -407,12 +407,12 @@ public class Bee extends Animal implements FlyingAnimal, NeutralMob {
     }
 
     @Override
-    public @Nullable EntityReference<LivingEntity> getPersistentAngerTarget() {
+    public @Nullable EntityReference<Entity> getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }
 
     @Override
-    public void setPersistentAngerTarget(final @Nullable EntityReference<LivingEntity> persistentAngerTarget) {
+    public void setPersistentAngerTarget(final @Nullable EntityReference<Entity> persistentAngerTarget) {
         this.persistentAngerTarget = persistentAngerTarget;
     }
 

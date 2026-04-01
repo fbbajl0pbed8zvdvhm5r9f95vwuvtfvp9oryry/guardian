@@ -107,7 +107,6 @@ public class HopperBlock extends BaseEntityBlock {
         final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
     ) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof HopperBlockEntity hopper) {
-            player.openMenu(hopper);
             player.awardStat(Stats.INSPECT_HOPPER);
         }
 

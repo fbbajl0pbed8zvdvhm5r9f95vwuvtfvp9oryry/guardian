@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -28,8 +29,8 @@ public class SetEntityLookTargetSometimes {
                 .apply(
                     i,
                     (lookTarget, nearestEntities) -> (level, body, timestamp) -> {
-                        Optional<LivingEntity> target = i.<NearestVisibleLivingEntities>get(nearestEntities)
-                            .findClosest(predicate.and(mob -> mob.distanceToSqr(body) <= maxDistSqr));
+                        Optional<Entity> target = i.<NearestVisibleLivingEntities>get(nearestEntities)
+                            .findClosestMatchingLivingEntityPredicate(predicate.and(mob -> mob.distanceToSqr(body) <= maxDistSqr));
                         if (target.isEmpty()) {
                             return false;
                         }

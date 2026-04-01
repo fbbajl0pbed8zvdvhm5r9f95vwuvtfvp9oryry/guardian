@@ -8,8 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -49,7 +49,7 @@ public abstract class ProjectileWeaponItem extends Item {
         final float power,
         final float uncertainty,
         final boolean isCrit,
-        final @Nullable LivingEntity targetOverride
+        final @Nullable Entity targetOverride
     ) {
         float maxAngle = EnchantmentHelper.processProjectileSpread(level, weapon, shooter, 0.0F);
         float angleStep = projectiles.size() == 1 ? 0.0F : 2.0F * maxAngle / (projectiles.size() - 1);
@@ -87,7 +87,7 @@ public abstract class ProjectileWeaponItem extends Item {
         final float power,
         final float uncertainty,
         final float angle,
-        final @Nullable LivingEntity targetOverrride
+        final @Nullable Entity targetOverrride
     );
 
     protected Projectile createProjectile(
@@ -122,25 +122,9 @@ public abstract class ProjectileWeaponItem extends Item {
     }
 
     protected static ItemStack useAmmo(final ItemStack weapon, final ItemStack projectile, final LivingEntity holder, final boolean forceInfinite) {
-        int ammoToUse = !forceInfinite && !holder.hasInfiniteMaterials() && holder.level() instanceof ServerLevel serverLevel
-            ? EnchantmentHelper.processAmmoUse(serverLevel, weapon, projectile, 1)
-            : 0;
-        if (ammoToUse > projectile.getCount()) {
-            return ItemStack.EMPTY;
-        }
-
-        if (ammoToUse == 0) {
-            ItemStack copy = projectile.copyWithCount(1);
-            copy.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
-            return copy;
-        }
-
-        ItemStack used = projectile.split(ammoToUse);
-        if (projectile.isEmpty() && holder instanceof Player player) {
-            player.getInventory().removeItem(projectile);
-        }
-
-        return used;
+        ItemStack copy = projectile.copyWithCount(1);
+        copy.set(DataComponents.INTANGIBLE_PROJECTILE, Unit.INSTANCE);
+        return copy;
     }
 }
 

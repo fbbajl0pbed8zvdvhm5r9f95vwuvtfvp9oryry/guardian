@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -121,7 +121,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
         return Vec3.atBottomCenterOf(targetPos).add(xOffset, 0.0, zOffset);
     }
 
-    private Optional<BlockPos> calculateRammingStartPosition(final PathfinderMob body, final LivingEntity ramableTarget) {
+    private Optional<BlockPos> calculateRammingStartPosition(final PathfinderMob body, final Entity ramableTarget) {
         BlockPos targetPos = ramableTarget.blockPosition();
         if (!this.isWalkableBlock(body, targetPos)) {
             return Optional.empty();
@@ -156,7 +156,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
         return body.getNavigation().isStableDestination(targetPos) && body.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(body, targetPos)) == 0.0F;
     }
 
-    private void chooseRamPosition(final PathfinderMob body, final LivingEntity ramableTarget) {
+    private void chooseRamPosition(final PathfinderMob body, final Entity ramableTarget) {
         this.reachedRamPositionTimestamp = Optional.empty();
         this.ramCandidate = this.calculateRammingStartPosition(body, ramableTarget)
             .map(pos -> new PrepareRamNearestTarget.RamCandidate(pos, ramableTarget.blockPosition(), ramableTarget));
@@ -165,9 +165,9 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
     public static class RamCandidate {
         private final BlockPos startPosition;
         private final BlockPos targetPosition;
-        private final LivingEntity target;
+        private final Entity target;
 
-        public RamCandidate(final BlockPos startPosition, final BlockPos targetPosition, final LivingEntity target) {
+        public RamCandidate(final BlockPos startPosition, final BlockPos targetPosition, final Entity target) {
             this.startPosition = startPosition;
             this.targetPosition = targetPosition;
             this.target = target;
@@ -181,7 +181,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
             return this.targetPosition;
         }
 
-        public LivingEntity getTarget() {
+        public Entity getTarget() {
             return this.target;
         }
     }

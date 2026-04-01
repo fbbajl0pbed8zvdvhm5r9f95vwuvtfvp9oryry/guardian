@@ -4,21 +4,25 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.navigation.ScreenPosition;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
@@ -26,11 +30,16 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     private float yMouse;
     private boolean buttonClicked;
     private final EffectsInInventory effects;
+    private @Nullable SpriteIconButton advancements;
 
     public InventoryScreen(final Player player) {
         super(player.inventoryMenu, new CraftingRecipeBookComponent(player.inventoryMenu), player.getInventory(), Component.translatable("container.crafting"));
         this.titleLabelX = 97;
         this.effects = new EffectsInInventory(this);
+    }
+
+    private void openAdvancementsScreen(final Button button) {
+        this.minecraft.setScreen(new AdvancementsScreen(this.minecraft.player.connection.getAdvancements(), this));
     }
 
     @Override
@@ -57,12 +66,18 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
                 );
         } else {
             super.init();
+            this.advancements = this.addRenderableWidget(
+                SpriteIconButton.builder(Component.translatable("gui.advancements"), this::openAdvancementsScreen, true)
+                    .sprite(Identifier.withDefaultNamespace("icon/info"), 24, 24)
+                    .size(24, 24)
+                    .build()
+            );
         }
     }
 
     @Override
     protected ScreenPosition getRecipeBookButtonPosition() {
-        return new ScreenPosition(this.leftPos + 104, this.height / 2 - 22);
+        return new ScreenPosition(this.leftPos + 77, this.topPos + 7);
     }
 
     @Override
@@ -81,6 +96,10 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         super.extractRenderState(graphics, mouseX, mouseY, a);
         this.xMouse = mouseX;
         this.yMouse = mouseY;
+        if (this.advancements != null) {
+            this.advancements.setPosition(this.leftPos, this.topPos - 68);
+            this.advancements.extractRenderState(graphics, mouseX, mouseY, a);
+        }
     }
 
     @Override
@@ -91,15 +110,6 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     @Override
     protected boolean isBiggerResultSlot() {
         return false;
-    }
-
-    @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        int xo = this.leftPos;
-        int yo = this.topPos;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        extractEntityInInventoryFollowsMouse(graphics, xo + 26, yo + 8, xo + 75, yo + 78, 30, 0.0625F, this.xMouse, this.yMouse, this.minecraft.player);
     }
 
     public static void extractEntityInInventoryFollowsMouse(

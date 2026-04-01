@@ -84,51 +84,6 @@ public class KilledTrigger extends SimpleCriterionTrigger<KilledTrigger.TriggerI
                 .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
         }
 
-        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(final Optional<EntityPredicate> entity) {
-            return CriteriaTriggers.ENTITY_KILLED_PLAYER
-                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entity), Optional.empty()));
-        }
-
-        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(final EntityPredicate.Builder entity) {
-            return CriteriaTriggers.ENTITY_KILLED_PLAYER
-                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entity)), Optional.empty()));
-        }
-
-        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer() {
-            return CriteriaTriggers.ENTITY_KILLED_PLAYER
-                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.empty(), Optional.empty()));
-        }
-
-        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
-            final Optional<EntityPredicate> entity, final Optional<DamageSourcePredicate> killingBlow
-        ) {
-            return CriteriaTriggers.ENTITY_KILLED_PLAYER
-                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entity), killingBlow));
-        }
-
-        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
-            final EntityPredicate.Builder entity, final Optional<DamageSourcePredicate> killingBlow
-        ) {
-            return CriteriaTriggers.ENTITY_KILLED_PLAYER
-                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entity)), killingBlow));
-        }
-
-        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
-            final Optional<EntityPredicate> entity, final DamageSourcePredicate.Builder killingBlow
-        ) {
-            return CriteriaTriggers.ENTITY_KILLED_PLAYER
-                .createCriterion(new KilledTrigger.TriggerInstance(Optional.empty(), EntityPredicate.wrap(entity), Optional.of(killingBlow.build())));
-        }
-
-        public static Criterion<KilledTrigger.TriggerInstance> entityKilledPlayer(
-            final EntityPredicate.Builder entity, final DamageSourcePredicate.Builder killingBlow
-        ) {
-            return CriteriaTriggers.ENTITY_KILLED_PLAYER
-                .createCriterion(
-                    new KilledTrigger.TriggerInstance(Optional.empty(), Optional.of(EntityPredicate.wrap(entity)), Optional.of(killingBlow.build()))
-                );
-        }
-
         public boolean matches(final ServerPlayer player, final LootContext entity, final DamageSource killingBlow) {
             return this.killingBlow.isPresent() && !this.killingBlow.get().matches(player, killingBlow)
                 ? false

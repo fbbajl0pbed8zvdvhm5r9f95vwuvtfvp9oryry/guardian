@@ -98,7 +98,6 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
 
     @Override
     public void openCustomInventoryScreen(final Player player) {
-        player.openMenu(this);
         if (player.level() instanceof ServerLevel level) {
             this.gameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinAi.angerNearbyPiglins(level, player, true);

@@ -13,7 +13,6 @@ public class IsInWaterSensor extends Sensor<LivingEntity> {
         return ImmutableSet.of(MemoryModuleType.IS_IN_WATER);
     }
 
-    @Override
     protected void doTick(final ServerLevel level, final LivingEntity body) {
         if (body.isInWater()) {
             body.getBrain().setMemory(MemoryModuleType.IS_IN_WATER, Unit.INSTANCE);

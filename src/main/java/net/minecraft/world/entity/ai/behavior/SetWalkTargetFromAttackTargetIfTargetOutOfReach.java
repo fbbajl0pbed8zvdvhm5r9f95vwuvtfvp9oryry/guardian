@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.Optional;
 import java.util.function.Function;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -25,7 +26,7 @@ public class SetWalkTargetFromAttackTargetIfTargetOutOfReach {
                     i.registered(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 )
                 .apply(i, (walkTarget, lookTarget, attackTarget, nearestEntities) -> (level, body, timestamp) -> {
-                    LivingEntity toAttack = i.get(attackTarget);
+                    Entity toAttack = i.get(attackTarget);
                     Optional<NearestVisibleLivingEntities> entities = i.tryGet(nearestEntities);
                     if (entities.isPresent() && entities.get().contains(toAttack) && BehaviorUtils.isWithinAttackRange(body, toAttack, 1)) {
                         walkTarget.erase();

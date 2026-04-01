@@ -23,7 +23,6 @@ public class PiglinBruteSpecificSensor extends Sensor<LivingEntity> {
         );
     }
 
-    @Override
     protected void doTick(final ServerLevel level, final LivingEntity body) {
         Brain<?> brain = body.getBrain();
         NearestVisibleLivingEntities visibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)

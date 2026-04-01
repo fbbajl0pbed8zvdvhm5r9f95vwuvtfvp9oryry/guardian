@@ -48,7 +48,6 @@ public class BeaconBlock extends BaseEntityBlock implements BeaconBeamBlock {
         final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
     ) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BeaconBlockEntity beacon) {
-            player.openMenu(beacon);
             player.awardStat(Stats.INTERACT_WITH_BEACON);
         }
 

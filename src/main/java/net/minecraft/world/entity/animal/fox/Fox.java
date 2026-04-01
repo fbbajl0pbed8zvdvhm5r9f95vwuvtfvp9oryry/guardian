@@ -79,7 +79,7 @@ import net.minecraft.world.entity.animal.polarbear.PolarBear;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.animal.turtle.Turtle;
 import net.minecraft.world.entity.animal.wolf.Wolf;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -120,7 +120,7 @@ public class Fox extends Animal {
     private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_TRUSTED_ID_1 = SynchedEntityData.defineId(
         Fox.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE
     );
-    private static final Predicate<ItemEntity> ALLOWED_ITEMS = e -> !e.hasPickUpDelay() && e.isAlive();
+    private static final Predicate<LivingBlock> ALLOWED_ITEMS = e -> e.isAlive();
     private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR = entity -> !(entity instanceof LivingEntity livingEntity)
         ? false
         : livingEntity.getLastHurtMob() != null && livingEntity.getLastHurtMobTimestamp() < livingEntity.tickCount + 600;
@@ -178,7 +178,14 @@ public class Fox extends Animal {
         this.goalSelector
             .addGoal(
                 4,
-                new AvoidEntityGoal<>(this, Player.class, 16.0F, 1.6, 1.4, entity -> AVOID_PLAYERS.test(entity) && !this.trusts(entity) && !this.isDefending())
+                new AvoidEntityGoal<>(
+                    this,
+                    Player.class,
+                    16.0F,
+                    1.6,
+                    1.4,
+                    entity -> AVOID_PLAYERS.test(entity) && entity instanceof LivingEntity livingEntity && !this.trusts(livingEntity) && !this.isDefending()
+                )
             );
         this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, Wolf.class, 8.0F, 1.6, 1.4, entity -> !((Wolf)entity).isTame() && !this.isDefending()));
         this.goalSelector.addGoal(4, new AvoidEntityGoal<>(this, PolarBear.class, 8.0F, 1.6, 1.4, entity -> !this.isDefending()));
@@ -199,7 +206,10 @@ public class Fox extends Animal {
             .addGoal(
                 3,
                 new Fox.DefendTrustedTargetGoal(
-                    LivingEntity.class, false, false, (target, level) -> TRUSTED_TARGET_SELECTOR.test(target) && !this.trusts(target)
+                    LivingEntity.class,
+                    false,
+                    false,
+                    (target, level) -> TRUSTED_TARGET_SELECTOR.test(target) && target instanceof LivingEntity livingEntity && !this.trusts(livingEntity)
                 )
             );
     }
@@ -223,7 +233,7 @@ public class Fox extends Animal {
                 }
             }
 
-            LivingEntity target = this.getTarget();
+            Entity target = this.getTarget();
             if (target == null || !target.isAlive()) {
                 this.setIsCrouching(false);
                 this.setIsInterested(false);
@@ -513,24 +523,20 @@ public class Fox extends Animal {
 
     private void spitOutItem(final ItemStack itemStack) {
         if (!itemStack.isEmpty() && !this.level().isClientSide()) {
-            ItemEntity thrownItem = new ItemEntity(
-                this.level(), this.getX() + this.getLookAngle().x, this.getY() + 1.0, this.getZ() + this.getLookAngle().z, itemStack
+            LivingBlock.createAt(
+                this.level(), BlockPos.containing(this.getX() + this.getLookAngle().x, this.getY() + 1.0, this.getZ() + this.getLookAngle().z), itemStack
             );
-            thrownItem.setPickUpDelay(40);
-            thrownItem.setThrower(this);
             this.playSound(SoundEvents.FOX_SPIT, 1.0F, 1.0F);
-            this.level().addFreshEntity(thrownItem);
         }
     }
 
     private void dropItemStack(final ItemStack itemStack) {
-        ItemEntity itemEntity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), itemStack);
-        this.level().addFreshEntity(itemEntity);
+        LivingBlock.createStack(this.level(), this.blockPosition(), this, itemStack);
     }
 
     @Override
-    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
-        ItemStack itemStack = entity.getItem();
+    protected void pickUpItem(final ServerLevel level, final LivingBlock entity) {
+        ItemStack itemStack = entity.getItemStack();
         if (this.canHoldItem(itemStack)) {
             int count = itemStack.getCount();
             if (count > 1) {
@@ -633,7 +639,7 @@ public class Fox extends Animal {
     }
 
     @Override
-    public void setTarget(final @Nullable LivingEntity target) {
+    public void setTarget(final @Nullable Entity target) {
         if (this.isDefending() && target == null) {
             this.setDefending(false);
         }
@@ -710,7 +716,7 @@ public class Fox extends Animal {
         super.dropAllDeathLoot(level, source);
     }
 
-    public static boolean isPathClear(final Fox fox, final LivingEntity target) {
+    public static boolean isPathClear(final Fox fox, final Entity target) {
         double zdiff = target.getZ() - fox.getZ();
         double xdiff = target.getX() - fox.getX();
         double slope = zdiff / xdiff;
@@ -817,7 +823,7 @@ public class Fox extends Animal {
 
     public class FoxAlertableEntitiesSelector implements TargetingConditions.Selector {
         @Override
-        public boolean test(final LivingEntity target, final ServerLevel level) {
+        public boolean test(final Entity target, final ServerLevel level) {
             if (target instanceof Fox) {
                 return false;
             } else if (target instanceof Chicken || target instanceof Rabbit || target instanceof Monster) {
@@ -827,7 +833,9 @@ public class Fox extends Animal {
             } else if (target instanceof Player player && (player.isSpectator() || player.isCreative())) {
                 return false;
             } else {
-                return Fox.this.trusts(target) ? false : !target.isSleeping() && !target.isDiscrete();
+                return target instanceof LivingEntity targetableEntity && Fox.this.trusts(targetableEntity)
+                    ? false
+                    : target instanceof LivingEntity targetableEntity && !targetableEntity.isSleeping() && !targetableEntity.isDiscrete();
             }
         }
     }
@@ -1079,7 +1087,7 @@ public class Fox extends Animal {
         }
 
         @Override
-        protected void checkAndPerformAttack(final LivingEntity target) {
+        protected void checkAndPerformAttack(final Entity target) {
             if (this.canPerformAttack(target)) {
                 this.resetAttackCooldown();
                 this.mob.doHurtTarget(getServerLevel(this.mob), target);
@@ -1130,7 +1138,7 @@ public class Fox extends Animal {
                 return false;
             }
 
-            LivingEntity target = Fox.this.getTarget();
+            Entity target = Fox.this.getTarget();
             if (target != null && target.isAlive()) {
                 if (target.getMotionDirection() != target.getDirection()) {
                     return false;
@@ -1151,7 +1159,7 @@ public class Fox extends Animal {
 
         @Override
         public boolean canContinueToUse() {
-            LivingEntity target = Fox.this.getTarget();
+            Entity target = Fox.this.getTarget();
             if (target != null && target.isAlive()) {
                 double yd = Fox.this.getDeltaMovement().y;
                 return (!(yd * yd < 0.05F) || !(Math.abs(Fox.this.getXRot()) < 15.0F) || !Fox.this.onGround()) && !Fox.this.isFaceplanted();
@@ -1170,7 +1178,7 @@ public class Fox extends Animal {
             Fox.this.setJumping(true);
             Fox.this.setIsPouncing(true);
             Fox.this.setIsInterested(false);
-            LivingEntity target = Fox.this.getTarget();
+            Entity target = Fox.this.getTarget();
             if (target != null) {
                 Fox.this.getLookControl().setLookAt(target, 60.0F, 30.0F);
                 Vec3 uv = new Vec3(target.getX() - Fox.this.getX(), target.getY() - Fox.this.getY(), target.getZ() - Fox.this.getZ()).normalize();
@@ -1191,7 +1199,7 @@ public class Fox extends Animal {
 
         @Override
         public void tick() {
-            LivingEntity target = Fox.this.getTarget();
+            Entity target = Fox.this.getTarget();
             if (target != null) {
                 Fox.this.getLookControl().setLookAt(target, 60.0F, 30.0F);
             }
@@ -1248,13 +1256,15 @@ public class Fox extends Animal {
                 return false;
             }
 
-            List<ItemEntity> items = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            List<LivingBlock> items = Fox.this.level()
+                .getEntitiesOfClass(LivingBlock.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
             return !items.isEmpty() && Fox.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
         }
 
         @Override
         public void tick() {
-            List<ItemEntity> items = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            List<LivingBlock> items = Fox.this.level()
+                .getEntitiesOfClass(LivingBlock.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
             ItemStack itemStack = Fox.this.getItemBySlot(EquipmentSlot.MAINHAND);
             if (itemStack.isEmpty() && !items.isEmpty()) {
                 Fox.this.getNavigation().moveTo(items.get(0), 1.2F);
@@ -1263,7 +1273,8 @@ public class Fox extends Animal {
 
         @Override
         public void start() {
-            List<ItemEntity> items = Fox.this.level().getEntitiesOfClass(ItemEntity.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
+            List<LivingBlock> items = Fox.this.level()
+                .getEntitiesOfClass(LivingBlock.class, Fox.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Fox.ALLOWED_ITEMS);
             if (!items.isEmpty()) {
                 Fox.this.getNavigation().moveTo(items.get(0), 1.2F);
             }
@@ -1447,7 +1458,7 @@ public class Fox extends Animal {
                 return false;
             }
 
-            LivingEntity target = Fox.this.getTarget();
+            Entity target = Fox.this.getTarget();
             return target != null
                 && target.isAlive()
                 && Fox.STALKABLE_PREY.test(target)
@@ -1465,7 +1476,7 @@ public class Fox extends Animal {
 
         @Override
         public void stop() {
-            LivingEntity target = Fox.this.getTarget();
+            Entity target = Fox.this.getTarget();
             if (target != null && Fox.isPathClear(Fox.this, target)) {
                 Fox.this.setIsInterested(true);
                 Fox.this.setIsCrouching(true);
@@ -1479,7 +1490,7 @@ public class Fox extends Animal {
 
         @Override
         public void tick() {
-            LivingEntity target = Fox.this.getTarget();
+            Entity target = Fox.this.getTarget();
             if (target != null) {
                 Fox.this.getLookControl().setLookAt(target, Fox.this.getMaxHeadYRot(), Fox.this.getMaxHeadXRot());
                 if (Fox.this.distanceToSqr(target) <= 36.0) {

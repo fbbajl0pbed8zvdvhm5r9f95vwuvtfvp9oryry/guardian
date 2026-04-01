@@ -15,7 +15,6 @@ public class HurtBySensor extends Sensor<LivingEntity> {
         return ImmutableSet.of(MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY);
     }
 
-    @Override
     protected void doTick(final ServerLevel level, final LivingEntity body) {
         Brain<?> brain = body.getBrain();
         DamageSource damageSource = body.getLastDamageSource();

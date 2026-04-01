@@ -20,7 +20,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -92,8 +92,10 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
             return player;
         } else if (sourceEntity instanceof Projectile projectile && projectile.getOwner() instanceof ServerPlayer player) {
             return player;
+        } else if (sourceEntity instanceof LivingBlock item && item.getOwner() instanceof ServerPlayer player) {
+            return player;
         } else {
-            return sourceEntity instanceof ItemEntity item && item.getOwner() instanceof ServerPlayer player ? player : null;
+            return sourceEntity instanceof LivingBlock item && item.getCommander() instanceof ServerPlayer player ? player : null;
         }
     }
 

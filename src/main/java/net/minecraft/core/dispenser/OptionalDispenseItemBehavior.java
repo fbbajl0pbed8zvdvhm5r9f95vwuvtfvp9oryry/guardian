@@ -12,7 +12,7 @@ public abstract class OptionalDispenseItemBehavior extends DefaultDispenseItemBe
     }
 
     @Override
-    protected void playSound(final BlockSource source) {
+    protected void playSound(final DispenseSource source) {
         source.level().levelEvent(this.isSuccess() ? 1000 : 1001, source.pos(), 0);
     }
 }

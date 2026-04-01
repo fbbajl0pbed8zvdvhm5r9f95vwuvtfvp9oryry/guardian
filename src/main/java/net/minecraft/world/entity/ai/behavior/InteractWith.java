@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -30,7 +31,7 @@ public class InteractWith {
         final int stopDistance
     ) {
         int interactionRangeSqr = interactionRange * interactionRange;
-        Predicate<LivingEntity> isTargetValid = mob -> mob.is(type) && targetFilter.test((T)mob);
+        Predicate<Entity> isTargetValid = mob -> mob.is(type) && targetFilter.test((T)mob);
         return BehaviorBuilder.create(
             i -> i.group(
                     i.registered(interactionTarget),
@@ -38,20 +39,25 @@ public class InteractWith {
                     i.absent(MemoryModuleType.WALK_TARGET),
                     i.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 )
-                .apply(i, (target, lookTarget, walkTarget, nearestEntities) -> (level, body, timestamp) -> {
-                    NearestVisibleLivingEntities entities = i.get(nearestEntities);
-                    if (selfFilter.test(body) && entities.contains(isTargetValid)) {
-                        Optional<LivingEntity> closest = entities.findClosest(mob -> mob.distanceToSqr(body) <= interactionRangeSqr && isTargetValid.test(mob));
-                        closest.ifPresent(mob -> {
-                            target.set(mob);
-                            lookTarget.set(new EntityTracker(mob, true));
-                            walkTarget.set(new WalkTarget(new EntityTracker(mob, false), speedModifier, stopDistance));
-                        });
-                        return true;
-                    } else {
-                        return false;
+                .apply(
+                    i,
+                    (target, lookTarget, walkTarget, nearestEntities) -> (level, body, timestamp) -> {
+                        NearestVisibleLivingEntities entities = i.get(nearestEntities);
+                        if (selfFilter.test(body) && entities.contains(isTargetValid)) {
+                            Optional<Entity> closest = entities.findClosestMatchingLivingEntityPredicate(
+                                mob -> mob.distanceToSqr(body) <= interactionRangeSqr && isTargetValid.test(mob)
+                            );
+                            closest.ifPresent(mob -> {
+                                target.set(mob);
+                                lookTarget.set(new EntityTracker(mob, true));
+                                walkTarget.set(new WalkTarget(new EntityTracker(mob, false), speedModifier, stopDistance));
+                            });
+                            return true;
+                        } else {
+                            return false;
+                        }
                     }
-                })
+                )
         );
     }
 }

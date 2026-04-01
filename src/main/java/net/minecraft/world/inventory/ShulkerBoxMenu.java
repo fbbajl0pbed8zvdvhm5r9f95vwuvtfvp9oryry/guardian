@@ -27,8 +27,6 @@ public class ShulkerBoxMenu extends AbstractContainerMenu {
                 this.addSlot(new ShulkerBoxSlot(container, x + y * 9, 8 + x * 18, 18 + y * 18));
             }
         }
-
-        this.addStandardInventorySlots(inventory, 8, 84);
     }
 
     @Override

@@ -74,7 +74,9 @@ public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketLis
         DROP_ITEM,
         RELEASE_USE_ITEM,
         SWAP_ITEM_WITH_OFFHAND,
-        STAB;
+        STAB,
+        COMMAND_POS,
+        COMMAND;
     }
 }
 

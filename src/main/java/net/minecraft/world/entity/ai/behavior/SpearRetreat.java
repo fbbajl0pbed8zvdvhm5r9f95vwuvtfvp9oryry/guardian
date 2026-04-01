@@ -3,7 +3,7 @@ package net.minecraft.world.entity.ai.behavior;
 import java.util.Map;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -23,7 +23,7 @@ public class SpearRetreat extends Behavior<PathfinderMob> {
         this.speedModifierWhenRepositioning = speedModifierWhenRepositioning;
     }
 
-    private @Nullable LivingEntity getTarget(final PathfinderMob mob) {
+    private @Nullable Entity getTarget(final PathfinderMob mob) {
         return mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
     }
 
@@ -37,7 +37,7 @@ public class SpearRetreat extends Behavior<PathfinderMob> {
                 return false;
             }
 
-            LivingEntity target = this.getTarget(body);
+            Entity target = this.getTarget(body);
             double targetDistSqr = body.distanceToSqr(target.getX(), target.getY(), target.getZ());
             int mountDistance = body.isPassenger() ? 2 : 0;
             double distance = Math.sqrt(targetDistSqr);
@@ -69,7 +69,7 @@ public class SpearRetreat extends Behavior<PathfinderMob> {
     }
 
     protected void tick(final ServerLevel level, final PathfinderMob mob, final long timestamp) {
-        LivingEntity target = this.getTarget(mob);
+        Entity target = this.getTarget(mob);
         float speedModifier = mob.getRootVehicle() instanceof Mob vehicleMob ? vehicleMob.chargeSpeedModifier() : 1.0F;
         mob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
         mob.getBrain().setMemory(MemoryModuleType.SPEAR_FLEEING_TIME, mob.getBrain().getMemory(MemoryModuleType.SPEAR_FLEEING_TIME).orElse(0) + 1);

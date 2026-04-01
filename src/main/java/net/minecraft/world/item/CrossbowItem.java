@@ -19,7 +19,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -111,14 +113,15 @@ public class CrossbowItem extends ProjectileWeaponItem {
         final float power,
         final float uncertainty,
         final float angle,
-        final @Nullable LivingEntity targetOverride
+        final @Nullable Entity targetOverride
     ) {
         Vector3f shotVector;
         if (targetOverride != null) {
             double xd = targetOverride.getX() - livingEntity.getX();
             double zd = targetOverride.getZ() - livingEntity.getZ();
             double distanceToTarget = Math.sqrt(xd * xd + zd * zd);
-            double yd = targetOverride.getY(0.3333333333333333) - projectileEntity.getY() + distanceToTarget * 0.2F;
+            float gravityCompensationFactor = targetOverride instanceof LivingBlock ? 0.1F : 0.2F;
+            double yd = targetOverride.getY(0.3333333333333333) - projectileEntity.getY() + distanceToTarget * gravityCompensationFactor;
             shotVector = getProjectileShotVector(livingEntity, new Vec3(xd, yd, zd), angle);
         } else {
             Vec3 upVector = livingEntity.getUpVector(1.0F);
@@ -182,7 +185,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
         final ItemStack weapon,
         final float power,
         final float uncertainty,
-        final @Nullable LivingEntity targetOverride
+        final @Nullable Entity targetOverride
     ) {
         if (level instanceof ServerLevel serverLevel) {
             ChargedProjectiles charged = weapon.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);

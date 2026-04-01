@@ -2,8 +2,8 @@ package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
@@ -37,7 +37,7 @@ public class MeleeAttackGoal extends Goal {
         }
 
         this.lastCanUseCheck = time;
-        LivingEntity target = this.mob.getTarget();
+        Entity target = this.mob.getTarget();
         if (target == null) {
             return false;
         }
@@ -52,7 +52,7 @@ public class MeleeAttackGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        LivingEntity target = this.mob.getTarget();
+        Entity target = this.mob.getTarget();
         if (target == null) {
             return false;
         } else if (!target.isAlive()) {
@@ -74,7 +74,7 @@ public class MeleeAttackGoal extends Goal {
 
     @Override
     public void stop() {
-        LivingEntity target = this.mob.getTarget();
+        Entity target = this.mob.getTarget();
         if (!EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(target)) {
             this.mob.setTarget(null);
         }
@@ -90,7 +90,7 @@ public class MeleeAttackGoal extends Goal {
 
     @Override
     public void tick() {
-        LivingEntity target = this.mob.getTarget();
+        Entity target = this.mob.getTarget();
         if (target != null) {
             this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
             this.ticksUntilNextPathRecalculation = Math.max(this.ticksUntilNextPathRecalculation - 1, 0);
@@ -124,7 +124,7 @@ public class MeleeAttackGoal extends Goal {
         }
     }
 
-    protected void checkAndPerformAttack(final LivingEntity target) {
+    protected void checkAndPerformAttack(final Entity target) {
         if (this.canPerformAttack(target)) {
             this.resetAttackCooldown();
             this.mob.swing(InteractionHand.MAIN_HAND);
@@ -140,7 +140,7 @@ public class MeleeAttackGoal extends Goal {
         return this.ticksUntilNextAttack <= 0;
     }
 
-    protected boolean canPerformAttack(final LivingEntity target) {
+    protected boolean canPerformAttack(final Entity target) {
         return this.isTimeToAttack() && this.mob.isWithinMeleeAttackRange(target) && this.mob.getSensing().hasLineOfSight(target);
     }
 

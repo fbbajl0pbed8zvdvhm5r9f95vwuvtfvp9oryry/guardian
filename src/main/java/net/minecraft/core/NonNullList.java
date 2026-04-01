@@ -31,7 +31,7 @@ public class NonNullList<E> extends AbstractList<E> {
         return new NonNullList<>(Arrays.asList(values), defaultValue);
     }
 
-    protected NonNullList(final List<E> list, final @Nullable E defaultValue) {
+    public NonNullList(final List<E> list, final @Nullable E defaultValue) {
         this.list = list;
         this.defaultValue = defaultValue;
     }

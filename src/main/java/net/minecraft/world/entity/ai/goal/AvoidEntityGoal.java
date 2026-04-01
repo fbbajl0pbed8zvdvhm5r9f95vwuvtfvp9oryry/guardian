@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
 import java.util.function.Predicate;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -34,11 +35,11 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     public AvoidEntityGoal(
         final PathfinderMob mob,
         final Class<T> avoidClass,
-        final Predicate<LivingEntity> avoidPredicate,
+        final Predicate<Entity> avoidPredicate,
         final float maxDist,
         final double walkSpeedModifier,
         final double sprintSpeedModifier,
-        final Predicate<? super LivingEntity> predicateOnAvoidEntity
+        final Predicate<? super Entity> predicateOnAvoidEntity
     ) {
         this.mob = mob;
         this.avoidClass = avoidClass;
@@ -60,7 +61,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
         final float maxDist,
         final double walkSpeedModifier,
         final double sprintSpeedModifier,
-        final Predicate<? super LivingEntity> predicateOnAvoidEntity
+        final Predicate<? super Entity> predicateOnAvoidEntity
     ) {
         this(mob, avoidClass, t -> true, maxDist, walkSpeedModifier, sprintSpeedModifier, predicateOnAvoidEntity);
     }

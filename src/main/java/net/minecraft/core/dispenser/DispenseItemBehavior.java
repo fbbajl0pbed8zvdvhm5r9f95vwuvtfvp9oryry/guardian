@@ -60,7 +60,7 @@ public interface DispenseItemBehavior {
     Logger LOGGER = LogUtils.getLogger();
     DispenseItemBehavior NOOP = (source, dispensed) -> dispensed;
 
-    ItemStack dispense(BlockSource source, ItemStack dispensed);
+    ItemStack dispense(DispenseSource source, ItemStack dispensed);
 
     static void bootStrap() {
         DispenserBlock.registerProjectileBehavior(Items.ARROW);
@@ -80,8 +80,8 @@ public interface DispenseItemBehavior {
             Items.ARMOR_STAND,
             new DefaultDispenseItemBehavior() {
                 @Override
-                public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
+                    Direction direction = source.direction();
                     BlockPos pos = source.pos().relative(direction);
                     ServerLevel serverLevel = source.level();
                     Consumer<ArmorStand> postSpawnConfig = EntityType.appendDefaultStackConfig(
@@ -100,8 +100,8 @@ public interface DispenseItemBehavior {
             Items.CHEST,
             new OptionalDispenseItemBehavior() {
                 @Override
-                public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-                    BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
+                    BlockPos pos = source.pos().relative(source.direction());
 
                     for (AbstractChestedHorse abstractChestedHorse : source.level()
                         .getEntitiesOfClass(AbstractChestedHorse.class, new AABB(pos), entity -> entity.isAlive() && !entity.hasChest())) {
@@ -143,9 +143,9 @@ public interface DispenseItemBehavior {
             private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
             @Override
-            public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+            public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                 DispensibleContainerItem bucket = (DispensibleContainerItem)dispensed.getItem();
-                BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                BlockPos target = source.pos().relative(source.direction());
                 Level level = source.level();
                 if (bucket.emptyContents(null, level, target, null)) {
                     bucket.checkExtraContent(null, level, dispensed, target);
@@ -166,9 +166,9 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.TADPOLE_BUCKET, filledBucketBehavior);
         DispenserBlock.registerBehavior(Items.BUCKET, new DefaultDispenseItemBehavior() {
             @Override
-            public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+            public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                 LevelAccessor level = source.level();
-                BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                BlockPos target = source.pos().relative(source.direction());
                 BlockState blockState = level.getBlockState(target);
                 if (blockState.getBlock() instanceof BucketPickup bucket) {
                     ItemStack pickup = bucket.pickupBlock(null, level, target, blockState);
@@ -186,10 +186,10 @@ public interface DispenseItemBehavior {
         });
         DispenserBlock.registerBehavior(Items.FLINT_AND_STEEL, new OptionalDispenseItemBehavior() {
             @Override
-            protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+            protected ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                 ServerLevel level = source.level();
                 this.setSuccess(true);
-                Direction facing = source.state().getValue(DispenserBlock.FACING);
+                Direction facing = source.direction();
                 BlockPos targetPos = source.pos().relative(facing);
                 BlockState target = level.getBlockState(targetPos);
                 if (BaseFireBlock.canBePlacedAt(level, targetPos, facing)) {
@@ -217,10 +217,10 @@ public interface DispenseItemBehavior {
         });
         DispenserBlock.registerBehavior(Items.BONE_MEAL, new OptionalDispenseItemBehavior() {
             @Override
-            protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+            protected ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                 this.setSuccess(true);
                 Level level = source.level();
-                BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                BlockPos target = source.pos().relative(source.direction());
                 if (!BoneMealItem.growCrop(dispensed, level, target) && !BoneMealItem.growWaterPlant(dispensed, level, target, null)) {
                     this.setSuccess(false);
                 } else if (!level.isClientSide()) {
@@ -232,13 +232,13 @@ public interface DispenseItemBehavior {
         });
         DispenserBlock.registerBehavior(Blocks.TNT, new OptionalDispenseItemBehavior() {
             @Override
-            protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+            protected ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                 ServerLevel level = source.level();
                 if (!level.getGameRules().get(GameRules.TNT_EXPLODES)) {
                     this.setSuccess(false);
                     return dispensed;
                 } else {
-                    BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                    BlockPos target = source.pos().relative(source.direction());
                     PrimedTnt tnt = new PrimedTnt(level, target.getX() + 0.5, target.getY(), target.getZ() + 0.5, null);
                     level.addFreshEntity(tnt);
                     level.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -253,9 +253,9 @@ public interface DispenseItemBehavior {
             Items.WITHER_SKELETON_SKULL,
             new OptionalDispenseItemBehavior() {
                 @Override
-                protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+                protected ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                     Level level = source.level();
-                    Direction direction = source.state().getValue(DispenserBlock.FACING);
+                    Direction direction = source.direction();
                     BlockPos target = source.pos().relative(direction);
                     if (level.isEmptyBlock(target) && WitherSkullBlock.canSpawnMob(level, target, dispensed)) {
                         level.setBlock(
@@ -281,9 +281,9 @@ public interface DispenseItemBehavior {
         );
         DispenserBlock.registerBehavior(Blocks.CARVED_PUMPKIN, new OptionalDispenseItemBehavior() {
             @Override
-            protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+            protected ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                 Level level = source.level();
-                BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                BlockPos target = source.pos().relative(source.direction());
                 CarvedPumpkinBlock pumpkinBlock = (CarvedPumpkinBlock)Blocks.CARVED_PUMPKIN;
                 if (level.isEmptyBlock(target) && pumpkinBlock.canSpawnGolem(level, target)) {
                     if (!level.isClientSide()) {
@@ -321,16 +321,16 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(
             Items.GLASS_BOTTLE,
             new OptionalDispenseItemBehavior() {
-                private ItemStack takeLiquid(final BlockSource source, final ItemStack dispensed, final ItemStack filledItemStack) {
+                private ItemStack takeLiquid(final DispenseSource source, final ItemStack dispensed, final ItemStack filledItemStack) {
                     source.level().gameEvent(null, GameEvent.FLUID_PICKUP, source.pos());
                     return this.consumeWithRemainder(source, dispensed, filledItemStack);
                 }
 
                 @Override
-                public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+                public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                     this.setSuccess(false);
                     ServerLevel level = source.level();
-                    BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                    BlockPos target = source.pos().relative(source.direction());
                     BlockState state = level.getBlockState(target);
                     if (state.is(BlockTags.BEEHIVES, s -> s.hasProperty(BeehiveBlock.HONEY_LEVEL) && s.getBlock() instanceof BeehiveBlock)
                         && state.getValue(BeehiveBlock.HONEY_LEVEL) >= 5) {
@@ -349,8 +349,8 @@ public interface DispenseItemBehavior {
         );
         DispenserBlock.registerBehavior(Items.GLOWSTONE, new OptionalDispenseItemBehavior() {
             @Override
-            public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-                Direction direction = source.state().getValue(DispenserBlock.FACING);
+            public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
+                Direction direction = source.direction();
                 BlockPos pos = source.pos().relative(direction);
                 Level level = source.level();
                 BlockState blockState = level.getBlockState(pos);
@@ -372,9 +372,9 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.SHEARS, new ShearsDispenseItemBehavior());
         DispenserBlock.registerBehavior(Items.BRUSH, new OptionalDispenseItemBehavior() {
             @Override
-            protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+            protected ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                 ServerLevel level = source.level();
-                BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                BlockPos pos = source.pos().relative(source.direction());
                 List<Armadillo> armadillos = level.getEntitiesOfClass(Armadillo.class, new AABB(pos), EntitySelector.NO_SPECTATORS);
                 if (armadillos.isEmpty()) {
                     this.setSuccess(false);
@@ -394,8 +394,8 @@ public interface DispenseItemBehavior {
         });
         DispenserBlock.registerBehavior(Items.HONEYCOMB, new OptionalDispenseItemBehavior() {
             @Override
-            public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-                BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+            public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
+                BlockPos pos = source.pos().relative(source.direction());
                 Level level = source.level();
                 BlockState blockState = level.getBlockState(pos);
                 Optional<BlockState> maybeWaxed = HoneycombItem.getWaxed(blockState);
@@ -416,7 +416,7 @@ public interface DispenseItemBehavior {
                 private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
                 @Override
-                public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+                public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
                     PotionContents potion = dispensed.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
                     if (!potion.is(Potions.WATER)) {
                         return this.defaultDispenseItemBehavior.dispense(source, dispensed);
@@ -424,7 +424,7 @@ public interface DispenseItemBehavior {
 
                     ServerLevel level = source.level();
                     BlockPos pos = source.pos();
-                    BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                    BlockPos target = source.pos().relative(source.direction());
                     if (!level.getBlockState(target).is(BlockTags.CONVERTABLE_TO_MUD)) {
                         return this.defaultDispenseItemBehavior.dispense(source, dispensed);
                     }

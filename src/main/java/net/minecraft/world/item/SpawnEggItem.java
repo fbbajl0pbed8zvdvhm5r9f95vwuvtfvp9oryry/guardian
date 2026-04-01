@@ -81,7 +81,7 @@ public class SpawnEggItem extends Item {
         }
     }
 
-    private static InteractionResult spawnMob(
+    public static InteractionResult spawnMob(
         final @Nullable LivingEntity user,
         final ItemStack itemStack,
         final Level level,

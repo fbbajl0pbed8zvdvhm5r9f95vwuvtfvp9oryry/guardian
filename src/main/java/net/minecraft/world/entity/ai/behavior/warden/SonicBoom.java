@@ -64,24 +64,29 @@ public class SonicBoom extends Behavior<Warden> {
                 .getMemory(MemoryModuleType.ATTACK_TARGET)
                 .filter(body::canTargetEntity)
                 .filter(target -> body.closerThan(target, 15.0, 20.0))
-                .ifPresent(target -> {
-                    Vec3 source = body.position().add(body.getAttachments().get(EntityAttachment.WARDEN_CHEST, 0, body.getYRot()));
-                    Vec3 delta = target.getEyePosition().subtract(source);
-                    Vec3 normalize = delta.normalize();
-                    int steps = Mth.floor(delta.length()) + 7;
+                .ifPresent(
+                    target -> {
+                        Vec3 source = body.position().add(body.getAttachments().get(EntityAttachment.WARDEN_CHEST, 0, body.getYRot()));
+                        Vec3 delta = target.getEyePosition().subtract(source);
+                        Vec3 normalize = delta.normalize();
+                        int steps = Mth.floor(delta.length()) + 7;
 
-                    for (int i = 1; i < steps; i++) {
-                        Vec3 particlePos = source.add(normalize.scale(i));
-                        level.sendParticles(ParticleTypes.SONIC_BOOM, particlePos.x, particlePos.y, particlePos.z, 1, 0.0, 0.0, 0.0, 0.0);
-                    }
+                        for (int i = 1; i < steps; i++) {
+                            Vec3 particlePos = source.add(normalize.scale(i));
+                            level.sendParticles(ParticleTypes.SONIC_BOOM, particlePos.x, particlePos.y, particlePos.z, 1, 0.0, 0.0, 0.0, 0.0);
+                        }
 
-                    body.playSound(SoundEvents.WARDEN_SONIC_BOOM, 3.0F, 1.0F);
-                    if (target.hurtServer(level, level.damageSources().sonicBoom(body), 10.0F)) {
-                        double knockbackVertical = 0.5 * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                        double knockbackHorizontal = 2.5 * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                        target.push(normalize.x() * knockbackHorizontal, normalize.y() * knockbackVertical, normalize.z() * knockbackHorizontal);
+                        body.playSound(SoundEvents.WARDEN_SONIC_BOOM, 3.0F, 1.0F);
+                        if (target.hurtServer(level, level.damageSources().sonicBoom(body), 10.0F)) {
+                            double knockbackResistance = target instanceof LivingEntity livingEntity
+                                ? livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)
+                                : 1.0;
+                            double knockbackVertical = 0.5 * (1.0 - knockbackResistance);
+                            double knockbackHorizontal = 2.5 * (1.0 - knockbackResistance);
+                            target.push(normalize.x() * knockbackHorizontal, normalize.y() * knockbackVertical, normalize.z() * knockbackHorizontal);
+                        }
                     }
-                });
+                );
         }
     }
 

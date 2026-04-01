@@ -451,7 +451,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     @Override
     public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         boolean wasHurt = super.hurtServer(level, source, damage);
-        if (wasHurt && source.getEntity() instanceof LivingEntity sourceEntity) {
+        if (wasHurt && source.getEntity() instanceof Entity sourceEntity) {
             NautilusAi.setAngerTarget(level, this, sourceEntity);
         }
 

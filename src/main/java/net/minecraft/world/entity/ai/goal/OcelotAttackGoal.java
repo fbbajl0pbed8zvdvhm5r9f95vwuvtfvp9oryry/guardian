@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
 public class OcelotAttackGoal extends Goal {
     private final Mob mob;
-    private LivingEntity target;
+    private Entity target;
     private int attackTime;
 
     public OcelotAttackGoal(final Mob mob) {
@@ -16,7 +16,7 @@ public class OcelotAttackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        LivingEntity bestTarget = this.mob.getTarget();
+        Entity bestTarget = this.mob.getTarget();
         if (bestTarget == null) {
             return false;
         }

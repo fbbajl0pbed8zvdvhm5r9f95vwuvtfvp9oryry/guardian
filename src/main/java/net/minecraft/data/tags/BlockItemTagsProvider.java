@@ -597,6 +597,9 @@ public abstract class BlockItemTagsProvider {
             );
         this.tag(BlockTags.LANTERNS, ItemTags.LANTERNS).add(Blocks.LANTERN, Blocks.SOUL_LANTERN).addAll(Blocks.COPPER_LANTERN.asList());
         this.tag(BlockTags.BARS, ItemTags.BARS).add(Blocks.IRON_BARS).addAll(Blocks.COPPER_BARS.asList());
+        this.tag(BlockTags.COW_FOOD, ItemTags.COW_FOOD).add(Blocks.HAY_BLOCK, Blocks.WHEAT);
+        this.tag(BlockTags.PIG_FOOD, ItemTags.PIG_FOOD).add(Blocks.CARROTS, Blocks.BEETROOTS, Blocks.POTATOES);
+        this.tag(BlockTags.SHEEP_FOOD, ItemTags.SHEEP_FOOD).add(Blocks.HAY_BLOCK, Blocks.WHEAT);
         this.tag(BlockTags.STANDING_SIGNS, ItemTags.SIGNS)
             .add(
                 Blocks.OAK_SIGN,

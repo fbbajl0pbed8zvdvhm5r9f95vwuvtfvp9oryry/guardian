@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.RangedAttackMob;
@@ -10,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 public class RangedAttackGoal extends Goal {
     private final Mob mob;
     private final RangedAttackMob rangedAttackMob;
-    private @Nullable LivingEntity target;
+    private @Nullable Entity target;
     private int attackTime = -1;
     private final double speedModifier;
     private int seeTime;
@@ -42,7 +43,7 @@ public class RangedAttackGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        LivingEntity bestTarget = this.mob.getTarget();
+        Entity bestTarget = this.mob.getTarget();
         if (bestTarget != null && bestTarget.isAlive()) {
             this.target = bestTarget;
             return true;

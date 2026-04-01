@@ -76,6 +76,7 @@ public class RenderPipelines {
         .withVertexShader("core/item")
         .withFragmentShader("core/item")
         .withSampler("Sampler0")
+        .withSampler("Sampler1")
         .withSampler("Sampler2")
         .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)

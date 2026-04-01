@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -22,7 +23,7 @@ public class PoiCompetitorScan {
                         level.getPoiManager()
                             .getType(pos.pos())
                             .ifPresent(
-                                poiType -> i.<List<LivingEntity>>get(nearestEntities)
+                                poiType -> i.<List<Entity>>get(nearestEntities)
                                     .stream()
                                     .filter(v -> v instanceof Villager && v != body)
                                     .map(v -> (Villager)v)

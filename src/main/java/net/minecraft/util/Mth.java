@@ -4,12 +4,14 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.math.Fraction;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
 
 public class Mth {
@@ -740,6 +742,14 @@ public class Mth {
 
     public static int mulAndTruncate(final Fraction fraction, final int factor) {
         return fraction.getNumerator() * factor / fraction.getDenominator();
+    }
+
+    public static Quaternionf snapToNearestRightAngle(final Quaternionfc rotation) {
+        Vector3f localForward = Direction.NORTH.step().rotate(rotation);
+        Vector3f localUp = Direction.UP.step().rotate(rotation);
+        return new Quaternionf()
+            .lookAlong(Direction.getNearest(localForward, Direction.NORTH).getUnitVec3f(), Direction.getNearest(localUp, Direction.UP).getUnitVec3f())
+            .conjugate();
     }
 
     static {

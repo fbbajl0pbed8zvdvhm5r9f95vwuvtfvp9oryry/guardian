@@ -34,7 +34,6 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
@@ -315,7 +314,7 @@ public class Frog extends Animal {
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
     }
 
-    public static boolean canEat(final LivingEntity entity) {
+    public static boolean canEat(final Entity entity) {
         return entity instanceof Slime slime && slime.getSize() != 1 ? false : entity.is(EntityTypeTags.FROG_FOOD);
     }
 
@@ -325,7 +324,7 @@ public class Frog extends Animal {
     }
 
     @Override
-    public @Nullable LivingEntity getTarget() {
+    public @Nullable Entity getTarget() {
         return this.getTargetFromBrain();
     }
 

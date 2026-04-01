@@ -14,6 +14,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableWitchTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestHealableRaiderTargetGoal;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
@@ -51,6 +53,7 @@ public class Witch extends Raider implements RangedAttackMob {
     private int usingTime;
     private NearestHealableRaiderTargetGoal<Raider> healRaidersGoal;
     private NearestAttackableWitchTargetGoal<Player> attackPlayersGoal;
+    private NearestAttackableWitchTargetGoal<LivingBlock> attackLivingBlocksGoal;
 
     public Witch(final EntityType<? extends Witch> type, final Level level) {
         super(type, level);
@@ -63,6 +66,7 @@ public class Witch extends Raider implements RangedAttackMob {
             this, Raider.class, true, (target, level) -> this.hasActiveRaid() && !target.is(EntityType.WITCH)
         );
         this.attackPlayersGoal = new NearestAttackableWitchTargetGoal<>(this, Player.class, 10, true, false, null);
+        this.attackLivingBlocksGoal = new NearestAttackableWitchTargetGoal<>(this, LivingBlock.class, 10, true, false, null);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 60, 10.0F));
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0));
@@ -71,6 +75,7 @@ public class Witch extends Raider implements RangedAttackMob {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Raider.class));
         this.targetSelector.addGoal(2, this.healRaidersGoal);
         this.targetSelector.addGoal(3, this.attackPlayersGoal);
+        this.targetSelector.addGoal(4, this.attackLivingBlocksGoal);
     }
 
     @Override
@@ -218,7 +223,7 @@ public class Witch extends Raider implements RangedAttackMob {
     }
 
     @Override
-    public void performRangedAttack(final LivingEntity target, final float power) {
+    public void performRangedAttack(final Entity target, final float power) {
         if (!this.isDrinkingPotion()) {
             Vec3 targetMovement = target.getDeltaMovement();
             double xd = target.getX() + targetMovement.x - this.getX();
@@ -226,20 +231,22 @@ public class Witch extends Raider implements RangedAttackMob {
             double zd = target.getZ() + targetMovement.z - this.getZ();
             double dist = Math.sqrt(xd * xd + zd * zd);
             Holder<Potion> potion = Potions.HARMING;
-            if (target instanceof Raider) {
-                if (target.getHealth() <= 4.0F) {
+            if (target instanceof Raider raider) {
+                if (raider.getHealth() <= 4.0F) {
                     potion = Potions.HEALING;
                 } else {
                     potion = Potions.REGENERATION;
                 }
 
                 this.setTarget(null);
-            } else if (dist >= 8.0 && !target.hasEffect(MobEffects.SLOWNESS)) {
-                potion = Potions.SLOWNESS;
-            } else if (target.getHealth() >= 8.0F && !target.hasEffect(MobEffects.POISON)) {
-                potion = Potions.POISON;
-            } else if (dist <= 3.0 && !target.hasEffect(MobEffects.WEAKNESS) && this.random.nextFloat() < 0.25F) {
-                potion = Potions.WEAKNESS;
+            } else if (target instanceof LivingEntity livingEntity) {
+                if (dist >= 8.0 && !livingEntity.hasEffect(MobEffects.SLOWNESS)) {
+                    potion = Potions.SLOWNESS;
+                } else if (livingEntity.getHealth() >= 8.0F && !livingEntity.hasEffect(MobEffects.POISON)) {
+                    potion = Potions.POISON;
+                } else if (dist <= 3.0 && !livingEntity.hasEffect(MobEffects.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+                    potion = Potions.WEAKNESS;
+                }
             }
 
             if (this.level() instanceof ServerLevel serverLevel) {

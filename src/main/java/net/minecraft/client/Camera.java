@@ -20,6 +20,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.vehicle.minecart.Minecart;
 import net.minecraft.world.entity.vehicle.minecart.NewMinecartBehavior;
 import net.minecraft.world.level.ClipContext;
@@ -241,6 +242,24 @@ public class Camera implements TrackedWaypoint.Camera {
     }
 
     private void alignWithEntity(final float partialTicks) {
+        if (!this.isPanoramicMode && this.entity instanceof LocalPlayer player && player.isSleepingOnEntity()) {
+            LivingBlock bedEntity = player.getSleepingOnEntity();
+            if (bedEntity != null) {
+                double bedX = Mth.lerp(partialTicks, bedEntity.xo, bedEntity.getX());
+                double bedY = Mth.lerp(partialTicks, bedEntity.yo, bedEntity.getY());
+                double bedZ = Mth.lerp(partialTicks, bedEntity.zo, bedEntity.getZ());
+                this.setPosition(bedX, bedY + 0.5625 + 0.1, bedZ);
+                Quaternionf bedRotation = player.getSleepingCameraRotation(partialTicks);
+                this.rotation.set(bedRotation.x(), -bedRotation.y(), bedRotation.z(), bedRotation.w());
+                FORWARDS.rotate(this.rotation, this.forwards);
+                UP.rotate(this.rotation, this.up);
+                LEFT.rotate(this.rotation, this.left);
+                this.matrixPropertiesDirty |= 3;
+                this.detached = false;
+                return;
+            }
+        }
+
         if (this.entity.isPassenger()
             && this.entity.getVehicle() instanceof Minecart minecart
             && minecart.getBehavior() instanceof NewMinecartBehavior behavior

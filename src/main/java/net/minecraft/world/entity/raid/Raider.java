@@ -29,7 +29,7 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
 import net.minecraft.world.item.ItemStack;
@@ -43,9 +43,8 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class Raider extends PatrollingMonster {
     protected static final EntityDataAccessor<Boolean> IS_CELEBRATING = SynchedEntityData.defineId(Raider.class, EntityDataSerializers.BOOLEAN);
-    private static final Predicate<ItemEntity> ALLOWED_ITEMS = e -> !e.hasPickUpDelay()
-        && e.isAlive()
-        && ItemStack.matches(e.getItem(), Raid.getOminousBannerInstance(e.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
+    private static final Predicate<LivingBlock> ALLOWED_ITEMS = e -> e.isAlive()
+        && ItemStack.matches(e.getItemStack(), Raid.getOminousBannerInstance(e.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN)));
     private static final int DEFAULT_WAVE = 0;
     private static final boolean DEFAULT_CAN_JOIN_RAID = false;
     protected @Nullable Raid raid;
@@ -95,7 +94,7 @@ public abstract class Raider extends PatrollingMonster {
                         }
                     }
                 } else {
-                    LivingEntity target = this.getTarget();
+                    Entity target = this.getTarget();
                     if (target != null && (target.is(EntityType.PLAYER) || target.is(EntityType.IRON_GOLEM))) {
                         this.noActionTime = 0;
                     }
@@ -208,8 +207,8 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     @Override
-    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
-        ItemStack itemStack = entity.getItem();
+    protected void pickUpItem(final ServerLevel level, final LivingBlock entity) {
+        ItemStack itemStack = entity.getItemStack();
         boolean hasRaidLeader = this.hasActiveRaid() && this.getCurrentRaid().getLeader(this.getWave()) != null;
         if (this.hasActiveRaid()
             && !hasRaidLeader
@@ -304,7 +303,7 @@ public abstract class Raider extends PatrollingMonster {
         @Override
         public void stop() {
             super.stop();
-            LivingEntity target = this.mob.getTarget();
+            Entity target = this.mob.getTarget();
             if (target != null) {
                 for (Raider entity : getServerLevel(this.mob)
                     .getNearbyEntities(Raider.class, this.shoutTargeting, this.mob, this.mob.getBoundingBox().inflate(8.0, 8.0, 8.0))) {
@@ -323,7 +322,7 @@ public abstract class Raider extends PatrollingMonster {
 
         @Override
         public void tick() {
-            LivingEntity target = this.mob.getTarget();
+            Entity target = this.mob.getTarget();
             if (target != null) {
                 if (this.mob.distanceToSqr(target) > this.hostileRadiusSqr) {
                     this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
@@ -343,7 +342,7 @@ public abstract class Raider extends PatrollingMonster {
         private final T mob;
         private Int2LongOpenHashMap unreachableBannerCache = new Int2LongOpenHashMap();
         private @Nullable Path pathToBanner;
-        private @Nullable ItemEntity pursuedBannerItemEntity;
+        private @Nullable LivingBlock pursuedBannerItemEntity;
 
         public ObtainRaidLeaderBannerGoal(final T mob) {
             this.mob = mob;
@@ -359,9 +358,9 @@ public abstract class Raider extends PatrollingMonster {
             Int2LongOpenHashMap tempCache = new Int2LongOpenHashMap();
             double followRange = Raider.this.getAttributeValue(Attributes.FOLLOW_RANGE);
 
-            for (ItemEntity banner : this.mob
+            for (LivingBlock banner : this.mob
                 .level()
-                .getEntitiesOfClass(ItemEntity.class, this.mob.getBoundingBox().inflate(followRange, 8.0, followRange), Raider.ALLOWED_ITEMS)) {
+                .getEntitiesOfClass(LivingBlock.class, this.mob.getBoundingBox().inflate(followRange, 8.0, followRange), Raider.ALLOWED_ITEMS)) {
                 long unreachableUntilTime = this.unreachableBannerCache.getOrDefault(banner.getId(), Long.MIN_VALUE);
                 if (Raider.this.level().getGameTime() < unreachableUntilTime) {
                     tempCache.put(banner.getId(), unreachableUntilTime);

@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, FallingBlockRenderState> {
@@ -45,7 +46,7 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, Fal
         super.extractRenderState(entity, state, partialTicks);
         BlockPos pos = BlockPos.containing(entity.getX(), entity.getBoundingBox().maxY, entity.getZ());
         state.movingBlockRenderState.randomSeedPos = entity.getStartPos();
-        state.movingBlockRenderState.blockPos = pos;
+        state.movingBlockRenderState.pos = new Vec3(pos);
         state.movingBlockRenderState.blockState = entity.getBlockState();
         if (entity.level() instanceof ClientLevel clientLevel) {
             state.movingBlockRenderState.biome = clientLevel.getBiome(pos);

@@ -152,6 +152,7 @@ public class RenderTypes {
         texture -> {
             RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_CUTOUT)
                 .withTexture("Sampler0", texture)
+                .useOverlay()
                 .useLightmap()
                 .affectsCrumbling()
                 .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
@@ -163,6 +164,7 @@ public class RenderTypes {
         texture -> {
             RenderSetup state = RenderSetup.builder(RenderPipelines.ITEM_TRANSLUCENT)
                 .withTexture("Sampler0", texture)
+                .useOverlay()
                 .setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
                 .useLightmap()
                 .affectsCrumbling()

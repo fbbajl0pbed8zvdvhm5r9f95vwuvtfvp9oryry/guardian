@@ -2,7 +2,7 @@ package net.minecraft.world.item;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -89,7 +89,7 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
             .build();
     }
 
-    private static Vec3 getEntityJustOutsideOfBlockPos(final BlockSource source, final Direction direction) {
+    private static Vec3 getEntityJustOutsideOfBlockPos(final DispenseSource source, final Direction direction) {
         return source.center()
             .add(direction.getStepX() * 0.5000099999997474, direction.getStepY() * 0.5000099999997474, direction.getStepZ() * 0.5000099999997474);
     }

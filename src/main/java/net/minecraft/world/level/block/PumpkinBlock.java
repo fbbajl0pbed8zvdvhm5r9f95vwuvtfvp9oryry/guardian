@@ -1,16 +1,18 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -56,14 +58,20 @@ public class PumpkinBlock extends Block {
                 itemStack,
                 player,
                 (ignored, pumpkinSeeds) -> {
-                    ItemEntity entity = new ItemEntity(
-                        level, pos.getX() + 0.5 + direction.getStepX() * 0.65, pos.getY() + 0.1, pos.getZ() + 0.5 + direction.getStepZ() * 0.65, pumpkinSeeds
+                    LivingBlock entity = LivingBlock.createAt(
+                        level,
+                        BlockPos.containing(pos.getX() + 0.5 + direction.getStepX() * 0.65, pos.getY() + 0.1, pos.getZ() + 0.5 + direction.getStepZ() * 0.65),
+                        pumpkinSeeds
                     );
                     RandomSource random = level.getRandom();
-                    entity.setDeltaMovement(
-                        0.05 * direction.getStepX() + random.nextDouble() * 0.02, 0.05, 0.05 * direction.getStepZ() + random.nextDouble() * 0.02
-                    );
-                    level.addFreshEntity(entity);
+                    if (entity != null) {
+                        entity.setDeltaMovement(
+                            0.05 * direction.getStepX() + random.nextDouble() * 0.02, 0.05, 0.05 * direction.getStepZ() + random.nextDouble() * 0.02
+                        );
+                        if (player instanceof ServerPlayer serverPlayer) {
+                            CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, entity);
+                        }
+                    }
                 }
             );
             level.playSound(null, pos, SoundEvents.PUMPKIN_CARVE, SoundSource.BLOCKS, 1.0F, 1.0F);

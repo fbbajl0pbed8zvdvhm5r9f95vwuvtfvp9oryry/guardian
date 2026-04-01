@@ -51,8 +51,28 @@ public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerI
             return CriteriaTriggers.AVOID_VIBRATION.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
         }
 
+        public static Criterion<PlayerTrigger.TriggerInstance> netherPortalCrafted() {
+            return CriteriaTriggers.NETHER_PORTAL_CRAFTED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> endPortalCrafted() {
+            return CriteriaTriggers.END_PORTAL_CRAFTED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
         public static Criterion<PlayerTrigger.TriggerInstance> tick() {
             return CriteriaTriggers.TICK.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> houseBuilt() {
+            return CriteriaTriggers.HOUSE_BUILT.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> trapBuilt() {
+            return CriteriaTriggers.TRAP_BUILT.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> inputOutput() {
+            return CriteriaTriggers.EYE_FRAME_COMBINATION.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
         }
 
         public static Criterion<PlayerTrigger.TriggerInstance> walkOnBlockWithEquipment(

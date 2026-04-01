@@ -5,15 +5,14 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class SpawnEggItemBehavior extends DefaultDispenseItemBehavior {
     public static final SpawnEggItemBehavior INSTANCE = new SpawnEggItemBehavior();
 
     @Override
-    public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-        Direction direction = source.state().getValue(DispenserBlock.FACING);
+    public ItemStack execute(final DispenseSource source, final ItemStack dispensed) {
+        Direction direction = source.direction();
         EntityType<?> type = SpawnEggItem.getType(dispensed);
         if (type == null) {
             return dispensed;

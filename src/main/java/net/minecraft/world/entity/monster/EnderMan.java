@@ -82,7 +82,7 @@ public class EnderMan extends Monster implements NeutralMob {
     private int targetChangeTime;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     private long persistentAngerEndTime;
-    private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
+    private @Nullable EntityReference<Entity> persistentAngerTarget;
 
     public EnderMan(final EntityType<? extends EnderMan> type, final Level level) {
         super(type, level);
@@ -120,7 +120,7 @@ public class EnderMan extends Monster implements NeutralMob {
     }
 
     @Override
-    public void setTarget(final @Nullable LivingEntity target) {
+    public void setTarget(final @Nullable Entity target) {
         super.setTarget(target);
         AttributeInstance movementSpeed = this.getAttribute(Attributes.MOVEMENT_SPEED);
         if (target == null) {
@@ -161,12 +161,12 @@ public class EnderMan extends Monster implements NeutralMob {
     }
 
     @Override
-    public void setPersistentAngerTarget(final @Nullable EntityReference<LivingEntity> persistentAngerTarget) {
+    public void setPersistentAngerTarget(final @Nullable EntityReference<Entity> persistentAngerTarget) {
         this.persistentAngerTarget = persistentAngerTarget;
     }
 
     @Override
-    public @Nullable EntityReference<LivingEntity> getPersistentAngerTarget() {
+    public @Nullable EntityReference<Entity> getPersistentAngerTarget() {
         return this.persistentAngerTarget;
     }
 
@@ -400,7 +400,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     private static class EndermanFreezeWhenLookedAt extends Goal {
         private final EnderMan enderman;
-        private @Nullable LivingEntity target;
+        private @Nullable Entity target;
 
         public EndermanFreezeWhenLookedAt(final EnderMan enderman) {
             this.enderman = enderman;
@@ -555,7 +555,7 @@ public class EnderMan extends Monster implements NeutralMob {
                 }
             } else {
                 if (this.target != null && !this.enderman.isPassenger()) {
-                    if (this.enderman.isBeingStaredBy((Player)this.target)) {
+                    if (this.enderman.isBeingStaredBy(this.target)) {
                         if (this.target.distanceToSqr(this.enderman) < 16.0) {
                             this.enderman.teleport();
                         }

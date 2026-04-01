@@ -1376,7 +1376,13 @@ public class Blocks {
     public static final Block CHEST = register(
         "chest",
         p -> new ChestBlock(() -> BlockEntityType.CHEST, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, p),
-        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD)
+            .instrument(NoteBlockInstrument.BASS)
+            .strength(2.5F)
+            .sound(SoundType.WOOD)
+            .explosionResistance(6.0F)
+            .ignitedByLava()
     );
     public static final Block REDSTONE_WIRE = register(
         "redstone_wire", RedStoneWireBlock::new, BlockBehaviour.Properties.of().noCollision().instabreak().pushReaction(PushReaction.DESTROY)
@@ -7042,6 +7048,16 @@ public class Blocks {
             .instabreak()
             .sound(SoundType.SWEET_BERRY_BUSH)
             .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block IRON_TRAP = register(
+        "iron_trap", Block::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.IRON).noOcclusion()
+    );
+    public static final WeatheringCopperBlocks COPPER_TRAP = WeatheringCopperBlocks.create(
+        "copper_trap",
+        Blocks::register,
+        Block::new,
+        WeatheringCopperFullBlock::new,
+        p -> BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.COPPER).noOcclusion()
     );
 
     private static ToIntFunction<BlockState> litBlockEmission(final int lightEmission) {

@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.goal;
 
 import java.util.EnumSet;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.phys.Vec3;
@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 public class MoveTowardsTargetGoal extends Goal {
     private final PathfinderMob mob;
-    private @Nullable LivingEntity target;
+    private @Nullable Entity target;
     private double wantedX;
     private double wantedY;
     private double wantedZ;

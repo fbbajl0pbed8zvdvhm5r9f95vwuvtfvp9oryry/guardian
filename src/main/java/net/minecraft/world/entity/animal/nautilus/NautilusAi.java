@@ -13,8 +13,8 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.AnimalMakeLove;
 import net.minecraft.world.entity.ai.behavior.AnimalPanic;
@@ -112,9 +112,9 @@ public class NautilusAi {
         );
     }
 
-    protected static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final AbstractNautilus body) {
+    protected static Optional<? extends Entity> findNearestValidAttackTarget(final ServerLevel level, final AbstractNautilus body) {
         if (!BehaviorUtils.isBreeding(body) && body.isInWater() && !body.isBaby() && !body.isTame()) {
-            Optional<LivingEntity> angryAt = BehaviorUtils.getLivingEntityFromUUIDMemory(body, MemoryModuleType.ANGRY_AT)
+            Optional<Entity> angryAt = BehaviorUtils.getLivingEntityFromUUIDMemory(body, MemoryModuleType.ANGRY_AT)
                 .filter(entity -> entity.isInWater() && Sensor.isEntityAttackableIgnoringLineOfSight(level, body, entity));
             if (angryAt.isPresent()) {
                 return angryAt;
@@ -137,14 +137,14 @@ public class NautilusAi {
         }
     }
 
-    protected static void setAngerTarget(final ServerLevel level, final AbstractNautilus body, final LivingEntity target) {
+    protected static void setAngerTarget(final ServerLevel level, final AbstractNautilus body, final Entity target) {
         if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, target)) {
             body.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             body.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, target.getUUID(), 400L);
         }
     }
 
-    private static boolean isHostileTarget(final LivingEntity mob) {
+    private static boolean isHostileTarget(final Entity mob) {
         return mob.isInWater() && mob.is(EntityTypeTags.NAUTILUS_HOSTILES);
     }
 

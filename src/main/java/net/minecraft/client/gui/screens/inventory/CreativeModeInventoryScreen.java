@@ -907,7 +907,6 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                 }
             }
 
-            this.addInventoryHotbarSlots(inventory, 9, 112);
             this.scrollTo(0.0F);
         }
 

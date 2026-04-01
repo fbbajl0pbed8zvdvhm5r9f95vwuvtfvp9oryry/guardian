@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.Optional;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -32,7 +33,7 @@ public class StopAttackingIfTargetInvalid {
                 .apply(
                     i,
                     (attackTarget, cantReachSince) -> (level, body, timestamp) -> {
-                        LivingEntity target = i.get(attackTarget);
+                        Entity target = i.get(attackTarget);
                         if (body.canAttack(target)
                             && (!canGrowTiredOfTryingToReachTarget || !isTiredOfTryingToReachTarget(body, i.tryGet(cantReachSince)))
                             && target.isAlive()
@@ -55,12 +56,12 @@ public class StopAttackingIfTargetInvalid {
 
     @FunctionalInterface
     public interface StopAttackCondition {
-        boolean test(ServerLevel level, LivingEntity target);
+        boolean test(ServerLevel level, Entity target);
     }
 
     @FunctionalInterface
     public interface TargetErasedCallback<E> {
-        void accept(ServerLevel level, E body, LivingEntity target);
+        void accept(ServerLevel level, E body, Entity target);
     }
 }
 

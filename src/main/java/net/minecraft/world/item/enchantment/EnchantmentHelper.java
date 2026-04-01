@@ -133,7 +133,7 @@ public class EnchantmentHelper {
     }
 
     private static void runIterationOnItem(
-        final ItemStack piece, final EquipmentSlot slot, final LivingEntity owner, final EnchantmentHelper.EnchantmentInSlotVisitor method
+        final ItemStack piece, final EquipmentSlot slot, final Entity owner, final EnchantmentHelper.EnchantmentInSlotVisitor method
     ) {
         if (!piece.isEmpty()) {
             ItemEnchantments itemEnchantments = piece.get(DataComponents.ENCHANTMENTS);
@@ -150,7 +150,7 @@ public class EnchantmentHelper {
         }
     }
 
-    private static void runIterationOnEquipment(final LivingEntity owner, final EnchantmentHelper.EnchantmentInSlotVisitor method) {
+    private static void runIterationOnEquipment(final Entity owner, final EnchantmentHelper.EnchantmentInSlotVisitor method) {
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
             runIterationOnItem(owner.getItemBySlot(slot), slot, owner, method);
         }
@@ -246,7 +246,7 @@ public class EnchantmentHelper {
         }
 
         if (source != null) {
-            if (damageSource.getEntity() instanceof LivingEntity attacker) {
+            if (damageSource.getEntity() instanceof Entity attacker) {
                 runIterationOnItem(
                     source,
                     EquipmentSlot.MAINHAND,
@@ -283,7 +283,7 @@ public class EnchantmentHelper {
         runIterationOnEquipment(entity, (enchantment, level, item) -> enchantment.value().tick(serverLevel, level, item, entity));
     }
 
-    public static int getEnchantmentLevel(final Holder<Enchantment> enchantment, final LivingEntity entity) {
+    public static int getEnchantmentLevel(final Holder<Enchantment> enchantment, final Entity entity) {
         Iterable<ItemStack> allowedSlots = enchantment.value().getSlotItems(entity).values();
         int bestLevel = 0;
 
@@ -343,7 +343,7 @@ public class EnchantmentHelper {
         return Math.max(0, modifiedDurability.intValue());
     }
 
-    public static float processEquipmentDropChance(final ServerLevel serverLevel, final LivingEntity entity, final DamageSource killingBlow, final float chance) {
+    public static float processEquipmentDropChance(final ServerLevel serverLevel, final Entity entity, final DamageSource killingBlow, final float chance) {
         MutableFloat modifiedChance = new MutableFloat(chance);
         RandomSource random = entity.getRandom();
         runIterationOnEquipment(

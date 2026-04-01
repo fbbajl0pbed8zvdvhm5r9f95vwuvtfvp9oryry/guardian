@@ -43,6 +43,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
+import net.minecraft.world.entity.livingblock.LivingBlock;
 import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.Level;
@@ -118,7 +119,7 @@ public class Zoglin extends Monster implements HoglinBase {
         );
     }
 
-    private static Optional<? extends LivingEntity> findNearestValidAttackTarget(final ServerLevel level, final Mob mob) {
+    private static Optional<? extends Entity> findNearestValidAttackTarget(final ServerLevel level, final Mob mob) {
         return mob.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .orElse(NearestVisibleLivingEntities.empty())
@@ -165,14 +166,14 @@ public class Zoglin extends Monster implements HoglinBase {
 
     @Override
     public boolean doHurtTarget(final ServerLevel level, final Entity target) {
-        if (target instanceof LivingEntity entity) {
-            this.attackAnimationRemainingTicks = 10;
-            level.broadcastEntityEvent(this, (byte)4);
-            this.makeSound(SoundEvents.ZOGLIN_ATTACK);
-            return HoglinBase.hurtAndThrowTarget(level, this, entity);
-        } else {
+        if (!(target instanceof LivingEntity) && !(target instanceof LivingBlock)) {
             return false;
         }
+
+        this.attackAnimationRemainingTicks = 10;
+        level.broadcastEntityEvent(this, (byte)4);
+        this.makeSound(SoundEvents.ZOGLIN_ATTACK);
+        return HoglinBase.hurtAndThrowTarget(level, this, target);
     }
 
     @Override
@@ -190,7 +191,7 @@ public class Zoglin extends Monster implements HoglinBase {
     @Override
     public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         boolean wasHurt = super.hurtServer(level, source, damage);
-        if (wasHurt && source.getEntity() instanceof LivingEntity attacker) {
+        if (wasHurt && source.getEntity() instanceof Entity attacker) {
             if (this.canAttack(attacker) && !BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(this, attacker, 4.0)) {
                 this.setAttackTarget(attacker);
             }
@@ -201,7 +202,7 @@ public class Zoglin extends Monster implements HoglinBase {
         }
     }
 
-    private void setAttackTarget(final LivingEntity target) {
+    private void setAttackTarget(final Entity target) {
         this.brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         this.brain.setMemoryWithExpiry(MemoryModuleType.ATTACK_TARGET, target, 200L);
     }
@@ -297,7 +298,7 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    public @Nullable LivingEntity getTarget() {
+    public @Nullable Entity getTarget() {
         return this.getTargetFromBrain();
     }
 

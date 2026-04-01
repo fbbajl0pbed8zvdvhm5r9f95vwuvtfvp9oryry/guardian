@@ -317,7 +317,7 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeM
     public abstract @Nullable CompoundTag getBlockEntityNbtForSaving(BlockPos blockPos, HolderLookup.Provider registryAccess);
 
     @Override
-    public final void findBlockLightSources(final BiConsumer<BlockPos, BlockState> consumer) {
+    public void findBlockLightSources(final BiConsumer<BlockPos, BlockState> consumer) {
         this.findBlocks(state -> state.getLightEmission() != 0, consumer);
     }
 

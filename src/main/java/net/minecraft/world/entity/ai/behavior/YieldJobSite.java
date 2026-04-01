@@ -5,6 +5,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
@@ -41,7 +42,7 @@ public class YieldJobSite {
                             return true;
                         }
 
-                        i.<List<LivingEntity>>get(nearestEntities)
+                        i.<List<Entity>>get(nearestEntities)
                             .stream()
                             .filter(v -> v instanceof Villager && v != body)
                             .map(v -> (Villager)v)

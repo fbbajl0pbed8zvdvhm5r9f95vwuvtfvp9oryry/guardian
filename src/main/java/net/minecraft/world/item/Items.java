@@ -52,6 +52,7 @@ import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
+import net.minecraft.world.level.block.CraftingAction;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.TestBlock;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
@@ -1123,7 +1124,7 @@ public class Items {
     public static final Item FLINT_AND_STEEL = registerItem("flint_and_steel", FlintAndSteelItem::new, new Item.Properties().durability(64));
     public static final Item BOWL = registerItem("bowl");
     public static final Item APPLE = registerItem("apple", new Item.Properties().food(Foods.APPLE));
-    public static final Item BOW = registerItem("bow", BowItem::new, new Item.Properties().durability(384).enchantable(1));
+    public static final Item BOW = registerItem("bow", BowItem::new, new Item.Properties().enchantable(1));
     public static final Item ARROW = registerItem("arrow", ArrowItem::new);
     public static final Item COAL = registerItem("coal");
     public static final Item CHARCOAL = registerItem("charcoal");
@@ -1445,7 +1446,7 @@ public class Items {
     public static final Item BLACK_BUNDLE = registerItem(
         "black_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
     );
-    public static final Item FISHING_ROD = registerItem("fishing_rod", FishingRodItem::new, new Item.Properties().durability(64).enchantable(1));
+    public static final Item FISHING_ROD = registerItem("fishing_rod", FishingRodItem::new, new Item.Properties().enchantable(1));
     public static final Item CLOCK = registerItem("clock");
     public static final Item SPYGLASS = registerItem("spyglass", SpyglassItem::new, new Item.Properties().stacksTo(1));
     public static final Item GLOWSTONE_DUST = registerItem("glowstone_dust");
@@ -2326,6 +2327,26 @@ public class Items {
             .component(DataComponents.CONSUMABLE, Consumables.OMINOUS_BOTTLE)
             .component(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, new OminousBottleAmplifier(0))
     );
+    public static final Item IRON_TRAP = registerBlock(Blocks.IRON_TRAP);
+    public static final WeatheringCopperItems COPPER_TRAP = WeatheringCopperItems.create(Blocks.COPPER_TRAP, Items::registerBlock);
+    public static final ActionItem PUNCH_ACTION = registerItem("punch_action", PunchAction::new, new Item.Properties().stacksTo(1));
+    public static final ActionItem FOLLOW_ACTION = registerItem(
+        "follow_action", FollowAction::new, new Item.Properties().stacksTo(1).component(DataComponents.FOLLOW, false)
+    );
+    public static final ActionItem CRAFTING_ACTION = registerItem("crafting_action", CraftingAction::new, new Item.Properties().stacksTo(1));
+    public static final ActionItem MOVE_ACTION = registerItem(
+        "move_action", MoveAction::new, new Item.Properties().stacksTo(1).attributes(MoveAction.createAttributes())
+    );
+    public static final ActionItem ATTACK_ACTION = registerItem(
+        "attack_action", AttackAction::new, new Item.Properties().stacksTo(1).attributes(AttackAction.createAttributes())
+    );
+    public static final ActionItem BUILD_ACTION = registerItem(
+        "build_action", BuildAction::new, new Item.Properties().stacksTo(1).attributes(MoveAction.createAttributes())
+    );
+    public static final ActionItem GROUP_ACTION = registerItem(
+        "group_action", GroupAction::new, new Item.Properties().stacksTo(1).attributes(GroupAction.createGroupAttributes())
+    );
+    public static final ActionItem HIGHLIGHT_ACTION = registerItem("highlight_action", ActionItem::new, new Item.Properties().stacksTo(1));
 
     private static Function<Item.Properties, Item> createBlockItemWithCustomItemName(final Block block) {
         return p -> new BlockItem(block, p.useItemDescriptionPrefix());
@@ -2379,11 +2400,11 @@ public class Items {
         );
     }
 
-    private static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory) {
+    private static <T extends Item> T registerItem(final String name, final Function<Item.Properties, T> itemFactory) {
         return registerItem(vanillaItemId(name), itemFactory, new Item.Properties());
     }
 
-    private static Item registerItem(final String name, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
+    private static <T extends Item> T registerItem(final String name, final Function<Item.Properties, T> itemFactory, final Item.Properties properties) {
         return registerItem(vanillaItemId(name), itemFactory, properties);
     }
 
@@ -2395,17 +2416,19 @@ public class Items {
         return registerItem(vanillaItemId(name), Item::new, new Item.Properties());
     }
 
-    private static Item registerItem(final ResourceKey<Item> key, final Function<Item.Properties, Item> itemFactory) {
+    private static <T extends Item> T registerItem(final ResourceKey<Item> key, final Function<Item.Properties, T> itemFactory) {
         return registerItem(key, itemFactory, new Item.Properties());
     }
 
-    private static Item registerItem(final ResourceKey<Item> key, final Function<Item.Properties, Item> itemFactory, final Item.Properties properties) {
+    private static <T extends Item> T registerItem(
+        final ResourceKey<Item> key, final Function<Item.Properties, T> itemFactory, final Item.Properties properties
+    ) {
         Item item = itemFactory.apply(properties.setId(key));
         if (item instanceof BlockItem blockItem) {
             blockItem.registerBlocks(Item.BY_BLOCK, item);
         }
 
-        return Registry.register(BuiltInRegistries.ITEM, key, item);
+        return Registry.register(BuiltInRegistries.ITEM, key, (T)item);
     }
 }
 
