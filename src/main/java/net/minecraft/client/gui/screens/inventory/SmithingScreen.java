@@ -22,7 +22,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.equipment.Equippable;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
@@ -45,8 +47,8 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     private static final int TOOLTIP_WIDTH = 115;
     private static final int ARMOR_STAND_Y_ROT = 210;
     private static final int ARMOR_STAND_X_ROT = 25;
-    private static final Vector3f ARMOR_STAND_TRANSLATION = new Vector3f(0.0F, 1.0F, 0.0F);
-    private static final Quaternionf ARMOR_STAND_ANGLE = new Quaternionf().rotationXYZ(0.43633232F, 0.0F, (float) Math.PI);
+    private static final Vector3fc ARMOR_STAND_TRANSLATION = new Vector3f(0.0F, 1.0F, 0.0F);
+    private static final Quaternionfc ARMOR_STAND_ANGLE = new Quaternionf().rotationXYZ(0.43633232F, 0.0F, (float) Math.PI);
     private static final int ARMOR_STAND_SCALE = 25;
     private static final int ARMOR_STAND_LEFT = 121;
     private static final int ARMOR_STAND_TOP = 20;

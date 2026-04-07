@@ -41,7 +41,7 @@ public class ChatReportScreen extends AbstractReportScreen<ChatReport.Builder> {
             .addChild(
                 Button.builder(
                         SELECT_CHAT_MESSAGE,
-                        b -> this.minecraft.setScreen(new ChatSelectionScreen(this, this.reportingContext, this.reportBuilder, updatedReport -> {
+                        b -> this.minecraft.gui.setScreen(new ChatSelectionScreen(this, this.reportingContext, this.reportBuilder, updatedReport -> {
                             this.reportBuilder = updatedReport;
                             this.onReportChanged();
                         }))
@@ -50,7 +50,8 @@ public class ChatReportScreen extends AbstractReportScreen<ChatReport.Builder> {
                     .build()
             );
         this.selectReasonButton = Button.builder(
-                SELECT_REASON, b -> this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.CHAT, reason -> {
+                SELECT_REASON,
+                b -> this.minecraft.gui.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.CHAT, reason -> {
                     this.reportBuilder.setReason(reason);
                     this.onReportChanged();
                 }))

@@ -115,6 +115,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void onPacketError(final Packet packet, final Exception cause) {
         LOGGER.error("Failed to handle packet {}, disconnecting", packet, cause);
+        ClientCommonPacketListener.super.onPacketError(packet, cause);
         Optional<Path> report = this.storeDisconnectionReport(packet, cause);
         Optional<URI> bugReportLink = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
         this.connection.disconnect(new DisconnectionDetails(Component.translatable("disconnect.packetError"), report, bugReportLink));
@@ -187,7 +188,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
             if (serverPackStatus != ServerData.ServerPackStatus.PROMPT && (!required || serverPackStatus != ServerData.ServerPackStatus.DISABLED)) {
                 this.minecraft.getDownloadedPackSource().pushPack(packId, url, hash);
             } else {
-                this.minecraft.setScreen(this.addOrUpdatePackPrompt(packId, url, hash, required, packet.prompt().orElse(null)));
+                this.minecraft.gui.setScreen(this.addOrUpdatePackPrompt(packId, url, hash, required, packet.prompt().orElse(null)));
             }
         }
     }
@@ -251,7 +252,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void handleShowDialog(final ClientboundShowDialogPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
-        this.showDialog(packet.dialog(), this.minecraft.screen);
+        this.showDialog(packet.dialog(), this.minecraft.gui.screen());
     }
 
     protected abstract DialogConnectionAccess createDialogAccess();
@@ -282,7 +283,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
 
             Screen screen = DialogScreens.createFromData(dialog.value(), previousScreen, connectionAccess);
             if (screen != null) {
-                this.minecraft.setScreen(screen);
+                this.minecraft.gui.setScreen(screen);
             } else {
                 LOGGER.warn("Failed to show dialog for data {}", dialog);
             }
@@ -296,12 +297,12 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     public void clearDialog() {
-        if (this.minecraft.screen instanceof DialogScreen.WarningScreen existingWarningScreen) {
+        if (this.minecraft.gui.screen() instanceof DialogScreen.WarningScreen existingWarningScreen) {
             if (existingWarningScreen.returnScreen() instanceof DialogScreen<?> dialogScreen) {
                 existingWarningScreen.updateReturnScreen(dialogScreen.previousScreen());
             }
-        } else if (this.minecraft.screen instanceof DialogScreen<?> dialog) {
-            this.minecraft.setScreen(dialog.previousScreen());
+        } else if (this.minecraft.gui.screen() instanceof DialogScreen<?> dialog) {
+            this.minecraft.gui.setScreen(dialog.previousScreen());
         }
     }
 
@@ -390,7 +391,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     private Screen addOrUpdatePackPrompt(final UUID packId, final URL url, final String hash, final boolean required, final @Nullable Component prompt) {
-        Screen currentScreen = this.minecraft.screen;
+        Screen currentScreen = this.minecraft.gui.screen();
         return currentScreen instanceof ClientCommonPacketListenerImpl.PackConfirmScreen promptScreen
             ? promptScreen.update(this.minecraft, packId, url, hash, required, prompt)
             : new ClientCommonPacketListenerImpl.PackConfirmScreen(
@@ -444,7 +445,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         ) {
             super(
                 result -> {
-                    minecraft.setScreen(parentScreen);
+                    minecraft.gui.setScreen(parentScreen);
                     DownloadedPackSource packSource = minecraft.getDownloadedPackSource();
                     if (result) {
                         if (ClientCommonPacketListenerImpl.this.serverData != null) {

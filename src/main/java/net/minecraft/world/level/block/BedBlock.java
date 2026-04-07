@@ -135,23 +135,6 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public void updateEntityMovementAfterFallOn(final BlockGetter level, final Entity entity) {
-        if (entity.isSuppressingBounce()) {
-            super.updateEntityMovementAfterFallOn(level, entity);
-        } else {
-            this.bounceUp(entity);
-        }
-    }
-
-    private void bounceUp(final Entity entity) {
-        Vec3 movement = entity.getDeltaMovement();
-        if (movement.y < 0.0) {
-            double factor = entity instanceof LivingEntity ? 1.0 : 0.8;
-            entity.setDeltaMovement(movement.x, -movement.y * 0.66F * factor, movement.z);
-        }
-    }
-
-    @Override
     protected BlockState updateShape(
         final BlockState state,
         final LevelReader level,

@@ -22,7 +22,7 @@ public class TextureTransform {
         this.supplier = matrix;
     }
 
-    public Matrix4f getMatrix() {
+    public Matrix4f createMatrix() {
         return this.supplier.get();
     }
 

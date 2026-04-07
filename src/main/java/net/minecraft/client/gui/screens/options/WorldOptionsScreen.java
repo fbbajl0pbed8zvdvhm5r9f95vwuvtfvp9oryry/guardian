@@ -47,7 +47,7 @@ public class WorldOptionsScreen extends Screen implements HasGamemasterPermissio
     private Button createGameRulesButton() {
         Button gameRulesButton = Button.builder(GAME_RULES, button -> {
             if (this.minecraft.player != null) {
-                this.minecraft.setScreen(new InWorldGameRulesScreen(this.minecraft.player.connection, result -> this.minecraft.setScreen(this), this));
+                this.minecraft.gui.setScreen(new InWorldGameRulesScreen(this.minecraft.player.connection, var1x -> this.minecraft.gui.setScreen(this), this));
             }
         }).build();
         if (this.minecraft.player == null || !this.minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
@@ -61,7 +61,7 @@ public class WorldOptionsScreen extends Screen implements HasGamemasterPermissio
     private Button createRestrictionsButton() {
         return Button.builder(RESTRICTIONS, var1 -> {
             if (this.minecraft.player != null) {
-                this.minecraft.setScreen(new RestrictionsScreen(this, this.minecraft.player.chatAbilities()));
+                this.minecraft.gui.setScreen(new RestrictionsScreen(this, this.minecraft.player.chatAbilities()));
             }
         }).build();
     }
@@ -73,14 +73,14 @@ public class WorldOptionsScreen extends Screen implements HasGamemasterPermissio
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     @Override
     public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
         if (!hasGamemasterPermission) {
-            this.minecraft.setScreen(this.lastScreen);
-            if (this.minecraft.screen instanceof HasGamemasterPermissionReaction screen) {
+            this.minecraft.gui.setScreen(this.lastScreen);
+            if (this.minecraft.gui.screen() instanceof HasGamemasterPermissionReaction screen) {
                 screen.onGamemasterPermissionChanged(hasGamemasterPermission);
             }
         }

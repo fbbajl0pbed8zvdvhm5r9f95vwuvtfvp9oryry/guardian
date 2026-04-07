@@ -82,7 +82,7 @@ public class DebugOptionsScreen extends Screen {
 
     @Override
     public void extractBlurredBackground(final GuiGraphicsExtractor graphics) {
-        this.minecraft.gui.extractDebugOverlay(graphics);
+        this.minecraft.gui.hud.extractDebugOverlay(graphics);
         super.extractBlurredBackground(graphics);
     }
 

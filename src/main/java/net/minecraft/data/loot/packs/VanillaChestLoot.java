@@ -509,7 +509,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Blocks.STONE).setWeight(2))
                         .add(LootItem.lootTableItem(Blocks.STONE_BRICKS).setWeight(2))
                         .add(LootItem.lootTableItem(Items.BREAD).setWeight(4).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
-                        .add(LootItem.lootTableItem(Items.YELLOW_DYE).setWeight(1))
+                        .add(LootItem.lootTableItem(Items.DYE.yellow()).setWeight(1))
                         .add(LootItem.lootTableItem(Blocks.SMOOTH_STONE).setWeight(1))
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1))
                 )
@@ -532,12 +532,18 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                 .withPool(
                     LootPool.lootPool()
                         .setRolls(UniformGenerator.between(1.0F, 5.0F))
-                        .add(LootItem.lootTableItem(Blocks.WHITE_WOOL).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
-                        .add(LootItem.lootTableItem(Blocks.BLACK_WOOL).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
-                        .add(LootItem.lootTableItem(Blocks.GRAY_WOOL).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
-                        .add(LootItem.lootTableItem(Blocks.BROWN_WOOL).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                         .add(
-                            LootItem.lootTableItem(Blocks.LIGHT_GRAY_WOOL)
+                            LootItem.lootTableItem(Blocks.WOOL.white()).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F)))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Blocks.WOOL.black()).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+                        )
+                        .add(LootItem.lootTableItem(Blocks.WOOL.gray()).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                        .add(
+                            LootItem.lootTableItem(Blocks.WOOL.brown()).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Blocks.WOOL.lightGray())
                                 .setWeight(2)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F)))
                         )
@@ -746,7 +752,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                     LootPool.lootPool()
                         .setRolls(UniformGenerator.between(3.0F, 8.0F))
                         .add(LootItem.lootTableItem(Items.CLAY_BALL).setWeight(1))
-                        .add(LootItem.lootTableItem(Items.GREEN_DYE).setWeight(1))
+                        .add(LootItem.lootTableItem(Items.DYE.green()).setWeight(1))
                         .add(LootItem.lootTableItem(Blocks.CACTUS).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 7.0F))))
                         .add(LootItem.lootTableItem(Items.BREAD).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))

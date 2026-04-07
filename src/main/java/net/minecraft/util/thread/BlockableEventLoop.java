@@ -160,9 +160,7 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Executor
             task.run();
         } catch (Exception e) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Error executing task on {}", this.name(), e);
-            if (isNonRecoverable(e)) {
-                throw e;
-            }
+            throw e;
         }
     }
 
@@ -182,10 +180,6 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Executor
                 throw new ReportedException(delayedCrash.get());
             }
         }
-    }
-
-    protected boolean hasDelayedCrash() {
-        return delayedCrash != null;
     }
 
     public void delayCrash(final CrashReport crashReport) {

@@ -3,6 +3,7 @@ package com.mojang.blaze3d.opengl;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.GpuQueryPool;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.ScissorState;
@@ -156,16 +157,8 @@ class GlRenderPass implements RenderPassBackend {
     }
 
     @Override
-    public void close() {
-        if (!this.closed) {
-            this.closed = true;
-            this.encoder.finishRenderPass();
-        }
-    }
-
-    @Override
-    public boolean isClosed() {
-        return this.closed;
+    public void writeTimestamp(final GpuQueryPool pool, final int index) {
+        ((GlQueryPool)pool).writeTimestamp(index);
     }
 
     @Environment(EnvType.CLIENT)

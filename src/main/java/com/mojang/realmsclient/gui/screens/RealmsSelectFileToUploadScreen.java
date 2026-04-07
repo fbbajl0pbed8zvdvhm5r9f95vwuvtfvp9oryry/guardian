@@ -70,7 +70,7 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 );
         } catch (Exception e) {
             LOGGER.error("Couldn't load level list", e);
-            this.minecraft.setScreen(new RealmsGenericErrorScreen(UNABLE_TO_LOAD_WORLD, Component.nullToEmpty(e.getMessage()), this.lastScreen));
+            this.minecraft.gui.setScreen(new RealmsGenericErrorScreen(UNABLE_TO_LOAD_WORLD, Component.nullToEmpty(e.getMessage()), this.lastScreen));
             return;
         }
 
@@ -107,12 +107,14 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     private void upload(final WorldSelectionList.WorldListEntry worldListEntry) {
-        this.minecraft.setScreen(new RealmsUploadScreen(this.realmCreationTask, this.realmId, this.slotId, this.lastScreen, worldListEntry.getLevelSummary()));
+        this.minecraft
+            .gui
+            .setScreen(new RealmsUploadScreen(this.realmCreationTask, this.realmId, this.slotId, this.lastScreen, worldListEntry.getLevelSummary()));
     }
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 }
 

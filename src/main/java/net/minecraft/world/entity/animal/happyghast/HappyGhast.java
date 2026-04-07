@@ -76,7 +76,7 @@ public class HappyGhast extends Animal {
 
     public HappyGhast(final EntityType<? extends HappyGhast> type, final Level level) {
         super(type, level);
-        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isOnStillTimeout);
+        this.moveControl = new Ghast.GhastMoveControl<>(this, true, this::isOnStillTimeout);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
     }
 
@@ -114,7 +114,7 @@ public class HappyGhast extends Animal {
     }
 
     private void adultGhastSetup() {
-        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isOnStillTimeout);
+        this.moveControl = new Ghast.GhastMoveControl<>(this, true, this::isOnStillTimeout);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
         this.navigation = this.createNavigation(this.level());
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -126,7 +126,7 @@ public class HappyGhast extends Animal {
     }
 
     private void babyGhastSetup() {
-        this.moveControl = new FlyingMoveControl(this, 180, true);
+        this.moveControl = new FlyingMoveControl<>(this, 180, true);
         this.lookControl = new LookControl(this);
         this.navigation = this.createBabyNavigation(this.level());
         this.setServerStillTimeout(0);
@@ -635,7 +635,7 @@ public class HappyGhast extends Animal {
         @Override
         public void tick() {
             if (HappyGhast.this.isOnStillTimeout()) {
-                float closeAngle = wrapDegrees90(HappyGhast.this.getYRot());
+                float closeAngle = Mth.wrapDegrees90(HappyGhast.this.getYRot());
                 HappyGhast.this.setYRot(HappyGhast.this.getYRot() - closeAngle);
                 HappyGhast.this.setYHeadRot(HappyGhast.this.getYRot());
             } else if (this.lookAtCooldown > 0) {
@@ -648,19 +648,6 @@ public class HappyGhast extends Animal {
             } else {
                 Ghast.faceMovementDirection(this.mob);
             }
-        }
-
-        public static float wrapDegrees90(final float angle) {
-            float normalizedAngle = angle % 90.0F;
-            if (normalizedAngle >= 45.0F) {
-                normalizedAngle -= 90.0F;
-            }
-
-            if (normalizedAngle < -45.0F) {
-                normalizedAngle += 90.0F;
-            }
-
-            return normalizedAngle;
         }
     }
 }

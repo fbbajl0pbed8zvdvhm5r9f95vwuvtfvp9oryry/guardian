@@ -78,7 +78,7 @@ public class DeathScreen extends Screen {
                         this.exitToTitleScreen();
                     } else {
                         this.player.respawn();
-                        this.minecraft.setScreen(null);
+                        this.minecraft.gui.setScreen(null);
                     }
                 },
                 Component.translatable("deathScreen.quit.confirm"),
@@ -86,7 +86,7 @@ public class DeathScreen extends Screen {
                 Component.translatable("deathScreen.titleScreen"),
                 Component.translatable("deathScreen.respawn")
             );
-            this.minecraft.setScreen(confirm);
+            this.minecraft.gui.setScreen(confirm);
             confirm.setDelay(20);
         }
     }
@@ -97,7 +97,7 @@ public class DeathScreen extends Screen {
         }
 
         this.minecraft.disconnectWithSavingScreen();
-        this.minecraft.setScreen(new TitleScreen());
+        this.minecraft.gui.setScreen(new TitleScreen());
     }
 
     @Override

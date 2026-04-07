@@ -51,7 +51,7 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.nextScreen);
+        this.minecraft.gui.setScreen(this.nextScreen);
     }
 
     @Override

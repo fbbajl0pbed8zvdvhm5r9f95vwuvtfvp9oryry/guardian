@@ -823,6 +823,21 @@ public class SoundType {
     public static final SoundType DRIED_GHAST = new SoundType(
         1.0F, 1.0F, SoundEvents.DRIED_GHAST_BREAK, SoundEvents.DRIED_GHAST_STEP, SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.DRIED_GHAST_FALL
     );
+    public static final SoundType SULFUR = new SoundType(
+        1.0F, 1.0F, SoundEvents.SULFUR_BREAK, SoundEvents.SULFUR_STEP, SoundEvents.SULFUR_PLACE, SoundEvents.SULFUR_HIT, SoundEvents.SULFUR_FALL
+    );
+    public static final SoundType POTENT_SULFUR = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.POTENT_SULFUR_BREAK,
+        SoundEvents.POTENT_SULFUR_STEP,
+        SoundEvents.POTENT_SULFUR_PLACE,
+        SoundEvents.POTENT_SULFUR_HIT,
+        SoundEvents.POTENT_SULFUR_FALL
+    );
+    public static final SoundType CINNABAR = new SoundType(
+        1.0F, 1.0F, SoundEvents.CINNABAR_BREAK, SoundEvents.CINNABAR_STEP, SoundEvents.CINNABAR_PLACE, SoundEvents.CINNABAR_HIT, SoundEvents.CINNABAR_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;

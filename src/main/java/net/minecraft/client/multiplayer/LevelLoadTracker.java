@@ -100,7 +100,7 @@ public class LevelLoadTracker implements LevelLoadListener {
     }
 
     @Environment(EnvType.CLIENT)
-    private sealed interface ClientState permits LevelLoadTracker.WaitingForServer, LevelLoadTracker.WaitingForPlayerChunk, LevelLoadTracker.ClientLevelReady {
+    private sealed interface ClientState permits LevelLoadTracker.ClientLevelReady, LevelLoadTracker.WaitingForPlayerChunk, LevelLoadTracker.WaitingForServer {
         default LevelLoadTracker.ClientState tick() {
             return this;
         }

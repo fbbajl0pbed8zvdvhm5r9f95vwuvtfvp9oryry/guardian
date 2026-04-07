@@ -86,7 +86,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     @Override
@@ -118,7 +118,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     @Override
     public boolean keyPressed(final KeyEvent event) {
         if (this.minecraft.options.keyAdvancements.matches(event)) {
-            this.minecraft.setScreen(null);
+            this.minecraft.gui.setScreen(null);
             this.minecraft.mouseHandler.grabMouse();
             return true;
         } else {

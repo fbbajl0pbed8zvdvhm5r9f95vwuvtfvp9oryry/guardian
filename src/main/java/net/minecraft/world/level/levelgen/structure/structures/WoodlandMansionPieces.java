@@ -1,7 +1,5 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
-import com.google.common.collect.Lists;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -9,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.Tuple;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -243,7 +240,7 @@ public class WoodlandMansionPieces {
         }
 
         private void setupThirdFloor() {
-            List<Tuple<Integer, Integer>> potentialRooms = Lists.newArrayList();
+            List<WoodlandMansionPieces.MansionGrid.GridPos> potentialRooms = new ArrayList<>();
             WoodlandMansionPieces.SimpleGrid floor = this.floorRooms[1];
 
             for (int y = 0; y < this.thirdFloorGrid.height; y++) {
@@ -251,7 +248,7 @@ public class WoodlandMansionPieces {
                     int roomData = floor.get(x, y);
                     int roomType = roomData & 983040;
                     if (roomType == 131072 && (roomData & 2097152) == 2097152) {
-                        potentialRooms.add(new Tuple<>(x, y));
+                        potentialRooms.add(new WoodlandMansionPieces.MansionGrid.GridPos(x, y));
                     }
                 }
             }
@@ -259,18 +256,18 @@ public class WoodlandMansionPieces {
             if (potentialRooms.isEmpty()) {
                 this.thirdFloorGrid.set(0, 0, this.thirdFloorGrid.width, this.thirdFloorGrid.height, 5);
             } else {
-                Tuple<Integer, Integer> roomPos = potentialRooms.get(this.random.nextInt(potentialRooms.size()));
-                int roomData = floor.get(roomPos.getA(), roomPos.getB());
-                floor.set(roomPos.getA(), roomPos.getB(), roomData | 4194304);
-                Direction roomDir = this.get1x2RoomDirection(this.baseGrid, roomPos.getA(), roomPos.getB(), 1, roomData & 65535);
-                int roomEndX = roomPos.getA() + roomDir.getStepX();
-                int roomEndY = roomPos.getB() + roomDir.getStepZ();
+                WoodlandMansionPieces.MansionGrid.GridPos roomPos = potentialRooms.get(this.random.nextInt(potentialRooms.size()));
+                int roomData = floor.get(roomPos.x(), roomPos.y());
+                floor.set(roomPos.x(), roomPos.y(), roomData | 4194304);
+                Direction roomDir = this.get1x2RoomDirection(this.baseGrid, roomPos.x(), roomPos.y(), 1, roomData & 65535);
+                int roomEndX = roomPos.x() + roomDir.getStepX();
+                int roomEndY = roomPos.y() + roomDir.getStepZ();
 
                 for (int y = 0; y < this.thirdFloorGrid.height; y++) {
                     for (int x = 0; x < this.thirdFloorGrid.width; x++) {
                         if (!isHouse(this.baseGrid, x, y)) {
                             this.thirdFloorGrid.set(x, y, 5);
-                        } else if (x == roomPos.getA() && y == roomPos.getB()) {
+                        } else if (x == roomPos.x() && y == roomPos.y()) {
                             this.thirdFloorGrid.set(x, y, 3);
                         } else if (x == roomEndX && y == roomEndY) {
                             this.thirdFloorGrid.set(x, y, 3);
@@ -279,7 +276,7 @@ public class WoodlandMansionPieces {
                     }
                 }
 
-                List<Direction> potentialCorridors = Lists.newArrayList();
+                List<Direction> potentialCorridors = new ArrayList<>();
 
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
                     if (this.thirdFloorGrid.get(roomEndX + direction.getStepX(), roomEndY + direction.getStepZ()) == 0) {
@@ -289,7 +286,7 @@ public class WoodlandMansionPieces {
 
                 if (potentialCorridors.isEmpty()) {
                     this.thirdFloorGrid.set(0, 0, this.thirdFloorGrid.width, this.thirdFloorGrid.height, 5);
-                    floor.set(roomPos.getA(), roomPos.getB(), roomData);
+                    floor.set(roomPos.x(), roomPos.y(), roomData);
                 } else {
                     Direction corridorDir = potentialCorridors.get(this.random.nextInt(potentialCorridors.size()));
                     this.recursiveCorridor(this.thirdFloorGrid, roomEndX + corridorDir.getStepX(), roomEndY + corridorDir.getStepZ(), corridorDir, 4);
@@ -301,12 +298,12 @@ public class WoodlandMansionPieces {
         }
 
         private void identifyRooms(final WoodlandMansionPieces.SimpleGrid fromGrid, final WoodlandMansionPieces.SimpleGrid roomGrid) {
-            ObjectArrayList<Tuple<Integer, Integer>> roomPos = new ObjectArrayList<>();
+            List<WoodlandMansionPieces.MansionGrid.GridPos> roomPos = new ArrayList<>();
 
             for (int y = 0; y < fromGrid.height; y++) {
                 for (int x = 0; x < fromGrid.width; x++) {
                     if (fromGrid.get(x, y) == 2) {
-                        roomPos.add(new Tuple<>(x, y));
+                        roomPos.add(new WoodlandMansionPieces.MansionGrid.GridPos(x, y));
                     }
                 }
             }
@@ -314,9 +311,9 @@ public class WoodlandMansionPieces {
             Util.shuffle(roomPos, this.random);
             int roomId = 10;
 
-            for (Tuple<Integer, Integer> pos : roomPos) {
-                int x = pos.getA();
-                int y = pos.getB();
+            for (WoodlandMansionPieces.MansionGrid.GridPos pos : roomPos) {
+                int x = pos.x();
+                int y = pos.y();
                 if (roomGrid.get(x, y) == 0) {
                     int x0 = x;
                     int x1 = x;
@@ -397,6 +394,9 @@ public class WoodlandMansionPieces {
                     roomId++;
                 }
             }
+        }
+
+        private record GridPos(int x, int y) {
         }
     }
 
@@ -525,7 +525,7 @@ public class WoodlandMansionPieces {
 
                 String wallPiece = floorNum == 0 ? "indoors_wall_1" : "indoors_wall_2";
                 String doorPiece = floorNum == 0 ? "indoors_door_1" : "indoors_door_2";
-                List<Direction> doorDirs = Lists.newArrayList();
+                List<Direction> doorDirs = new ArrayList<>();
 
                 for (int y = 0; y < grid.height; y++) {
                     for (int x = 0; x < grid.width; x++) {

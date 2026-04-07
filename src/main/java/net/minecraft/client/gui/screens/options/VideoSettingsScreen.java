@@ -17,11 +17,14 @@ import net.minecraft.client.TextureFilteringMethod;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class VideoSettingsScreen extends OptionsSubScreen {
@@ -34,10 +37,13 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     private static final Component DISPLAY_HEADER = Component.translatable("options.video.display.header");
     private static final Component QUALITY_HEADER = Component.translatable("options.video.quality.header");
     private static final Component PREFERENCES_HEADER = Component.translatable("options.video.preferences.header");
+    private static final Component GRAPHICS_API_REQUIRES_RESTART = Component.translatable("options.graphicsApi.restart").withColor(-2142128);
     private final GpuWarnlistManager gpuWarnlistManager;
     private final int oldMipmaps;
     private final int oldAnisotropyBit;
     private final TextureFilteringMethod oldTextureFiltering;
+    private final LinearLayout header = LinearLayout.vertical().spacing(2);
+    private @Nullable StringWidget restartWarning;
 
     private static OptionInstance<?>[] qualityOptions(final Options options) {
         return new OptionInstance[]{
@@ -69,7 +75,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             options.guiScale(),
             options.fullscreen(),
             options.exclusiveFullscreen(),
-            options.gamma()
+            options.gamma(),
+            options.preferredGraphicsBackend()
         };
     }
 
@@ -146,9 +153,36 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
+    protected void addTitle() {
+        this.header.defaultCellSetting().alignHorizontallyCenter().alignVerticallyMiddle();
+        this.header.addChild(new StringWidget(this.title, this.font));
+        if (this.options.hasPreferredGraphicsBackendChanged()) {
+            this.restartWarning = new StringWidget(GRAPHICS_API_REQUIRES_RESTART, this.font);
+            this.header.addChild(this.restartWarning);
+        }
+
+        this.layout.addToHeader(this.header);
+    }
+
+    @Override
     public void tick() {
         if (this.list != null && this.list.findOption(this.options.maxAnisotropyBit()) instanceof AbstractSliderButton maxAnisotropy) {
             maxAnisotropy.active = this.options.textureFiltering().get() == TextureFilteringMethod.ANISOTROPIC;
+        }
+
+        boolean needsRestart = this.options.hasPreferredGraphicsBackendChanged();
+        if (needsRestart && (this.restartWarning == null || !this.restartWarning.visible)) {
+            if (this.restartWarning == null) {
+                this.restartWarning = new StringWidget(GRAPHICS_API_REQUIRES_RESTART, this.font);
+                this.header.addChild(this.restartWarning);
+                this.addRenderableWidget(this.restartWarning);
+            }
+
+            this.restartWarning.visible = true;
+            this.repositionElements();
+        } else if (!needsRestart && this.restartWarning != null && this.restartWarning.visible) {
+            this.restartWarning.visible = false;
+            this.repositionElements();
         }
 
         super.tick();
@@ -196,18 +230,19 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                 }
 
                 this.minecraft
+                    .gui
                     .setScreen(
                         new UnsupportedGraphicsWarningScreen(
                             WARNING_TITLE, warningMessage, ImmutableList.of(new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_ACCEPT, btn -> {
                                 this.options.improvedTransparency().set(true);
                                 Minecraft.getInstance().levelRenderer.allChanged();
                                 this.gpuWarnlistManager.dismissWarning();
-                                this.minecraft.setScreen(this);
+                                this.minecraft.gui.setScreen(this);
                             }), new UnsupportedGraphicsWarningScreen.ButtonOption(BUTTON_CANCEL, btn -> {
                                 this.gpuWarnlistManager.dismissWarning();
                                 this.options.improvedTransparency().set(false);
                                 this.updateTransparencyButton();
-                                this.minecraft.setScreen(this);
+                                this.minecraft.gui.setScreen(this);
                             }))
                         )
                     );

@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import net.minecraft.advancements.criterion.DamageSourcePredicate;
@@ -35,6 +34,7 @@ import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -94,19 +94,19 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         this.registries = registries;
     }
 
-    public static LootPool.Builder createSheepDispatchPool(final Map<DyeColor, ResourceKey<LootTable>> tableNames) {
+    public static LootPool.Builder createSheepDispatchPool(final ColorCollection<ResourceKey<LootTable>> tableNames) {
         AlternativesEntry.Builder variants = AlternativesEntry.alternatives();
 
-        for (Entry<DyeColor, ResourceKey<LootTable>> e : tableNames.entrySet()) {
+        for (DyeColor color : DyeColor.VALUES) {
             variants = variants.otherwise(
-                NestedLootTable.lootTableReference(e.getValue())
+                NestedLootTable.lootTableReference(tableNames.pick(color))
                     .when(
                         LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS,
                             EntityPredicate.Builder.entity()
                                 .components(
                                     DataComponentMatchers.Builder.components()
-                                        .exact(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, e.getKey()))
+                                        .exact(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, color))
                                         .build()
                                 )
                                 .subPredicate(SheepPredicate.hasWool())

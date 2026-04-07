@@ -79,8 +79,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             this.checked = true;
             if (this.getContentLength(this.worldDownload.downloadLink()) >= 5368709120L) {
                 Component popupMessage = Component.translatable("mco.download.confirmation.oversized", Unit.humanReadable(5368709120L));
-                this.minecraft.setScreen(RealmsPopups.warningAcknowledgePopupScreen(this, popupMessage, popupScreen -> {
-                    this.minecraft.setScreen(this);
+                this.minecraft.gui.setScreen(RealmsPopups.warningAcknowledgePopupScreen(this, popupMessage, var1x -> {
+                    this.minecraft.gui.setScreen(this);
                     this.downloadSave();
                 }));
             } else {
@@ -126,7 +126,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             this.callback.accept(true);
         }
 
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     @Override

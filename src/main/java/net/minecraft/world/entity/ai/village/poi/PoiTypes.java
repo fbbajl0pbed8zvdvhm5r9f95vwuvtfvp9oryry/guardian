@@ -41,24 +41,8 @@ public class PoiTypes {
     public static final ResourceKey<PoiType> LODESTONE = createKey("lodestone");
     public static final ResourceKey<PoiType> LIGHTNING_ROD = createKey("lightning_rod");
     public static final ResourceKey<PoiType> TEST_INSTANCE = createKey("test_instance");
-    private static final Set<BlockState> BEDS = ImmutableList.of(
-            Blocks.RED_BED,
-            Blocks.BLACK_BED,
-            Blocks.BLUE_BED,
-            Blocks.BROWN_BED,
-            Blocks.CYAN_BED,
-            Blocks.GRAY_BED,
-            Blocks.GREEN_BED,
-            Blocks.LIGHT_BLUE_BED,
-            Blocks.LIGHT_GRAY_BED,
-            Blocks.LIME_BED,
-            Blocks.MAGENTA_BED,
-            Blocks.ORANGE_BED,
-            Blocks.PINK_BED,
-            Blocks.PURPLE_BED,
-            Blocks.WHITE_BED,
-            Blocks.YELLOW_BED
-        )
+    private static final Set<BlockState> BEDS = Blocks.BED
+        .asList()
         .stream()
         .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
         .filter(state -> state.getValue(BedBlock.PART) == BedPart.HEAD)
@@ -67,16 +51,8 @@ public class PoiTypes {
         .stream()
         .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
         .collect(ImmutableSet.toImmutableSet());
-    private static final Set<BlockState> LIGHTNING_RODS = ImmutableList.of(
-            Blocks.LIGHTNING_ROD,
-            Blocks.EXPOSED_LIGHTNING_ROD,
-            Blocks.WEATHERED_LIGHTNING_ROD,
-            Blocks.OXIDIZED_LIGHTNING_ROD,
-            Blocks.WAXED_LIGHTNING_ROD,
-            Blocks.WAXED_EXPOSED_LIGHTNING_ROD,
-            Blocks.WAXED_WEATHERED_LIGHTNING_ROD,
-            Blocks.WAXED_OXIDIZED_LIGHTNING_ROD
-        )
+    private static final Set<BlockState> LIGHTNING_RODS = Blocks.LIGHTNING_ROD
+        .asList()
         .stream()
         .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
         .collect(ImmutableSet.toImmutableSet());

@@ -38,6 +38,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -55,7 +56,6 @@ import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
@@ -113,7 +113,7 @@ public class Axolotl extends Animal implements Bucketable {
     public Axolotl(final EntityType<? extends Axolotl> type, final Level level) {
         super(type, level);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
-        this.moveControl = new Axolotl.AxolotlMoveControl(this);
+        this.moveControl = new Axolotl.AxolotlMoveControl<>(this);
         this.lookControl = new Axolotl.AxolotlLookControl(this, 20);
     }
 
@@ -603,17 +603,14 @@ public class Axolotl extends Animal implements Bucketable {
         }
     }
 
-    private static class AxolotlMoveControl extends SmoothSwimmingMoveControl {
-        private final Axolotl axolotl;
-
-        public AxolotlMoveControl(final Axolotl axolotl) {
+    private static class AxolotlMoveControl<T extends Axolotl> extends SmoothSwimmingMoveControl<T> {
+        public AxolotlMoveControl(final T axolotl) {
             super(axolotl, 85, 10, 0.1F, 0.5F, false);
-            this.axolotl = axolotl;
         }
 
         @Override
         public void tick() {
-            if (!this.axolotl.isPlayingDead()) {
+            if (!this.mob.isPlayingDead()) {
                 super.tick();
             }
         }

@@ -100,7 +100,7 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock {
             : Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock()))
                 .filter(weatheringCopper -> weatheringCopper instanceof WeatheringCopper)
                 .map(weatheringCopper -> (WeatheringCopper)weatheringCopper)
-                .orElse((WeatheringCopper)Blocks.COPPER_BLOCK)
+                .orElse((WeatheringCopper)Blocks.COPPER_BLOCK.unaffected())
                 .getAge();
     }
 

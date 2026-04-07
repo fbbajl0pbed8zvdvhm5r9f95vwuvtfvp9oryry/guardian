@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
@@ -193,7 +193,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         protected void setEffect(final Holder<MobEffect> effect) {
             this.effect = effect;
-            this.sprite = Gui.getMobEffectSprite(effect);
+            this.sprite = Hud.getMobEffectSprite(effect);
             this.setTooltip(Tooltip.create(this.createEffectDescription(effect), null));
         }
 

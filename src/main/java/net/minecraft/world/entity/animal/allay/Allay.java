@@ -101,7 +101,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
 
     public Allay(final EntityType<? extends Allay> type, final Level level) {
         super(type, level);
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl<>(this, 20, true);
         this.setCanPickUpLoot(this.canPickUpLoot());
         this.vibrationUser = new Allay.VibrationUser();
         this.vibrationData = new VibrationSystem.Data();

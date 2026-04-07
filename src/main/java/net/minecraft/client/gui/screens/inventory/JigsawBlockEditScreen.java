@@ -52,11 +52,11 @@ public class JigsawBlockEditScreen extends Screen {
 
     private void onDone() {
         this.sendToServer();
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     private void onCancel() {
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     private void sendToServer() {

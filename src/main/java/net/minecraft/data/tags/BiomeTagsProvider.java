@@ -78,7 +78,8 @@ public class BiomeTagsProvider extends KeyTagProvider<Biome> {
             .add(Biomes.MANGROVE_SWAMP)
             .add(Biomes.SAVANNA_PLATEAU)
             .add(Biomes.DRIPSTONE_CAVES)
-            .add(Biomes.LUSH_CAVES);
+            .add(Biomes.LUSH_CAVES)
+            .add(Biomes.SULFUR_CAVES);
         this.tag(BiomeTags.HAS_MINESHAFT_MESA).addTag(BiomeTags.IS_BADLANDS);
         this.tag(BiomeTags.MINESHAFT_BLOCKING).add(Biomes.DEEP_DARK);
         this.tag(BiomeTags.HAS_OCEAN_MONUMENT).addTag(BiomeTags.IS_DEEP_OCEAN);
@@ -119,6 +120,7 @@ public class BiomeTagsProvider extends KeyTagProvider<Biome> {
             .add(Biomes.ICE_SPIKES)
             .add(Biomes.DRIPSTONE_CAVES)
             .add(Biomes.LUSH_CAVES)
+            .add(Biomes.SULFUR_CAVES)
             .add(Biomes.SAVANNA)
             .add(Biomes.SNOWY_PLAINS)
             .add(Biomes.PLAINS)
@@ -176,7 +178,8 @@ public class BiomeTagsProvider extends KeyTagProvider<Biome> {
             .add(Biomes.STONY_PEAKS)
             .add(Biomes.MUSHROOM_FIELDS)
             .add(Biomes.DRIPSTONE_CAVES)
-            .add(Biomes.LUSH_CAVES);
+            .add(Biomes.LUSH_CAVES)
+            .add(Biomes.SULFUR_CAVES);
         this.tag(BiomeTags.HAS_STRONGHOLD).addTag(BiomeTags.IS_OVERWORLD);
         this.tag(BiomeTags.HAS_TRIAL_CHAMBERS).addAll(overworldBiomes.stream().filter(biomeKey -> biomeKey != Biomes.DEEP_DARK));
         this.tag(BiomeTags.HAS_NETHER_FORTRESS).addTag(BiomeTags.IS_NETHER);

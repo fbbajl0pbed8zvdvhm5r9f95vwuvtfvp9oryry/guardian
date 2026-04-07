@@ -98,7 +98,7 @@ public class TitleScreen extends Screen {
     @Override
     protected void init() {
         if (this.splash == null) {
-            this.splash = this.minecraft.getSplashManager().getSplash();
+            this.splash = this.minecraft.gui.splashManager().getSplash();
         }
 
         int copyrightWidth = this.font.width(COPYRIGHT_TEXT);
@@ -114,14 +114,16 @@ public class TitleScreen extends Screen {
         topPos = this.createTestWorldButton(topPos, 24);
         SpriteIconButton language = this.addRenderableWidget(
             CommonButtons.language(
-                20, button -> this.minecraft.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())), true
+                20, var1x -> this.minecraft.gui.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())), true
             )
         );
         int var10001 = this.width / 2 - 124;
         topPos += 36;
         language.setPosition(var10001, topPos);
         this.addRenderableWidget(
-            Button.builder(Component.translatable("menu.options"), button -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options, false)))
+            Button.builder(
+                    Component.translatable("menu.options"), var1x -> this.minecraft.gui.setScreen(new OptionsScreen(this, this.minecraft.options, false))
+                )
                 .bounds(this.width / 2 - 100, topPos, 98, 20)
                 .build()
         );
@@ -129,7 +131,7 @@ public class TitleScreen extends Screen {
             Button.builder(Component.translatable("menu.quit"), button -> this.minecraft.stop()).bounds(this.width / 2 + 2, topPos, 98, 20).build()
         );
         SpriteIconButton accessibility = this.addRenderableWidget(
-            CommonButtons.accessibility(20, button -> this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.minecraft.options)), true)
+            CommonButtons.accessibility(20, var1x -> this.minecraft.gui.setScreen(new AccessibilityOptionsScreen(this, this.minecraft.options)), true)
         );
         accessibility.setPosition(this.width / 2 + 104, topPos);
         this.addRenderableWidget(
@@ -139,7 +141,7 @@ public class TitleScreen extends Screen {
                 copyrightWidth,
                 10,
                 COPYRIGHT_TEXT,
-                button -> this.minecraft.setScreen(new CreditsAndAttributionScreen(this)),
+                var1x -> this.minecraft.gui.setScreen(new CreditsAndAttributionScreen(this)),
                 this.font
             )
         );
@@ -156,7 +158,7 @@ public class TitleScreen extends Screen {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             this.addRenderableWidget(
                 Button.builder(
-                        Component.literal("Create Test World"), button -> CreateWorldScreen.testWorld(this.minecraft, () -> this.minecraft.setScreen(this))
+                        Component.literal("Create Test World"), var1 -> CreateWorldScreen.testWorld(this.minecraft, () -> this.minecraft.gui.setScreen(this))
                     )
                     .bounds(this.width / 2 - 100, topPos += spacing, 200, 20)
                     .build()
@@ -168,7 +170,7 @@ public class TitleScreen extends Screen {
 
     private int createNormalMenuOptions(int topPos, final int spacing) {
         this.addRenderableWidget(
-            Button.builder(Component.translatable("menu.singleplayer"), button -> this.minecraft.setScreen(new SelectWorldScreen(this)))
+            Button.builder(Component.translatable("menu.singleplayer"), var1 -> this.minecraft.gui.setScreen(new SelectWorldScreen(this)))
                 .bounds(this.width / 2 - 100, topPos, 200, 20)
                 .build()
         );
@@ -178,10 +180,10 @@ public class TitleScreen extends Screen {
         int var6;
         this.addRenderableWidget(Button.builder(Component.translatable("menu.multiplayer"), button -> {
             Screen screen = this.minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this);
-            this.minecraft.setScreen(screen);
+            this.minecraft.gui.setScreen(screen);
         }).bounds(this.width / 2 - 100, var6 = topPos + spacing, 200, 20).tooltip(tooltip).build()).active = multiplayerAllowed;
         this.addRenderableWidget(
-                Button.builder(Component.translatable("menu.online"), button -> this.minecraft.setScreen(new RealmsMainScreen(this)))
+                Button.builder(Component.translatable("menu.online"), var1 -> this.minecraft.gui.setScreen(new RealmsMainScreen(this)))
                     .bounds(this.width / 2 - 100, topPos = var6 + spacing, 200, 20)
                     .tooltip(tooltip)
                     .build()
@@ -214,7 +216,7 @@ public class TitleScreen extends Screen {
                     Component.translatable("menu.playdemo"),
                     button -> {
                         if (demoWorldPresent) {
-                            this.minecraft.createWorldOpenFlows().openWorld("Demo_World", () -> this.minecraft.setScreen(this));
+                            this.minecraft.createWorldOpenFlows().openWorld("Demo_World", () -> this.minecraft.gui.setScreen(this));
                         } else {
                             this.minecraft
                                 .createWorldOpenFlows()
@@ -237,6 +239,7 @@ public class TitleScreen extends Screen {
                         try (LevelStorageSource.LevelStorageAccess levelAccess = levelSource.createAccess("Demo_World")) {
                             if (levelAccess.hasWorldData()) {
                                 this.minecraft
+                                    .gui
                                     .setScreen(
                                         new ConfirmScreen(
                                             this::confirmDemo,
@@ -347,7 +350,7 @@ public class TitleScreen extends Screen {
             }
         }
 
-        this.minecraft.setScreen(this);
+        this.minecraft.gui.setScreen(this);
     }
 
     @Override

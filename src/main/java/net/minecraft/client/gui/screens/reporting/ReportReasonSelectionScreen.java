@@ -65,7 +65,7 @@ public class ReportReasonSelectionScreen extends Screen {
                 this.onSelectedReason.accept(selected.getReason());
             }
 
-            this.minecraft.setScreen(this.lastScreen);
+            this.minecraft.gui.setScreen(this.lastScreen);
         }).build());
         this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
         this.repositionElements();
@@ -128,7 +128,7 @@ public class ReportReasonSelectionScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     @Environment(EnvType.CLIENT)

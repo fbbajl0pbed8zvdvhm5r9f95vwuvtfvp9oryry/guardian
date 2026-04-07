@@ -133,6 +133,10 @@ public abstract class ChunkGenerator {
             return null;
         }
 
+        if (!level.getServer().getWorldGenSettings().options().generateStructures()) {
+            return null;
+        }
+
         ChunkGeneratorStructureState generatorState = level.getChunkSource().getGeneratorState();
         Map<StructurePlacement, Set<Holder<Structure>>> placementScans = new Object2ObjectArrayMap<>();
 

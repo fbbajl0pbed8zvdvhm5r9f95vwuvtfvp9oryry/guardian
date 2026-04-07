@@ -100,12 +100,12 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
                     if (!this.uploadStarted) {
                         this.uploadStarted = true;
                         this.minecraft.execute(() -> {
-                            this.minecraft.setScreen(this);
+                            this.minecraft.gui.setScreen(this);
                             this.upload();
                         });
                     }
                 }));
-                this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, tasks.toArray(new LongRunningTask[0])));
+                this.minecraft.gui.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, tasks.toArray(new LongRunningTask[0])));
             }
         }
 
@@ -119,7 +119,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
     }
 
     private void onBack() {
-        this.minecraft.setScreen(new RealmsConfigureWorldScreen(new RealmsMainScreen(new TitleScreen()), this.realmId));
+        this.minecraft.gui.setScreen(new RealmsConfigureWorldScreen(new RealmsMainScreen(new TitleScreen()), this.realmId));
     }
 
     private void onCancel() {
@@ -128,7 +128,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         if (realmsWorldUpload != null) {
             realmsWorldUpload.cancel();
         } else {
-            this.minecraft.setScreen(this.lastScreen);
+            this.minecraft.gui.setScreen(this.lastScreen);
         }
     }
 

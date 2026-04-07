@@ -106,7 +106,7 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     public Screen getLastScreen() {
@@ -115,11 +115,11 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
 
     private void applyPacks(final PackRepository packRepository) {
         this.options.updateResourcePacks(packRepository);
-        this.minecraft.setScreen(this);
+        this.minecraft.gui.setScreen(this);
     }
 
     private LayoutElement createOnlineButton() {
-        return Button.builder(Component.translatable("options.online"), button -> this.minecraft.setScreen(new OnlineOptionsScreen(this, this.options)))
+        return Button.builder(Component.translatable("options.online"), var1 -> this.minecraft.gui.setScreen(new OnlineOptionsScreen(this, this.options)))
             .bounds(this.width / 2 + 5, this.height / 6 - 12 + 24, 150, 20)
             .build();
     }
@@ -130,7 +130,7 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
             return this.difficultyButtons.layout();
         } else {
             return Button.builder(
-                    Component.translatable("options.worldOptions.button"), button -> this.minecraft.setScreen(new WorldOptionsScreen(this, level))
+                    Component.translatable("options.worldOptions.button"), var2 -> this.minecraft.gui.setScreen(new WorldOptionsScreen(this, level))
                 )
                 .build();
         }
@@ -148,12 +148,12 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
     }
 
     private Button openScreenButton(final Component message, final Supplier<Screen> screenToScreen) {
-        return Button.builder(message, button -> this.minecraft.setScreen(screenToScreen.get())).build();
+        return Button.builder(message, var2 -> this.minecraft.gui.setScreen(screenToScreen.get())).build();
     }
 
     @Override
     public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
-        this.minecraft.setScreen(new OptionsScreen(this.lastScreen, this.minecraft.options, true));
+        this.minecraft.gui.setScreen(new OptionsScreen(this.lastScreen, this.minecraft.options, true));
     }
 
     @Override

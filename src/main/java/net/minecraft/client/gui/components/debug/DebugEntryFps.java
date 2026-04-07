@@ -1,10 +1,11 @@
 package net.minecraft.client.gui.components.debug;
 
+import com.mojang.blaze3d.systems.GpuSurface;
 import java.util.Locale;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
@@ -20,10 +21,14 @@ public class DebugEntryFps implements DebugScreenEntry {
     ) {
         Minecraft minecraft = Minecraft.getInstance();
         int framerateLimit = minecraft.getFramerateLimitTracker().getFramerateLimit();
-        Options options = minecraft.options;
+        Optional<GpuSurface.Configuration> surfaceConfiguration = minecraft.windowSurface().currentConfiguration();
         displayer.addPriorityLine(
             String.format(
-                Locale.ROOT, "%d fps T: %s%s", minecraft.getFps(), framerateLimit == 260 ? "inf" : framerateLimit, options.enableVsync().get() ? " vsync" : ""
+                Locale.ROOT,
+                "%d fps T: %s%s",
+                minecraft.getFps(),
+                framerateLimit == 260 ? "inf" : framerateLimit,
+                surfaceConfiguration.isPresent() && surfaceConfiguration.get().vsync() ? " vsync" : ""
             )
         );
     }

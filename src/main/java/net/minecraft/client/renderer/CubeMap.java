@@ -25,8 +25,6 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class CubeMap implements AutoCloseable {
@@ -62,8 +60,7 @@ public class CubeMap implements AutoCloseable {
         modelViewStack.rotationX((float) Math.PI);
         modelViewStack.rotateX(rotXInDegrees * (float) (Math.PI / 180.0));
         modelViewStack.rotateY(rotYInDegrees * (float) (Math.PI / 180.0));
-        GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
-            .writeTransform(new Matrix4f(modelViewStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
+        GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(new Matrix4f(modelViewStack));
         modelViewStack.popMatrix();
 
         try (RenderPass renderPass = RenderSystem.getDevice()

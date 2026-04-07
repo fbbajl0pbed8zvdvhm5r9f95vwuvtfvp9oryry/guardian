@@ -1416,10 +1416,6 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
     public @Nullable BlockPos findNearestMapStructure(
         final TagKey<Structure> structureTag, final BlockPos origin, final int maxSearchRadius, final boolean createReference
     ) {
-        if (!this.server.getWorldGenSettings().options().generateStructures()) {
-            return null;
-        }
-
         Optional<HolderSet.Named<Structure>> tag = this.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(structureTag);
         if (tag.isEmpty()) {
             return null;

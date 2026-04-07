@@ -35,22 +35,23 @@ public final class ReportingContext {
     public void draftReportHandled(final Minecraft minecraft, final Screen lastScreen, final Runnable onDiscard, final boolean quitToTitle) {
         if (this.draftReport != null) {
             Report report = this.draftReport.copy();
-            minecraft.setScreen(
-                new ConfirmScreen(
-                    response -> {
-                        this.setReportDraft(null);
-                        if (response) {
-                            minecraft.setScreen(report.createScreen(lastScreen, this));
-                        } else {
-                            onDiscard.run();
-                        }
-                    },
-                    Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.title" : "gui.abuseReport.draft.title"),
-                    Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.content" : "gui.abuseReport.draft.content"),
-                    Component.translatable("gui.abuseReport.draft.edit"),
-                    Component.translatable("gui.abuseReport.draft.discard")
-                )
-            );
+            minecraft.gui
+                .setScreen(
+                    new ConfirmScreen(
+                        response -> {
+                            this.setReportDraft(null);
+                            if (response) {
+                                minecraft.gui.setScreen(report.createScreen(lastScreen, this));
+                            } else {
+                                onDiscard.run();
+                            }
+                        },
+                        Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.title" : "gui.abuseReport.draft.title"),
+                        Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.content" : "gui.abuseReport.draft.content"),
+                        Component.translatable("gui.abuseReport.draft.edit"),
+                        Component.translatable("gui.abuseReport.draft.discard")
+                    )
+                );
         } else {
             onDiscard.run();
         }

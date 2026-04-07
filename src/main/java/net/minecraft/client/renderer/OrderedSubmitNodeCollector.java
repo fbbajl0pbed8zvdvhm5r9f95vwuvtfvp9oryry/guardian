@@ -22,8 +22,10 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Quaternionf;
 import org.jspecify.annotations.Nullable;
 
@@ -132,7 +134,7 @@ public interface OrderedSubmitNodeCollector {
         final int overlayCoords,
         final @Nullable TextureAtlasSprite sprite
     ) {
-        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, false, false, -1, null, 0);
+        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, -1, null, 0);
     }
 
     default void submitModelPart(
@@ -145,7 +147,7 @@ public interface OrderedSubmitNodeCollector {
         final int tintedColor,
         final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
-        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, false, false, tintedColor, crumblingOverlay, 0);
+        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, tintedColor, crumblingOverlay, 0);
     }
 
     default void submitModelPart(
@@ -155,25 +157,13 @@ public interface OrderedSubmitNodeCollector {
         final int lightCoords,
         final int overlayCoords,
         final @Nullable TextureAtlasSprite sprite,
-        final boolean sheeted,
-        final boolean hasFoil
-    ) {
-        this.submitModelPart(modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, sheeted, hasFoil, -1, null, 0);
-    }
-
-    void submitModelPart(
-        ModelPart modelPart,
-        PoseStack poseStack,
-        RenderType renderType,
-        int lightCoords,
-        int overlayCoords,
-        @Nullable TextureAtlasSprite sprite,
-        boolean sheeted,
-        boolean hasFoil,
-        int tintedColor,
+        final int tintedColor,
         final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
         final int outlineColor
-    );
+    ) {
+        Model.Simple model = new Model.Simple(modelPart, var1 -> renderType);
+        this.submitModel(model, Unit.INSTANCE, poseStack, renderType, lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
+    }
 
     void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState);
 
@@ -182,6 +172,8 @@ public interface OrderedSubmitNodeCollector {
     );
 
     void submitBreakingBlockModel(PoseStack poseStack, BlockStateModel model, long seed, int progress);
+
+    void submitShapeOutline(PoseStack poseStack, VoxelShape shape, RenderType renderType, int color, float width, boolean afterTerrain);
 
     void submitItem(
         PoseStack poseStack,

@@ -8,6 +8,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -19,6 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -127,6 +129,10 @@ public class SurfaceRules {
 
     public static SurfaceRules.RuleSource bandlands() {
         return SurfaceRules.Bandlands.INSTANCE;
+    }
+
+    public static SurfaceRules.RuleSource noiseGradient(final ResourceKey<NormalNoise.NoiseParameters> noise, final List<Optional<BlockState>> gradient) {
+        return new SurfaceRules.NoiseGradientRuleSource(noise, gradient);
     }
 
     private static <A> MapCodec<? extends A> register(
@@ -514,6 +520,39 @@ public class SurfaceRules {
         }
     }
 
+    private record NoiseGradientRule(NormalNoise noise, List<@Nullable BlockState> gradient) implements SurfaceRules.SurfaceRule {
+        @Override
+        public @Nullable BlockState tryApply(final int blockX, final int blockY, final int blockZ) {
+            double noiseValue = this.noise.getValue(blockX, blockY, blockZ);
+            double normalizedNoiseValue = (noiseValue + 1.0) / 2.0;
+            int index = Mth.floor(normalizedNoiseValue * this.gradient.size());
+            return this.gradient.get(Mth.clamp(index, 0, this.gradient.size() - 1));
+        }
+    }
+
+    private record NoiseGradientRuleSource(ResourceKey<NormalNoise.NoiseParameters> noise, List<Optional<BlockState>> gradient)
+        implements SurfaceRules.RuleSource {
+        private static final Codec<Optional<BlockState>> OPTIONAL_STATE_CODEC = BlockState.CODEC.optionalFieldOf("state").codec();
+        public static final MapCodec<SurfaceRules.NoiseGradientRuleSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(SurfaceRules.NoiseGradientRuleSource::noise),
+                    ExtraCodecs.nonEmptyList(OPTIONAL_STATE_CODEC.listOf()).fieldOf("gradient").forGetter(SurfaceRules.NoiseGradientRuleSource::gradient)
+                )
+                .apply(i, SurfaceRules.NoiseGradientRuleSource::new)
+        );
+        private static final KeyDispatchDataCodec<SurfaceRules.NoiseGradientRuleSource> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
+
+        @Override
+        public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {
+            return CODEC;
+        }
+
+        public SurfaceRules.SurfaceRule apply(final SurfaceRules.Context context) {
+            NormalNoise noise = context.randomState.getOrCreateNoise(this.noise);
+            return new SurfaceRules.NoiseGradientRule(noise, this.gradient.stream().map(s -> s.orElse(null)).toList());
+        }
+    }
+
     private record NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold, double maxThreshold)
         implements SurfaceRules.ConditionSource {
         private static final KeyDispatchDataCodec<SurfaceRules.NoiseThresholdConditionSource> CODEC = KeyDispatchDataCodec.of(
@@ -578,6 +617,7 @@ public class SurfaceRules {
 
         static MapCodec<? extends SurfaceRules.RuleSource> bootstrap(final Registry<MapCodec<? extends SurfaceRules.RuleSource>> registry) {
             SurfaceRules.register(registry, "bandlands", SurfaceRules.Bandlands.CODEC);
+            SurfaceRules.register(registry, "noise_gradient", SurfaceRules.NoiseGradientRuleSource.CODEC);
             SurfaceRules.register(registry, "block", SurfaceRules.BlockRuleSource.CODEC);
             SurfaceRules.register(registry, "sequence", SurfaceRules.SequenceRuleSource.CODEC);
             return SurfaceRules.register(registry, "condition", SurfaceRules.TestRuleSource.CODEC);

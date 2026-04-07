@@ -7,8 +7,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
-public class LavaSubmergedBlockProcessor extends StructureProcessor {
-    public static final MapCodec<LavaSubmergedBlockProcessor> CODEC = MapCodec.unit(() -> LavaSubmergedBlockProcessor.INSTANCE);
+public class LavaSubmergedBlockProcessor implements StructureProcessor {
+    public static final MapCodec<LavaSubmergedBlockProcessor> MAP_CODEC = MapCodec.unit(() -> LavaSubmergedBlockProcessor.INSTANCE);
     public static final LavaSubmergedBlockProcessor INSTANCE = new LavaSubmergedBlockProcessor();
 
     @Override
@@ -28,8 +28,8 @@ public class LavaSubmergedBlockProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return StructureProcessorType.LAVA_SUBMERGED_BLOCK;
+    public MapCodec<LavaSubmergedBlockProcessor> codec() {
+        return MAP_CODEC;
     }
 }
 

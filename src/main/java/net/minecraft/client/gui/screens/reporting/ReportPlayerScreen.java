@@ -49,7 +49,9 @@ public class ReportPlayerScreen extends Screen {
         this.layout.addChild(new MultiLineTextWidget(MESSAGE, this.font).setCentered(true), this.layout.newCellSettings().paddingBottom(6));
         Button chatButton = this.layout
             .addChild(
-                Button.builder(REPORT_CHAT, b -> this.minecraft.setScreen(new ChatReportScreen(this.lastScreen, this.context, this.player.getPlayerId())))
+                Button.builder(
+                        REPORT_CHAT, var1x -> this.minecraft.gui.setScreen(new ChatReportScreen(this.lastScreen, this.context, this.player.getPlayerId()))
+                    )
                     .build()
             );
         if (this.chatDisabledOrBlocked) {
@@ -67,7 +69,8 @@ public class ReportPlayerScreen extends Screen {
             .addChild(
                 Button.builder(
                         REPORT_SKIN,
-                        b -> this.minecraft
+                        var1x -> this.minecraft
+                            .gui
                             .setScreen(new SkinReportScreen(this.lastScreen, this.context, this.player.getPlayerId(), this.player.getSkinGetter()))
                     )
                     .build()
@@ -77,6 +80,7 @@ public class ReportPlayerScreen extends Screen {
                 Button.builder(
                         REPORT_NAME,
                         b -> this.minecraft
+                            .gui
                             .setScreen(new NameReportScreen(this.lastScreen, this.context, this.player.getPlayerId(), this.player.getPlayerName()))
                     )
                     .build()
@@ -95,7 +99,7 @@ public class ReportPlayerScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 }
 

@@ -54,7 +54,7 @@ public class Vex extends Monster implements TraceableEntity {
 
     public Vex(final EntityType<? extends Vex> type, final Level level) {
         super(type, level);
-        this.moveControl = new Vex.VexMoveControl(this);
+        this.moveControl = new Vex.VexMoveControl<>(this);
         this.xpReward = 3;
     }
 
@@ -290,8 +290,8 @@ public class Vex extends Monster implements TraceableEntity {
         }
     }
 
-    private class VexMoveControl extends MoveControl {
-        public VexMoveControl(final Vex vex) {
+    private class VexMoveControl<T extends Mob> extends MoveControl<T> {
+        public VexMoveControl(final T vex) {
             super(vex);
         }
 

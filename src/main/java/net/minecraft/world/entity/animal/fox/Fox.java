@@ -145,7 +145,7 @@ public class Fox extends Animal {
     public Fox(final EntityType<? extends Fox> type, final Level level) {
         super(type, level);
         this.lookControl = new Fox.FoxLookControl();
-        this.moveControl = new Fox.FoxMoveControl();
+        this.moveControl = new Fox.FoxMoveControl<>(this);
         this.setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 0.0F);
         this.setPathfindingMalus(PathType.DAMAGING, 0.0F);
         this.setCanPickUpLoot(true);
@@ -654,7 +654,7 @@ public class Fox extends Animal {
         this.setFaceplanted(false);
     }
 
-    private boolean canMove() {
+    public boolean canMove() {
         return !this.isSleeping() && !this.isSitting() && !this.isFaceplanted();
     }
 
@@ -1099,14 +1099,14 @@ public class Fox extends Animal {
         }
     }
 
-    private class FoxMoveControl extends MoveControl {
-        public FoxMoveControl() {
-            super(Fox.this);
+    private static class FoxMoveControl<T extends Fox> extends MoveControl<T> {
+        public FoxMoveControl(final T fox) {
+            super(fox);
         }
 
         @Override
         public void tick() {
-            if (Fox.this.canMove()) {
+            if (this.mob.canMove()) {
                 super.tick();
             }
         }

@@ -60,7 +60,7 @@ public class LightmapRenderStateExtractor {
                 EndFlashState endFlashState = level.endFlashState();
                 if (endFlashState != null && !this.minecraft.options.hideLightningFlash().get()) {
                     float intensity = endFlashState.getIntensity(partialTicks);
-                    if (this.minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
+                    if (this.minecraft.gui.hud.getBossOverlay().shouldCreateWorldFog()) {
                         renderState.skyFactor += intensity / 3.0F;
                     } else {
                         renderState.skyFactor += intensity;

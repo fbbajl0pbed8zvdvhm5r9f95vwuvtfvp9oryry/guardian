@@ -9,6 +9,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.projectile.TridentModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.Unit;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
@@ -30,9 +32,11 @@ public class TridentSpecialRenderer implements NoDataSpecialModelRenderer {
         final boolean hasFoil,
         final int outlineColor
     ) {
-        submitNodeCollector.submitModelPart(
-            this.model.root(), poseStack, this.model.renderType(TridentModel.TEXTURE), lightCoords, overlayCoords, null, false, hasFoil, -1, null, outlineColor
-        );
+        submitNodeCollector.order(0).submitModel(this.model, Unit.INSTANCE, poseStack, TridentModel.TEXTURE, lightCoords, overlayCoords, outlineColor, null);
+        if (hasFoil) {
+            submitNodeCollector.order(1)
+                .submitModel(this.model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), lightCoords, overlayCoords, outlineColor, null);
+        }
     }
 
     @Override

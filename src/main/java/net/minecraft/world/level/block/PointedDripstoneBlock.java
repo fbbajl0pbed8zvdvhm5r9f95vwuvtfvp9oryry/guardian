@@ -29,8 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
 public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlock, Fallable {
     public static final MapCodec<PointedDripstoneBlock> CODEC = simpleCodec(PointedDripstoneBlock::new);
     public static final EnumProperty<Direction> TIP_DIRECTION = BlockStateProperties.VERTICAL_DIRECTION;
-    public static final EnumProperty<DripstoneThickness> THICKNESS = BlockStateProperties.DRIPSTONE_THICKNESS;
+    public static final EnumProperty<SpeleothemThickness> THICKNESS = BlockStateProperties.SPELEOTHEM_THICKNESS;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final int MAX_SEARCH_LENGTH_WHEN_CHECKING_DRIP_TYPE = 11;
     private static final int DELAY_BEFORE_FALLING = 2;
@@ -84,7 +84,7 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
     public PointedDripstoneBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
-            this.stateDefinition.any().setValue(TIP_DIRECTION, Direction.UP).setValue(THICKNESS, DripstoneThickness.TIP).setValue(WATERLOGGED, false)
+            this.stateDefinition.any().setValue(TIP_DIRECTION, Direction.UP).setValue(THICKNESS, SpeleothemThickness.TIP).setValue(WATERLOGGED, false)
         );
     }
 
@@ -131,8 +131,8 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
 
             return state;
         } else {
-            boolean mergeOpposingTips = state.getValue(THICKNESS) == DripstoneThickness.TIP_MERGE;
-            DripstoneThickness newThickness = calculateDripstoneThickness(level, pos, tipDirection, mergeOpposingTips);
+            boolean mergeOpposingTips = state.getValue(THICKNESS) == SpeleothemThickness.TIP_MERGE;
+            SpeleothemThickness newThickness = calculateDripstoneThickness(level, pos, tipDirection, mergeOpposingTips);
             return state.setValue(THICKNESS, newThickness);
         }
     }
@@ -153,7 +153,7 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
 
     @Override
     public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
-        if (state.getValue(TIP_DIRECTION) == Direction.UP && state.getValue(THICKNESS) == DripstoneThickness.TIP) {
+        if (state.getValue(TIP_DIRECTION) == Direction.UP && state.getValue(THICKNESS) == SpeleothemThickness.TIP) {
             entity.causeFallDamage(fallDistance + 2.5, 2.0F, level.damageSources().stalagmite());
         } else {
             super.fallOn(level, state, pos, entity, fallDistance);
@@ -244,7 +244,7 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
         }
 
         boolean mergeOpposingTips = !context.isSecondaryUseActive();
-        DripstoneThickness thickness = calculateDripstoneThickness(level, pos, tipDirection, mergeOpposingTips);
+        SpeleothemThickness thickness = calculateDripstoneThickness(level, pos, tipDirection, mergeOpposingTips);
         return this.defaultBlockState()
             .setValue(TIP_DIRECTION, tipDirection)
             .setValue(THICKNESS, thickness)
@@ -258,7 +258,7 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
 
     @Override
     protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
-        VoxelShape shape = switch ((DripstoneThickness)state.getValue(THICKNESS)) {
+        VoxelShape shape = switch ((SpeleothemThickness)state.getValue(THICKNESS)) {
             case TIP_MERGE -> SHAPE_TIP_MERGE;
             case TIP -> state.getValue(TIP_DIRECTION) == Direction.DOWN ? SHAPE_TIP_DOWN : SHAPE_TIP_UP;
             case FRUSTUM -> SHAPE_FRUSTUM;
@@ -361,11 +361,11 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
         if (isUnmergedTipWithDirection(existingStateAtTargetPos, growToDirection.getOpposite())) {
             createMergedTips(existingStateAtTargetPos, level, targetPos);
         } else if (existingStateAtTargetPos.isAir() || existingStateAtTargetPos.is(Blocks.WATER)) {
-            createDripstone(level, targetPos, growToDirection, DripstoneThickness.TIP);
+            createDripstone(level, targetPos, growToDirection, SpeleothemThickness.TIP);
         }
     }
 
-    private static void createDripstone(final LevelAccessor level, final BlockPos pos, final Direction direction, final DripstoneThickness thickness) {
+    private static void createDripstone(final LevelAccessor level, final BlockPos pos, final Direction direction, final SpeleothemThickness thickness) {
         BlockState state = Blocks.POINTED_DRIPSTONE
             .defaultBlockState()
             .setValue(TIP_DIRECTION, direction)
@@ -385,8 +385,8 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
             stalagmitePos = tipPos.below();
         }
 
-        createDripstone(level, stalactitePos, Direction.DOWN, DripstoneThickness.TIP_MERGE);
-        createDripstone(level, stalagmitePos, Direction.UP, DripstoneThickness.TIP_MERGE);
+        createDripstone(level, stalactitePos, Direction.DOWN, SpeleothemThickness.TIP_MERGE);
+        createDripstone(level, stalagmitePos, Direction.UP, SpeleothemThickness.TIP_MERGE);
     }
 
     public static void spawnDripParticle(final Level level, final BlockPos stalactiteTipPos, final BlockState stalactiteTipState) {
@@ -437,30 +437,30 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
         return tipDirection;
     }
 
-    private static DripstoneThickness calculateDripstoneThickness(
+    private static SpeleothemThickness calculateDripstoneThickness(
         final LevelReader level, final BlockPos pos, final Direction tipDirection, final boolean mergeOpposingTips
     ) {
         Direction baseDirection = tipDirection.getOpposite();
         BlockState inFrontState = level.getBlockState(pos.relative(tipDirection));
         if (isPointedDripstoneWithDirection(inFrontState, baseDirection)) {
-            return !mergeOpposingTips && inFrontState.getValue(THICKNESS) != DripstoneThickness.TIP_MERGE
-                ? DripstoneThickness.TIP
-                : DripstoneThickness.TIP_MERGE;
+            return !mergeOpposingTips && inFrontState.getValue(THICKNESS) != SpeleothemThickness.TIP_MERGE
+                ? SpeleothemThickness.TIP
+                : SpeleothemThickness.TIP_MERGE;
         } else if (!isPointedDripstoneWithDirection(inFrontState, tipDirection)) {
-            return DripstoneThickness.TIP;
+            return SpeleothemThickness.TIP;
         } else {
-            DripstoneThickness inFrontThickness = inFrontState.getValue(THICKNESS);
-            if (inFrontThickness != DripstoneThickness.TIP && inFrontThickness != DripstoneThickness.TIP_MERGE) {
+            SpeleothemThickness inFrontThickness = inFrontState.getValue(THICKNESS);
+            if (inFrontThickness != SpeleothemThickness.TIP && inFrontThickness != SpeleothemThickness.TIP_MERGE) {
                 BlockState behindState = level.getBlockState(pos.relative(baseDirection));
-                return !isPointedDripstoneWithDirection(behindState, tipDirection) ? DripstoneThickness.BASE : DripstoneThickness.MIDDLE;
+                return !isPointedDripstoneWithDirection(behindState, tipDirection) ? SpeleothemThickness.BASE : SpeleothemThickness.MIDDLE;
             } else {
-                return DripstoneThickness.FRUSTUM;
+                return SpeleothemThickness.FRUSTUM;
             }
         }
     }
 
     public static boolean canDrip(final BlockState state) {
-        return isStalactite(state) && state.getValue(THICKNESS) == DripstoneThickness.TIP && !state.getValue(WATERLOGGED);
+        return isStalactite(state) && state.getValue(THICKNESS) == SpeleothemThickness.TIP && !state.getValue(WATERLOGGED);
     }
 
     private static boolean canTipGrow(final BlockState tipState, final ServerLevel level, final BlockPos tipPos) {
@@ -494,8 +494,8 @@ public class PointedDripstoneBlock extends Block implements SimpleWaterloggedBlo
             return false;
         }
 
-        DripstoneThickness thickness = state.getValue(THICKNESS);
-        return thickness == DripstoneThickness.TIP || includeMergedTip && thickness == DripstoneThickness.TIP_MERGE;
+        SpeleothemThickness thickness = state.getValue(THICKNESS);
+        return thickness == SpeleothemThickness.TIP || includeMergedTip && thickness == SpeleothemThickness.TIP_MERGE;
     }
 
     private static boolean isUnmergedTipWithDirection(final BlockState state, final Direction tipDirection) {

@@ -15,6 +15,7 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.http.HttpObjectAggregator;
 import io.netty.handler.codec.http.HttpServerCodec;
+import io.netty.handler.codec.http.websocketx.WebSocketFrameAggregator;
 import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
@@ -92,6 +93,7 @@ public class ManagementServer {
                             .addLast(new HttpObjectAggregator(65536))
                             .addLast(ManagementServer.this.authenticationHandler)
                             .addLast(new WebSocketServerProtocolHandler("/"))
+                            .addLast(new WebSocketFrameAggregator(65536))
                             .addLast(new WebSocketToJsonCodec())
                             .addLast(new JsonToWebSocketEncoder())
                             .addLast(new Connection(channel, ManagementServer.this, minecraftApi, jsonrpcLogger));

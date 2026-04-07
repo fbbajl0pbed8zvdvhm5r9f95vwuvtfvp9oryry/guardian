@@ -13,6 +13,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -88,10 +89,15 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     protected void createFooter() {
         this.attestation = this.layout
             .addChild(
-                Checkbox.builder(ATTESTATION_CHECKBOX, this.font).selected(this.reportBuilder.attested()).maxWidth(280).onValueChange((checkbox, value) -> {
-                    this.reportBuilder.setAttested(value);
-                    this.onReportChanged();
-                }).build()
+                Checkbox.builder(ATTESTATION_CHECKBOX, this.font)
+                    .selected(this.reportBuilder.attested())
+                    .maxWidth(280)
+                    .tooltip(Tooltip.create(ATTESTATION_CHECKBOX))
+                    .onValueChange((checkbox, value) -> {
+                        this.reportBuilder.setAttested(value);
+                        this.onReportChanged();
+                    })
+                    .build()
             );
         LinearLayout buttonsLayout = this.layout.addChild(LinearLayout.horizontal().spacing(8));
         buttonsLayout.addChild(Button.builder(CommonComponents.GUI_BACK, b -> this.onClose()).width(120).build());
@@ -113,8 +119,8 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     protected void sendReport() {
         this.reportBuilder.build(this.reportingContext).ifLeft(result -> {
             CompletableFuture<?> sendFuture = this.reportingContext.sender().send(result.id(), result.reportType(), result.report());
-            this.minecraft.setScreen(GenericWaitingScreen.createWaiting(REPORT_SENDING_TITLE, CommonComponents.GUI_CANCEL, () -> {
-                this.minecraft.setScreen(this);
+            this.minecraft.gui.setScreen(GenericWaitingScreen.createWaiting(REPORT_SENDING_TITLE, CommonComponents.GUI_CANCEL, () -> {
+                this.minecraft.gui.setScreen(this);
                 sendFuture.cancel(true);
             }));
             sendFuture.handleAsync((ok, throwable) -> {
@@ -136,8 +142,11 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     private void onReportSendSuccess() {
         this.clearDraft();
         this.minecraft
+            .gui
             .setScreen(
-                GenericWaitingScreen.createCompleted(REPORT_SENT_TITLE, REPORT_SENT_MESSAGE, CommonComponents.GUI_DONE, () -> this.minecraft.setScreen(null))
+                GenericWaitingScreen.createCompleted(
+                    REPORT_SENT_TITLE, REPORT_SENT_MESSAGE, CommonComponents.GUI_DONE, () -> this.minecraft.gui.setScreen(null)
+                )
             );
     }
 
@@ -156,7 +165,10 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     private void displayReportSendError(final Component message) {
         Component styledMessage = message.copy().withStyle(ChatFormatting.RED);
         this.minecraft
-            .setScreen(GenericWaitingScreen.createCompleted(REPORT_ERROR_TITLE, styledMessage, CommonComponents.GUI_BACK, () -> this.minecraft.setScreen(this)));
+            .gui
+            .setScreen(
+                GenericWaitingScreen.createCompleted(REPORT_ERROR_TITLE, styledMessage, CommonComponents.GUI_BACK, () -> this.minecraft.gui.setScreen(this))
+            );
     }
 
     private void saveDraft() {
@@ -172,9 +184,9 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     @Override
     public void onClose() {
         if (this.reportBuilder.hasContent()) {
-            this.minecraft.setScreen(new AbstractReportScreen.DiscardReportWarningScreen());
+            this.minecraft.gui.setScreen(new AbstractReportScreen.DiscardReportWarningScreen());
         } else {
-            this.minecraft.setScreen(this.lastScreen);
+            this.minecraft.gui.setScreen(this.lastScreen);
         }
     }
 
@@ -204,18 +216,18 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
             firstFooterRow.addChild(Button.builder(RETURN, button -> this.onClose()).build());
             firstFooterRow.addChild(Button.builder(DRAFT, button -> {
                 AbstractReportScreen.this.saveDraft();
-                this.minecraft.setScreen(AbstractReportScreen.this.lastScreen);
+                this.minecraft.gui.setScreen(AbstractReportScreen.this.lastScreen);
             }).build());
             footer.addChild(Button.builder(DISCARD, button -> {
                 AbstractReportScreen.this.clearDraft();
-                this.minecraft.setScreen(AbstractReportScreen.this.lastScreen);
+                this.minecraft.gui.setScreen(AbstractReportScreen.this.lastScreen);
             }).build());
             return footer;
         }
 
         @Override
         public void onClose() {
-            this.minecraft.setScreen(AbstractReportScreen.this);
+            this.minecraft.gui.setScreen(AbstractReportScreen.this);
         }
 
         @Override

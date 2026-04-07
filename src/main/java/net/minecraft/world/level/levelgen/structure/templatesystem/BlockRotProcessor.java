@@ -13,8 +13,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
-public class BlockRotProcessor extends StructureProcessor {
-    public static final MapCodec<BlockRotProcessor> CODEC = RecordCodecBuilder.mapCodec(
+public class BlockRotProcessor implements StructureProcessor {
+    public static final MapCodec<BlockRotProcessor> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf("rottable_blocks").forGetter(t -> t.rottableBlocks),
                 Codec.floatRange(0.0F, 1.0F).fieldOf("integrity").forGetter(t -> t.integrity)
@@ -53,8 +53,8 @@ public class BlockRotProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return StructureProcessorType.BLOCK_ROT;
+    public MapCodec<BlockRotProcessor> codec() {
+        return MAP_CODEC;
     }
 }
 

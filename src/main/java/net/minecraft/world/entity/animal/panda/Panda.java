@@ -104,7 +104,7 @@ public class Panda extends Animal {
 
     public Panda(final EntityType<? extends Panda> type, final Level level) {
         super(type, level);
-        this.moveControl = new Panda.PandaMoveControl(this);
+        this.moveControl = new Panda.PandaMoveControl<>(this);
         if (!this.isBaby()) {
             this.setCanPickUpLoot(true);
         }
@@ -960,17 +960,14 @@ public class Panda extends Animal {
         }
     }
 
-    private static class PandaMoveControl extends MoveControl {
-        private final Panda panda;
-
-        public PandaMoveControl(final Panda mob) {
+    private static class PandaMoveControl<T extends Panda> extends MoveControl<T> {
+        public PandaMoveControl(final T mob) {
             super(mob);
-            this.panda = mob;
         }
 
         @Override
         public void tick() {
-            if (this.panda.canPerformAction()) {
+            if (this.mob.canPerformAction()) {
                 super.tick();
             }
         }

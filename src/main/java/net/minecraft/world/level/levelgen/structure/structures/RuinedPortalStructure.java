@@ -65,7 +65,6 @@ public class RuinedPortalStructure extends Structure {
 
     @Override
     public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
-        RuinedPortalPiece.Properties properties = new RuinedPortalPiece.Properties();
         WorldgenRandom random = context.random();
         RuinedPortalStructure.Setup chosenSetup = null;
         if (this.setups.size() > 1) {
@@ -93,11 +92,7 @@ public class RuinedPortalStructure extends Structure {
         }
 
         RuinedPortalStructure.Setup setup = chosenSetup;
-        properties.airPocket = sample(random, setup.airPocketProbability());
-        properties.mossiness = setup.mossiness();
-        properties.overgrown = setup.overgrown();
-        properties.vines = setup.vines();
-        properties.replaceWithBlackstone = setup.replaceWithBlackstone();
+        boolean airPocket = sample(random, setup.airPocketProbability());
         Identifier templateLocation;
         if (random.nextFloat() < 0.05F) {
             templateLocation = Identifier.withDefaultNamespace(STRUCTURE_LOCATION_GIANT_PORTALS[random.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]);
@@ -120,31 +115,45 @@ public class RuinedPortalStructure extends Structure {
             )
             - 1;
         int projectedY = findSuitableY(
-            random, chunkGenerator, setup.placement(), properties.airPocket, surfaceY, boundingBox.getYSpan(), boundingBox, heightAccessor, randomState
+            random, chunkGenerator, setup.placement(), airPocket, surfaceY, boundingBox.getYSpan(), boundingBox, heightAccessor, randomState
         );
         BlockPos origin = new BlockPos(basePosition.getX(), projectedY, basePosition.getZ());
         return Optional.of(
             new Structure.GenerationStub(
                 origin,
                 builder -> {
-                    if (setup.canBeCold()) {
-                        properties.cold = isCold(
-                            origin,
-                            context.chunkGenerator()
-                                .getBiomeSource()
-                                .getNoiseBiome(
-                                    QuartPos.fromBlock(origin.getX()),
-                                    QuartPos.fromBlock(origin.getY()),
-                                    QuartPos.fromBlock(origin.getZ()),
-                                    randomState.sampler()
-                                ),
-                            chunkGenerator.getSeaLevel()
-                        );
-                    }
-
+                    RuinedPortalPiece.Properties properties = new RuinedPortalPiece.Properties(
+                        setup.canBeCold()
+                            && isCold(
+                                origin,
+                                context.chunkGenerator()
+                                    .getBiomeSource()
+                                    .getNoiseBiome(
+                                        QuartPos.fromBlock(origin.getX()),
+                                        QuartPos.fromBlock(origin.getY()),
+                                        QuartPos.fromBlock(origin.getZ()),
+                                        randomState.sampler()
+                                    ),
+                                chunkGenerator.getSeaLevel()
+                            ),
+                        setup.mossiness(),
+                        airPocket,
+                        setup.overgrown(),
+                        setup.vines(),
+                        setup.replaceWithBlackstone()
+                    );
                     builder.addPiece(
                         new RuinedPortalPiece(
-                            context.structureTemplateManager(), origin, setup.placement(), properties, templateLocation, template, rotation, mirror, pivot
+                            context.registryAccess(),
+                            context.structureTemplateManager(),
+                            origin,
+                            setup.placement(),
+                            properties,
+                            templateLocation,
+                            template,
+                            rotation,
+                            mirror,
+                            pivot
                         )
                     );
                 }

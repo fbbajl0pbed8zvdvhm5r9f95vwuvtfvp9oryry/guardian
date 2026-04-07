@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.GpuOutOfMemoryException;
 import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
@@ -9,17 +10,19 @@ import com.mojang.blaze3d.shaders.GpuDebugOptions;
 import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
+import com.mojang.blaze3d.systems.DeviceInfo;
+import com.mojang.blaze3d.systems.DeviceLimits;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.GpuDeviceBackend;
+import com.mojang.blaze3d.systems.GpuQueryPool;
+import com.mojang.blaze3d.systems.GpuSurfaceBackend;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,8 +41,10 @@ import net.minecraft.util.Mth;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.opengl.ARBClipControl;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.slf4j.Logger;
 
@@ -55,41 +60,49 @@ class GlDevice implements GpuDeviceBackend {
     private final CommandEncoderBackend encoder;
     private final @Nullable GlDebug debugLog;
     private final GlDebugLabel debugLabels;
-    private final int maxSupportedTextureSize;
     private final DirectStateAccess directStateAccess;
     private final ShaderSource defaultShaderSource;
     private final Map<RenderPipeline, GlRenderPipeline> pipelineCache = new IdentityHashMap<>();
     private final Map<GlDevice.ShaderCompilationKey, GlShaderModule> shaderCache = new HashMap<>();
     private final VertexArrayCache vertexArrayCache;
     private final BufferStorage bufferStorage;
-    private final Set<String> enabledExtensions = new HashSet<>();
-    private final int uniformOffsetAlignment;
-    private final int maxSupportedAnisotropy;
-    private final long windowHandle;
+    private final DeviceInfo deviceInfo;
 
     public GlDevice(final long windowHandle, final ShaderSource defaultShaderSource, final GpuDebugOptions debugOptions) {
         GLFW.glfwMakeContextCurrent(windowHandle);
         GLCapabilities capabilities = GL.createCapabilities();
-        int maxSize = getMaxSupportedTextureSize();
-        GLFW.glfwSetWindowSizeLimits(windowHandle, -1, -1, maxSize, maxSize);
+        Set<String> enabledExtensions = new HashSet<>();
+        int maxSupportedAnisotropy;
+        if (capabilities.GL_EXT_texture_filter_anisotropic) {
+            maxSupportedAnisotropy = Mth.floor(GL11.glGetFloat(34047));
+            enabledExtensions.add("GL_EXT_texture_filter_anisotropic");
+        } else {
+            maxSupportedAnisotropy = 1;
+        }
+
+        this.deviceInfo = new DeviceInfo(
+            GlStateManager._getString(7937),
+            GlStateManager._getString(7936),
+            GlStateManager._getString(7938),
+            capabilities.GL_ARB_clip_control,
+            "OpenGL",
+            1.0F,
+            new DeviceLimits(maxSupportedAnisotropy, GL11.glGetInteger(35380), getMaxSupportedTextureSize()),
+            Collections.unmodifiableSet(enabledExtensions)
+        );
         GraphicsWorkarounds workarounds = GraphicsWorkarounds.get(new GpuDevice(this));
-        this.windowHandle = windowHandle;
-        this.debugLog = GlDebug.enableDebugCallback(debugOptions.logLevel(), debugOptions.synchronousLogs(), this.enabledExtensions);
-        this.debugLabels = GlDebugLabel.create(capabilities, debugOptions.useLabels(), this.enabledExtensions);
-        this.vertexArrayCache = VertexArrayCache.create(capabilities, this.debugLabels, this.enabledExtensions);
-        this.bufferStorage = BufferStorage.create(capabilities, this.enabledExtensions);
-        this.directStateAccess = DirectStateAccess.create(capabilities, this.enabledExtensions, workarounds);
-        this.maxSupportedTextureSize = maxSize;
+        this.debugLog = GlDebug.enableDebugCallback(debugOptions.logLevel(), debugOptions.synchronousLogs(), enabledExtensions);
+        this.debugLabels = GlDebugLabel.create(capabilities, debugOptions.useLabels(), enabledExtensions);
+        this.vertexArrayCache = VertexArrayCache.create(capabilities, this.debugLabels, enabledExtensions);
+        this.bufferStorage = BufferStorage.create(capabilities, enabledExtensions);
+        this.directStateAccess = DirectStateAccess.create(capabilities, enabledExtensions, workarounds);
         this.defaultShaderSource = defaultShaderSource;
         this.encoder = new GlCommandEncoder(this);
-        this.uniformOffsetAlignment = GL11.glGetInteger(35380);
         GL11.glEnable(34895);
         GL11.glEnable(34370);
-        if (capabilities.GL_EXT_texture_filter_anisotropic) {
-            this.maxSupportedAnisotropy = Mth.floor(GL11.glGetFloat(34047));
-            this.enabledExtensions.add("GL_EXT_texture_filter_anisotropic");
-        } else {
-            this.maxSupportedAnisotropy = 1;
+        if (capabilities.GL_ARB_clip_control) {
+            ARBClipControl.glClipControl(36001, 37727);
+            enabledExtensions.add("GL_ARB_clip_control");
         }
     }
 
@@ -98,13 +111,13 @@ class GlDevice implements GpuDeviceBackend {
     }
 
     @Override
-    public CommandEncoderBackend createCommandEncoder() {
-        return this.encoder;
+    public GpuSurfaceBackend createSurface(final long windowHandle) {
+        return new GlSurface(windowHandle);
     }
 
     @Override
-    public int getMaxSupportedAnisotropy() {
-        return this.maxSupportedAnisotropy;
+    public CommandEncoderBackend createCommandEncoder() {
+        return this.encoder;
     }
 
     @Override
@@ -123,7 +136,7 @@ class GlDevice implements GpuDeviceBackend {
     public GpuTexture createTexture(
         final @Nullable Supplier<String> label,
         @GpuTexture.Usage final int usage,
-        final TextureFormat format,
+        final GpuFormat format,
         final int width,
         final int height,
         final int depthOrLayers,
@@ -136,7 +149,7 @@ class GlDevice implements GpuDeviceBackend {
     public GpuTexture createTexture(
         @Nullable String label,
         @GpuTexture.Usage final int usage,
-        final TextureFormat format,
+        final GpuFormat format,
         final int width,
         final int height,
         final int depthOrLayers,
@@ -165,42 +178,37 @@ class GlDevice implements GpuDeviceBackend {
             GlStateManager._texParameter(target, 34892, 0);
         }
 
-        if (isCubemap) {
-            for (int cubeTarget : GlConst.CUBEMAP_TARGETS) {
+        int glInternalID = GlConst.toGlInternalId(format);
+        int glExternalID = GlConst.toGlExternalId(format);
+        int glType = GlConst.toGlType(format);
+        if (glInternalID != 0 && glExternalID != 0 && glType != 0) {
+            if (isCubemap) {
+                for (int cubeTarget : GlConst.CUBEMAP_TARGETS) {
+                    for (int i = 0; i < mipLevels; i++) {
+                        GlStateManager._texImage2D(cubeTarget, i, glInternalID, width >> i, height >> i, 0, glExternalID, glType, null);
+                    }
+                }
+            } else {
                 for (int i = 0; i < mipLevels; i++) {
-                    GlStateManager._texImage2D(
-                        cubeTarget,
-                        i,
-                        GlConst.toGlInternalId(format),
-                        width >> i,
-                        height >> i,
-                        0,
-                        GlConst.toGlExternalId(format),
-                        GlConst.toGlType(format),
-                        null
-                    );
+                    GlStateManager._texImage2D(target, i, glInternalID, width >> i, height >> i, 0, glExternalID, glType, null);
                 }
             }
-        } else {
-            for (int i = 0; i < mipLevels; i++) {
-                GlStateManager._texImage2D(
-                    target, i, GlConst.toGlInternalId(format), width >> i, height >> i, 0, GlConst.toGlExternalId(format), GlConst.toGlType(format), null
-                );
+
+            int error = GlStateManager._getError();
+            if (error == 1285) {
+                throw new GpuOutOfMemoryException("Could not allocate texture of " + width + "x" + height + " for " + label);
             }
-        }
 
-        int error = GlStateManager._getError();
-        if (error == 1285) {
-            throw new GpuOutOfMemoryException("Could not allocate texture of " + width + "x" + height + " for " + label);
-        }
+            if (error != 0) {
+                throw new IllegalStateException("OpenGL error " + error);
+            }
 
-        if (error != 0) {
-            throw new IllegalStateException("OpenGL error " + error);
+            GlTexture texture = new GlTexture(usage, label, format, width, height, depthOrLayers, mipLevels, id);
+            this.debugLabels.applyLabel(texture);
+            return texture;
+        } else {
+            throw new IllegalArgumentException(format + " format cannot be used to create textures");
         }
-
-        GlTexture texture = new GlTexture(usage, label, format, width, height, depthOrLayers, mipLevels, id);
-        this.debugLabels.applyLabel(texture);
-        return texture;
     }
 
     @Override
@@ -249,13 +257,6 @@ class GlDevice implements GpuDeviceBackend {
     }
 
     @Override
-    public String getImplementationInformation() {
-        return GLFW.glfwGetCurrentContext() == 0L
-            ? "NO CONTEXT"
-            : GlStateManager._getString(7937) + " GL version " + GlStateManager._getString(7938) + ", " + GlStateManager._getString(7936);
-    }
-
-    @Override
     public List<String> getLastDebugMessages() {
         return this.debugLog == null ? Collections.emptyList() : this.debugLog.getLastOpenGlDebugMessages();
     }
@@ -263,26 +264,6 @@ class GlDevice implements GpuDeviceBackend {
     @Override
     public boolean isDebuggingEnabled() {
         return this.debugLog != null;
-    }
-
-    @Override
-    public String getRenderer() {
-        return GlStateManager._getString(7937);
-    }
-
-    @Override
-    public String getVendor() {
-        return GlStateManager._getString(7936);
-    }
-
-    @Override
-    public String getBackendName() {
-        return "OpenGL";
-    }
-
-    @Override
-    public String getVersion() {
-        return GlStateManager._getString(7938);
     }
 
     private static int getMaxSupportedTextureSize() {
@@ -299,16 +280,6 @@ class GlDevice implements GpuDeviceBackend {
         int maxSupportedTextureSize = Math.max(maxReported, 1024);
         LOGGER.info("Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", maxSupportedTextureSize);
         return maxSupportedTextureSize;
-    }
-
-    @Override
-    public int getMaxTextureSize() {
-        return this.maxSupportedTextureSize;
-    }
-
-    @Override
-    public int getUniformOffsetAlignment() {
-        return this.uniformOffsetAlignment;
     }
 
     @Override
@@ -343,28 +314,8 @@ class GlDevice implements GpuDeviceBackend {
     }
 
     @Override
-    public List<String> getEnabledExtensions() {
-        return new ArrayList<>(this.enabledExtensions);
-    }
-
-    @Override
     public void close() {
         this.clearPipelineCache();
-    }
-
-    @Override
-    public void setVsync(final boolean enabled) {
-        GLFW.glfwSwapInterval(enabled ? 1 : 0);
-    }
-
-    @Override
-    public void presentFrame() {
-        GLFW.glfwSwapBuffers(this.windowHandle);
-    }
-
-    @Override
-    public boolean isZZeroToOne() {
-        return false;
     }
 
     public DirectStateAccess directStateAccess() {
@@ -441,6 +392,21 @@ class GlDevice implements GpuDeviceBackend {
 
     public BufferStorage getBufferStorage() {
         return this.bufferStorage;
+    }
+
+    @Override
+    public GpuQueryPool createTimestampQueryPool(final int size) {
+        return new GlQueryPool(size);
+    }
+
+    @Override
+    public long getTimestampNow() {
+        return GL33C.glGetInteger64(36392);
+    }
+
+    @Override
+    public DeviceInfo getDeviceInfo() {
+        return this.deviceInfo;
     }
 
     @Environment(EnvType.CLIENT)

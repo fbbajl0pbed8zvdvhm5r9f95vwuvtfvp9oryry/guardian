@@ -31,13 +31,14 @@ public record DifficultyButtons(LayoutElement layout, CycleButton<Difficulty> di
         LockIconButton lockButton = new LockIconButton(
             0,
             0,
-            button -> minecraft.setScreen(
-                new ConfirmScreen(
-                    result -> onLockCallback(result, minecraft, screen, difficultyButton, (LockIconButton)button),
-                    Component.translatable("difficulty.lock.title"),
-                    Component.translatable("difficulty.lock.question", level.getLevelData().getDifficulty().getDisplayName())
+            button -> minecraft.gui
+                .setScreen(
+                    new ConfirmScreen(
+                        result -> onLockCallback(result, minecraft, screen, difficultyButton, (LockIconButton)button),
+                        Component.translatable("difficulty.lock.title"),
+                        Component.translatable("difficulty.lock.question", level.getLevelData().getDifficulty().getDisplayName())
+                    )
                 )
-            )
         );
         difficultyButton.setWidth(difficultyButton.getWidth() - lockButton.getWidth());
         lockButton.setLocked(isDifficultyLocked(level));
@@ -67,7 +68,7 @@ public record DifficultyButtons(LayoutElement layout, CycleButton<Difficulty> di
     private static void onLockCallback(
         final boolean result, final Minecraft minecraft, final Screen screen, final CycleButton<Difficulty> difficultyButton, final LockIconButton lockButton
     ) {
-        minecraft.setScreen(screen);
+        minecraft.gui.setScreen(screen);
         if (result) {
             minecraft.getConnection().send(new ServerboundLockDifficultyPacket(true));
             lockButton.setLocked(true);

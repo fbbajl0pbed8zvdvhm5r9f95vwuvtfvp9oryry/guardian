@@ -38,6 +38,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         super.containerTick();
         if (this.minecraft.player.hasInfiniteMaterials()) {
             this.minecraft
+                .gui
                 .setScreen(
                     new CreativeModeInventoryScreen(
                         this.minecraft.player, this.minecraft.player.connection.enabledFeatures(), this.minecraft.options.operatorItemsTab().get()
@@ -50,6 +51,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     protected void init() {
         if (this.minecraft.player.hasInfiniteMaterials()) {
             this.minecraft
+                .gui
                 .setScreen(
                     new CreativeModeInventoryScreen(
                         this.minecraft.player, this.minecraft.player.connection.enabledFeatures(), this.minecraft.options.operatorItemsTab().get()

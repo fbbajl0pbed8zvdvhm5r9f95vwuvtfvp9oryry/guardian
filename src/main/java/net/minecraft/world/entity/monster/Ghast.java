@@ -49,7 +49,7 @@ public class Ghast extends Mob implements Enemy {
     public Ghast(final EntityType<? extends Ghast> type, final Level level) {
         super(type, level);
         this.xpReward = 5;
-        this.moveControl = new Ghast.GhastMoveControl(this, false, () -> false);
+        this.moveControl = new Ghast.GhastMoveControl<>(this, false, () -> false);
     }
 
     @Override
@@ -225,15 +225,13 @@ public class Ghast extends Mob implements Enemy {
         }
     }
 
-    public static class GhastMoveControl extends MoveControl {
-        private final Mob ghast;
+    public static class GhastMoveControl<T extends Mob> extends MoveControl<T> {
         private int floatDuration;
         private final boolean careful;
         private final BooleanSupplier shouldBeStopped;
 
-        public GhastMoveControl(final Mob ghast, final boolean careful, final BooleanSupplier shouldBeStopped) {
+        public GhastMoveControl(final T ghast, final boolean careful, final BooleanSupplier shouldBeStopped) {
             super(ghast);
-            this.ghast = ghast;
             this.careful = careful;
             this.shouldBeStopped = shouldBeStopped;
         }
@@ -242,17 +240,17 @@ public class Ghast extends Mob implements Enemy {
         public void tick() {
             if (this.shouldBeStopped.getAsBoolean()) {
                 this.operation = MoveControl.Operation.WAIT;
-                this.ghast.stopInPlace();
+                this.mob.stopInPlace();
             }
 
             if (this.operation == MoveControl.Operation.MOVE_TO) {
                 if (this.floatDuration-- <= 0) {
-                    this.floatDuration = this.floatDuration + this.ghast.getRandom().nextInt(5) + 2;
-                    Vec3 travel = new Vec3(this.wantedX - this.ghast.getX(), this.wantedY - this.ghast.getY(), this.wantedZ - this.ghast.getZ());
+                    this.floatDuration = this.floatDuration + this.mob.getRandom().nextInt(5) + 2;
+                    Vec3 travel = new Vec3(this.wantedX - this.mob.getX(), this.wantedY - this.mob.getY(), this.wantedZ - this.mob.getZ());
                     if (this.canReach(travel)) {
-                        this.ghast
+                        this.mob
                             .setDeltaMovement(
-                                this.ghast.getDeltaMovement().add(travel.normalize().scale(this.ghast.getAttributeValue(Attributes.FLYING_SPEED) * 5.0 / 3.0))
+                                this.mob.getDeltaMovement().add(travel.normalize().scale(this.mob.getAttributeValue(Attributes.FLYING_SPEED) * 5.0 / 3.0))
                             );
                     } else {
                         this.operation = MoveControl.Operation.WAIT;
@@ -262,25 +260,25 @@ public class Ghast extends Mob implements Enemy {
         }
 
         private boolean canReach(final Vec3 travel) {
-            AABB aabb = this.ghast.getBoundingBox();
+            AABB aabb = this.mob.getBoundingBox();
             AABB aabbAtDestination = aabb.move(travel);
             if (this.careful) {
                 for (BlockPos pos : BlockPos.betweenClosed(aabbAtDestination.inflate(1.0))) {
-                    if (!this.blockTraversalPossible(this.ghast.level(), null, null, pos, false, false)) {
+                    if (!this.blockTraversalPossible(this.mob.level(), null, null, pos, false, false)) {
                         return false;
                     }
                 }
             }
 
-            boolean isInWater = this.ghast.isInWater();
-            boolean isInLava = this.ghast.isInLava();
-            Vec3 start = this.ghast.position();
+            boolean isInWater = this.mob.isInWater();
+            boolean isInLava = this.mob.isInLava();
+            Vec3 start = this.mob.position();
             Vec3 end = start.add(travel);
             return BlockGetter.forEachBlockIntersectedBetween(
                 start,
                 end,
                 aabbAtDestination,
-                (blockPos, i) -> aabb.intersects(blockPos) ? true : this.blockTraversalPossible(this.ghast.level(), start, end, blockPos, isInWater, isInLava)
+                (blockPos, i) -> aabb.intersects(blockPos) ? true : this.blockTraversalPossible(this.mob.level(), start, end, blockPos, isInWater, isInLava)
             );
         }
 
@@ -299,7 +297,7 @@ public class Ghast extends Mob implements Enemy {
 
             boolean preciseBlockCollisions = start != null && end != null;
             boolean pathNoCollisions = preciseBlockCollisions
-                ? !this.ghast.collidedWithShapeMovingFrom(start, end, state.getCollisionShape(level, pos).move(new Vec3(pos)).toAabbs())
+                ? !this.mob.collidedWithShapeMovingFrom(start, end, state.getCollisionShape(level, pos).move(new Vec3(pos)).toAabbs())
                 : state.getCollisionShape(level, pos).isEmpty();
             if (!this.careful) {
                 return pathNoCollisions;
@@ -310,7 +308,7 @@ public class Ghast extends Mob implements Enemy {
             }
 
             FluidState fluidState = level.getFluidState(pos);
-            if (!fluidState.isEmpty() && (!preciseBlockCollisions || this.ghast.collidedWithFluid(fluidState, pos, start, end))) {
+            if (!fluidState.isEmpty() && (!preciseBlockCollisions || this.mob.collidedWithFluid(fluidState, pos, start, end))) {
                 if (fluidState.is(FluidTags.WATER)) {
                     return canPathThroughWater;
                 }

@@ -58,7 +58,6 @@ import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.monster.Guardian;
-import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.entity.monster.Shulker;
@@ -69,6 +68,8 @@ import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.Zoglin;
 import net.minecraft.world.entity.monster.breeze.Breeze;
 import net.minecraft.world.entity.monster.creaking.Creaking;
+import net.minecraft.world.entity.monster.cubemob.MagmaCube;
+import net.minecraft.world.entity.monster.cubemob.SulfurCube;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.monster.illager.Illusioner;
@@ -134,6 +135,7 @@ public class DefaultAttributes {
         .put(EntityType.IRON_GOLEM, IronGolem.createAttributes().build())
         .put(EntityType.LLAMA, Llama.createAttributes().build())
         .put(EntityType.MAGMA_CUBE, MagmaCube.createAttributes().build())
+        .put(EntityType.SULFUR_CUBE, SulfurCube.createSulfurCubeAttributes().build())
         .put(EntityType.MANNEQUIN, LivingEntity.createLivingAttributes().build())
         .put(EntityType.MOOSHROOM, Cow.createAttributes().build())
         .put(EntityType.MULE, AbstractChestedHorse.createBaseChestedHorseAttributes().build())

@@ -51,9 +51,11 @@ import net.minecraft.world.item.equipment.trim.TrimMaterials;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.TestBlock;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
@@ -87,6 +89,33 @@ public class Items {
     public static final Item TUFF_BRICK_STAIRS = registerBlock(Blocks.TUFF_BRICK_STAIRS);
     public static final Item TUFF_BRICK_WALL = registerBlock(Blocks.TUFF_BRICK_WALL);
     public static final Item CHISELED_TUFF_BRICKS = registerBlock(Blocks.CHISELED_TUFF_BRICKS);
+    public static final Item SULFUR = registerBlock(Blocks.SULFUR);
+    public static final Item POTENT_SULFUR = registerBlock(Blocks.POTENT_SULFUR);
+    public static final Item SULFUR_SLAB = registerBlock(Blocks.SULFUR_SLAB);
+    public static final Item SULFUR_STAIRS = registerBlock(Blocks.SULFUR_STAIRS);
+    public static final Item SULFUR_WALL = registerBlock(Blocks.SULFUR_WALL);
+    public static final Item POLISHED_SULFUR = registerBlock(Blocks.POLISHED_SULFUR);
+    public static final Item POLISHED_SULFUR_SLAB = registerBlock(Blocks.POLISHED_SULFUR_SLAB);
+    public static final Item POLISHED_SULFUR_STAIRS = registerBlock(Blocks.POLISHED_SULFUR_STAIRS);
+    public static final Item POLISHED_SULFUR_WALL = registerBlock(Blocks.POLISHED_SULFUR_WALL);
+    public static final Item SULFUR_BRICKS = registerBlock(Blocks.SULFUR_BRICKS);
+    public static final Item SULFUR_BRICK_SLAB = registerBlock(Blocks.SULFUR_BRICK_SLAB);
+    public static final Item SULFUR_BRICK_STAIRS = registerBlock(Blocks.SULFUR_BRICK_STAIRS);
+    public static final Item SULFUR_BRICK_WALL = registerBlock(Blocks.SULFUR_BRICK_WALL);
+    public static final Item CHISELED_SULFUR = registerBlock(Blocks.CHISELED_SULFUR);
+    public static final Item CINNABAR = registerBlock(Blocks.CINNABAR);
+    public static final Item CINNABAR_SLAB = registerBlock(Blocks.CINNABAR_SLAB);
+    public static final Item CINNABAR_STAIRS = registerBlock(Blocks.CINNABAR_STAIRS);
+    public static final Item CINNABAR_WALL = registerBlock(Blocks.CINNABAR_WALL);
+    public static final Item POLISHED_CINNABAR = registerBlock(Blocks.POLISHED_CINNABAR);
+    public static final Item POLISHED_CINNABAR_SLAB = registerBlock(Blocks.POLISHED_CINNABAR_SLAB);
+    public static final Item POLISHED_CINNABAR_STAIRS = registerBlock(Blocks.POLISHED_CINNABAR_STAIRS);
+    public static final Item POLISHED_CINNABAR_WALL = registerBlock(Blocks.POLISHED_CINNABAR_WALL);
+    public static final Item CINNABAR_BRICKS = registerBlock(Blocks.CINNABAR_BRICKS);
+    public static final Item CINNABAR_BRICK_SLAB = registerBlock(Blocks.CINNABAR_BRICK_SLAB);
+    public static final Item CINNABAR_BRICK_STAIRS = registerBlock(Blocks.CINNABAR_BRICK_STAIRS);
+    public static final Item CINNABAR_BRICK_WALL = registerBlock(Blocks.CINNABAR_BRICK_WALL);
+    public static final Item CHISELED_CINNABAR = registerBlock(Blocks.CHISELED_CINNABAR);
     public static final Item DRIPSTONE_BLOCK = registerBlock(Blocks.DRIPSTONE_BLOCK);
     public static final Item GRASS_BLOCK = registerBlock(Blocks.GRASS_BLOCK);
     public static final Item DIRT = registerBlock(Blocks.DIRT);
@@ -152,49 +181,20 @@ public class Items {
     public static final Item AMETHYST_BLOCK = registerBlock(Blocks.AMETHYST_BLOCK);
     public static final Item BUDDING_AMETHYST = registerBlock(Blocks.BUDDING_AMETHYST);
     public static final Item IRON_BLOCK = registerBlock(Blocks.IRON_BLOCK);
-    public static final Item COPPER_BLOCK = registerBlock(Blocks.COPPER_BLOCK);
+    public static final WeatheringCopperCollection<Item> COPPER_BLOCK = WeatheringCopperCollection.registerItems(Blocks.COPPER_BLOCK, Items::registerBlock);
     public static final Item GOLD_BLOCK = registerBlock(Blocks.GOLD_BLOCK);
     public static final Item DIAMOND_BLOCK = registerBlock(Blocks.DIAMOND_BLOCK);
     public static final Item NETHERITE_BLOCK = registerBlock(Blocks.NETHERITE_BLOCK, new Item.Properties().fireResistant());
-    public static final Item EXPOSED_COPPER = registerBlock(Blocks.EXPOSED_COPPER);
-    public static final Item WEATHERED_COPPER = registerBlock(Blocks.WEATHERED_COPPER);
-    public static final Item OXIDIZED_COPPER = registerBlock(Blocks.OXIDIZED_COPPER);
-    public static final Item CHISELED_COPPER = registerBlock(Blocks.CHISELED_COPPER);
-    public static final Item EXPOSED_CHISELED_COPPER = registerBlock(Blocks.EXPOSED_CHISELED_COPPER);
-    public static final Item WEATHERED_CHISELED_COPPER = registerBlock(Blocks.WEATHERED_CHISELED_COPPER);
-    public static final Item OXIDIZED_CHISELED_COPPER = registerBlock(Blocks.OXIDIZED_CHISELED_COPPER);
-    public static final Item CUT_COPPER = registerBlock(Blocks.CUT_COPPER);
-    public static final Item EXPOSED_CUT_COPPER = registerBlock(Blocks.EXPOSED_CUT_COPPER);
-    public static final Item WEATHERED_CUT_COPPER = registerBlock(Blocks.WEATHERED_CUT_COPPER);
-    public static final Item OXIDIZED_CUT_COPPER = registerBlock(Blocks.OXIDIZED_CUT_COPPER);
-    public static final Item CUT_COPPER_STAIRS = registerBlock(Blocks.CUT_COPPER_STAIRS);
-    public static final Item EXPOSED_CUT_COPPER_STAIRS = registerBlock(Blocks.EXPOSED_CUT_COPPER_STAIRS);
-    public static final Item WEATHERED_CUT_COPPER_STAIRS = registerBlock(Blocks.WEATHERED_CUT_COPPER_STAIRS);
-    public static final Item OXIDIZED_CUT_COPPER_STAIRS = registerBlock(Blocks.OXIDIZED_CUT_COPPER_STAIRS);
-    public static final Item CUT_COPPER_SLAB = registerBlock(Blocks.CUT_COPPER_SLAB);
-    public static final Item EXPOSED_CUT_COPPER_SLAB = registerBlock(Blocks.EXPOSED_CUT_COPPER_SLAB);
-    public static final Item WEATHERED_CUT_COPPER_SLAB = registerBlock(Blocks.WEATHERED_CUT_COPPER_SLAB);
-    public static final Item OXIDIZED_CUT_COPPER_SLAB = registerBlock(Blocks.OXIDIZED_CUT_COPPER_SLAB);
-    public static final Item WAXED_COPPER_BLOCK = registerBlock(Blocks.WAXED_COPPER_BLOCK);
-    public static final Item WAXED_EXPOSED_COPPER = registerBlock(Blocks.WAXED_EXPOSED_COPPER);
-    public static final Item WAXED_WEATHERED_COPPER = registerBlock(Blocks.WAXED_WEATHERED_COPPER);
-    public static final Item WAXED_OXIDIZED_COPPER = registerBlock(Blocks.WAXED_OXIDIZED_COPPER);
-    public static final Item WAXED_CHISELED_COPPER = registerBlock(Blocks.WAXED_CHISELED_COPPER);
-    public static final Item WAXED_EXPOSED_CHISELED_COPPER = registerBlock(Blocks.WAXED_EXPOSED_CHISELED_COPPER);
-    public static final Item WAXED_WEATHERED_CHISELED_COPPER = registerBlock(Blocks.WAXED_WEATHERED_CHISELED_COPPER);
-    public static final Item WAXED_OXIDIZED_CHISELED_COPPER = registerBlock(Blocks.WAXED_OXIDIZED_CHISELED_COPPER);
-    public static final Item WAXED_CUT_COPPER = registerBlock(Blocks.WAXED_CUT_COPPER);
-    public static final Item WAXED_EXPOSED_CUT_COPPER = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER);
-    public static final Item WAXED_WEATHERED_CUT_COPPER = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER);
-    public static final Item WAXED_OXIDIZED_CUT_COPPER = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER);
-    public static final Item WAXED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_CUT_COPPER_STAIRS);
-    public static final Item WAXED_EXPOSED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS);
-    public static final Item WAXED_WEATHERED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS);
-    public static final Item WAXED_OXIDIZED_CUT_COPPER_STAIRS = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
-    public static final Item WAXED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_CUT_COPPER_SLAB);
-    public static final Item WAXED_EXPOSED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB);
-    public static final Item WAXED_WEATHERED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB);
-    public static final Item WAXED_OXIDIZED_CUT_COPPER_SLAB = registerBlock(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB);
+    public static final WeatheringCopperCollection<Item> CHISELED_COPPER = WeatheringCopperCollection.registerItems(
+        Blocks.CHISELED_COPPER, Items::registerBlock
+    );
+    public static final WeatheringCopperCollection<Item> CUT_COPPER = WeatheringCopperCollection.registerItems(Blocks.CUT_COPPER, Items::registerBlock);
+    public static final WeatheringCopperCollection<Item> CUT_COPPER_STAIRS = WeatheringCopperCollection.registerItems(
+        Blocks.CUT_COPPER_STAIRS, Items::registerBlock
+    );
+    public static final WeatheringCopperCollection<Item> CUT_COPPER_SLAB = WeatheringCopperCollection.registerItems(
+        Blocks.CUT_COPPER_SLAB, Items::registerBlock
+    );
     public static final Item OAK_LOG = registerBlock(Blocks.OAK_LOG);
     public static final Item SPRUCE_LOG = registerBlock(Blocks.SPRUCE_LOG);
     public static final Item BIRCH_LOG = registerBlock(Blocks.BIRCH_LOG);
@@ -274,22 +274,7 @@ public class Items {
     public static final Item DRY_TALL_GRASS = registerBlock(Blocks.TALL_DRY_GRASS);
     public static final Item SEAGRASS = registerBlock(Blocks.SEAGRASS);
     public static final Item SEA_PICKLE = registerBlock(Blocks.SEA_PICKLE);
-    public static final Item WHITE_WOOL = registerBlock(Blocks.WHITE_WOOL);
-    public static final Item ORANGE_WOOL = registerBlock(Blocks.ORANGE_WOOL);
-    public static final Item MAGENTA_WOOL = registerBlock(Blocks.MAGENTA_WOOL);
-    public static final Item LIGHT_BLUE_WOOL = registerBlock(Blocks.LIGHT_BLUE_WOOL);
-    public static final Item YELLOW_WOOL = registerBlock(Blocks.YELLOW_WOOL);
-    public static final Item LIME_WOOL = registerBlock(Blocks.LIME_WOOL);
-    public static final Item PINK_WOOL = registerBlock(Blocks.PINK_WOOL);
-    public static final Item GRAY_WOOL = registerBlock(Blocks.GRAY_WOOL);
-    public static final Item LIGHT_GRAY_WOOL = registerBlock(Blocks.LIGHT_GRAY_WOOL);
-    public static final Item CYAN_WOOL = registerBlock(Blocks.CYAN_WOOL);
-    public static final Item PURPLE_WOOL = registerBlock(Blocks.PURPLE_WOOL);
-    public static final Item BLUE_WOOL = registerBlock(Blocks.BLUE_WOOL);
-    public static final Item BROWN_WOOL = registerBlock(Blocks.BROWN_WOOL);
-    public static final Item GREEN_WOOL = registerBlock(Blocks.GREEN_WOOL);
-    public static final Item RED_WOOL = registerBlock(Blocks.RED_WOOL);
-    public static final Item BLACK_WOOL = registerBlock(Blocks.BLACK_WOOL);
+    public static final ColorCollection<Item> WOOL = ColorCollection.registerItems(Blocks.WOOL, (block, var1) -> registerBlock(block));
     public static final Item DANDELION = registerBlock(Blocks.DANDELION);
     public static final Item GOLDEN_DANDELION = registerBlock(Blocks.GOLDEN_DANDELION);
     public static final Item OPEN_EYEBLOSSOM = registerBlock(Blocks.OPEN_EYEBLOSSOM);
@@ -467,9 +452,9 @@ public class Items {
     public static final Item RED_MUSHROOM_BLOCK = registerBlock(Blocks.RED_MUSHROOM_BLOCK);
     public static final Item MUSHROOM_STEM = registerBlock(Blocks.MUSHROOM_STEM);
     public static final Item IRON_BARS = registerBlock(Blocks.IRON_BARS);
-    public static final WeatheringCopperItems COPPER_BARS = WeatheringCopperItems.create(Blocks.COPPER_BARS, Items::registerBlock);
+    public static final WeatheringCopperCollection<Item> COPPER_BARS = WeatheringCopperCollection.registerItems(Blocks.COPPER_BARS, Items::registerBlock);
     public static final Item IRON_CHAIN = registerBlock(Blocks.IRON_CHAIN);
-    public static final WeatheringCopperItems COPPER_CHAIN = WeatheringCopperItems.create(Blocks.COPPER_CHAIN, Items::registerBlock);
+    public static final WeatheringCopperCollection<Item> COPPER_CHAIN = WeatheringCopperCollection.registerItems(Blocks.COPPER_CHAIN, Items::registerBlock);
     public static final Item GLASS_PANE = registerBlock(Blocks.GLASS_PANE);
     public static final Item MELON = registerBlock(Blocks.MELON);
     public static final Item VINE = registerBlock(Blocks.VINE);
@@ -548,62 +533,14 @@ public class Items {
     public static final Item QUARTZ_BRICKS = registerBlock(Blocks.QUARTZ_BRICKS);
     public static final Item QUARTZ_PILLAR = registerBlock(Blocks.QUARTZ_PILLAR);
     public static final Item QUARTZ_STAIRS = registerBlock(Blocks.QUARTZ_STAIRS);
-    public static final Item WHITE_TERRACOTTA = registerBlock(Blocks.WHITE_TERRACOTTA);
-    public static final Item ORANGE_TERRACOTTA = registerBlock(Blocks.ORANGE_TERRACOTTA);
-    public static final Item MAGENTA_TERRACOTTA = registerBlock(Blocks.MAGENTA_TERRACOTTA);
-    public static final Item LIGHT_BLUE_TERRACOTTA = registerBlock(Blocks.LIGHT_BLUE_TERRACOTTA);
-    public static final Item YELLOW_TERRACOTTA = registerBlock(Blocks.YELLOW_TERRACOTTA);
-    public static final Item LIME_TERRACOTTA = registerBlock(Blocks.LIME_TERRACOTTA);
-    public static final Item PINK_TERRACOTTA = registerBlock(Blocks.PINK_TERRACOTTA);
-    public static final Item GRAY_TERRACOTTA = registerBlock(Blocks.GRAY_TERRACOTTA);
-    public static final Item LIGHT_GRAY_TERRACOTTA = registerBlock(Blocks.LIGHT_GRAY_TERRACOTTA);
-    public static final Item CYAN_TERRACOTTA = registerBlock(Blocks.CYAN_TERRACOTTA);
-    public static final Item PURPLE_TERRACOTTA = registerBlock(Blocks.PURPLE_TERRACOTTA);
-    public static final Item BLUE_TERRACOTTA = registerBlock(Blocks.BLUE_TERRACOTTA);
-    public static final Item BROWN_TERRACOTTA = registerBlock(Blocks.BROWN_TERRACOTTA);
-    public static final Item GREEN_TERRACOTTA = registerBlock(Blocks.GREEN_TERRACOTTA);
-    public static final Item RED_TERRACOTTA = registerBlock(Blocks.RED_TERRACOTTA);
-    public static final Item BLACK_TERRACOTTA = registerBlock(Blocks.BLACK_TERRACOTTA);
+    public static final ColorCollection<Item> DYED_TERRACOTTA = ColorCollection.registerItems(Blocks.DYED_TERRACOTTA, (block, var1) -> registerBlock(block));
     public static final Item BARRIER = registerBlock(Blocks.BARRIER, new Item.Properties().rarity(Rarity.EPIC));
     public static final Item LIGHT = registerBlock(
         Blocks.LIGHT, p -> p.rarity(Rarity.EPIC).component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(LightBlock.LEVEL, 15))
     );
     public static final Item HAY_BLOCK = registerBlock(Blocks.HAY_BLOCK);
-    public static final Item WHITE_CARPET = registerBlock(
-        Blocks.WHITE_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.WHITE))
-    );
-    public static final Item ORANGE_CARPET = registerBlock(
-        Blocks.ORANGE_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.ORANGE))
-    );
-    public static final Item MAGENTA_CARPET = registerBlock(
-        Blocks.MAGENTA_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.MAGENTA))
-    );
-    public static final Item LIGHT_BLUE_CARPET = registerBlock(
-        Blocks.LIGHT_BLUE_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.LIGHT_BLUE))
-    );
-    public static final Item YELLOW_CARPET = registerBlock(
-        Blocks.YELLOW_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.YELLOW))
-    );
-    public static final Item LIME_CARPET = registerBlock(Blocks.LIME_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.LIME)));
-    public static final Item PINK_CARPET = registerBlock(Blocks.PINK_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.PINK)));
-    public static final Item GRAY_CARPET = registerBlock(Blocks.GRAY_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.GRAY)));
-    public static final Item LIGHT_GRAY_CARPET = registerBlock(
-        Blocks.LIGHT_GRAY_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.LIGHT_GRAY))
-    );
-    public static final Item CYAN_CARPET = registerBlock(Blocks.CYAN_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.CYAN)));
-    public static final Item PURPLE_CARPET = registerBlock(
-        Blocks.PURPLE_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.PURPLE))
-    );
-    public static final Item BLUE_CARPET = registerBlock(Blocks.BLUE_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.BLUE)));
-    public static final Item BROWN_CARPET = registerBlock(
-        Blocks.BROWN_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.BROWN))
-    );
-    public static final Item GREEN_CARPET = registerBlock(
-        Blocks.GREEN_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.GREEN))
-    );
-    public static final Item RED_CARPET = registerBlock(Blocks.RED_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.RED)));
-    public static final Item BLACK_CARPET = registerBlock(
-        Blocks.BLACK_CARPET, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(DyeColor.BLACK))
+    public static final ColorCollection<Item> CARPET = ColorCollection.registerItems(
+        Blocks.CARPET, (block, color) -> registerBlock(block, p -> p.component(DataComponents.EQUIPPABLE, Equippable.llamaSwag(color)))
     );
     public static final Item TERRACOTTA = registerBlock(Blocks.TERRACOTTA);
     public static final Item PACKED_ICE = registerBlock(Blocks.PACKED_ICE);
@@ -614,38 +551,10 @@ public class Items {
     public static final Item PEONY = registerBlock(Blocks.PEONY, DoubleHighBlockItem::new);
     public static final Item TALL_GRASS = registerBlock(Blocks.TALL_GRASS, DoubleHighBlockItem::new);
     public static final Item LARGE_FERN = registerBlock(Blocks.LARGE_FERN, DoubleHighBlockItem::new);
-    public static final Item WHITE_STAINED_GLASS = registerBlock(Blocks.WHITE_STAINED_GLASS);
-    public static final Item ORANGE_STAINED_GLASS = registerBlock(Blocks.ORANGE_STAINED_GLASS);
-    public static final Item MAGENTA_STAINED_GLASS = registerBlock(Blocks.MAGENTA_STAINED_GLASS);
-    public static final Item LIGHT_BLUE_STAINED_GLASS = registerBlock(Blocks.LIGHT_BLUE_STAINED_GLASS);
-    public static final Item YELLOW_STAINED_GLASS = registerBlock(Blocks.YELLOW_STAINED_GLASS);
-    public static final Item LIME_STAINED_GLASS = registerBlock(Blocks.LIME_STAINED_GLASS);
-    public static final Item PINK_STAINED_GLASS = registerBlock(Blocks.PINK_STAINED_GLASS);
-    public static final Item GRAY_STAINED_GLASS = registerBlock(Blocks.GRAY_STAINED_GLASS);
-    public static final Item LIGHT_GRAY_STAINED_GLASS = registerBlock(Blocks.LIGHT_GRAY_STAINED_GLASS);
-    public static final Item CYAN_STAINED_GLASS = registerBlock(Blocks.CYAN_STAINED_GLASS);
-    public static final Item PURPLE_STAINED_GLASS = registerBlock(Blocks.PURPLE_STAINED_GLASS);
-    public static final Item BLUE_STAINED_GLASS = registerBlock(Blocks.BLUE_STAINED_GLASS);
-    public static final Item BROWN_STAINED_GLASS = registerBlock(Blocks.BROWN_STAINED_GLASS);
-    public static final Item GREEN_STAINED_GLASS = registerBlock(Blocks.GREEN_STAINED_GLASS);
-    public static final Item RED_STAINED_GLASS = registerBlock(Blocks.RED_STAINED_GLASS);
-    public static final Item BLACK_STAINED_GLASS = registerBlock(Blocks.BLACK_STAINED_GLASS);
-    public static final Item WHITE_STAINED_GLASS_PANE = registerBlock(Blocks.WHITE_STAINED_GLASS_PANE);
-    public static final Item ORANGE_STAINED_GLASS_PANE = registerBlock(Blocks.ORANGE_STAINED_GLASS_PANE);
-    public static final Item MAGENTA_STAINED_GLASS_PANE = registerBlock(Blocks.MAGENTA_STAINED_GLASS_PANE);
-    public static final Item LIGHT_BLUE_STAINED_GLASS_PANE = registerBlock(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE);
-    public static final Item YELLOW_STAINED_GLASS_PANE = registerBlock(Blocks.YELLOW_STAINED_GLASS_PANE);
-    public static final Item LIME_STAINED_GLASS_PANE = registerBlock(Blocks.LIME_STAINED_GLASS_PANE);
-    public static final Item PINK_STAINED_GLASS_PANE = registerBlock(Blocks.PINK_STAINED_GLASS_PANE);
-    public static final Item GRAY_STAINED_GLASS_PANE = registerBlock(Blocks.GRAY_STAINED_GLASS_PANE);
-    public static final Item LIGHT_GRAY_STAINED_GLASS_PANE = registerBlock(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE);
-    public static final Item CYAN_STAINED_GLASS_PANE = registerBlock(Blocks.CYAN_STAINED_GLASS_PANE);
-    public static final Item PURPLE_STAINED_GLASS_PANE = registerBlock(Blocks.PURPLE_STAINED_GLASS_PANE);
-    public static final Item BLUE_STAINED_GLASS_PANE = registerBlock(Blocks.BLUE_STAINED_GLASS_PANE);
-    public static final Item BROWN_STAINED_GLASS_PANE = registerBlock(Blocks.BROWN_STAINED_GLASS_PANE);
-    public static final Item GREEN_STAINED_GLASS_PANE = registerBlock(Blocks.GREEN_STAINED_GLASS_PANE);
-    public static final Item RED_STAINED_GLASS_PANE = registerBlock(Blocks.RED_STAINED_GLASS_PANE);
-    public static final Item BLACK_STAINED_GLASS_PANE = registerBlock(Blocks.BLACK_STAINED_GLASS_PANE);
+    public static final ColorCollection<Item> STAINED_GLASS = ColorCollection.registerItems(Blocks.STAINED_GLASS, (block, var1) -> registerBlock(block));
+    public static final ColorCollection<Item> STAINED_GLASS_PANE = ColorCollection.registerItems(
+        Blocks.STAINED_GLASS_PANE, (block, var1) -> registerBlock(block)
+    );
     public static final Item PRISMARINE = registerBlock(Blocks.PRISMARINE);
     public static final Item PRISMARINE_BRICKS = registerBlock(Blocks.PRISMARINE_BRICKS);
     public static final Item DARK_PRISMARINE = registerBlock(Blocks.DARK_PRISMARINE);
@@ -672,102 +581,13 @@ public class Items {
     public static final Item SHULKER_BOX = registerBlock(
         Blocks.SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
     );
-    public static final Item WHITE_SHULKER_BOX = registerBlock(
-        Blocks.WHITE_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+    public static final ColorCollection<Item> DYED_SHULKER_BOX = ColorCollection.registerItems(
+        Blocks.DYED_SHULKER_BOX,
+        (block, var1) -> registerBlock(block, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY))
     );
-    public static final Item ORANGE_SHULKER_BOX = registerBlock(
-        Blocks.ORANGE_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item MAGENTA_SHULKER_BOX = registerBlock(
-        Blocks.MAGENTA_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item LIGHT_BLUE_SHULKER_BOX = registerBlock(
-        Blocks.LIGHT_BLUE_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item YELLOW_SHULKER_BOX = registerBlock(
-        Blocks.YELLOW_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item LIME_SHULKER_BOX = registerBlock(
-        Blocks.LIME_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item PINK_SHULKER_BOX = registerBlock(
-        Blocks.PINK_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item GRAY_SHULKER_BOX = registerBlock(
-        Blocks.GRAY_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item LIGHT_GRAY_SHULKER_BOX = registerBlock(
-        Blocks.LIGHT_GRAY_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item CYAN_SHULKER_BOX = registerBlock(
-        Blocks.CYAN_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item PURPLE_SHULKER_BOX = registerBlock(
-        Blocks.PURPLE_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item BLUE_SHULKER_BOX = registerBlock(
-        Blocks.BLUE_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item BROWN_SHULKER_BOX = registerBlock(
-        Blocks.BROWN_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item GREEN_SHULKER_BOX = registerBlock(
-        Blocks.GREEN_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item RED_SHULKER_BOX = registerBlock(
-        Blocks.RED_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item BLACK_SHULKER_BOX = registerBlock(
-        Blocks.BLACK_SHULKER_BOX, new Item.Properties().stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-    );
-    public static final Item WHITE_GLAZED_TERRACOTTA = registerBlock(Blocks.WHITE_GLAZED_TERRACOTTA);
-    public static final Item ORANGE_GLAZED_TERRACOTTA = registerBlock(Blocks.ORANGE_GLAZED_TERRACOTTA);
-    public static final Item MAGENTA_GLAZED_TERRACOTTA = registerBlock(Blocks.MAGENTA_GLAZED_TERRACOTTA);
-    public static final Item LIGHT_BLUE_GLAZED_TERRACOTTA = registerBlock(Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA);
-    public static final Item YELLOW_GLAZED_TERRACOTTA = registerBlock(Blocks.YELLOW_GLAZED_TERRACOTTA);
-    public static final Item LIME_GLAZED_TERRACOTTA = registerBlock(Blocks.LIME_GLAZED_TERRACOTTA);
-    public static final Item PINK_GLAZED_TERRACOTTA = registerBlock(Blocks.PINK_GLAZED_TERRACOTTA);
-    public static final Item GRAY_GLAZED_TERRACOTTA = registerBlock(Blocks.GRAY_GLAZED_TERRACOTTA);
-    public static final Item LIGHT_GRAY_GLAZED_TERRACOTTA = registerBlock(Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA);
-    public static final Item CYAN_GLAZED_TERRACOTTA = registerBlock(Blocks.CYAN_GLAZED_TERRACOTTA);
-    public static final Item PURPLE_GLAZED_TERRACOTTA = registerBlock(Blocks.PURPLE_GLAZED_TERRACOTTA);
-    public static final Item BLUE_GLAZED_TERRACOTTA = registerBlock(Blocks.BLUE_GLAZED_TERRACOTTA);
-    public static final Item BROWN_GLAZED_TERRACOTTA = registerBlock(Blocks.BROWN_GLAZED_TERRACOTTA);
-    public static final Item GREEN_GLAZED_TERRACOTTA = registerBlock(Blocks.GREEN_GLAZED_TERRACOTTA);
-    public static final Item RED_GLAZED_TERRACOTTA = registerBlock(Blocks.RED_GLAZED_TERRACOTTA);
-    public static final Item BLACK_GLAZED_TERRACOTTA = registerBlock(Blocks.BLACK_GLAZED_TERRACOTTA);
-    public static final Item WHITE_CONCRETE = registerBlock(Blocks.WHITE_CONCRETE);
-    public static final Item ORANGE_CONCRETE = registerBlock(Blocks.ORANGE_CONCRETE);
-    public static final Item MAGENTA_CONCRETE = registerBlock(Blocks.MAGENTA_CONCRETE);
-    public static final Item LIGHT_BLUE_CONCRETE = registerBlock(Blocks.LIGHT_BLUE_CONCRETE);
-    public static final Item YELLOW_CONCRETE = registerBlock(Blocks.YELLOW_CONCRETE);
-    public static final Item LIME_CONCRETE = registerBlock(Blocks.LIME_CONCRETE);
-    public static final Item PINK_CONCRETE = registerBlock(Blocks.PINK_CONCRETE);
-    public static final Item GRAY_CONCRETE = registerBlock(Blocks.GRAY_CONCRETE);
-    public static final Item LIGHT_GRAY_CONCRETE = registerBlock(Blocks.LIGHT_GRAY_CONCRETE);
-    public static final Item CYAN_CONCRETE = registerBlock(Blocks.CYAN_CONCRETE);
-    public static final Item PURPLE_CONCRETE = registerBlock(Blocks.PURPLE_CONCRETE);
-    public static final Item BLUE_CONCRETE = registerBlock(Blocks.BLUE_CONCRETE);
-    public static final Item BROWN_CONCRETE = registerBlock(Blocks.BROWN_CONCRETE);
-    public static final Item GREEN_CONCRETE = registerBlock(Blocks.GREEN_CONCRETE);
-    public static final Item RED_CONCRETE = registerBlock(Blocks.RED_CONCRETE);
-    public static final Item BLACK_CONCRETE = registerBlock(Blocks.BLACK_CONCRETE);
-    public static final Item WHITE_CONCRETE_POWDER = registerBlock(Blocks.WHITE_CONCRETE_POWDER);
-    public static final Item ORANGE_CONCRETE_POWDER = registerBlock(Blocks.ORANGE_CONCRETE_POWDER);
-    public static final Item MAGENTA_CONCRETE_POWDER = registerBlock(Blocks.MAGENTA_CONCRETE_POWDER);
-    public static final Item LIGHT_BLUE_CONCRETE_POWDER = registerBlock(Blocks.LIGHT_BLUE_CONCRETE_POWDER);
-    public static final Item YELLOW_CONCRETE_POWDER = registerBlock(Blocks.YELLOW_CONCRETE_POWDER);
-    public static final Item LIME_CONCRETE_POWDER = registerBlock(Blocks.LIME_CONCRETE_POWDER);
-    public static final Item PINK_CONCRETE_POWDER = registerBlock(Blocks.PINK_CONCRETE_POWDER);
-    public static final Item GRAY_CONCRETE_POWDER = registerBlock(Blocks.GRAY_CONCRETE_POWDER);
-    public static final Item LIGHT_GRAY_CONCRETE_POWDER = registerBlock(Blocks.LIGHT_GRAY_CONCRETE_POWDER);
-    public static final Item CYAN_CONCRETE_POWDER = registerBlock(Blocks.CYAN_CONCRETE_POWDER);
-    public static final Item PURPLE_CONCRETE_POWDER = registerBlock(Blocks.PURPLE_CONCRETE_POWDER);
-    public static final Item BLUE_CONCRETE_POWDER = registerBlock(Blocks.BLUE_CONCRETE_POWDER);
-    public static final Item BROWN_CONCRETE_POWDER = registerBlock(Blocks.BROWN_CONCRETE_POWDER);
-    public static final Item GREEN_CONCRETE_POWDER = registerBlock(Blocks.GREEN_CONCRETE_POWDER);
-    public static final Item RED_CONCRETE_POWDER = registerBlock(Blocks.RED_CONCRETE_POWDER);
-    public static final Item BLACK_CONCRETE_POWDER = registerBlock(Blocks.BLACK_CONCRETE_POWDER);
+    public static final ColorCollection<Item> GLAZED_TERRACOTTA = ColorCollection.registerItems(Blocks.GLAZED_TERRACOTTA, (block, var1) -> registerBlock(block));
+    public static final ColorCollection<Item> CONCRETE = ColorCollection.registerItems(Blocks.CONCRETE, (block, var1) -> registerBlock(block));
+    public static final ColorCollection<Item> CONCRETE_POWDER = ColorCollection.registerItems(Blocks.CONCRETE_POWDER, (block, var1) -> registerBlock(block));
     public static final Item TURTLE_EGG = registerBlock(Blocks.TURTLE_EGG);
     public static final Item SNIFFER_EGG = registerBlock(Blocks.SNIFFER_EGG, p -> p.rarity(Rarity.UNCOMMON));
     public static final Item DRIED_GHAST = registerBlock(Blocks.DRIED_GHAST);
@@ -879,14 +699,7 @@ public class Items {
     public static final Item LECTERN = registerBlock(Blocks.LECTERN);
     public static final Item TARGET = registerBlock(Blocks.TARGET);
     public static final Item LEVER = registerBlock(Blocks.LEVER);
-    public static final Item LIGHTNING_ROD = registerBlock(Blocks.LIGHTNING_ROD);
-    public static final Item EXPOSED_LIGHTNING_ROD = registerBlock(Blocks.EXPOSED_LIGHTNING_ROD);
-    public static final Item WEATHERED_LIGHTNING_ROD = registerBlock(Blocks.WEATHERED_LIGHTNING_ROD);
-    public static final Item OXIDIZED_LIGHTNING_ROD = registerBlock(Blocks.OXIDIZED_LIGHTNING_ROD);
-    public static final Item WAXED_LIGHTNING_ROD = registerBlock(Blocks.WAXED_LIGHTNING_ROD);
-    public static final Item WAXED_EXPOSED_LIGHTNING_ROD = registerBlock(Blocks.WAXED_EXPOSED_LIGHTNING_ROD);
-    public static final Item WAXED_WEATHERED_LIGHTNING_ROD = registerBlock(Blocks.WAXED_WEATHERED_LIGHTNING_ROD);
-    public static final Item WAXED_OXIDIZED_LIGHTNING_ROD = registerBlock(Blocks.WAXED_OXIDIZED_LIGHTNING_ROD);
+    public static final WeatheringCopperCollection<Item> LIGHTNING_ROD = WeatheringCopperCollection.registerItems(Blocks.LIGHTNING_ROD, Items::registerBlock);
     public static final Item DAYLIGHT_DETECTOR = registerBlock(Blocks.DAYLIGHT_DETECTOR);
     public static final Item SCULK_SENSOR = registerBlock(Blocks.SCULK_SENSOR);
     public static final Item CALIBRATED_SCULK_SENSOR = registerBlock(Blocks.CALIBRATED_SCULK_SENSOR);
@@ -938,14 +751,9 @@ public class Items {
     public static final Item BAMBOO_DOOR = registerBlock(Blocks.BAMBOO_DOOR, DoubleHighBlockItem::new);
     public static final Item CRIMSON_DOOR = registerBlock(Blocks.CRIMSON_DOOR, DoubleHighBlockItem::new);
     public static final Item WARPED_DOOR = registerBlock(Blocks.WARPED_DOOR, DoubleHighBlockItem::new);
-    public static final Item COPPER_DOOR = registerBlock(Blocks.COPPER_DOOR, DoubleHighBlockItem::new);
-    public static final Item EXPOSED_COPPER_DOOR = registerBlock(Blocks.EXPOSED_COPPER_DOOR, DoubleHighBlockItem::new);
-    public static final Item WEATHERED_COPPER_DOOR = registerBlock(Blocks.WEATHERED_COPPER_DOOR, DoubleHighBlockItem::new);
-    public static final Item OXIDIZED_COPPER_DOOR = registerBlock(Blocks.OXIDIZED_COPPER_DOOR, DoubleHighBlockItem::new);
-    public static final Item WAXED_COPPER_DOOR = registerBlock(Blocks.WAXED_COPPER_DOOR, DoubleHighBlockItem::new);
-    public static final Item WAXED_EXPOSED_COPPER_DOOR = registerBlock(Blocks.WAXED_EXPOSED_COPPER_DOOR, DoubleHighBlockItem::new);
-    public static final Item WAXED_WEATHERED_COPPER_DOOR = registerBlock(Blocks.WAXED_WEATHERED_COPPER_DOOR, DoubleHighBlockItem::new);
-    public static final Item WAXED_OXIDIZED_COPPER_DOOR = registerBlock(Blocks.WAXED_OXIDIZED_COPPER_DOOR, DoubleHighBlockItem::new);
+    public static final WeatheringCopperCollection<Item> COPPER_DOOR = WeatheringCopperCollection.registerItems(
+        Blocks.COPPER_DOOR, block -> registerBlock(block, DoubleHighBlockItem::new)
+    );
     public static final Item IRON_TRAPDOOR = registerBlock(Blocks.IRON_TRAPDOOR);
     public static final Item OAK_TRAPDOOR = registerBlock(Blocks.OAK_TRAPDOOR);
     public static final Item SPRUCE_TRAPDOOR = registerBlock(Blocks.SPRUCE_TRAPDOOR);
@@ -959,14 +767,9 @@ public class Items {
     public static final Item BAMBOO_TRAPDOOR = registerBlock(Blocks.BAMBOO_TRAPDOOR);
     public static final Item CRIMSON_TRAPDOOR = registerBlock(Blocks.CRIMSON_TRAPDOOR);
     public static final Item WARPED_TRAPDOOR = registerBlock(Blocks.WARPED_TRAPDOOR);
-    public static final Item COPPER_TRAPDOOR = registerBlock(Blocks.COPPER_TRAPDOOR);
-    public static final Item EXPOSED_COPPER_TRAPDOOR = registerBlock(Blocks.EXPOSED_COPPER_TRAPDOOR);
-    public static final Item WEATHERED_COPPER_TRAPDOOR = registerBlock(Blocks.WEATHERED_COPPER_TRAPDOOR);
-    public static final Item OXIDIZED_COPPER_TRAPDOOR = registerBlock(Blocks.OXIDIZED_COPPER_TRAPDOOR);
-    public static final Item WAXED_COPPER_TRAPDOOR = registerBlock(Blocks.WAXED_COPPER_TRAPDOOR);
-    public static final Item WAXED_EXPOSED_COPPER_TRAPDOOR = registerBlock(Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR);
-    public static final Item WAXED_WEATHERED_COPPER_TRAPDOOR = registerBlock(Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR);
-    public static final Item WAXED_OXIDIZED_COPPER_TRAPDOOR = registerBlock(Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR);
+    public static final WeatheringCopperCollection<Item> COPPER_TRAPDOOR = WeatheringCopperCollection.registerItems(
+        Blocks.COPPER_TRAPDOOR, Items::registerBlock
+    );
     public static final Item OAK_FENCE_GATE = registerBlock(Blocks.OAK_FENCE_GATE);
     public static final Item SPRUCE_FENCE_GATE = registerBlock(Blocks.SPRUCE_FENCE_GATE);
     public static final Item BIRCH_FENCE_GATE = registerBlock(Blocks.BIRCH_FENCE_GATE);
@@ -984,53 +787,8 @@ public class Items {
     public static final Item RAIL = registerBlock(Blocks.RAIL);
     public static final Item ACTIVATOR_RAIL = registerBlock(Blocks.ACTIVATOR_RAIL);
     public static final Item SADDLE = registerItem("saddle", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.saddle()));
-    public static final Item WHITE_HARNESS = registerItem(
-        "white_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.WHITE))
-    );
-    public static final Item ORANGE_HARNESS = registerItem(
-        "orange_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.ORANGE))
-    );
-    public static final Item MAGENTA_HARNESS = registerItem(
-        "magenta_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.MAGENTA))
-    );
-    public static final Item LIGHT_BLUE_HARNESS = registerItem(
-        "light_blue_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.LIGHT_BLUE))
-    );
-    public static final Item YELLOW_HARNESS = registerItem(
-        "yellow_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.YELLOW))
-    );
-    public static final Item LIME_HARNESS = registerItem(
-        "lime_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.LIME))
-    );
-    public static final Item PINK_HARNESS = registerItem(
-        "pink_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.PINK))
-    );
-    public static final Item GRAY_HARNESS = registerItem(
-        "gray_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.GRAY))
-    );
-    public static final Item LIGHT_GRAY_HARNESS = registerItem(
-        "light_gray_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.LIGHT_GRAY))
-    );
-    public static final Item CYAN_HARNESS = registerItem(
-        "cyan_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.CYAN))
-    );
-    public static final Item PURPLE_HARNESS = registerItem(
-        "purple_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.PURPLE))
-    );
-    public static final Item BLUE_HARNESS = registerItem(
-        "blue_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.BLUE))
-    );
-    public static final Item BROWN_HARNESS = registerItem(
-        "brown_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.BROWN))
-    );
-    public static final Item GREEN_HARNESS = registerItem(
-        "green_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.GREEN))
-    );
-    public static final Item RED_HARNESS = registerItem(
-        "red_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.RED))
-    );
-    public static final Item BLACK_HARNESS = registerItem(
-        "black_harness", new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(DyeColor.BLACK))
+    public static final ColorCollection<Item> HARNESS = ColorCollection.registerItems(
+        "harness", (name, color) -> registerItem(name, new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, Equippable.harness(color)))
     );
     public static final Item MINECART = registerItem("minecart", p -> new MinecartItem(EntityType.MINECART, p), new Item.Properties().stacksTo(1));
     public static final Item CHEST_MINECART = registerItem(
@@ -1372,6 +1130,11 @@ public class Items {
         p -> new MobBucketItem(EntityType.AXOLOTL, Fluids.WATER, SoundEvents.BUCKET_EMPTY_AXOLOTL, p),
         new Item.Properties().stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)
     );
+    public static final Item SULFUR_CUBE_BUCKET = registerItem(
+        "sulfur_cube_bucket",
+        p -> new MobBucketItem(EntityType.SULFUR_CUBE, Fluids.EMPTY, SoundEvents.EMPTY, p),
+        new Item.Properties().stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)
+    );
     public static final Item TADPOLE_BUCKET = registerItem(
         "tadpole_bucket",
         p -> new MobBucketItem(EntityType.TADPOLE, Fluids.WATER, SoundEvents.BUCKET_EMPTY_TADPOLE, p),
@@ -1397,53 +1160,9 @@ public class Items {
     public static final Item BUNDLE = registerItem(
         "bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
     );
-    public static final Item WHITE_BUNDLE = registerItem(
-        "white_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item ORANGE_BUNDLE = registerItem(
-        "orange_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item MAGENTA_BUNDLE = registerItem(
-        "magenta_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item LIGHT_BLUE_BUNDLE = registerItem(
-        "light_blue_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item YELLOW_BUNDLE = registerItem(
-        "yellow_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item LIME_BUNDLE = registerItem(
-        "lime_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item PINK_BUNDLE = registerItem(
-        "pink_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item GRAY_BUNDLE = registerItem(
-        "gray_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item LIGHT_GRAY_BUNDLE = registerItem(
-        "light_gray_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item CYAN_BUNDLE = registerItem(
-        "cyan_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item PURPLE_BUNDLE = registerItem(
-        "purple_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item BLUE_BUNDLE = registerItem(
-        "blue_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item BROWN_BUNDLE = registerItem(
-        "brown_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item GREEN_BUNDLE = registerItem(
-        "green_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item RED_BUNDLE = registerItem(
-        "red_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
-    );
-    public static final Item BLACK_BUNDLE = registerItem(
-        "black_bundle", BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY)
+    public static final ColorCollection<Item> DYED_BUNDLE = ColorCollection.registerItems(
+        "bundle",
+        (name, var1) -> registerItem(name, BundleItem::new, new Item.Properties().stacksTo(1).component(DataComponents.BUNDLE_CONTENTS, BundleContents.EMPTY))
     );
     public static final Item FISHING_ROD = registerItem("fishing_rod", FishingRodItem::new, new Item.Properties().durability(64).enchantable(1));
     public static final Item CLOCK = registerItem("clock");
@@ -1458,46 +1177,16 @@ public class Items {
     public static final Item INK_SAC = registerItem("ink_sac", InkSacItem::new);
     public static final Item GLOW_INK_SAC = registerItem("glow_ink_sac", GlowInkSacItem::new);
     public static final Item COCOA_BEANS = registerItem("cocoa_beans", createBlockItemWithCustomItemName(Blocks.COCOA));
-    public static final Item WHITE_DYE = registerItem("white_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.WHITE));
-    public static final Item ORANGE_DYE = registerItem("orange_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.ORANGE));
-    public static final Item MAGENTA_DYE = registerItem("magenta_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.MAGENTA));
-    public static final Item LIGHT_BLUE_DYE = registerItem(
-        "light_blue_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.LIGHT_BLUE)
+    public static final ColorCollection<Item> DYE = ColorCollection.make(
+        color -> registerItem(color.getName() + "_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, color))
     );
-    public static final Item YELLOW_DYE = registerItem("yellow_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.YELLOW));
-    public static final Item LIME_DYE = registerItem("lime_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.LIME));
-    public static final Item PINK_DYE = registerItem("pink_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.PINK));
-    public static final Item GRAY_DYE = registerItem("gray_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.GRAY));
-    public static final Item LIGHT_GRAY_DYE = registerItem(
-        "light_gray_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.LIGHT_GRAY)
-    );
-    public static final Item CYAN_DYE = registerItem("cyan_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.CYAN));
-    public static final Item PURPLE_DYE = registerItem("purple_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.PURPLE));
-    public static final Item BLUE_DYE = registerItem("blue_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.BLUE));
-    public static final Item BROWN_DYE = registerItem("brown_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.BROWN));
-    public static final Item GREEN_DYE = registerItem("green_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.GREEN));
-    public static final Item RED_DYE = registerItem("red_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.RED));
-    public static final Item BLACK_DYE = registerItem("black_dye", DyeItem::new, new Item.Properties().component(DataComponents.DYE, DyeColor.BLACK));
     public static final Item BONE_MEAL = registerItem("bone_meal", BoneMealItem::new);
     public static final Item BONE = registerItem("bone");
     public static final Item SUGAR = registerItem("sugar");
     public static final Item CAKE = registerBlock(Blocks.CAKE, new Item.Properties().stacksTo(1));
-    public static final Item WHITE_BED = registerBlock(Blocks.WHITE_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item ORANGE_BED = registerBlock(Blocks.ORANGE_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item MAGENTA_BED = registerBlock(Blocks.MAGENTA_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item LIGHT_BLUE_BED = registerBlock(Blocks.LIGHT_BLUE_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item YELLOW_BED = registerBlock(Blocks.YELLOW_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item LIME_BED = registerBlock(Blocks.LIME_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item PINK_BED = registerBlock(Blocks.PINK_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item GRAY_BED = registerBlock(Blocks.GRAY_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item LIGHT_GRAY_BED = registerBlock(Blocks.LIGHT_GRAY_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item CYAN_BED = registerBlock(Blocks.CYAN_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item PURPLE_BED = registerBlock(Blocks.PURPLE_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item BLUE_BED = registerBlock(Blocks.BLUE_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item BROWN_BED = registerBlock(Blocks.BROWN_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item GREEN_BED = registerBlock(Blocks.GREEN_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item RED_BED = registerBlock(Blocks.RED_BED, BedItem::new, new Item.Properties().stacksTo(1));
-    public static final Item BLACK_BED = registerBlock(Blocks.BLACK_BED, BedItem::new, new Item.Properties().stacksTo(1));
+    public static final ColorCollection<Item> BED = ColorCollection.registerItems(
+        Blocks.BED, (block, color) -> registerBlock(block, BedItem::new, new Item.Properties().stacksTo(1))
+    );
     public static final Item COOKIE = registerItem("cookie", new Item.Properties().food(Foods.COOKIE));
     public static final Item CRAFTER = registerBlock(Blocks.CRAFTER, p -> p.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
     public static final Item FILLED_MAP = registerItem(
@@ -1576,6 +1265,7 @@ public class Items {
     public static final Item ALLAY_SPAWN_EGG = registerSpawnEgg(EntityType.ALLAY);
     public static final Item MOOSHROOM_SPAWN_EGG = registerSpawnEgg(EntityType.MOOSHROOM);
     public static final Item SNIFFER_SPAWN_EGG = registerSpawnEgg(EntityType.SNIFFER);
+    public static final Item SULFUR_CUBE_SPAWN_EGG = registerSpawnEgg(EntityType.SULFUR_CUBE);
     public static final Item COPPER_GOLEM_SPAWN_EGG = registerSpawnEgg(EntityType.COPPER_GOLEM);
     public static final Item IRON_GOLEM_SPAWN_EGG = registerSpawnEgg(EntityType.IRON_GOLEM);
     public static final Item SNOW_GOLEM_SPAWN_EGG = registerSpawnEgg(EntityType.SNOW_GOLEM);
@@ -1744,85 +1434,13 @@ public class Items {
     );
     public static final Item MUTTON = registerItem("mutton", new Item.Properties().food(Foods.MUTTON));
     public static final Item COOKED_MUTTON = registerItem("cooked_mutton", new Item.Properties().food(Foods.COOKED_MUTTON));
-    public static final Item WHITE_BANNER = registerBlock(
-        Blocks.WHITE_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.WHITE_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item ORANGE_BANNER = registerBlock(
-        Blocks.ORANGE_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.ORANGE_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item MAGENTA_BANNER = registerBlock(
-        Blocks.MAGENTA_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.MAGENTA_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item LIGHT_BLUE_BANNER = registerBlock(
-        Blocks.LIGHT_BLUE_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.LIGHT_BLUE_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item YELLOW_BANNER = registerBlock(
-        Blocks.YELLOW_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.YELLOW_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item LIME_BANNER = registerBlock(
-        Blocks.LIME_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.LIME_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item PINK_BANNER = registerBlock(
-        Blocks.PINK_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.PINK_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item GRAY_BANNER = registerBlock(
-        Blocks.GRAY_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.GRAY_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item LIGHT_GRAY_BANNER = registerBlock(
-        Blocks.LIGHT_GRAY_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.LIGHT_GRAY_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item CYAN_BANNER = registerBlock(
-        Blocks.CYAN_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.CYAN_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item PURPLE_BANNER = registerBlock(
-        Blocks.PURPLE_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.PURPLE_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item BLUE_BANNER = registerBlock(
-        Blocks.BLUE_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.BLUE_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item BROWN_BANNER = registerBlock(
-        Blocks.BROWN_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.BROWN_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item GREEN_BANNER = registerBlock(
-        Blocks.GREEN_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.GREEN_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item RED_BANNER = registerBlock(
-        Blocks.RED_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.RED_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
-    );
-    public static final Item BLACK_BANNER = registerBlock(
-        Blocks.BLACK_BANNER,
-        (b, p) -> new BannerItem(b, Blocks.BLACK_WALL_BANNER, p),
-        new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
+    public static final ColorCollection<Item> BANNER = ColorCollection.registerItems(
+        Blocks.BANNER,
+        (block, color) -> registerBlock(
+            block,
+            (b, p) -> new BannerItem(b, Blocks.WALL_BANNER.pick(color), p),
+            new Item.Properties().stacksTo(16).component(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY)
+        )
     );
     public static final Item END_CRYSTAL = registerItem(
         "end_crystal", EndCrystalItem::new, new Item.Properties().component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
@@ -2100,7 +1718,7 @@ public class Items {
     public static final Item BELL = registerBlock(Blocks.BELL);
     public static final Item LANTERN = registerBlock(Blocks.LANTERN);
     public static final Item SOUL_LANTERN = registerBlock(Blocks.SOUL_LANTERN);
-    public static final WeatheringCopperItems COPPER_LANTERN = WeatheringCopperItems.create(Blocks.COPPER_LANTERN, Items::registerBlock);
+    public static final WeatheringCopperCollection<Item> COPPER_LANTERN = WeatheringCopperCollection.registerItems(Blocks.COPPER_LANTERN, Items::registerBlock);
     public static final Item SWEET_BERRIES = registerItem(
         "sweet_berries", createBlockItemWithCustomItemName(Blocks.SWEET_BERRY_BUSH), new Item.Properties().food(Foods.SWEET_BERRIES)
     );
@@ -2144,22 +1762,7 @@ public class Items {
     public static final Item CRACKED_POLISHED_BLACKSTONE_BRICKS = registerBlock(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
     public static final Item RESPAWN_ANCHOR = registerBlock(Blocks.RESPAWN_ANCHOR);
     public static final Item CANDLE = registerBlock(Blocks.CANDLE);
-    public static final Item WHITE_CANDLE = registerBlock(Blocks.WHITE_CANDLE);
-    public static final Item ORANGE_CANDLE = registerBlock(Blocks.ORANGE_CANDLE);
-    public static final Item MAGENTA_CANDLE = registerBlock(Blocks.MAGENTA_CANDLE);
-    public static final Item LIGHT_BLUE_CANDLE = registerBlock(Blocks.LIGHT_BLUE_CANDLE);
-    public static final Item YELLOW_CANDLE = registerBlock(Blocks.YELLOW_CANDLE);
-    public static final Item LIME_CANDLE = registerBlock(Blocks.LIME_CANDLE);
-    public static final Item PINK_CANDLE = registerBlock(Blocks.PINK_CANDLE);
-    public static final Item GRAY_CANDLE = registerBlock(Blocks.GRAY_CANDLE);
-    public static final Item LIGHT_GRAY_CANDLE = registerBlock(Blocks.LIGHT_GRAY_CANDLE);
-    public static final Item CYAN_CANDLE = registerBlock(Blocks.CYAN_CANDLE);
-    public static final Item PURPLE_CANDLE = registerBlock(Blocks.PURPLE_CANDLE);
-    public static final Item BLUE_CANDLE = registerBlock(Blocks.BLUE_CANDLE);
-    public static final Item BROWN_CANDLE = registerBlock(Blocks.BROWN_CANDLE);
-    public static final Item GREEN_CANDLE = registerBlock(Blocks.GREEN_CANDLE);
-    public static final Item RED_CANDLE = registerBlock(Blocks.RED_CANDLE);
-    public static final Item BLACK_CANDLE = registerBlock(Blocks.BLACK_CANDLE);
+    public static final ColorCollection<Item> DYED_CANDLE = ColorCollection.registerItems(Blocks.DYED_CANDLE, (block, var1) -> registerBlock(block));
     public static final Item SMALL_AMETHYST_BUD = registerBlock(Blocks.SMALL_AMETHYST_BUD);
     public static final Item MEDIUM_AMETHYST_BUD = registerBlock(Blocks.MEDIUM_AMETHYST_BUD);
     public static final Item LARGE_AMETHYST_BUD = registerBlock(Blocks.LARGE_AMETHYST_BUD);
@@ -2251,69 +1854,16 @@ public class Items {
     public static final Item SHELTER_POTTERY_SHERD = registerItem("shelter_pottery_sherd", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final Item SKULL_POTTERY_SHERD = registerItem("skull_pottery_sherd", new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final Item SNORT_POTTERY_SHERD = registerItem("snort_pottery_sherd", new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item COPPER_GRATE = registerBlock(Blocks.COPPER_GRATE);
-    public static final Item EXPOSED_COPPER_GRATE = registerBlock(Blocks.EXPOSED_COPPER_GRATE);
-    public static final Item WEATHERED_COPPER_GRATE = registerBlock(Blocks.WEATHERED_COPPER_GRATE);
-    public static final Item OXIDIZED_COPPER_GRATE = registerBlock(Blocks.OXIDIZED_COPPER_GRATE);
-    public static final Item WAXED_COPPER_GRATE = registerBlock(Blocks.WAXED_COPPER_GRATE);
-    public static final Item WAXED_EXPOSED_COPPER_GRATE = registerBlock(Blocks.WAXED_EXPOSED_COPPER_GRATE);
-    public static final Item WAXED_WEATHERED_COPPER_GRATE = registerBlock(Blocks.WAXED_WEATHERED_COPPER_GRATE);
-    public static final Item WAXED_OXIDIZED_COPPER_GRATE = registerBlock(Blocks.WAXED_OXIDIZED_COPPER_GRATE);
-    public static final Item COPPER_BULB = registerBlock(Blocks.COPPER_BULB);
-    public static final Item EXPOSED_COPPER_BULB = registerBlock(Blocks.EXPOSED_COPPER_BULB);
-    public static final Item WEATHERED_COPPER_BULB = registerBlock(Blocks.WEATHERED_COPPER_BULB);
-    public static final Item OXIDIZED_COPPER_BULB = registerBlock(Blocks.OXIDIZED_COPPER_BULB);
-    public static final Item WAXED_COPPER_BULB = registerBlock(Blocks.WAXED_COPPER_BULB);
-    public static final Item WAXED_EXPOSED_COPPER_BULB = registerBlock(Blocks.WAXED_EXPOSED_COPPER_BULB);
-    public static final Item WAXED_WEATHERED_COPPER_BULB = registerBlock(Blocks.WAXED_WEATHERED_COPPER_BULB);
-    public static final Item WAXED_OXIDIZED_COPPER_BULB = registerBlock(Blocks.WAXED_OXIDIZED_COPPER_BULB);
-    public static final Item COPPER_CHEST = registerBlock(Blocks.COPPER_CHEST);
-    public static final Item EXPOSED_COPPER_CHEST = registerBlock(Blocks.EXPOSED_COPPER_CHEST);
-    public static final Item WEATHERED_COPPER_CHEST = registerBlock(Blocks.WEATHERED_COPPER_CHEST);
-    public static final Item OXIDIZED_COPPER_CHEST = registerBlock(Blocks.OXIDIZED_COPPER_CHEST);
-    public static final Item WAXED_COPPER_CHEST = registerBlock(Blocks.WAXED_COPPER_CHEST);
-    public static final Item WAXED_EXPOSED_COPPER_CHEST = registerBlock(Blocks.WAXED_EXPOSED_COPPER_CHEST);
-    public static final Item WAXED_WEATHERED_COPPER_CHEST = registerBlock(Blocks.WAXED_WEATHERED_COPPER_CHEST);
-    public static final Item WAXED_OXIDIZED_COPPER_CHEST = registerBlock(Blocks.WAXED_OXIDIZED_COPPER_CHEST);
-    public static final Item COPPER_GOLEM_STATUE = registerBlock(
+    public static final WeatheringCopperCollection<Item> COPPER_GRATE = WeatheringCopperCollection.registerItems(Blocks.COPPER_GRATE, Items::registerBlock);
+    public static final WeatheringCopperCollection<Item> COPPER_BULB = WeatheringCopperCollection.registerItems(Blocks.COPPER_BULB, Items::registerBlock);
+    public static final WeatheringCopperCollection<Item> COPPER_CHEST = WeatheringCopperCollection.registerItems(Blocks.COPPER_CHEST, Items::registerBlock);
+    public static final WeatheringCopperCollection<Item> COPPER_GOLEM_STATUE = WeatheringCopperCollection.registerItems(
         Blocks.COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
-    );
-    public static final Item EXPOSED_COPPER_GOLEM_STATUE = registerBlock(
-        Blocks.EXPOSED_COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
-    );
-    public static final Item WEATHERED_COPPER_GOLEM_STATUE = registerBlock(
-        Blocks.WEATHERED_COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
-    );
-    public static final Item OXIDIZED_COPPER_GOLEM_STATUE = registerBlock(
-        Blocks.OXIDIZED_COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
-    );
-    public static final Item WAXED_COPPER_GOLEM_STATUE = registerBlock(
-        Blocks.WAXED_COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
-    );
-    public static final Item WAXED_EXPOSED_COPPER_GOLEM_STATUE = registerBlock(
-        Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
-    );
-    public static final Item WAXED_WEATHERED_COPPER_GOLEM_STATUE = registerBlock(
-        Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
-    );
-    public static final Item WAXED_OXIDIZED_COPPER_GOLEM_STATUE = registerBlock(
-        Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE,
-        new Item.Properties()
-            .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+        block -> registerBlock(
+            block,
+            new Item.Properties()
+                .component(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.STANDING))
+        )
     );
     public static final Item TRIAL_SPAWNER = registerBlock(Blocks.TRIAL_SPAWNER);
     public static final Item TRIAL_KEY = registerItem("trial_key");

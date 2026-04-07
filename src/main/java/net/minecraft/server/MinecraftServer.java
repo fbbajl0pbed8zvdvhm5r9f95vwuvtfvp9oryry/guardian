@@ -1925,7 +1925,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 return;
             }
 
-            modules.sort(Comparator.comparing(modulex -> modulex.name));
+            modules.sort(Comparator.comparing(modulex -> modulex.name()));
 
             for (NativeModuleLister.NativeModuleInfo module : modules) {
                 output.write(module.toString());

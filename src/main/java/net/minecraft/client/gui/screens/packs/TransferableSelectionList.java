@@ -324,8 +324,8 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                 this.pack.select();
             } else {
                 Component reason = this.pack.getCompatibility().getConfirmation();
-                this.minecraft.setScreen(new ConfirmScreen(result -> {
-                    this.minecraft.setScreen(this.parent.screen);
+                this.minecraft.gui.setScreen(new ConfirmScreen(result -> {
+                    this.minecraft.gui.setScreen(this.parent.screen);
                     if (result) {
                         this.pack.select();
                     }

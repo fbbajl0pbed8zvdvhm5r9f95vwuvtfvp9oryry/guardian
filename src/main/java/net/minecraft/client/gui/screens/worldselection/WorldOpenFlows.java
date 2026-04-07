@@ -126,7 +126,7 @@ public class WorldOpenFlows {
             } catch (Exception e) {
                 LOGGER.warn("Failed to load datapacks, can't proceed with server load", e);
                 levelSourceAccess.safeClose();
-                this.minecraft.setScreen(parentScreen);
+                this.minecraft.gui.setScreen(parentScreen);
             }
         }
     }
@@ -137,11 +137,11 @@ public class WorldOpenFlows {
         } catch (IOException e) {
             LOGGER.warn("Failed to read level {} data", levelId, e);
             SystemToast.onWorldAccessFailure(this.minecraft, levelId);
-            this.minecraft.setScreen(null);
+            this.minecraft.gui.setScreen(null);
             return null;
         } catch (ContentValidationException e) {
             LOGGER.warn("{}", e.getMessage());
-            this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.setScreen(null)));
+            this.minecraft.gui.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.gui.setScreen(null)));
             return null;
         }
     }
@@ -265,6 +265,7 @@ public class WorldOpenFlows {
         }
 
         this.minecraft
+            .gui
             .setScreen(
                 new BackupConfirmScreen(
                     cancelCallback,
@@ -284,25 +285,29 @@ public class WorldOpenFlows {
             if (confirmed) {
                 task.run();
             } else {
-                minecraft.setScreen(parent);
+                minecraft.gui.setScreen(parent);
             }
         };
         if (skipWarning || lifecycle == Lifecycle.stable()) {
             task.run();
         } else if (lifecycle == Lifecycle.experimental()) {
-            minecraft.setScreen(
-                new ConfirmScreen(
-                    callback,
-                    Component.translatable("selectWorld.warning.experimental.title"),
-                    Component.translatable("selectWorld.warning.experimental.question")
-                )
-            );
+            minecraft.gui
+                .setScreen(
+                    new ConfirmScreen(
+                        callback,
+                        Component.translatable("selectWorld.warning.experimental.title"),
+                        Component.translatable("selectWorld.warning.experimental.question")
+                    )
+                );
         } else {
-            minecraft.setScreen(
-                new ConfirmScreen(
-                    callback, Component.translatable("selectWorld.warning.deprecated.title"), Component.translatable("selectWorld.warning.deprecated.question")
-                )
-            );
+            minecraft.gui
+                .setScreen(
+                    new ConfirmScreen(
+                        callback,
+                        Component.translatable("selectWorld.warning.deprecated.title"),
+                        Component.translatable("selectWorld.warning.deprecated.question")
+                    )
+                );
         }
     }
 
@@ -323,7 +328,7 @@ public class WorldOpenFlows {
             levelDataTag = worldAccess.getUnfixedDataTag(false);
             summary = worldAccess.fixAndGetSummaryFromTag(levelDataTag);
         } catch (IOException | NbtException | ReportedNbtException e) {
-            this.minecraft.setScreen(new RecoverWorldDataScreen(this.minecraft, success -> {
+            this.minecraft.gui.setScreen(new RecoverWorldDataScreen(this.minecraft, success -> {
                 if (success) {
                     this.openWorldLoadLevelData(worldAccess, onCancel);
                 } else {
@@ -353,6 +358,7 @@ public class WorldOpenFlows {
         if (!summary.isCompatible()) {
             worldAccess.safeClose();
             this.minecraft
+                .gui
                 .setScreen(
                     new AlertScreen(
                         onCancel,
@@ -371,7 +377,7 @@ public class WorldOpenFlows {
                 }
 
                 Component backupWarning = Component.translatable(warningKey, summary.getWorldVersionName(), SharedConstants.getCurrentVersion().name());
-                this.minecraft.setScreen(new BackupConfirmScreen(() -> {
+                this.minecraft.gui.setScreen(new BackupConfirmScreen(() -> {
                     worldAccess.safeClose();
                     onCancel.run();
                 }, (backup, eraseCache) -> this.createBackupAndOpenWorld(worldAccess, levelDataTag, onCancel, backup), backupQuestion, backupWarning, false));
@@ -499,13 +505,14 @@ public class WorldOpenFlows {
         } catch (Exception e) {
             LOGGER.warn("Failed to load level data or datapacks, can't proceed with server load", e);
             if (!safeMode) {
-                this.minecraft.setScreen(new DatapackLoadFailureScreen(() -> {
+                this.minecraft.gui.setScreen(new DatapackLoadFailureScreen(() -> {
                     worldAccess.safeClose();
                     onCancel.run();
                 }, () -> this.openWorldLoadLevelStem(worldAccess, levelDataTag, true, onCancel)));
             } else {
                 worldAccess.safeClose();
                 this.minecraft
+                    .gui
                     .setScreen(
                         new AlertScreen(
                             onCancel,
@@ -573,25 +580,23 @@ public class WorldOpenFlows {
         final Runnable onCancel
     ) {
         if (worldAccess.checkForLowDiskSpace()) {
-            this.minecraft
-                .setScreen(
-                    new ConfirmScreen(
-                        skip -> {
-                            if (skip) {
-                                this.openWorldDoLoad(worldAccess, worldStem, packRepository);
-                            } else {
-                                packSource.popAll();
-                                worldStem.close();
-                                worldAccess.safeClose();
-                                onCancel.run();
-                            }
-                        },
-                        Component.translatable("selectWorld.warning.lowDiskSpace.title").withStyle(ChatFormatting.RED),
-                        Component.translatable("selectWorld.warning.lowDiskSpace.description"),
-                        CommonComponents.GUI_CONTINUE,
-                        CommonComponents.GUI_BACK
-                    )
-                );
+            Screen screen = new ConfirmScreen(
+                skip -> {
+                    if (skip) {
+                        this.openWorldDoLoad(worldAccess, worldStem, packRepository);
+                    } else {
+                        packSource.popAll();
+                        worldStem.close();
+                        worldAccess.safeClose();
+                        onCancel.run();
+                    }
+                },
+                Component.translatable("selectWorld.warning.lowDiskSpace.title").withStyle(ChatFormatting.RED),
+                Component.translatable("selectWorld.warning.lowDiskSpace.description"),
+                CommonComponents.GUI_CONTINUE,
+                CommonComponents.GUI_BACK
+            );
+            this.minecraft.gui.setScreen(screen);
         } else {
             this.openWorldDoLoad(worldAccess, worldStem, packRepository);
         }
@@ -617,16 +622,14 @@ public class WorldOpenFlows {
 
     private CompletableFuture<Boolean> promptBundledPackLoadFailure() {
         CompletableFuture<Boolean> result = new CompletableFuture<>();
-        this.minecraft
-            .setScreen(
-                new ConfirmScreen(
-                    result::complete,
-                    Component.translatable("multiplayer.texturePrompt.failure.line1"),
-                    Component.translatable("multiplayer.texturePrompt.failure.line2"),
-                    CommonComponents.GUI_PROCEED,
-                    CommonComponents.GUI_CANCEL
-                )
-            );
+        Screen screen = new ConfirmScreen(
+            result::complete,
+            Component.translatable("multiplayer.texturePrompt.failure.line1"),
+            Component.translatable("multiplayer.texturePrompt.failure.line2"),
+            CommonComponents.GUI_PROCEED,
+            CommonComponents.GUI_CANCEL
+        );
+        this.minecraft.gui.setScreen(screen);
         return result;
     }
 }

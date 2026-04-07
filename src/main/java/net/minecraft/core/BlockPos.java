@@ -27,7 +27,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
-import org.apache.commons.lang3.tuple.Pair;
 
 @Immutable
 public class BlockPos extends Vec3i {
@@ -471,15 +470,18 @@ public class BlockPos extends Vec3i {
         final BiConsumer<BlockPos, Consumer<BlockPos>> neighbourProvider,
         final Function<BlockPos, BlockPos.TraversalNodeStatus> nodeProcessor
     ) {
-        Queue<Pair<BlockPos, Integer>> nodes = new ArrayDeque<>();
+        record Node(BlockPos pos, int depth) {
+        }
+
+        Queue<Node> nodes = new ArrayDeque<>();
         LongSet visited = new LongOpenHashSet();
-        nodes.add(Pair.of(startPos, 0));
+        nodes.add(new Node(startPos, 0));
         int count = 0;
 
         while (!nodes.isEmpty()) {
-            Pair<BlockPos, Integer> node = nodes.poll();
-            BlockPos currentPos = node.getLeft();
-            int depth = node.getRight();
+            Node node = nodes.poll();
+            BlockPos currentPos = node.pos;
+            int depth = node.depth;
             long currentPosLong = currentPos.asLong();
             if (visited.add(currentPosLong)) {
                 BlockPos.TraversalNodeStatus next = nodeProcessor.apply(currentPos);
@@ -493,7 +495,7 @@ public class BlockPos extends Vec3i {
                     }
 
                     if (depth < maxDepth) {
-                        neighbourProvider.accept(currentPos, pos -> nodes.add(Pair.of(pos, depth + 1)));
+                        neighbourProvider.accept(currentPos, pos -> nodes.add(new Node(pos, depth + 1)));
                     }
                 }
             }

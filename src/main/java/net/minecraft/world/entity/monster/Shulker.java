@@ -19,7 +19,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -57,6 +56,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 public class Shulker extends AbstractGolem implements Enemy {
@@ -76,10 +76,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     private static final float PEEK_PER_TICK = 0.05F;
     private static final byte DEFAULT_PEEK = 0;
     private static final Direction DEFAULT_ATTACH_FACE = Direction.DOWN;
-    private static final Vector3f FORWARD = Util.make(() -> {
-        Vec3i forwardNormal = Direction.SOUTH.getUnitVec3i();
-        return new Vector3f(forwardNormal.getX(), forwardNormal.getY(), forwardNormal.getZ());
-    });
+    private static final Vector3fc FORWARD = Direction.SOUTH.getUnitVec3f();
     private static final float MAX_SCALE = 3.0F;
     private float currentPeekAmountO;
     private float currentPeekAmount;

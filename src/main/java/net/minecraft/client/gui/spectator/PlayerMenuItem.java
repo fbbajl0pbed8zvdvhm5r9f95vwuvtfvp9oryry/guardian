@@ -9,6 +9,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.level.GameType;
 
 @Environment(EnvType.CLIENT)
 public class PlayerMenuItem implements SpectatorMenuItem {
@@ -22,7 +23,9 @@ public class PlayerMenuItem implements SpectatorMenuItem {
 
     @Override
     public void selectItem(final SpectatorMenu menu) {
-        Minecraft.getInstance().getConnection().send(new ServerboundTeleportToEntityPacket(this.playerInfo.getProfile().id()));
+        if (this.isEnabled()) {
+            Minecraft.getInstance().getConnection().send(new ServerboundTeleportToEntityPacket(this.playerInfo.getProfile().id()));
+        }
     }
 
     @Override
@@ -37,7 +40,7 @@ public class PlayerMenuItem implements SpectatorMenuItem {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return this.playerInfo.getGameMode() != GameType.SPECTATOR;
     }
 }
 

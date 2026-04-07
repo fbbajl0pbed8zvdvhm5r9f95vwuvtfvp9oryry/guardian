@@ -45,8 +45,8 @@ public abstract class StriderModel extends EntityModel<StriderRenderState> {
     protected abstract void customAnimations(final float animationPos, final float animationSpeed, final float ageInTicks);
 
     public void animateBristle(
-        float ageInTicks,
-        float bristleFlow,
+        final float ageInTicks,
+        final float bristleFlow,
         final ModelPart firstBristle,
         final ModelPart secondBristle,
         final ModelPart thirdBristle,

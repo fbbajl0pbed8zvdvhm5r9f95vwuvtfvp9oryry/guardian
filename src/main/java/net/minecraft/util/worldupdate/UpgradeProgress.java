@@ -31,7 +31,7 @@ public class UpgradeProgress {
     private volatile @Nullable DataFixTypes dataFixType;
     private volatile UpgradeProgress.Status status = UpgradeProgress.Status.COUNTING;
     private volatile UpgradeProgress.@Nullable Type type;
-    private AtomicLong lastLoggedProgressTime = new AtomicLong();
+    private final AtomicLong lastLoggedProgressTime = new AtomicLong();
 
     public boolean isFinished() {
         return this.finished;

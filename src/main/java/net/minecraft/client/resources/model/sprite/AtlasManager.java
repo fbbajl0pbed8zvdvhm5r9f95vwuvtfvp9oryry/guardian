@@ -175,7 +175,7 @@ public class AtlasManager implements AutoCloseable, PreparableReloadListener, Sp
     private record AtlasEntry(TextureAtlas atlas, AtlasManager.AtlasConfig config) implements AutoCloseable {
         @Override
         public void close() {
-            this.atlas.clearTextureData();
+            this.atlas.close();
         }
 
         private CompletableFuture<SpriteLoader.Preparations> scheduleLoad(

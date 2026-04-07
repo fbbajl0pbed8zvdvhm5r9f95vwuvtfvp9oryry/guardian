@@ -116,7 +116,7 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.TRADER_LLAMA,
                 EntityType.ZOMBIE_HORSE
             );
-        this.tag(EntityTypeTags.NON_CONTROLLING_RIDER).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
+        this.tag(EntityTypeTags.NON_CONTROLLING_RIDER).add(EntityType.SLIME, EntityType.MAGMA_CUBE, EntityType.SULFUR_CUBE);
         this.tag(EntityTypeTags.ILLAGER).add(EntityType.EVOKER).add(EntityType.ILLUSIONER).add(EntityType.PILLAGER).add(EntityType.VINDICATOR);
         this.tag(EntityTypeTags.AQUATIC)
             .add(EntityType.TURTLE)
@@ -156,7 +156,8 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
             .add(EntityType.GLOW_SQUID)
             .add(EntityType.TADPOLE)
             .add(EntityType.NAUTILUS)
-            .add(EntityType.ZOMBIE_NAUTILUS);
+            .add(EntityType.ZOMBIE_NAUTILUS)
+            .add(EntityType.SULFUR_CUBE);
         this.tag(EntityTypeTags.SENSITIVE_TO_IMPALING).addTag(EntityTypeTags.AQUATIC);
         this.tag(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS).addTag(EntityTypeTags.ARTHROPOD);
         this.tag(EntityTypeTags.SENSITIVE_TO_SMITE).addTag(EntityTypeTags.UNDEAD);

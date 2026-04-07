@@ -109,7 +109,7 @@ public class SelectWorldScreen extends Screen {
                 .width(71)
                 .build()
         );
-        rowHelper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen)).width(71).build());
+        rowHelper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.gui.setScreen(this.lastScreen)).width(71).build());
     }
 
     private Button createDebugWorldRecreateButton() {
@@ -159,7 +159,7 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     public void updateButtonStatus(final @Nullable LevelSummary summary) {

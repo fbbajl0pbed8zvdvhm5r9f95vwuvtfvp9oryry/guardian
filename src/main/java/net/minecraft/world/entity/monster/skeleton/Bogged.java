@@ -136,7 +136,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
 
     @Override
     public boolean readyForShearing() {
-        return !this.isSheared() && this.isAlive();
+        return !this.isSheared();
     }
 }
 

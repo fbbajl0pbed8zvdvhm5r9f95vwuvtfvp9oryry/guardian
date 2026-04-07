@@ -22,6 +22,7 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -552,6 +553,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         )
                 )
         );
+        this.add(EntityType.SULFUR_CUBE, LootTable.lootTable());
         this.add(EntityType.MANNEQUIN, LootTable.lootTable());
         this.add(
             EntityType.MULE,
@@ -764,16 +766,13 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                                 .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
                         )
                 )
-                .withPool(createSheepDispatchPool(BuiltInLootTables.SHEEP_BY_DYE))
+                .withPool(createSheepDispatchPool(BuiltInLootTables.SHEEP))
         );
-        LootData.WOOL_ITEM_BY_DYE
-            .forEach(
-                (dye, wool) -> this.add(
-                    EntityType.SHEEP,
-                    BuiltInLootTables.SHEEP_BY_DYE.get(dye),
-                    LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(wool)))
-                )
-            );
+        ColorCollection.zipApply(
+            (sheep, wool) -> this.add(EntityType.SHEEP, sheep, LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(wool)))),
+            BuiltInLootTables.SHEEP,
+            Blocks.WOOL
+        );
         this.add(
             EntityType.SHULKER,
             LootTable.lootTable()

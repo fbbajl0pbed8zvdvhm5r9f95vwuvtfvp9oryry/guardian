@@ -27,7 +27,7 @@ public class CamelRenderer extends AgeableMobRenderer<Camel, CamelRenderState, C
 
     protected static SimpleEquipmentLayer<CamelRenderState, CamelModel, CamelSaddleModel> createCamelSaddleLayer(
         final EntityRendererProvider.Context context,
-        MobRenderer<Camel, CamelRenderState, CamelModel> renderer,
+        final MobRenderer<Camel, CamelRenderState, CamelModel> renderer,
         final EquipmentClientInfo.LayerType saddleLayerType,
         final ModelLayerLocation saddleModelLayer
     ) {
@@ -49,7 +49,7 @@ public class CamelRenderer extends AgeableMobRenderer<Camel, CamelRenderState, C
         extractAdditionalState(entity, state, partialTicks);
     }
 
-    static void extractAdditionalState(Camel entity, CamelRenderState state, float partialTicks) {
+    static void extractAdditionalState(final Camel entity, final CamelRenderState state, final float partialTicks) {
         state.saddle = entity.getItemBySlot(EquipmentSlot.SADDLE).copy();
         state.isRidden = entity.isVehicle();
         state.jumpCooldown = getJumpCooldown(entity, partialTicks);

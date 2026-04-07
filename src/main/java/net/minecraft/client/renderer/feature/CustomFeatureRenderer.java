@@ -23,9 +23,8 @@ public class CustomFeatureRenderer {
         CustomFeatureRenderer.Storage storage = nodeCollection.getCustomGeometrySubmits();
 
         for (Entry<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> entry : storage.solidCustomGeometrySubmits.entrySet()) {
-            VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
-
             for (SubmitNodeStorage.CustomGeometrySubmit customGeometrySubmit : entry.getValue()) {
+                VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
                 customGeometrySubmit.customGeometryRenderer().render(customGeometrySubmit.pose(), buffer);
             }
         }
@@ -35,9 +34,8 @@ public class CustomFeatureRenderer {
         CustomFeatureRenderer.Storage storage = nodeCollection.getCustomGeometrySubmits();
 
         for (Entry<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> entry : storage.translucentCustomGeometrySubmits.entrySet()) {
-            VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
-
             for (SubmitNodeStorage.CustomGeometrySubmit customGeometrySubmit : entry.getValue()) {
+                VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
                 customGeometrySubmit.customGeometryRenderer().render(customGeometrySubmit.pose(), buffer);
             }
         }

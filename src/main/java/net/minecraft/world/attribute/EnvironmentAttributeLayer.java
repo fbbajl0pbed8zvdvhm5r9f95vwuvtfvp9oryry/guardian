@@ -5,8 +5,8 @@ import org.jspecify.annotations.Nullable;
 
 public sealed interface EnvironmentAttributeLayer<Value>
     permits EnvironmentAttributeLayer.Constant,
-    EnvironmentAttributeLayer.TimeBased,
-    EnvironmentAttributeLayer.Positional {
+    EnvironmentAttributeLayer.Positional,
+    EnvironmentAttributeLayer.TimeBased {
     @FunctionalInterface
     non-sealed interface Constant<Value> extends EnvironmentAttributeLayer<Value> {
         Value applyConstant(Value baseValue);

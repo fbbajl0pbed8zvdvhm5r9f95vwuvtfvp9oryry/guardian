@@ -92,6 +92,7 @@ import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.VaultBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
@@ -113,7 +114,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
     private static final int Y_COORDINATE_AT_BOTTOM = -64;
     private static final int BEDROCK_THICKNESS = 5;
     private static final Map<MobCategory, Set<EntityType<?>>> EXCEPTIONS_BY_EXPECTED_CATEGORIES = Map.of(
-        MobCategory.MONSTER, Set.of(EntityType.GIANT, EntityType.ILLUSIONER, EntityType.WARDEN)
+        MobCategory.MONSTER, Set.of(EntityType.GIANT, EntityType.ILLUSIONER, EntityType.WARDEN, EntityType.SULFUR_CUBE)
     );
     private static final List<EntityType<?>> MOBS_TO_KILL = Arrays.asList(
         EntityType.BLAZE,
@@ -202,7 +203,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         AdvancementHolder sleepInBed = Advancement.Builder.advancement()
             .parent(root)
             .display(
-                Blocks.RED_BED,
+                Blocks.BED.red(),
                 Component.translatable("advancements.adventure.sleep_in_bed.title"),
                 Component.translatable("advancements.adventure.sleep_in_bed.description"),
                 null,
@@ -542,7 +543,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         Advancement.Builder.advancement()
             .parent(root)
             .display(
-                Items.LIGHTNING_ROD,
+                Items.LIGHTNING_ROD.unaffected(),
                 Component.translatable("advancements.adventure.lightning_rod_with_villager_no_fire.title"),
                 Component.translatable("advancements.adventure.lightning_rod_with_villager_no_fire.description"),
                 null,
@@ -810,7 +811,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         Advancement.Builder.advancement()
             .parent(trialsEdition)
             .display(
-                Items.COPPER_BULB,
+                Items.COPPER_BULB.unaffected(),
                 Component.translatable("advancements.adventure.lighten_up.title"),
                 Component.translatable("advancements.adventure.lighten_up.description"),
                 null,
@@ -825,15 +826,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LocationPredicate.Builder.location()
                         .setBlock(
                             BlockPredicate.Builder.block()
-                                .of(
-                                    blocks,
-                                    Blocks.OXIDIZED_COPPER_BULB,
-                                    Blocks.WEATHERED_COPPER_BULB,
-                                    Blocks.EXPOSED_COPPER_BULB,
-                                    Blocks.WAXED_OXIDIZED_COPPER_BULB,
-                                    Blocks.WAXED_WEATHERED_COPPER_BULB,
-                                    Blocks.WAXED_EXPOSED_COPPER_BULB
-                                )
+                                .of(blocks, Blocks.COPPER_BULB.select((state, waxed) -> state != WeatheringCopper.WeatherState.UNAFFECTED))
                                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CopperBulbBlock.LIT, true))
                         ),
                     ItemPredicate.Builder.item().of(items, VanillaHusbandryAdvancements.WAX_SCRAPING_TOOLS)

@@ -88,7 +88,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
 
     protected AbstractNautilus(final EntityType<? extends AbstractNautilus> type, final Level level) {
         super(type, level);
-        this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.011F, 0.0F, true);
+        this.moveControl = new SmoothSwimmingMoveControl<>(this, 85, 10, 0.011F, 0.0F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
         this.createInventory();

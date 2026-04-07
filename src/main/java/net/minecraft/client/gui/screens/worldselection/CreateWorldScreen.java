@@ -189,7 +189,7 @@ public class CreateWorldScreen extends Screen {
         minecraft.managedBlock(loadResult::isDone);
         long end = Util.getMillis();
         LOGGER.debug("Resource load for world creation blocked for {} ms", end - start);
-        minecraft.setScreen(new CreateWorldScreen(minecraft, onClose, loadResult.join(), Optional.of(worldPreset), OptionalLong.empty(), createWorld));
+        minecraft.gui.setScreen(new CreateWorldScreen(minecraft, onClose, loadResult.join(), Optional.of(worldPreset), OptionalLong.empty(), createWorld));
     }
 
     public static CreateWorldScreen createFromExisting(
@@ -416,6 +416,7 @@ public class CreateWorldScreen extends Screen {
         Pair<Path, PackRepository> settings = this.getDataPackSelectionSettings(dataConfiguration);
         if (settings != null) {
             this.minecraft
+                .gui
                 .setScreen(
                     new ExperimentsScreen(
                         this, settings.getSecond(), packRepository -> this.tryApplyNewDataPacks(packRepository, false, this::openExperimentsScreen)
@@ -428,6 +429,7 @@ public class CreateWorldScreen extends Screen {
         Pair<Path, PackRepository> settings = this.getDataPackSelectionSettings(dataConfiguration);
         if (settings != null) {
             this.minecraft
+                .gui
                 .setScreen(
                     new PackSelectionScreen(
                         settings.getSecond(),
@@ -446,11 +448,11 @@ public class CreateWorldScreen extends Screen {
             new DataPackConfig(newEnabled, newDisabled), this.uiState.getSettings().dataConfiguration().enabledFeatures()
         );
         if (this.uiState.tryUpdateDataConfiguration(newConfig)) {
-            this.minecraft.setScreen(this);
+            this.minecraft.gui.setScreen(this);
         } else {
             FeatureFlagSet requestedFeatureFlags = packRepository.getRequestedFeatureFlags();
             if (FeatureFlags.isExperimental(requestedFeatureFlags) && isDataPackScreen) {
-                this.minecraft.setScreen(new ConfirmExperimentalFeaturesScreen(packRepository.getSelectedPacks(), accepted -> {
+                this.minecraft.gui.setScreen(new ConfirmExperimentalFeaturesScreen(packRepository.getSelectedPacks(), accepted -> {
                     if (accepted) {
                         this.applyNewPackConfig(packRepository, newConfig, onAbort);
                     } else {
@@ -504,6 +506,7 @@ public class CreateWorldScreen extends Screen {
                     if (throwable != null) {
                         LOGGER.warn("Failed to validate datapack", throwable);
                         this.minecraft
+                            .gui
                             .setScreen(
                                 new ConfirmScreen(
                                     retry -> {
@@ -520,7 +523,7 @@ public class CreateWorldScreen extends Screen {
                                 )
                             );
                     } else {
-                        this.minecraft.setScreen(this);
+                        this.minecraft.gui.setScreen(this);
                     }
 
                     return null;
@@ -738,11 +741,12 @@ public class CreateWorldScreen extends Screen {
 
         private void openGameRulesScreen() {
             CreateWorldScreen.this.minecraft
+                .gui
                 .setScreen(
                     new WorldCreationGameRulesScreen(
                         CreateWorldScreen.this.uiState.getGameRules().copy(CreateWorldScreen.this.uiState.getSettings().dataConfiguration().enabledFeatures()),
                         gameRules -> {
-                            CreateWorldScreen.this.minecraft.setScreen(CreateWorldScreen.this);
+                            CreateWorldScreen.this.minecraft.gui.setScreen(CreateWorldScreen.this);
                             gameRules.ifPresent(CreateWorldScreen.this.uiState::setGameRules);
                         }
                     )
@@ -821,7 +825,7 @@ public class CreateWorldScreen extends Screen {
         private void openPresetEditor() {
             PresetEditor editor = CreateWorldScreen.this.uiState.getPresetEditor();
             if (editor != null) {
-                CreateWorldScreen.this.minecraft.setScreen(editor.createEditScreen(CreateWorldScreen.this, CreateWorldScreen.this.uiState.getSettings()));
+                CreateWorldScreen.this.minecraft.gui.setScreen(editor.createEditScreen(CreateWorldScreen.this, CreateWorldScreen.this.uiState.getSettings()));
             }
         }
 

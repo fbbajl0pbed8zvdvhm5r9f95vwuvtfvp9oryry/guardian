@@ -110,7 +110,7 @@ public class Rabbit extends Animal {
     public Rabbit(final EntityType<? extends Rabbit> type, final Level level) {
         super(type, level);
         this.jumpControl = new Rabbit.RabbitJumpControl(this);
-        this.moveControl = new Rabbit.RabbitMoveControl(this);
+        this.moveControl = new Rabbit.RabbitMoveControl<>(this);
         this.setSpeedModifier(0.0);
     }
 
@@ -543,21 +543,19 @@ public class Rabbit extends Animal {
         }
     }
 
-    private static class RabbitMoveControl extends MoveControl {
-        private final Rabbit rabbit;
+    private static class RabbitMoveControl<T extends Rabbit> extends MoveControl<T> {
         private double nextJumpSpeed;
 
-        public RabbitMoveControl(final Rabbit rabbit) {
+        public RabbitMoveControl(final T rabbit) {
             super(rabbit);
-            this.rabbit = rabbit;
         }
 
         @Override
         public void tick() {
-            if (this.rabbit.onGround() && !this.rabbit.jumping && !((Rabbit.RabbitJumpControl)this.rabbit.jumpControl).wantJump()) {
-                this.rabbit.setSpeedModifier(0.0);
+            if (this.mob.onGround() && !this.mob.jumping && !((Rabbit.RabbitJumpControl)this.mob.jumpControl).wantJump()) {
+                this.mob.setSpeedModifier(0.0);
             } else if (this.hasWanted() || this.operation == MoveControl.Operation.JUMPING) {
-                this.rabbit.setSpeedModifier(this.nextJumpSpeed);
+                this.mob.setSpeedModifier(this.nextJumpSpeed);
             }
 
             super.tick();
@@ -565,7 +563,7 @@ public class Rabbit extends Animal {
 
         @Override
         public void setWantedPosition(final double x, final double y, final double z, double speedModifier) {
-            if (this.rabbit.isInWater()) {
+            if (this.mob.isInWater()) {
                 speedModifier = 1.5;
             }
 

@@ -342,7 +342,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public void clientSideCloseContainer() {
         super.closeContainer();
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     public void hurtTo(final float newHealth) {
@@ -427,7 +427,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean previousGamemasterPermission = this.permissions.hasPermission(Permissions.COMMANDS_GAMEMASTER);
         boolean newGamemasterPermission = newPermissions.hasPermission(Permissions.COMMANDS_GAMEMASTER);
         this.permissions = newPermissions;
-        if (previousGamemasterPermission != newGamemasterPermission && this.minecraft.screen instanceof HasGamemasterPermissionReaction screen) {
+        if (previousGamemasterPermission != newGamemasterPermission && this.minecraft.gui.screen() instanceof HasGamemasterPermissionReaction screen) {
             screen.onGamemasterPermissionChanged(newGamemasterPermission);
         }
     }
@@ -438,17 +438,17 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public void refreshChatAbilities() {
         this.chatAbilities = this.minecraft.computeChatAbilities();
-        this.minecraft.gui.getChat().setVisibleMessageFilter(this.chatAbilities.visibleMessagesFilter());
+        this.minecraft.gui.hud.getChat().setVisibleMessageFilter(this.chatAbilities.visibleMessagesFilter());
     }
 
     @Override
     public void sendSystemMessage(final Component message) {
-        this.minecraft.getChatListener().handleSystemMessage(message, true);
+        this.minecraft.gui.chatListener().handleSystemMessage(message, true);
     }
 
     @Override
     public void sendOverlayMessage(final Component message) {
-        this.minecraft.getChatListener().handleOverlay(message);
+        this.minecraft.gui.chatListener().handleOverlay(message);
     }
 
     private void moveTowardsClosestSpace(final double x, final double z) {
@@ -618,52 +618,52 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Override
     public void openTextEdit(final SignBlockEntity sign, final boolean isFrontText) {
         if (sign instanceof HangingSignBlockEntity hangingSign) {
-            this.minecraft.setScreen(new HangingSignEditScreen(hangingSign, isFrontText, this.minecraft.isTextFilteringEnabled()));
+            this.minecraft.gui.setScreen(new HangingSignEditScreen(hangingSign, isFrontText, this.minecraft.isTextFilteringEnabled()));
         } else {
-            this.minecraft.setScreen(new SignEditScreen(sign, isFrontText, this.minecraft.isTextFilteringEnabled()));
+            this.minecraft.gui.setScreen(new SignEditScreen(sign, isFrontText, this.minecraft.isTextFilteringEnabled()));
         }
     }
 
     @Override
     public void openMinecartCommandBlock(final MinecartCommandBlock commandBlock) {
-        this.minecraft.setScreen(new MinecartCommandBlockEditScreen(commandBlock));
+        this.minecraft.gui.setScreen(new MinecartCommandBlockEditScreen(commandBlock));
     }
 
     @Override
     public void openCommandBlock(final CommandBlockEntity commandBlock) {
-        this.minecraft.setScreen(new CommandBlockEditScreen(commandBlock));
+        this.minecraft.gui.setScreen(new CommandBlockEditScreen(commandBlock));
     }
 
     @Override
     public void openStructureBlock(final StructureBlockEntity structureBlock) {
-        this.minecraft.setScreen(new StructureBlockEditScreen(structureBlock));
+        this.minecraft.gui.setScreen(new StructureBlockEditScreen(structureBlock));
     }
 
     @Override
     public void openTestBlock(final TestBlockEntity testBlock) {
-        this.minecraft.setScreen(new TestBlockEditScreen(testBlock));
+        this.minecraft.gui.setScreen(new TestBlockEditScreen(testBlock));
     }
 
     @Override
     public void openTestInstanceBlock(final TestInstanceBlockEntity testInstanceBlock) {
-        this.minecraft.setScreen(new TestInstanceBlockEditScreen(testInstanceBlock));
+        this.minecraft.gui.setScreen(new TestInstanceBlockEditScreen(testInstanceBlock));
     }
 
     @Override
     public void openJigsawBlock(final JigsawBlockEntity jigsawBlock) {
-        this.minecraft.setScreen(new JigsawBlockEditScreen(jigsawBlock));
+        this.minecraft.gui.setScreen(new JigsawBlockEditScreen(jigsawBlock));
     }
 
     @Override
     public void openDialog(final Holder<Dialog> dialog) {
-        this.connection.showDialog(dialog, this.minecraft.screen);
+        this.connection.showDialog(dialog, this.minecraft.gui.screen());
     }
 
     @Override
     public void openItemGui(final ItemStack itemStack, final InteractionHand hand) {
         WritableBookContent content = itemStack.get(DataComponents.WRITABLE_BOOK_CONTENT);
         if (content != null) {
-            this.minecraft.setScreen(new BookEditScreen(this, itemStack, hand, content));
+            this.minecraft.gui.setScreen(new BookEditScreen(this, itemStack, hand, content));
         }
     }
 
@@ -772,7 +772,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.sprintTriggerTime--;
         }
 
-        if (!(this.minecraft.screen instanceof LevelLoadingScreen)) {
+        if (!(this.minecraft.gui.screen() instanceof LevelLoadingScreen)) {
             this.handlePortalTransitionEffect(this.getActivePortalLocalTransition() == Portal.Transition.CONFUSION);
             this.processPortalCooldown();
         }
@@ -947,12 +947,12 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.oPortalEffectIntensity = this.portalEffectIntensity;
         float step = 0.0F;
         if (active && this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
-            if (this.minecraft.screen != null && !this.minecraft.screen.isAllowedInPortal()) {
-                if (this.minecraft.screen instanceof AbstractContainerScreen) {
+            if (this.minecraft.gui.screen() != null && !this.minecraft.gui.screen().isAllowedInPortal()) {
+                if (this.minecraft.gui.screen() instanceof AbstractContainerScreen) {
                     this.closeContainer();
                 }
 
-                this.minecraft.setScreen(null);
+                this.minecraft.gui.setScreen(null);
             }
 
             if (this.portalEffectIntensity == 0.0F) {

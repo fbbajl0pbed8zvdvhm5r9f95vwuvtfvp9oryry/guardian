@@ -24,7 +24,6 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     private final ShadowFeatureRenderer shadowFeatureRenderer = new ShadowFeatureRenderer();
     private final FlameFeatureRenderer flameFeatureRenderer = new FlameFeatureRenderer();
     private final ModelFeatureRenderer modelFeatureRenderer = new ModelFeatureRenderer();
-    private final ModelPartFeatureRenderer modelPartFeatureRenderer = new ModelPartFeatureRenderer();
     private final NameTagFeatureRenderer nameTagFeatureRenderer = new NameTagFeatureRenderer();
     private final TextFeatureRenderer textFeatureRenderer = new TextFeatureRenderer();
     private final LeashFeatureRenderer leashFeatureRenderer = new LeashFeatureRenderer();
@@ -32,6 +31,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     private final CustomFeatureRenderer customFeatureRenderer = new CustomFeatureRenderer();
     private final BlockFeatureRenderer blockFeatureRenderer = new BlockFeatureRenderer();
     private final ParticleFeatureRenderer particleFeatureRenderer = new ParticleFeatureRenderer();
+    private final ShapeOutlineFeatureRenderer shapeOutlineFeatureRenderer = new ShapeOutlineFeatureRenderer();
 
     public FeatureRenderDispatcher(
         final SubmitNodeStorage submitNodeStorage,
@@ -56,7 +56,6 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     public void renderSolidFeatures() {
         for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
             this.modelFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.modelPartFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
             this.flameFeatureRenderer.renderSolid(collection, this.bufferSource, this.atlasManager);
             this.leashFeatureRenderer.renderSolid(collection, this.bufferSource);
             this.itemFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource);
@@ -73,7 +72,6 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
             this.shadowFeatureRenderer.renderTranslucent(collection, this.bufferSource);
             this.modelFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.modelPartFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
             this.nameTagFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.font);
             this.textFeatureRenderer.renderTranslucent(collection, this.bufferSource);
             this.itemFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource);
@@ -87,12 +85,14 @@ public class FeatureRenderDispatcher implements AutoCloseable {
                     this.gameRenderState.optionsRenderState
                 );
             this.customFeatureRenderer.renderTranslucent(collection, this.bufferSource);
+            this.shapeOutlineFeatureRenderer.renderTranslucent(collection, this.bufferSource, false);
         }
     }
 
-    public void renderTranslucentParticles() {
+    public void renderTranslucentAfterTerrain() {
         for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
             this.particleFeatureRenderer.renderTranslucent(collection);
+            this.shapeOutlineFeatureRenderer.renderTranslucent(collection, this.bufferSource, true);
         }
     }
 
@@ -103,8 +103,9 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     public void renderAllFeatures() {
         this.renderSolidFeatures();
         this.renderTranslucentFeatures();
-        this.renderTranslucentParticles();
+        this.renderTranslucentAfterTerrain();
         this.clearSubmitNodes();
+        this.bufferSource.endBatch();
     }
 
     public void endFrame() {

@@ -287,7 +287,8 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         BlockPos pos = this.blockPosition();
         level.setBlock(
             pos,
-            Blocks.OXIDIZED_COPPER_GOLEM_STATUE
+            Blocks.COPPER_GOLEM_STATUE
+                .oxidized()
                 .defaultBlockState()
                 .setValue(
                     CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.values()[this.random.nextInt(0, CopperGolemStatueBlock.Pose.values().length)]
@@ -437,7 +438,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
 
     @Override
     public boolean readyForShearing() {
-        return this.isAlive() && this.getItemBySlot(EQUIPMENT_SLOT_ANTENNA).is(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
+        return this.getItemBySlot(EQUIPMENT_SLOT_ANTENNA).is(ItemTags.SHEARABLE_FROM_COPPER_GOLEM);
     }
 
     @Override

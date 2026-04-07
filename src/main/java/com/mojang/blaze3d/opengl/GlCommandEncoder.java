@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
@@ -9,13 +10,12 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
-import com.mojang.blaze3d.systems.GpuQuery;
+import com.mojang.blaze3d.systems.GpuQueryPool;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
@@ -34,7 +34,6 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL32;
-import org.lwjgl.opengl.GL32C;
 import org.lwjgl.opengl.GL33C;
 import org.slf4j.Logger;
 
@@ -45,14 +44,16 @@ class GlCommandEncoder implements CommandEncoderBackend {
     private final int readFbo;
     private final int drawFbo;
     private @Nullable RenderPipeline lastPipeline;
-    private boolean inRenderPass;
     private @Nullable GlProgram lastProgram;
-    private @Nullable GlTimerQuery activeTimerQuery;
 
     protected GlCommandEncoder(final GlDevice device) {
         this.device = device;
         this.readFbo = device.directStateAccess().createFrameBufferObject();
         this.drawFbo = device.directStateAccess().createFrameBufferObject();
+    }
+
+    @Override
+    public void submit() {
     }
 
     @Override
@@ -68,7 +69,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
         final @Nullable GpuTextureView depthTexture,
         final OptionalDouble clearDepth
     ) {
-        this.inRenderPass = true;
         this.device.debugLabels().pushDebugGroup(label);
         int fbo = ((GlTextureView)colorTexture).getFbo(this.device.directStateAccess(), depthTexture == null ? null : depthTexture.texture());
         GlStateManager._glBindFramebuffer(36160, fbo);
@@ -94,11 +94,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
         GlStateManager._viewport(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0));
         this.lastPipeline = null;
         return new GlRenderPass(this, this.device, depthTexture != null);
-    }
-
-    @Override
-    public boolean isInRenderPass() {
-        return this.inRenderPass;
     }
 
     @Override
@@ -335,7 +330,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
         }
     }
 
-    @Override
     public void presentTexture(final GpuTextureView textureView) {
         GlStateManager._disableScissorTest();
         GlStateManager._viewport(0, 0, textureView.getWidth(0), textureView.getHeight(0));
@@ -524,7 +518,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
                             throw new IllegalStateException("Uniform texel buffers do not support a slice of a buffer, must be entire buffer");
                         }
 
-                        if (uniform.textureFormat() == null) {
+                        if (uniform.gpuFormat() == null) {
                             throw new IllegalStateException("Invalid uniform texel buffer " + uniform.name() + " (missing a texture format)");
                         }
                     }
@@ -580,7 +574,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
                         GL32.glBindBufferRange(35345, blockBinding, ((GlBuffer)bufferView.buffer()).handle, bufferView.offset(), bufferView.length());
                     }
                     break;
-                case Uniform.Utb(int location, int samplerIndex, TextureFormat format, int texture):
+                case Uniform.Utb(int location, int samplerIndex, GpuFormat format, int texture):
                     if (differentProgram || isDirty) {
                         GlStateManager._glUniform1i(location, samplerIndex);
                     }
@@ -664,11 +658,12 @@ class GlCommandEncoder implements CommandEncoderBackend {
                 GlStateManager._enableBlend();
                 BlendFunction blendFunction = pipeline.getColorTargetState().blendFunction().get();
                 GlStateManager._blendFuncSeparate(
-                    GlConst.toGl(blendFunction.sourceColor()),
-                    GlConst.toGl(blendFunction.destColor()),
-                    GlConst.toGl(blendFunction.sourceAlpha()),
-                    GlConst.toGl(blendFunction.destAlpha())
+                    GlConst.toGl(blendFunction.color().sourceFactor()),
+                    GlConst.toGl(blendFunction.color().destFactor()),
+                    GlConst.toGl(blendFunction.alpha().sourceFactor()),
+                    GlConst.toGl(blendFunction.alpha().destFactor())
                 );
+                GlStateManager._blendEquationSeparate(GlConst.toGl(blendFunction.color().op()), GlConst.toGl(blendFunction.alpha().op()));
             } else {
                 GlStateManager._disableBlend();
             }
@@ -678,34 +673,15 @@ class GlCommandEncoder implements CommandEncoderBackend {
         }
     }
 
-    public void finishRenderPass() {
-        this.inRenderPass = false;
+    @Override
+    public void submitRenderPass() {
         GlStateManager._glBindFramebuffer(36160, 0);
         this.device.debugLabels().popDebugGroup();
     }
 
     @Override
-    public GpuQuery timerQueryBegin() {
-        RenderSystem.assertOnRenderThread();
-        if (this.activeTimerQuery != null) {
-            throw new IllegalStateException("A GL_TIME_ELAPSED query is already active");
-        }
-
-        int queryId = GL32C.glGenQueries();
-        GL32C.glBeginQuery(35007, queryId);
-        this.activeTimerQuery = new GlTimerQuery(queryId);
-        return this.activeTimerQuery;
-    }
-
-    @Override
-    public void timerQueryEnd(final GpuQuery query) {
-        RenderSystem.assertOnRenderThread();
-        if (query != this.activeTimerQuery) {
-            throw new IllegalStateException("Mismatched or duplicate GpuQuery when ending timerQuery");
-        }
-
-        GL32C.glEndQuery(35007);
-        this.activeTimerQuery = null;
+    public void writeTimestamp(final GpuQueryPool pool, final int index) {
+        ((GlQueryPool)pool).writeTimestamp(index);
     }
 }
 

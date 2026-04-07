@@ -1,8 +1,8 @@
 package com.mojang.blaze3d.pipeline;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.platform.PolygonMode;
 import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -237,7 +237,7 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withUniform(final String name, final UniformType type, final TextureFormat format) {
+        public RenderPipeline.Builder withUniform(final String name, final UniformType type, final GpuFormat format) {
             if (this.uniforms.isEmpty()) {
                 this.uniforms = Optional.of(new ArrayList<>());
             }
@@ -409,7 +409,7 @@ public class RenderPipeline {
     }
 
     @Environment(EnvType.CLIENT)
-    public record UniformDescription(String name, UniformType type, @Nullable TextureFormat textureFormat) {
+    public record UniformDescription(String name, UniformType type, @Nullable GpuFormat gpuFormat) {
         public UniformDescription(final String name, final UniformType type) {
             this(name, type, null);
             if (type == UniformType.TEXEL_BUFFER) {
@@ -417,8 +417,8 @@ public class RenderPipeline {
             }
         }
 
-        public UniformDescription(final String name, final TextureFormat textureFormat) {
-            this(name, UniformType.TEXEL_BUFFER, textureFormat);
+        public UniformDescription(final String name, final GpuFormat gpuFormat) {
+            this(name, UniformType.TEXEL_BUFFER, gpuFormat);
         }
     }
 }

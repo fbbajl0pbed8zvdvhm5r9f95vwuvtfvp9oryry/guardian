@@ -75,7 +75,7 @@ public class RealmsInviteScreen extends RealmsScreen {
                 this.showMessage(INVITING_PLAYER_TEXT);
                 CompletableFuture.<Boolean>supplyAsync(() -> this.configureScreen.invitePlayer(serverId, name), Util.ioPool()).thenAcceptAsync(success -> {
                     if (success) {
-                        this.minecraft.setScreen(this.configureScreen);
+                        this.minecraft.gui.setScreen(this.configureScreen);
                     } else {
                         this.showMessage(NO_SUCH_PLAYER_ERROR_TEXT);
                     }
@@ -94,7 +94,7 @@ public class RealmsInviteScreen extends RealmsScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.configureScreen);
+        this.minecraft.gui.setScreen(this.configureScreen);
     }
 
     @Override

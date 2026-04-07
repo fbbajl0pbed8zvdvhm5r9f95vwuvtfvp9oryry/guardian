@@ -41,7 +41,7 @@ public record EntityEquipmentPredicate(
         return EntityEquipmentPredicate.Builder.equipment()
             .head(
                 ItemPredicate.Builder.item()
-                    .of(items, Items.WHITE_BANNER)
+                    .of(items, Items.BANNER.white())
                     .withComponents(
                         DataComponentMatchers.Builder.components()
                             .exact(

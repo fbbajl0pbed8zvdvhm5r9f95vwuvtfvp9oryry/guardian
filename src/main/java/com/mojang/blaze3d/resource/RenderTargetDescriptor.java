@@ -16,7 +16,7 @@ public record RenderTargetDescriptor(int width, int height, boolean useDepth, in
         if (this.useDepth) {
             RenderSystem.getDevice()
                 .createCommandEncoder()
-                .clearColorAndDepthTextures(resource.getColorTexture(), this.clearColor, resource.getDepthTexture(), 1.0);
+                .clearColorAndDepthTextures(resource.getColorTexture(), this.clearColor, resource.getDepthTexture(), 0.0);
         } else {
             RenderSystem.getDevice().createCommandEncoder().clearColorTexture(resource.getColorTexture(), this.clearColor);
         }

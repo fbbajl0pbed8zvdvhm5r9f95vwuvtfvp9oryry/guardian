@@ -107,7 +107,9 @@ public class ProcessorLists {
                         new ProcessorRule(new BlockMatchTest(Blocks.WALL_TORCH), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.COBBLESTONE, 0.07F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.MOSSY_COBBLESTONE, 0.07F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
-                        new ProcessorRule(new RandomBlockMatchTest(Blocks.WHITE_TERRACOTTA, 0.07F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
+                        new ProcessorRule(
+                            new RandomBlockMatchTest(Blocks.DYED_TERRACOTTA.white(), 0.07F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()
+                        ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.OAK_LOG, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.OAK_PLANKS, 0.1F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.OAK_STAIRS, 0.1F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
@@ -118,12 +120,12 @@ public class ProcessorLists {
                                 Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                             ),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                         ),
                         new ProcessorRule(
                             new BlockStateMatchTest(Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
                         ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.WHEAT, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.CARROTS.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.WHEAT, 0.2F), AlwaysTrueTest.INSTANCE, Blocks.POTATOES.defaultBlockState()),
@@ -145,21 +147,27 @@ public class ProcessorLists {
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.ACACIA_STAIRS, 0.2F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.ACACIA_LOG, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.ACACIA_WOOD, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
-                        new ProcessorRule(new RandomBlockMatchTest(Blocks.ORANGE_TERRACOTTA, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
-                        new ProcessorRule(new RandomBlockMatchTest(Blocks.YELLOW_TERRACOTTA, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
-                        new ProcessorRule(new RandomBlockMatchTest(Blocks.RED_TERRACOTTA, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
+                        new ProcessorRule(
+                            new RandomBlockMatchTest(Blocks.DYED_TERRACOTTA.orange(), 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()
+                        ),
+                        new ProcessorRule(
+                            new RandomBlockMatchTest(Blocks.DYED_TERRACOTTA.yellow(), 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()
+                        ),
+                        new ProcessorRule(
+                            new RandomBlockMatchTest(Blocks.DYED_TERRACOTTA.red(), 0.05F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()
+                        ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.GLASS_PANE, 0.5F), AlwaysTrueTest.INSTANCE, Blocks.COBWEB.defaultBlockState()),
                         new ProcessorRule(
                             new BlockStateMatchTest(
                                 Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                             ),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                         ),
                         new ProcessorRule(
                             new BlockStateMatchTest(Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
                         ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.WHEAT, 0.1F), AlwaysTrueTest.INSTANCE, Blocks.MELON_STEM.defaultBlockState())
                     )
@@ -190,12 +198,12 @@ public class ProcessorLists {
                                 Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                             ),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                         ),
                         new ProcessorRule(
                             new BlockStateMatchTest(Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
                         ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.WHEAT, 0.1F), AlwaysTrueTest.INSTANCE, Blocks.CARROTS.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.WHEAT, 0.8F), AlwaysTrueTest.INSTANCE, Blocks.POTATOES.defaultBlockState())
@@ -228,12 +236,12 @@ public class ProcessorLists {
                                 Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                             ),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true)
                         ),
                         new ProcessorRule(
                             new BlockStateMatchTest(Blocks.GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.BROWN_STAINED_GLASS_PANE.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
+                            Blocks.STAINED_GLASS_PANE.brown().defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
                         ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.WHEAT, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.PUMPKIN_STEM.defaultBlockState()),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.WHEAT, 0.2F), AlwaysTrueTest.INSTANCE, Blocks.POTATOES.defaultBlockState())
@@ -663,8 +671,16 @@ public class ProcessorLists {
                 )
             )
         );
-        register(context, FOSSIL_ROT, ImmutableList.of(new BlockRotProcessor(0.9F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
-        register(context, FOSSIL_COAL, ImmutableList.of(new BlockRotProcessor(0.1F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
+        register(
+            context,
+            FOSSIL_ROT,
+            ImmutableList.of(new BlockRotProcessor(0.9F), new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE)))
+        );
+        register(
+            context,
+            FOSSIL_COAL,
+            ImmutableList.of(new BlockRotProcessor(0.1F), new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE)))
+        );
         register(
             context,
             FOSSIL_DIAMONDS,
@@ -675,7 +691,7 @@ public class ProcessorLists {
                         new ProcessorRule(new BlockMatchTest(Blocks.COAL_ORE), AlwaysTrueTest.INSTANCE, Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
                     )
                 ),
-                new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)
+                new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE))
             )
         );
         register(
@@ -695,7 +711,7 @@ public class ProcessorLists {
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.SOUL_LANTERN, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState())
                     )
                 ),
-                new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)
+                new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE))
             )
         );
         register(
@@ -716,7 +732,7 @@ public class ProcessorLists {
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.SOUL_LANTERN, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState())
                     )
                 ),
-                new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)
+                new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE))
             )
         );
         register(
@@ -738,7 +754,7 @@ public class ProcessorLists {
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.SOUL_LANTERN, 0.05F), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState())
                     )
                 ),
-                new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)
+                new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE))
             )
         );
         register(
@@ -778,23 +794,23 @@ public class ProcessorLists {
                 new RuleProcessor(
                     List.of(
                         new ProcessorRule(
-                            new RandomBlockMatchTest(Blocks.WAXED_COPPER_BULB, 0.1F),
+                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed(), 0.1F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.WAXED_OXIDIZED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.COPPER_BULB.waxedOxidized().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         ),
                         new ProcessorRule(
-                            new RandomBlockMatchTest(Blocks.WAXED_COPPER_BULB, 0.33333334F),
+                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed(), 0.33333334F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.WAXED_WEATHERED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.COPPER_BULB.waxedWeathered().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         ),
                         new ProcessorRule(
-                            new RandomBlockMatchTest(Blocks.WAXED_COPPER_BULB, 0.5F),
+                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed(), 0.5F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.WAXED_EXPOSED_COPPER_BULB.defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.COPPER_BULB.waxedExposed().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         )
                     )
                 ),
-                new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)
+                new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE))
             )
         );
     }

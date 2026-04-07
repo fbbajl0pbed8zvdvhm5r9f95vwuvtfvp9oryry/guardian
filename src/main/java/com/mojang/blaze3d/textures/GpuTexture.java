@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.textures;
 
+import com.mojang.blaze3d.GpuFormat;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -14,7 +15,7 @@ public abstract class GpuTexture implements AutoCloseable {
     public static final int USAGE_TEXTURE_BINDING = 4;
     public static final int USAGE_RENDER_ATTACHMENT = 8;
     public static final int USAGE_CUBEMAP_COMPATIBLE = 16;
-    private final TextureFormat format;
+    private final GpuFormat format;
     private final int width;
     private final int height;
     private final int depthOrLayers;
@@ -26,7 +27,7 @@ public abstract class GpuTexture implements AutoCloseable {
     public GpuTexture(
         @GpuTexture.Usage final int usage,
         final String label,
-        final TextureFormat format,
+        final GpuFormat format,
         final int width,
         final int height,
         final int depthOrLayers,
@@ -57,7 +58,7 @@ public abstract class GpuTexture implements AutoCloseable {
         return this.mipLevels;
     }
 
-    public TextureFormat getFormat() {
+    public GpuFormat getFormat() {
         return this.format;
     }
 

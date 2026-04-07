@@ -62,9 +62,9 @@ public class DisconnectedScreen extends Screen {
             );
         Button backButton;
         if (this.minecraft.allowsMultiplayer()) {
-            backButton = Button.builder(this.buttonText, button -> this.minecraft.setScreen(this.parent)).width(200).build();
+            backButton = Button.builder(this.buttonText, var1x -> this.minecraft.gui.setScreen(this.parent)).width(200).build();
         } else {
-            backButton = Button.builder(TO_TITLE, button -> this.minecraft.setScreen(new TitleScreen())).width(200).build();
+            backButton = Button.builder(TO_TITLE, var1x -> this.minecraft.gui.setScreen(new TitleScreen())).width(200).build();
         }
 
         this.layout.addChild(backButton);

@@ -73,7 +73,7 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
     @Override
     protected void addOptions() {
         OptionInstance<?>[] optionsInstances = options(this.options);
-        Button controlsLink = Button.builder(OptionsScreen.CONTROLS, button -> this.minecraft.setScreen(new ControlsScreen(this, this.options))).build();
+        Button controlsLink = Button.builder(OptionsScreen.CONTROLS, var1x -> this.minecraft.gui.setScreen(new ControlsScreen(this, this.options))).build();
         OptionInstance<?> firstOptionInstance = optionsInstances[0];
         this.list.addSmall(firstOptionInstance.createButton(this.options), this.options.narrator(), controlsLink);
         this.list.addSmall(Arrays.stream(optionsInstances).filter(instance -> instance != firstOptionInstance).toArray(OptionInstance[]::new));
@@ -85,7 +85,7 @@ public class AccessibilityOptionsScreen extends OptionsSubScreen {
         footer.addChild(
             Button.builder(Component.translatable("options.accessibility.link"), ConfirmLinkScreen.confirmLink(this, CommonLinks.ACCESSIBILITY_HELP)).build()
         );
-        footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen)).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.gui.setScreen(this.lastScreen)).build());
     }
 
     @Override

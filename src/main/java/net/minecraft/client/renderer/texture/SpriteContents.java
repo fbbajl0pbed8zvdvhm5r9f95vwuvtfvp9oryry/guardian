@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -11,7 +12,6 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -292,7 +292,7 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
                 GpuTexture texture = device.createTexture(
                     () -> SpriteContents.this.name + " animation frame " + frame,
                     5,
-                    TextureFormat.RGBA8,
+                    GpuFormat.RGBA8_UNORM,
                     SpriteContents.this.width,
                     SpriteContents.this.height,
                     1,

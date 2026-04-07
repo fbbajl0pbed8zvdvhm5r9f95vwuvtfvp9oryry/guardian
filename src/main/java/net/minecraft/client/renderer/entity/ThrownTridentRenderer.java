@@ -8,7 +8,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.object.projectile.TridentModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -36,14 +36,7 @@ public class ThrownTridentRenderer extends EntityRenderer<ThrownTrident, ThrownT
         if (state.isFoil) {
             submitNodeCollector.order(1)
                 .submitModel(
-                    this.model,
-                    Unit.INSTANCE,
-                    poseStack,
-                    ItemFeatureRenderer.getFoilRenderType(this.model.renderType(TRIDENT_LOCATION), false),
-                    state.lightCoords,
-                    OverlayTexture.NO_OVERLAY,
-                    state.outlineColor,
-                    null
+                    this.model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
                 );
         }
 

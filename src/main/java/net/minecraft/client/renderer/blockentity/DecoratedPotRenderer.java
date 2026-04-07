@@ -189,9 +189,9 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     ) {
         RenderType renderType = Sheets.DECORATED_POT_BASE.renderType(RenderTypes::entitySolid);
         TextureAtlasSprite sprite = this.sprites.get(Sheets.DECORATED_POT_BASE);
-        submitNodeCollector.submitModelPart(this.neck, poseStack, renderType, lightCoords, overlayCoords, sprite, false, false, -1, null, outlineColor);
-        submitNodeCollector.submitModelPart(this.top, poseStack, renderType, lightCoords, overlayCoords, sprite, false, false, -1, null, outlineColor);
-        submitNodeCollector.submitModelPart(this.bottom, poseStack, renderType, lightCoords, overlayCoords, sprite, false, false, -1, null, outlineColor);
+        submitNodeCollector.submitModelPart(this.neck, poseStack, renderType, lightCoords, overlayCoords, sprite, -1, null, outlineColor);
+        submitNodeCollector.submitModelPart(this.top, poseStack, renderType, lightCoords, overlayCoords, sprite, -1, null, outlineColor);
+        submitNodeCollector.submitModelPart(this.bottom, poseStack, renderType, lightCoords, overlayCoords, sprite, -1, null, outlineColor);
         SpriteId frontSprite = getSideSprite(decorations.front());
         submitNodeCollector.submitModelPart(
             this.frontSide,
@@ -200,8 +200,6 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             lightCoords,
             overlayCoords,
             this.sprites.get(frontSprite),
-            false,
-            false,
             -1,
             null,
             outlineColor
@@ -214,8 +212,6 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             lightCoords,
             overlayCoords,
             this.sprites.get(backSprite),
-            false,
-            false,
             -1,
             null,
             outlineColor
@@ -228,8 +224,6 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             lightCoords,
             overlayCoords,
             this.sprites.get(leftSprite),
-            false,
-            false,
             -1,
             null,
             outlineColor
@@ -242,8 +236,6 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
             lightCoords,
             overlayCoords,
             this.sprites.get(rightSprite),
-            false,
-            false,
             -1,
             null,
             outlineColor

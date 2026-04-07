@@ -166,7 +166,7 @@ public class RealmsMainScreen extends RealmsScreen {
         this.realmSelectionList = new RealmsMainScreen.RealmSelectionList();
         Component invitesTitle = Component.translatable("mco.invites.title");
         this.pendingInvitesButton = new RealmsMainScreen.NotificationButton(
-            invitesTitle, INVITE_SPRITE, b -> this.minecraft.setScreen(new RealmsPendingInvitesScreen(this, invitesTitle)), null
+            invitesTitle, INVITE_SPRITE, var2x -> this.minecraft.gui.setScreen(new RealmsPendingInvitesScreen(this, invitesTitle)), null
         );
         Component newsTitle = Component.translatable("mco.news");
         this.newsButton = new RealmsMainScreen.NotificationButton(newsTitle, NEWS_SPRITE, b -> {
@@ -207,7 +207,7 @@ public class RealmsMainScreen extends RealmsScreen {
             if (errorScreen == null) {
                 this.dataSubscription = this.initDataFetcher(this.minecraft.realmsDataFetcher());
             } else {
-                this.minecraft.setScreen(errorScreen);
+                this.minecraft.gui.setScreen(errorScreen);
             }
         }, this.screenExecutor);
     }
@@ -226,7 +226,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     private void updateLayout() {
@@ -390,7 +390,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 if (notification instanceof RealmsNotification.InfoPopup popup) {
                     PopupScreen popupScreen = popup.buildScreen(this, this::dismissNotification);
                     if (popupScreen != null) {
-                        this.minecraft.setScreen(popupScreen);
+                        this.minecraft.gui.setScreen(popupScreen);
                         this.markNotificationsAsSeen(List.of(notification));
                         break;
                     }
@@ -484,11 +484,11 @@ public class RealmsMainScreen extends RealmsScreen {
     private void onRenew(final @Nullable RealmsServer server) {
         if (server != null) {
             String extensionUrl = CommonLinks.extendRealms(server.remoteSubscriptionId, this.minecraft.getUser().getProfileId(), server.expiredTrial);
-            this.minecraft.setScreen(new ConfirmLinkScreen(result -> {
+            this.minecraft.gui.setScreen(new ConfirmLinkScreen(result -> {
                 if (result) {
                     Util.getPlatform().openUri(extensionUrl);
                 } else {
-                    this.minecraft.setScreen(this);
+                    this.minecraft.gui.setScreen(this);
                 }
             }, extensionUrl, true));
         }
@@ -496,14 +496,14 @@ public class RealmsMainScreen extends RealmsScreen {
 
     private void configureClicked(final @Nullable RealmsServer selectedServer) {
         if (selectedServer != null && this.minecraft.isLocalPlayer(selectedServer.ownerUUID)) {
-            this.minecraft.setScreen(new RealmsConfigureWorldScreen(this, selectedServer.id));
+            this.minecraft.gui.setScreen(new RealmsConfigureWorldScreen(this, selectedServer.id));
         }
     }
 
     private void leaveClicked(final @Nullable RealmsServer selectedServer) {
         if (selectedServer != null && !this.minecraft.isLocalPlayer(selectedServer.ownerUUID)) {
             Component popupMessage = Component.translatable("mco.configure.world.leave.question.line1");
-            this.minecraft.setScreen(RealmsPopups.infoPopupScreen(this, popupMessage, popup -> this.leaveServer(selectedServer)));
+            this.minecraft.gui.setScreen(RealmsPopups.infoPopupScreen(this, popupMessage, var2x -> this.leaveServer(selectedServer)));
         }
     }
 
@@ -522,12 +522,12 @@ public class RealmsMainScreen extends RealmsScreen {
                     } catch (RealmsServiceException e) {
                         RealmsMainScreen.LOGGER.error("Couldn't configure world", e);
                         RealmsMainScreen.this.minecraft
-                            .execute(() -> RealmsMainScreen.this.minecraft.setScreen(new RealmsGenericErrorScreen(e, RealmsMainScreen.this)));
+                            .execute(() -> RealmsMainScreen.this.minecraft.gui.setScreen(new RealmsGenericErrorScreen(e, RealmsMainScreen.this)));
                     }
                 }
             })
             .start();
-        this.minecraft.setScreen(this);
+        this.minecraft.gui.setScreen(this);
     }
 
     private void dismissNotification(final UUID uuid) {
@@ -575,7 +575,7 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     private void openTrialAvailablePopup() {
-        this.minecraft.setScreen(new AddRealmPopupScreen(this, this.trialsAvailable));
+        this.minecraft.gui.setScreen(new AddRealmPopupScreen(this, this.trialsAvailable));
     }
 
     public static void play(final @Nullable RealmsServer server, final Screen cancelScreen) {
@@ -585,13 +585,13 @@ public class RealmsMainScreen extends RealmsScreen {
     public static void play(final @Nullable RealmsServer server, final Screen cancelScreen, final boolean skipCompatibility) {
         if (server != null) {
             if (!isSnapshot() || skipCompatibility || server.isMinigameActive()) {
-                Minecraft.getInstance().setScreen(new RealmsLongRunningMcoTaskScreen(cancelScreen, new GetServerDetailsTask(cancelScreen, server)));
+                Minecraft.getInstance().gui.setScreen(new RealmsLongRunningMcoTaskScreen(cancelScreen, new GetServerDetailsTask(cancelScreen, server)));
                 return;
             }
 
             switch (server.compatibility) {
                 case COMPATIBLE:
-                    Minecraft.getInstance().setScreen(new RealmsLongRunningMcoTaskScreen(cancelScreen, new GetServerDetailsTask(cancelScreen, server)));
+                    Minecraft.getInstance().gui.setScreen(new RealmsLongRunningMcoTaskScreen(cancelScreen, new GetServerDetailsTask(cancelScreen, server)));
                     break;
                 case UNVERIFIABLE:
                     confirmToPlay(
@@ -620,6 +620,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     break;
                 case INCOMPATIBLE:
                     Minecraft.getInstance()
+                        .gui
                         .setScreen(
                             new PopupScreen.Builder(cancelScreen, INCOMPATIBLE_POPUP_TITLE)
                                 .addMessage(
@@ -635,6 +636,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     break;
                 case RELEASE_TYPE_INCOMPATIBLE:
                     Minecraft.getInstance()
+                        .gui
                         .setScreen(
                             new PopupScreen.Builder(cancelScreen, INCOMPATIBLE_POPUP_TITLE)
                                 .addMessage(INCOMPATIBLE_RELEASE_TYPE_POPUP_MESSAGE)
@@ -648,8 +650,8 @@ public class RealmsMainScreen extends RealmsScreen {
     private static void confirmToPlay(
         final RealmsServer server, final Screen lastScreen, final Component title, final Component message, final Component confirmButton
     ) {
-        Minecraft.getInstance().setScreen(new PopupScreen.Builder(lastScreen, title).addMessage(message).addButton(confirmButton, popupScreen -> {
-            Minecraft.getInstance().setScreen(new RealmsLongRunningMcoTaskScreen(lastScreen, new GetServerDetailsTask(lastScreen, server)));
+        Minecraft.getInstance().gui.setScreen(new PopupScreen.Builder(lastScreen, title).addMessage(message).addButton(confirmButton, var2 -> {
+            Minecraft.getInstance().gui.setScreen(new RealmsLongRunningMcoTaskScreen(lastScreen, new GetServerDetailsTask(lastScreen, server)));
             refreshServerList();
         }).addButton(CommonComponents.GUI_CANCEL, PopupScreen::onClose).build());
     }
@@ -724,7 +726,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     mouseX,
                     mouseY,
                     hovered,
-                    this.isFocused(),
+                    this.isFocused() && RealmsMainScreen.this.minecraft.gui.screen() == RealmsMainScreen.this,
                     new ScreenRectangle(this.getContentX(), this.getContentY(), this.getContentWidth(), this.getContentHeight())
                 );
         }
@@ -748,12 +750,13 @@ public class RealmsMainScreen extends RealmsScreen {
         private void addSnapshotRealm() {
             RealmsMainScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             RealmsMainScreen.this.minecraft
+                .gui
                 .setScreen(
                     new PopupScreen.Builder(RealmsMainScreen.this, Component.translatable("mco.snapshot.createSnapshotPopup.title"))
                         .addMessage(Component.translatable("mco.snapshot.createSnapshotPopup.text"))
                         .addButton(
                             Component.translatable("mco.selectServer.create"),
-                            popup -> RealmsMainScreen.this.minecraft.setScreen(new RealmsCreateRealmScreen(RealmsMainScreen.this, this.parent, true))
+                            var1 -> RealmsMainScreen.this.minecraft.gui.setScreen(new RealmsCreateRealmScreen(RealmsMainScreen.this, this.parent, true))
                         )
                         .addButton(CommonComponents.GUI_CANCEL, PopupScreen::onClose)
                         .build()
@@ -1331,7 +1334,7 @@ public class RealmsMainScreen extends RealmsScreen {
         private void createUnitializedRealm() {
             RealmsMainScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             RealmsCreateRealmScreen createScreen = new RealmsCreateRealmScreen(RealmsMainScreen.this, this.serverData, this.serverData.isSnapshotRealm());
-            RealmsMainScreen.this.minecraft.setScreen(createScreen);
+            RealmsMainScreen.this.minecraft.gui.setScreen(createScreen);
         }
 
         @Override

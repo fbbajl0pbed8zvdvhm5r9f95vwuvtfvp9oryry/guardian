@@ -11,6 +11,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -23,7 +24,6 @@ import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -38,7 +38,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
 
     public AbstractFish(final EntityType<? extends AbstractFish> type, final Level level) {
         super(type, level);
-        this.moveControl = new AbstractFish.FishMoveControl(this);
+        this.moveControl = new AbstractFish.FishMoveControl<>(this);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -160,38 +160,35 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     protected void playStepSound(final BlockPos pos, final BlockState blockState) {
     }
 
-    private static class FishMoveControl extends MoveControl {
-        private final AbstractFish fish;
-
-        FishMoveControl(final AbstractFish fish) {
+    private static class FishMoveControl<T extends AbstractFish> extends MoveControl<T> {
+        FishMoveControl(final T fish) {
             super(fish);
-            this.fish = fish;
         }
 
         @Override
         public void tick() {
-            if (this.fish.isEyeInFluid(FluidTags.WATER)) {
-                this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(0.0, 0.005, 0.0));
+            if (this.mob.isEyeInFluid(FluidTags.WATER)) {
+                this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(0.0, 0.005, 0.0));
             }
 
-            if (this.operation == MoveControl.Operation.MOVE_TO && !this.fish.getNavigation().isDone()) {
-                float targetSpeed = (float)(this.speedModifier * this.fish.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                this.fish.setSpeed(Mth.lerp(0.125F, this.fish.getSpeed(), targetSpeed));
-                double xd = this.wantedX - this.fish.getX();
-                double yd = this.wantedY - this.fish.getY();
-                double zd = this.wantedZ - this.fish.getZ();
+            if (this.operation == MoveControl.Operation.MOVE_TO && !this.mob.getNavigation().isDone()) {
+                float targetSpeed = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                this.mob.setSpeed(Mth.lerp(0.125F, this.mob.getSpeed(), targetSpeed));
+                double xd = this.wantedX - this.mob.getX();
+                double yd = this.wantedY - this.mob.getY();
+                double zd = this.wantedZ - this.mob.getZ();
                 if (yd != 0.0) {
                     double dd = Math.sqrt(xd * xd + yd * yd + zd * zd);
-                    this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(0.0, this.fish.getSpeed() * (yd / dd) * 0.1, 0.0));
+                    this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(0.0, this.mob.getSpeed() * (yd / dd) * 0.1, 0.0));
                 }
 
                 if (xd != 0.0 || zd != 0.0) {
                     float yRotD = (float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F;
-                    this.fish.setYRot(this.rotlerp(this.fish.getYRot(), yRotD, 90.0F));
-                    this.fish.yBodyRot = this.fish.getYRot();
+                    this.mob.setYRot(this.rotlerp(this.mob.getYRot(), yRotD, 90.0F));
+                    this.mob.yBodyRot = this.mob.getYRot();
                 }
             } else {
-                this.fish.setSpeed(0.0F);
+                this.mob.setSpeed(0.0F);
             }
         }
     }

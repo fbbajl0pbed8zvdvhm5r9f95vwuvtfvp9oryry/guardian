@@ -1,7 +1,7 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.textures.TextureFormat;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import net.fabricmc.api.EnvType;
@@ -21,7 +21,7 @@ public class GlTexture extends GpuTexture {
     protected GlTexture(
         @GpuTexture.Usage final int usage,
         final String label,
-        final TextureFormat format,
+        final GpuFormat format,
         final int width,
         final int height,
         final int depthOrLayers,

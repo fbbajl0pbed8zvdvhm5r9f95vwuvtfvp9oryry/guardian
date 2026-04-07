@@ -83,11 +83,15 @@ public class Turtle extends Animal {
         this.setPathfindingMalus(PathType.DOOR_IRON_CLOSED, -1.0F);
         this.setPathfindingMalus(PathType.DOOR_WOOD_CLOSED, -1.0F);
         this.setPathfindingMalus(PathType.DOOR_OPEN, -1.0F);
-        this.moveControl = new Turtle.TurtleMoveControl(this);
+        this.moveControl = new Turtle.TurtleMoveControl<>(this);
     }
 
     public void setHomePos(final BlockPos pos) {
         this.homePos = pos;
+    }
+
+    public BlockPos getHomePos() {
+        return this.homePos;
     }
 
     public boolean hasEgg() {
@@ -478,50 +482,47 @@ public class Turtle extends Animal {
         }
     }
 
-    private static class TurtleMoveControl extends MoveControl {
-        private final Turtle turtle;
-
-        TurtleMoveControl(final Turtle turtle) {
+    private static class TurtleMoveControl<T extends Turtle> extends MoveControl<T> {
+        TurtleMoveControl(final T turtle) {
             super(turtle);
-            this.turtle = turtle;
         }
 
         private void updateSpeed() {
-            if (this.turtle.isInWater()) {
-                this.turtle.setDeltaMovement(this.turtle.getDeltaMovement().add(0.0, 0.005, 0.0));
-                if (!this.turtle.homePos.closerToCenterThan(this.turtle.position(), 16.0)) {
-                    this.turtle.setSpeed(Math.max(this.turtle.getSpeed() / 2.0F, 0.08F));
+            if (this.mob.isInWater()) {
+                this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(0.0, 0.005, 0.0));
+                if (!this.mob.getHomePos().closerToCenterThan(this.mob.position(), 16.0)) {
+                    this.mob.setSpeed(Math.max(this.mob.getSpeed() / 2.0F, 0.08F));
                 }
 
-                if (this.turtle.isBaby()) {
-                    this.turtle.setSpeed(Math.max(this.turtle.getSpeed() / 3.0F, 0.06F));
+                if (this.mob.isBaby()) {
+                    this.mob.setSpeed(Math.max(this.mob.getSpeed() / 3.0F, 0.06F));
                 }
-            } else if (this.turtle.onGround()) {
-                this.turtle.setSpeed(Math.max(this.turtle.getSpeed() / 2.0F, 0.06F));
+            } else if (this.mob.onGround()) {
+                this.mob.setSpeed(Math.max(this.mob.getSpeed() / 2.0F, 0.06F));
             }
         }
 
         @Override
         public void tick() {
             this.updateSpeed();
-            if (this.operation == MoveControl.Operation.MOVE_TO && !this.turtle.getNavigation().isDone()) {
-                double xd = this.wantedX - this.turtle.getX();
-                double yd = this.wantedY - this.turtle.getY();
-                double zd = this.wantedZ - this.turtle.getZ();
+            if (this.operation == MoveControl.Operation.MOVE_TO && !this.mob.getNavigation().isDone()) {
+                double xd = this.wantedX - this.mob.getX();
+                double yd = this.wantedY - this.mob.getY();
+                double zd = this.wantedZ - this.mob.getZ();
                 double dd = Math.sqrt(xd * xd + yd * yd + zd * zd);
                 if (dd < 1.0E-5F) {
                     this.mob.setSpeed(0.0F);
                 } else {
                     yd /= dd;
                     float yRotD = (float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F;
-                    this.turtle.setYRot(this.rotlerp(this.turtle.getYRot(), yRotD, 90.0F));
-                    this.turtle.yBodyRot = this.turtle.getYRot();
-                    float targetSpeed = (float)(this.speedModifier * this.turtle.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                    this.turtle.setSpeed(Mth.lerp(0.125F, this.turtle.getSpeed(), targetSpeed));
-                    this.turtle.setDeltaMovement(this.turtle.getDeltaMovement().add(0.0, this.turtle.getSpeed() * yd * 0.1, 0.0));
+                    this.mob.setYRot(this.rotlerp(this.mob.getYRot(), yRotD, 90.0F));
+                    this.mob.yBodyRot = this.mob.getYRot();
+                    float targetSpeed = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                    this.mob.setSpeed(Mth.lerp(0.125F, this.mob.getSpeed(), targetSpeed));
+                    this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(0.0, this.mob.getSpeed() * yd * 0.1, 0.0));
                 }
             } else {
-                this.turtle.setSpeed(0.0F);
+                this.mob.setSpeed(0.0F);
             }
         }
     }

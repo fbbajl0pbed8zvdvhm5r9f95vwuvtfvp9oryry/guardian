@@ -1,10 +1,23 @@
 package net.minecraft.util;
 
-import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.function.Function;
 
 public interface BoundedFloatFunction<C> {
-    BoundedFloatFunction<Float> IDENTITY = createUnlimited(input -> input);
+    BoundedFloatFunction<Float> IDENTITY = new BoundedFloatFunction<Float>() {
+        public float apply(final Float value) {
+            return value;
+        }
+
+        @Override
+        public float minValue() {
+            return Float.NEGATIVE_INFINITY;
+        }
+
+        @Override
+        public float maxValue() {
+            return Float.POSITIVE_INFINITY;
+        }
+    };
 
     float apply(final C c);
 
@@ -12,20 +25,21 @@ public interface BoundedFloatFunction<C> {
 
     float maxValue();
 
-    static BoundedFloatFunction<Float> createUnlimited(final Float2FloatFunction function) {
-        return new BoundedFloatFunction<Float>() {
-            public float apply(final Float aFloat) {
-                return function.apply(aFloat);
+    static <C> BoundedFloatFunction<C> constant(final float value) {
+        return new BoundedFloatFunction<C>() {
+            @Override
+            public float apply(final C c) {
+                return value;
             }
 
             @Override
             public float minValue() {
-                return Float.NEGATIVE_INFINITY;
+                return value;
             }
 
             @Override
             public float maxValue() {
-                return Float.POSITIVE_INFINITY;
+                return value;
             }
         };
     }

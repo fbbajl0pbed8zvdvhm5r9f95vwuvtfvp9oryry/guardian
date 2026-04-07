@@ -41,14 +41,18 @@ public class NativeModuleLister {
 
         for (MODULEENTRY32W module : Kernel32Util.getModules(selfHandle)) {
             String name = module.szModule();
-            Optional<NativeModuleLister.NativeModuleVersion> versionInfo = tryGetVersion(module.szExePath());
+            Optional<NativeModuleLister.NativeModuleVersion> versionInfo = tryGetModuleVersion(module.szExePath());
             result.add(new NativeModuleLister.NativeModuleInfo(name, versionInfo));
         }
 
         return result.build();
     }
 
-    private static Optional<NativeModuleLister.NativeModuleVersion> tryGetVersion(final String path) {
+    public static Optional<NativeModuleLister.NativeModuleVersion> tryGetModuleVersion(final String path) {
+        if (!Platform.isWindows()) {
+            return Optional.empty();
+        }
+
         try {
             IntByReference dwDummy = new IntByReference();
             int versionLength = Version.INSTANCE.GetFileVersionInfoSize(path, dwDummy);
@@ -130,32 +134,14 @@ public class NativeModuleLister {
         );
     }
 
-    public static class NativeModuleInfo {
-        public final String name;
-        public final Optional<NativeModuleLister.NativeModuleVersion> version;
-
-        public NativeModuleInfo(final String name, final Optional<NativeModuleLister.NativeModuleVersion> version) {
-            this.name = name;
-            this.version = version;
-        }
-
+    public record NativeModuleInfo(String name, Optional<NativeModuleLister.NativeModuleVersion> version) {
         @Override
         public String toString() {
             return this.version.<String>map(v -> this.name + ":" + v).orElse(this.name);
         }
     }
 
-    public static class NativeModuleVersion {
-        public final String description;
-        public final String version;
-        public final String company;
-
-        public NativeModuleVersion(final String description, final String version, final String company) {
-            this.description = description;
-            this.version = version;
-            this.company = company;
-        }
-
+    public record NativeModuleVersion(String description, String version, String company) {
         @Override
         public String toString() {
             return this.description + ":" + this.version + ":" + this.company;
