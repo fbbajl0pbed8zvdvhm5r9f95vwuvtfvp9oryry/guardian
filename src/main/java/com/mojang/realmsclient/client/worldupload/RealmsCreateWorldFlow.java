@@ -48,14 +48,14 @@ public class RealmsCreateWorldFlow {
     ) {
         CreateWorldScreen.openFresh(
             minecraft,
-            () -> minecraft.setScreen(returnScreen),
+            () -> minecraft.gui.setScreen(returnScreen),
             (createWorldScreen, finalLayers, worldDataAndGenSettings, gameRules, tempDataPackDir) -> {
                 Path worldFolder;
                 try {
                     worldFolder = createTemporaryWorldFolder(finalLayers.compositeAccess(), worldDataAndGenSettings, gameRules, tempDataPackDir);
                 } catch (IOException e) {
                     LOGGER.warn("Failed to create temporary world folder", e);
-                    minecraft.setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), lastScreen));
+                    minecraft.gui.setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), lastScreen));
                     return true;
                 }
 

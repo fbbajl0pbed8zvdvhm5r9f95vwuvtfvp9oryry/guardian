@@ -35,16 +35,16 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FossilFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.DripstoneClusterConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.CompositeFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.GeodeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.LargeDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.MultifaceGrowthConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.PointedDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomBooleanFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RootSystemConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SculkPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SpeleothemClusterConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SpeleothemConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
@@ -66,6 +66,7 @@ public class CaveFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> UNDERWATER_MAGMA = FeatureUtils.createKey("underwater_magma");
     public static final ResourceKey<ConfiguredFeature<?, ?>> GLOW_LICHEN = FeatureUtils.createKey("glow_lichen");
     public static final ResourceKey<ConfiguredFeature<?, ?>> ROOTED_AZALEA_TREE = FeatureUtils.createKey("rooted_azalea_tree");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> ROOTED_SULFUR_SPRING = FeatureUtils.createKey("rooted_sulfur_spring");
     public static final ResourceKey<ConfiguredFeature<?, ?>> CAVE_VINE = FeatureUtils.createKey("cave_vine");
     public static final ResourceKey<ConfiguredFeature<?, ?>> CAVE_VINE_IN_MOSS = FeatureUtils.createKey("cave_vine_in_moss");
     public static final ResourceKey<ConfiguredFeature<?, ?>> MOSS_VEGETATION = FeatureUtils.createKey("moss_vegetation");
@@ -119,6 +120,7 @@ public class CaveFeatures {
     }
 
     public static void bootstrap(final BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        HolderGetter<Block> blocks = context.lookup(Registries.BLOCK);
         HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
         HolderGetter<StructureProcessorList> processorLists = context.lookup(Registries.PROCESSOR_LIST);
         FeatureUtils.register(context, MONSTER_ROOM, Feature.MONSTER_ROOM);
@@ -158,8 +160,11 @@ public class CaveFeatures {
         FeatureUtils.register(
             context,
             DRIPSTONE_CLUSTER,
-            Feature.DRIPSTONE_CLUSTER,
-            new DripstoneClusterConfiguration(
+            Feature.SPELEOTHEM_CLUSTER,
+            new SpeleothemClusterConfiguration(
+                Blocks.DRIPSTONE_BLOCK.defaultBlockState(),
+                Blocks.POINTED_DRIPSTONE.defaultBlockState(),
+                blocks.getOrThrow(BlockTags.DRIPSTONE_REPLACEABLE),
                 12,
                 UniformInt.of(3, 6),
                 UniformInt.of(2, 8),
@@ -178,6 +183,7 @@ public class CaveFeatures {
             LARGE_DRIPSTONE,
             Feature.LARGE_DRIPSTONE,
             new LargeDripstoneConfiguration(
+                blocks.getOrThrow(BlockTags.DRIPSTONE_REPLACEABLE),
                 30,
                 UniformInt.of(3, 19),
                 UniformFloat.of(0.4F, 2.0F),
@@ -193,17 +199,33 @@ public class CaveFeatures {
             context,
             POINTED_DRIPSTONE,
             Feature.SIMPLE_RANDOM_SELECTOR,
-            new SimpleRandomFeatureConfiguration(
+            new CompositeFeatureConfiguration(
                 HolderSet.direct(
                     PlacementUtils.inlinePlaced(
-                        Feature.POINTED_DRIPSTONE,
-                        new PointedDripstoneConfiguration(0.2F, 0.7F, 0.5F, 0.5F),
+                        Feature.SPELEOTHEM,
+                        new SpeleothemConfiguration(
+                            Blocks.DRIPSTONE_BLOCK.defaultBlockState(),
+                            Blocks.POINTED_DRIPSTONE.defaultBlockState(),
+                            blocks.getOrThrow(BlockTags.DRIPSTONE_REPLACEABLE),
+                            0.2F,
+                            0.7F,
+                            0.5F,
+                            0.5F
+                        ),
                         EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
                         RandomOffsetPlacement.vertical(ConstantInt.of(1))
                     ),
                     PlacementUtils.inlinePlaced(
-                        Feature.POINTED_DRIPSTONE,
-                        new PointedDripstoneConfiguration(0.2F, 0.7F, 0.5F, 0.5F),
+                        Feature.SPELEOTHEM,
+                        new SpeleothemConfiguration(
+                            Blocks.DRIPSTONE_BLOCK.defaultBlockState(),
+                            Blocks.POINTED_DRIPSTONE.defaultBlockState(),
+                            blocks.getOrThrow(BlockTags.DRIPSTONE_REPLACEABLE),
+                            0.2F,
+                            0.7F,
+                            0.5F,
+                            0.5F
+                        ),
                         EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
                         RandomOffsetPlacement.vertical(ConstantInt.of(-1))
                     )
@@ -232,7 +254,9 @@ public class CaveFeatures {
                     Blocks.DRIPSTONE_BLOCK,
                     Blocks.CALCITE,
                     Blocks.TUFF,
-                    Blocks.DEEPSLATE
+                    Blocks.DEEPSLATE,
+                    Blocks.SULFUR,
+                    Blocks.CINNABAR
                 )
             )
         );
@@ -244,7 +268,7 @@ public class CaveFeatures {
                 PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(TreeFeatures.AZALEA_TREE)),
                 3,
                 3,
-                BlockTags.AZALEA_ROOT_REPLACEABLE,
+                blocks.getOrThrow(BlockTags.AZALEA_ROOT_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.ROOTED_DIRT),
                 20,
                 100,
@@ -257,6 +281,30 @@ public class CaveFeatures {
                     BlockPredicate.anyOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesTag(BlockTags.REPLACEABLE_BY_TREES)),
                     BlockPredicate.matchesTag(Direction.DOWN.getUnitVec3i(), BlockTags.AZALEA_GROWS_ON)
                 )
+            )
+        );
+        FeatureUtils.register(
+            context,
+            ROOTED_SULFUR_SPRING,
+            Feature.ROOT_SYSTEM,
+            new RootSystemConfiguration(
+                PlacementUtils.inlinePlaced(
+                    configuredFeatures.getOrThrow(MiscOverworldFeatures.SULFUR_SPRING),
+                    PlacementUtils.HEIGHTMAP_TOP_SOLID,
+                    RandomOffsetPlacement.vertical(ConstantInt.of(-2))
+                ),
+                5,
+                3,
+                blocks.getOrThrow(BlockTags.AZALEA_ROOT_REPLACEABLE),
+                BlockStateProvider.simple(Blocks.SULFUR),
+                20,
+                184,
+                1,
+                1,
+                BlockStateProvider.simple(Blocks.SULFUR),
+                1,
+                1,
+                BlockPredicate.ONLY_IN_AIR_PREDICATE
             )
         );
         WeightedStateProvider caveVinesBodyProvider = new WeightedStateProvider(
@@ -329,7 +377,7 @@ public class CaveFeatures {
             MOSS_PATCH,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
-                BlockTags.MOSS_REPLACEABLE,
+                blocks.getOrThrow(BlockTags.MOSS_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.MOSS_BLOCK),
                 PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(MOSS_VEGETATION)),
                 CaveSurface.FLOOR,
@@ -346,7 +394,7 @@ public class CaveFeatures {
             MOSS_PATCH_BONEMEAL,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
-                BlockTags.MOSS_REPLACEABLE,
+                blocks.getOrThrow(BlockTags.MOSS_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.MOSS_BLOCK),
                 PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(MOSS_VEGETATION)),
                 CaveSurface.FLOOR,
@@ -362,7 +410,7 @@ public class CaveFeatures {
             context,
             DRIPLEAF,
             Feature.SIMPLE_RANDOM_SELECTOR,
-            new SimpleRandomFeatureConfiguration(
+            new CompositeFeatureConfiguration(
                 HolderSet.direct(
                     makeSmallDripleaf(),
                     makeDripleaf(Direction.EAST),
@@ -377,7 +425,7 @@ public class CaveFeatures {
             CLAY_WITH_DRIPLEAVES,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
-                BlockTags.LUSH_GROUND_REPLACEABLE,
+                blocks.getOrThrow(BlockTags.LUSH_GROUND_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.CLAY),
                 PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(DRIPLEAF)),
                 CaveSurface.FLOOR,
@@ -394,7 +442,7 @@ public class CaveFeatures {
             CLAY_POOL_WITH_DRIPLEAVES,
             Feature.WATERLOGGED_VEGETATION_PATCH,
             new VegetationPatchConfiguration(
-                BlockTags.LUSH_GROUND_REPLACEABLE,
+                blocks.getOrThrow(BlockTags.LUSH_GROUND_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.CLAY),
                 PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(DRIPLEAF)),
                 CaveSurface.FLOOR,
@@ -420,7 +468,7 @@ public class CaveFeatures {
             MOSS_PATCH_CEILING,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
-                BlockTags.MOSS_REPLACEABLE,
+                blocks.getOrThrow(BlockTags.MOSS_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.MOSS_BLOCK),
                 PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(CAVE_VINE_IN_MOSS)),
                 CaveSurface.CEILING,
@@ -450,8 +498,8 @@ public class CaveFeatures {
                         Blocks.LARGE_AMETHYST_BUD.defaultBlockState(),
                         Blocks.AMETHYST_CLUSTER.defaultBlockState()
                     ),
-                    BlockTags.FEATURES_CANNOT_REPLACE,
-                    BlockTags.GEODE_INVALID_BLOCKS
+                    blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE),
+                    blocks.getOrThrow(BlockTags.GEODE_INVALID_BLOCKS)
                 ),
                 new GeodeLayerSettings(1.7, 2.2, 3.2, 4.2),
                 new GeodeCrackSettings(0.95, 2.0, 2),

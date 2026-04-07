@@ -89,7 +89,7 @@ public class ManageServerScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     private void updateAddButtonStatus() {

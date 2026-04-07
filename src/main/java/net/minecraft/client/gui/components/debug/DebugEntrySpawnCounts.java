@@ -38,7 +38,7 @@ public class DebugEntrySpawnCounts implements DebugScreenEntry {
                         + chunkCount
                         + ", "
                         + Stream.of(MobCategory.values())
-                            .map(c -> Character.toUpperCase(c.getName().charAt(0)) + ": " + mobCategoryCounts.getInt(c))
+                            .map(c -> c.getDebugAbbreviation() + ": " + mobCategoryCounts.getInt(c))
                             .collect(Collectors.joining(", "))
                 );
             }

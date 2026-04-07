@@ -85,7 +85,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     @Override

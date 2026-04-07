@@ -3,7 +3,9 @@ package net.minecraft.client.main;
 import com.google.common.base.Stopwatch;
 import com.google.common.base.Ticker;
 import com.mojang.blaze3d.TracyBootstrap;
+import com.mojang.blaze3d.platform.ClientShutdownWatchdog;
 import com.mojang.blaze3d.platform.DisplayData;
+import com.mojang.blaze3d.platform.NativeLibrariesBootstrap;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
@@ -31,6 +33,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.Optionull;
 import net.minecraft.SharedConstants;
+import net.minecraft.SuppressForbidden;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -51,7 +54,15 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class Main {
     public static void main(final String[] args) {
-        OptionParser parser = new OptionParser();
+        OptionParser parser;
+        try {
+            parser = new OptionParser();
+        } catch (Throwable t) {
+            logEarlyException(t);
+            System.exit(-4);
+            return;
+        }
+
         parser.allowsUnrecognizedOptions();
         parser.accepts("demo");
         parser.accepts("disableMultiplayer");
@@ -59,6 +70,7 @@ public class Main {
         parser.accepts("fullscreen");
         parser.accepts("checkGlErrors");
         OptionSpec<Void> renderDebugLabelsOption = parser.accepts("renderDebugLabels");
+        OptionSpec<Void> vulkanValidationOption = parser.accepts("vulkanValidation");
         OptionSpec<Void> jfrProfilingOption = parser.accepts("jfrProfile");
         OptionSpec<Void> tracyProfilingOption = parser.accepts("tracy");
         OptionSpec<Void> tracyNoImageOption = parser.accepts("tracyNoImages");
@@ -87,9 +99,30 @@ public class Main {
         OptionSpec<String> assetIndexOption = parser.accepts("assetIndex").withRequiredArg();
         OptionSpec<String> versionTypeString = parser.accepts("versionType").withRequiredArg().defaultsTo("release");
         OptionSpec<String> nonOption = parser.nonOptions();
-        OptionSet optionSet = parser.parse(args);
+
+        OptionSet optionSet;
+        try {
+            optionSet = parser.parse(args);
+        } catch (Throwable t) {
+            logEarlyException(t);
+            System.exit(-5);
+            return;
+        }
+
         File gameDir = parseArgument(optionSet, gameDirOption);
         String launchedVersion = parseArgument(optionSet, versionOption);
+
+        try {
+            NativeLibrariesBootstrap.loadLibraries();
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Loading native libraries");
+            CrashReportCategory initialization = report.addCategory("Initialization");
+            NativeModuleLister.addCrashSection(initialization);
+            Minecraft.fillReport(null, null, launchedVersion, null, report);
+            Minecraft.crash(null, gameDir, report, -3);
+            return;
+        }
+
         String stage = "Pre-bootstrap";
 
         Logger logger;
@@ -128,7 +161,7 @@ public class Main {
             if (hostName != null) {
                 try {
                     proxy = new Proxy(Type.SOCKS, new InetSocketAddress(hostName, parseArgument(optionSet, proxyPortOption)));
-                } catch (Exception var74) {
+                } catch (Exception var70) {
                 }
             }
 
@@ -154,6 +187,7 @@ public class Main {
             boolean captureTracyImages = !optionSet.has(tracyNoImageOption);
             boolean renderDebugLabels = optionSet.has(renderDebugLabelsOption);
             String versionType = parseArgument(optionSet, versionTypeString);
+            boolean vulkanValidation = optionSet.has(vulkanValidationOption);
             File assetsDir = optionSet.has(assetsDirOption) ? parseArgument(optionSet, assetsDirOption) : new File(gameDir, "assets/");
             File resourcePackDir = optionSet.has(resourcePackDirOption) ? parseArgument(optionSet, resourcePackDirOption) : new File(gameDir, "resourcepacks/");
             UUID uuid = hasValidUuid(uuidOption, optionSet, logger)
@@ -184,6 +218,7 @@ public class Main {
                     disableMultiplayer,
                     disableChat,
                     captureTracyImages,
+                    vulkanValidation,
                     renderDebugLabels,
                     optionSet.has(offlineDeveloperMode)
                 ),
@@ -196,7 +231,7 @@ public class Main {
             CrashReportCategory initialization = report.addCategory("Initialization");
             NativeModuleLister.addCrashSection(initialization);
             Minecraft.fillReport(null, null, launchedVersion, null, report);
-            Minecraft.crash(null, gameDir, report);
+            Minecraft.crash(null, gameDir, report, -1);
             return;
         }
 
@@ -214,12 +249,12 @@ public class Main {
         };
         shutdownThread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(logger));
         Runtime.getRuntime().addShutdownHook(shutdownThread);
-        Minecraft newMinecraft = null;
+        Minecraft minecraft = null;
 
         try {
             Thread.currentThread().setName("Render thread");
             RenderSystem.initRenderThread();
-            newMinecraft = new Minecraft(gameConfig);
+            minecraft = new Minecraft(gameConfig);
         } catch (SilentInitException e) {
             Util.shutdownExecutors();
             logger.warn("Failed to create window: ", e);
@@ -228,19 +263,28 @@ public class Main {
             CrashReport report = CrashReport.forThrowable(t, "Initializing game");
             CrashReportCategory initialization = report.addCategory("Initialization");
             NativeModuleLister.addCrashSection(initialization);
-            Minecraft.fillReport(newMinecraft, null, gameConfig.game.launchVersion, null, report);
-            Minecraft.crash(newMinecraft, gameConfig.location.gameDirectory, report);
+            Minecraft.fillReport(minecraft, null, gameConfig.game.launchVersion, null, report);
+            Minecraft.crash(minecraft, gameConfig.location.gameDirectory, report, -1);
             return;
         }
 
-        Minecraft minecraft = newMinecraft;
         minecraft.run();
 
         try {
-            minecraft.stop();
-        } finally {
-            minecraft.destroy();
+            minecraft.exitWorldAndClose();
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Game shutdown");
+            Minecraft.fillReport(null, null, launchedVersion, null, report);
+            Minecraft.crash(null, gameDir, report, -6);
+            return;
         }
+
+        ClientShutdownWatchdog.startShutdownWatchdog("post-main", null, gameConfig, Thread.currentThread().threadId());
+    }
+
+    @SuppressForbidden(reason = "Logging not available yet")
+    private static void logEarlyException(final Throwable t) {
+        t.printStackTrace();
     }
 
     private static GameConfig.QuickPlayVariant getQuickPlayVariant(

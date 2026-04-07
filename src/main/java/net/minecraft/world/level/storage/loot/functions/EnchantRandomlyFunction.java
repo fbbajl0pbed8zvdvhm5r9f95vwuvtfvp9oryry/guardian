@@ -128,8 +128,8 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public EnchantRandomlyFunction.Builder withOptions(final Optional<HolderSet<Enchantment>> enchantments) {
-            this.options = enchantments;
+        public EnchantRandomlyFunction.Builder withOptions(final HolderSet<Enchantment> enchantments) {
+            this.options = Optional.of(enchantments);
             return this;
         }
 

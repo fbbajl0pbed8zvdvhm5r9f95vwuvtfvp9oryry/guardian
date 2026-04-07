@@ -24,7 +24,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -79,7 +78,7 @@ public class Dolphin extends AgeableWaterCreature {
 
     public Dolphin(final EntityType<? extends Dolphin> type, final Level level) {
         super(type, level);
-        this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
+        this.moveControl = new SmoothSwimmingMoveControl<>(this, 85, 10, 0.02F, 0.1F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
         this.setCanPickUpLoot(true);
     }
@@ -199,11 +198,6 @@ public class Dolphin extends AgeableWaterCreature {
     @Override
     public int getMaxHeadYRot() {
         return 1;
-    }
-
-    @Override
-    protected boolean canRide(final Entity vehicle) {
-        return true;
     }
 
     @Override

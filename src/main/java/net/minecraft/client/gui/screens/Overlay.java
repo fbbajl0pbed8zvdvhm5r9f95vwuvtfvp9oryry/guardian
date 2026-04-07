@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.Renderable;
 
 @Environment(EnvType.CLIENT)
 public abstract class Overlay implements Renderable {
-    public boolean isPauseScreen() {
+    public boolean isPausing() {
         return true;
     }
 

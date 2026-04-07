@@ -27,6 +27,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -50,7 +51,10 @@ import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
+import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 
 public class VanillaRecipeProvider extends RecipeProvider {
     private static final ImmutableList<ItemLike> COAL_SMELTABLES = ImmutableList.of(Items.COAL_ORE, Items.DEEPSLATE_COAL_ORE);
@@ -122,246 +126,31 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.shelf(Blocks.PALE_OAK_SHELF, Items.STRIPPED_PALE_OAK_LOG);
         this.shelf(Blocks.SPRUCE_SHELF, Items.STRIPPED_SPRUCE_LOG);
         this.shelf(Blocks.WARPED_SHELF, Items.STRIPPED_WARPED_STEM);
-        List<Item> dyes = List.of(
-            Items.BLACK_DYE,
-            Items.BLUE_DYE,
-            Items.BROWN_DYE,
-            Items.CYAN_DYE,
-            Items.GRAY_DYE,
-            Items.GREEN_DYE,
-            Items.LIGHT_BLUE_DYE,
-            Items.LIGHT_GRAY_DYE,
-            Items.LIME_DYE,
-            Items.MAGENTA_DYE,
-            Items.ORANGE_DYE,
-            Items.PINK_DYE,
-            Items.PURPLE_DYE,
-            Items.RED_DYE,
-            Items.YELLOW_DYE,
-            Items.WHITE_DYE
-        );
-        List<Item> wools = List.of(
-            Items.BLACK_WOOL,
-            Items.BLUE_WOOL,
-            Items.BROWN_WOOL,
-            Items.CYAN_WOOL,
-            Items.GRAY_WOOL,
-            Items.GREEN_WOOL,
-            Items.LIGHT_BLUE_WOOL,
-            Items.LIGHT_GRAY_WOOL,
-            Items.LIME_WOOL,
-            Items.MAGENTA_WOOL,
-            Items.ORANGE_WOOL,
-            Items.PINK_WOOL,
-            Items.PURPLE_WOOL,
-            Items.RED_WOOL,
-            Items.YELLOW_WOOL,
-            Items.WHITE_WOOL
-        );
-        List<Item> beds = List.of(
-            Items.BLACK_BED,
-            Items.BLUE_BED,
-            Items.BROWN_BED,
-            Items.CYAN_BED,
-            Items.GRAY_BED,
-            Items.GREEN_BED,
-            Items.LIGHT_BLUE_BED,
-            Items.LIGHT_GRAY_BED,
-            Items.LIME_BED,
-            Items.MAGENTA_BED,
-            Items.ORANGE_BED,
-            Items.PINK_BED,
-            Items.PURPLE_BED,
-            Items.RED_BED,
-            Items.YELLOW_BED,
-            Items.WHITE_BED
-        );
-        List<Item> carpets = List.of(
-            Items.BLACK_CARPET,
-            Items.BLUE_CARPET,
-            Items.BROWN_CARPET,
-            Items.CYAN_CARPET,
-            Items.GRAY_CARPET,
-            Items.GREEN_CARPET,
-            Items.LIGHT_BLUE_CARPET,
-            Items.LIGHT_GRAY_CARPET,
-            Items.LIME_CARPET,
-            Items.MAGENTA_CARPET,
-            Items.ORANGE_CARPET,
-            Items.PINK_CARPET,
-            Items.PURPLE_CARPET,
-            Items.RED_CARPET,
-            Items.YELLOW_CARPET,
-            Items.WHITE_CARPET
-        );
-        List<Item> harnesses = List.of(
-            Items.BLACK_HARNESS,
-            Items.BLUE_HARNESS,
-            Items.BROWN_HARNESS,
-            Items.CYAN_HARNESS,
-            Items.GRAY_HARNESS,
-            Items.GREEN_HARNESS,
-            Items.LIGHT_BLUE_HARNESS,
-            Items.LIGHT_GRAY_HARNESS,
-            Items.LIME_HARNESS,
-            Items.MAGENTA_HARNESS,
-            Items.ORANGE_HARNESS,
-            Items.PINK_HARNESS,
-            Items.PURPLE_HARNESS,
-            Items.RED_HARNESS,
-            Items.YELLOW_HARNESS,
-            Items.WHITE_HARNESS
-        );
-        this.colorItemWithDye(dyes, wools, "wool", RecipeCategory.BUILDING_BLOCKS);
-        this.colorItemWithDye(dyes, beds, "bed_dye", RecipeCategory.DECORATIONS);
-        this.colorItemWithDye(dyes, carpets, "carpet_dye", RecipeCategory.DECORATIONS);
-        this.colorItemWithDye(dyes, harnesses, "harness_dye", RecipeCategory.COMBAT);
-        this.carpet(Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
-        this.bedFromPlanksAndWool(Items.BLACK_BED, Blocks.BLACK_WOOL);
-        this.banner(Items.BLACK_BANNER, Blocks.BLACK_WOOL);
-        this.carpet(Blocks.BLUE_CARPET, Blocks.BLUE_WOOL);
-        this.bedFromPlanksAndWool(Items.BLUE_BED, Blocks.BLUE_WOOL);
-        this.banner(Items.BLUE_BANNER, Blocks.BLUE_WOOL);
-        this.carpet(Blocks.BROWN_CARPET, Blocks.BROWN_WOOL);
-        this.bedFromPlanksAndWool(Items.BROWN_BED, Blocks.BROWN_WOOL);
-        this.banner(Items.BROWN_BANNER, Blocks.BROWN_WOOL);
-        this.carpet(Blocks.CYAN_CARPET, Blocks.CYAN_WOOL);
-        this.bedFromPlanksAndWool(Items.CYAN_BED, Blocks.CYAN_WOOL);
-        this.banner(Items.CYAN_BANNER, Blocks.CYAN_WOOL);
-        this.carpet(Blocks.GRAY_CARPET, Blocks.GRAY_WOOL);
-        this.bedFromPlanksAndWool(Items.GRAY_BED, Blocks.GRAY_WOOL);
-        this.banner(Items.GRAY_BANNER, Blocks.GRAY_WOOL);
-        this.carpet(Blocks.GREEN_CARPET, Blocks.GREEN_WOOL);
-        this.bedFromPlanksAndWool(Items.GREEN_BED, Blocks.GREEN_WOOL);
-        this.banner(Items.GREEN_BANNER, Blocks.GREEN_WOOL);
-        this.carpet(Blocks.LIGHT_BLUE_CARPET, Blocks.LIGHT_BLUE_WOOL);
-        this.bedFromPlanksAndWool(Items.LIGHT_BLUE_BED, Blocks.LIGHT_BLUE_WOOL);
-        this.banner(Items.LIGHT_BLUE_BANNER, Blocks.LIGHT_BLUE_WOOL);
-        this.carpet(Blocks.LIGHT_GRAY_CARPET, Blocks.LIGHT_GRAY_WOOL);
-        this.bedFromPlanksAndWool(Items.LIGHT_GRAY_BED, Blocks.LIGHT_GRAY_WOOL);
-        this.banner(Items.LIGHT_GRAY_BANNER, Blocks.LIGHT_GRAY_WOOL);
-        this.carpet(Blocks.LIME_CARPET, Blocks.LIME_WOOL);
-        this.bedFromPlanksAndWool(Items.LIME_BED, Blocks.LIME_WOOL);
-        this.banner(Items.LIME_BANNER, Blocks.LIME_WOOL);
-        this.carpet(Blocks.MAGENTA_CARPET, Blocks.MAGENTA_WOOL);
-        this.bedFromPlanksAndWool(Items.MAGENTA_BED, Blocks.MAGENTA_WOOL);
-        this.banner(Items.MAGENTA_BANNER, Blocks.MAGENTA_WOOL);
-        this.carpet(Blocks.ORANGE_CARPET, Blocks.ORANGE_WOOL);
-        this.bedFromPlanksAndWool(Items.ORANGE_BED, Blocks.ORANGE_WOOL);
-        this.banner(Items.ORANGE_BANNER, Blocks.ORANGE_WOOL);
-        this.carpet(Blocks.PINK_CARPET, Blocks.PINK_WOOL);
-        this.bedFromPlanksAndWool(Items.PINK_BED, Blocks.PINK_WOOL);
-        this.banner(Items.PINK_BANNER, Blocks.PINK_WOOL);
-        this.carpet(Blocks.PURPLE_CARPET, Blocks.PURPLE_WOOL);
-        this.bedFromPlanksAndWool(Items.PURPLE_BED, Blocks.PURPLE_WOOL);
-        this.banner(Items.PURPLE_BANNER, Blocks.PURPLE_WOOL);
-        this.carpet(Blocks.RED_CARPET, Blocks.RED_WOOL);
-        this.bedFromPlanksAndWool(Items.RED_BED, Blocks.RED_WOOL);
-        this.banner(Items.RED_BANNER, Blocks.RED_WOOL);
-        this.carpet(Blocks.WHITE_CARPET, Blocks.WHITE_WOOL);
-        this.bedFromPlanksAndWool(Items.WHITE_BED, Blocks.WHITE_WOOL);
-        this.banner(Items.WHITE_BANNER, Blocks.WHITE_WOOL);
-        this.carpet(Blocks.YELLOW_CARPET, Blocks.YELLOW_WOOL);
-        this.bedFromPlanksAndWool(Items.YELLOW_BED, Blocks.YELLOW_WOOL);
-        this.banner(Items.YELLOW_BANNER, Blocks.YELLOW_WOOL);
+        List<Item> dyes = Items.DYE.asList();
+        this.colorItemWithDye(dyes, Items.WOOL.asList(), "wool", RecipeCategory.BUILDING_BLOCKS);
+        this.colorItemWithDye(dyes, Items.BED.asList(), "bed_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(dyes, Items.CARPET.asList(), "carpet_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(dyes, Items.HARNESS.asList(), "harness_dye", RecipeCategory.COMBAT);
+        VanillaRecipeProvider var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.carpet(x$0, x$1), Blocks.CARPET, Blocks.WOOL);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.bedFromPlanksAndWool(x$0, x$1), Items.BED, Blocks.WOOL);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.banner(x$0, x$1), Items.BANNER, Blocks.WOOL);
         this.carpet(Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK);
         this.carpet(Blocks.PALE_MOSS_CARPET, Blocks.PALE_MOSS_BLOCK);
-        this.harness(Items.WHITE_HARNESS, Blocks.WHITE_WOOL);
-        this.harness(Items.ORANGE_HARNESS, Blocks.ORANGE_WOOL);
-        this.harness(Items.MAGENTA_HARNESS, Blocks.MAGENTA_WOOL);
-        this.harness(Items.LIGHT_BLUE_HARNESS, Blocks.LIGHT_BLUE_WOOL);
-        this.harness(Items.YELLOW_HARNESS, Blocks.YELLOW_WOOL);
-        this.harness(Items.LIME_HARNESS, Blocks.LIME_WOOL);
-        this.harness(Items.PINK_HARNESS, Blocks.PINK_WOOL);
-        this.harness(Items.GRAY_HARNESS, Blocks.GRAY_WOOL);
-        this.harness(Items.LIGHT_GRAY_HARNESS, Blocks.LIGHT_GRAY_WOOL);
-        this.harness(Items.CYAN_HARNESS, Blocks.CYAN_WOOL);
-        this.harness(Items.PURPLE_HARNESS, Blocks.PURPLE_WOOL);
-        this.harness(Items.BLUE_HARNESS, Blocks.BLUE_WOOL);
-        this.harness(Items.BROWN_HARNESS, Blocks.BROWN_WOOL);
-        this.harness(Items.GREEN_HARNESS, Blocks.GREEN_WOOL);
-        this.harness(Items.RED_HARNESS, Blocks.RED_WOOL);
-        this.harness(Items.BLACK_HARNESS, Blocks.BLACK_WOOL);
-        this.stainedGlassFromGlassAndDye(Blocks.BLACK_STAINED_GLASS, Items.BLACK_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.BLACK_STAINED_GLASS_PANE, Blocks.BLACK_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.BLACK_STAINED_GLASS_PANE, Items.BLACK_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.BLUE_STAINED_GLASS, Items.BLUE_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.BLUE_STAINED_GLASS_PANE, Blocks.BLUE_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.BLUE_STAINED_GLASS_PANE, Items.BLUE_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.BROWN_STAINED_GLASS, Items.BROWN_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.BROWN_STAINED_GLASS_PANE, Blocks.BROWN_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.BROWN_STAINED_GLASS_PANE, Items.BROWN_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.CYAN_STAINED_GLASS, Items.CYAN_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.CYAN_STAINED_GLASS_PANE, Blocks.CYAN_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.CYAN_STAINED_GLASS_PANE, Items.CYAN_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.GRAY_STAINED_GLASS, Items.GRAY_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.GRAY_STAINED_GLASS_PANE, Blocks.GRAY_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.GRAY_STAINED_GLASS_PANE, Items.GRAY_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.GREEN_STAINED_GLASS, Items.GREEN_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.GREEN_STAINED_GLASS_PANE, Blocks.GREEN_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.GREEN_STAINED_GLASS_PANE, Items.GREEN_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.LIGHT_BLUE_STAINED_GLASS, Items.LIGHT_BLUE_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE, Blocks.LIGHT_BLUE_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE, Items.LIGHT_BLUE_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.LIGHT_GRAY_STAINED_GLASS, Items.LIGHT_GRAY_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE, Blocks.LIGHT_GRAY_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE, Items.LIGHT_GRAY_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.LIME_STAINED_GLASS, Items.LIME_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.LIME_STAINED_GLASS_PANE, Blocks.LIME_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.LIME_STAINED_GLASS_PANE, Items.LIME_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.MAGENTA_STAINED_GLASS, Items.MAGENTA_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.MAGENTA_STAINED_GLASS_PANE, Blocks.MAGENTA_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.MAGENTA_STAINED_GLASS_PANE, Items.MAGENTA_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.ORANGE_STAINED_GLASS, Items.ORANGE_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.ORANGE_STAINED_GLASS_PANE, Blocks.ORANGE_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.ORANGE_STAINED_GLASS_PANE, Items.ORANGE_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.PINK_STAINED_GLASS, Items.PINK_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.PINK_STAINED_GLASS_PANE, Blocks.PINK_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.PINK_STAINED_GLASS_PANE, Items.PINK_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.PURPLE_STAINED_GLASS, Items.PURPLE_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.PURPLE_STAINED_GLASS_PANE, Blocks.PURPLE_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.PURPLE_STAINED_GLASS_PANE, Items.PURPLE_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.RED_STAINED_GLASS, Items.RED_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.RED_STAINED_GLASS_PANE, Blocks.RED_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.RED_STAINED_GLASS_PANE, Items.RED_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.WHITE_STAINED_GLASS, Items.WHITE_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.WHITE_STAINED_GLASS_PANE, Blocks.WHITE_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.WHITE_STAINED_GLASS_PANE, Items.WHITE_DYE);
-        this.stainedGlassFromGlassAndDye(Blocks.YELLOW_STAINED_GLASS, Items.YELLOW_DYE);
-        this.stainedGlassPaneFromStainedGlass(Blocks.YELLOW_STAINED_GLASS_PANE, Blocks.YELLOW_STAINED_GLASS);
-        this.stainedGlassPaneFromGlassPaneAndDye(Blocks.YELLOW_STAINED_GLASS_PANE, Items.YELLOW_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.BLACK_TERRACOTTA, Items.BLACK_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.BLUE_TERRACOTTA, Items.BLUE_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.BROWN_TERRACOTTA, Items.BROWN_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.CYAN_TERRACOTTA, Items.CYAN_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.GRAY_TERRACOTTA, Items.GRAY_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.GREEN_TERRACOTTA, Items.GREEN_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.LIGHT_BLUE_TERRACOTTA, Items.LIGHT_BLUE_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.LIGHT_GRAY_TERRACOTTA, Items.LIGHT_GRAY_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.LIME_TERRACOTTA, Items.LIME_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.MAGENTA_TERRACOTTA, Items.MAGENTA_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.ORANGE_TERRACOTTA, Items.ORANGE_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.PINK_TERRACOTTA, Items.PINK_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.PURPLE_TERRACOTTA, Items.PURPLE_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.RED_TERRACOTTA, Items.RED_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.WHITE_TERRACOTTA, Items.WHITE_DYE);
-        this.coloredTerracottaFromTerracottaAndDye(Blocks.YELLOW_TERRACOTTA, Items.YELLOW_DYE);
-        this.concretePowder(Blocks.BLACK_CONCRETE_POWDER, Items.BLACK_DYE);
-        this.concretePowder(Blocks.BLUE_CONCRETE_POWDER, Items.BLUE_DYE);
-        this.concretePowder(Blocks.BROWN_CONCRETE_POWDER, Items.BROWN_DYE);
-        this.concretePowder(Blocks.CYAN_CONCRETE_POWDER, Items.CYAN_DYE);
-        this.concretePowder(Blocks.GRAY_CONCRETE_POWDER, Items.GRAY_DYE);
-        this.concretePowder(Blocks.GREEN_CONCRETE_POWDER, Items.GREEN_DYE);
-        this.concretePowder(Blocks.LIGHT_BLUE_CONCRETE_POWDER, Items.LIGHT_BLUE_DYE);
-        this.concretePowder(Blocks.LIGHT_GRAY_CONCRETE_POWDER, Items.LIGHT_GRAY_DYE);
-        this.concretePowder(Blocks.LIME_CONCRETE_POWDER, Items.LIME_DYE);
-        this.concretePowder(Blocks.MAGENTA_CONCRETE_POWDER, Items.MAGENTA_DYE);
-        this.concretePowder(Blocks.ORANGE_CONCRETE_POWDER, Items.ORANGE_DYE);
-        this.concretePowder(Blocks.PINK_CONCRETE_POWDER, Items.PINK_DYE);
-        this.concretePowder(Blocks.PURPLE_CONCRETE_POWDER, Items.PURPLE_DYE);
-        this.concretePowder(Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
-        this.concretePowder(Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
-        this.concretePowder(Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.harness(x$0, x$1), Items.HARNESS, Blocks.WOOL);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.stainedGlassFromGlassAndDye(x$0, x$1), Blocks.STAINED_GLASS, Items.DYE);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.stainedGlassPaneFromStainedGlass(x$0, x$1), Blocks.STAINED_GLASS_PANE, Blocks.STAINED_GLASS);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.stainedGlassPaneFromGlassPaneAndDye(x$0, x$1), Blocks.STAINED_GLASS_PANE, Items.DYE);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.coloredTerracottaFromTerracottaAndDye(x$0, x$1), Blocks.DYED_TERRACOTTA, Items.DYE);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.concretePowder(x$0, x$1), Blocks.CONCRETE_POWDER, Items.DYE);
         this.dryGhast(Blocks.DRIED_GHAST);
         this.shaped(RecipeCategory.DECORATIONS, Items.CANDLE)
             .define('S', Items.STRING)
@@ -371,22 +160,8 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_string", this.has(Items.STRING))
             .unlockedBy("has_honeycomb", this.has(Items.HONEYCOMB))
             .save(this.output);
-        this.candle(Blocks.BLACK_CANDLE, Items.BLACK_DYE);
-        this.candle(Blocks.BLUE_CANDLE, Items.BLUE_DYE);
-        this.candle(Blocks.BROWN_CANDLE, Items.BROWN_DYE);
-        this.candle(Blocks.CYAN_CANDLE, Items.CYAN_DYE);
-        this.candle(Blocks.GRAY_CANDLE, Items.GRAY_DYE);
-        this.candle(Blocks.GREEN_CANDLE, Items.GREEN_DYE);
-        this.candle(Blocks.LIGHT_BLUE_CANDLE, Items.LIGHT_BLUE_DYE);
-        this.candle(Blocks.LIGHT_GRAY_CANDLE, Items.LIGHT_GRAY_DYE);
-        this.candle(Blocks.LIME_CANDLE, Items.LIME_DYE);
-        this.candle(Blocks.MAGENTA_CANDLE, Items.MAGENTA_DYE);
-        this.candle(Blocks.ORANGE_CANDLE, Items.ORANGE_DYE);
-        this.candle(Blocks.PINK_CANDLE, Items.PINK_DYE);
-        this.candle(Blocks.PURPLE_CANDLE, Items.PURPLE_DYE);
-        this.candle(Blocks.RED_CANDLE, Items.RED_DYE);
-        this.candle(Blocks.WHITE_CANDLE, Items.WHITE_DYE);
-        this.candle(Blocks.YELLOW_CANDLE, Items.YELLOW_DYE);
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.candle(x$0, x$1), Blocks.DYED_CANDLE, Items.DYE);
         this.shapeless(RecipeCategory.BUILDING_BLOCKS, Blocks.PACKED_MUD, 1)
             .requires(Blocks.MUD)
             .requires(Items.WHEAT)
@@ -474,22 +249,22 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .requires(Items.BEETROOT, 6)
             .unlockedBy("has_beetroot", this.has(Items.BEETROOT))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.BLACK_DYE)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.black())
             .requires(Items.INK_SAC)
             .group("black_dye")
             .unlockedBy("has_ink_sac", this.has(Items.INK_SAC))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.BLACK_DYE, Blocks.WITHER_ROSE, "black_dye");
+        this.oneToOneConversionRecipe(Items.DYE.black(), Blocks.WITHER_ROSE, "black_dye");
         this.shapeless(RecipeCategory.BREWING, Items.BLAZE_POWDER, 2)
             .requires(Items.BLAZE_ROD)
             .unlockedBy("has_blaze_rod", this.has(Items.BLAZE_ROD))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.BLUE_DYE)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.blue())
             .requires(Items.LAPIS_LAZULI)
             .group("blue_dye")
             .unlockedBy("has_lapis_lazuli", this.has(Items.LAPIS_LAZULI))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.BLUE_DYE, Blocks.CORNFLOWER, "blue_dye");
+        this.oneToOneConversionRecipe(Items.DYE.blue(), Blocks.CORNFLOWER, "blue_dye");
         this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.BLUE_ICE, Blocks.PACKED_ICE);
         this.shapeless(RecipeCategory.MISC, Items.BONE_MEAL, 3)
             .requires(Items.BONE)
@@ -542,7 +317,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("##")
             .unlockedBy("has_brick", this.has(Items.BRICK))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.BROWN_DYE)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.brown())
             .requires(Items.COCOA_BEANS)
             .group("brown_dye")
             .unlockedBy("has_cocoa_beans", this.has(Items.COCOA_BEANS))
@@ -618,13 +393,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     )
             )
             .save(this.output);
-        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHEST)
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHEST.unaffected())
             .define('#', Items.COPPER_INGOT)
             .define('X', Items.CHEST)
             .pattern("###")
             .pattern("#X#")
             .pattern("###")
-            .unlockedBy("has_copper_chest", this.has(Items.COPPER_CHEST))
+            .unlockedBy("has_copper_chest", this.has(Items.COPPER_CHEST.unaffected()))
             .save(this.output);
         this.shapeless(RecipeCategory.TRANSPORTATION, Items.CHEST_MINECART)
             .requires(Blocks.CHEST)
@@ -723,26 +498,26 @@ public class VanillaRecipeProvider extends RecipeProvider {
             RecipeCategory.MISC,
             Items.COPPER_INGOT,
             RecipeCategory.BUILDING_BLOCKS,
-            Items.COPPER_BLOCK,
+            Items.COPPER_BLOCK.unaffected(),
             getSimpleRecipeName(Items.COPPER_INGOT),
             getItemName(Items.COPPER_INGOT)
         );
         this.shapeless(RecipeCategory.MISC, Items.COPPER_INGOT, 9)
-            .requires(Blocks.WAXED_COPPER_BLOCK)
+            .requires(Blocks.COPPER_BLOCK.waxed())
             .group(getItemName(Items.COPPER_INGOT))
-            .unlockedBy(getHasName(Blocks.WAXED_COPPER_BLOCK), this.has(Blocks.WAXED_COPPER_BLOCK))
-            .save(this.output, getConversionRecipeName(Items.COPPER_INGOT, Blocks.WAXED_COPPER_BLOCK));
+            .unlockedBy(getHasName(Blocks.COPPER_BLOCK.waxed()), this.has(Blocks.COPPER_BLOCK.waxed()))
+            .save(this.output, getConversionRecipeName(Items.COPPER_INGOT, Blocks.COPPER_BLOCK.waxed()));
         this.waxRecipes(FeatureFlagSet.of(FeatureFlags.VANILLA));
-        this.shapeless(RecipeCategory.MISC, Items.CYAN_DYE, 2)
-            .requires(Items.BLUE_DYE)
-            .requires(Items.GREEN_DYE)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.cyan(), 2)
+            .requires(Items.DYE.blue())
+            .requires(Items.DYE.green())
             .group("cyan_dye")
-            .unlockedBy("has_green_dye", this.has(Items.GREEN_DYE))
-            .unlockedBy("has_blue_dye", this.has(Items.BLUE_DYE))
+            .unlockedBy("has_green_dye", this.has(Items.DYE.green()))
+            .unlockedBy("has_blue_dye", this.has(Items.DYE.blue()))
             .save(this.output);
         this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.DARK_PRISMARINE)
             .define('S', Items.PRISMARINE_SHARD)
-            .define('I', Items.BLACK_DYE)
+            .define('I', Items.DYE.black())
             .pattern("SSS")
             .pattern("SIS")
             .pattern("SSS")
@@ -1083,12 +858,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .requires(Items.QUARTZ)
             .unlockedBy("has_quartz", this.has(Items.QUARTZ))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.GRAY_DYE, 2)
-            .requires(Items.BLACK_DYE)
-            .requires(Items.WHITE_DYE)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.gray(), 2)
+            .requires(Items.DYE.black())
+            .requires(Items.DYE.white())
             .group("gray_dye")
-            .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
-            .unlockedBy("has_black_dye", this.has(Items.BLACK_DYE))
+            .unlockedBy("has_white_dye", this.has(Items.DYE.white()))
+            .unlockedBy("has_black_dye", this.has(Items.DYE.black()))
             .save(this.output);
         this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.HAY_BLOCK, Items.WHEAT);
         this.pressurePlate(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Items.IRON_INGOT);
@@ -1381,44 +1156,44 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_cobblestone", this.has(Blocks.COBBLESTONE))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.LIGHT_BLUE_DYE, Blocks.BLUE_ORCHID, "light_blue_dye");
-        this.shapeless(RecipeCategory.MISC, Items.LIGHT_BLUE_DYE, 2)
-            .requires(Items.BLUE_DYE)
-            .requires(Items.WHITE_DYE)
+        this.oneToOneConversionRecipe(Items.DYE.lightBlue(), Blocks.BLUE_ORCHID, "light_blue_dye");
+        this.shapeless(RecipeCategory.MISC, Items.DYE.lightBlue(), 2)
+            .requires(Items.DYE.blue())
+            .requires(Items.DYE.white())
             .group("light_blue_dye")
-            .unlockedBy("has_blue_dye", this.has(Items.BLUE_DYE))
-            .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
+            .unlockedBy("has_blue_dye", this.has(Items.DYE.blue()))
+            .unlockedBy("has_white_dye", this.has(Items.DYE.white()))
             .save(this.output, "light_blue_dye_from_blue_white_dye");
-        this.oneToOneConversionRecipe(Items.LIGHT_GRAY_DYE, Blocks.AZURE_BLUET, "light_gray_dye");
-        this.shapeless(RecipeCategory.MISC, Items.LIGHT_GRAY_DYE, 2)
-            .requires(Items.GRAY_DYE)
-            .requires(Items.WHITE_DYE)
+        this.oneToOneConversionRecipe(Items.DYE.lightGray(), Blocks.AZURE_BLUET, "light_gray_dye");
+        this.shapeless(RecipeCategory.MISC, Items.DYE.lightGray(), 2)
+            .requires(Items.DYE.gray())
+            .requires(Items.DYE.white())
             .group("light_gray_dye")
-            .unlockedBy("has_gray_dye", this.has(Items.GRAY_DYE))
-            .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
+            .unlockedBy("has_gray_dye", this.has(Items.DYE.gray()))
+            .unlockedBy("has_white_dye", this.has(Items.DYE.white()))
             .save(this.output, "light_gray_dye_from_gray_white_dye");
-        this.shapeless(RecipeCategory.MISC, Items.LIGHT_GRAY_DYE, 3)
-            .requires(Items.BLACK_DYE)
-            .requires(Items.WHITE_DYE, 2)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.lightGray(), 3)
+            .requires(Items.DYE.black())
+            .requires(Items.DYE.white(), 2)
             .group("light_gray_dye")
-            .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
-            .unlockedBy("has_black_dye", this.has(Items.BLACK_DYE))
+            .unlockedBy("has_white_dye", this.has(Items.DYE.white()))
+            .unlockedBy("has_black_dye", this.has(Items.DYE.black()))
             .save(this.output, "light_gray_dye_from_black_white_dye");
-        this.oneToOneConversionRecipe(Items.LIGHT_GRAY_DYE, Blocks.OXEYE_DAISY, "light_gray_dye");
-        this.oneToOneConversionRecipe(Items.LIGHT_GRAY_DYE, Blocks.WHITE_TULIP, "light_gray_dye");
+        this.oneToOneConversionRecipe(Items.DYE.lightGray(), Blocks.OXEYE_DAISY, "light_gray_dye");
+        this.oneToOneConversionRecipe(Items.DYE.lightGray(), Blocks.WHITE_TULIP, "light_gray_dye");
         this.pressurePlate(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Items.GOLD_INGOT);
-        this.shaped(RecipeCategory.REDSTONE, Blocks.LIGHTNING_ROD)
+        this.shaped(RecipeCategory.REDSTONE, Blocks.LIGHTNING_ROD.unaffected())
             .define('#', Items.COPPER_INGOT)
             .pattern("#")
             .pattern("#")
             .pattern("#")
             .unlockedBy("has_copper_ingot", this.has(Items.COPPER_INGOT))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.LIME_DYE, 2)
-            .requires(Items.GREEN_DYE)
-            .requires(Items.WHITE_DYE)
-            .unlockedBy("has_green_dye", this.has(Items.GREEN_DYE))
-            .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
+        this.shapeless(RecipeCategory.MISC, Items.DYE.lime(), 2)
+            .requires(Items.DYE.green())
+            .requires(Items.DYE.white())
+            .unlockedBy("has_green_dye", this.has(Items.DYE.green()))
+            .unlockedBy("has_white_dye", this.has(Items.DYE.white()))
             .save(this.output);
         this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.JACK_O_LANTERN)
             .define('A', Blocks.CARVED_PUMPKIN)
@@ -1427,32 +1202,32 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("B")
             .unlockedBy("has_carved_pumpkin", this.has(Blocks.CARVED_PUMPKIN))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.MAGENTA_DYE, Blocks.ALLIUM, "magenta_dye");
-        this.shapeless(RecipeCategory.MISC, Items.MAGENTA_DYE, 4)
-            .requires(Items.BLUE_DYE)
-            .requires(Items.RED_DYE, 2)
-            .requires(Items.WHITE_DYE)
+        this.oneToOneConversionRecipe(Items.DYE.magenta(), Blocks.ALLIUM, "magenta_dye");
+        this.shapeless(RecipeCategory.MISC, Items.DYE.magenta(), 4)
+            .requires(Items.DYE.blue())
+            .requires(Items.DYE.red(), 2)
+            .requires(Items.DYE.white())
             .group("magenta_dye")
-            .unlockedBy("has_blue_dye", this.has(Items.BLUE_DYE))
-            .unlockedBy("has_rose_red", this.has(Items.RED_DYE))
-            .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
+            .unlockedBy("has_blue_dye", this.has(Items.DYE.blue()))
+            .unlockedBy("has_rose_red", this.has(Items.DYE.red()))
+            .unlockedBy("has_white_dye", this.has(Items.DYE.white()))
             .save(this.output, "magenta_dye_from_blue_red_white_dye");
-        this.shapeless(RecipeCategory.MISC, Items.MAGENTA_DYE, 3)
-            .requires(Items.BLUE_DYE)
-            .requires(Items.RED_DYE)
-            .requires(Items.PINK_DYE)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.magenta(), 3)
+            .requires(Items.DYE.blue())
+            .requires(Items.DYE.red())
+            .requires(Items.DYE.pink())
             .group("magenta_dye")
-            .unlockedBy("has_pink_dye", this.has(Items.PINK_DYE))
-            .unlockedBy("has_blue_dye", this.has(Items.BLUE_DYE))
-            .unlockedBy("has_red_dye", this.has(Items.RED_DYE))
+            .unlockedBy("has_pink_dye", this.has(Items.DYE.pink()))
+            .unlockedBy("has_blue_dye", this.has(Items.DYE.blue()))
+            .unlockedBy("has_red_dye", this.has(Items.DYE.red()))
             .save(this.output, "magenta_dye_from_blue_red_pink");
-        this.oneToOneConversionRecipe(Items.MAGENTA_DYE, Blocks.LILAC, "magenta_dye", 2);
-        this.shapeless(RecipeCategory.MISC, Items.MAGENTA_DYE, 2)
-            .requires(Items.PURPLE_DYE)
-            .requires(Items.PINK_DYE)
+        this.oneToOneConversionRecipe(Items.DYE.magenta(), Blocks.LILAC, "magenta_dye", 2);
+        this.shapeless(RecipeCategory.MISC, Items.DYE.magenta(), 2)
+            .requires(Items.DYE.purple())
+            .requires(Items.DYE.pink())
             .group("magenta_dye")
-            .unlockedBy("has_pink_dye", this.has(Items.PINK_DYE))
-            .unlockedBy("has_purple_dye", this.has(Items.PURPLE_DYE))
+            .unlockedBy("has_pink_dye", this.has(Items.DYE.pink()))
+            .unlockedBy("has_purple_dye", this.has(Items.DYE.purple()))
             .save(this.output, "magenta_dye_from_purple_and_pink");
         this.twoByTwoPacker(RecipeCategory.BUILDING_BLOCKS, Blocks.MAGMA_BLOCK, Items.MAGMA_CREAM);
         this.shapeless(RecipeCategory.BREWING, Items.MAGMA_CREAM)
@@ -1547,13 +1322,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("###")
             .unlockedBy("has_quartz", this.has(Items.QUARTZ))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.ORANGE_DYE, Blocks.ORANGE_TULIP, "orange_dye");
-        this.shapeless(RecipeCategory.MISC, Items.ORANGE_DYE, 2)
-            .requires(Items.RED_DYE)
-            .requires(Items.YELLOW_DYE)
+        this.oneToOneConversionRecipe(Items.DYE.orange(), Blocks.ORANGE_TULIP, "orange_dye");
+        this.shapeless(RecipeCategory.MISC, Items.DYE.orange(), 2)
+            .requires(Items.DYE.red())
+            .requires(Items.DYE.yellow())
             .group("orange_dye")
-            .unlockedBy("has_red_dye", this.has(Items.RED_DYE))
-            .unlockedBy("has_yellow_dye", this.has(Items.YELLOW_DYE))
+            .unlockedBy("has_red_dye", this.has(Items.DYE.red()))
+            .unlockedBy("has_yellow_dye", this.has(Items.DYE.yellow()))
             .save(this.output, "orange_dye_from_red_yellow");
         this.shaped(RecipeCategory.DECORATIONS, Items.PAINTING)
             .define('#', Items.STICK)
@@ -1577,15 +1352,15 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_quartz_pillar", this.has(Blocks.QUARTZ_PILLAR))
             .save(this.output);
         this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.PACKED_ICE, Blocks.ICE);
-        this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.PEONY, "pink_dye", 2);
-        this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.PINK_TULIP, "pink_dye");
-        this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.CACTUS_FLOWER, "pink_dye");
-        this.shapeless(RecipeCategory.MISC, Items.PINK_DYE, 2)
-            .requires(Items.RED_DYE)
-            .requires(Items.WHITE_DYE)
+        this.oneToOneConversionRecipe(Items.DYE.pink(), Blocks.PEONY, "pink_dye", 2);
+        this.oneToOneConversionRecipe(Items.DYE.pink(), Blocks.PINK_TULIP, "pink_dye");
+        this.oneToOneConversionRecipe(Items.DYE.pink(), Blocks.CACTUS_FLOWER, "pink_dye");
+        this.shapeless(RecipeCategory.MISC, Items.DYE.pink(), 2)
+            .requires(Items.DYE.red())
+            .requires(Items.DYE.white())
             .group("pink_dye")
-            .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
-            .unlockedBy("has_red_dye", this.has(Items.RED_DYE))
+            .unlockedBy("has_white_dye", this.has(Items.DYE.white()))
+            .unlockedBy("has_red_dye", this.has(Items.DYE.red()))
             .save(this.output, "pink_dye_from_red_white_dye");
         this.shaped(RecipeCategory.REDSTONE, Blocks.PISTON)
             .define('R', Items.REDSTONE)
@@ -1611,11 +1386,11 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .requires(Blocks.PUMPKIN)
             .unlockedBy("has_pumpkin", this.has(Blocks.PUMPKIN))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.PURPLE_DYE, 2)
-            .requires(Items.BLUE_DYE)
-            .requires(Items.RED_DYE)
-            .unlockedBy("has_blue_dye", this.has(Items.BLUE_DYE))
-            .unlockedBy("has_red_dye", this.has(Items.RED_DYE))
+        this.shapeless(RecipeCategory.MISC, Items.DYE.purple(), 2)
+            .requires(Items.DYE.blue())
+            .requires(Items.DYE.red())
+            .unlockedBy("has_blue_dye", this.has(Items.DYE.blue()))
+            .unlockedBy("has_red_dye", this.has(Items.DYE.red()))
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.SHULKER_BOX)
             .define('#', Blocks.CHEST)
@@ -1705,12 +1480,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_redstone", this.has(Items.REDSTONE))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.RED_DYE, Items.BEETROOT, "red_dye");
-        this.oneToOneConversionRecipe(Items.RED_DYE, Blocks.POPPY, "red_dye");
-        this.oneToOneConversionRecipe(Items.RED_DYE, Blocks.ROSE_BUSH, "red_dye", 2);
-        this.oneToOneConversionRecipe(Items.ORANGE_DYE, Blocks.OPEN_EYEBLOSSOM, "orange_dye");
-        this.oneToOneConversionRecipe(Items.GRAY_DYE, Blocks.CLOSED_EYEBLOSSOM, "gray_dye");
-        this.shapeless(RecipeCategory.MISC, Items.RED_DYE)
+        this.oneToOneConversionRecipe(Items.DYE.red(), Items.BEETROOT, "red_dye");
+        this.oneToOneConversionRecipe(Items.DYE.red(), Blocks.POPPY, "red_dye");
+        this.oneToOneConversionRecipe(Items.DYE.red(), Blocks.ROSE_BUSH, "red_dye", 2);
+        this.oneToOneConversionRecipe(Items.DYE.orange(), Blocks.OPEN_EYEBLOSSOM, "orange_dye");
+        this.oneToOneConversionRecipe(Items.DYE.gray(), Blocks.CLOSED_EYEBLOSSOM, "gray_dye");
+        this.shapeless(RecipeCategory.MISC, Items.DYE.red())
             .requires(Blocks.RED_TULIP)
             .group("red_dye")
             .unlockedBy("has_red_flower", this.has(Blocks.RED_TULIP))
@@ -1895,12 +1670,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#  ")
             .unlockedBy("has_cobblestone", this.has(ItemTags.STONE_TOOL_MATERIALS))
             .save(this.output);
-        this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.WHITE_WOOL)
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.WOOL.white())
             .define('#', Items.STRING)
             .pattern("##")
             .pattern("##")
             .unlockedBy("has_string", this.has(Items.STRING))
-            .save(this.output, getConversionRecipeName(Blocks.WHITE_WOOL, Items.STRING));
+            .save(this.output, getConversionRecipeName(Blocks.WOOL.white(), Items.STRING));
         this.oneToOneConversionRecipe(Items.SUGAR, Blocks.SUGAR_CANE, "sugar");
         this.shapeless(RecipeCategory.MISC, Items.SUGAR, 3)
             .requires(Items.HONEY_BOTTLE)
@@ -2010,12 +1785,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .requires(Blocks.HAY_BLOCK)
             .unlockedBy("has_hay_block", this.has(Blocks.HAY_BLOCK))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.WHITE_DYE)
+        this.shapeless(RecipeCategory.MISC, Items.DYE.white())
             .requires(Items.BONE_MEAL)
             .group("white_dye")
             .unlockedBy("has_bone_meal", this.has(Items.BONE_MEAL))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.WHITE_DYE, Blocks.LILY_OF_THE_VALLEY, "white_dye");
+        this.oneToOneConversionRecipe(Items.DYE.white(), Blocks.LILY_OF_THE_VALLEY, "white_dye");
         this.shaped(RecipeCategory.TOOLS, Items.WOODEN_AXE)
             .define('#', Items.STICK)
             .define('X', ItemTags.WOODEN_TOOL_MATERIALS)
@@ -2070,10 +1845,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .requires(Items.FEATHER)
             .unlockedBy("has_book", this.has(Items.BOOK))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.DANDELION, "yellow_dye");
-        this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.GOLDEN_DANDELION, "yellow_dye");
-        this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.SUNFLOWER, "yellow_dye", 2);
-        this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.WILDFLOWERS, "yellow_dye");
+        this.oneToOneConversionRecipe(Items.DYE.yellow(), Blocks.DANDELION, "yellow_dye");
+        this.oneToOneConversionRecipe(Items.DYE.yellow(), Blocks.GOLDEN_DANDELION, "yellow_dye");
+        this.oneToOneConversionRecipe(Items.DYE.yellow(), Blocks.SUNFLOWER, "yellow_dye", 2);
+        this.oneToOneConversionRecipe(Items.DYE.yellow(), Blocks.WILDFLOWERS, "yellow_dye");
         this.nineBlockStorageRecipes(RecipeCategory.FOOD, Items.DRIED_KELP, RecipeCategory.BUILDING_BLOCKS, Items.DRIED_KELP_BLOCK);
         this.shaped(RecipeCategory.MISC, Blocks.CONDUIT)
             .define('#', Items.NAUTILUS_SHELL)
@@ -2391,10 +2166,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
             )
             .unlockedBy("has_smelts_to_glass", this.has(ItemTags.SMELTS_TO_GLASS))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.SEA_PICKLE), RecipeCategory.MISC, CookingBookCategory.MISC, Items.LIME_DYE, 0.1F, 200)
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.SEA_PICKLE), RecipeCategory.MISC, CookingBookCategory.MISC, Items.DYE.lime(), 0.1F, 200)
             .unlockedBy("has_sea_pickle", this.has(Blocks.SEA_PICKLE))
-            .save(this.output, getSmeltingRecipeName(Items.LIME_DYE));
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CACTUS), RecipeCategory.MISC, CookingBookCategory.MISC, Items.GREEN_DYE, 1.0F, 200)
+            .save(this.output, getSmeltingRecipeName(Items.DYE.lime()));
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(Items.CACTUS), RecipeCategory.MISC, CookingBookCategory.MISC, Items.DYE.green(), 1.0F, 200)
             .unlockedBy("has_cactus", this.has(Blocks.CACTUS))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
@@ -2556,96 +2331,19 @@ public class VanillaRecipeProvider extends RecipeProvider {
             )
             .unlockedBy("has_stone_bricks", this.has(Blocks.STONE_BRICKS))
             .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.BLACK_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.BLACK_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_black_terracotta", this.has(Blocks.BLACK_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.BLUE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.BLUE_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_blue_terracotta", this.has(Blocks.BLUE_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.BROWN_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.BROWN_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_brown_terracotta", this.has(Blocks.BROWN_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.CYAN_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.CYAN_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_cyan_terracotta", this.has(Blocks.CYAN_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.GRAY_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.GRAY_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_gray_terracotta", this.has(Blocks.GRAY_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.GREEN_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.GREEN_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_green_terracotta", this.has(Blocks.GREEN_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.LIGHT_BLUE_TERRACOTTA),
-                RecipeCategory.DECORATIONS,
-                CookingBookCategory.BLOCKS,
-                Items.LIGHT_BLUE_GLAZED_TERRACOTTA,
-                0.1F,
-                200
-            )
-            .unlockedBy("has_light_blue_terracotta", this.has(Blocks.LIGHT_BLUE_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.LIGHT_GRAY_TERRACOTTA),
-                RecipeCategory.DECORATIONS,
-                CookingBookCategory.BLOCKS,
-                Items.LIGHT_GRAY_GLAZED_TERRACOTTA,
-                0.1F,
-                200
-            )
-            .unlockedBy("has_light_gray_terracotta", this.has(Blocks.LIGHT_GRAY_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.LIME_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.LIME_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_lime_terracotta", this.has(Blocks.LIME_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.MAGENTA_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.MAGENTA_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_magenta_terracotta", this.has(Blocks.MAGENTA_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.ORANGE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.ORANGE_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_orange_terracotta", this.has(Blocks.ORANGE_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.PINK_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.PINK_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_pink_terracotta", this.has(Blocks.PINK_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.PURPLE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.PURPLE_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_purple_terracotta", this.has(Blocks.PURPLE_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.RED_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.RED_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_red_terracotta", this.has(Blocks.RED_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.WHITE_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.WHITE_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_white_terracotta", this.has(Blocks.WHITE_TERRACOTTA))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.YELLOW_TERRACOTTA), RecipeCategory.DECORATIONS, CookingBookCategory.BLOCKS, Items.YELLOW_GLAZED_TERRACOTTA, 0.1F, 200
-            )
-            .unlockedBy("has_yellow_terracotta", this.has(Blocks.YELLOW_TERRACOTTA))
-            .save(this.output);
+        DyeColor.VALUES
+            .forEach(
+                dyeColor -> SimpleCookingRecipeBuilder.smelting(
+                        Ingredient.of(Blocks.DYED_TERRACOTTA.pick(dyeColor)),
+                        RecipeCategory.DECORATIONS,
+                        CookingBookCategory.BLOCKS,
+                        Items.GLAZED_TERRACOTTA.pick(dyeColor),
+                        0.1F,
+                        200
+                    )
+                    .unlockedBy("has_" + dyeColor.getName() + "_terracotta", this.has(Blocks.DYED_TERRACOTTA.pick(dyeColor)))
+                    .save(this.output)
+            );
         SimpleCookingRecipeBuilder.smelting(
                 Ingredient.of(Blocks.ANCIENT_DEBRIS), RecipeCategory.MISC, CookingBookCategory.MISC, Items.NETHERITE_SCRAP, 2.0F, 200
             )
@@ -2796,30 +2494,11 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.PURPUR_PILLAR, Blocks.PURPUR_BLOCK);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.POLISHED_BASALT, Blocks.BASALT);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_STONE_SLAB, Blocks.SMOOTH_STONE, 2);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.CUT_COPPER, Blocks.COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.CUT_COPPER_STAIRS, Blocks.COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.CUT_COPPER_SLAB, Blocks.COPPER_BLOCK, 8);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.EXPOSED_CUT_COPPER, Blocks.EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.EXPOSED_CUT_COPPER_STAIRS, Blocks.EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.EXPOSED_CUT_COPPER_SLAB, Blocks.EXPOSED_COPPER, 8);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WEATHERED_CUT_COPPER, Blocks.WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WEATHERED_CUT_COPPER_STAIRS, Blocks.WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WEATHERED_CUT_COPPER_SLAB, Blocks.WEATHERED_COPPER, 8);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.OXIDIZED_CUT_COPPER, Blocks.OXIDIZED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.OXIDIZED_CUT_COPPER_STAIRS, Blocks.OXIDIZED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.OXIDIZED_CUT_COPPER_SLAB, Blocks.OXIDIZED_COPPER, 8);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_CUT_COPPER, Blocks.WAXED_COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_CUT_COPPER_STAIRS, Blocks.WAXED_COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_CUT_COPPER_SLAB, Blocks.WAXED_COPPER_BLOCK, 8);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_EXPOSED_CUT_COPPER, Blocks.WAXED_EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS, Blocks.WAXED_EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB, Blocks.WAXED_EXPOSED_COPPER, 8);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_WEATHERED_CUT_COPPER, Blocks.WAXED_WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS, Blocks.WAXED_WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB, Blocks.WAXED_WEATHERED_COPPER, 8);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.WAXED_OXIDIZED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS, Blocks.WAXED_OXIDIZED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB, Blocks.WAXED_OXIDIZED_COPPER, 8);
+        WeatheringCopperCollection.zipApply((cutBlock, cutStairs, cutSlab, block) -> {
+            this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutBlock, block, 4);
+            this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutStairs, block, 4);
+            this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutSlab, block, 8);
+        }, Blocks.CUT_COPPER, Blocks.CUT_COPPER_STAIRS, Blocks.CUT_COPPER_SLAB, Blocks.COPPER_BLOCK);
         smithingTrims().forEach(trim -> this.trimSmithing(trim.template(), trim.patternId(), trim.recipeId()));
         this.netheriteSmithing(Items.DIAMOND_CHESTPLATE, RecipeCategory.COMBAT, Items.NETHERITE_CHESTPLATE);
         this.netheriteSmithing(Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
@@ -2851,7 +2530,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.copySmithingTemplate(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, Items.TERRACOTTA);
         this.copySmithingTemplate(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, Items.TERRACOTTA);
         this.copySmithingTemplate(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, Items.BREEZE_ROD);
-        this.copySmithingTemplate(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, Ingredient.of(Items.COPPER_BLOCK, Items.WAXED_COPPER_BLOCK));
+        this.copySmithingTemplate(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, Ingredient.of(Items.COPPER_BLOCK.unaffected(), Items.COPPER_BLOCK.waxed()));
         this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.BAMBOO_BLOCK, Items.BAMBOO);
         this.planksFromLogs(Blocks.BAMBOO_PLANKS, ItemTags.BAMBOO_BLOCKS, 2);
         this.mosaicBuilder(RecipeCategory.DECORATIONS, Blocks.BAMBOO_MOSAIC, Blocks.BAMBOO_SLAB);
@@ -2877,14 +2556,14 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("###")
             .unlockedBy("has_book", this.has(Items.BOOK))
             .save(this.output);
-        this.oneToOneConversionRecipe(Items.ORANGE_DYE, Blocks.TORCHFLOWER, "orange_dye");
-        this.oneToOneConversionRecipe(Items.CYAN_DYE, Blocks.PITCHER_PLANT, "cyan_dye", 2);
+        this.oneToOneConversionRecipe(Items.DYE.orange(), Blocks.TORCHFLOWER, "orange_dye");
+        this.oneToOneConversionRecipe(Items.DYE.cyan(), Blocks.PITCHER_PLANT, "cyan_dye", 2);
         this.planksFromLog(Blocks.CHERRY_PLANKS, ItemTags.CHERRY_LOGS, 4);
         this.woodFromLogs(Blocks.CHERRY_WOOD, Blocks.CHERRY_LOG);
         this.woodFromLogs(Blocks.STRIPPED_CHERRY_WOOD, Blocks.STRIPPED_CHERRY_LOG);
         this.woodenBoat(Items.CHERRY_BOAT, Blocks.CHERRY_PLANKS);
         this.chestBoat(Items.CHERRY_CHEST_BOAT, Items.CHERRY_BOAT);
-        this.oneToOneConversionRecipe(Items.PINK_DYE, Items.PINK_PETALS, "pink_dye", 1);
+        this.oneToOneConversionRecipe(Items.DYE.pink(), Items.PINK_PETALS, "pink_dye", 1);
         this.shaped(RecipeCategory.TOOLS, Items.BRUSH)
             .define('X', Items.FEATHER)
             .define('#', Items.COPPER_INGOT)
@@ -2913,46 +2592,25 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("RDR")
             .unlockedBy("has_dropper", this.has(Items.DROPPER))
             .save(this.output);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER, Blocks.COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.EXPOSED_CHISELED_COPPER, Blocks.EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WEATHERED_CHISELED_COPPER, Blocks.WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.OXIDIZED_CHISELED_COPPER, Blocks.OXIDIZED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_CHISELED_COPPER, Blocks.WAXED_COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_EXPOSED_CHISELED_COPPER, Blocks.WAXED_EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_WEATHERED_CHISELED_COPPER, Blocks.WAXED_WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_OXIDIZED_CHISELED_COPPER, Blocks.WAXED_OXIDIZED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_CHISELED_COPPER, Blocks.WAXED_CUT_COPPER, 1);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_EXPOSED_CHISELED_COPPER, Blocks.WAXED_EXPOSED_CUT_COPPER, 1);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_WEATHERED_CHISELED_COPPER, Blocks.WAXED_WEATHERED_CUT_COPPER, 1);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_OXIDIZED_CHISELED_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER, 1);
-        this.grate(Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK);
-        this.grate(Blocks.EXPOSED_COPPER_GRATE, Blocks.EXPOSED_COPPER);
-        this.grate(Blocks.WEATHERED_COPPER_GRATE, Blocks.WEATHERED_COPPER);
-        this.grate(Blocks.OXIDIZED_COPPER_GRATE, Blocks.OXIDIZED_COPPER);
-        this.grate(Blocks.WAXED_COPPER_GRATE, Blocks.WAXED_COPPER_BLOCK);
-        this.grate(Blocks.WAXED_EXPOSED_COPPER_GRATE, Blocks.WAXED_EXPOSED_COPPER);
-        this.grate(Blocks.WAXED_WEATHERED_COPPER_GRATE, Blocks.WAXED_WEATHERED_COPPER);
-        this.grate(Blocks.WAXED_OXIDIZED_COPPER_GRATE, Blocks.WAXED_OXIDIZED_COPPER);
-        this.copperBulb(Blocks.COPPER_BULB, Blocks.COPPER_BLOCK);
-        this.copperBulb(Blocks.EXPOSED_COPPER_BULB, Blocks.EXPOSED_COPPER);
-        this.copperBulb(Blocks.WEATHERED_COPPER_BULB, Blocks.WEATHERED_COPPER);
-        this.copperBulb(Blocks.OXIDIZED_COPPER_BULB, Blocks.OXIDIZED_COPPER);
-        this.copperBulb(Blocks.WAXED_COPPER_BULB, Blocks.WAXED_COPPER_BLOCK);
-        this.copperBulb(Blocks.WAXED_EXPOSED_COPPER_BULB, Blocks.WAXED_EXPOSED_COPPER);
-        this.copperBulb(Blocks.WAXED_WEATHERED_COPPER_BULB, Blocks.WAXED_WEATHERED_COPPER);
-        this.copperBulb(Blocks.WAXED_OXIDIZED_COPPER_BULB, Blocks.WAXED_OXIDIZED_COPPER);
-        this.waxedChiseled(Blocks.WAXED_CHISELED_COPPER, Blocks.WAXED_CUT_COPPER_SLAB);
-        this.waxedChiseled(Blocks.WAXED_EXPOSED_CHISELED_COPPER, Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB);
-        this.waxedChiseled(Blocks.WAXED_WEATHERED_CHISELED_COPPER, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB);
-        this.waxedChiseled(Blocks.WAXED_OXIDIZED_CHISELED_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.EXPOSED_COPPER_GRATE, Blocks.EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WEATHERED_COPPER_GRATE, Blocks.WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.OXIDIZED_COPPER_GRATE, Blocks.OXIDIZED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_COPPER_GRATE, Blocks.WAXED_COPPER_BLOCK, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_EXPOSED_COPPER_GRATE, Blocks.WAXED_EXPOSED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_WEATHERED_COPPER_GRATE, Blocks.WAXED_WEATHERED_COPPER, 4);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.WAXED_OXIDIZED_COPPER_GRATE, Blocks.WAXED_OXIDIZED_COPPER, 4);
+        WeatheringCopper.WeatherState.forEach(
+            state -> {
+                this.stonecutterResultFromBase(
+                    RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.pick(state, false), Blocks.COPPER_BLOCK.pick(state, false), 4
+                );
+                this.stonecutterResultFromBase(
+                    RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.pick(state, true), Blocks.COPPER_BLOCK.pick(state, true), 4
+                );
+                this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.pick(state, true), Blocks.CUT_COPPER.pick(state, true), 1);
+            }
+        );
+        var2 = this;
+        WeatheringCopperCollection.zipApply((x$0, x$1) -> var2.grate(x$0, x$1), Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK);
+        var2 = this;
+        WeatheringCopperCollection.zipApply((x$0, x$1) -> var2.copperBulb(x$0, x$1), Blocks.COPPER_BULB, Blocks.COPPER_BLOCK);
+        WeatheringCopper.WeatherState.forEach(state -> this.waxedChiseled(Blocks.CHISELED_COPPER.pick(state, true), Blocks.CUT_COPPER_SLAB.pick(state, true)));
+        WeatheringCopperCollection.zipApply(
+            (grate, block) -> this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, grate, block, 4), Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK
+        );
         this.shapeless(RecipeCategory.MISC, Items.WIND_CHARGE, 4)
             .requires(Items.BREEZE_ROD)
             .unlockedBy("has_breeze_rod", this.has(Items.BREEZE_ROD))
@@ -2965,10 +2623,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_breeze_rod", this.has(Items.BREEZE_ROD))
             .unlockedBy("has_heavy_core", this.has(Blocks.HEAVY_CORE))
             .save(this.output);
-        this.doorBuilder(Blocks.COPPER_DOOR, Ingredient.of(Items.COPPER_INGOT))
+        this.doorBuilder(Blocks.COPPER_DOOR.unaffected(), Ingredient.of(Items.COPPER_INGOT))
             .unlockedBy(getHasName(Items.COPPER_INGOT), this.has(Items.COPPER_INGOT))
             .save(this.output);
-        this.twoByTwoPacker(RecipeCategory.REDSTONE, Blocks.COPPER_TRAPDOOR, Items.COPPER_INGOT);
+        this.twoByTwoPacker(RecipeCategory.REDSTONE, Blocks.COPPER_TRAPDOOR.unaffected(), Items.COPPER_INGOT);
         this.shaped(RecipeCategory.TOOLS, Items.BUNDLE)
             .define('-', Items.STRING)
             .define('#', Items.LEATHER)
@@ -2976,7 +2634,21 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_string", this.has(Items.STRING))
             .save(this.output);
-        this.bundleRecipes();
+        this.shapeless(RecipeCategory.BUILDING_BLOCKS, Items.SULFUR, 4)
+            .requires(Items.POTENT_SULFUR)
+            .group(getSimpleRecipeName(Items.POTENT_SULFUR))
+            .unlockedBy(getHasName(Items.POTENT_SULFUR), this.has(Items.POTENT_SULFUR))
+            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(getSimpleRecipeName(Items.SULFUR))));
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, Items.POTENT_SULFUR)
+            .define('#', Items.SULFUR)
+            .pattern("###")
+            .pattern("###")
+            .pattern("###")
+            .group(getSimpleRecipeName(Items.POTENT_SULFUR))
+            .unlockedBy(getHasName(Items.SULFUR), this.has(Items.POTENT_SULFUR))
+            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(getSimpleRecipeName(Items.POTENT_SULFUR))));
+        var2 = this;
+        ColorCollection.zipApply((x$0, x$1) -> var2.dyedBundleRecipe(x$0, x$1), Items.DYE, Items.DYED_BUNDLE);
     }
 
     public static Stream<VanillaRecipeProvider.TrimTemplate> smithingTrims() {
@@ -3009,41 +2681,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
     }
 
     private void shulkerBoxRecipes() {
-        this.dyedShulkerBoxRecipe(Items.WHITE_DYE, Items.WHITE_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.ORANGE_DYE, Items.ORANGE_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.MAGENTA_DYE, Items.MAGENTA_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.LIGHT_BLUE_DYE, Items.LIGHT_BLUE_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.YELLOW_DYE, Items.YELLOW_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.LIME_DYE, Items.LIME_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.PINK_DYE, Items.PINK_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.GRAY_DYE, Items.GRAY_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.LIGHT_GRAY_DYE, Items.LIGHT_GRAY_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.CYAN_DYE, Items.CYAN_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.PURPLE_DYE, Items.PURPLE_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.BLUE_DYE, Items.BLUE_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.BROWN_DYE, Items.BROWN_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.GREEN_DYE, Items.GREEN_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.RED_DYE, Items.RED_SHULKER_BOX);
-        this.dyedShulkerBoxRecipe(Items.BLACK_DYE, Items.BLACK_SHULKER_BOX);
-    }
-
-    private void bundleRecipes() {
-        this.dyedBundleRecipe(Items.WHITE_DYE, Items.WHITE_BUNDLE);
-        this.dyedBundleRecipe(Items.ORANGE_DYE, Items.ORANGE_BUNDLE);
-        this.dyedBundleRecipe(Items.MAGENTA_DYE, Items.MAGENTA_BUNDLE);
-        this.dyedBundleRecipe(Items.LIGHT_BLUE_DYE, Items.LIGHT_BLUE_BUNDLE);
-        this.dyedBundleRecipe(Items.YELLOW_DYE, Items.YELLOW_BUNDLE);
-        this.dyedBundleRecipe(Items.LIME_DYE, Items.LIME_BUNDLE);
-        this.dyedBundleRecipe(Items.PINK_DYE, Items.PINK_BUNDLE);
-        this.dyedBundleRecipe(Items.GRAY_DYE, Items.GRAY_BUNDLE);
-        this.dyedBundleRecipe(Items.LIGHT_GRAY_DYE, Items.LIGHT_GRAY_BUNDLE);
-        this.dyedBundleRecipe(Items.CYAN_DYE, Items.CYAN_BUNDLE);
-        this.dyedBundleRecipe(Items.PURPLE_DYE, Items.PURPLE_BUNDLE);
-        this.dyedBundleRecipe(Items.BLUE_DYE, Items.BLUE_BUNDLE);
-        this.dyedBundleRecipe(Items.BROWN_DYE, Items.BROWN_BUNDLE);
-        this.dyedBundleRecipe(Items.GREEN_DYE, Items.GREEN_BUNDLE);
-        this.dyedBundleRecipe(Items.RED_DYE, Items.RED_BUNDLE);
-        this.dyedBundleRecipe(Items.BLACK_DYE, Items.BLACK_BUNDLE);
+        DyeColor.VALUES.forEach(color -> this.dyedShulkerBoxRecipe(Items.DYE.pick(color), Items.DYED_SHULKER_BOX.pick(color)));
     }
 
     public static class Runner extends RecipeProvider.Runner {

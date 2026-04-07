@@ -78,7 +78,7 @@ public class AtmosphericFogEnvironment extends FogEnvironment {
             Minecraft.getInstance().options.cloudRange().get() * 16,
             camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_FOG_END_DISTANCE, partialTicks)
         );
-        if (Minecraft.getInstance().gui.getBossOverlay().shouldCreateWorldFog()) {
+        if (Minecraft.getInstance().gui.hud.getBossOverlay().shouldCreateWorldFog()) {
             fog.environmentalStart = Math.min(fog.environmentalStart, 10.0F);
             fog.environmentalEnd = Math.min(fog.environmentalEnd, 96.0F);
             fog.skyEnd = fog.environmentalEnd;

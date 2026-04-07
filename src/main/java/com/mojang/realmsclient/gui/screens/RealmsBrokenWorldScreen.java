@@ -80,7 +80,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             if (canPlay) {
                 playOrDownloadButton = Button.builder(
                         Component.translatable("mco.brokenworld.play"),
-                        button -> this.minecraft
+                        var2x -> this.minecraft
+                            .gui
                             .setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new SwitchSlotTask(this.serverData.id, slot, this::doSwitchOrReset)))
                     )
                     .bounds(this.getFramePositionX(slot), row(8), 80, 20)
@@ -90,11 +91,10 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                 playOrDownloadButton = Button.builder(
                         Component.translatable("mco.brokenworld.download"),
                         button -> this.minecraft
+                            .gui
                             .setScreen(
                                 RealmsPopups.infoPopupScreen(
-                                    this,
-                                    Component.translatable("mco.configure.world.restore.download.question.line1"),
-                                    popupScreen -> this.downloadWorld(slot)
+                                    this, Component.translatable("mco.configure.world.restore.download.question.line1"), var2x -> this.downloadWorld(slot)
                                 )
                             )
                     )
@@ -186,6 +186,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         this.minecraft
                             .execute(
                                 () -> this.minecraft
+                                    .gui
                                     .setScreen(new RealmsLongRunningMcoTaskScreen(this, new OpenServerTask(this.serverData, this, true, this.minecraft)))
                             );
                     } else {
@@ -194,7 +195,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                             this.minecraft.execute(() -> RealmsMainScreen.play(ownRealm, this));
                         } catch (RealmsServiceException e) {
                             LOGGER.error("Couldn't get own world", e);
-                            this.minecraft.execute(() -> this.minecraft.setScreen(this.createErrorScreen(e)));
+                            this.minecraft.execute(() -> this.minecraft.gui.setScreen(this.createErrorScreen(e)));
                         }
                     }
                 }
@@ -214,20 +215,20 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         this.clearWidgets();
                         this.addButtons();
                     } else {
-                        this.minecraft.setScreen(this);
+                        this.minecraft.gui.setScreen(this);
                     }
                 }
             );
-            this.minecraft.setScreen(downloadScreen);
+            this.minecraft.gui.setScreen(downloadScreen);
         } catch (RealmsServiceException e) {
             LOGGER.error("Couldn't download world data", e);
-            this.minecraft.setScreen(new RealmsGenericErrorScreen(e, this));
+            this.minecraft.gui.setScreen(new RealmsGenericErrorScreen(e, this));
         }
     }
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     private boolean isMinigame() {

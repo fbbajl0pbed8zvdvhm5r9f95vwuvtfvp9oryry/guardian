@@ -23,6 +23,7 @@ public class GameEventTagsProvider extends KeyTagProvider<GameEvent> {
         GameEvent.BLOCK_PLACE.key(),
         GameEvent.BLOCK_ACTIVATE.key(),
         GameEvent.BLOCK_DEACTIVATE.key(),
+        GameEvent.BOUNCE.key(),
         GameEvent.CONTAINER_CLOSE.key(),
         GameEvent.CONTAINER_OPEN.key(),
         GameEvent.DRINK.key(),

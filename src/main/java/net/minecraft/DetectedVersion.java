@@ -20,12 +20,12 @@ public class DetectedVersion {
     public static final WorldVersion BUILT_IN = createBuiltIn(UUID.randomUUID().toString().replaceAll("-", ""), "Development Version");
 
     public static WorldVersion createBuiltIn(final String id, final String name) {
-        return createBuiltIn(id, name, true);
+        return createBuiltIn(id, name, false);
     }
 
     public static WorldVersion createBuiltIn(final String id, final String name, final boolean stable) {
         return new WorldVersion.Simple(
-            id, name, new DataVersion(4788, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(84, 0), PackFormat.of(101, 1), new Date(), stable
+            id, name, new DataVersion(4883, "main"), SharedConstants.getProtocolVersion(), PackFormat.of(85, 0), PackFormat.of(101, 2), new Date(), stable
         );
     }
 

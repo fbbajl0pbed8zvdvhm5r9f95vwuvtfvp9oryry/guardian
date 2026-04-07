@@ -19,6 +19,7 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.CardinalLighting;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.timeline.Timeline;
@@ -26,6 +27,7 @@ import net.minecraft.world.timeline.Timelines;
 
 public class DimensionTypes {
     public static void bootstrap(final BootstrapContext<DimensionType> context) {
+        HolderGetter<Block> blocks = context.lookup(Registries.BLOCK);
         HolderGetter<Timeline> timelines = context.lookup(Registries.TIMELINE);
         HolderGetter<WorldClock> clocks = context.lookup(Registries.WORLD_CLOCK);
         EnvironmentAttributeMap overworldAttributes = EnvironmentAttributeMap.builder()
@@ -51,7 +53,7 @@ public class DimensionTypes {
                 -64,
                 384,
                 384,
-                BlockTags.INFINIBURN_OVERWORLD,
+                blocks.getOrThrow(BlockTags.INFINIBURN_OVERWORLD),
                 0.0F,
                 new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
                 DimensionType.Skybox.OVERWORLD,
@@ -72,7 +74,7 @@ public class DimensionTypes {
                 0,
                 256,
                 128,
-                BlockTags.INFINIBURN_NETHER,
+                blocks.getOrThrow(BlockTags.INFINIBURN_NETHER),
                 0.1F,
                 new DimensionType.MonsterSettings(ConstantInt.of(7), 15),
                 DimensionType.Skybox.NONE,
@@ -108,7 +110,7 @@ public class DimensionTypes {
                 0,
                 256,
                 256,
-                BlockTags.INFINIBURN_END,
+                blocks.getOrThrow(BlockTags.INFINIBURN_END),
                 0.25F,
                 new DimensionType.MonsterSettings(ConstantInt.of(15), 0),
                 DimensionType.Skybox.END,
@@ -139,7 +141,7 @@ public class DimensionTypes {
                 -64,
                 384,
                 384,
-                BlockTags.INFINIBURN_OVERWORLD,
+                blocks.getOrThrow(BlockTags.INFINIBURN_OVERWORLD),
                 0.0F,
                 new DimensionType.MonsterSettings(UniformInt.of(0, 7), 0),
                 DimensionType.Skybox.OVERWORLD,

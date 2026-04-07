@@ -20,7 +20,7 @@ public class ErrorScreen extends Screen {
     protected void init() {
         super.init();
         this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(null)).bounds(this.width / 2 - 100, 140, 200, 20).build()
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.gui.setScreen(null)).bounds(this.width / 2 - 100, 140, 200, 20).build()
         );
     }
 

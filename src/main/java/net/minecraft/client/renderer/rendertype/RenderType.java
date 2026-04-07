@@ -19,8 +19,6 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Matrix4fStack;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class RenderType {
@@ -66,7 +64,7 @@ public class RenderType {
         }
 
         GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
-            .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), this.state.textureTransform.getMatrix());
+            .writeTransform(RenderSystem.getModelViewMatrixCopy(), this.state.textureTransform.createMatrix());
         Map<String, RenderSetup.TextureAndSampler> textures = this.state.getTextures();
 
         try (mesh) {

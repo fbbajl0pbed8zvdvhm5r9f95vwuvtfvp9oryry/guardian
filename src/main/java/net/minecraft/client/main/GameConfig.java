@@ -61,6 +61,7 @@ public class GameConfig {
         public final boolean disableChat;
         public final boolean captureTracyImages;
         public final boolean renderDebugLabels;
+        public final boolean vulkanValidation;
         public final boolean offlineDeveloperMode;
 
         public GameData(
@@ -70,6 +71,7 @@ public class GameConfig {
             final boolean disableMultiplayer,
             final boolean disableChat,
             final boolean captureTracyImages,
+            final boolean vulkanValidation,
             final boolean renderDebugLabels,
             final boolean offlineDeveloperMode
         ) {
@@ -79,6 +81,7 @@ public class GameConfig {
             this.disableMultiplayer = disableMultiplayer;
             this.disableChat = disableChat;
             this.captureTracyImages = captureTracyImages;
+            this.vulkanValidation = vulkanValidation;
             this.renderDebugLabels = renderDebugLabels;
             this.offlineDeveloperMode = offlineDeveloperMode;
         }

@@ -88,7 +88,7 @@ public class RealmsUtil {
 
     public static Consumer<RealmsServiceException> openScreenOnFailure(final Function<RealmsServiceException, Screen> errorScreen) {
         Minecraft minecraft = Minecraft.getInstance();
-        return e -> minecraft.execute(() -> minecraft.setScreen(errorScreen.apply(e)));
+        return e -> minecraft.execute(() -> minecraft.gui.setScreen(errorScreen.apply(e)));
     }
 
     public static Consumer<RealmsServiceException> openScreenAndLogOnFailure(

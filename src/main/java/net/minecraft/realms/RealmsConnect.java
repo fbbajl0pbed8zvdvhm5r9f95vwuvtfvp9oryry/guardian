@@ -111,7 +111,7 @@ public class RealmsConnect {
                             Component.translatable("disconnect.genericReason", message),
                             CommonComponents.GUI_BACK
                         );
-                        minecraft.execute(() -> minecraft.setScreen(screen));
+                        minecraft.execute(() -> minecraft.gui.setScreen(screen));
                     }
                 }
             })

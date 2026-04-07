@@ -222,40 +222,7 @@ public class ModelManager implements PreparableReloadListener {
         final EntityModelSet entityModelSet,
         final Executor taskExecutor
     ) {
-        final Multimap<String, Identifier> missingSprites = Multimaps.synchronizedMultimap(HashMultimap.create());
-        final Multimap<String, String> missingReferences = Multimaps.synchronizedMultimap(HashMultimap.create());
-        MaterialBaker materialBaker = new MaterialBaker() {
-            private final Material.Baked blockMissing = new Material.Baked(blockAtlas.missing(), false);
-            private final Map<Material, Material.@Nullable Baked> bakedMaterials = new ConcurrentHashMap<>();
-            private final Function<Material, Material.@Nullable Baked> bakerFunction = this::bake;
-
-            @Override
-            public Material.Baked get(final Material material, final ModelDebugName name) {
-                Material.Baked baked = this.bakedMaterials.computeIfAbsent(material, this.bakerFunction);
-                if (baked == null) {
-                    missingSprites.put(name.debugName(), material.sprite());
-                    return this.blockMissing;
-                } else {
-                    return baked;
-                }
-            }
-
-            private Material.@Nullable Baked bake(final Material material) {
-                Material.Baked itemMaterial = this.bakeForAtlas(material, itemAtlas);
-                return itemMaterial != null ? itemMaterial : this.bakeForAtlas(material, blockAtlas);
-            }
-
-            private Material.@Nullable Baked bakeForAtlas(final Material material, final SpriteLoader.Preparations atlas) {
-                TextureAtlasSprite sprite = atlas.getSprite(material.sprite());
-                return sprite != null ? new Material.Baked(sprite, material.forceTranslucent()) : null;
-            }
-
-            @Override
-            public Material.Baked reportMissingReference(final String reference, final ModelDebugName responsibleModel) {
-                missingReferences.put(responsibleModel.debugName(), reference);
-                return this.blockMissing;
-            }
-        };
+        ModelManager.MaterialBakerImpl materialBaker = new ModelManager.MaterialBakerImpl(blockAtlas, itemAtlas);
         CompletableFuture<ModelBakery.BakingResult> bakedStateResults = bakery.bakeModels(materialBaker, taskExecutor);
         CompletableFuture<Map<BlockState, BlockModel>> bakedModelsFuture = bakedStateResults.thenCompose(
             bakingResult -> blockModels.bake(bakingResult::getBlockStateModel, bakingResult.missingModels().block(), taskExecutor)
@@ -264,22 +231,7 @@ public class ModelManager implements PreparableReloadListener {
             bakedModelsFuture,
             (bakingResult, bakedModels) -> {
                 Map<Fluid, FluidModel> fluidModels = FluidStateModelSet.bake(materialBaker);
-                missingSprites.asMap()
-                    .forEach(
-                        (location, sprites) -> LOGGER.warn(
-                            "Missing textures in model {}:\n{}",
-                            location,
-                            sprites.stream().sorted().map(sprite -> "    " + sprite).collect(Collectors.joining("\n"))
-                        )
-                    );
-                missingReferences.asMap()
-                    .forEach(
-                        (location, references) -> LOGGER.warn(
-                            "Missing texture references in model {}:\n{}",
-                            location,
-                            references.stream().sorted().map(reference -> "    " + reference).collect(Collectors.joining("\n"))
-                        )
-                    );
+                materialBaker.logMissingTextures();
                 Map<BlockState, BlockStateModel> modelByStateCache = createBlockStateToModelDispatch(
                     bakingResult.blockStateModels(), bakingResult.missingModels().block()
                 );
@@ -352,6 +304,73 @@ public class ModelManager implements PreparableReloadListener {
 
     public Supplier<EntityModelSet> entityModels() {
         return () -> this.entityModelSet;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class MaterialBakerImpl implements MaterialBaker {
+        private final SpriteLoader.Preparations blockAtlas;
+        private final SpriteLoader.Preparations itemAtlas;
+        private final Material.Baked blockMissing;
+        private final Multimap<String, Identifier> missingSprites = Multimaps.synchronizedMultimap(HashMultimap.create());
+        private final Multimap<String, String> missingReferences = Multimaps.synchronizedMultimap(HashMultimap.create());
+        private final Map<Material, Material.@Nullable Baked> bakedMaterials = new ConcurrentHashMap<>();
+        private final Function<Material, Material.@Nullable Baked> bakerFunction = this::bake;
+
+        public MaterialBakerImpl(final SpriteLoader.Preparations blockAtlas, final SpriteLoader.Preparations itemAtlas) {
+            this.blockAtlas = blockAtlas;
+            this.itemAtlas = itemAtlas;
+            this.blockMissing = new Material.Baked(blockAtlas.missing(), false);
+        }
+
+        @Override
+        public Material.Baked get(final Material material, final ModelDebugName name) {
+            Material.Baked baked = this.bakedMaterials.computeIfAbsent(material, this.bakerFunction);
+            if (baked == null) {
+                this.missingSprites.put(name.debugName(), material.sprite());
+                return this.blockMissing;
+            } else {
+                return baked;
+            }
+        }
+
+        private Material.@Nullable Baked bake(final Material material) {
+            Material.Baked itemMaterial = this.bakeForAtlas(material, this.itemAtlas);
+            return itemMaterial != null ? itemMaterial : this.bakeForAtlas(material, this.blockAtlas);
+        }
+
+        private Material.@Nullable Baked bakeForAtlas(final Material material, final SpriteLoader.Preparations atlas) {
+            TextureAtlasSprite sprite = atlas.getSprite(material.sprite());
+            return sprite != null ? new Material.Baked(sprite, material.forceTranslucent()) : null;
+        }
+
+        @Override
+        public Material.Baked reportMissingReference(final String reference, final ModelDebugName responsibleModel) {
+            this.missingReferences.put(responsibleModel.debugName(), reference);
+            return this.blockMissing;
+        }
+
+        public void logMissingTextures() {
+            this.missingSprites
+                .asMap()
+                .forEach(
+                    (location, sprites) -> ModelManager.LOGGER
+                        .warn(
+                            "Missing textures in model {}:\n{}",
+                            location,
+                            sprites.stream().sorted().map(sprite -> "    " + sprite).collect(Collectors.joining("\n"))
+                        )
+                );
+            this.missingReferences
+                .asMap()
+                .forEach(
+                    (location, references) -> ModelManager.LOGGER
+                        .warn(
+                            "Missing texture references in model {}:\n{}",
+                            location,
+                            references.stream().sorted().map(reference -> "    " + reference).collect(Collectors.joining("\n"))
+                        )
+                );
+        }
     }
 
     @Environment(EnvType.CLIENT)

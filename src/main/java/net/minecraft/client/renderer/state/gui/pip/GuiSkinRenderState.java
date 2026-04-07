@@ -3,13 +3,13 @@ package net.minecraft.client.renderer.state.gui.pip;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.model.Model;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record GuiSkinRenderState(
-    PlayerModel playerModel,
+    Model.Simple playerModel,
     Identifier texture,
     float rotationX,
     float rotationY,
@@ -23,7 +23,7 @@ public record GuiSkinRenderState(
     @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
     public GuiSkinRenderState(
-        final PlayerModel playerModel,
+        final Model.Simple playerModel,
         final Identifier texture,
         final float rotationX,
         final float rotationY,

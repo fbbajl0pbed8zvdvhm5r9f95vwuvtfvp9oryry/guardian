@@ -2,14 +2,19 @@ package net.minecraft.world.level.levelgen.feature.configurations;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.valueproviders.FloatProvider;
 import net.minecraft.util.valueproviders.FloatProviders;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.IntProviders;
+import net.minecraft.world.level.block.Block;
 
 public class LargeDripstoneConfiguration implements FeatureConfiguration {
     public static final Codec<LargeDripstoneConfiguration> CODEC = RecordCodecBuilder.create(
         i -> i.group(
+                RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("replaceable_blocks").forGetter(c -> c.replaceableBlocks),
                 Codec.intRange(1, 512).fieldOf("floor_to_ceiling_search_range").orElse(30).forGetter(c -> c.floorToCeilingSearchRange),
                 IntProviders.codec(1, 60).fieldOf("column_radius").forGetter(c -> c.columnRadius),
                 FloatProviders.codec(0.0F, 20.0F).fieldOf("height_scale").forGetter(c -> c.heightScale),
@@ -22,6 +27,7 @@ public class LargeDripstoneConfiguration implements FeatureConfiguration {
             )
             .apply(i, LargeDripstoneConfiguration::new)
     );
+    public final HolderSet<Block> replaceableBlocks;
     public final int floorToCeilingSearchRange;
     public final IntProvider columnRadius;
     public final FloatProvider heightScale;
@@ -33,6 +39,7 @@ public class LargeDripstoneConfiguration implements FeatureConfiguration {
     public final float minBluntnessForWind;
 
     public LargeDripstoneConfiguration(
+        final HolderSet<Block> replaceableBlocks,
         final int floorToCeilingSearchRange,
         final IntProvider columnRadius,
         final FloatProvider heightScale,
@@ -43,6 +50,7 @@ public class LargeDripstoneConfiguration implements FeatureConfiguration {
         final int minRadiusForWind,
         final float minBluntnessForWind
     ) {
+        this.replaceableBlocks = replaceableBlocks;
         this.floorToCeilingSearchRange = floorToCeilingSearchRange;
         this.columnRadius = columnRadius;
         this.heightScale = heightScale;

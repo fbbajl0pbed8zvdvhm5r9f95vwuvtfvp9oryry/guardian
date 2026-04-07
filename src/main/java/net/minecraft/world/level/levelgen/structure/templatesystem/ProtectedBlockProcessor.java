@@ -1,23 +1,20 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.levelgen.feature.Feature;
 import org.jspecify.annotations.Nullable;
 
-public class ProtectedBlockProcessor extends StructureProcessor {
-    public final TagKey<Block> cannotReplace;
-    public static final MapCodec<ProtectedBlockProcessor> CODEC = TagKey.hashedCodec(Registries.BLOCK)
-        .xmap(ProtectedBlockProcessor::new, e -> e.cannotReplace)
-        .fieldOf("value");
-
-    public ProtectedBlockProcessor(final TagKey<Block> cannotReplace) {
-        this.cannotReplace = cannotReplace;
-    }
+public record ProtectedBlockProcessor(HolderSet<Block> cannotReplace) implements StructureProcessor {
+    public static final MapCodec<ProtectedBlockProcessor> MAP_CODEC = RecordCodecBuilder.mapCodec(
+        i -> i.group(RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("value").forGetter(ProtectedBlockProcessor::cannotReplace))
+            .apply(i, ProtectedBlockProcessor::new)
+    );
 
     @Override
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
@@ -28,12 +25,12 @@ public class ProtectedBlockProcessor extends StructureProcessor {
         final StructureTemplate.StructureBlockInfo processedBlockInfo,
         final StructurePlaceSettings settings
     ) {
-        return Feature.isReplaceable(this.cannotReplace).test(level.getBlockState(processedBlockInfo.pos())) ? processedBlockInfo : null;
+        return !level.getBlockState(processedBlockInfo.pos()).is(this.cannotReplace) ? processedBlockInfo : null;
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return StructureProcessorType.PROTECTED_BLOCKS;
+    public MapCodec<ProtectedBlockProcessor> codec() {
+        return MAP_CODEC;
     }
 }
 

@@ -132,7 +132,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             20,
             20,
             WARNING_BUTTON_SPRITES,
-            button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this.connectionAccess, this)),
+            var1x -> this.minecraft.gui.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this.connectionAccess, this)),
             Component.translatable("menu.custom_screen_info.button_narration")
         );
         result.setTooltip(Tooltip.create(Component.translatable("menu.custom_screen_info.tooltip")));
@@ -167,7 +167,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         if (closeAction.isPresent()) {
             this.handleDialogClickEvent(closeAction.get(), screenToActivate);
         } else {
-            this.minecraft.setScreen(screenToActivate);
+            this.minecraft.gui.setScreen(screenToActivate);
         }
     }
 
@@ -181,7 +181,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                 break;
             case ClickEvent.Custom custom:
                 this.connectionAccess.sendCustomAction(custom.id(), custom.payload());
-                this.minecraft.setScreen(activeScreen);
+                this.minecraft.gui.setScreen(activeScreen);
                 break;
             default:
                 defaultHandleClickEvent(event, this.minecraft, activeScreen);
@@ -232,7 +232,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                     if (disconnect) {
                         connectionAccess.disconnect(DialogScreen.DISCONNECT);
                     } else {
-                        minecraft.setScreen(returnScreen.get());
+                        minecraft.gui.setScreen(returnScreen.get());
                     }
                 },
                 Component.translatable("menu.custom_screen_info.title"),

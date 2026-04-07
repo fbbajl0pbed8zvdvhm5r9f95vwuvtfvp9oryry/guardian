@@ -47,7 +47,7 @@ public class GlyphStitcher implements AutoCloseable {
         int nextIndex = this.textures.size();
         Identifier name = this.textureName(nextIndex);
         boolean isColored = glyphBitmap.isColored();
-        GlyphRenderTypes renderTypes = isColored ? GlyphRenderTypes.createForColorTexture(name) : GlyphRenderTypes.createForIntensityTexture(name);
+        GlyphRenderTypes renderTypes = isColored ? GlyphRenderTypes.createForColorTexture(name) : GlyphRenderTypes.createForGrayscaleTexture(name);
         FontTexture texturex = new FontTexture(name::toString, renderTypes, isColored);
         this.textures.add(texturex);
         this.textureManager.register(name, texturex);

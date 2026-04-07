@@ -50,7 +50,7 @@ public class ShareToLanScreen extends Screen {
             CycleButton.onOffBuilder(this.commands).create(this.width / 2 + 5, 100, 150, 20, ALLOW_COMMANDS_LABEL, (button, value) -> this.commands = value)
         );
         Button startButton = Button.builder(Component.translatable("lanServer.start"), button -> {
-            this.minecraft.setScreen(null);
+            this.minecraft.gui.setScreen(null);
             Component message;
             if (singleplayerServer.publishServer(this.gameMode, this.commands, this.port)) {
                 message = PublishCommand.getSuccessMessage(this.port);
@@ -58,7 +58,7 @@ public class ShareToLanScreen extends Screen {
                 message = Component.translatable("commands.publish.failed");
             }
 
-            this.minecraft.gui.getChat().addClientSystemMessage(message);
+            this.minecraft.gui.hud.getChat().addClientSystemMessage(message);
             this.minecraft.getNarrator().saySystemQueued(message);
             this.minecraft.updateTitle();
         }).bounds(this.width / 2 - 155, this.height - 28, 150, 20).build();
@@ -86,7 +86,7 @@ public class ShareToLanScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     private @Nullable Component tryParsePort(final String value) {

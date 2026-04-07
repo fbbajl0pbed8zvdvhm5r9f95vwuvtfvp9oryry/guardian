@@ -1,9 +1,9 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.TextureFormat;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -65,7 +65,7 @@ public class CubeMapTexture extends ReloadableTexture {
         int width = image.getWidth();
         int height = image.getHeight() / 6;
         this.close();
-        this.texture = device.createTexture(this.resourceId()::toString, 21, TextureFormat.RGBA8, width, height, 6, 1);
+        this.texture = device.createTexture(this.resourceId()::toString, 21, GpuFormat.RGBA8_UNORM, width, height, 6, 1);
         this.textureView = device.createTextureView(this.texture);
 
         for (int i = 0; i < 6; i++) {

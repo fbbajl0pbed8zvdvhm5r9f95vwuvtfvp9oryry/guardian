@@ -68,11 +68,11 @@ public class InWorldGameRulesScreen extends AbstractGameRulesScreen implements H
     @Override
     public void onClose() {
         if (this.hasPendingChanges()) {
-            this.minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            this.minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
                 if (confirmed) {
                     this.closeAndDiscardChanges();
                 } else {
-                    this.minecraft.setScreen(this);
+                    this.minecraft.gui.setScreen(this);
                 }
             }, Component.translatable("editGamerule.inGame.discardChanges.title"), Component.translatable("editGamerule.inGame.discardChanges.message")));
         } else {
@@ -119,8 +119,8 @@ public class InWorldGameRulesScreen extends AbstractGameRulesScreen implements H
     @Override
     public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
         if (!hasGamemasterPermission) {
-            this.minecraft.setScreen(this.lastScreen);
-            if (this.minecraft.screen instanceof HasGamemasterPermissionReaction screen) {
+            this.minecraft.gui.setScreen(this.lastScreen);
+            if (this.minecraft.gui.screen() instanceof HasGamemasterPermissionReaction screen) {
                 screen.onGamemasterPermissionChanged(hasGamemasterPermission);
             }
         }

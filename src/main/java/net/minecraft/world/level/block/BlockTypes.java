@@ -170,6 +170,7 @@ public class BlockTypes {
         Registry.register(registry, "powder_snow", PowderSnowBlock.CODEC);
         Registry.register(registry, "powered", PoweredBlock.CODEC);
         Registry.register(registry, "powered_rail", PoweredRailBlock.CODEC);
+        Registry.register(registry, "potent_sulfur", PotentSulfurBlock.CODEC);
         Registry.register(registry, "pressure_plate", PressurePlateBlock.CODEC);
         Registry.register(registry, "pumpkin", PumpkinBlock.CODEC);
         Registry.register(registry, "rail", RailBlock.CODEC);
@@ -263,7 +264,7 @@ public class BlockTypes {
         Registry.register(registry, "weathering_copper_grate", WeatheringCopperGrateBlock.CODEC);
         Registry.register(registry, "weathering_copper_slab", WeatheringCopperSlabBlock.CODEC);
         Registry.register(registry, "weathering_copper_stair", WeatheringCopperStairBlock.CODEC);
-        Registry.register(registry, "weathering_copper_trap_door", WeatheringCopperTrapDoorBlock.CODEC);
+        Registry.register(registry, "weathering_copper_trapdoor", WeatheringCopperTrapDoorBlock.CODEC);
         Registry.register(registry, "weathering_lantern", WeatheringLanternBlock.CODEC);
         Registry.register(registry, "weathering_lightning_rod", WeatheringLightningRodBlock.CODEC);
         Registry.register(registry, "web", WebBlock.CODEC);

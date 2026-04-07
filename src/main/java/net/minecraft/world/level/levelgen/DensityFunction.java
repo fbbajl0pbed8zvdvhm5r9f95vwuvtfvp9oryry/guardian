@@ -10,11 +10,18 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.jspecify.annotations.Nullable;
 
 public interface DensityFunction {
-    Codec<DensityFunction> DIRECT_CODEC = DensityFunctions.DIRECT_CODEC;
-    Codec<Holder<DensityFunction>> CODEC = RegistryFileCodec.create(Registries.DENSITY_FUNCTION, DIRECT_CODEC);
-    Codec<DensityFunction> HOLDER_HELPER_CODEC = CODEC.xmap(
-        DensityFunctions.HolderHolder::new, value -> value instanceof DensityFunctions.HolderHolder holder ? holder.function() : Holder.direct(value)
-    );
+    Codec<DensityFunction> CODEC = RegistryFileCodec.create(Registries.DENSITY_FUNCTION, DensityFunctions.DIRECT_CODEC).xmap(holder -> {
+        return switch (holder) {
+            case Holder.Direct<DensityFunction> direct -> (DensityFunction)direct.value();
+            case Holder.Reference<DensityFunction> reference -> new DensityFunctions.HolderHolder(reference);
+            default -> throw new MatchException(null, null);
+        };
+    }, value -> {
+        return switch (value) {
+            case DensityFunctions.HolderHolder(Holder<DensityFunction> function) -> function;
+            default -> Holder.direct(value);
+        };
+    });
 
     double compute(final DensityFunction.FunctionContext context);
 

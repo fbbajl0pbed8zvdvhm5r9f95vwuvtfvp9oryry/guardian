@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.components.debug;
 
 import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.DeviceInfo;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +24,7 @@ public class DebugEntrySystemSpecs implements DebugScreenEntry {
         final @Nullable LevelChunk clientChunk,
         final @Nullable LevelChunk serverChunk
     ) {
-        GpuDevice device = RenderSystem.getDevice();
+        DeviceInfo deviceInfo = RenderSystem.getDevice().getDeviceInfo();
         displayer.addToGroup(
             GROUP,
             List.of(
@@ -35,10 +35,10 @@ public class DebugEntrySystemSpecs implements DebugScreenEntry {
                     "Display: %dx%d (%s)",
                     Minecraft.getInstance().getWindow().getWidth(),
                     Minecraft.getInstance().getWindow().getHeight(),
-                    device.getVendor()
+                    deviceInfo.vendorName()
                 ),
-                device.getRenderer(),
-                String.format(Locale.ROOT, "%s %s", device.getBackendName(), device.getVersion())
+                deviceInfo.name(),
+                String.format(Locale.ROOT, "%s %s", deviceInfo.backendName(), deviceInfo.driverInfo())
             )
         );
     }

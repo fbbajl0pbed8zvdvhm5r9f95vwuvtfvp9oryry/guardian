@@ -197,10 +197,10 @@ public class PresetFlatWorldScreen extends Screen {
         this.selectButton = this.addRenderableWidget(Button.builder(Component.translatable("createWorld.customize.presets.select"), button -> {
             FlatLevelGeneratorSettings generator = fromString(blocks, biomes, structureSets, placedFeatures, this.export.getValue(), this.settings);
             this.parent.setConfig(generator);
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }).bounds(this.width / 2 - 155, this.height - 28, 150, 20).build());
         this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent))
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.gui.setScreen(this.parent))
                 .bounds(this.width / 2 + 5, this.height - 28, 150, 20)
                 .build()
         );
@@ -221,7 +221,7 @@ public class PresetFlatWorldScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.parent);
+        this.minecraft.gui.setScreen(this.parent);
     }
 
     @Override

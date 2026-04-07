@@ -113,7 +113,7 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     }
 
     private boolean inTitleScreen() {
-        return this.minecraft.screen instanceof TitleScreen;
+        return this.minecraft.gui.screen() instanceof TitleScreen;
     }
 
     @Override

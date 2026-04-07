@@ -8,7 +8,7 @@ import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
-import com.mojang.blaze3d.systems.GpuQuery;
+import com.mojang.blaze3d.systems.GpuQueryPool;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -30,7 +30,6 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL32;
-import org.lwjgl.opengl.GL32C;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -40,14 +39,16 @@ class GlCommandEncoder implements CommandEncoderBackend {
     private final int readFbo;
     private final int drawFbo;
     private @Nullable RenderPipeline lastPipeline;
-    private boolean inRenderPass;
     private @Nullable GlProgram lastProgram;
-    private @Nullable GlTimerQuery activeTimerQuery;
 
     protected GlCommandEncoder(final GlDevice device) {
         this.device = device;
         this.readFbo = device.directStateAccess().createFrameBufferObject();
         this.drawFbo = device.directStateAccess().createFrameBufferObject();
+    }
+
+    @Override
+    public void submit() {
     }
 
     @Override
@@ -63,7 +64,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
         final @Nullable GpuTextureView depthTexture,
         final OptionalDouble clearDepth
     ) {
-        this.inRenderPass = true;
         this.device.debugLabels().pushDebugGroup(label);
         int fbo = ((GlTextureView)colorTexture).getFbo(this.device.directStateAccess(), depthTexture == null ? null : depthTexture.texture());
         GlStateManager._glBindFramebuffer(36160, fbo);
@@ -89,11 +89,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
         GlStateManager._viewport(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0));
         this.lastPipeline = null;
         return new GlRenderPass(this, this.device, depthTexture != null);
-    }
-
-    @Override
-    public boolean isInRenderPass() {
-        return this.inRenderPass;
     }
 
     @Override
@@ -330,7 +325,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
         }
     }
 
-    @Override
     public void presentTexture(final GpuTextureView textureView) {
         GlStateManager._disableScissorTest();
         GlStateManager._viewport(0, 0, textureView.getWidth(0), textureView.getHeight(0));
@@ -618,7 +612,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 10b: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
         // 10e: athrow
         // 10f: aload 4
-        // 111: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.textureFormat ()Lcom/mojang/blaze3d/textures/TextureFormat;
+        // 111: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.gpuFormat ()Lcom/mojang/blaze3d/GpuFormat;
         // 114: ifnonnull 129
         // 117: new java/lang/IllegalStateException
         // 11a: dup
@@ -860,7 +854,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 37c: iload 19
         // 37e: istore 16
         // 380: aload 14
-        // 382: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.format ()Lcom/mojang/blaze3d/textures/TextureFormat;
+        // 382: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.format ()Lcom/mojang/blaze3d/GpuFormat;
         // 385: astore 19
         // 387: aload 19
         // 389: astore 17
@@ -901,7 +895,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 3da: astore 19
         // 3dc: ldc_w 35882
         // 3df: aload 17
-        // 3e1: invokestatic com/mojang/blaze3d/opengl/GlConst.toGlInternalId (Lcom/mojang/blaze3d/textures/TextureFormat;)I
+        // 3e1: invokestatic com/mojang/blaze3d/opengl/GlConst.toGlInternalId (Lcom/mojang/blaze3d/GpuFormat;)I
         // 3e4: aload 19
         // 3e6: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
         // 3e9: checkcast com/mojang/blaze3d/opengl/GlBuffer
@@ -1065,11 +1059,12 @@ class GlCommandEncoder implements CommandEncoderBackend {
                 GlStateManager._enableBlend();
                 BlendFunction blendFunction = pipeline.getColorTargetState().blendFunction().get();
                 GlStateManager._blendFuncSeparate(
-                    GlConst.toGl(blendFunction.sourceColor()),
-                    GlConst.toGl(blendFunction.destColor()),
-                    GlConst.toGl(blendFunction.sourceAlpha()),
-                    GlConst.toGl(blendFunction.destAlpha())
+                    GlConst.toGl(blendFunction.color().sourceFactor()),
+                    GlConst.toGl(blendFunction.color().destFactor()),
+                    GlConst.toGl(blendFunction.alpha().sourceFactor()),
+                    GlConst.toGl(blendFunction.alpha().destFactor())
                 );
+                GlStateManager._blendEquationSeparate(GlConst.toGl(blendFunction.color().op()), GlConst.toGl(blendFunction.alpha().op()));
             } else {
                 GlStateManager._disableBlend();
             }
@@ -1079,34 +1074,15 @@ class GlCommandEncoder implements CommandEncoderBackend {
         }
     }
 
-    public void finishRenderPass() {
-        this.inRenderPass = false;
+    @Override
+    public void submitRenderPass() {
         GlStateManager._glBindFramebuffer(36160, 0);
         this.device.debugLabels().popDebugGroup();
     }
 
     @Override
-    public GpuQuery timerQueryBegin() {
-        RenderSystem.assertOnRenderThread();
-        if (this.activeTimerQuery != null) {
-            throw new IllegalStateException("A GL_TIME_ELAPSED query is already active");
-        }
-
-        int queryId = GL32C.glGenQueries();
-        GL32C.glBeginQuery(35007, queryId);
-        this.activeTimerQuery = new GlTimerQuery(queryId);
-        return this.activeTimerQuery;
-    }
-
-    @Override
-    public void timerQueryEnd(final GpuQuery query) {
-        RenderSystem.assertOnRenderThread();
-        if (query != this.activeTimerQuery) {
-            throw new IllegalStateException("Mismatched or duplicate GpuQuery when ending timerQuery");
-        }
-
-        GL32C.glEndQuery(35007);
-        this.activeTimerQuery = null;
+    public void writeTimestamp(final GpuQueryPool pool, final int index) {
+        ((GlQueryPool)pool).writeTimestamp(index);
     }
 }
 

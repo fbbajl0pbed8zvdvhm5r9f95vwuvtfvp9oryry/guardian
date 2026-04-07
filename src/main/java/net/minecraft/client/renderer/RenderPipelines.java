@@ -1,15 +1,14 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.PolygonMode;
-import com.mojang.blaze3d.platform.SourceFactor;
 import com.mojang.blaze3d.shaders.UniformType;
-import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.HashMap;
@@ -39,7 +38,7 @@ public class RenderPipelines {
         .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
-    private static final RenderPipeline.Snippet TERRAIN_SNIPPET = RenderPipeline.builder(GENERIC_BLOCKS_SNIPPET)
+    private static final RenderPipeline.Snippet TERRAIN_SNIPPET = RenderPipeline.builder(GENERIC_BLOCKS_SNIPPET, GLOBALS_SNIPPET)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
         .withUniform("ChunkSection", UniformType.UNIFORM_BUFFER)
         .withVertexShader("core/terrain")
@@ -76,14 +75,20 @@ public class RenderPipelines {
         .withVertexShader("core/item")
         .withFragmentShader("core/item")
         .withSampler("Sampler0")
+        .withSampler("Sampler1")
         .withSampler("Sampler2")
         .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet TEXT_SNIPPET = RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
+        .withSampler("Sampler0")
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .buildSnippet();
+    private static final RenderPipeline.Snippet WORLD_TEXT_SNIPPET = RenderPipeline.builder(TEXT_SNIPPET, FOG_SNIPPET)
+        .withSampler("Sampler2")
+        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR, VertexFormat.Mode.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet END_PORTAL_SNIPPET = RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET, FOG_SNIPPET, GLOBALS_SNIPPET)
         .withVertexShader("core/rendertype_end_portal")
@@ -99,7 +104,7 @@ public class RenderPipelines {
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
         .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.QUADS)
         .withUniform("CloudInfo", UniformType.UNIFORM_BUFFER)
-        .withUniform("CloudFaces", UniformType.TEXEL_BUFFER, TextureFormat.RED8I)
+        .withUniform("CloudFaces", UniformType.TEXEL_BUFFER, GpuFormat.R8_SINT)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet LINES_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET, GLOBALS_SNIPPET)
@@ -115,7 +120,7 @@ public class RenderPipelines {
         .withFragmentShader("core/position_color")
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
-        .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+        .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
         .buildSnippet();
     private static final RenderPipeline.Snippet PARTICLE_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
         .withVertexShader("core/particle")
@@ -142,14 +147,17 @@ public class RenderPipelines {
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
         .buildSnippet();
-    private static final RenderPipeline.Snippet GUI_TEXT_SNIPPET = RenderPipeline.builder(TEXT_SNIPPET).withDepthStencilState(Optional.empty()).buildSnippet();
+    private static final RenderPipeline.Snippet GUI_TEXT_SNIPPET = RenderPipeline.builder(TEXT_SNIPPET)
+        .withShaderDefine("IS_GUI")
+        .withDepthStencilState(Optional.empty())
+        .buildSnippet();
     private static final RenderPipeline.Snippet OUTLINE_SNIPPET = RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
         .withVertexShader("core/rendertype_outline")
         .withFragmentShader("core/rendertype_outline")
         .withSampler("Sampler0")
         .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
         .buildSnippet();
-    public static final RenderPipeline.Snippet POST_PROCESSING_SNIPPET = RenderPipeline.builder()
+    public static final RenderPipeline.Snippet POST_PROCESSING_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
         .buildSnippet();
     public static final RenderPipeline SOLID_BLOCK = register(RenderPipeline.builder(BLOCK_SNIPPET).withLocation("pipeline/solid_block").build());
@@ -267,7 +275,7 @@ public class RenderPipelines {
             .withSampler("Sampler1")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withCull(false)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline ENTITY_TRANSLUCENT_CULL = register(
@@ -291,7 +299,7 @@ public class RenderPipelines {
             .withLocation("pipeline/banner_pattern")
             .withShaderDefine("NO_OVERLAY")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline BREEZE_WIND = register(
@@ -333,7 +341,7 @@ public class RenderPipelines {
             .withSampler("Sampler0")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline ENTITY_SHADOW = register(
@@ -344,7 +352,7 @@ public class RenderPipelines {
             .withSampler("Sampler0")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline ITEM_CUTOUT = register(
@@ -364,7 +372,7 @@ public class RenderPipelines {
         RenderPipeline.builder(BEACON_BEAM_SNIPPET)
             .withLocation("pipeline/beacon_beam_translucent")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline LEASH = register(
@@ -401,96 +409,85 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline CRUMBLING = register(
-        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
+        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET, FOG_SNIPPET)
             .withLocation("pipeline/crumbling")
             .withVertexShader("core/rendertype_crumbling")
             .withFragmentShader("core/rendertype_crumbling")
             .withSampler("Sampler0")
-            .withColorTargetState(new ColorTargetState(new BlendFunction(SourceFactor.DST_COLOR, DestFactor.SRC_COLOR, SourceFactor.ONE, DestFactor.ZERO)))
+            .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.DST_COLOR, BlendFactor.SRC_COLOR, BlendFactor.ONE, BlendFactor.ZERO)))
             .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false, -1.0F, -10.0F))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 1.0F, 10.0F))
             .build()
     );
     public static final RenderPipeline TEXT = register(
-        RenderPipeline.builder(TEXT_SNIPPET, FOG_SNIPPET)
-            .withLocation("pipeline/text")
-            .withVertexShader("core/rendertype_text")
-            .withFragmentShader("core/rendertype_text")
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
-            .build()
+        RenderPipeline.builder(WORLD_TEXT_SNIPPET).withLocation("pipeline/text").withVertexShader("core/text").withFragmentShader("core/text").build()
     );
     public static final RenderPipeline GUI_TEXT = register(
-        RenderPipeline.builder(GUI_TEXT_SNIPPET, FOG_SNIPPET)
-            .withLocation("pipeline/gui_text")
-            .withVertexShader("core/rendertype_text")
-            .withFragmentShader("core/rendertype_text")
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
-            .build()
+        RenderPipeline.builder(GUI_TEXT_SNIPPET).withLocation("pipeline/gui_text").withVertexShader("core/text").withFragmentShader("core/text").build()
     );
     public static final RenderPipeline TEXT_BACKGROUND = register(
-        RenderPipeline.builder(TEXT_SNIPPET, FOG_SNIPPET)
+        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET, FOG_SNIPPET)
             .withLocation("pipeline/text_background")
-            .withVertexShader("core/rendertype_text_background")
-            .withFragmentShader("core/rendertype_text_background")
-            .withSampler("Sampler2")
+            .withVertexShader("core/text_background")
+            .withFragmentShader("core/text_background")
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(DepthStencilState.DEFAULT)
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS)
+            .withSampler("Sampler2")
             .build()
     );
-    public static final RenderPipeline TEXT_INTENSITY = register(
-        RenderPipeline.builder(TEXT_SNIPPET, FOG_SNIPPET)
-            .withLocation("pipeline/text_intensity")
-            .withVertexShader("core/rendertype_text_intensity")
-            .withFragmentShader("core/rendertype_text_intensity")
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -10.0F))
+    public static final RenderPipeline TEXT_GRAYSCALE = register(
+        RenderPipeline.builder(WORLD_TEXT_SNIPPET)
+            .withLocation("pipeline/text_grayscale")
+            .withVertexShader("core/text")
+            .withFragmentShader("core/text")
+            .withShaderDefine("IS_GRAYSCALE")
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 1.0F, 10.0F))
             .build()
     );
-    public static final RenderPipeline GUI_TEXT_INTENSITY = register(
-        RenderPipeline.builder(GUI_TEXT_SNIPPET, FOG_SNIPPET)
-            .withLocation("pipeline/gui_text_intensity")
-            .withVertexShader("core/rendertype_text_intensity")
-            .withFragmentShader("core/rendertype_text_intensity")
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
+    public static final RenderPipeline GUI_TEXT_GRAYSCALE = register(
+        RenderPipeline.builder(GUI_TEXT_SNIPPET)
+            .withLocation("pipeline/gui_text_grayscale")
+            .withVertexShader("core/text")
+            .withFragmentShader("core/text")
+            .withShaderDefine("IS_GRAYSCALE")
             .build()
     );
     public static final RenderPipeline TEXT_POLYGON_OFFSET = register(
-        RenderPipeline.builder(TEXT_SNIPPET, FOG_SNIPPET)
+        RenderPipeline.builder(WORLD_TEXT_SNIPPET)
             .withLocation("pipeline/text_polygon_offset")
-            .withVertexShader("core/rendertype_text")
-            .withFragmentShader("core/rendertype_text")
-            .withSampler("Sampler0")
-            .withSampler("Sampler2")
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -10.0F))
+            .withVertexShader("core/text")
+            .withFragmentShader("core/text")
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 1.0F, 10.0F))
             .build()
     );
     public static final RenderPipeline TEXT_SEE_THROUGH = register(
         RenderPipeline.builder(TEXT_SNIPPET)
             .withLocation("pipeline/text_see_through")
-            .withVertexShader("core/rendertype_text_see_through")
-            .withFragmentShader("core/rendertype_text_see_through")
-            .withSampler("Sampler0")
+            .withVertexShader("core/text")
+            .withFragmentShader("core/text")
+            .withShaderDefine("IS_SEE_THROUGH")
             .withDepthStencilState(Optional.empty())
             .build()
     );
     public static final RenderPipeline TEXT_BACKGROUND_SEE_THROUGH = register(
-        RenderPipeline.builder(TEXT_SNIPPET)
+        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
             .withLocation("pipeline/text_background_see_through")
-            .withVertexShader("core/rendertype_text_background_see_through")
-            .withFragmentShader("core/rendertype_text_background_see_through")
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS)
+            .withVertexShader("core/text_background")
+            .withFragmentShader("core/text_background")
+            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+            .withShaderDefine("IS_SEE_THROUGH")
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(Optional.empty())
             .build()
     );
-    public static final RenderPipeline TEXT_INTENSITY_SEE_THROUGH = register(
+    public static final RenderPipeline TEXT_GRAYSCALE_SEE_THROUGH = register(
         RenderPipeline.builder(TEXT_SNIPPET)
-            .withLocation("pipeline/text_intensity_see_through")
-            .withVertexShader("core/rendertype_text_intensity_see_through")
-            .withFragmentShader("core/rendertype_text_intensity_see_through")
-            .withSampler("Sampler0")
+            .withLocation("pipeline/text_grayscale_see_through")
+            .withVertexShader("core/text")
+            .withFragmentShader("core/text")
+            .withShaderDefine("IS_GRAYSCALE")
+            .withShaderDefine("IS_SEE_THROUGH")
             .withDepthStencilState(Optional.empty())
             .build()
     );
@@ -511,16 +508,6 @@ public class RenderPipelines {
             .withFragmentShader("core/rendertype_lightning")
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-            .build()
-    );
-    public static final RenderPipeline DRAGON_RAYS_DEPTH = register(
-        RenderPipeline.builder(MATRICES_FOG_SNIPPET)
-            .withLocation("pipeline/dragon_rays_depth")
-            .withVertexShader("core/position")
-            .withFragmentShader("core/position")
-            .withColorTargetState(new ColorTargetState(Optional.empty(), 0))
-            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLES)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -538,24 +525,24 @@ public class RenderPipelines {
     public static final RenderPipeline LINES_TRANSLUCENT = register(
         RenderPipeline.builder(LINES_SNIPPET)
             .withLocation("pipeline/lines_translucent")
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline LINES_DEPTH_BIAS = register(
         RenderPipeline.builder(LINES_SNIPPET)
             .withLocation("pipeline/lines_depth_bias")
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -1.0F, -1.0F))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 1.0F, 1.0F))
             .build()
     );
     public static final RenderPipeline SECONDARY_BLOCK_OUTLINE = register(
         RenderPipeline.builder(LINES_SNIPPET)
             .withLocation("pipeline/secondary_block_outline")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline DEBUG_POINTS = register(
-        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
+        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET, GLOBALS_SNIPPET)
             .withLocation("pipeline/debug_points")
             .withVertexShader("core/debug_point")
             .withFragmentShader("core/position_color")
@@ -586,7 +573,7 @@ public class RenderPipelines {
             .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
             .withCull(false)
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, -3.0F, -3.0F))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 3.0F, 3.0F))
             .build()
     );
     public static final RenderPipeline OPAQUE_PARTICLE = register(RenderPipeline.builder(PARTICLE_SNIPPET).withLocation("pipeline/opaque_particle").build());
@@ -602,7 +589,7 @@ public class RenderPipelines {
     public static final RenderPipeline WEATHER_NO_DEPTH_WRITE = register(
         RenderPipeline.builder(WEATHER_SNIPPET)
             .withLocation("pipeline/weather_no_depth_write")
-            .withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
     public static final RenderPipeline SKY = register(
@@ -689,7 +676,7 @@ public class RenderPipelines {
     public static final RenderPipeline VIGNETTE = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/vignette")
-            .withColorTargetState(new ColorTargetState(new BlendFunction(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR, SourceFactor.ZERO, DestFactor.ONE)))
+            .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.ZERO, BlendFactor.ONE_MINUS_SRC_COLOR, BlendFactor.ZERO, BlendFactor.ONE)))
             .build()
     );
     public static final RenderPipeline CROSSHAIR = register(
@@ -701,7 +688,7 @@ public class RenderPipelines {
     public static final RenderPipeline MOJANG_LOGO = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/mojang_logo")
-            .withColorTargetState(new ColorTargetState(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE)))
+            .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE)))
             .build()
     );
     public static final RenderPipeline ENTITY_OUTLINE_BLIT = register(

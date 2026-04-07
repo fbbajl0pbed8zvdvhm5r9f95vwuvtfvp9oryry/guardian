@@ -113,7 +113,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 button -> reportingContext.draftReportHandled(
                     minecraft,
                     socialInteractionsScreen,
-                    () -> minecraft.setScreen(new ReportPlayerScreen(socialInteractionsScreen, reportingContext, this, chatDisabledOrBlocked)),
+                    () -> minecraft.gui.setScreen(new ReportPlayerScreen(socialInteractionsScreen, reportingContext, this, chatDisabledOrBlocked)),
                     false
                 ),
                 Component.translatable("gui.socialInteractions.report")
@@ -264,7 +264,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
     private void onHiddenOrShown(final boolean isHidden, final Component message) {
         this.updateHideAndShowButton(isHidden);
-        this.minecraft.gui.getChat().addClientSystemMessage(message);
+        this.minecraft.gui.hud.getChat().addClientSystemMessage(message);
         this.minecraft.getNarrator().saySystemNow(message);
     }
 

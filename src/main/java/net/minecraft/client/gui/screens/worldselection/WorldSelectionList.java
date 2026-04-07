@@ -173,7 +173,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             if (levels.isEmpty()) {
                 switch (this.entryType) {
                     case SINGLEPLAYER:
-                        CreateWorldScreen.openFresh(this.minecraft, () -> this.minecraft.setScreen(null));
+                        CreateWorldScreen.openFresh(this.minecraft, () -> this.minecraft.gui.setScreen(null));
                         break;
                     case UPLOAD_WORLD:
                         this.clearEntries();
@@ -244,7 +244,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
     }
 
     private void handleLevelLoadFailure(final Component message) {
-        this.minecraft.setScreen(new ErrorScreen(Component.translatable("selectWorld.unable_to_load"), message));
+        this.minecraft.gui.setScreen(new ErrorScreen(Component.translatable("selectWorld.unable_to_load"), message));
     }
 
     @Override
@@ -266,7 +266,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
 
     public void returnToScreen() {
         this.reloadWorldList();
-        this.minecraft.setScreen(this.screen);
+        this.minecraft.gui.setScreen(this.screen);
     }
 
     public Screen getScreen() {
@@ -369,11 +369,11 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
 
         @Override
         public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
-            int labelX = (this.minecraft.screen.width - this.minecraft.font.width(LOADING_LABEL)) / 2;
+            int labelX = (this.minecraft.gui.screen().width - this.minecraft.font.width(LOADING_LABEL)) / 2;
             int labelY = this.getContentY() + (this.getContentHeight() - 9) / 2;
             graphics.text(this.minecraft.font, LOADING_LABEL, labelX, labelY, -1);
             String dots = LoadingDotsText.get(Util.getMillis());
-            int dotsX = (this.minecraft.screen.width - this.minecraft.font.width(dots)) / 2;
+            int dotsX = (this.minecraft.gui.screen().width - this.minecraft.font.width(dots)) / 2;
             int dotsY = labelY + 9;
             graphics.text(this.minecraft.font, dots, dotsX, dotsY, -8355712);
         }
@@ -626,7 +626,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         public void joinWorld() {
             if (this.summary.primaryActionActive()) {
                 if (this.summary instanceof LevelSummary.SymlinkLevelSummary) {
-                    this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.setScreen(this.screen)));
+                    this.minecraft.gui.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.gui.setScreen(this.screen)));
                 } else {
                     this.minecraft.createWorldOpenFlows().openWorld(this.summary.getLevelId(), this.list::returnToScreen);
                 }
@@ -635,11 +635,12 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
 
         public void deleteWorld() {
             this.minecraft
+                .gui
                 .setScreen(
                     new ConfirmScreen(
                         result -> {
                             if (result) {
-                                this.minecraft.setScreen(new ProgressScreen(true));
+                                this.minecraft.gui.setScreen(new ProgressScreen(true));
                                 this.doDeleteWorld();
                             }
 
@@ -679,7 +680,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 return;
             } catch (ContentValidationException ex) {
                 WorldSelectionList.LOGGER.warn("{}", ex.getMessage());
-                this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.setScreen(this.screen)));
+                this.minecraft.gui.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.gui.setScreen(this.screen)));
                 return;
             }
 
@@ -697,7 +698,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 return;
             }
 
-            this.minecraft.setScreen(editScreen);
+            this.minecraft.gui.setScreen(editScreen);
         }
 
         public void recreateWorld() {
@@ -711,9 +712,11 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 creationContext.validate();
                 if (creationContext.options().isOldCustomizedWorld()) {
                     this.minecraft
+                        .gui
                         .setScreen(
                             new ConfirmScreen(
                                 result -> this.minecraft
+                                    .gui
                                     .setScreen(
                                         result
                                             ? CreateWorldScreen.createFromExisting(
@@ -729,17 +732,19 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                         );
                 } else {
                     this.minecraft
+                        .gui
                         .setScreen(CreateWorldScreen.createFromExisting(this.minecraft, this.list::returnToScreen, levelSettings, creationContext, dataPackDir));
                 }
             } catch (ContentValidationException e) {
                 WorldSelectionList.LOGGER.warn("{}", e.getMessage());
-                this.minecraft.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.setScreen(this.screen)));
+                this.minecraft.gui.setScreen(NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> this.minecraft.gui.setScreen(this.screen)));
             } catch (Exception ex) {
                 WorldSelectionList.LOGGER.error("Unable to recreate world", ex);
                 this.minecraft
+                    .gui
                     .setScreen(
                         new AlertScreen(
-                            () -> this.minecraft.setScreen(this.screen),
+                            () -> this.minecraft.gui.setScreen(this.screen),
                             Component.translatable("selectWorld.recreate.error.title"),
                             Component.translatable("selectWorld.recreate.error.text")
                         )

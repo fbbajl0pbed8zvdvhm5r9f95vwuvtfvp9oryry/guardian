@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.platform;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -64,24 +65,16 @@ public class TextureUtil {
             throw new IllegalArgumentException("Exporting textures larger than 2GB is not supported");
         }
 
+        if (texture.getFormat() != GpuFormat.RGBA8_UNORM) {
+            throw new IllegalArgumentException("Exporting textures other than RGBA8_UNORM is not supported");
+        }
+
         GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Texture output buffer", 9, bufferLength);
         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         Runnable onCopyComplete = () -> {
             try (GpuBuffer.MappedView read = commandEncoder.mapBuffer(buffer, true, false)) {
                 ByteBuffer data = read.data();
-
-                IntUnaryOperator decodeTexel = switch (texture.getFormat()) {
-                    case RED8 -> byteOffset -> {
-                        int luminance = Byte.toUnsignedInt(data.get(byteOffset));
-                        return ARGB.color(luminance, luminance, luminance);
-                    };
-                    case RED8I -> byteOffset -> {
-                        int luminance = data.get(byteOffset) + 128;
-                        return ARGB.color(luminance, luminance, luminance);
-                    };
-                    case RGBA8 -> byteOffset -> data.getInt(byteOffset);
-                    case DEPTH32 -> byteOffset -> ARGB.gray(data.getFloat(byteOffset));
-                };
+                IntUnaryOperator decodeTexel = data::getInt;
                 int offsetx = 0;
 
                 for (int ix = 0; ix <= maxMipLevel; ix++) {

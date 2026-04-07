@@ -102,9 +102,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -775,16 +772,8 @@ public abstract class Entity
             if (this.isRemoved()) {
                 profiler.pop();
             } else {
-                if (this.horizontalCollision) {
-                    Vec3 vec3 = this.getDeltaMovement();
-                    this.setDeltaMovement(xCollision ? 0.0 : vec3.x, vec3.y, zCollision ? 0.0 : vec3.z);
-                }
-
-                if (this.canSimulateMovement()) {
-                    Block onBlock = effectState.getBlock();
-                    if (delta.y != movement.y) {
-                        onBlock.updateEntityMovementAfterFallOn(this.level(), this);
-                    }
+                if (this.canSimulateMovement() && (this.verticalCollision || this.horizontalCollision)) {
+                    this.restituteMovementAfterCollisions(effectState, xCollision, zCollision, movement);
                 }
 
                 if (!this.level().isClientSide() || this.isLocalInstanceAuthoritative()) {
@@ -799,6 +788,66 @@ public abstract class Entity
                 profiler.pop();
             }
         }
+    }
+
+    private void restituteMovementAfterCollisions(final BlockState effectState, final boolean xCollision, final boolean zCollision, final Vec3 movement) {
+        double restitution = this.isSuppressingBounce() ? 0.0 : this.getEntityBounciness();
+        Vec3 currentMovement = this.getDeltaMovement();
+        Vec3 movementAfterBounce = currentMovement;
+        if (xCollision) {
+            movementAfterBounce = movementAfterBounce.with(Direction.Axis.X, -currentMovement.x * restitution);
+        }
+
+        if (zCollision) {
+            movementAfterBounce = movementAfterBounce.with(Direction.Axis.Z, -currentMovement.z * restitution);
+        }
+
+        boolean bounced = restitution > 0.0 && (xCollision || zCollision);
+        if (this.verticalCollision) {
+            if (this.verticalCollisionBelow) {
+                restitution = !(-currentMovement.y < this.getEffectiveGravity()) && !this.isSuppressingBounce() && !effectState.is(BlockTags.SUPPRESSES_BOUNCE)
+                    ? Math.max(restitution, this.getBlockBounciness(effectState.getBlock()))
+                    : 0.0;
+            }
+
+            double gravityCompensation;
+            if (restitution > 0.0) {
+                double portionWithMovement = movement.y / currentMovement.y;
+                gravityCompensation = portionWithMovement * this.getEffectiveGravity();
+                bounced = true;
+            } else {
+                gravityCompensation = 0.0;
+            }
+
+            movementAfterBounce = movementAfterBounce.with(Direction.Axis.Y, (gravityCompensation - currentMovement.y) * restitution);
+        }
+
+        if (bounced) {
+            this.gameEvent(GameEvent.BOUNCE);
+        }
+
+        this.setDeltaMovement(movementAfterBounce);
+    }
+
+    private double getBlockBounciness(final Block onBlock) {
+        float blockBounciness = onBlock.getBounceRestitution();
+        if (!(this instanceof LivingEntity)) {
+            blockBounciness *= 0.8F;
+        }
+
+        return blockBounciness;
+    }
+
+    protected double getEntityBounciness() {
+        return 0.0;
+    }
+
+    protected double getEffectiveGravity() {
+        return this.getGravity();
+    }
+
+    protected boolean omnidirectionalAirMover() {
+        return false;
     }
 
     private void applyMovementEmissionAndPlaySound(
@@ -2208,7 +2257,7 @@ public abstract class Entity
             && heldItem.is(Items.SHEARS)
             && target.canShearEquipment(player)
             && !player.isSecondaryUseActive()
-            && this.attemptToShearEquipment(player, hand, heldItem, target)) {
+            && target.attemptToShearEquipment(player, hand, heldItem)) {
             return InteractionResult.SUCCESS;
         } else {
             if (this.isAlive() && this instanceof Leashable leashablex) {
@@ -2277,30 +2326,6 @@ public abstract class Entity
         } else {
             return false;
         }
-    }
-
-    private boolean attemptToShearEquipment(final Player player, final InteractionHand hand, final ItemStack heldItem, final Mob target) {
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-            ItemStack itemStack = target.getItemBySlot(slot);
-            Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-            if (equippable != null
-                && equippable.canBeSheared()
-                && (!EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
-                heldItem.hurtAndBreak(1, player, hand.asEquipmentSlot());
-                Vec3 equipmentSpawnOffset = this.dimensions.attachments().getAverage(EntityAttachment.PASSENGER);
-                target.setItemSlotAndDropWhenKilled(slot, ItemStack.EMPTY);
-                this.gameEvent(GameEvent.SHEAR, player);
-                this.playSound(equippable.shearingSound().value());
-                if (this.level() instanceof ServerLevel serverLevel) {
-                    this.spawnAtLocation(serverLevel, itemStack, equipmentSpawnOffset);
-                    CriteriaTriggers.PLAYER_SHEARED_EQUIPMENT.trigger((ServerPlayer)player, itemStack, target);
-                }
-
-                return true;
-            }
-        }
-
-        return false;
     }
 
     public boolean canCollideWith(final Entity entity) {

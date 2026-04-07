@@ -93,6 +93,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     protected final float friction;
     protected final float speedFactor;
     protected final float jumpFactor;
+    protected final float bounceRestitution;
     protected final boolean dynamicShape;
     protected final FeatureFlagSet requiredFeatures;
     protected final BlockBehaviour.Properties properties;
@@ -109,6 +110,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         this.friction = properties.friction;
         this.speedFactor = properties.speedFactor;
         this.jumpFactor = properties.jumpFactor;
+        this.bounceRestitution = properties.bounceRestitution;
         this.dynamicShape = properties.dynamicShape;
         this.requiredFeatures = properties.requiredFeatures;
         this.properties = properties;
@@ -986,6 +988,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private float friction = 0.6F;
         private float speedFactor = 1.0F;
         private float jumpFactor = 1.0F;
+        private float bounceRestitution;
         private @Nullable ResourceKey<Block> id;
         private DependantName<Block, Optional<ResourceKey<LootTable>>> drops = id -> Optional.of(
             ResourceKey.create(Registries.LOOT_TABLE, id.identifier().withPrefix("blocks/"))
@@ -1050,6 +1053,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             copyTo.soundType = copyFrom.soundType;
             copyTo.friction = copyFrom.friction;
             copyTo.speedFactor = copyFrom.speedFactor;
+            copyTo.bounceRestitution = copyFrom.bounceRestitution;
             copyTo.dynamicShape = copyFrom.dynamicShape;
             copyTo.canOcclude = copyFrom.canOcclude;
             copyTo.isAir = copyFrom.isAir;
@@ -1106,6 +1110,11 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public BlockBehaviour.Properties jumpFactor(final float jumpFactor) {
             this.jumpFactor = jumpFactor;
+            return this;
+        }
+
+        public BlockBehaviour.Properties bounceRestitution(final float bounceRestitution) {
+            this.bounceRestitution = bounceRestitution;
             return this;
         }
 

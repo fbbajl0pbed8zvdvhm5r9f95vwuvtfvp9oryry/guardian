@@ -177,7 +177,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                 this.minecraft.font,
                 RealmsSelectFileToUploadScreen.TITLE,
                 UPLOAD_LOCATION,
-                button -> this.minecraft.setScreen(new RealmsSelectFileToUploadScreen(this.realmCreationTask, this.serverData.id, this.slot, this))
+                var1x -> this.minecraft.gui.setScreen(new RealmsSelectFileToUploadScreen(this.realmCreationTask, this.serverData.id, this.slot, this))
             )
         );
         helper.addChild(
@@ -185,7 +185,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                 this.minecraft.font,
                 WORLD_TEMPLATES_TITLE,
                 SURVIVAL_SPAWN_LOCATION,
-                button -> this.minecraft
+                var1x -> this.minecraft
+                    .gui
                     .setScreen(
                         new RealmsSelectWorldTemplateScreen(
                             WORLD_TEMPLATES_TITLE, this::templateSelectionCallback, RealmsServer.WorldType.NORMAL, this.templates
@@ -199,7 +200,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                 this.minecraft.font,
                 ADVENTURES_TITLE,
                 ADVENTURE_MAP_LOCATION,
-                button -> this.minecraft
+                var1x -> this.minecraft
+                    .gui
                     .setScreen(
                         new RealmsSelectWorldTemplateScreen(
                             ADVENTURES_TITLE, this::templateSelectionCallback, RealmsServer.WorldType.ADVENTUREMAP, this.adventuremaps
@@ -212,7 +214,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                 this.minecraft.font,
                 EXPERIENCES_TITLE,
                 EXPERIENCE_LOCATION,
-                button -> this.minecraft
+                var1x -> this.minecraft
+                    .gui
                     .setScreen(
                         new RealmsSelectWorldTemplateScreen(
                             EXPERIENCES_TITLE, this::templateSelectionCallback, RealmsServer.WorldType.EXPERIENCE, this.experiences
@@ -225,7 +228,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
                 this.minecraft.font,
                 INSPIRATION_TITLE,
                 INSPIRATION_LOCATION,
-                button -> this.minecraft
+                var1x -> this.minecraft
+                    .gui
                     .setScreen(
                         new RealmsSelectWorldTemplateScreen(
                             INSPIRATION_TITLE, this::templateSelectionCallback, RealmsServer.WorldType.INSPIRATION, this.inspirations
@@ -251,11 +255,11 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     private void templateSelectionCallback(final @Nullable WorldTemplate template) {
-        this.minecraft.setScreen(this);
+        this.minecraft.gui.setScreen(this);
         if (template != null) {
             this.runResetTasks(new ResettingTemplateWorldTask(template, this.serverData.id, this.resetTaskTitle, this.resetWorldRunnable));
         }
@@ -274,7 +278,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         }
 
         tasks.add(resetTask);
-        this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, tasks.toArray(new LongRunningTask[0])));
+        this.minecraft.gui.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, tasks.toArray(new LongRunningTask[0])));
     }
 
     @Environment(EnvType.CLIENT)

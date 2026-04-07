@@ -95,17 +95,18 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
                     Component.empty(),
                     button -> {
                         if (serverData.state == RealmsServer.State.OPEN) {
-                            minecraft.setScreen(
-                                RealmsPopups.customPopupScreen(
-                                    configurationScreen,
-                                    Component.translatable("mco.configure.world.close.question.title"),
-                                    Component.translatable("mco.configure.world.close.question.line1"),
-                                    popup -> {
-                                        this.save();
-                                        configurationScreen.closeTheWorld();
-                                    }
-                                )
-                            );
+                            minecraft.gui
+                                .setScreen(
+                                    RealmsPopups.customPopupScreen(
+                                        configurationScreen,
+                                        Component.translatable("mco.configure.world.close.question.title"),
+                                        Component.translatable("mco.configure.world.close.question.line1"),
+                                        popup -> {
+                                            this.save();
+                                            configurationScreen.closeTheWorld();
+                                        }
+                                    )
+                                );
                         } else {
                             this.save();
                             configurationScreen.openTheWorld(false);
@@ -145,6 +146,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
 
     private void openPreferenceSelector() {
         this.minecraft
+            .gui
             .setScreen(
                 new RealmsPreferredRegionSelectionScreen(
                     this.configurationScreen, this::applyRegionPreferenceSelection, this.regionServiceQuality, this.preferredRegionSelection

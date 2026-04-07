@@ -121,7 +121,7 @@ public class DownloadedPackSource implements AutoCloseable {
 
             private void updateToast() {
                 DownloadedPackSource.this.minecraft
-                    .execute(() -> SystemToast.addOrUpdate(DownloadedPackSource.this.minecraft.getToastManager(), this.toastId, this.title, this.message));
+                    .execute(() -> SystemToast.addOrUpdate(DownloadedPackSource.this.minecraft.gui.toastManager(), this.toastId, this.title, this.message));
             }
 
             private void updateProgress(final long bytesSoFar) {
@@ -170,7 +170,7 @@ public class DownloadedPackSource implements AutoCloseable {
                         this.message = null;
                         this.updateToast();
                     } else {
-                        SystemToast.forceHide(DownloadedPackSource.this.minecraft.getToastManager(), this.toastId);
+                        SystemToast.forceHide(DownloadedPackSource.this.minecraft.gui.toastManager(), this.toastId);
                     }
                 }
             }

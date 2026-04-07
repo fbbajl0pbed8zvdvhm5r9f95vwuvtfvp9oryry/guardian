@@ -17,8 +17,8 @@ public class ProfilerSamplerAdapter {
         Set<MetricSampler> newSamplers = profiler.get()
             .getChartedPaths()
             .stream()
-            .filter(pathAndCategory -> !this.previouslyFoundSamplerNames.contains(pathAndCategory.getLeft()))
-            .map(pathAndCategory -> samplerForProfilingPath(profiler, pathAndCategory.getLeft(), pathAndCategory.getRight()))
+            .filter(pathAndCategory -> !this.previouslyFoundSamplerNames.contains(pathAndCategory.getFirst()))
+            .map(pathAndCategory -> samplerForProfilingPath(profiler, pathAndCategory.getFirst(), pathAndCategory.getSecond()))
             .collect(Collectors.toSet());
 
         for (MetricSampler sampler : newSamplers) {

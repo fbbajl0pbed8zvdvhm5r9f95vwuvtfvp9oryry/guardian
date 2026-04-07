@@ -14,6 +14,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
+import net.minecraft.client.CommandHistory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
@@ -65,6 +66,7 @@ public class ChatComponent {
         RESTRICTED_CHAT_MESSAGE, Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat_screen.restricted")))
     );
     private final Minecraft minecraft;
+    private final CommandHistory commandHistory;
     private final ArrayListDeque<String> recentChat = new ArrayListDeque<>(100);
     private final List<GuiMessage> allMessages = Lists.newArrayList();
     private final List<GuiMessage.Line> trimmedMessages = Lists.newArrayList();
@@ -77,7 +79,8 @@ public class ChatComponent {
 
     public ChatComponent(final Minecraft minecraft) {
         this.minecraft = minecraft;
-        this.recentChat.addAll(minecraft.commandHistory().history());
+        this.commandHistory = new CommandHistory(minecraft.gameDirectory.toPath());
+        this.recentChat.addAll(this.commandHistory.history());
     }
 
     public void tick() {
@@ -154,7 +157,7 @@ public class ChatComponent {
             double chatLineSpacing = this.minecraft.options.chatLineSpacing().get();
             final int entryHeight = (int)(messageHeight * (chatLineSpacing + 1.0));
             final int entryBottomToMessageY = (int)Math.round(8.0 * (chatLineSpacing + 1.0) - 4.0 * chatLineSpacing);
-            long queueSize = this.minecraft.getChatListener().queueSize();
+            long queueSize = this.minecraft.gui.chatListener().queueSize();
             ChatComponent.AlphaCalculator alphaCalculator = isForeground
                 ? ChatComponent.AlphaCalculator.FULLY_VISIBLE
                 : ChatComponent.AlphaCalculator.timeBased(ticks);
@@ -242,13 +245,13 @@ public class ChatComponent {
     }
 
     public void clearMessages(final boolean history) {
-        this.minecraft.getChatListener().flushQueue();
+        this.minecraft.gui.chatListener().flushQueue();
         this.messageDeletionQueue.clear();
         this.trimmedMessages.clear();
         this.allMessages.clear();
         if (history) {
             this.recentChat.clear();
-            this.recentChat.addAll(this.minecraft.commandHistory().history());
+            this.recentChat.addAll(this.commandHistory.history());
         }
     }
 
@@ -267,7 +270,7 @@ public class ChatComponent {
     private void addMessage(
         final Component contents, final @Nullable MessageSignature signature, final GuiMessageSource source, final @Nullable GuiMessageTag tag
     ) {
-        GuiMessage message = new GuiMessage(this.minecraft.gui.getGuiTicks(), contents, signature, source, tag);
+        GuiMessage message = new GuiMessage(this.minecraft.gui.hud.getGuiTicks(), contents, signature, source, tag);
         if (this.visibleMessageFilter.test(message)) {
             this.logChatMessage(message);
             this.addMessageToDisplayQueue(message);
@@ -315,7 +318,7 @@ public class ChatComponent {
     }
 
     private void processMessageDeletionQueue() {
-        int time = this.minecraft.gui.getGuiTicks();
+        int time = this.minecraft.gui.hud.getGuiTicks();
         this.messageDeletionQueue.removeIf(entry -> time >= entry.deletableAfter() ? this.deleteMessageOrDelay(entry.signature()) == null : false);
     }
 
@@ -327,7 +330,7 @@ public class ChatComponent {
     }
 
     private ChatComponent.@Nullable DelayedMessageDeletion deleteMessageOrDelay(final MessageSignature signature) {
-        int time = this.minecraft.gui.getGuiTicks();
+        int time = this.minecraft.gui.hud.getGuiTicks();
         ListIterator<GuiMessage> iterator = this.allMessages.listIterator();
 
         while (iterator.hasNext()) {
@@ -380,7 +383,7 @@ public class ChatComponent {
         }
 
         if (message.startsWith("/")) {
-            this.minecraft.commandHistory().addCommand(message);
+            this.commandHistory.addCommand(message);
         }
     }
 
@@ -403,7 +406,7 @@ public class ChatComponent {
     }
 
     public boolean isChatFocused() {
-        return this.minecraft.screen instanceof ChatScreen;
+        return this.minecraft.gui.screen() instanceof ChatScreen;
     }
 
     private int getWidth() {
@@ -460,11 +463,11 @@ public class ChatComponent {
     }
 
     public void openScreen(final ChatComponent.ChatMethod chatMethod, final ChatScreen.ChatConstructor<?> chat) {
-        this.minecraft.setScreen(this.createScreen(chatMethod, (ChatScreen.ChatConstructor<Screen>)chat));
+        this.minecraft.gui.setScreen(this.createScreen(chatMethod, (ChatScreen.ChatConstructor<Screen>)chat));
     }
 
     public void preserveCurrentChatScreen() {
-        if (this.minecraft.screen instanceof ChatScreen chatScreen) {
+        if (this.minecraft.gui.screen() instanceof ChatScreen chatScreen) {
             this.preservedScreen = chatScreen;
         }
     }

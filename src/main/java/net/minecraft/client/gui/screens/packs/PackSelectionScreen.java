@@ -237,6 +237,7 @@ public class PackSelectionScreen extends Screen {
     public void onFilesDrop(final List<Path> files) {
         String names = extractPackNames(files).collect(Collectors.joining(", "));
         this.minecraft
+            .gui
             .setScreen(
                 new ConfirmScreen(
                     result -> {
@@ -273,7 +274,7 @@ public class PackSelectionScreen extends Screen {
                             }
 
                             if (!issues.isEmpty()) {
-                                this.minecraft.setScreen(NoticeWithLinkScreen.createPackSymlinkWarningScreen(() -> this.minecraft.setScreen(this)));
+                                this.minecraft.gui.setScreen(NoticeWithLinkScreen.createPackSymlinkWarningScreen(() -> this.minecraft.gui.setScreen(this)));
                                 return;
                             }
 
@@ -285,9 +286,10 @@ public class PackSelectionScreen extends Screen {
                             if (!leftoverPacks.isEmpty()) {
                                 String leftoverNames = extractPackNames(leftoverPacks).collect(Collectors.joining(", "));
                                 this.minecraft
+                                    .gui
                                     .setScreen(
                                         new AlertScreen(
-                                            () -> this.minecraft.setScreen(this),
+                                            () -> this.minecraft.gui.setScreen(this),
                                             Component.translatable("pack.dropRejected.title"),
                                             Component.translatable("pack.dropRejected.message", leftoverNames)
                                         )
@@ -296,7 +298,7 @@ public class PackSelectionScreen extends Screen {
                             }
                         }
 
-                        this.minecraft.setScreen(this);
+                        this.minecraft.gui.setScreen(this);
                     },
                     Component.translatable("pack.dropConfirm"),
                     Component.literal(names)

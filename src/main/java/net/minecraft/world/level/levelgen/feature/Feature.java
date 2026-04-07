@@ -22,10 +22,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConf
 import net.minecraft.world.level.levelgen.feature.configurations.BlockPileConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ColumnFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.CompositeFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.CountConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DeltaFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.DripstoneClusterConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.EndSpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.FallenTreeConfiguration;
@@ -38,7 +38,6 @@ import net.minecraft.world.level.levelgen.feature.configurations.MultifaceGrowth
 import net.minecraft.world.level.levelgen.feature.configurations.NetherForestVegetationConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.PointedDripstoneConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomBooleanFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomFeatureConfiguration;
@@ -47,9 +46,11 @@ import net.minecraft.world.level.levelgen.feature.configurations.ReplaceSphereCo
 import net.minecraft.world.level.levelgen.feature.configurations.RootSystemConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SculkPatchConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.SimpleRandomFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SpeleothemClusterConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SpeleothemConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TemplateFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TwistingVinesConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
@@ -135,22 +136,22 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<RandomFeatureConfiguration> RANDOM_SELECTOR = register(
         "random_selector", new RandomSelectorFeature(RandomFeatureConfiguration.CODEC)
     );
-    public static final Feature<SimpleRandomFeatureConfiguration> SIMPLE_RANDOM_SELECTOR = register(
-        "simple_random_selector", new SimpleRandomSelectorFeature(SimpleRandomFeatureConfiguration.CODEC)
+    public static final Feature<CompositeFeatureConfiguration> SIMPLE_RANDOM_SELECTOR = register(
+        "simple_random_selector", new SimpleRandomSelectorFeature(CompositeFeatureConfiguration.CODEC)
     );
     public static final Feature<RandomBooleanFeatureConfiguration> RANDOM_BOOLEAN_SELECTOR = register(
         "random_boolean_selector", new RandomBooleanSelectorFeature(RandomBooleanFeatureConfiguration.CODEC)
     );
+    public static final Feature<CompositeFeatureConfiguration> SEQUENCE = register("sequence", new SequenceFeature(CompositeFeatureConfiguration.CODEC));
+    public static final Feature<TemplateFeatureConfiguration> TEMPLATE = register("template", new TemplateFeature(TemplateFeatureConfiguration.CODEC));
     public static final Feature<GeodeConfiguration> GEODE = register("geode", new GeodeFeature(GeodeConfiguration.CODEC));
-    public static final Feature<DripstoneClusterConfiguration> DRIPSTONE_CLUSTER = register(
-        "dripstone_cluster", new DripstoneClusterFeature(DripstoneClusterConfiguration.CODEC)
+    public static final Feature<SpeleothemClusterConfiguration> SPELEOTHEM_CLUSTER = register(
+        "speleothem_cluster", new SpeleothemClusterFeature(SpeleothemClusterConfiguration.CODEC)
     );
     public static final Feature<LargeDripstoneConfiguration> LARGE_DRIPSTONE = register(
         "large_dripstone", new LargeDripstoneFeature(LargeDripstoneConfiguration.CODEC)
     );
-    public static final Feature<PointedDripstoneConfiguration> POINTED_DRIPSTONE = register(
-        "pointed_dripstone", new PointedDripstoneFeature(PointedDripstoneConfiguration.CODEC)
-    );
+    public static final Feature<SpeleothemConfiguration> SPELEOTHEM = register("speleothem", new SpeleothemFeature(SpeleothemConfiguration.CODEC));
     public static final Feature<SculkPatchConfiguration> SCULK_PATCH = register("sculk_patch", new SculkPatchFeature(SculkPatchConfiguration.CODEC));
     private final MapCodec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec;
 

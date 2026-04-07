@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components.toasts;
 
 import com.google.common.collect.ImmutableList;
 import java.util.List;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -21,40 +22,27 @@ public class SystemToast implements Toast {
     private static final int MAX_LINE_SIZE = 200;
     private static final int LINE_SPACING = 12;
     private static final int MARGIN = 10;
+    private static final int TEXT_X_START = 18;
     private final SystemToast.SystemToastId id;
-    private Component title;
+    private List<FormattedCharSequence> titleLines;
     private List<FormattedCharSequence> messageLines;
     private long lastChanged;
     private boolean changed;
-    private final int width;
+    private int width;
     private boolean forceHide;
     private Toast.Visibility wantedVisibility = Toast.Visibility.HIDE;
 
     public SystemToast(final SystemToast.SystemToastId id, final Component title, final @Nullable Component message) {
-        this(
-            id,
-            title,
-            nullToEmpty(message),
-            Math.max(160, 30 + Math.max(Minecraft.getInstance().font.width(title), message == null ? 0 : Minecraft.getInstance().font.width(message)))
-        );
-    }
-
-    public static SystemToast multiline(final Minecraft minecraft, final SystemToast.SystemToastId id, final Component title, final Component message) {
-        Font font = minecraft.font;
-        List<FormattedCharSequence> lines = font.split(message, 200);
-        int width = Math.max(200, lines.stream().mapToInt(font::width).max().orElse(200));
-        return new SystemToast(id, title, lines, width + 30);
-    }
-
-    private SystemToast(final SystemToast.SystemToastId id, final Component title, final List<FormattedCharSequence> messageLines, final int width) {
         this.id = id;
-        this.title = title;
-        this.messageLines = messageLines;
-        this.width = width;
+        this.update(title, message);
     }
 
-    private static ImmutableList<FormattedCharSequence> nullToEmpty(final @Nullable Component message) {
-        return message == null ? ImmutableList.of() : ImmutableList.of(message.getVisualOrderText());
+    private static List<FormattedCharSequence> nullToEmpty(final @Nullable Component text) {
+        return text == null ? ImmutableList.of() : splitToLength(text);
+    }
+
+    private static List<FormattedCharSequence> splitToLength(final Component text) {
+        return Minecraft.getInstance().font.split(text, 200);
     }
 
     @Override
@@ -64,7 +52,9 @@ public class SystemToast implements Toast {
 
     @Override
     public int height() {
-        return 20 + Math.max(this.messageLines.size(), 1) * 12;
+        int titleHeight = (this.titleLines.size() - 1) * 12;
+        int messageHeight = Math.max(this.messageLines.size(), 1) * 12;
+        return 20 + titleHeight + messageHeight;
     }
 
     public void forceHide() {
@@ -92,20 +82,37 @@ public class SystemToast implements Toast {
     public void extractRenderState(final GuiGraphicsExtractor graphics, final Font font, final long fullyVisibleForMs) {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         if (this.messageLines.isEmpty()) {
-            graphics.text(font, this.title, 18, 12, -256, false);
+            this.extractTextLines(graphics, font, this.titleLines, 12, -256);
         } else {
-            graphics.text(font, this.title, 18, 7, -256, false);
+            this.extractTextLines(graphics, font, this.titleLines, 7, -256);
+            this.extractTextLines(graphics, font, this.messageLines, 7 + this.titleLines.size() * 12, -1);
+        }
+    }
 
-            for (int i = 0; i < this.messageLines.size(); i++) {
-                graphics.text(font, this.messageLines.get(i), 18, 18 + i * 12, -1, false);
-            }
+    private void extractTextLines(
+        final GuiGraphicsExtractor graphics, final Font font, final List<FormattedCharSequence> textLines, final int yStart, final int textColor
+    ) {
+        for (int i = 0; i < textLines.size(); i++) {
+            graphics.text(font, textLines.get(i), 18, yStart + i * 12, textColor, false);
         }
     }
 
     public void reset(final Component title, final @Nullable Component message) {
-        this.title = title;
-        this.messageLines = nullToEmpty(message);
+        this.update(title, message);
         this.changed = true;
+    }
+
+    private void update(final Component title, final @Nullable Component message) {
+        this.titleLines = splitToLength(title);
+        this.messageLines = nullToEmpty(message);
+        this.recalculateWidth();
+    }
+
+    public void recalculateWidth() {
+        int width = Math.max(
+            160, Stream.concat(this.titleLines.stream(), this.messageLines.stream()).mapToInt(Minecraft.getInstance().font::width).max().orElse(200)
+        );
+        this.width = width + 30;
     }
 
     public SystemToast.SystemToastId getToken() {
@@ -136,7 +143,7 @@ public class SystemToast implements Toast {
 
     public static void onWorldAccessFailure(final Minecraft minecraft, final String levelId) {
         add(
-            minecraft.getToastManager(),
+            minecraft.gui.toastManager(),
             SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
             Component.translatable("selectWorld.access_failure"),
             Component.literal(levelId)
@@ -145,7 +152,7 @@ public class SystemToast implements Toast {
 
     public static void onWorldDeleteFailure(final Minecraft minecraft, final String levelId) {
         add(
-            minecraft.getToastManager(),
+            minecraft.gui.toastManager(),
             SystemToast.SystemToastId.WORLD_ACCESS_FAILURE,
             Component.translatable("selectWorld.delete_failure"),
             Component.literal(levelId)
@@ -153,12 +160,12 @@ public class SystemToast implements Toast {
     }
 
     public static void onPackCopyFailure(final Minecraft minecraft, final String extraInfo) {
-        add(minecraft.getToastManager(), SystemToast.SystemToastId.PACK_COPY_FAILURE, Component.translatable("pack.copyFailure"), Component.literal(extraInfo));
+        add(minecraft.gui.toastManager(), SystemToast.SystemToastId.PACK_COPY_FAILURE, Component.translatable("pack.copyFailure"), Component.literal(extraInfo));
     }
 
     public static void onFileDropFailure(final Minecraft minecraft, final int count) {
         add(
-            minecraft.getToastManager(),
+            minecraft.gui.toastManager(),
             SystemToast.SystemToastId.FILE_DROP_FAILURE,
             Component.translatable("gui.fileDropFailure.title"),
             Component.translatable("gui.fileDropFailure.detail", count)
@@ -167,7 +174,7 @@ public class SystemToast implements Toast {
 
     public static void onLowDiskSpace(final Minecraft minecraft) {
         addOrUpdate(
-            minecraft.getToastManager(),
+            minecraft.gui.toastManager(),
             SystemToast.SystemToastId.LOW_DISK_SPACE,
             Component.translatable("chunk.toast.lowDiskSpace"),
             Component.translatable("chunk.toast.lowDiskSpace.description")
@@ -176,7 +183,7 @@ public class SystemToast implements Toast {
 
     public static void onChunkLoadFailure(final Minecraft minecraft, final ChunkPos pos) {
         addOrUpdate(
-            minecraft.getToastManager(),
+            minecraft.gui.toastManager(),
             SystemToast.SystemToastId.CHUNK_LOAD_FAILURE,
             Component.translatable("chunk.toast.loadFailure", Component.translationArg(pos)).withStyle(ChatFormatting.RED),
             Component.translatable("chunk.toast.checkLog")
@@ -185,7 +192,7 @@ public class SystemToast implements Toast {
 
     public static void onChunkSaveFailure(final Minecraft minecraft, final ChunkPos pos) {
         addOrUpdate(
-            minecraft.getToastManager(),
+            minecraft.gui.toastManager(),
             SystemToast.SystemToastId.CHUNK_SAVE_FAILURE,
             Component.translatable("chunk.toast.saveFailure", Component.translationArg(pos)).withStyle(ChatFormatting.RED),
             Component.translatable("chunk.toast.checkLog")

@@ -80,7 +80,7 @@ public enum ChatRestriction {
         );
         public static final ChatRestriction.Action GO_TO_CHAT_SETTINGS = new ChatRestriction.Action(
             Component.translatable("chat_restriction.chat_disabled_by_options.action"),
-            (minecraft, screen) -> minecraft.setScreen(new ChatOptionsScreen(screen, minecraft.options))
+            (minecraft, screen) -> minecraft.gui.setScreen(new ChatOptionsScreen(screen, minecraft.options))
         );
     }
 }

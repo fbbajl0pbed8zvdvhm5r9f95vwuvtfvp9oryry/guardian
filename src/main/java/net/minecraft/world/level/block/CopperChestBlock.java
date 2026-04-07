@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.HoneycombItem;
@@ -32,22 +33,22 @@ public class CopperChestBlock extends ChestBlock {
             .apply(i, CopperChestBlock::new)
     );
     private static final Map<Block, Supplier<Block>> COPPER_TO_COPPER_CHEST_MAPPING = Map.of(
-        Blocks.COPPER_BLOCK,
-        () -> Blocks.COPPER_CHEST,
-        Blocks.EXPOSED_COPPER,
-        () -> Blocks.EXPOSED_COPPER_CHEST,
-        Blocks.WEATHERED_COPPER,
-        () -> Blocks.WEATHERED_COPPER_CHEST,
-        Blocks.OXIDIZED_COPPER,
-        () -> Blocks.OXIDIZED_COPPER_CHEST,
-        Blocks.WAXED_COPPER_BLOCK,
-        () -> Blocks.COPPER_CHEST,
-        Blocks.WAXED_EXPOSED_COPPER,
-        () -> Blocks.EXPOSED_COPPER_CHEST,
-        Blocks.WAXED_WEATHERED_COPPER,
-        () -> Blocks.WEATHERED_COPPER_CHEST,
-        Blocks.WAXED_OXIDIZED_COPPER,
-        () -> Blocks.OXIDIZED_COPPER_CHEST
+        Blocks.COPPER_BLOCK.unaffected(),
+        () -> Blocks.COPPER_CHEST.unaffected(),
+        Blocks.COPPER_BLOCK.exposed(),
+        () -> Blocks.COPPER_CHEST.exposed(),
+        Blocks.COPPER_BLOCK.weathered(),
+        () -> Blocks.COPPER_CHEST.weathered(),
+        Blocks.COPPER_BLOCK.oxidized(),
+        () -> Blocks.COPPER_CHEST.oxidized(),
+        Blocks.COPPER_BLOCK.waxed(),
+        () -> Blocks.COPPER_CHEST.unaffected(),
+        Blocks.COPPER_BLOCK.waxedExposed(),
+        () -> Blocks.COPPER_CHEST.exposed(),
+        Blocks.COPPER_BLOCK.waxedWeathered(),
+        () -> Blocks.COPPER_CHEST.weathered(),
+        Blocks.COPPER_BLOCK.waxedOxidized(),
+        () -> Blocks.COPPER_CHEST.oxidized()
     );
     private final WeatheringCopper.WeatherState weatherState;
 
@@ -61,6 +62,14 @@ public class CopperChestBlock extends ChestBlock {
     ) {
         super(() -> BlockEntityType.CHEST, openSound, closeSound, properties);
         this.weatherState = weatherState;
+    }
+
+    public static SoundEvent getHingeSound(final WeatheringCopper.WeatherState state, final boolean open) {
+        return switch (state) {
+            case WEATHERED -> open ? SoundEvents.COPPER_CHEST_WEATHERED_OPEN : SoundEvents.COPPER_CHEST_WEATHERED_CLOSE;
+            case OXIDIZED -> open ? SoundEvents.COPPER_CHEST_OXIDIZED_OPEN : SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE;
+            default -> open ? SoundEvents.COPPER_CHEST_OPEN : SoundEvents.COPPER_CHEST_CLOSE;
+        };
     }
 
     @Override
@@ -128,7 +137,7 @@ public class CopperChestBlock extends ChestBlock {
     }
 
     public static BlockState getFromCopperBlock(final Block copperBlock, final Direction facing, final Level level, final BlockPos pos) {
-        CopperChestBlock block = (CopperChestBlock)COPPER_TO_COPPER_CHEST_MAPPING.getOrDefault(copperBlock, Blocks.COPPER_CHEST::asBlock).get();
+        CopperChestBlock block = (CopperChestBlock)COPPER_TO_COPPER_CHEST_MAPPING.getOrDefault(copperBlock, Blocks.COPPER_CHEST.unaffected()::asBlock).get();
         ChestType chestType = block.getChestType(level, pos, facing);
         BlockState state = block.defaultBlockState().setValue(FACING, facing).setValue(TYPE, chestType);
         return getLeastOxidizedChestOfConnectedBlocks(state, level, pos);

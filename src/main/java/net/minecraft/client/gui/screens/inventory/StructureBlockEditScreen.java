@@ -80,7 +80,7 @@ public class StructureBlockEditScreen extends Screen {
 
     private void onDone() {
         if (this.sendToServer(StructureBlockEntity.UpdateType.UPDATE_DATA)) {
-            this.minecraft.setScreen(null);
+            this.minecraft.gui.setScreen(null);
         }
     }
 
@@ -92,7 +92,7 @@ public class StructureBlockEditScreen extends Screen {
         this.structure.setStrict(this.initialStrict);
         this.structure.setShowAir(this.initialShowAir);
         this.structure.setShowBoundingBox(this.initialShowBoundingBox);
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     @Override
@@ -109,13 +109,13 @@ public class StructureBlockEditScreen extends Screen {
         this.saveButton = this.addRenderableWidget(Button.builder(Component.translatable("structure_block.button.save"), button -> {
             if (this.structure.getMode() == StructureMode.SAVE) {
                 this.sendToServer(StructureBlockEntity.UpdateType.SAVE_AREA);
-                this.minecraft.setScreen(null);
+                this.minecraft.gui.setScreen(null);
             }
         }).bounds(this.width / 2 + 4 + 100, 185, 50, 20).build());
         this.loadButton = this.addRenderableWidget(Button.builder(Component.translatable("structure_block.button.load"), button -> {
             if (this.structure.getMode() == StructureMode.LOAD) {
                 this.sendToServer(StructureBlockEntity.UpdateType.LOAD_AREA);
-                this.minecraft.setScreen(null);
+                this.minecraft.gui.setScreen(null);
             }
         }).bounds(this.width / 2 + 4 + 100, 185, 50, 20).build());
         this.addRenderableWidget(
@@ -130,7 +130,7 @@ public class StructureBlockEditScreen extends Screen {
         this.detectButton = this.addRenderableWidget(Button.builder(Component.translatable("structure_block.button.detect_size"), button -> {
             if (this.structure.getMode() == StructureMode.SAVE) {
                 this.sendToServer(StructureBlockEntity.UpdateType.SCAN_AREA);
-                this.minecraft.setScreen(null);
+                this.minecraft.gui.setScreen(null);
             }
         }).bounds(this.width / 2 + 4 + 100, 120, 50, 20).build());
         this.includeEntitiesButton = this.addRenderableWidget(

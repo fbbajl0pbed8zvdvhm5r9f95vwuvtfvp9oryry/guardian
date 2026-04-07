@@ -138,16 +138,18 @@ public class RealmsBackupScreen extends RealmsScreen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     private void downloadClicked() {
         this.minecraft
+            .gui
             .setScreen(
                 RealmsPopups.infoPopupScreen(
                     this,
                     Component.translatable("mco.configure.world.restore.download.question.line1"),
-                    popup -> this.minecraft
+                    var1 -> this.minecraft
+                        .gui
                         .setScreen(
                             new RealmsLongRunningMcoTaskScreen(
                                 this.lastScreen.getNewScreen(),
@@ -204,7 +206,7 @@ public class RealmsBackupScreen extends RealmsScreen {
             if (!backup.changeList.isEmpty()) {
                 this.changesButton = Button.builder(
                         RealmsBackupScreen.HAS_CHANGES_TOOLTIP,
-                        button -> RealmsBackupScreen.this.minecraft.setScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, this.backup))
+                        var2 -> RealmsBackupScreen.this.minecraft.gui.setScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, this.backup))
                     )
                     .width(8 + RealmsBackupScreen.this.font.width(RealmsBackupScreen.HAS_CHANGES_TOOLTIP))
                     .createNarration(this::narrationForBackupEntry)
@@ -260,13 +262,15 @@ public class RealmsBackupScreen extends RealmsScreen {
             String lastModifiedDate = RealmsBackupScreen.SHORT_DATE_FORMAT.format(this.backup.lastModifiedDate());
             Component popupMessage = Component.translatable("mco.configure.world.restore.question.line1", lastModifiedDate, age);
             RealmsBackupScreen.this.minecraft
+                .gui
                 .setScreen(
                     RealmsPopups.warningPopupScreen(
                         RealmsBackupScreen.this,
                         popupMessage,
-                        popup -> {
+                        var1x -> {
                             RealmsConfigureWorldScreen newScreen = RealmsBackupScreen.this.lastScreen.getNewScreen();
                             RealmsBackupScreen.this.minecraft
+                                .gui
                                 .setScreen(
                                     new RealmsLongRunningMcoTaskScreen(
                                         newScreen, new RestoreTask(this.backup, RealmsBackupScreen.this.serverData.id, newScreen)

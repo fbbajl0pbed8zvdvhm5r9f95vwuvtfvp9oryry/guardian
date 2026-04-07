@@ -83,7 +83,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
 
     public WitherBoss(final EntityType<? extends WitherBoss> type, final Level level) {
         super(type, level);
-        this.moveControl = new FlyingMoveControl(this, 10, false);
+        this.moveControl = new FlyingMoveControl<>(this, 10, false);
         this.setHealth(this.getMaxHealth());
         this.xpReward = 50;
     }

@@ -29,18 +29,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 return VanillaBlockTagsProvider.this.tag(blockTag);
             }
         }).run();
-        this.tag(BlockTags.MOB_INTERACTABLE_DOORS)
-            .addTag(BlockTags.WOODEN_DOORS)
-            .add(
-                Blocks.COPPER_DOOR,
-                Blocks.EXPOSED_COPPER_DOOR,
-                Blocks.WEATHERED_COPPER_DOOR,
-                Blocks.OXIDIZED_COPPER_DOOR,
-                Blocks.WAXED_COPPER_DOOR,
-                Blocks.WAXED_EXPOSED_COPPER_DOOR,
-                Blocks.WAXED_WEATHERED_COPPER_DOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_DOOR
-            );
+        this.tag(BlockTags.MOB_INTERACTABLE_DOORS).addTag(BlockTags.WOODEN_DOORS).addAll(Blocks.COPPER_DOOR.asList());
         this.tag(BlockTags.OVERWORLD_NATURAL_LOGS)
             .add(Blocks.ACACIA_LOG)
             .add(Blocks.BIRCH_LOG)
@@ -119,41 +108,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.POTTED_TORCHFLOWER,
                 Blocks.POTTED_GOLDEN_DANDELION
             );
-        this.tag(BlockTags.BANNERS)
-            .add(
-                Blocks.WHITE_BANNER,
-                Blocks.ORANGE_BANNER,
-                Blocks.MAGENTA_BANNER,
-                Blocks.LIGHT_BLUE_BANNER,
-                Blocks.YELLOW_BANNER,
-                Blocks.LIME_BANNER,
-                Blocks.PINK_BANNER,
-                Blocks.GRAY_BANNER,
-                Blocks.LIGHT_GRAY_BANNER,
-                Blocks.CYAN_BANNER,
-                Blocks.PURPLE_BANNER,
-                Blocks.BLUE_BANNER,
-                Blocks.BROWN_BANNER,
-                Blocks.GREEN_BANNER,
-                Blocks.RED_BANNER,
-                Blocks.BLACK_BANNER,
-                Blocks.WHITE_WALL_BANNER,
-                Blocks.ORANGE_WALL_BANNER,
-                Blocks.MAGENTA_WALL_BANNER,
-                Blocks.LIGHT_BLUE_WALL_BANNER,
-                Blocks.YELLOW_WALL_BANNER,
-                Blocks.LIME_WALL_BANNER,
-                Blocks.PINK_WALL_BANNER,
-                Blocks.GRAY_WALL_BANNER,
-                Blocks.LIGHT_GRAY_WALL_BANNER,
-                Blocks.CYAN_WALL_BANNER,
-                Blocks.PURPLE_WALL_BANNER,
-                Blocks.BLUE_WALL_BANNER,
-                Blocks.BROWN_WALL_BANNER,
-                Blocks.GREEN_WALL_BANNER,
-                Blocks.RED_WALL_BANNER,
-                Blocks.BLACK_WALL_BANNER
-            );
+        this.tag(BlockTags.BANNERS).addAll(Blocks.BANNER.asList()).addAll(Blocks.WALL_BANNER.asList());
         this.tag(BlockTags.STONE_PRESSURE_PLATES).add(Blocks.STONE_PRESSURE_PLATE, Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE);
         this.tag(BlockTags.PRESSURE_PLATES)
             .add(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE)
@@ -169,28 +124,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK);
         this.tag(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE);
         this.tag(BlockTags.VALID_SPAWN).add(Blocks.GRASS_BLOCK, Blocks.PODZOL);
-        this.tag(BlockTags.IMPERMEABLE)
-            .add(
-                Blocks.GLASS,
-                Blocks.WHITE_STAINED_GLASS,
-                Blocks.ORANGE_STAINED_GLASS,
-                Blocks.MAGENTA_STAINED_GLASS,
-                Blocks.LIGHT_BLUE_STAINED_GLASS,
-                Blocks.YELLOW_STAINED_GLASS,
-                Blocks.LIME_STAINED_GLASS,
-                Blocks.PINK_STAINED_GLASS,
-                Blocks.GRAY_STAINED_GLASS,
-                Blocks.LIGHT_GRAY_STAINED_GLASS,
-                Blocks.CYAN_STAINED_GLASS,
-                Blocks.PURPLE_STAINED_GLASS,
-                Blocks.BLUE_STAINED_GLASS,
-                Blocks.BROWN_STAINED_GLASS,
-                Blocks.GREEN_STAINED_GLASS,
-                Blocks.RED_STAINED_GLASS,
-                Blocks.BLACK_STAINED_GLASS,
-                Blocks.TINTED_GLASS,
-                Blocks.BARRIER
-            );
+        this.tag(BlockTags.IMPERMEABLE).addAll(Blocks.STAINED_GLASS.asList()).add(Blocks.GLASS, Blocks.TINTED_GLASS, Blocks.BARRIER);
         this.tag(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEAGRASS).addTag(BlockTags.CORALS).addTag(BlockTags.WALL_CORALS);
         this.tag(BlockTags.WALL_SIGNS)
             .add(
@@ -357,7 +291,10 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.CALCITE,
                 Blocks.PACKED_ICE,
                 Blocks.RAW_IRON_BLOCK,
-                Blocks.RAW_COPPER_BLOCK
+                Blocks.RAW_COPPER_BLOCK,
+                Blocks.CINNABAR,
+                Blocks.SULFUR,
+                Blocks.POTENT_SULFUR
             );
         this.tag(BlockTags.NETHER_CARVER_REPLACEABLES)
             .addTag(BlockTags.BASE_STONE_OVERWORLD)
@@ -369,26 +306,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.BENEATH_TREE_PODZOL_REPLACEABLE).addTag(BlockTags.SUBSTRATE_OVERWORLD);
         this.tag(BlockTags.BENEATH_BAMBOO_PODZOL_REPLACEABLE).addTag(BlockTags.SUBSTRATE_OVERWORLD);
         this.tag(BlockTags.CANNOT_REPLACE_BELOW_TREE_TRUNK).addTag(BlockTags.DIRT).addTag(BlockTags.MUD).addTag(BlockTags.MOSS_BLOCKS).add(Blocks.PODZOL);
-        this.tag(BlockTags.CANDLE_CAKES)
-            .add(
-                Blocks.CANDLE_CAKE,
-                Blocks.WHITE_CANDLE_CAKE,
-                Blocks.ORANGE_CANDLE_CAKE,
-                Blocks.MAGENTA_CANDLE_CAKE,
-                Blocks.LIGHT_BLUE_CANDLE_CAKE,
-                Blocks.YELLOW_CANDLE_CAKE,
-                Blocks.LIME_CANDLE_CAKE,
-                Blocks.PINK_CANDLE_CAKE,
-                Blocks.GRAY_CANDLE_CAKE,
-                Blocks.LIGHT_GRAY_CANDLE_CAKE,
-                Blocks.CYAN_CANDLE_CAKE,
-                Blocks.PURPLE_CANDLE_CAKE,
-                Blocks.BLUE_CANDLE_CAKE,
-                Blocks.BROWN_CANDLE_CAKE,
-                Blocks.GREEN_CANDLE_CAKE,
-                Blocks.RED_CANDLE_CAKE,
-                Blocks.BLACK_CANDLE_CAKE
-            );
+        this.tag(BlockTags.CANDLE_CAKES).add(Blocks.CANDLE_CAKE).addAll(Blocks.DYED_CANDLE_CAKE.asList());
         this.tag(BlockTags.CRYSTAL_SOUND_BLOCKS).add(Blocks.AMETHYST_BLOCK, Blocks.BUDDING_AMETHYST);
         this.tag(BlockTags.CAULDRONS).add(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
         this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS)
@@ -588,22 +506,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.QUARTZ_PILLAR,
                 Blocks.QUARTZ_STAIRS,
                 Blocks.DROPPER,
-                Blocks.WHITE_TERRACOTTA,
-                Blocks.ORANGE_TERRACOTTA,
-                Blocks.MAGENTA_TERRACOTTA,
-                Blocks.LIGHT_BLUE_TERRACOTTA,
-                Blocks.YELLOW_TERRACOTTA,
-                Blocks.LIME_TERRACOTTA,
-                Blocks.PINK_TERRACOTTA,
-                Blocks.GRAY_TERRACOTTA,
-                Blocks.LIGHT_GRAY_TERRACOTTA,
-                Blocks.CYAN_TERRACOTTA,
-                Blocks.PURPLE_TERRACOTTA,
-                Blocks.BLUE_TERRACOTTA,
-                Blocks.BROWN_TERRACOTTA,
-                Blocks.GREEN_TERRACOTTA,
-                Blocks.RED_TERRACOTTA,
-                Blocks.BLACK_TERRACOTTA,
                 Blocks.IRON_TRAPDOOR,
                 Blocks.PRISMARINE,
                 Blocks.PRISMARINE_BRICKS,
@@ -645,38 +547,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.RED_NETHER_BRICKS,
                 Blocks.BONE_BLOCK,
                 Blocks.OBSERVER,
-                Blocks.WHITE_GLAZED_TERRACOTTA,
-                Blocks.ORANGE_GLAZED_TERRACOTTA,
-                Blocks.MAGENTA_GLAZED_TERRACOTTA,
-                Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA,
-                Blocks.YELLOW_GLAZED_TERRACOTTA,
-                Blocks.LIME_GLAZED_TERRACOTTA,
-                Blocks.PINK_GLAZED_TERRACOTTA,
-                Blocks.GRAY_GLAZED_TERRACOTTA,
-                Blocks.LIGHT_GRAY_GLAZED_TERRACOTTA,
-                Blocks.CYAN_GLAZED_TERRACOTTA,
-                Blocks.PURPLE_GLAZED_TERRACOTTA,
-                Blocks.BLUE_GLAZED_TERRACOTTA,
-                Blocks.BROWN_GLAZED_TERRACOTTA,
-                Blocks.GREEN_GLAZED_TERRACOTTA,
-                Blocks.RED_GLAZED_TERRACOTTA,
-                Blocks.BLACK_GLAZED_TERRACOTTA,
-                Blocks.WHITE_CONCRETE,
-                Blocks.ORANGE_CONCRETE,
-                Blocks.MAGENTA_CONCRETE,
-                Blocks.LIGHT_BLUE_CONCRETE,
-                Blocks.YELLOW_CONCRETE,
-                Blocks.LIME_CONCRETE,
-                Blocks.PINK_CONCRETE,
-                Blocks.GRAY_CONCRETE,
-                Blocks.LIGHT_GRAY_CONCRETE,
-                Blocks.CYAN_CONCRETE,
-                Blocks.PURPLE_CONCRETE,
-                Blocks.BLUE_CONCRETE,
-                Blocks.BROWN_CONCRETE,
-                Blocks.GREEN_CONCRETE,
-                Blocks.RED_CONCRETE,
-                Blocks.BLACK_CONCRETE,
                 Blocks.DEAD_TUBE_CORAL_BLOCK,
                 Blocks.DEAD_BRAIN_CORAL_BLOCK,
                 Blocks.DEAD_BUBBLE_CORAL_BLOCK,
@@ -759,40 +629,8 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.QUARTZ_BRICKS,
                 Blocks.TUFF,
                 Blocks.CALCITE,
-                Blocks.OXIDIZED_COPPER,
-                Blocks.WEATHERED_COPPER,
-                Blocks.EXPOSED_COPPER,
-                Blocks.COPPER_BLOCK,
                 Blocks.COPPER_ORE,
                 Blocks.DEEPSLATE_COPPER_ORE,
-                Blocks.OXIDIZED_CUT_COPPER,
-                Blocks.WEATHERED_CUT_COPPER,
-                Blocks.EXPOSED_CUT_COPPER,
-                Blocks.CUT_COPPER,
-                Blocks.OXIDIZED_CUT_COPPER_STAIRS,
-                Blocks.WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.CUT_COPPER_STAIRS,
-                Blocks.OXIDIZED_CUT_COPPER_SLAB,
-                Blocks.WEATHERED_CUT_COPPER_SLAB,
-                Blocks.EXPOSED_CUT_COPPER_SLAB,
-                Blocks.CUT_COPPER_SLAB,
-                Blocks.WAXED_COPPER_BLOCK,
-                Blocks.WAXED_WEATHERED_COPPER,
-                Blocks.WAXED_EXPOSED_COPPER,
-                Blocks.WAXED_OXIDIZED_COPPER,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER,
-                Blocks.WAXED_WEATHERED_CUT_COPPER,
-                Blocks.WAXED_EXPOSED_CUT_COPPER,
-                Blocks.WAXED_CUT_COPPER,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,
-                Blocks.WAXED_CUT_COPPER_SLAB,
                 Blocks.POINTED_DRIPSTONE,
                 Blocks.DRIPSTONE_BLOCK,
                 Blocks.DEEPSLATE,
@@ -861,59 +699,58 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.TUFF_BRICK_STAIRS,
                 Blocks.TUFF_BRICK_WALL,
                 Blocks.CHISELED_TUFF_BRICKS,
-                Blocks.CHISELED_COPPER,
-                Blocks.EXPOSED_CHISELED_COPPER,
-                Blocks.WEATHERED_CHISELED_COPPER,
-                Blocks.OXIDIZED_CHISELED_COPPER,
-                Blocks.WAXED_CHISELED_COPPER,
-                Blocks.WAXED_EXPOSED_CHISELED_COPPER,
-                Blocks.WAXED_WEATHERED_CHISELED_COPPER,
-                Blocks.WAXED_OXIDIZED_CHISELED_COPPER,
-                Blocks.COPPER_GRATE,
-                Blocks.EXPOSED_COPPER_GRATE,
-                Blocks.WEATHERED_COPPER_GRATE,
-                Blocks.OXIDIZED_COPPER_GRATE,
-                Blocks.WAXED_COPPER_GRATE,
-                Blocks.WAXED_EXPOSED_COPPER_GRATE,
-                Blocks.WAXED_WEATHERED_COPPER_GRATE,
-                Blocks.WAXED_OXIDIZED_COPPER_GRATE,
-                Blocks.COPPER_BULB,
-                Blocks.EXPOSED_COPPER_BULB,
-                Blocks.WEATHERED_COPPER_BULB,
-                Blocks.OXIDIZED_COPPER_BULB,
-                Blocks.WAXED_COPPER_BULB,
-                Blocks.WAXED_EXPOSED_COPPER_BULB,
-                Blocks.WAXED_WEATHERED_COPPER_BULB,
-                Blocks.WAXED_OXIDIZED_COPPER_BULB,
-                Blocks.COPPER_DOOR,
-                Blocks.EXPOSED_COPPER_DOOR,
-                Blocks.WEATHERED_COPPER_DOOR,
-                Blocks.OXIDIZED_COPPER_DOOR,
-                Blocks.WAXED_COPPER_DOOR,
-                Blocks.WAXED_EXPOSED_COPPER_DOOR,
-                Blocks.WAXED_WEATHERED_COPPER_DOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_DOOR,
-                Blocks.COPPER_TRAPDOOR,
-                Blocks.EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WEATHERED_COPPER_TRAPDOOR,
-                Blocks.OXIDIZED_COPPER_TRAPDOOR,
-                Blocks.WAXED_COPPER_TRAPDOOR,
-                Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR,
                 Blocks.HEAVY_CORE,
                 Blocks.RESIN_BRICKS,
                 Blocks.RESIN_BRICK_SLAB,
                 Blocks.RESIN_BRICK_WALL,
                 Blocks.RESIN_BRICK_STAIRS,
-                Blocks.CHISELED_RESIN_BRICKS
+                Blocks.CHISELED_RESIN_BRICKS,
+                Blocks.CINNABAR,
+                Blocks.CINNABAR_SLAB,
+                Blocks.CINNABAR_STAIRS,
+                Blocks.CINNABAR_WALL,
+                Blocks.POLISHED_CINNABAR,
+                Blocks.POLISHED_CINNABAR_SLAB,
+                Blocks.POLISHED_CINNABAR_STAIRS,
+                Blocks.POLISHED_CINNABAR_WALL,
+                Blocks.CINNABAR_BRICKS,
+                Blocks.CINNABAR_BRICK_SLAB,
+                Blocks.CINNABAR_BRICK_STAIRS,
+                Blocks.CINNABAR_BRICK_WALL,
+                Blocks.CHISELED_CINNABAR,
+                Blocks.SULFUR,
+                Blocks.POTENT_SULFUR,
+                Blocks.SULFUR_SLAB,
+                Blocks.SULFUR_STAIRS,
+                Blocks.SULFUR_WALL,
+                Blocks.POLISHED_SULFUR,
+                Blocks.POLISHED_SULFUR_SLAB,
+                Blocks.POLISHED_SULFUR_STAIRS,
+                Blocks.POLISHED_SULFUR_WALL,
+                Blocks.SULFUR_BRICKS,
+                Blocks.SULFUR_BRICK_SLAB,
+                Blocks.SULFUR_BRICK_STAIRS,
+                Blocks.SULFUR_BRICK_WALL,
+                Blocks.CHISELED_SULFUR
             )
             .addTag(BlockTags.COPPER_CHESTS)
             .addTag(BlockTags.COPPER_GOLEM_STATUES)
             .addTag(BlockTags.LIGHTNING_RODS)
             .addTag(BlockTags.LANTERNS)
             .addTag(BlockTags.CHAINS)
-            .addTag(BlockTags.BARS);
+            .addTag(BlockTags.BARS)
+            .addAll(Blocks.COPPER_BLOCK.asList())
+            .addAll(Blocks.COPPER_BULB.asList())
+            .addAll(Blocks.CUT_COPPER.asList())
+            .addAll(Blocks.CHISELED_COPPER.asList())
+            .addAll(Blocks.CUT_COPPER_STAIRS.asList())
+            .addAll(Blocks.CUT_COPPER_SLAB.asList())
+            .addAll(Blocks.COPPER_DOOR.asList())
+            .addAll(Blocks.COPPER_TRAPDOOR.asList())
+            .addAll(Blocks.COPPER_GRATE.asList())
+            .addAll(Blocks.GLAZED_TERRACOTTA.asList())
+            .addAll(Blocks.DYED_TERRACOTTA.asList())
+            .addAll(Blocks.CONCRETE.asList());
         this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
             .add(
                 Blocks.CLAY,
@@ -937,13 +774,16 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.SUSPICIOUS_SAND,
                 Blocks.SUSPICIOUS_GRAVEL
             )
-            .addTag(BlockTags.CONCRETE_POWDER);
+            .addTag(BlockTags.CONCRETE_POWDERS);
         this.tag(BlockTags.SWORD_EFFICIENT)
             .addTag(BlockTags.LEAVES)
             .add(Blocks.VINE, Blocks.GLOW_LICHEN)
             .add(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN, Blocks.JACK_O_LANTERN, Blocks.MELON, Blocks.COCOA, Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM)
             .add(Blocks.CHORUS_PLANT, Blocks.CHORUS_FLOWER);
         this.tag(BlockTags.SWORD_INSTANTLY_MINES).add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING);
+        this.tag(BlockTags.SHEARS_EXTREME_BREAKING_SPEED).addTag(BlockTags.LEAVES);
+        this.tag(BlockTags.SHEARS_MAJOR_BREAKING_SPEED).addTag(BlockTags.WOOL);
+        this.tag(BlockTags.SHEARS_MINOR_BREAKING_SPEED).add(Blocks.GLOW_LICHEN, Blocks.VINE);
         this.tag(BlockTags.NEEDS_DIAMOND_TOOL)
             .add(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.NETHERITE_BLOCK, Blocks.RESPAWN_ANCHOR, Blocks.ANCIENT_DEBRIS);
         this.tag(BlockTags.NEEDS_IRON_TOOL)
@@ -970,77 +810,21 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.LAPIS_BLOCK,
                 Blocks.LAPIS_ORE,
                 Blocks.DEEPSLATE_LAPIS_ORE,
-                Blocks.COPPER_BLOCK,
                 Blocks.RAW_COPPER_BLOCK,
                 Blocks.COPPER_ORE,
                 Blocks.DEEPSLATE_COPPER_ORE,
-                Blocks.CUT_COPPER_SLAB,
-                Blocks.CUT_COPPER_STAIRS,
-                Blocks.CUT_COPPER,
-                Blocks.WEATHERED_COPPER,
-                Blocks.WEATHERED_CUT_COPPER_SLAB,
-                Blocks.WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.WEATHERED_CUT_COPPER,
-                Blocks.OXIDIZED_COPPER,
-                Blocks.OXIDIZED_CUT_COPPER_SLAB,
-                Blocks.OXIDIZED_CUT_COPPER_STAIRS,
-                Blocks.OXIDIZED_CUT_COPPER,
-                Blocks.EXPOSED_COPPER,
-                Blocks.EXPOSED_CUT_COPPER_SLAB,
-                Blocks.EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.EXPOSED_CUT_COPPER,
-                Blocks.WAXED_COPPER_BLOCK,
-                Blocks.WAXED_CUT_COPPER_SLAB,
-                Blocks.WAXED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_CUT_COPPER,
-                Blocks.WAXED_WEATHERED_COPPER,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_WEATHERED_CUT_COPPER,
-                Blocks.WAXED_EXPOSED_COPPER,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_EXPOSED_CUT_COPPER,
-                Blocks.WAXED_OXIDIZED_COPPER,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER,
-                Blocks.CRAFTER,
-                Blocks.CHISELED_COPPER,
-                Blocks.EXPOSED_CHISELED_COPPER,
-                Blocks.WEATHERED_CHISELED_COPPER,
-                Blocks.OXIDIZED_CHISELED_COPPER,
-                Blocks.WAXED_CHISELED_COPPER,
-                Blocks.WAXED_EXPOSED_CHISELED_COPPER,
-                Blocks.WAXED_WEATHERED_CHISELED_COPPER,
-                Blocks.WAXED_OXIDIZED_CHISELED_COPPER,
-                Blocks.COPPER_GRATE,
-                Blocks.EXPOSED_COPPER_GRATE,
-                Blocks.WEATHERED_COPPER_GRATE,
-                Blocks.OXIDIZED_COPPER_GRATE,
-                Blocks.WAXED_COPPER_GRATE,
-                Blocks.WAXED_EXPOSED_COPPER_GRATE,
-                Blocks.WAXED_WEATHERED_COPPER_GRATE,
-                Blocks.WAXED_OXIDIZED_COPPER_GRATE,
-                Blocks.COPPER_BULB,
-                Blocks.EXPOSED_COPPER_BULB,
-                Blocks.WEATHERED_COPPER_BULB,
-                Blocks.OXIDIZED_COPPER_BULB,
-                Blocks.WAXED_COPPER_BULB,
-                Blocks.WAXED_EXPOSED_COPPER_BULB,
-                Blocks.WAXED_WEATHERED_COPPER_BULB,
-                Blocks.WAXED_OXIDIZED_COPPER_BULB,
-                Blocks.COPPER_TRAPDOOR,
-                Blocks.EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WEATHERED_COPPER_TRAPDOOR,
-                Blocks.OXIDIZED_COPPER_TRAPDOOR,
-                Blocks.WAXED_COPPER_TRAPDOOR,
-                Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
+                Blocks.CRAFTER
             )
             .addTag(BlockTags.COPPER_CHESTS)
-            .addTag(BlockTags.LIGHTNING_RODS);
+            .addTag(BlockTags.LIGHTNING_RODS)
+            .addAll(Blocks.COPPER_BLOCK.asList())
+            .addAll(Blocks.COPPER_BULB.asList())
+            .addAll(Blocks.CUT_COPPER.asList())
+            .addAll(Blocks.CHISELED_COPPER.asList())
+            .addAll(Blocks.CUT_COPPER_STAIRS.asList())
+            .addAll(Blocks.CUT_COPPER_SLAB.asList())
+            .addAll(Blocks.COPPER_TRAPDOOR.asList())
+            .addAll(Blocks.COPPER_GRATE.asList());
         this.tag(BlockTags.INCORRECT_FOR_NETHERITE_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_IRON_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL);
@@ -1073,31 +857,12 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.BADLANDS_TERRACOTTA)
             .add(Blocks.TERRACOTTA)
             .add(
-                Blocks.WHITE_TERRACOTTA,
-                Blocks.YELLOW_TERRACOTTA,
-                Blocks.ORANGE_TERRACOTTA,
-                Blocks.RED_TERRACOTTA,
-                Blocks.BROWN_TERRACOTTA,
-                Blocks.LIGHT_GRAY_TERRACOTTA
-            );
-        this.tag(BlockTags.CONCRETE_POWDER)
-            .add(
-                Blocks.WHITE_CONCRETE_POWDER,
-                Blocks.ORANGE_CONCRETE_POWDER,
-                Blocks.MAGENTA_CONCRETE_POWDER,
-                Blocks.LIGHT_BLUE_CONCRETE_POWDER,
-                Blocks.YELLOW_CONCRETE_POWDER,
-                Blocks.LIME_CONCRETE_POWDER,
-                Blocks.PINK_CONCRETE_POWDER,
-                Blocks.GRAY_CONCRETE_POWDER,
-                Blocks.LIGHT_GRAY_CONCRETE_POWDER,
-                Blocks.CYAN_CONCRETE_POWDER,
-                Blocks.PURPLE_CONCRETE_POWDER,
-                Blocks.BLUE_CONCRETE_POWDER,
-                Blocks.BROWN_CONCRETE_POWDER,
-                Blocks.GREEN_CONCRETE_POWDER,
-                Blocks.RED_CONCRETE_POWDER,
-                Blocks.BLACK_CONCRETE_POWDER
+                Blocks.DYED_TERRACOTTA.white(),
+                Blocks.DYED_TERRACOTTA.yellow(),
+                Blocks.DYED_TERRACOTTA.orange(),
+                Blocks.DYED_TERRACOTTA.red(),
+                Blocks.DYED_TERRACOTTA.brown(),
+                Blocks.DYED_TERRACOTTA.lightGray()
             );
         this.tag(BlockTags.AZALEA_GROWS_ON)
             .addTag(BlockTags.SUBSTRATE_OVERWORLD)
@@ -1122,7 +887,8 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.DRIPSTONE_BLOCK)
             .add(Blocks.END_STONE)
             .add(Blocks.RED_SANDSTONE)
-            .add(Blocks.SANDSTONE);
+            .add(Blocks.SANDSTONE)
+            .add(Blocks.SULFUR, Blocks.CINNABAR);
         this.tag(BlockTags.SCULK_REPLACEABLE_WORLD_GEN)
             .addTag(BlockTags.SCULK_REPLACEABLE)
             .add(Blocks.DEEPSLATE_BRICKS)
@@ -1145,7 +911,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.COBBLED_DEEPSLATE)
             .add(Blocks.CRACKED_DEEPSLATE_BRICKS)
             .add(Blocks.CRACKED_DEEPSLATE_TILES)
-            .add(Blocks.GRAY_WOOL);
+            .add(Blocks.WOOL.gray());
         this.tag(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH)
             .add(
                 Blocks.MUD,
@@ -1303,10 +1069,11 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.MOVING_PISTON
             )
             .addTag(BlockTags.FENCE_GATES);
-        this.tag(BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS).addTag(BlockTags.SAND).addTag(BlockTags.CONCRETE_POWDER);
+        this.tag(BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS).addTag(BlockTags.SAND).addTag(BlockTags.CONCRETE_POWDERS);
         this.tag(BlockTags.HAPPY_GHAST_AVOIDS)
             .add(Blocks.SWEET_BERRY_BUSH, Blocks.CACTUS, Blocks.WITHER_ROSE, Blocks.MAGMA_BLOCK, Blocks.FIRE, Blocks.POINTED_DRIPSTONE);
         this.tag(BlockTags.DOES_NOT_BLOCK_HOPPERS).addTag(BlockTags.BEEHIVES);
+        this.tag(BlockTags.SUPPRESSES_BOUNCE).add(Blocks.HONEY_BLOCK);
         this.tag(BlockTags.BLOCKS_WIND_CHARGE_EXPLOSIONS).add(Blocks.BARRIER, Blocks.BEDROCK);
         this.tag(BlockTags.TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS).add(Blocks.SAND, Blocks.RED_SAND);
         this.tag(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS).addTag(BlockTags.TERRACOTTA).add(Blocks.SAND, Blocks.RED_SAND);

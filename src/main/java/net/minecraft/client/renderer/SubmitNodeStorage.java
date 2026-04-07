@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -22,6 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
@@ -98,26 +98,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitModelPart(
-        final ModelPart modelPart,
-        final PoseStack poseStack,
-        final RenderType renderType,
-        final int lightCoords,
-        final int overlayCoords,
-        final @Nullable TextureAtlasSprite sprite,
-        final boolean sheeted,
-        final boolean hasFoil,
-        final int tintedColor,
-        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        final int outlineColor
-    ) {
-        this.order(0)
-            .submitModelPart(
-                modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, sheeted, hasFoil, tintedColor, crumblingOverlay, outlineColor
-            );
-    }
-
-    @Override
     public void submitMovingBlock(final PoseStack poseStack, final MovingBlockRenderState movingBlockRenderState) {
         this.order(0).submitMovingBlock(poseStack, movingBlockRenderState);
     }
@@ -138,6 +118,13 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     @Override
     public void submitBreakingBlockModel(final PoseStack poseStack, final BlockStateModel model, final long seed, final int progress) {
         this.order(0).submitBreakingBlockModel(poseStack, model, seed, progress);
+    }
+
+    @Override
+    public void submitShapeOutline(
+        final PoseStack poseStack, final VoxelShape shape, final RenderType renderType, final int color, final float width, final boolean afterTerrain
+    ) {
+        this.order(0).submitShapeOutline(poseStack, shape, renderType, color, width, afterTerrain);
     }
 
     @Override
@@ -221,21 +208,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Environment(EnvType.CLIENT)
-    public record ModelPartSubmit(
-        PoseStack.Pose pose,
-        ModelPart modelPart,
-        int lightCoords,
-        int overlayCoords,
-        @Nullable TextureAtlasSprite sprite,
-        boolean sheeted,
-        boolean hasFoil,
-        int tintedColor,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        int outlineColor
-    ) {
-    }
-
-    @Environment(EnvType.CLIENT)
     public record ModelSubmit<S>(
         PoseStack.Pose pose,
         Model<? super S> model,
@@ -259,6 +231,10 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Environment(EnvType.CLIENT)
     public record ShadowSubmit(Matrix4fc pose, float radius, List<EntityRenderState.ShadowPiece> pieces) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record ShapeOutlineSubmit(PoseStack.Pose pose, VoxelShape shape, RenderType renderType, int color, float width, boolean afterTerrain) {
     }
 
     @Environment(EnvType.CLIENT)

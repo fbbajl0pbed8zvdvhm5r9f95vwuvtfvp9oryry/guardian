@@ -37,7 +37,7 @@ public record CatSoundVariant(CatSoundVariant.CatSoundSet adultSounds, CatSoundV
         Holder<SoundEvent> purrSound,
         Holder<SoundEvent> purreowSound
     ) {
-        private static Codec<CatSoundVariant.CatSoundSet> CODEC = RecordCodecBuilder.create(
+        private static final Codec<CatSoundVariant.CatSoundSet> CODEC = RecordCodecBuilder.create(
             i -> i.group(
                     SoundEvent.CODEC.fieldOf("ambient_sound").forGetter(CatSoundVariant.CatSoundSet::ambientSound),
                     SoundEvent.CODEC.fieldOf("stray_ambient_sound").forGetter(CatSoundVariant.CatSoundSet::strayAmbientSound),

@@ -13,7 +13,7 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public interface RenderPassBackend extends AutoCloseable {
+public interface RenderPassBackend {
     void pushDebugGroup(final Supplier<String> label);
 
     void popDebugGroup();
@@ -46,9 +46,6 @@ public interface RenderPassBackend extends AutoCloseable {
 
     void draw(final int firstVertex, final int vertexCount);
 
-    @Override
-    void close();
-
-    boolean isClosed();
+    void writeTimestamp(GpuQueryPool pool, int index);
 }
 

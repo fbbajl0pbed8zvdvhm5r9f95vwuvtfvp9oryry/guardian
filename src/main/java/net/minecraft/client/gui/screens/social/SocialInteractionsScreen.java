@@ -176,7 +176,7 @@ public class SocialInteractionsScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     private void showPage(final SocialInteractionsScreen.Page page) {

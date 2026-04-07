@@ -7,6 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.Identifier;
@@ -54,6 +56,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     private final RuinedPortalPiece.Properties properties;
 
     public RuinedPortalPiece(
+        final HolderLookup.Provider registries,
         final StructureTemplateManager structureTemplateManager,
         final BlockPos templatePosition,
         final RuinedPortalPiece.VerticalPlacement verticalPlacement,
@@ -70,15 +73,20 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             structureTemplateManager,
             templateLocation,
             templateLocation.toString(),
-            makeSettings(mirror, rotation, verticalPlacement, pivot, properties),
+            makeSettings(registries, mirror, rotation, verticalPlacement, pivot, properties),
             templatePosition
         );
         this.verticalPlacement = verticalPlacement;
         this.properties = properties;
     }
 
-    public RuinedPortalPiece(final StructureTemplateManager structureTemplateManager, final CompoundTag tag) {
-        super(StructurePieceType.RUINED_PORTAL, tag, structureTemplateManager, location -> makeSettings(structureTemplateManager, tag, location));
+    public RuinedPortalPiece(final StructurePieceSerializationContext context, final CompoundTag tag) {
+        super(
+            StructurePieceType.RUINED_PORTAL,
+            tag,
+            context.structureTemplateManager(),
+            location -> makeSettings(context.registryAccess(), context.structureTemplateManager(), tag, location)
+        );
         this.verticalPlacement = tag.read("VerticalPlacement", RuinedPortalPiece.VerticalPlacement.CODEC).orElseThrow();
         this.properties = tag.read("Properties", RuinedPortalPiece.Properties.CODEC).orElseThrow();
     }
@@ -93,11 +101,12 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     private static StructurePlaceSettings makeSettings(
-        final StructureTemplateManager structureTemplateManager, final CompoundTag tag, final Identifier location
+        final HolderLookup.Provider registries, final StructureTemplateManager structureTemplateManager, final CompoundTag tag, final Identifier location
     ) {
         StructureTemplate template = structureTemplateManager.getOrCreate(location);
         BlockPos pivot = new BlockPos(template.getSize().getX() / 2, 0, template.getSize().getZ() / 2);
         return makeSettings(
+            registries,
             tag.read("Mirror", Mirror.LEGACY_CODEC).orElseThrow(),
             tag.read("Rotation", Rotation.LEGACY_CODEC).orElseThrow(),
             tag.read("VerticalPlacement", RuinedPortalPiece.VerticalPlacement.CODEC).orElseThrow(),
@@ -107,12 +116,14 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
     }
 
     private static StructurePlaceSettings makeSettings(
+        final HolderLookup.Provider registries,
         final Mirror mirror,
         final Rotation rotation,
         final RuinedPortalPiece.VerticalPlacement verticalPlacement,
         final BlockPos pivot,
         final RuinedPortalPiece.Properties properties
     ) {
+        HolderLookup.RegistryLookup<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
         BlockIgnoreProcessor ignoreProcessor = properties.airPocket ? BlockIgnoreProcessor.STRUCTURE_BLOCK : BlockIgnoreProcessor.STRUCTURE_AND_AIR;
         List<ProcessorRule> rules = Lists.newArrayList();
         rules.add(getBlockReplaceRule(Blocks.GOLD_BLOCK, 0.3F, Blocks.AIR));
@@ -128,7 +139,7 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             .addProcessor(ignoreProcessor)
             .addProcessor(new RuleProcessor(rules))
             .addProcessor(new BlockAgeProcessor(properties.mossiness))
-            .addProcessor(new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE))
+            .addProcessor(new ProtectedBlockProcessor(blocks.getOrThrow(BlockTags.FEATURES_CANNOT_REPLACE)))
             .addProcessor(new LavaSubmergedBlockProcessor());
         if (properties.replaceWithBlackstone) {
             settings.addProcessor(BlackstoneReplaceProcessor.INSTANCE);
@@ -296,43 +307,18 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
         return new ProcessorRule(new BlockMatchTest(source), AlwaysTrueTest.INSTANCE, target.defaultBlockState());
     }
 
-    public static class Properties {
+    public record Properties(boolean cold, float mossiness, boolean airPocket, boolean overgrown, boolean vines, boolean replaceWithBlackstone) {
         public static final Codec<RuinedPortalPiece.Properties> CODEC = RecordCodecBuilder.create(
             i -> i.group(
-                    Codec.BOOL.fieldOf("cold").forGetter(p -> p.cold),
-                    Codec.FLOAT.fieldOf("mossiness").forGetter(p -> p.mossiness),
-                    Codec.BOOL.fieldOf("air_pocket").forGetter(p -> p.airPocket),
-                    Codec.BOOL.fieldOf("overgrown").forGetter(p -> p.overgrown),
-                    Codec.BOOL.fieldOf("vines").forGetter(p -> p.vines),
-                    Codec.BOOL.fieldOf("replace_with_blackstone").forGetter(p -> p.replaceWithBlackstone)
+                    Codec.BOOL.fieldOf("cold").forGetter(RuinedPortalPiece.Properties::cold),
+                    Codec.FLOAT.fieldOf("mossiness").forGetter(RuinedPortalPiece.Properties::mossiness),
+                    Codec.BOOL.fieldOf("air_pocket").forGetter(RuinedPortalPiece.Properties::airPocket),
+                    Codec.BOOL.fieldOf("overgrown").forGetter(RuinedPortalPiece.Properties::overgrown),
+                    Codec.BOOL.fieldOf("vines").forGetter(RuinedPortalPiece.Properties::vines),
+                    Codec.BOOL.fieldOf("replace_with_blackstone").forGetter(RuinedPortalPiece.Properties::replaceWithBlackstone)
                 )
                 .apply(i, RuinedPortalPiece.Properties::new)
         );
-        public boolean cold;
-        public float mossiness;
-        public boolean airPocket;
-        public boolean overgrown;
-        public boolean vines;
-        public boolean replaceWithBlackstone;
-
-        public Properties() {
-        }
-
-        public Properties(
-            final boolean cold,
-            final float mossiness,
-            final boolean airPocket,
-            final boolean overgrown,
-            final boolean vines,
-            final boolean replaceWithBlackstone
-        ) {
-            this.cold = cold;
-            this.mossiness = mossiness;
-            this.airPocket = airPocket;
-            this.overgrown = overgrown;
-            this.vines = vines;
-            this.replaceWithBlackstone = replaceWithBlackstone;
-        }
     }
 
     public enum VerticalPlacement implements StringRepresentable {

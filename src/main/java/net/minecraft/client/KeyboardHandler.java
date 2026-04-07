@@ -147,7 +147,7 @@ public class KeyboardHandler {
     }
 
     private void showDebugChat(final Component message) {
-        this.minecraft.gui.getChat().addClientSystemMessage(message);
+        this.minecraft.gui.hud.getChat().addClientSystemMessage(message);
         this.minecraft.getNarrator().saySystemQueued(message);
     }
 
@@ -209,7 +209,7 @@ public class KeyboardHandler {
         }
 
         if (options.keyDebugClearChat.matches(event)) {
-            this.minecraft.gui.getChat().clearMessages(false);
+            this.minecraft.gui.hud.getChat().clearMessages(false);
             debugAction = true;
         }
 
@@ -247,9 +247,9 @@ public class KeyboardHandler {
             debugAction = true;
         }
 
-        if (options.keyDebugSwitchGameMode.matches(event) && this.minecraft.level != null && this.minecraft.screen == null) {
+        if (options.keyDebugSwitchGameMode.matches(event) && this.minecraft.level != null && this.minecraft.gui.screen() == null) {
             if (this.minecraft.canSwitchGameMode() && GameModeCommand.PERMISSION_CHECK.check(this.minecraft.player.permissions())) {
-                this.minecraft.setScreen(new GameModeSwitcherScreen());
+                this.minecraft.gui.setScreen(new GameModeSwitcherScreen());
             } else {
                 this.debugFeedbackTranslated("debug.gamemodes.error");
             }
@@ -258,14 +258,14 @@ public class KeyboardHandler {
         }
 
         if (options.keyDebugDebugOptions.matches(event)) {
-            if (this.minecraft.screen instanceof DebugOptionsScreen) {
-                this.minecraft.screen.onClose();
+            if (this.minecraft.gui.screen() instanceof DebugOptionsScreen) {
+                this.minecraft.gui.screen().onClose();
             } else if (this.minecraft.canInterruptScreen()) {
-                if (this.minecraft.screen != null) {
-                    this.minecraft.screen.onClose();
+                if (this.minecraft.gui.screen() != null) {
+                    this.minecraft.gui.screen().onClose();
                 }
 
-                this.minecraft.setScreen(new DebugOptionsScreen());
+                this.minecraft.gui.setScreen(new DebugOptionsScreen());
             }
 
             debugAction = true;
@@ -448,7 +448,7 @@ public class KeyboardHandler {
                 this.debugCrashKeyReportedCount = 0L;
             }
 
-            Screen screen = this.minecraft.screen;
+            Screen screen = this.minecraft.gui.screen();
             if (screen != null) {
                 switch (event.key()) {
                     case 258:
@@ -466,13 +466,13 @@ public class KeyboardHandler {
                 }
             }
 
-            if (action == 1 && (!(this.minecraft.screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
+            if (action == 1 && (!(screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
                 if (options.keyFullscreen.matches(event)) {
                     window.toggleFullScreen();
                     boolean fullscreen = window.isFullscreen();
                     options.fullscreen().set(fullscreen);
                     options.save();
-                    if (this.minecraft.screen instanceof VideoSettingsScreen videoSettingsScreen) {
+                    if (this.minecraft.gui.screen() instanceof VideoSettingsScreen videoSettingsScreen) {
                         videoSettingsScreen.updateFullscreenButton(fullscreen);
                     }
 
@@ -523,7 +523,7 @@ public class KeyboardHandler {
                     } else {
                         screen.afterKeyboardAction();
                         if (screen.keyPressed(event)) {
-                            if (this.minecraft.screen == null) {
+                            if (this.minecraft.gui.screen() == null) {
                                 InputConstants.Key key = InputConstants.getKey(event);
                                 KeyMapping.set(key, false);
                             }
@@ -543,10 +543,10 @@ public class KeyboardHandler {
             }
 
             InputConstants.Key key = InputConstants.getKey(event);
-            boolean handlesGameInput = this.minecraft.screen == null;
+            boolean handlesGameInput = this.minecraft.gui.screen() == null;
             boolean handlesGlobalInput = handlesGameInput
-                || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu()
-                || this.minecraft.screen instanceof GameModeSwitcherScreen;
+                || this.minecraft.gui.screen() instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu()
+                || this.minecraft.gui.screen() instanceof GameModeSwitcherScreen;
             if (modifierAndOverlayIsSame && options.keyDebugModifier.matches(event) && action == 0) {
                 if (this.usedDebugKeyAsModifier) {
                     this.usedDebugKeyAsModifier = false;
@@ -599,8 +599,8 @@ public class KeyboardHandler {
 
     private void charTyped(final long handle, final CharacterEvent event) {
         if (handle == this.minecraft.getWindow().handle()) {
-            Screen screen = this.minecraft.screen;
-            if (screen != null && this.minecraft.getOverlay() == null) {
+            Screen screen = this.minecraft.gui.screen();
+            if (screen != null && this.minecraft.gui.overlay() == null) {
                 try {
                     screen.charTyped(event);
                 } catch (Throwable t) {
@@ -617,8 +617,8 @@ public class KeyboardHandler {
     private void preeditCallback(final long handle, final @Nullable PreeditEvent event) {
         if (handle == this.minecraft.getWindow().handle()) {
             this.lastPreeditEvent = event;
-            Screen screen = this.minecraft.screen;
-            if (screen != null && this.minecraft.getOverlay() == null) {
+            Screen screen = this.minecraft.gui.screen();
+            if (screen != null && this.minecraft.gui.overlay() == null) {
                 submitPreeditEvent(screen, event);
             }
         }

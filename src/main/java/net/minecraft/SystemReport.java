@@ -1,16 +1,17 @@
 package net.minecraft;
 
-import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+import java.io.FileNotFoundException;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryUsage;
 import java.nio.file.FileStore;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -40,7 +41,7 @@ public class SystemReport {
         + System.getProperty("java.vm.info")
         + "), "
         + System.getProperty("java.vm.vendor");
-    private final Map<String, String> entries = Maps.newLinkedHashMap();
+    private final List<CrashReportCategory.Entry> entries = new ArrayList<>();
 
     public SystemReport() {
         this.setDetail("Minecraft Version", SharedConstants.getCurrentVersion().name());
@@ -84,15 +85,15 @@ public class SystemReport {
     }
 
     public void setDetail(final String key, final String value) {
-        this.entries.put(key, value);
+        this.entries.add(new CrashReportCategory.Entry(key, value));
     }
 
-    public void setDetail(final String key, final Supplier<String> valueSupplier) {
+    public void setDetail(final String key, final CrashReportDetail<Object> valueSupplier) {
         try {
-            this.setDetail(key, valueSupplier.get());
-        } catch (Exception e) {
-            LOGGER.warn("Failed to get system info for {}", key, e);
-            this.setDetail(key, "ERR");
+            this.entries.add(new CrashReportCategory.Entry(key, valueSupplier.call()));
+        } catch (Throwable t) {
+            LOGGER.warn("Failed to get system info for {}", key, t);
+            this.entries.add(new CrashReportCategory.Entry(key, t));
         }
     }
 
@@ -109,6 +110,7 @@ public class SystemReport {
             action.run();
         } catch (Throwable t) {
             LOGGER.warn("Failed retrieving info for group {}", group, t);
+            this.entries.add(new CrashReportCategory.Entry(group, t));
         }
     }
 
@@ -191,8 +193,10 @@ public class SystemReport {
         } catch (InvalidPathException e) {
             LOGGER.warn("{} is not a path", id, e);
             this.setDetail(key, "<invalid path>");
-        } catch (Exception ex) {
-            LOGGER.warn("Failed retrieving storage space for {}", id, ex);
+        } catch (NoSuchFileException | FileNotFoundException ex) {
+            this.setDetail(key, "<no such file>");
+        } catch (Exception exx) {
+            LOGGER.warn("Failed retrieving storage space for {}", id, exx);
             this.setDetail(key, "ERR");
         }
     }
@@ -200,16 +204,16 @@ public class SystemReport {
     public void appendToCrashReportString(final StringBuilder sb) {
         sb.append("-- ").append("System Details").append(" --\n");
         sb.append("Details:");
-        this.entries.forEach((key, value) -> {
+        this.entries.forEach(entry -> {
             sb.append("\n\t");
-            sb.append(key);
+            sb.append(entry.key());
             sb.append(": ");
-            sb.append(value);
+            sb.append(entry.value());
         });
     }
 
     public String toLineSeparatedString() {
-        return this.entries.entrySet().stream().map(e -> e.getKey() + ": " + e.getValue()).collect(Collectors.joining(System.lineSeparator()));
+        return this.entries.stream().map(e -> e.key() + ": " + e.value()).collect(Collectors.joining(System.lineSeparator()));
     }
 }
 

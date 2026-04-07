@@ -86,7 +86,7 @@ public class Creaking extends Monster {
     public Creaking(final EntityType<? extends Creaking> type, final Level level) {
         super(type, level);
         this.lookControl = new Creaking.CreakingLookControl(this);
-        this.moveControl = new Creaking.CreakingMoveControl(this);
+        this.moveControl = new Creaking.CreakingMoveControl<>(this);
         this.jumpControl = new Creaking.CreakingJumpControl(this);
         GroundPathNavigation navigation = (GroundPathNavigation)this.getNavigation();
         navigation.setCanFloat(true);
@@ -564,15 +564,14 @@ public class Creaking extends Monster {
         }
     }
 
-    private class CreakingMoveControl extends MoveControl {
-        public CreakingMoveControl(final Creaking creaking) {
-            Objects.requireNonNull(Creaking.this);
+    private static class CreakingMoveControl<T extends Creaking> extends MoveControl<T> {
+        public CreakingMoveControl(final T creaking) {
             super(creaking);
         }
 
         @Override
         public void tick() {
-            if (Creaking.this.canMove()) {
+            if (this.mob.canMove()) {
                 super.tick();
             }
         }

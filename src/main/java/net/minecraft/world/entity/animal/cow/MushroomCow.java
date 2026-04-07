@@ -183,7 +183,7 @@ public class MushroomCow extends AbstractCow implements Shearable {
 
     @Override
     public boolean readyForShearing() {
-        return this.isAlive() && !this.isBaby();
+        return !this.isBaby();
     }
 
     @Override

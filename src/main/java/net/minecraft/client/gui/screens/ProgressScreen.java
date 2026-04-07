@@ -62,7 +62,7 @@ public class ProgressScreen extends Screen implements ProgressListener {
     public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
         if (this.stop) {
             if (this.clearScreenAfterStop) {
-                this.minecraft.setScreen(null);
+                this.minecraft.gui.setScreen(null);
             }
         } else {
             super.extractRenderState(graphics, mouseX, mouseY, a);

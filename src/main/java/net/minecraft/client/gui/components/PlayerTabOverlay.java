@@ -14,8 +14,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -60,15 +60,15 @@ public class PlayerTabOverlay {
         .thenComparing(p -> p.getProfile().name(), String::compareToIgnoreCase);
     public static final int MAX_ROWS_PER_COL = 20;
     private final Minecraft minecraft;
-    private final Gui gui;
+    private final Hud hud;
     private @Nullable Component footer;
     private @Nullable Component header;
     private boolean visible;
     private final Map<UUID, PlayerTabOverlay.HealthState> healthStates = new Object2ObjectOpenHashMap<>();
 
-    public PlayerTabOverlay(final Minecraft minecraft, final Gui gui) {
+    public PlayerTabOverlay(final Minecraft minecraft, final Hud hud) {
         this.minecraft = minecraft;
-        this.gui = gui;
+        this.hud = hud;
     }
 
     public Component getNameForDisplay(final PlayerInfo info) {
@@ -274,10 +274,10 @@ public class PlayerTabOverlay {
 
     private void extractTablistHearts(final int yo, final int left, final int right, final UUID profileId, final GuiGraphicsExtractor graphics, final int score) {
         PlayerTabOverlay.HealthState health = this.healthStates.computeIfAbsent(profileId, id -> new PlayerTabOverlay.HealthState(score));
-        health.update(score, this.gui.getGuiTicks());
+        health.update(score, this.hud.getGuiTicks());
         int fullHearts = Mth.positiveCeilDiv(Math.max(score, health.displayedValue()), 2);
         int heartsToRender = Math.max(score, Math.max(health.displayedValue(), 20)) / 2;
-        boolean blink = health.isBlinking(this.gui.getGuiTicks());
+        boolean blink = health.isBlinking(this.hud.getGuiTicks());
         if (fullHearts > 0) {
             int widthPerHeart = Mth.floor(Math.min((float)(right - left - 4) / heartsToRender, 9.0F));
             if (widthPerHeart <= 3) {

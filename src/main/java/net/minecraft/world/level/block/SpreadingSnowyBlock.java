@@ -37,8 +37,8 @@ public abstract class SpreadingSnowyBlock extends SnowyBlock {
             return false;
         }
 
-        int lightBlockInto = LightEngine.getLightBlockInto(state, aboveState, Direction.UP, aboveState.getLightDampening());
-        return lightBlockInto < 15;
+        int lightDampeningTopFace = LightEngine.getLightDampeningInto(state, aboveState, Direction.UP, aboveState.getLightDampening());
+        return lightDampeningTopFace < 15;
     }
 
     private static boolean canPropagate(final BlockState state, final LevelReader level, final BlockPos pos) {

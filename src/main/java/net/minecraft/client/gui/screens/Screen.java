@@ -90,7 +90,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.font = font;
         this.title = title;
         this.screenExecutor = runnable -> minecraft.execute(() -> {
-            if (minecraft.screen == this) {
+            if (minecraft.gui.screen() == this) {
                 runnable.run();
             }
         });
@@ -196,7 +196,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public void onClose() {
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     protected <T extends GuiEventListener & Renderable & NarratableEntry> T addRenderableWidget(final T widget) {
@@ -259,8 +259,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 break;
             case ClickEvent.Custom custom:
                 player.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
-                if (minecraft.screen != activeScreen) {
-                    minecraft.setScreen(activeScreen);
+                if (minecraft.gui.screen() != activeScreen) {
+                    minecraft.gui.setScreen(activeScreen);
                 }
                 break;
             default:
@@ -294,8 +294,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 yield true;
             }
         };
-        if (shouldActivateScreen && minecraft.screen != activeScreen) {
-            minecraft.setScreen(activeScreen);
+        if (shouldActivateScreen && minecraft.gui.screen() != activeScreen) {
+            minecraft.gui.setScreen(activeScreen);
         }
     }
 
@@ -305,12 +305,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
 
         if (minecraft.options.chatLinksPrompt().get()) {
-            minecraft.setScreen(new ConfirmLinkScreen(result -> {
+            minecraft.gui.setScreen(new ConfirmLinkScreen(result -> {
                 if (result) {
                     Util.getPlatform().openUri(uri);
                 }
 
-                minecraft.setScreen(screen);
+                minecraft.gui.setScreen(screen);
             }, uri.toString(), false));
         } else {
             Util.getPlatform().openUri(uri);
@@ -386,7 +386,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             this.extractMenuBackground(graphics);
         }
 
-        this.minecraft.gui.extractDeferredSubtitles();
+        this.minecraft.gui.hud.extractDeferredSubtitles();
     }
 
     protected void extractBlurredBackground(final GuiGraphicsExtractor graphics) {

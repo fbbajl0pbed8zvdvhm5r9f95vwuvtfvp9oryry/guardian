@@ -28,6 +28,7 @@ import net.minecraft.server.dialog.Dialogs;
 import net.minecraft.util.Util;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.SulfurCubeArchetypes;
 import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
 import net.minecraft.world.entity.animal.chicken.ChickenVariants;
 import net.minecraft.world.entity.animal.cow.CowSoundVariants;
@@ -98,6 +99,7 @@ public class VanillaRegistries {
         .add(Registries.CHICKEN_VARIANT, ChickenVariants::bootstrap)
         .add(Registries.CHICKEN_SOUND_VARIANT, ChickenSoundVariants::bootstrap)
         .add(Registries.ZOMBIE_NAUTILUS_VARIANT, ZombieNautilusVariants::bootstrap)
+        .add(Registries.SULFUR_CUBE_ARCHETYPE, SulfurCubeArchetypes::bootstrap)
         .add(Registries.TEST_ENVIRONMENT, GameTestEnvironments::bootstrap)
         .add(Registries.TEST_INSTANCE, GameTestInstances::bootstrap)
         .add(Registries.FROG_VARIANT, FrogVariants::bootstrap)

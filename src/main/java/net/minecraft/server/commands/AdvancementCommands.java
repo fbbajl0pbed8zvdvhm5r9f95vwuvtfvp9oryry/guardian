@@ -1,5 +1,6 @@
 package net.minecraft.server.commands;
 
+import com.google.common.collect.Iterables;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -237,61 +238,65 @@ public class AdvancementCommands {
         final Collection<AdvancementHolder> advancements,
         final boolean showAdvancements
     ) throws CommandSyntaxException {
-        int count = 0;
+        int advancementCount = 0;
+        int playerCount = 0;
 
         for (ServerPlayer player : players) {
-            count += action.perform(player, advancements, showAdvancements);
+            int changedAdvancements = action.perform(player, advancements, showAdvancements);
+            if (changedAdvancements > 0) {
+                playerCount++;
+            }
+
+            advancementCount += changedAdvancements;
         }
 
-        if (count == 0) {
+        if (advancementCount == 0) {
             if (advancements.size() == 1) {
+                Component advancementName = Advancement.name(Iterables.getOnlyElement(advancements));
                 if (players.size() == 1) {
                     throw ERROR_NO_ACTION_PERFORMED.create(
-                        Component.translatable(
-                            action.getKey() + ".one.to.one.failure",
-                            Advancement.name(advancements.iterator().next()),
-                            players.iterator().next().getDisplayName()
-                        )
+                        Component.translatable(action.getKey() + ".one.to.one.failure", advancementName, Iterables.getOnlyElement(players).getDisplayName())
                     );
                 } else {
-                    throw ERROR_NO_ACTION_PERFORMED.create(
-                        Component.translatable(action.getKey() + ".one.to.many.failure", Advancement.name(advancements.iterator().next()), players.size())
-                    );
+                    throw ERROR_NO_ACTION_PERFORMED.create(Component.translatable(action.getKey() + ".one.to.many.failure", advancementName, players.size()));
                 }
             } else if (players.size() == 1) {
                 throw ERROR_NO_ACTION_PERFORMED.create(
-                    Component.translatable(action.getKey() + ".many.to.one.failure", advancements.size(), players.iterator().next().getDisplayName())
+                    Component.translatable(action.getKey() + ".many.to.one.failure", advancements.size(), Iterables.getOnlyElement(players).getDisplayName())
                 );
             } else {
                 throw ERROR_NO_ACTION_PERFORMED.create(Component.translatable(action.getKey() + ".many.to.many.failure", advancements.size(), players.size()));
             }
         } else {
             if (advancements.size() == 1) {
+                Component advancementName = Advancement.name(Iterables.getOnlyElement(advancements));
                 if (players.size() == 1) {
                     source.sendSuccess(
                         () -> Component.translatable(
-                            action.getKey() + ".one.to.one.success",
-                            Advancement.name(advancements.iterator().next()),
-                            players.iterator().next().getDisplayName()
+                            action.getKey() + ".one.to.one.success", advancementName, Iterables.getOnlyElement(players).getDisplayName()
                         ),
                         true
                     );
                 } else {
+                    int finalPlayerCount = playerCount;
+                    source.sendSuccess(() -> Component.translatable(action.getKey() + ".one.to.many.success", advancementName, finalPlayerCount), true);
+                }
+            } else {
+                int finalAdvancementCount = advancementCount;
+                if (players.size() == 1) {
                     source.sendSuccess(
-                        () -> Component.translatable(action.getKey() + ".one.to.many.success", Advancement.name(advancements.iterator().next()), players.size()),
+                        () -> Component.translatable(
+                            action.getKey() + ".many.to.one.success", finalAdvancementCount, Iterables.getOnlyElement(players).getDisplayName()
+                        ),
                         true
                     );
+                } else {
+                    int finalPlayerCount = playerCount;
+                    source.sendSuccess(() -> Component.translatable(action.getKey() + ".many.to.many.success", finalAdvancementCount, finalPlayerCount), true);
                 }
-            } else if (players.size() == 1) {
-                source.sendSuccess(
-                    () -> Component.translatable(action.getKey() + ".many.to.one.success", advancements.size(), players.iterator().next().getDisplayName()),
-                    true
-                );
-            } else {
-                source.sendSuccess(() -> Component.translatable(action.getKey() + ".many.to.many.success", advancements.size(), players.size()), true);
             }
 
-            return count;
+            return advancementCount;
         }
     }
 
@@ -302,7 +307,7 @@ public class AdvancementCommands {
         final AdvancementHolder holder,
         final String criterion
     ) throws CommandSyntaxException {
-        int count = 0;
+        int playerCount = 0;
         Advancement advancement = holder.value();
         if (!advancement.criteria().containsKey(criterion)) {
             throw ERROR_CRITERION_NOT_FOUND.create(Advancement.name(holder), criterion);
@@ -310,15 +315,15 @@ public class AdvancementCommands {
 
         for (ServerPlayer player : players) {
             if (action.performCriterion(player, holder, criterion)) {
-                count++;
+                playerCount++;
             }
         }
 
-        if (count == 0) {
+        if (playerCount == 0) {
             if (players.size() == 1) {
                 throw ERROR_NO_ACTION_PERFORMED.create(
                     Component.translatable(
-                        action.getKey() + ".criterion.to.one.failure", criterion, Advancement.name(holder), players.iterator().next().getDisplayName()
+                        action.getKey() + ".criterion.to.one.failure", criterion, Advancement.name(holder), Iterables.getOnlyElement(players).getDisplayName()
                     )
                 );
             } else {
@@ -330,17 +335,18 @@ public class AdvancementCommands {
             if (players.size() == 1) {
                 source.sendSuccess(
                     () -> Component.translatable(
-                        action.getKey() + ".criterion.to.one.success", criterion, Advancement.name(holder), players.iterator().next().getDisplayName()
+                        action.getKey() + ".criterion.to.one.success", criterion, Advancement.name(holder), Iterables.getOnlyElement(players).getDisplayName()
                     ),
                     true
                 );
             } else {
+                int finalPlayerCount = playerCount;
                 source.sendSuccess(
-                    () -> Component.translatable(action.getKey() + ".criterion.to.many.success", criterion, Advancement.name(holder), players.size()), true
+                    () -> Component.translatable(action.getKey() + ".criterion.to.many.success", criterion, Advancement.name(holder), finalPlayerCount), true
                 );
             }
 
-            return count;
+            return playerCount;
         }
     }
 

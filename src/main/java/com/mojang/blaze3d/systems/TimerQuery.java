@@ -6,97 +6,75 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class TimerQuery {
+public class TimerQuery implements AutoCloseable {
+    private static final int ROTATIONS = 3;
     private @Nullable CommandEncoder activeEncoder;
-    private @Nullable GpuQuery activeGpuQuery;
+    private final GpuQueryPool queryPool;
+    private int currentRotationIndex;
+    private TimerQuery.Status status = TimerQuery.Status.NOT_RECORDING;
+    private final long[] results = new long[3];
 
-    public static TimerQuery getInstance() {
-        return TimerQuery.TimerQueryLazyLoader.INSTANCE;
-    }
-
-    public boolean isRecording() {
-        return this.activeGpuQuery != null;
+    public TimerQuery() {
+        this.queryPool = RenderSystem.getDevice().createTimestampQueryPool(6);
     }
 
     public void beginProfile() {
-        RenderSystem.assertOnRenderThread();
-        if (this.activeGpuQuery != null) {
+        if (this.status != TimerQuery.Status.NOT_RECORDING) {
             throw new IllegalStateException("Current profile not ended");
         }
 
+        this.currentRotationIndex++;
+        this.currentRotationIndex %= 3;
         this.activeEncoder = RenderSystem.getDevice().createCommandEncoder();
-        this.activeGpuQuery = this.activeEncoder.timerQueryBegin();
+        this.activeEncoder.writeTimestamp(this.queryPool, this.currentRotationIndex * 2);
+        this.status = TimerQuery.Status.STARTED;
     }
 
-    public TimerQuery.FrameProfile endProfile() {
-        RenderSystem.assertOnRenderThread();
-        if (this.activeGpuQuery != null && this.activeEncoder != null) {
-            this.activeEncoder.timerQueryEnd(this.activeGpuQuery);
-            TimerQuery.FrameProfile frameProfile = new TimerQuery.FrameProfile(this.activeGpuQuery);
-            this.activeGpuQuery = null;
+    public void endProfile() {
+        if (this.status == TimerQuery.Status.STARTED && this.activeEncoder != null) {
+            this.activeEncoder.writeTimestamp(this.queryPool, this.currentRotationIndex * 2 + 1);
             this.activeEncoder = null;
-            return frameProfile;
+            this.status = TimerQuery.Status.AWAITING_VALUES;
         } else {
             throw new IllegalStateException("endProfile called before beginProfile");
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public static class FrameProfile {
-        private static final long NO_RESULT = 0L;
-        private static final long CANCELLED_RESULT = -1L;
-        private final GpuQuery gpuQuery;
-        private long timerResult = 0L;
+    public long get() {
+        long average = 0L;
 
-        private FrameProfile(final GpuQuery gpuQuery) {
-            this.gpuQuery = gpuQuery;
+        for (int i = 0; i < this.results.length; i++) {
+            average += this.results[i];
         }
 
-        public void cancel() {
-            RenderSystem.assertOnRenderThread();
-            if (this.timerResult == 0L) {
-                this.timerResult = -1L;
-                this.gpuQuery.close();
+        return average / this.results.length;
+    }
+
+    @Override
+    public void close() {
+        this.queryPool.close();
+    }
+
+    public TimerQuery.Status getStatus() {
+        if (this.status == TimerQuery.Status.AWAITING_VALUES) {
+            OptionalLong[] timestamps = this.queryPool.getValues(this.currentRotationIndex * 2, 2);
+            OptionalLong startValue = timestamps[0];
+            OptionalLong endValue = timestamps[1];
+            if (startValue.isPresent() && endValue.isPresent()) {
+                long delta = endValue.getAsLong() - startValue.getAsLong();
+                this.results[this.currentRotationIndex] = (long)((float)delta * RenderSystem.getDevice().getDeviceInfo().timestampPeriod());
+                this.status = TimerQuery.Status.NOT_RECORDING;
             }
         }
 
-        public boolean isDone() {
-            RenderSystem.assertOnRenderThread();
-            if (this.timerResult != 0L) {
-                return true;
-            } else {
-                OptionalLong value = this.gpuQuery.getValue();
-                if (value.isPresent()) {
-                    this.timerResult = value.getAsLong();
-                    this.gpuQuery.close();
-                    return true;
-                } else {
-                    return false;
-                }
-            }
-        }
-
-        public long get() {
-            RenderSystem.assertOnRenderThread();
-            if (this.timerResult == 0L) {
-                OptionalLong value = this.gpuQuery.getValue();
-                if (value.isPresent()) {
-                    this.timerResult = value.getAsLong();
-                    this.gpuQuery.close();
-                }
-            }
-
-            return this.timerResult;
-        }
+        return this.status;
     }
 
     @Environment(EnvType.CLIENT)
-    private static class TimerQueryLazyLoader {
-        private static final TimerQuery INSTANCE = instantiate();
-
-        private static TimerQuery instantiate() {
-            return new TimerQuery();
-        }
+    public enum Status {
+        NOT_RECORDING,
+        STARTED,
+        AWAITING_VALUES;
     }
 }
 

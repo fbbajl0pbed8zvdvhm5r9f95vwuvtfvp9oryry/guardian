@@ -53,7 +53,7 @@ public class Phantom extends Mob implements Enemy {
     public Phantom(final EntityType<? extends Phantom> type, final Level level) {
         super(type, level);
         this.xpReward = 5;
-        this.moveControl = new Phantom.PhantomMoveControl(this);
+        this.moveControl = new Phantom.PhantomMoveControl<>(this);
         this.lookControl = new Phantom.PhantomLookControl(this);
     }
 
@@ -403,10 +403,10 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
-    private class PhantomMoveControl extends MoveControl {
+    private class PhantomMoveControl<T extends Mob> extends MoveControl<T> {
         private float speed;
 
-        public PhantomMoveControl(final Mob mob) {
+        public PhantomMoveControl(final T mob) {
             Objects.requireNonNull(Phantom.this);
             super(mob);
             this.speed = 0.1F;

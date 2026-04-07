@@ -4,16 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
+import org.joml.Quaternionfc;
+import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record GuiEntityRenderState(
     EntityRenderState renderState,
-    Vector3f translation,
-    Quaternionf rotation,
-    @Nullable Quaternionf overrideCameraAngle,
+    Vector3fc translation,
+    Quaternionfc rotation,
+    @Nullable Quaternionfc overrideCameraAngle,
     int x0,
     int y0,
     int x1,
@@ -24,9 +24,9 @@ public record GuiEntityRenderState(
 ) implements PictureInPictureRenderState {
     public GuiEntityRenderState(
         final EntityRenderState renderState,
-        final Vector3f translation,
-        final Quaternionf rotation,
-        final @Nullable Quaternionf overrideCameraAngle,
+        final Vector3fc translation,
+        final Quaternionfc rotation,
+        final @Nullable Quaternionfc overrideCameraAngle,
         final int x0,
         final int y0,
         final int x1,

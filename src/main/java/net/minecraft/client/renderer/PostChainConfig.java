@@ -29,7 +29,7 @@ public record PostChainConfig(Map<Identifier, PostChainConfig.InternalTarget> in
     );
 
     @Environment(EnvType.CLIENT)
-    public sealed interface Input permits PostChainConfig.TextureInput, PostChainConfig.TargetInput {
+    public sealed interface Input permits PostChainConfig.TargetInput, PostChainConfig.TextureInput {
         Codec<PostChainConfig.Input> CODEC = Codec.xor(PostChainConfig.TextureInput.CODEC, PostChainConfig.TargetInput.CODEC)
             .xmap(either -> either.map(Function.identity(), Function.identity()), input -> {
                 return switch (input) {

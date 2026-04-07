@@ -33,7 +33,7 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
-public class WorldBorderRenderer {
+public class WorldBorderRenderer implements AutoCloseable {
     public static final Identifier FORCEFIELD_LOCATION = Identifier.withDefaultNamespace("textures/misc/forcefield.png");
     private boolean needsRebuild = true;
     private double lastMinX;
@@ -45,6 +45,11 @@ public class WorldBorderRenderer {
     private final GpuBuffer worldBorderBuffer = RenderSystem.getDevice()
         .createBuffer(() -> "World border vertex buffer", 40, 16L * DefaultVertexFormat.POSITION_TEX.getVertexSize());
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+
+    @Override
+    public void close() {
+        this.worldBorderBuffer.close();
+    }
 
     private void rebuildWorldBorderBuffer(
         final WorldBorderRenderState state,
@@ -159,7 +164,7 @@ public class WorldBorderRenderer {
             GpuBuffer indexBuffer = this.indices.getBuffer(6);
             GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms()
                 .writeTransform(
-                    RenderSystem.getModelViewMatrix(),
+                    RenderSystem.getModelViewMatrixCopy(),
                     new Vector4f(red, green, blue, (float)state.alpha),
                     new Vector3f((float)(this.lastMinX - cameraX), (float)(-cameraPos.y), (float)(this.lastMinZ - cameraZ)),
                     new Matrix4f().translation(offset, offset, 0.0F)

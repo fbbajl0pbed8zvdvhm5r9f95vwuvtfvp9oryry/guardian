@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.ImmutableList.Builder;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
@@ -1126,6 +1127,22 @@ public class Util {
 
     public static <T> List<T> copyAndAdd(final T element, final List<T> list) {
         return ImmutableList.<T>builderWithExpectedSize(list.size() + 1).add(element).addAll(list).build();
+    }
+
+    public static <T> List<T> join(final List<T>... lists) {
+        int size = 0;
+
+        for (List<T> list : lists) {
+            size += list.size();
+        }
+
+        Builder<T> builder = ImmutableList.builderWithExpectedSize(size);
+
+        for (List<T> list : lists) {
+            builder.addAll(list);
+        }
+
+        return builder.build();
     }
 
     public static <K, V> Map<K, V> copyAndPut(final Map<K, V> map, final K key, final V value) {

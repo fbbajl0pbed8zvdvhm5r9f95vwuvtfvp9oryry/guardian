@@ -195,26 +195,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
         output.accept(
             BuiltInLootTables.SHEPHERD_GIFT,
             LootTable.lootTable()
-                .withPool(
-                    LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(Items.WHITE_WOOL))
-                        .add(LootItem.lootTableItem(Items.ORANGE_WOOL))
-                        .add(LootItem.lootTableItem(Items.MAGENTA_WOOL))
-                        .add(LootItem.lootTableItem(Items.LIGHT_BLUE_WOOL))
-                        .add(LootItem.lootTableItem(Items.YELLOW_WOOL))
-                        .add(LootItem.lootTableItem(Items.LIME_WOOL))
-                        .add(LootItem.lootTableItem(Items.PINK_WOOL))
-                        .add(LootItem.lootTableItem(Items.GRAY_WOOL))
-                        .add(LootItem.lootTableItem(Items.LIGHT_GRAY_WOOL))
-                        .add(LootItem.lootTableItem(Items.CYAN_WOOL))
-                        .add(LootItem.lootTableItem(Items.PURPLE_WOOL))
-                        .add(LootItem.lootTableItem(Items.BLUE_WOOL))
-                        .add(LootItem.lootTableItem(Items.BROWN_WOOL))
-                        .add(LootItem.lootTableItem(Items.GREEN_WOOL))
-                        .add(LootItem.lootTableItem(Items.RED_WOOL))
-                        .add(LootItem.lootTableItem(Items.BLACK_WOOL))
-                )
+                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).addAll(Items.WOOL.asList().stream().map(LootItem::lootTableItem).toList()))
         );
         output.accept(
             BuiltInLootTables.TOOLSMITH_GIFT,

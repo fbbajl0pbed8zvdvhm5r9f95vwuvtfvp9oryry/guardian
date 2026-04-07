@@ -126,7 +126,7 @@ public class CrashReportCategory {
         return this;
     }
 
-    public CrashReportCategory setDetail(final String key, final Object value) {
+    public CrashReportCategory setDetail(final String key, final @Nullable Object value) {
         this.entries.add(new CrashReportCategory.Entry(key, value));
         return this;
     }
@@ -183,9 +183,9 @@ public class CrashReportCategory {
 
         for (CrashReportCategory.Entry entry : this.entries) {
             builder.append("\n\t");
-            builder.append(entry.getKey());
+            builder.append(entry.key());
             builder.append(": ");
-            builder.append(entry.getValue());
+            builder.append(entry.value());
         }
 
         if (this.stackTrace != null && this.stackTrace.length > 0) {
@@ -215,27 +215,18 @@ public class CrashReportCategory {
         return category.setDetail("Block location", () -> formatLocation(levelHeightAccessor, pos));
     }
 
-    private static class Entry {
-        private final String key;
-        private final String value;
-
-        public Entry(final String key, final @Nullable Object value) {
-            this.key = key;
-            if (value == null) {
-                this.value = "~~NULL~~";
-            } else if (value instanceof Throwable t) {
-                this.value = "~~ERROR~~ " + t.getClass().getSimpleName() + ": " + t.getMessage();
+    public record Entry(String key, String value) {
+        public Entry(final String key, final @Nullable Object rawValue) {
+            String value;
+            if (rawValue == null) {
+                value = "~~NULL~~";
+            } else if (rawValue instanceof Throwable t) {
+                value = "~~ERROR~~ " + t.getClass().getSimpleName() + ": " + t.getMessage();
             } else {
-                this.value = value.toString();
+                value = rawValue.toString();
             }
-        }
 
-        public String getKey() {
-            return this.key;
-        }
-
-        public String getValue() {
-            return this.value;
+            this(key, value);
         }
     }
 }

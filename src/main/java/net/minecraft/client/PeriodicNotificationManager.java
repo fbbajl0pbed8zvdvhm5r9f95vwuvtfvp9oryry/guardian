@@ -155,7 +155,7 @@ public class PeriodicNotificationManager
                         this.minecraft
                             .execute(
                                 () -> SystemToast.add(
-                                    Minecraft.getInstance().getToastManager(),
+                                    Minecraft.getInstance().gui.toastManager(),
                                     SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
                                     Component.translatable(notification.title, elapsedPeriods),
                                     Component.translatable(notification.message, elapsedPeriods)

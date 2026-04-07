@@ -52,7 +52,7 @@ public class BabyPandaModel extends PandaModel {
     }
 
     @Override
-    protected void animateSitting(PandaRenderState state) {
+    protected void animateSitting(final PandaRenderState state) {
         this.body.xRot = Mth.rotLerpRad(state.sitAmount, this.body.xRot, (float) (Math.PI / 18));
         this.body.z = Mth.lerp(state.sitAmount, this.body.z, -1.5F);
         this.head.z = Mth.lerp(state.sitAmount, this.head.z, -11.5F);

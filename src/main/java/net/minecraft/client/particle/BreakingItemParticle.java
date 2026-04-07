@@ -153,5 +153,28 @@ public class BreakingItemParticle extends SingleQuadParticle {
             return new BreakingItemParticle(level, x, y, z, this.getSprite(new ItemStackTemplate(Items.SNOWBALL), level, random));
         }
     }
+
+    @Environment(EnvType.CLIENT)
+    public static class SulfurCubeProvider extends BreakingItemParticle.ItemParticleProvider<SimpleParticleType> {
+        private final SpriteSet sprites;
+
+        public SulfurCubeProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
+        }
+
+        public Particle createParticle(
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
+        ) {
+            return new BreakingItemParticle(level, x, y, z, this.sprites.first());
+        }
+    }
 }
 

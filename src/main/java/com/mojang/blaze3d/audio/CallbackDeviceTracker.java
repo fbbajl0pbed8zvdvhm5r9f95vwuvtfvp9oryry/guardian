@@ -32,6 +32,10 @@ public class CallbackDeviceTracker extends AbstractDeviceTracker {
     }
 
     public static boolean isSupported() {
+        if (!ALC10.alcIsExtensionPresent(0L, "ALC_SOFT_system_events")) {
+            return false;
+        }
+
         for (int eventType : SUBSCRIBED_EVENT_TYPES) {
             if (!isSupportedForPlaybackDevice(eventType)) {
                 return false;

@@ -11,12 +11,12 @@ import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public record GlyphRenderTypes(RenderType normal, RenderType seeThrough, RenderType polygonOffset, RenderPipeline guiPipeline) {
-    public static GlyphRenderTypes createForIntensityTexture(final Identifier name) {
+    public static GlyphRenderTypes createForGrayscaleTexture(final Identifier name) {
         return new GlyphRenderTypes(
-            RenderTypes.textIntensity(name),
-            RenderTypes.textIntensitySeeThrough(name),
-            RenderTypes.textIntensityPolygonOffset(name),
-            RenderPipelines.GUI_TEXT_INTENSITY
+            RenderTypes.textGrayscale(name),
+            RenderTypes.textGrayscaleSeeThrough(name),
+            RenderTypes.textGrayscalePolygonOffset(name),
+            RenderPipelines.GUI_TEXT_GRAYSCALE
         );
     }
 

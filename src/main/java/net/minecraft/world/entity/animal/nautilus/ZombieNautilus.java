@@ -180,7 +180,7 @@ public class ZombieNautilus extends AbstractNautilus {
     }
 
     @Override
-    public boolean isBaby() {
+    protected boolean canBeABaby() {
         return false;
     }
 }

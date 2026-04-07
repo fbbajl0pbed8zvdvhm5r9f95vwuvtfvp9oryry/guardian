@@ -9,7 +9,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -19,387 +18,374 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.Sum;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import org.apache.commons.lang3.tuple.ImmutableTriple;
-import org.apache.commons.lang3.tuple.Triple;
 
-public class TradeRebalanceVillagerTrades {
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+public class TradeRebalanceVillagerTrades extends VillagerTrades {
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = resourceKey(
         "librarian/1/emerald_and_book_desert_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = resourceKey(
         "librarian/1/emerald_and_book_jungle_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = resourceKey(
         "librarian/1/emerald_and_book_plains_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = resourceKey(
         "librarian/1/emerald_and_book_savanna_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = resourceKey(
         "librarian/1/emerald_and_book_snow_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = resourceKey(
         "librarian/1/emerald_and_book_swamp_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_1_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = resourceKey(
         "librarian/1/emerald_and_book_taiga_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = resourceKey(
         "librarian/2/emerald_and_book_desert_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = resourceKey(
         "librarian/2/emerald_and_book_jungle_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = resourceKey(
         "librarian/2/emerald_and_book_plains_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = resourceKey(
         "librarian/2/emerald_and_book_savanna_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = resourceKey(
         "librarian/2/emerald_and_book_snow_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = resourceKey(
         "librarian/2/emerald_and_book_swamp_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_2_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = resourceKey(
         "librarian/2/emerald_and_book_taiga_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = resourceKey(
         "librarian/3/emerald_and_book_desert_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = resourceKey(
         "librarian/3/emerald_and_book_jungle_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = resourceKey(
         "librarian/3/emerald_and_book_plains_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = resourceKey(
         "librarian/3/emerald_and_book_savanna_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = resourceKey(
         "librarian/3/emerald_and_book_snow_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = resourceKey(
         "librarian/3/emerald_and_book_swamp_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_3_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = resourceKey(
         "librarian/3/emerald_and_book_taiga_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK = resourceKey(
         "librarian/5/emerald_and_book_desert_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK = resourceKey(
         "librarian/5/emerald_and_book_jungle_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK = resourceKey(
         "librarian/5/emerald_and_book_plains_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK = resourceKey(
         "librarian/5/emerald_and_book_savanna_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK = resourceKey(
         "librarian/5/emerald_and_book_snow_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK = resourceKey(
         "librarian/5/emerald_and_book_swamp_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> LIBRARIAN_5_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK = resourceKey(
         "librarian/5/emerald_and_book_taiga_enchanted_book"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_1_IRON_INGOT_EMERALD = VillagerTrades.resourceKey("armorer/1/iron_ingot_emerald");
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_BOOTS_GROUP_1 = VillagerTrades.resourceKey("armorer/2/emerald_iron_boots_group_1");
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_HELMET_GROUP_1 = VillagerTrades.resourceKey("armorer/2/emerald_iron_helmet_group_1");
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_LEGGINGS_GROUP_1 = VillagerTrades.resourceKey(
-        "armorer/2/emerald_iron_leggings_group_1"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_CHESTPLATE_GROUP_1 = VillagerTrades.resourceKey(
-        "armorer/2/emerald_iron_chestplate_group_1"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_BOOTS_GROUP_2 = VillagerTrades.resourceKey(
-        "armorer/2/emerald_chainmail_boots_group_2"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_HELMET_GROUP_2 = VillagerTrades.resourceKey(
-        "armorer/2/emerald_chainmail_helmet_group_2"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_LEGGINGS_GROUP_2 = VillagerTrades.resourceKey(
-        "armorer/2/emerald_chainmail_leggings_group_2"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_CHESTPLATE_GROUP_2 = VillagerTrades.resourceKey(
-        "armorer/2/emerald_chainmail_chainmail_group_2"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_3_EMERALD_BELL = VillagerTrades.resourceKey("armorer/3/emerald_bell");
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_DESERT = VillagerTrades.resourceKey(
-        "armorer/4/emerald_enchanted_iron_boots_desert"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_DESERT = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_1_IRON_INGOT_EMERALD = resourceKey("armorer/1/iron_ingot_emerald");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_BOOTS_GROUP_1 = resourceKey("armorer/2/emerald_iron_boots_group_1");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_HELMET_GROUP_1 = resourceKey("armorer/2/emerald_iron_helmet_group_1");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_LEGGINGS_GROUP_1 = resourceKey("armorer/2/emerald_iron_leggings_group_1");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_IRON_CHESTPLATE_GROUP_1 = resourceKey("armorer/2/emerald_iron_chestplate_group_1");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_BOOTS_GROUP_2 = resourceKey("armorer/2/emerald_chainmail_boots_group_2");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_HELMET_GROUP_2 = resourceKey("armorer/2/emerald_chainmail_helmet_group_2");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_LEGGINGS_GROUP_2 = resourceKey("armorer/2/emerald_chainmail_leggings_group_2");
+    public static final ResourceKey<VillagerTrade> ARMORER_2_EMERALD_CHAINMAIL_CHESTPLATE_GROUP_2 = resourceKey("armorer/2/emerald_chainmail_chainmail_group_2");
+    public static final ResourceKey<VillagerTrade> ARMORER_3_EMERALD_BELL = resourceKey("armorer/3/emerald_bell");
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_DESERT = resourceKey("armorer/4/emerald_enchanted_iron_boots_desert");
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_DESERT = resourceKey(
         "armorer/4/emerald_enchanted_iron_helmet_desert"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_DESERT = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_DESERT = resourceKey(
         "armorer/4/emerald_enchanted_iron_leggings_desert"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_DESERT = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_DESERT = resourceKey(
         "armorer/4/emerald_enchanted_iron_chestplate_desert"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_PLAINS = VillagerTrades.resourceKey(
-        "armorer/4/emerald_enchanted_iron_boots_plains"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_PLAINS = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_PLAINS = resourceKey("armorer/4/emerald_enchanted_iron_boots_plains");
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_PLAINS = resourceKey(
         "armorer/4/emerald_enchanted_iron_helmet_plains"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_PLAINS = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_PLAINS = resourceKey(
         "armorer/4/emerald_enchanted_iron_leggings_plains"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_PLAINS = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_PLAINS = resourceKey(
         "armorer/4/emerald_enchanted_iron_chestplate_plains"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SAVANNA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SAVANNA = resourceKey(
         "armorer/4/emerald_enchanted_iron_boots_savanna"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SAVANNA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SAVANNA = resourceKey(
         "armorer/4/emerald_enchanted_iron_helmet_savanna"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_SAVANNA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_SAVANNA = resourceKey(
         "armorer/4/emerald_enchanted_iron_leggings_savanna"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_SAVANNA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_SAVANNA = resourceKey(
         "armorer/4/emerald_enchanted_iron_chestplate_savanna"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SNOW = VillagerTrades.resourceKey(
-        "armorer/4/emerald_enchanted_iron_boots_snow"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SNOW = VillagerTrades.resourceKey(
-        "armorer/4/emerald_enchanted_iron_helmet_snow"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_JUNGLE = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SNOW = resourceKey("armorer/4/emerald_enchanted_iron_boots_snow");
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SNOW = resourceKey("armorer/4/emerald_enchanted_iron_helmet_snow");
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_JUNGLE = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_boots_jungle"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_JUNGLE = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_JUNGLE = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_helmet_jungle"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_JUNGLE = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_JUNGLE = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_leggings_jungle"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_JUNGLE = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_JUNGLE = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_chestplate_jungle"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_SWAMP = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_SWAMP = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_boots_swamp"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_SWAMP = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_SWAMP = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_helmet_swamp"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_SWAMP = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_SWAMP = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_leggings_swamp"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_SWAMP = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_SWAMP = resourceKey(
         "armorer/4/emerald_enchanted_chainmail_chestplate_swamp"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_BOOTS_DIAMOND_LEGGINGS_TAIGA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_BOOTS_DIAMOND_LEGGINGS_TAIGA = resourceKey(
         "armorer/4/emerald_and_diamond_boots_diamond_leggings_taiga"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_LEGGINGS_DIAMOND_CHESTPLATE_TAIGA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_LEGGINGS_DIAMOND_CHESTPLATE_TAIGA = resourceKey(
         "armorer/4/emerald_and_diamond_leggings_diamond_chestplate_taiga"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_HELMET_DIAMOND_BOOTS_TAIGA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_HELMET_DIAMOND_BOOTS_TAIGA = resourceKey(
         "armorer/4/emerald_and_diamond_helmet_diamond_boots_taiga"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_CHESTPLATE_DIAMOND_HELMET_TAIGA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_4_EMERALD_AND_DIAMOND_CHESTPLATE_DIAMOND_HELMET_TAIGA = resourceKey(
         "armorer/4/emerald_and_diamond_chestplate_diamond_helmet_taiga"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_DESERT = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_DESERT = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_chestplate_desert"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_DESERT = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_DESERT = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_leggings_desert"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_PLAINS = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_PLAINS = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_leggings_plains"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_BOOTS_PLAINS = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_BOOTS_PLAINS = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_boots_plains"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_HELMET_SAVANNA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_HELMET_SAVANNA = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_helmet_savanna"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_SAVANNA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_SAVANNA = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_chestplate_savanna"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_BOOTS_SNOW = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_BOOTS_SNOW = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_boots_snow"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_HELMET_SNOW = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_HELMET_SNOW = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_helmet_snow"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_HELMET_JUNGLE = VillagerTrades.resourceKey(
-        "armorer/5/emerald_chainmail_helmet_jungle"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_BOOTS_JUNGLE = VillagerTrades.resourceKey(
-        "armorer/5/emerald_chainmail_boots_jungle"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_HELMET_SWAMP = VillagerTrades.resourceKey(
-        "armorer/5/emerald_chainmail_helmet_swamp"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_BOOTS_SWAMP = VillagerTrades.resourceKey(
-        "armorer/5/emerald_chainmail_boots_swamp"
-    );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_TAIGA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_HELMET_JUNGLE = resourceKey("armorer/5/emerald_chainmail_helmet_jungle");
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_BOOTS_JUNGLE = resourceKey("armorer/5/emerald_chainmail_boots_jungle");
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_HELMET_SWAMP = resourceKey("armorer/5/emerald_chainmail_helmet_swamp");
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_CHAINMAIL_BOOTS_SWAMP = resourceKey("armorer/5/emerald_chainmail_boots_swamp");
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_TAIGA = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_chestplate_taiga"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_TAIGA = VillagerTrades.resourceKey(
+    public static final ResourceKey<VillagerTrade> ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_TAIGA = resourceKey(
         "armorer/5/emerald_and_diamond_diamond_leggings_taiga"
     );
-    public static final ResourceKey<VillagerTrade> ARMORER_5_DIAMOND_BLOCK_EMERALD_TAIGA = VillagerTrades.resourceKey("armorer/5/diamond_block_emerald_taiga");
-    public static final ResourceKey<VillagerTrade> ARMORER_5_IRON_BLOCK_EMERALD_NON_TAIGA = VillagerTrades.resourceKey("armorer/5/iron_block_emerald_non_taiga");
+    public static final ResourceKey<VillagerTrade> ARMORER_5_DIAMOND_BLOCK_EMERALD_TAIGA = resourceKey("armorer/5/diamond_block_emerald_taiga");
+    public static final ResourceKey<VillagerTrade> ARMORER_5_IRON_BLOCK_EMERALD_NON_TAIGA = resourceKey("armorer/5/iron_block_emerald_non_taiga");
 
     public static Holder<VillagerTrade> bootstrap(final BootstrapContext<VillagerTrade> context) {
         HolderGetter<Item> items = context.lookup(Registries.ITEM);
-        HolderGetter<Enchantment> enchantments = context.lookup(Registries.ENCHANTMENT);
         HolderGetter<VillagerType> villagerVariants = context.lookup(Registries.VILLAGER_TYPE);
-        Optional<HolderSet<Enchantment>> doubleTradePrice = context.lookup(Registries.ENCHANTMENT)
-            .get(EnchantmentTags.DOUBLE_TRADE_PRICE)
-            .map(named -> (HolderSet<Enchantment>)named);
-
-        for (ImmutableTriple<ResourceKey<VillagerTrade>, ResourceKey<VillagerType>, TagKey<Enchantment>> entry : List.of(
-            ImmutableTriple.of(LIBRARIAN_1_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK, VillagerType.DESERT, EnchantmentTags.TRADES_DESERT_COMMON),
-            ImmutableTriple.of(LIBRARIAN_1_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK, VillagerType.JUNGLE, EnchantmentTags.TRADES_JUNGLE_COMMON),
-            ImmutableTriple.of(LIBRARIAN_1_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK, VillagerType.PLAINS, EnchantmentTags.TRADES_PLAINS_COMMON),
-            ImmutableTriple.of(LIBRARIAN_1_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK, VillagerType.SAVANNA, EnchantmentTags.TRADES_SAVANNA_COMMON),
-            ImmutableTriple.of(LIBRARIAN_1_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK, VillagerType.SNOW, EnchantmentTags.TRADES_SNOW_COMMON),
-            ImmutableTriple.of(LIBRARIAN_1_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK, VillagerType.SWAMP, EnchantmentTags.TRADES_SWAMP_COMMON),
-            ImmutableTriple.of(LIBRARIAN_1_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK, VillagerType.TAIGA, EnchantmentTags.TRADES_TAIGA_COMMON)
-        )) {
-            VillagerTrades.register(
-                context,
-                entry.getLeft(),
-                new VillagerTrade(
-                    new TradeCost(Items.EMERALD, 0),
-                    Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
-                    12,
-                    1,
-                    0.2F,
-                    VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, entry.getMiddle())),
-                    VillagerTrades.enchantedBook(items, enchantments.get(entry.getRight()).map(named1 -> (HolderSet<Enchantment>)named1)),
-                    doubleTradePrice
-                )
-            );
-        }
-
-        VillagerTrades.register(
+        HolderGetter<Enchantment> enchantments = context.lookup(Registries.ENCHANTMENT);
+        HolderSet<Enchantment> doubleTradePrice = enchantments.getOrThrow(EnchantmentTags.DOUBLE_TRADE_PRICE);
+        HolderSet<VillagerType> desertType = villagerTypeHolderSet(villagerVariants, VillagerType.DESERT);
+        HolderSet<Enchantment> enchantmentsDesertCommon = enchantments.getOrThrow(EnchantmentTags.TRADES_DESERT_COMMON);
+        HolderSet<VillagerType> jungleType = villagerTypeHolderSet(villagerVariants, VillagerType.JUNGLE);
+        HolderSet<Enchantment> enchantmentsJungleCommon = enchantments.getOrThrow(EnchantmentTags.TRADES_JUNGLE_COMMON);
+        HolderSet<VillagerType> plainsType = villagerTypeHolderSet(villagerVariants, VillagerType.PLAINS);
+        HolderSet<Enchantment> enchantmentsPlainsCommon = enchantments.getOrThrow(EnchantmentTags.TRADES_PLAINS_COMMON);
+        HolderSet<VillagerType> savannaType = villagerTypeHolderSet(villagerVariants, VillagerType.SAVANNA);
+        HolderSet<Enchantment> enchantmentsSavannaCommon = enchantments.getOrThrow(EnchantmentTags.TRADES_SAVANNA_COMMON);
+        HolderSet<VillagerType> snowType = villagerTypeHolderSet(villagerVariants, VillagerType.SNOW);
+        HolderSet<Enchantment> enchantmentsSnowCommon = enchantments.getOrThrow(EnchantmentTags.TRADES_SNOW_COMMON);
+        HolderSet<VillagerType> swampType = villagerTypeHolderSet(villagerVariants, VillagerType.SWAMP);
+        HolderSet<Enchantment> enchantmentsSwampCommon = enchantments.getOrThrow(EnchantmentTags.TRADES_SWAMP_COMMON);
+        HolderSet<VillagerType> taigaType = villagerTypeHolderSet(villagerVariants, VillagerType.TAIGA);
+        HolderSet<Enchantment> enchantmentsTaigaCommon = enchantments.getOrThrow(EnchantmentTags.TRADES_TAIGA_COMMON);
+        register(
             context,
-            VillagerTrades.LIBRARIAN_2_BOOK_EMERALD,
+            LIBRARIAN_1_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK,
+            createLibrarianLevel1EnchantmentTrade(items, doubleTradePrice, desertType, enchantmentsDesertCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_1_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK,
+            createLibrarianLevel1EnchantmentTrade(items, doubleTradePrice, jungleType, enchantmentsJungleCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_1_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK,
+            createLibrarianLevel1EnchantmentTrade(items, doubleTradePrice, plainsType, enchantmentsPlainsCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_1_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK,
+            createLibrarianLevel1EnchantmentTrade(items, doubleTradePrice, savannaType, enchantmentsSavannaCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_1_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK,
+            createLibrarianLevel1EnchantmentTrade(items, doubleTradePrice, snowType, enchantmentsSnowCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_1_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK,
+            createLibrarianLevel1EnchantmentTrade(items, doubleTradePrice, swampType, enchantmentsSwampCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_1_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK,
+            createLibrarianLevel1EnchantmentTrade(items, doubleTradePrice, taigaType, enchantmentsTaigaCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_2_BOOK_EMERALD,
             new VillagerTrade(new TradeCost(Items.BOOK, 4), new ItemStackTemplate(Items.EMERALD), 12, 10, 0.05F, Optional.empty(), List.of())
         );
-
-        for (ImmutableTriple<ResourceKey<VillagerTrade>, ResourceKey<VillagerType>, TagKey<Enchantment>> entry : List.of(
-            ImmutableTriple.of(LIBRARIAN_2_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK, VillagerType.DESERT, EnchantmentTags.TRADES_DESERT_COMMON),
-            ImmutableTriple.of(LIBRARIAN_2_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK, VillagerType.JUNGLE, EnchantmentTags.TRADES_JUNGLE_COMMON),
-            ImmutableTriple.of(LIBRARIAN_2_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK, VillagerType.PLAINS, EnchantmentTags.TRADES_PLAINS_COMMON),
-            ImmutableTriple.of(LIBRARIAN_2_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK, VillagerType.SAVANNA, EnchantmentTags.TRADES_SAVANNA_COMMON),
-            ImmutableTriple.of(LIBRARIAN_2_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK, VillagerType.SNOW, EnchantmentTags.TRADES_SNOW_COMMON),
-            ImmutableTriple.of(LIBRARIAN_2_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK, VillagerType.SWAMP, EnchantmentTags.TRADES_SWAMP_COMMON),
-            ImmutableTriple.of(LIBRARIAN_2_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK, VillagerType.TAIGA, EnchantmentTags.TRADES_TAIGA_COMMON)
-        )) {
-            VillagerTrades.register(
-                context,
-                entry.getLeft(),
-                new VillagerTrade(
-                    new TradeCost(Items.EMERALD, 0),
-                    Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
-                    12,
-                    5,
-                    0.2F,
-                    VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, entry.getMiddle())),
-                    VillagerTrades.enchantedBook(items, enchantments.get(entry.getRight()).map(named1 -> (HolderSet<Enchantment>)named1)),
-                    doubleTradePrice
-                )
-            );
-        }
-
-        for (ImmutableTriple<ResourceKey<VillagerTrade>, ResourceKey<VillagerType>, TagKey<Enchantment>> entry : List.of(
-            ImmutableTriple.of(LIBRARIAN_3_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK, VillagerType.DESERT, EnchantmentTags.TRADES_DESERT_COMMON),
-            ImmutableTriple.of(LIBRARIAN_3_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK, VillagerType.JUNGLE, EnchantmentTags.TRADES_JUNGLE_COMMON),
-            ImmutableTriple.of(LIBRARIAN_3_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK, VillagerType.PLAINS, EnchantmentTags.TRADES_PLAINS_COMMON),
-            ImmutableTriple.of(LIBRARIAN_3_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK, VillagerType.SAVANNA, EnchantmentTags.TRADES_SAVANNA_COMMON),
-            ImmutableTriple.of(LIBRARIAN_3_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK, VillagerType.SNOW, EnchantmentTags.TRADES_SNOW_COMMON),
-            ImmutableTriple.of(LIBRARIAN_3_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK, VillagerType.SWAMP, EnchantmentTags.TRADES_SWAMP_COMMON),
-            ImmutableTriple.of(LIBRARIAN_3_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK, VillagerType.TAIGA, EnchantmentTags.TRADES_TAIGA_COMMON)
-        )) {
-            VillagerTrades.register(
-                context,
-                entry.getLeft(),
-                new VillagerTrade(
-                    new TradeCost(Items.EMERALD, 0),
-                    Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
-                    12,
-                    10,
-                    0.2F,
-                    VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, entry.getMiddle())),
-                    VillagerTrades.enchantedBook(items, enchantments.get(entry.getRight()).map(named1 -> (HolderSet<Enchantment>)named1)),
-                    doubleTradePrice
-                )
-            );
-        }
-
-        for (TradeRebalanceVillagerTrades.BookTradeDefinition entry : List.of(
-            new TradeRebalanceVillagerTrades.BookTradeDefinition(
-                LIBRARIAN_5_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK, VillagerType.DESERT, Enchantments.EFFICIENCY, 3
-            ),
-            new TradeRebalanceVillagerTrades.BookTradeDefinition(
-                LIBRARIAN_5_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK, VillagerType.JUNGLE, Enchantments.UNBREAKING, 2
-            ),
-            new TradeRebalanceVillagerTrades.BookTradeDefinition(
-                LIBRARIAN_5_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK, VillagerType.PLAINS, Enchantments.PROTECTION, 3
-            ),
-            new TradeRebalanceVillagerTrades.BookTradeDefinition(
-                LIBRARIAN_5_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK, VillagerType.SAVANNA, Enchantments.SHARPNESS, 3
-            ),
-            new TradeRebalanceVillagerTrades.BookTradeDefinition(LIBRARIAN_5_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK, VillagerType.TAIGA, Enchantments.FORTUNE, 2)
-        )) {
-            int level = entry.level;
-            Holder.Reference<Enchantment> enchantment = enchantments.getOrThrow(entry.enchantment);
-            VillagerTrades.register(
-                context,
-                entry.resourceKey(),
-                new VillagerTrade(
-                    new TradeCost(Items.EMERALD, Sum.sum(ConstantValue.exactly(3 * level + 2), UniformGenerator.between(0.0F, 5 + level * 10))),
-                    Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
-                    12,
-                    30,
-                    0.2F,
-                    VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, entry.villagerType())),
-                    VillagerTrades.enchantedBook(items, enchantment, level),
-                    doubleTradePrice
-                )
-            );
-        }
-
-        for (Triple<ResourceKey<VillagerTrade>, ResourceKey<VillagerType>, ResourceKey<Enchantment>> entry : List.of(
-            Triple.of(LIBRARIAN_5_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK, VillagerType.SNOW, Enchantments.SILK_TOUCH),
-            Triple.of(LIBRARIAN_5_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK, VillagerType.SWAMP, Enchantments.MENDING)
-        )) {
-            VillagerTrades.register(
-                context,
-                entry.getLeft(),
-                new VillagerTrade(
-                    new TradeCost(Items.EMERALD, 0),
-                    Optional.of(new TradeCost(Items.BOOK, 1)),
-                    new ItemStackTemplate(Items.ENCHANTED_BOOK),
-                    12,
-                    30,
-                    0.2F,
-                    VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, entry.getMiddle())),
-                    VillagerTrades.enchantedBook(items, Optional.of(HolderSet.direct(enchantments.getOrThrow(entry.getRight())))),
-                    doubleTradePrice
-                )
-            );
-        }
-
-        VillagerTrades.register(
+        register(
+            context,
+            LIBRARIAN_2_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK,
+            createLibrarianLevel2EnchantmentTrade(items, doubleTradePrice, desertType, enchantmentsDesertCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_2_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK,
+            createLibrarianLevel2EnchantmentTrade(items, doubleTradePrice, jungleType, enchantmentsJungleCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_2_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK,
+            createLibrarianLevel2EnchantmentTrade(items, doubleTradePrice, plainsType, enchantmentsPlainsCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_2_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK,
+            createLibrarianLevel2EnchantmentTrade(items, doubleTradePrice, savannaType, enchantmentsSavannaCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_2_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK,
+            createLibrarianLevel2EnchantmentTrade(items, doubleTradePrice, snowType, enchantmentsSnowCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_2_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK,
+            createLibrarianLevel2EnchantmentTrade(items, doubleTradePrice, swampType, enchantmentsSwampCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_2_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK,
+            createLibrarianLevel2EnchantmentTrade(items, doubleTradePrice, taigaType, enchantmentsTaigaCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_3_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK,
+            createLibrarianLevel3EnchantmentTrade(items, doubleTradePrice, desertType, enchantmentsDesertCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_3_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK,
+            createLibrarianLevel3EnchantmentTrade(items, doubleTradePrice, jungleType, enchantmentsJungleCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_3_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK,
+            createLibrarianLevel3EnchantmentTrade(items, doubleTradePrice, plainsType, enchantmentsPlainsCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_3_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK,
+            createLibrarianLevel3EnchantmentTrade(items, doubleTradePrice, savannaType, enchantmentsSavannaCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_3_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK,
+            createLibrarianLevel3EnchantmentTrade(items, doubleTradePrice, snowType, enchantmentsSnowCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_3_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK,
+            createLibrarianLevel3EnchantmentTrade(items, doubleTradePrice, swampType, enchantmentsSwampCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_3_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK,
+            createLibrarianLevel3EnchantmentTrade(items, doubleTradePrice, taigaType, enchantmentsTaigaCommon)
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_AND_BOOK_DESERT_ENCHANTED_BOOK,
+            createLibrarianLevel5EnchantmentTrade(items, doubleTradePrice, desertType, enchantments.getOrThrow(Enchantments.EFFICIENCY), 3)
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_AND_BOOK_JUNGLE_ENCHANTED_BOOK,
+            createLibrarianLevel5EnchantmentTrade(items, doubleTradePrice, jungleType, enchantments.getOrThrow(Enchantments.UNBREAKING), 2)
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_AND_BOOK_PLAINS_ENCHANTED_BOOK,
+            createLibrarianLevel5EnchantmentTrade(items, doubleTradePrice, plainsType, enchantments.getOrThrow(Enchantments.PROTECTION), 3)
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_AND_BOOK_SAVANNA_ENCHANTED_BOOK,
+            createLibrarianLevel5EnchantmentTrade(items, doubleTradePrice, savannaType, enchantments.getOrThrow(Enchantments.SHARPNESS), 3)
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_AND_BOOK_TAIGA_ENCHANTED_BOOK,
+            createLibrarianLevel5EnchantmentTrade(items, doubleTradePrice, taigaType, enchantments.getOrThrow(Enchantments.FORTUNE), 2)
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_AND_BOOK_SNOW_ENCHANTED_BOOK,
+            createLibrarianLevel5SpecialEnchantmentTrade(items, doubleTradePrice, snowType, enchantments.getOrThrow(Enchantments.SILK_TOUCH))
+        );
+        register(
+            context,
+            LIBRARIAN_5_EMERALD_AND_BOOK_SWAMP_ENCHANTED_BOOK,
+            createLibrarianLevel5SpecialEnchantmentTrade(items, doubleTradePrice, swampType, enchantments.getOrThrow(Enchantments.MENDING))
+        );
+        register(
             context,
             ARMORER_1_IRON_INGOT_EMERALD,
             new VillagerTrade(
@@ -408,15 +394,15 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(
-                    VillagerTrades.villagerTypeHolderSet(
+                villagerTypeRestriction(
+                    villagerTypeHolderSet(
                         villagerVariants, List.of(VillagerType.DESERT, VillagerType.PLAINS, VillagerType.SAVANNA, VillagerType.SNOW, VillagerType.TAIGA)
                     )
                 ),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_IRON_BOOTS_GROUP_1,
             new VillagerTrade(
@@ -425,15 +411,15 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(
-                    VillagerTrades.villagerTypeHolderSet(
+                villagerTypeRestriction(
+                    villagerTypeHolderSet(
                         villagerVariants, List.of(VillagerType.DESERT, VillagerType.PLAINS, VillagerType.SAVANNA, VillagerType.SNOW, VillagerType.TAIGA)
                     )
                 ),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_IRON_HELMET_GROUP_1,
             new VillagerTrade(
@@ -442,15 +428,15 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(
-                    VillagerTrades.villagerTypeHolderSet(
+                villagerTypeRestriction(
+                    villagerTypeHolderSet(
                         villagerVariants, List.of(VillagerType.DESERT, VillagerType.PLAINS, VillagerType.SAVANNA, VillagerType.SNOW, VillagerType.TAIGA)
                     )
                 ),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_IRON_LEGGINGS_GROUP_1,
             new VillagerTrade(
@@ -459,15 +445,15 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(
-                    VillagerTrades.villagerTypeHolderSet(
+                villagerTypeRestriction(
+                    villagerTypeHolderSet(
                         villagerVariants, List.of(VillagerType.DESERT, VillagerType.PLAINS, VillagerType.SAVANNA, VillagerType.SNOW, VillagerType.TAIGA)
                     )
                 ),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_IRON_CHESTPLATE_GROUP_1,
             new VillagerTrade(
@@ -476,15 +462,15 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(
-                    VillagerTrades.villagerTypeHolderSet(
+                villagerTypeRestriction(
+                    villagerTypeHolderSet(
                         villagerVariants, List.of(VillagerType.DESERT, VillagerType.PLAINS, VillagerType.SAVANNA, VillagerType.SNOW, VillagerType.TAIGA)
                     )
                 ),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_CHAINMAIL_BOOTS_GROUP_2,
             new VillagerTrade(
@@ -493,11 +479,11 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_CHAINMAIL_HELMET_GROUP_2,
             new VillagerTrade(
@@ -506,11 +492,11 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_CHAINMAIL_LEGGINGS_GROUP_2,
             new VillagerTrade(
@@ -519,11 +505,11 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_2_EMERALD_CHAINMAIL_CHESTPLATE_GROUP_2,
             new VillagerTrade(
@@ -532,16 +518,16 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 5,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE, VillagerType.SWAMP))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_3_EMERALD_BELL,
             new VillagerTrade(new TradeCost(Items.EMERALD, 36), new ItemStackTemplate(Items.BELL), 12, 10, 0.2F, Optional.empty(), List.of())
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_DESERT,
             new VillagerTrade(
@@ -550,11 +536,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_DESERT,
             new VillagerTrade(
@@ -563,11 +549,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_DESERT,
             new VillagerTrade(
@@ -576,11 +562,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_DESERT,
             new VillagerTrade(
@@ -589,11 +575,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.IRON_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_PLAINS,
             new VillagerTrade(
@@ -602,11 +588,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_PLAINS,
             new VillagerTrade(
@@ -615,11 +601,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_PLAINS,
             new VillagerTrade(
@@ -628,11 +614,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_PLAINS,
             new VillagerTrade(
@@ -641,11 +627,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.IRON_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SAVANNA,
             new VillagerTrade(
@@ -654,11 +640,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SAVANNA,
             new VillagerTrade(
@@ -667,11 +653,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_LEGGINGS_SAVANNA,
             new VillagerTrade(
@@ -680,11 +666,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_CHESTPLATE_SAVANNA,
             new VillagerTrade(
@@ -693,11 +679,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.IRON_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_BOOTS_SNOW,
             new VillagerTrade(
@@ -706,11 +692,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.FROST_WALKER), 1, Items.IRON_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.FROST_WALKER), 1, Items.IRON_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_IRON_HELMET_SNOW,
             new VillagerTrade(
@@ -719,11 +705,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.AQUA_AFFINITY), 1, Items.IRON_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.AQUA_AFFINITY), 1, Items.IRON_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_JUNGLE,
             new VillagerTrade(
@@ -732,11 +718,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_JUNGLE,
             new VillagerTrade(
@@ -745,11 +731,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_JUNGLE,
             new VillagerTrade(
@@ -758,11 +744,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_JUNGLE,
             new VillagerTrade(
@@ -771,11 +757,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.UNBREAKING), 1, Items.CHAINMAIL_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_BOOTS_SWAMP,
             new VillagerTrade(
@@ -784,11 +770,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_HELMET_SWAMP,
             new VillagerTrade(
@@ -797,11 +783,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_LEGGINGS_SWAMP,
             new VillagerTrade(
@@ -810,11 +796,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_ENCHANTED_CHAINMAIL_CHESTPLATE_SWAMP,
             new VillagerTrade(
@@ -823,11 +809,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.MENDING), 1, Items.CHAINMAIL_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_AND_DIAMOND_BOOTS_DIAMOND_LEGGINGS_TAIGA,
             new VillagerTrade(
@@ -837,11 +823,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_AND_DIAMOND_LEGGINGS_DIAMOND_CHESTPLATE_TAIGA,
             new VillagerTrade(
@@ -851,11 +837,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_AND_DIAMOND_HELMET_DIAMOND_BOOTS_TAIGA,
             new VillagerTrade(
@@ -865,11 +851,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_4_EMERALD_AND_DIAMOND_CHESTPLATE_DIAMOND_HELMET_TAIGA,
             new VillagerTrade(
@@ -879,11 +865,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 15,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
                 List.of()
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_DESERT,
             new VillagerTrade(
@@ -893,11 +879,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.DIAMOND_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.DIAMOND_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_DESERT,
             new VillagerTrade(
@@ -907,11 +893,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.DIAMOND_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.DESERT))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.THORNS), 1, Items.DIAMOND_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_PLAINS,
             new VillagerTrade(
@@ -921,11 +907,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.DIAMOND_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.DIAMOND_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_BOOTS_PLAINS,
             new VillagerTrade(
@@ -935,11 +921,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.DIAMOND_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.PLAINS))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.PROTECTION), 1, Items.DIAMOND_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_HELMET_SAVANNA,
             new VillagerTrade(
@@ -949,11 +935,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.DIAMOND_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.DIAMOND_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_SAVANNA,
             new VillagerTrade(
@@ -963,11 +949,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.DIAMOND_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SAVANNA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BINDING_CURSE), 1, Items.DIAMOND_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_BOOTS_SNOW,
             new VillagerTrade(
@@ -977,11 +963,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.FROST_WALKER), 1, Items.DIAMOND_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.FROST_WALKER), 1, Items.DIAMOND_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_HELMET_SNOW,
             new VillagerTrade(
@@ -991,11 +977,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.AQUA_AFFINITY), 1, Items.DIAMOND_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SNOW))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.AQUA_AFFINITY), 1, Items.DIAMOND_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_CHAINMAIL_HELMET_JUNGLE,
             new VillagerTrade(
@@ -1004,11 +990,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.PROJECTILE_PROTECTION), 1, Items.CHAINMAIL_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.PROJECTILE_PROTECTION), 1, Items.CHAINMAIL_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_CHAINMAIL_BOOTS_JUNGLE,
             new VillagerTrade(
@@ -1017,11 +1003,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.FEATHER_FALLING), 1, Items.CHAINMAIL_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.JUNGLE))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.FEATHER_FALLING), 1, Items.CHAINMAIL_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_CHAINMAIL_HELMET_SWAMP,
             new VillagerTrade(
@@ -1030,11 +1016,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.RESPIRATION), 1, Items.CHAINMAIL_HELMET)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.RESPIRATION), 1, Items.CHAINMAIL_HELMET)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_CHAINMAIL_BOOTS_SWAMP,
             new VillagerTrade(
@@ -1043,11 +1029,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.DEPTH_STRIDER), 1, Items.CHAINMAIL_BOOTS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.SWAMP))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.DEPTH_STRIDER), 1, Items.CHAINMAIL_BOOTS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_CHESTPLATE_TAIGA,
             new VillagerTrade(
@@ -1057,11 +1043,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BLAST_PROTECTION), 1, Items.DIAMOND_CHESTPLATE)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BLAST_PROTECTION), 1, Items.DIAMOND_CHESTPLATE)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_EMERALD_AND_DIAMOND_DIAMOND_LEGGINGS_TAIGA,
             new VillagerTrade(
@@ -1071,11 +1057,11 @@ public class TradeRebalanceVillagerTrades {
                 3,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
-                VillagerTrades.enchantedItem(items, enchantments.getOrThrow(Enchantments.BLAST_PROTECTION), 1, Items.DIAMOND_LEGGINGS)
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
+                enchantedItem(items, enchantments.getOrThrow(Enchantments.BLAST_PROTECTION), 1, Items.DIAMOND_LEGGINGS)
             )
         );
-        VillagerTrades.register(
+        register(
             context,
             ARMORER_5_DIAMOND_BLOCK_EMERALD_TAIGA,
             new VillagerTrade(
@@ -1084,11 +1070,11 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(VillagerTrades.villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
+                villagerTypeRestriction(villagerTypeHolderSet(villagerVariants, List.of(VillagerType.TAIGA))),
                 List.of()
             )
         );
-        return VillagerTrades.register(
+        return register(
             context,
             ARMORER_5_IRON_BLOCK_EMERALD_NON_TAIGA,
             new VillagerTrade(
@@ -1097,8 +1083,8 @@ public class TradeRebalanceVillagerTrades {
                 12,
                 30,
                 0.05F,
-                VillagerTrades.villagerTypeRestriction(
-                    VillagerTrades.villagerTypeHolderSet(
+                villagerTypeRestriction(
+                    villagerTypeHolderSet(
                         villagerVariants,
                         List.of(VillagerType.DESERT, VillagerType.JUNGLE, VillagerType.PLAINS, VillagerType.SAVANNA, VillagerType.SNOW, VillagerType.SWAMP)
                     )
@@ -1108,9 +1094,100 @@ public class TradeRebalanceVillagerTrades {
         );
     }
 
-    private record BookTradeDefinition(
-        ResourceKey<VillagerTrade> resourceKey, ResourceKey<VillagerType> villagerType, ResourceKey<Enchantment> enchantment, int level
+    private static VillagerTrade createLibrarianLevel1EnchantmentTrade(
+        final HolderGetter<Item> items,
+        final HolderSet<Enchantment> doubleTradePrice,
+        final HolderSet<VillagerType> villagerTypes,
+        final HolderSet<Enchantment> enchantments
     ) {
+        return new VillagerTrade(
+            new TradeCost(Items.EMERALD, 0),
+            Optional.of(new TradeCost(Items.BOOK, 1)),
+            new ItemStackTemplate(Items.ENCHANTED_BOOK),
+            12,
+            1,
+            0.2F,
+            villagerTypeRestriction(villagerTypes),
+            enchantedBook(items, enchantments),
+            doubleTradePrice
+        );
+    }
+
+    private static VillagerTrade createLibrarianLevel2EnchantmentTrade(
+        final HolderGetter<Item> items,
+        final HolderSet<Enchantment> doubleTradePrice,
+        final HolderSet<VillagerType> villagerTypes,
+        final HolderSet<Enchantment> enchantments
+    ) {
+        return new VillagerTrade(
+            new TradeCost(Items.EMERALD, 0),
+            Optional.of(new TradeCost(Items.BOOK, 1)),
+            new ItemStackTemplate(Items.ENCHANTED_BOOK),
+            12,
+            5,
+            0.2F,
+            villagerTypeRestriction(villagerTypes),
+            enchantedBook(items, enchantments),
+            doubleTradePrice
+        );
+    }
+
+    private static VillagerTrade createLibrarianLevel3EnchantmentTrade(
+        final HolderGetter<Item> items,
+        final HolderSet<Enchantment> doubleTradePrice,
+        final HolderSet<VillagerType> villagerTypes,
+        final HolderSet<Enchantment> enchantments
+    ) {
+        return new VillagerTrade(
+            new TradeCost(Items.EMERALD, 0),
+            Optional.of(new TradeCost(Items.BOOK, 1)),
+            new ItemStackTemplate(Items.ENCHANTED_BOOK),
+            12,
+            10,
+            0.2F,
+            villagerTypeRestriction(villagerTypes),
+            enchantedBook(items, enchantments),
+            doubleTradePrice
+        );
+    }
+
+    private static VillagerTrade createLibrarianLevel5EnchantmentTrade(
+        final HolderGetter<Item> items,
+        final HolderSet<Enchantment> doubleTradePrice,
+        final HolderSet<VillagerType> villagerTypes,
+        final Holder<Enchantment> enchantment,
+        final int level
+    ) {
+        return new VillagerTrade(
+            new TradeCost(Items.EMERALD, Sum.sum(ConstantValue.exactly(3 * level + 2), UniformGenerator.between(0.0F, 5 + level * 10))),
+            Optional.of(new TradeCost(Items.BOOK, 1)),
+            new ItemStackTemplate(Items.ENCHANTED_BOOK),
+            12,
+            30,
+            0.2F,
+            villagerTypeRestriction(villagerTypes),
+            enchantedBook(items, enchantment, level),
+            doubleTradePrice
+        );
+    }
+
+    private static VillagerTrade createLibrarianLevel5SpecialEnchantmentTrade(
+        final HolderGetter<Item> items,
+        final HolderSet<Enchantment> doubleTradePrice,
+        final HolderSet<VillagerType> villagerTypes,
+        final Holder<Enchantment> enchantment
+    ) {
+        return new VillagerTrade(
+            new TradeCost(Items.EMERALD, 0),
+            Optional.of(new TradeCost(Items.BOOK, 1)),
+            new ItemStackTemplate(Items.ENCHANTED_BOOK),
+            12,
+            30,
+            0.2F,
+            villagerTypeRestriction(villagerTypes),
+            enchantedBook(items, HolderSet.direct(enchantment)),
+            doubleTradePrice
+        );
     }
 }
 

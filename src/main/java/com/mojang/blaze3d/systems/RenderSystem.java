@@ -1,7 +1,6 @@
 package com.mojang.blaze3d.systems;
 
 import com.mojang.blaze3d.ProjectionType;
-import com.mojang.blaze3d.TracyFrameCapture;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
@@ -9,7 +8,6 @@ import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.platform.BackendOptions;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
@@ -19,7 +17,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.IntConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.Mth;
@@ -36,6 +33,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RenderSystem {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final double DEFAULT_DEPTH_CLEAR_VALUE = 0.0;
     public static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
     public static final int PROJECTION_MATRIX_UBO_SIZE = new Std140SizeCalculator().putMat4f().get();
     private static @Nullable Thread renderThread;
@@ -64,7 +62,6 @@ public class RenderSystem {
     private static @Nullable GpuBufferSlice shaderLightDirections;
     private static @Nullable GpuBufferSlice projectionMatrixBuffer;
     private static @Nullable GpuBufferSlice savedProjectionMatrixBuffer;
-    private static String apiDescription = "Unknown";
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
     private static final ArrayListDeque<RenderSystem.GpuAsyncTask> PENDING_FENCES = new ArrayListDeque<>();
@@ -112,17 +109,6 @@ public class RenderSystem {
         return pollingEvents.get() && Util.getMillis() - pollEventsWaitStart.get() > 200L;
     }
 
-    public static void flipFrame(final @Nullable TracyFrameCapture tracyFrameCapture) {
-        Tesselator.getInstance().clear();
-        getDevice().presentFrame();
-        if (tracyFrameCapture != null) {
-            tracyFrameCapture.endFrame();
-        }
-
-        dynamicUniforms.reset();
-        Minecraft.getInstance().levelRenderer.endFrame();
-    }
-
     public static void setShaderFog(final GpuBufferSlice fog) {
         shaderFog = fog;
     }
@@ -155,10 +141,6 @@ public class RenderSystem {
         return String.format(Locale.ROOT, "LWJGL version %s", GLX._getLWJGLVersion());
     }
 
-    public static String getApiDescription() {
-        return apiDescription;
-    }
-
     public static TimeSource.NanoTimeSource initBackendSystem(final BackendOptions options) {
         return GLX._initGlfw(options)::getAsLong;
     }
@@ -169,9 +151,22 @@ public class RenderSystem {
         }
 
         DEVICE = device;
-        apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
         samplerCache.initialize();
+    }
+
+    public static void shutdownRenderer() {
+        sharedSequential.close();
+        sharedSequentialQuad.close();
+        sharedSequentialLines.close();
+        samplerCache.close();
+        if (dynamicUniforms != null) {
+            dynamicUniforms.close();
+        }
+
+        if (DEVICE != null) {
+            DEVICE.close();
+        }
     }
 
     public static void setErrorCallback(final GLFWErrorCallbackI onFullscreenError) {
@@ -205,9 +200,9 @@ public class RenderSystem {
         return projectionMatrixBuffer;
     }
 
-    public static Matrix4f getModelViewMatrix() {
+    public static Matrix4f getModelViewMatrixCopy() {
         assertOnRenderThread();
-        return modelViewStack;
+        return new Matrix4f(modelViewStack);
     }
 
     public static Matrix4fStack getModelViewStack() {
@@ -301,7 +296,7 @@ public class RenderSystem {
     }
 
     @Environment(EnvType.CLIENT)
-    public static final class AutoStorageIndexBuffer {
+    public static final class AutoStorageIndexBuffer implements AutoCloseable {
         private final int vertexStride;
         private final int indexStride;
         private final RenderSystem.AutoStorageIndexBuffer.IndexGenerator generator;
@@ -313,6 +308,13 @@ public class RenderSystem {
             this.vertexStride = vertexStride;
             this.indexStride = indexStride;
             this.generator = generator;
+        }
+
+        @Override
+        public void close() {
+            if (this.buffer != null) {
+                this.buffer.close();
+            }
         }
 
         public boolean hasStorage(final int indexCount) {

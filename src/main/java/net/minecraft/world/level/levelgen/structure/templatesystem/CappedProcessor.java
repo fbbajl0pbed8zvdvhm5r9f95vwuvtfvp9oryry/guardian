@@ -13,8 +13,8 @@ import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.ServerLevelAccessor;
 
-public class CappedProcessor extends StructureProcessor {
-    public static final MapCodec<CappedProcessor> CODEC = RecordCodecBuilder.mapCodec(
+public class CappedProcessor implements StructureProcessor {
+    public static final MapCodec<CappedProcessor> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 StructureProcessorType.SINGLE_CODEC.fieldOf("delegate").forGetter(c -> c.delegate),
                 IntProviders.POSITIVE_CODEC.fieldOf("limit").forGetter(c -> c.limit)
@@ -30,8 +30,8 @@ public class CappedProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return StructureProcessorType.CAPPED;
+    public MapCodec<CappedProcessor> codec() {
+        return MAP_CODEC;
     }
 
     @Override

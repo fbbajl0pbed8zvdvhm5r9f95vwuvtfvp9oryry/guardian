@@ -20,15 +20,18 @@ public class RenderPass implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final RenderPassBackend backend;
     private final GpuDeviceBackend device;
+    private final Runnable onFinish;
+    private boolean isClosed;
     private int pushedDebugGroups;
 
-    public RenderPass(final RenderPassBackend backend, final GpuDeviceBackend device) {
+    public RenderPass(final RenderPassBackend backend, final GpuDeviceBackend device, final Runnable onFinish) {
         this.backend = backend;
         this.device = device;
+        this.onFinish = onFinish;
     }
 
     public void pushDebugGroup(final Supplier<String> label) {
-        if (this.backend.isClosed()) {
+        if (this.isClosed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
@@ -37,7 +40,7 @@ public class RenderPass implements AutoCloseable {
     }
 
     public void popDebugGroup() {
-        if (this.backend.isClosed()) {
+        if (this.isClosed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
@@ -47,6 +50,14 @@ public class RenderPass implements AutoCloseable {
 
         this.pushedDebugGroups--;
         this.backend.popDebugGroup();
+    }
+
+    public void writeTimestamp(final GpuQueryPool pool, final int index) {
+        if (index >= 0 && index <= pool.size()) {
+            this.backend.writeTimestamp(pool, index);
+        } else {
+            throw new IllegalStateException("Index " + index + " is out of range for query pool of size " + pool.size());
+        }
     }
 
     public void setPipeline(final RenderPipeline pipeline) {
@@ -62,7 +73,7 @@ public class RenderPass implements AutoCloseable {
     }
 
     public void setUniform(final String name, final GpuBufferSlice value) {
-        int alignment = this.device.getUniformOffsetAlignment();
+        int alignment = this.device.getDeviceInfo().limits().minUniformOffsetAlignment();
         if (value.offset() % alignment > 0L) {
             throw new IllegalArgumentException("Uniform buffer offset must be aligned to " + alignment);
         }
@@ -87,7 +98,7 @@ public class RenderPass implements AutoCloseable {
     }
 
     public void drawIndexed(final int baseVertex, final int firstIndex, final int indexCount, final int instanceCount) {
-        if (this.backend.isClosed()) {
+        if (this.isClosed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
@@ -101,7 +112,7 @@ public class RenderPass implements AutoCloseable {
         final Collection<String> dynamicUniforms,
         final T uniformArgument
     ) {
-        if (this.backend.isClosed()) {
+        if (this.isClosed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
@@ -109,7 +120,7 @@ public class RenderPass implements AutoCloseable {
     }
 
     public void draw(final int firstVertex, final int vertexCount) {
-        if (this.backend.isClosed()) {
+        if (this.isClosed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
@@ -118,12 +129,13 @@ public class RenderPass implements AutoCloseable {
 
     @Override
     public void close() {
-        if (!this.backend.isClosed()) {
+        if (!this.isClosed) {
+            this.isClosed = true;
             if (this.pushedDebugGroups > 0) {
                 throw new IllegalStateException("Render pass had debug groups left open!");
             }
 
-            this.backend.close();
+            this.onFinish.run();
         }
     }
 

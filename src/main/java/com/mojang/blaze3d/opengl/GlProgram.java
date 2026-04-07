@@ -97,7 +97,7 @@ public class GlProgram implements AutoCloseable {
                         yield null;
                     } else {
                         int samplerIndex = nextSamplerIndex++;
-                        yield new Uniform.Utb(location, samplerIndex, Objects.requireNonNull(uniformDescription.textureFormat()));
+                        yield new Uniform.Utb(location, samplerIndex, Objects.requireNonNull(uniformDescription.gpuFormat()));
                     }
                 }
             };

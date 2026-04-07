@@ -93,7 +93,7 @@ public class TestBlockEditScreen extends Screen {
     }
 
     private void onCancel() {
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     private void updateMode(final TestBlockMode value) {

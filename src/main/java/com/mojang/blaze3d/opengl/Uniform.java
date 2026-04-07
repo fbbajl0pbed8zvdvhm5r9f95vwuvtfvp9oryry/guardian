@@ -1,11 +1,11 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.textures.TextureFormat;
+import com.mojang.blaze3d.GpuFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public sealed interface Uniform extends AutoCloseable permits Uniform.Ubo, Uniform.Utb, Uniform.Sampler {
+public sealed interface Uniform extends AutoCloseable permits Uniform.Sampler, Uniform.Ubo, Uniform.Utb {
     @Override
     default void close() {
     }
@@ -19,8 +19,8 @@ public sealed interface Uniform extends AutoCloseable permits Uniform.Ubo, Unifo
     }
 
     @Environment(EnvType.CLIENT)
-    record Utb(int location, int samplerIndex, TextureFormat format, int texture) implements Uniform {
-        public Utb(final int location, final int samplerIndex, final TextureFormat format) {
+    record Utb(int location, int samplerIndex, GpuFormat format, int texture) implements Uniform {
+        public Utb(final int location, final int samplerIndex, final GpuFormat format) {
             this(location, samplerIndex, format, GlStateManager._genTexture());
         }
 

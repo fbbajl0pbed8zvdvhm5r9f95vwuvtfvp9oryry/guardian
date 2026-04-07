@@ -57,7 +57,7 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
         helper.addChild(
             Button.builder(
                     Component.translatable("mco.configure.world.buttons.invite"),
-                    button -> minecraft.setScreen(new RealmsInviteScreen(configurationScreen, serverData))
+                    var3 -> minecraft.gui.setScreen(new RealmsInviteScreen(configurationScreen, serverData))
                 )
                 .build(),
             LayoutSettings.defaults().alignVerticallyBottom().alignHorizontallyCenter()
@@ -263,12 +263,12 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
                             RealmsPlayersTab.this.updateData(RealmsPlayersTab.this.serverData);
                         }
 
-                        RealmsPlayersTab.this.minecraft.setScreen(RealmsPlayersTab.this.configurationScreen);
+                        RealmsPlayersTab.this.minecraft.gui.setScreen(RealmsPlayersTab.this.configurationScreen);
                     },
                     RealmsPlayersTab.QUESTION_TITLE,
                     Component.translatable("mco.configure.world.uninvite.player", playerInfo.name)
                 );
-                RealmsPlayersTab.this.minecraft.setScreen(confirmScreen);
+                RealmsPlayersTab.this.minecraft.gui.setScreen(confirmScreen);
             }
         }
 

@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 import org.jspecify.annotations.Nullable;
 
 public class BlockFamilies {
@@ -234,86 +235,30 @@ public class BlockFamilies {
         .slab(Blocks.MOSSY_STONE_BRICK_SLAB)
         .generateStonecutterRecipe()
         .getFamily();
-    public static final BlockFamily COPPER_BLOCK = familyBuilder(Blocks.COPPER_BLOCK).cut(Blocks.CUT_COPPER).dontGenerateModel().getFamily();
-    public static final BlockFamily CUT_COPPER = familyBuilder(Blocks.CUT_COPPER)
-        .slab(Blocks.CUT_COPPER_SLAB)
-        .stairs(Blocks.CUT_COPPER_STAIRS)
-        .chiseled(Blocks.CHISELED_COPPER)
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
-    public static final BlockFamily WAXED_COPPER_BLOCK = familyBuilder(Blocks.WAXED_COPPER_BLOCK)
-        .cut(Blocks.WAXED_CUT_COPPER)
-        .recipeGroupPrefix("waxed_cut_copper")
-        .dontGenerateModel()
-        .getFamily();
-    public static final BlockFamily WAXED_CUT_COPPER = familyBuilder(Blocks.WAXED_CUT_COPPER)
-        .slab(Blocks.WAXED_CUT_COPPER_SLAB)
-        .stairs(Blocks.WAXED_CUT_COPPER_STAIRS)
-        .recipeGroupPrefix("waxed_cut_copper")
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
-    public static final BlockFamily EXPOSED_COPPER = familyBuilder(Blocks.EXPOSED_COPPER).cut(Blocks.EXPOSED_CUT_COPPER).dontGenerateModel().getFamily();
-    public static final BlockFamily EXPOSED_CUT_COPPER = familyBuilder(Blocks.EXPOSED_CUT_COPPER)
-        .slab(Blocks.EXPOSED_CUT_COPPER_SLAB)
-        .stairs(Blocks.EXPOSED_CUT_COPPER_STAIRS)
-        .chiseled(Blocks.EXPOSED_CHISELED_COPPER)
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
-    public static final BlockFamily WAXED_EXPOSED_COPPER = familyBuilder(Blocks.WAXED_EXPOSED_COPPER)
-        .cut(Blocks.WAXED_EXPOSED_CUT_COPPER)
-        .recipeGroupPrefix("waxed_exposed_cut_copper")
-        .dontGenerateModel()
-        .getFamily();
-    public static final BlockFamily WAXED_EXPOSED_CUT_COPPER = familyBuilder(Blocks.WAXED_EXPOSED_CUT_COPPER)
-        .slab(Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB)
-        .stairs(Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS)
-        .recipeGroupPrefix("waxed_exposed_cut_copper")
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
-    public static final BlockFamily WEATHERED_COPPER = familyBuilder(Blocks.WEATHERED_COPPER).cut(Blocks.WEATHERED_CUT_COPPER).dontGenerateModel().getFamily();
-    public static final BlockFamily WEATHERED_CUT_COPPER = familyBuilder(Blocks.WEATHERED_CUT_COPPER)
-        .slab(Blocks.WEATHERED_CUT_COPPER_SLAB)
-        .stairs(Blocks.WEATHERED_CUT_COPPER_STAIRS)
-        .chiseled(Blocks.WEATHERED_CHISELED_COPPER)
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
-    public static final BlockFamily WAXED_WEATHERED_COPPER = familyBuilder(Blocks.WAXED_WEATHERED_COPPER)
-        .cut(Blocks.WAXED_WEATHERED_CUT_COPPER)
-        .recipeGroupPrefix("waxed_weathered_cut_copper")
-        .dontGenerateModel()
-        .getFamily();
-    public static final BlockFamily WAXED_WEATHERED_CUT_COPPER = familyBuilder(Blocks.WAXED_WEATHERED_CUT_COPPER)
-        .slab(Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB)
-        .stairs(Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS)
-        .recipeGroupPrefix("waxed_weathered_cut_copper")
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
-    public static final BlockFamily OXIDIZED_COPPER = familyBuilder(Blocks.OXIDIZED_COPPER).cut(Blocks.OXIDIZED_CUT_COPPER).dontGenerateModel().getFamily();
-    public static final BlockFamily OXIDIZED_CUT_COPPER = familyBuilder(Blocks.OXIDIZED_CUT_COPPER)
-        .slab(Blocks.OXIDIZED_CUT_COPPER_SLAB)
-        .stairs(Blocks.OXIDIZED_CUT_COPPER_STAIRS)
-        .chiseled(Blocks.OXIDIZED_CHISELED_COPPER)
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
-    public static final BlockFamily WAXED_OXIDIZED_COPPER = familyBuilder(Blocks.WAXED_OXIDIZED_COPPER)
-        .cut(Blocks.WAXED_OXIDIZED_CUT_COPPER)
-        .recipeGroupPrefix("waxed_oxidized_cut_copper")
-        .dontGenerateModel()
-        .getFamily();
-    public static final BlockFamily WAXED_OXIDIZED_CUT_COPPER = familyBuilder(Blocks.WAXED_OXIDIZED_CUT_COPPER)
-        .slab(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB)
-        .stairs(Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS)
-        .recipeGroupPrefix("waxed_oxidized_cut_copper")
-        .dontGenerateModel()
-        .generateStonecutterRecipe()
-        .getFamily();
+    public static final WeatheringCopperCollection<BlockFamily> CUT_COPPER = WeatheringCopperCollection.createFamily(
+        (prefix, state) -> familyBuilder(Blocks.CUT_COPPER.pick(state, true))
+            .slab(Blocks.CUT_COPPER_SLAB.pick(state, true))
+            .stairs(Blocks.CUT_COPPER_STAIRS.pick(state, true))
+            .recipeGroupPrefix(prefix + "cut_copper")
+            .dontGenerateModel()
+            .generateStonecutterRecipe()
+            .getFamily(),
+        (var0, state) -> familyBuilder(Blocks.CUT_COPPER.pick(state, false))
+            .slab(Blocks.CUT_COPPER_SLAB.pick(state, false))
+            .stairs(Blocks.CUT_COPPER_STAIRS.pick(state, false))
+            .chiseled(Blocks.CHISELED_COPPER.pick(state, false))
+            .dontGenerateModel()
+            .generateStonecutterRecipe()
+            .getFamily()
+    );
+    public static final WeatheringCopperCollection<BlockFamily> COPPER_BLOCK = WeatheringCopperCollection.createFamily(
+        (prefix, state) -> familyBuilder(Blocks.COPPER_BLOCK.pick(state, true))
+            .cut(Blocks.CUT_COPPER.pick(state, true))
+            .recipeGroupPrefix(prefix + "cut_copper")
+            .dontGenerateModel()
+            .getFamily(),
+        (var0, state) -> familyBuilder(Blocks.COPPER_BLOCK.pick(state, false)).cut(Blocks.CUT_COPPER.pick(state, false)).dontGenerateModel().getFamily()
+    );
     public static final BlockFamily COBBLESTONE = familyBuilder(Blocks.COBBLESTONE)
         .wall(Blocks.COBBLESTONE_WALL)
         .stairs(Blocks.COBBLESTONE_STAIRS)
@@ -343,6 +288,48 @@ public class BlockFamilies {
         .stairs(Blocks.GRANITE_STAIRS)
         .slab(Blocks.GRANITE_SLAB)
         .polished(Blocks.POLISHED_GRANITE)
+        .generateStonecutterRecipe()
+        .getFamily();
+    public static final BlockFamily SULFUR = familyBuilder(Blocks.SULFUR)
+        .wall(Blocks.SULFUR_WALL)
+        .stairs(Blocks.SULFUR_STAIRS)
+        .slab(Blocks.SULFUR_SLAB)
+        .chiseled(Blocks.CHISELED_SULFUR)
+        .polished(Blocks.POLISHED_SULFUR)
+        .generateStonecutterRecipe()
+        .getFamily();
+    public static final BlockFamily POLISHED_SULFUR = familyBuilder(Blocks.POLISHED_SULFUR)
+        .wall(Blocks.POLISHED_SULFUR_WALL)
+        .stairs(Blocks.POLISHED_SULFUR_STAIRS)
+        .slab(Blocks.POLISHED_SULFUR_SLAB)
+        .bricks(Blocks.SULFUR_BRICKS)
+        .generateStonecutterRecipe()
+        .getFamily();
+    public static final BlockFamily SULFUR_BRICKS = familyBuilder(Blocks.SULFUR_BRICKS)
+        .wall(Blocks.SULFUR_BRICK_WALL)
+        .stairs(Blocks.SULFUR_BRICK_STAIRS)
+        .slab(Blocks.SULFUR_BRICK_SLAB)
+        .generateStonecutterRecipe()
+        .getFamily();
+    public static final BlockFamily CINNABAR = familyBuilder(Blocks.CINNABAR)
+        .wall(Blocks.CINNABAR_WALL)
+        .stairs(Blocks.CINNABAR_STAIRS)
+        .slab(Blocks.CINNABAR_SLAB)
+        .chiseled(Blocks.CHISELED_CINNABAR)
+        .polished(Blocks.POLISHED_CINNABAR)
+        .generateStonecutterRecipe()
+        .getFamily();
+    public static final BlockFamily POLISHED_CINNABAR = familyBuilder(Blocks.POLISHED_CINNABAR)
+        .wall(Blocks.POLISHED_CINNABAR_WALL)
+        .stairs(Blocks.POLISHED_CINNABAR_STAIRS)
+        .slab(Blocks.POLISHED_CINNABAR_SLAB)
+        .bricks(Blocks.CINNABAR_BRICKS)
+        .generateStonecutterRecipe()
+        .getFamily();
+    public static final BlockFamily CINNABAR_BRICKS = familyBuilder(Blocks.CINNABAR_BRICKS)
+        .wall(Blocks.CINNABAR_BRICK_WALL)
+        .stairs(Blocks.CINNABAR_BRICK_STAIRS)
+        .slab(Blocks.CINNABAR_BRICK_SLAB)
         .generateStonecutterRecipe()
         .getFamily();
     public static final BlockFamily POLISHED_GRANITE = familyBuilder(Blocks.POLISHED_GRANITE)

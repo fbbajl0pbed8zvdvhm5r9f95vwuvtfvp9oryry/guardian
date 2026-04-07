@@ -58,7 +58,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         MultiLineTextWidget messageLabel = helper.addChild(new MultiLineTextWidget(MESSAGE, this.font).setCentered(true), 2, centered);
         messageLabel.setMaxWidth(310);
         helper.addChild(
-            Button.builder(DETAILS_BUTTON, button -> this.minecraft.setScreen(new ConfirmExperimentalFeaturesScreen.DetailsScreen())).width(100).build(),
+            Button.builder(DETAILS_BUTTON, var1x -> this.minecraft.gui.setScreen(new ConfirmExperimentalFeaturesScreen.DetailsScreen())).width(100).build(),
             2,
             centered
         );
@@ -116,7 +116,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
 
         @Override
         public void onClose() {
-            this.minecraft.setScreen(ConfirmExperimentalFeaturesScreen.this);
+            this.minecraft.gui.setScreen(ConfirmExperimentalFeaturesScreen.this);
         }
 
         @Environment(EnvType.CLIENT)

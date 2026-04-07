@@ -46,7 +46,7 @@ public class RealmsTermsScreen extends RealmsScreen {
                 .build()
         );
         this.addRenderableWidget(
-            Button.builder(Component.translatable("mco.terms.buttons.disagree"), button -> this.minecraft.setScreen(this.lastScreen))
+            Button.builder(Component.translatable("mco.terms.buttons.disagree"), button -> this.minecraft.gui.setScreen(this.lastScreen))
                 .bounds(this.width / 2 + 4, row(12), columnWidth, 20)
                 .build()
         );
@@ -55,7 +55,7 @@ public class RealmsTermsScreen extends RealmsScreen {
     @Override
     public boolean keyPressed(final KeyEvent event) {
         if (event.isEscape()) {
-            this.minecraft.setScreen(this.lastScreen);
+            this.minecraft.gui.setScreen(this.lastScreen);
             return true;
         } else {
             return super.keyPressed(event);
@@ -67,7 +67,7 @@ public class RealmsTermsScreen extends RealmsScreen {
 
         try {
             client.agreeToTos();
-            this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new GetServerDetailsTask(this.lastScreen, this.realmsServer)));
+            this.minecraft.gui.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, new GetServerDetailsTask(this.lastScreen, this.realmsServer)));
         } catch (RealmsServiceException e) {
             LOGGER.error("Couldn't agree to TOS", e);
         }

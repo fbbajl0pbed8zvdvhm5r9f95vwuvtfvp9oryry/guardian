@@ -179,7 +179,7 @@ public class Sheep extends Animal implements Shearable {
 
     @Override
     public boolean readyForShearing() {
-        return this.isAlive() && !this.isSheared() && !this.isBaby();
+        return !this.isSheared() && !this.isBaby();
     }
 
     @Override

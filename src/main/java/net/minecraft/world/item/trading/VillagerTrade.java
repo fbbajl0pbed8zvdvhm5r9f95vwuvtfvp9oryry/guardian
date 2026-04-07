@@ -88,7 +88,7 @@ public class VillagerTrade implements Validatable {
         final float reputationDiscount,
         final Optional<LootItemCondition> merchantPredicate,
         final List<LootItemFunction> givenItemModifiers,
-        final Optional<HolderSet<Enchantment>> doubleTradePriceEnchantments
+        final HolderSet<Enchantment> doubleTradePriceEnchantments
     ) {
         this(
             wants,
@@ -99,7 +99,7 @@ public class VillagerTrade implements Validatable {
             ConstantValue.exactly(xp),
             merchantPredicate,
             givenItemModifiers,
-            doubleTradePriceEnchantments
+            Optional.of(doubleTradePriceEnchantments)
         );
     }
 

@@ -5,6 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface WindowEventHandler {
+    void framebufferSizeChanged();
+
     void resizeGui();
 
     void cursorEntered();

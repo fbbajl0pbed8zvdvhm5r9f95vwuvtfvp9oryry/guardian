@@ -45,7 +45,8 @@ public class SkinReportScreen extends AbstractReportScreen<SkinReport.Builder> {
         contentLayout.addChild(new PlayerSkinWidget(85, 120, this.minecraft.getEntityModels(), this.reportBuilder.report().getSkinGetter()));
         LinearLayout formLayout = contentLayout.addChild(LinearLayout.vertical().spacing(8));
         this.selectReasonButton = Button.builder(
-                SELECT_REASON, b -> this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.SKIN, reason -> {
+                SELECT_REASON,
+                var1x -> this.minecraft.gui.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.SKIN, reason -> {
                     this.reportBuilder.setReason(reason);
                     this.onReportChanged();
                 }))

@@ -17,6 +17,9 @@ public class ParticleTypes {
         "block_marker", true, BlockParticleOption::codec, BlockParticleOption::streamCodec
     );
     public static final SimpleParticleType BUBBLE = register("bubble", false);
+    public static final SimpleParticleType SULFUR_BUBBLES = register("sulfur_bubbles", false);
+    public static final SimpleParticleType NOXIOUS_GAS = register("noxious_gas", false);
+    public static final SimpleParticleType NOXIOUS_GAS_CLOUD = register("noxious_gas_cloud", false);
     public static final SimpleParticleType CLOUD = register("cloud", false);
     public static final SimpleParticleType COPPER_FIRE_FLAME = register("copper_fire_flame", false);
     public static final SimpleParticleType CRIT = register("crit", false);
@@ -154,6 +157,7 @@ public class ParticleTypes {
         "block_crumble", false, BlockParticleOption::codec, BlockParticleOption::streamCodec
     );
     public static final SimpleParticleType FIREFLY = register("firefly", false);
+    public static final SimpleParticleType SULFUR_CUBE_GOO = register("sulfur_cube_goo", false);
     public static final Codec<ParticleOptions> CODEC = BuiltInRegistries.PARTICLE_TYPE
         .byNameCodec()
         .dispatch("type", ParticleOptions::getType, ParticleType::codec);

@@ -29,7 +29,7 @@ public record ChickenSoundVariant(ChickenSoundVariant.ChickenSoundSet adultSound
     }
 
     public record ChickenSoundSet(Holder<SoundEvent> ambientSound, Holder<SoundEvent> hurtSound, Holder<SoundEvent> deathSound, Holder<SoundEvent> stepSound) {
-        private static Codec<ChickenSoundVariant.ChickenSoundSet> CODEC = RecordCodecBuilder.create(
+        private static final Codec<ChickenSoundVariant.ChickenSoundSet> CODEC = RecordCodecBuilder.create(
             i -> i.group(
                     SoundEvent.CODEC.fieldOf("ambient_sound").forGetter(ChickenSoundVariant.ChickenSoundSet::ambientSound),
                     SoundEvent.CODEC.fieldOf("hurt_sound").forGetter(ChickenSoundVariant.ChickenSoundSet::hurtSound),

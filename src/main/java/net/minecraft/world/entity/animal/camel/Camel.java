@@ -89,7 +89,7 @@ public class Camel extends AbstractHorse {
 
     public Camel(final EntityType<? extends Camel> type, final Level level) {
         super(type, level);
-        this.moveControl = new Camel.CamelMoveControl();
+        this.moveControl = new Camel.CamelMoveControl<>(this);
         this.lookControl = new Camel.CamelLookControl();
         GroundPathNavigation navigation = (GroundPathNavigation)this.getNavigation();
         navigation.setCanFloat(true);
@@ -687,20 +687,19 @@ public class Camel extends AbstractHorse {
         }
     }
 
-    private class CamelMoveControl extends MoveControl {
-        public CamelMoveControl() {
-            Objects.requireNonNull(Camel.this);
-            super(Camel.this);
+    private static class CamelMoveControl<T extends Camel> extends MoveControl<T> {
+        public CamelMoveControl(final T camel) {
+            super(camel);
         }
 
         @Override
         public void tick() {
             if (this.operation == MoveControl.Operation.MOVE_TO
-                && !Camel.this.isLeashed()
-                && Camel.this.isCamelSitting()
-                && !Camel.this.isInPoseTransition()
-                && Camel.this.canCamelChangePose()) {
-                Camel.this.standUp();
+                && !this.mob.isLeashed()
+                && this.mob.isCamelSitting()
+                && !this.mob.isInPoseTransition()
+                && this.mob.canCamelChangePose()) {
+                this.mob.standUp();
             }
 
             super.tick();

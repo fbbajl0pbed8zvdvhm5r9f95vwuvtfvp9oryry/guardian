@@ -73,7 +73,7 @@ public class CamelHusk extends Camel {
     }
 
     @Override
-    public boolean isBaby() {
+    public boolean canBeABaby() {
         return false;
     }
 

@@ -76,7 +76,7 @@ public class JoinMultiplayerScreen extends Screen {
         }).width(100).build());
         topFooterButtons.addChild(Button.builder(Component.translatable("selectServer.direct"), button -> {
             this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", ServerData.Type.OTHER);
-            this.minecraft.setScreen(new DirectJoinServerScreen(this, this::directJoinCallback, this.editingServer));
+            this.minecraft.gui.setScreen(new DirectJoinServerScreen(this, this::directJoinCallback, this.editingServer));
         }).width(100).build());
         topFooterButtons.addChild(
             Button.builder(
@@ -84,6 +84,7 @@ public class JoinMultiplayerScreen extends Screen {
                     button -> {
                         this.editingServer = new ServerData("", "", ServerData.Type.OTHER);
                         this.minecraft
+                            .gui
                             .setScreen(
                                 new ManageServerScreen(this, Component.translatable("manageServer.add.title"), this::addServerCallback, this.editingServer)
                             );
@@ -102,6 +103,7 @@ public class JoinMultiplayerScreen extends Screen {
                             this.editingServer = new ServerData(current.name, current.ip, ServerData.Type.OTHER);
                             this.editingServer.copyFrom(current);
                             this.minecraft
+                                .gui
                                 .setScreen(
                                     new ManageServerScreen(
                                         this, Component.translatable("manageServer.edit.title"), this::editServerCallback, this.editingServer
@@ -122,7 +124,7 @@ public class JoinMultiplayerScreen extends Screen {
                     Component warning = Component.translatable("selectServer.deleteWarning", serverName);
                     Component yes = Component.translatable("selectServer.deleteButton");
                     Component no = CommonComponents.GUI_CANCEL;
-                    this.minecraft.setScreen(new ConfirmScreen(this::deleteCallback, title, warning, yes, no));
+                    this.minecraft.gui.setScreen(new ConfirmScreen(this::deleteCallback, title, warning, yes, no));
                 }
             }
         }).width(74).build());
@@ -144,7 +146,7 @@ public class JoinMultiplayerScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.lastScreen);
+        this.minecraft.gui.setScreen(this.lastScreen);
     }
 
     @Override
@@ -170,7 +172,7 @@ public class JoinMultiplayerScreen extends Screen {
     }
 
     private void refreshServerList() {
-        this.minecraft.setScreen(new JoinMultiplayerScreen(this.lastScreen));
+        this.minecraft.gui.setScreen(new JoinMultiplayerScreen(this.lastScreen));
     }
 
     private void deleteCallback(final boolean result) {
@@ -182,7 +184,7 @@ public class JoinMultiplayerScreen extends Screen {
             this.serverSelectionList.updateOnlineServers(this.servers);
         }
 
-        this.minecraft.setScreen(this);
+        this.minecraft.gui.setScreen(this);
     }
 
     private void editServerCallback(final boolean result) {
@@ -196,7 +198,7 @@ public class JoinMultiplayerScreen extends Screen {
             this.serverSelectionList.updateOnlineServers(this.servers);
         }
 
-        this.minecraft.setScreen(this);
+        this.minecraft.gui.setScreen(this);
     }
 
     private void addServerCallback(final boolean result) {
@@ -214,7 +216,7 @@ public class JoinMultiplayerScreen extends Screen {
             this.serverSelectionList.updateOnlineServers(this.servers);
         }
 
-        this.minecraft.setScreen(this);
+        this.minecraft.gui.setScreen(this);
     }
 
     private void directJoinCallback(final boolean result) {
@@ -228,7 +230,7 @@ public class JoinMultiplayerScreen extends Screen {
                 this.join(serverData);
             }
         } else {
-            this.minecraft.setScreen(this);
+            this.minecraft.gui.setScreen(this);
         }
     }
 

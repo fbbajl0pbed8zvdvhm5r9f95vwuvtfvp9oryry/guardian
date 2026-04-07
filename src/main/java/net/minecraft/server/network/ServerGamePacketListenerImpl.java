@@ -1798,7 +1798,7 @@ public class ServerGamePacketListenerImpl
     @Override
     public void handleAttack(final ServerboundAttackPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
-        if (this.hasClientLoaded()) {
+        if (this.hasClientLoaded() && !this.player.isSpectator()) {
             ServerLevel level = this.player.level();
             Entity target = level.getEntityOrPart(packet.entityId());
             this.player.resetLastActionTime();

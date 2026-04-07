@@ -73,13 +73,13 @@ public class PlayerSocialManager {
     public void addPlayer(final PlayerInfo info) {
         GameProfile gameProfile = info.getProfile();
         this.discoveredNamesToUUID.put(gameProfile.name(), gameProfile.id());
-        if (this.minecraft.screen instanceof SocialInteractionsScreen screen) {
+        if (this.minecraft.gui.screen() instanceof SocialInteractionsScreen screen) {
             screen.onAddPlayer(info);
         }
     }
 
     public void removePlayer(final UUID id) {
-        if (this.minecraft.screen instanceof SocialInteractionsScreen screen) {
+        if (this.minecraft.gui.screen() instanceof SocialInteractionsScreen screen) {
             screen.onRemovePlayer(id);
         }
     }

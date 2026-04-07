@@ -11,6 +11,8 @@ import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.animal.cow.MushroomCow;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -36,15 +38,15 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                         .add(LootItem.lootTableItem(Items.RED_MUSHROOM).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
                 )
         );
-        LootData.WOOL_ITEM_BY_DYE
-            .forEach(
-                (dye, wool) -> output.accept(
-                    BuiltInLootTables.SHEAR_SHEEP_BY_DYE.get(dye),
-                    LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(1.0F, 3.0F)).add(LootItem.lootTableItem(wool)))
-                )
-            );
+        ColorCollection.zipApply(
+            (dyedSheep, wool) -> output.accept(
+                dyedSheep, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(1.0F, 3.0F)).add(LootItem.lootTableItem(wool)))
+            ),
+            BuiltInLootTables.SHEAR_DYED_SHEEP,
+            Blocks.WOOL
+        );
         output.accept(
-            BuiltInLootTables.SHEAR_SHEEP, LootTable.lootTable().withPool(EntityLootSubProvider.createSheepDispatchPool(BuiltInLootTables.SHEAR_SHEEP_BY_DYE))
+            BuiltInLootTables.SHEAR_SHEEP, LootTable.lootTable().withPool(EntityLootSubProvider.createSheepDispatchPool(BuiltInLootTables.SHEAR_DYED_SHEEP))
         );
         output.accept(
             BuiltInLootTables.SHEAR_MOOSHROOM,

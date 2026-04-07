@@ -73,7 +73,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     public Drowned(final EntityType<? extends Drowned> type, final Level level) {
         super(type, level);
-        this.moveControl = new Drowned.DrownedMoveControl(this);
+        this.moveControl = new Drowned.DrownedMoveControl<>(this);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
@@ -228,7 +228,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         return !this.isSwimming();
     }
 
-    private boolean wantsToSwim() {
+    public boolean wantsToSwim() {
         if (this.searchingForLand) {
             return true;
         }
@@ -300,6 +300,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     public void setSearchingForLand(final boolean searchingForLand) {
         this.searchingForLand = searchingForLand;
+    }
+
+    public boolean isSearchingForLand() {
+        return this.searchingForLand;
     }
 
     @Override
@@ -434,42 +438,39 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
     }
 
-    private static class DrownedMoveControl extends MoveControl {
-        private final Drowned drowned;
-
-        public DrownedMoveControl(final Drowned drowned) {
+    private static class DrownedMoveControl<T extends Drowned> extends MoveControl<T> {
+        public DrownedMoveControl(final T drowned) {
             super(drowned);
-            this.drowned = drowned;
         }
 
         @Override
         public void tick() {
-            LivingEntity target = this.drowned.getTarget();
-            if (this.drowned.wantsToSwim() && this.drowned.isInWater()) {
-                if (target != null && target.getY() > this.drowned.getY() || this.drowned.searchingForLand) {
-                    this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(0.0, 0.002, 0.0));
+            LivingEntity target = this.mob.getTarget();
+            if (this.mob.wantsToSwim() && this.mob.isInWater()) {
+                if (target != null && target.getY() > this.mob.getY() || this.mob.isSearchingForLand()) {
+                    this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(0.0, 0.002, 0.0));
                 }
 
-                if (this.operation != MoveControl.Operation.MOVE_TO || this.drowned.getNavigation().isDone()) {
-                    this.drowned.setSpeed(0.0F);
+                if (this.operation != MoveControl.Operation.MOVE_TO || this.mob.getNavigation().isDone()) {
+                    this.mob.setSpeed(0.0F);
                     return;
                 }
 
-                double xd = this.wantedX - this.drowned.getX();
-                double yd = this.wantedY - this.drowned.getY();
-                double zd = this.wantedZ - this.drowned.getZ();
+                double xd = this.wantedX - this.mob.getX();
+                double yd = this.wantedY - this.mob.getY();
+                double zd = this.wantedZ - this.mob.getZ();
                 double dd = Math.sqrt(xd * xd + yd * yd + zd * zd);
                 yd /= dd;
                 float yRotD = (float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F;
-                this.drowned.setYRot(this.rotlerp(this.drowned.getYRot(), yRotD, 90.0F));
-                this.drowned.yBodyRot = this.drowned.getYRot();
-                float targetSpeed = (float)(this.speedModifier * this.drowned.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                float newSpeed = Mth.lerp(0.125F, this.drowned.getSpeed(), targetSpeed);
-                this.drowned.setSpeed(newSpeed);
-                this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(newSpeed * xd * 0.005, newSpeed * yd * 0.1, newSpeed * zd * 0.005));
+                this.mob.setYRot(this.rotlerp(this.mob.getYRot(), yRotD, 90.0F));
+                this.mob.yBodyRot = this.mob.getYRot();
+                float targetSpeed = (float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                float newSpeed = Mth.lerp(0.125F, this.mob.getSpeed(), targetSpeed);
+                this.mob.setSpeed(newSpeed);
+                this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(newSpeed * xd * 0.005, newSpeed * yd * 0.1, newSpeed * zd * 0.005));
             } else {
-                if (!this.drowned.onGround()) {
-                    this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(0.0, -0.008, 0.0));
+                if (!this.mob.onGround()) {
+                    this.mob.setDeltaMovement(this.mob.getDeltaMovement().add(0.0, -0.008, 0.0));
                 }
 
                 super.tick();

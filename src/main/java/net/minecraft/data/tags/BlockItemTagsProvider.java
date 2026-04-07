@@ -42,25 +42,7 @@ public abstract class BlockItemTagsProvider {
             Blocks.SPORE_BLOSSOM,
             Blocks.CACTUS_FLOWER
         };
-        this.tag(BlockTags.WOOL, ItemTags.WOOL)
-            .add(
-                Blocks.WHITE_WOOL,
-                Blocks.ORANGE_WOOL,
-                Blocks.MAGENTA_WOOL,
-                Blocks.LIGHT_BLUE_WOOL,
-                Blocks.YELLOW_WOOL,
-                Blocks.LIME_WOOL,
-                Blocks.PINK_WOOL,
-                Blocks.GRAY_WOOL,
-                Blocks.LIGHT_GRAY_WOOL,
-                Blocks.CYAN_WOOL,
-                Blocks.PURPLE_WOOL,
-                Blocks.BLUE_WOOL,
-                Blocks.BROWN_WOOL,
-                Blocks.GREEN_WOOL,
-                Blocks.RED_WOOL,
-                Blocks.BLACK_WOOL
-            );
+        this.tag(BlockTags.WOOL, ItemTags.WOOL).addAll(Blocks.WOOL.asList());
         this.tag(BlockTags.PLANKS, ItemTags.PLANKS)
             .add(
                 Blocks.OAK_PLANKS,
@@ -95,25 +77,7 @@ public abstract class BlockItemTagsProvider {
             );
         this.tag(BlockTags.STONE_BUTTONS, ItemTags.STONE_BUTTONS).add(Blocks.STONE_BUTTON, Blocks.POLISHED_BLACKSTONE_BUTTON);
         this.tag(BlockTags.BUTTONS, ItemTags.BUTTONS).addTag(BlockTags.WOODEN_BUTTONS).addTag(BlockTags.STONE_BUTTONS);
-        this.tag(BlockTags.WOOL_CARPETS, ItemTags.WOOL_CARPETS)
-            .add(
-                Blocks.WHITE_CARPET,
-                Blocks.ORANGE_CARPET,
-                Blocks.MAGENTA_CARPET,
-                Blocks.LIGHT_BLUE_CARPET,
-                Blocks.YELLOW_CARPET,
-                Blocks.LIME_CARPET,
-                Blocks.PINK_CARPET,
-                Blocks.GRAY_CARPET,
-                Blocks.LIGHT_GRAY_CARPET,
-                Blocks.CYAN_CARPET,
-                Blocks.PURPLE_CARPET,
-                Blocks.BLUE_CARPET,
-                Blocks.BROWN_CARPET,
-                Blocks.GREEN_CARPET,
-                Blocks.RED_CARPET,
-                Blocks.BLACK_CARPET
-            );
+        this.tag(BlockTags.WOOL_CARPETS, ItemTags.WOOL_CARPETS).addAll(Blocks.CARPET.asList());
         this.tag(BlockTags.WOODEN_DOORS, ItemTags.WOODEN_DOORS)
             .add(
                 Blocks.OAK_DOOR,
@@ -204,19 +168,7 @@ public abstract class BlockItemTagsProvider {
                 Blocks.BAMBOO_PRESSURE_PLATE,
                 Blocks.CHERRY_PRESSURE_PLATE
             );
-        this.tag(BlockTags.DOORS, ItemTags.DOORS)
-            .addTag(BlockTags.WOODEN_DOORS)
-            .add(
-                Blocks.COPPER_DOOR,
-                Blocks.EXPOSED_COPPER_DOOR,
-                Blocks.WEATHERED_COPPER_DOOR,
-                Blocks.OXIDIZED_COPPER_DOOR,
-                Blocks.WAXED_COPPER_DOOR,
-                Blocks.WAXED_EXPOSED_COPPER_DOOR,
-                Blocks.WAXED_WEATHERED_COPPER_DOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_DOOR,
-                Blocks.IRON_DOOR
-            );
+        this.tag(BlockTags.DOORS, ItemTags.DOORS).addTag(BlockTags.WOODEN_DOORS).addAll(Blocks.COPPER_DOOR.asList()).add(Blocks.IRON_DOOR);
         this.tag(BlockTags.SAPLINGS, ItemTags.SAPLINGS)
             .add(
                 Blocks.OAK_SAPLING,
@@ -306,20 +258,19 @@ public abstract class BlockItemTagsProvider {
                 Blocks.POLISHED_DEEPSLATE_SLAB,
                 Blocks.DEEPSLATE_TILE_SLAB,
                 Blocks.DEEPSLATE_BRICK_SLAB,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,
-                Blocks.WAXED_CUT_COPPER_SLAB,
-                Blocks.OXIDIZED_CUT_COPPER_SLAB,
-                Blocks.WEATHERED_CUT_COPPER_SLAB,
-                Blocks.EXPOSED_CUT_COPPER_SLAB,
-                Blocks.CUT_COPPER_SLAB,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB,
                 Blocks.MUD_BRICK_SLAB,
                 Blocks.TUFF_SLAB,
                 Blocks.POLISHED_TUFF_SLAB,
                 Blocks.TUFF_BRICK_SLAB,
-                Blocks.RESIN_BRICK_SLAB
-            );
+                Blocks.RESIN_BRICK_SLAB,
+                Blocks.CINNABAR_SLAB,
+                Blocks.POLISHED_CINNABAR_SLAB,
+                Blocks.CINNABAR_BRICK_SLAB,
+                Blocks.SULFUR_SLAB,
+                Blocks.POLISHED_SULFUR_SLAB,
+                Blocks.SULFUR_BRICK_SLAB
+            )
+            .addAll(Blocks.CUT_COPPER_SLAB.asList());
         this.tag(BlockTags.WALLS, ItemTags.WALLS)
             .add(
                 Blocks.COBBLESTONE_WALL,
@@ -347,7 +298,13 @@ public abstract class BlockItemTagsProvider {
                 Blocks.TUFF_WALL,
                 Blocks.POLISHED_TUFF_WALL,
                 Blocks.TUFF_BRICK_WALL,
-                Blocks.RESIN_BRICK_WALL
+                Blocks.RESIN_BRICK_WALL,
+                Blocks.CINNABAR_WALL,
+                Blocks.POLISHED_CINNABAR_WALL,
+                Blocks.CINNABAR_BRICK_WALL,
+                Blocks.SULFUR_WALL,
+                Blocks.POLISHED_SULFUR_WALL,
+                Blocks.SULFUR_BRICK_WALL
             );
         this.tag(BlockTags.STAIRS, ItemTags.STAIRS)
             .addTag(BlockTags.WOODEN_STAIRS)
@@ -385,20 +342,19 @@ public abstract class BlockItemTagsProvider {
                 Blocks.POLISHED_DEEPSLATE_STAIRS,
                 Blocks.DEEPSLATE_TILE_STAIRS,
                 Blocks.DEEPSLATE_BRICK_STAIRS,
-                Blocks.OXIDIZED_CUT_COPPER_STAIRS,
-                Blocks.WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.CUT_COPPER_STAIRS,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS,
                 Blocks.MUD_BRICK_STAIRS,
                 Blocks.TUFF_STAIRS,
                 Blocks.POLISHED_TUFF_STAIRS,
                 Blocks.TUFF_BRICK_STAIRS,
-                Blocks.RESIN_BRICK_STAIRS
-            );
+                Blocks.RESIN_BRICK_STAIRS,
+                Blocks.CINNABAR_STAIRS,
+                Blocks.POLISHED_CINNABAR_STAIRS,
+                Blocks.CINNABAR_BRICK_STAIRS,
+                Blocks.SULFUR_STAIRS,
+                Blocks.POLISHED_SULFUR_STAIRS,
+                Blocks.SULFUR_BRICK_STAIRS
+            )
+            .addAll(Blocks.CUT_COPPER_STAIRS.asList());
         this.tag(BlockTags.ANVIL, ItemTags.ANVIL).add(Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL);
         this.tag(BlockTags.RAILS, ItemTags.RAILS).add(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL);
         this.tag(BlockTags.LEAVES, ItemTags.LEAVES)
@@ -430,62 +386,13 @@ public abstract class BlockItemTagsProvider {
                 Blocks.BAMBOO_TRAPDOOR,
                 Blocks.CHERRY_TRAPDOOR
             );
-        this.tag(BlockTags.TRAPDOORS, ItemTags.TRAPDOORS)
-            .addTag(BlockTags.WOODEN_TRAPDOORS)
-            .add(
-                Blocks.IRON_TRAPDOOR,
-                Blocks.COPPER_TRAPDOOR,
-                Blocks.EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WEATHERED_COPPER_TRAPDOOR,
-                Blocks.OXIDIZED_COPPER_TRAPDOOR,
-                Blocks.WAXED_COPPER_TRAPDOOR,
-                Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
-            );
+        this.tag(BlockTags.TRAPDOORS, ItemTags.TRAPDOORS).addTag(BlockTags.WOODEN_TRAPDOORS).add(Blocks.IRON_TRAPDOOR).addAll(Blocks.COPPER_TRAPDOOR.asList());
         this.tag(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS).add(smallFlowersInteractingWithBees).add(Blocks.CLOSED_EYEBLOSSOM, Blocks.GOLDEN_DANDELION);
         this.tag(BlockTags.FLOWERS, ItemTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).add(otherFlowers);
-        this.tag(BlockTags.BEDS, ItemTags.BEDS)
-            .add(
-                Blocks.RED_BED,
-                Blocks.BLACK_BED,
-                Blocks.BLUE_BED,
-                Blocks.BROWN_BED,
-                Blocks.CYAN_BED,
-                Blocks.GRAY_BED,
-                Blocks.GREEN_BED,
-                Blocks.LIGHT_BLUE_BED,
-                Blocks.LIGHT_GRAY_BED,
-                Blocks.LIME_BED,
-                Blocks.MAGENTA_BED,
-                Blocks.ORANGE_BED,
-                Blocks.PINK_BED,
-                Blocks.PURPLE_BED,
-                Blocks.WHITE_BED,
-                Blocks.YELLOW_BED
-            );
+        this.tag(BlockTags.BEDS, ItemTags.BEDS).addAll(Blocks.BED.asList());
         this.tag(BlockTags.FENCES, ItemTags.FENCES).addTag(BlockTags.WOODEN_FENCES).add(Blocks.NETHER_BRICK_FENCE);
         this.tag(BlockTags.SOUL_FIRE_BASE_BLOCKS, ItemTags.SOUL_FIRE_BASE_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
-        this.tag(BlockTags.CANDLES, ItemTags.CANDLES)
-            .add(
-                Blocks.CANDLE,
-                Blocks.WHITE_CANDLE,
-                Blocks.ORANGE_CANDLE,
-                Blocks.MAGENTA_CANDLE,
-                Blocks.LIGHT_BLUE_CANDLE,
-                Blocks.YELLOW_CANDLE,
-                Blocks.LIME_CANDLE,
-                Blocks.PINK_CANDLE,
-                Blocks.GRAY_CANDLE,
-                Blocks.LIGHT_GRAY_CANDLE,
-                Blocks.CYAN_CANDLE,
-                Blocks.PURPLE_CANDLE,
-                Blocks.BLUE_CANDLE,
-                Blocks.BROWN_CANDLE,
-                Blocks.GREEN_CANDLE,
-                Blocks.RED_CANDLE,
-                Blocks.BLACK_CANDLE
-            );
+        this.tag(BlockTags.CANDLES, ItemTags.CANDLES).add(Blocks.CANDLE).addAll(Blocks.DYED_CANDLE.asList());
         this.tag(BlockTags.DAMPENS_VIBRATIONS, ItemTags.DAMPENS_VIBRATIONS).addTag(BlockTags.WOOL).addTag(BlockTags.WOOL_CARPETS);
         this.tag(BlockTags.GOLD_ORES, ItemTags.GOLD_ORES).add(Blocks.GOLD_ORE, Blocks.NETHER_GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE);
         this.tag(BlockTags.IRON_ORES, ItemTags.IRON_ORES).add(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE);
@@ -499,86 +406,19 @@ public abstract class BlockItemTagsProvider {
         this.tag(BlockTags.MUD, ItemTags.MUD).add(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS);
         this.tag(BlockTags.MOSS_BLOCKS, ItemTags.MOSS_BLOCKS).add(Blocks.MOSS_BLOCK, Blocks.PALE_MOSS_BLOCK);
         this.tag(BlockTags.GRASS_BLOCKS, ItemTags.GRASS_BLOCKS).add(Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.MYCELIUM);
-        this.tag(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA)
-            .add(
-                Blocks.TERRACOTTA,
-                Blocks.WHITE_TERRACOTTA,
-                Blocks.ORANGE_TERRACOTTA,
-                Blocks.MAGENTA_TERRACOTTA,
-                Blocks.LIGHT_BLUE_TERRACOTTA,
-                Blocks.YELLOW_TERRACOTTA,
-                Blocks.LIME_TERRACOTTA,
-                Blocks.PINK_TERRACOTTA,
-                Blocks.GRAY_TERRACOTTA,
-                Blocks.LIGHT_GRAY_TERRACOTTA,
-                Blocks.CYAN_TERRACOTTA,
-                Blocks.PURPLE_TERRACOTTA,
-                Blocks.BLUE_TERRACOTTA,
-                Blocks.BROWN_TERRACOTTA,
-                Blocks.GREEN_TERRACOTTA,
-                Blocks.RED_TERRACOTTA,
-                Blocks.BLACK_TERRACOTTA
-            );
+        this.tag(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA).add(Blocks.TERRACOTTA).addAll(Blocks.DYED_TERRACOTTA.asList());
+        this.tag(BlockTags.GLAZED_TERRACOTTA, ItemTags.GLAZED_TERRACOTTA).addAll(Blocks.GLAZED_TERRACOTTA.asList());
+        this.tag(BlockTags.CONCRETE, ItemTags.CONCRETE).addAll(Blocks.CONCRETE.asList());
+        this.tag(BlockTags.CONCRETE_POWDERS, ItemTags.CONCRETE_POWDERS).addAll(Blocks.CONCRETE_POWDER.asList());
         this.tag(BlockTags.COMPLETES_FIND_TREE_TUTORIAL, ItemTags.COMPLETES_FIND_TREE_TUTORIAL)
             .addTag(BlockTags.LOGS)
             .addTag(BlockTags.LEAVES)
             .addTag(BlockTags.WART_BLOCKS);
-        this.tag(BlockTags.SHULKER_BOXES, ItemTags.SHULKER_BOXES)
-            .add(
-                Blocks.SHULKER_BOX,
-                Blocks.BLACK_SHULKER_BOX,
-                Blocks.BLUE_SHULKER_BOX,
-                Blocks.BROWN_SHULKER_BOX,
-                Blocks.CYAN_SHULKER_BOX,
-                Blocks.GRAY_SHULKER_BOX,
-                Blocks.GREEN_SHULKER_BOX,
-                Blocks.LIGHT_BLUE_SHULKER_BOX,
-                Blocks.LIGHT_GRAY_SHULKER_BOX,
-                Blocks.LIME_SHULKER_BOX,
-                Blocks.MAGENTA_SHULKER_BOX,
-                Blocks.ORANGE_SHULKER_BOX,
-                Blocks.PINK_SHULKER_BOX,
-                Blocks.PURPLE_SHULKER_BOX,
-                Blocks.RED_SHULKER_BOX,
-                Blocks.WHITE_SHULKER_BOX,
-                Blocks.YELLOW_SHULKER_BOX
-            );
-        this.tag(BlockTags.COPPER_CHESTS, ItemTags.COPPER_CHESTS)
-            .add(Blocks.COPPER_CHEST)
-            .add(Blocks.EXPOSED_COPPER_CHEST)
-            .add(Blocks.WEATHERED_COPPER_CHEST)
-            .add(Blocks.OXIDIZED_COPPER_CHEST)
-            .add(Blocks.WAXED_COPPER_CHEST)
-            .add(Blocks.WAXED_EXPOSED_COPPER_CHEST)
-            .add(Blocks.WAXED_WEATHERED_COPPER_CHEST)
-            .add(Blocks.WAXED_OXIDIZED_COPPER_CHEST);
-        this.tag(BlockTags.LIGHTNING_RODS, ItemTags.LIGHTNING_RODS)
-            .add(Blocks.LIGHTNING_ROD)
-            .add(Blocks.EXPOSED_LIGHTNING_ROD)
-            .add(Blocks.WEATHERED_LIGHTNING_ROD)
-            .add(Blocks.OXIDIZED_LIGHTNING_ROD)
-            .add(Blocks.WAXED_LIGHTNING_ROD)
-            .add(Blocks.WAXED_EXPOSED_LIGHTNING_ROD)
-            .add(Blocks.WAXED_WEATHERED_LIGHTNING_ROD)
-            .add(Blocks.WAXED_OXIDIZED_LIGHTNING_ROD);
-        this.tag(BlockTags.COPPER_GOLEM_STATUES, ItemTags.COPPER_GOLEM_STATUES)
-            .add(Blocks.COPPER_GOLEM_STATUE)
-            .add(Blocks.EXPOSED_COPPER_GOLEM_STATUE)
-            .add(Blocks.WEATHERED_COPPER_GOLEM_STATUE)
-            .add(Blocks.OXIDIZED_COPPER_GOLEM_STATUE)
-            .add(Blocks.WAXED_COPPER_GOLEM_STATUE)
-            .add(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE)
-            .add(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE)
-            .add(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE);
-        this.tag(BlockTags.COPPER, ItemTags.COPPER)
-            .add(Blocks.COPPER_BLOCK)
-            .add(Blocks.EXPOSED_COPPER)
-            .add(Blocks.WEATHERED_COPPER)
-            .add(Blocks.OXIDIZED_COPPER)
-            .add(Blocks.WAXED_COPPER_BLOCK)
-            .add(Blocks.WAXED_EXPOSED_COPPER)
-            .add(Blocks.WAXED_WEATHERED_COPPER)
-            .add(Blocks.WAXED_OXIDIZED_COPPER);
+        this.tag(BlockTags.SHULKER_BOXES, ItemTags.SHULKER_BOXES).add(Blocks.SHULKER_BOX).addAll(Blocks.DYED_SHULKER_BOX.asList());
+        this.tag(BlockTags.COPPER_CHESTS, ItemTags.COPPER_CHESTS).addAll(Blocks.COPPER_CHEST.asList());
+        this.tag(BlockTags.LIGHTNING_RODS, ItemTags.LIGHTNING_RODS).addAll(Blocks.LIGHTNING_ROD.asList());
+        this.tag(BlockTags.COPPER_GOLEM_STATUES, ItemTags.COPPER_GOLEM_STATUES).addAll(Blocks.COPPER_GOLEM_STATUE.asList());
+        this.tag(BlockTags.COPPER, ItemTags.COPPER).addAll(Blocks.COPPER_BLOCK.asList());
         this.tag(BlockTags.CHAINS, ItemTags.CHAINS).add(Blocks.IRON_CHAIN).addAll(Blocks.COPPER_CHAIN.asList());
         this.tag(BlockTags.WOODEN_SHELVES, ItemTags.WOODEN_SHELVES)
             .add(

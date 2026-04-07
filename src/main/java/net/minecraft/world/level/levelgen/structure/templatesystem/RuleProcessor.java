@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -10,8 +11,10 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-public class RuleProcessor extends StructureProcessor {
-    public static final MapCodec<RuleProcessor> CODEC = ProcessorRule.CODEC.listOf().fieldOf("rules").xmap(RuleProcessor::new, p -> p.rules);
+public class RuleProcessor implements StructureProcessor {
+    public static final MapCodec<RuleProcessor> MAP_CODEC = RecordCodecBuilder.mapCodec(
+        i -> i.group(ProcessorRule.CODEC.listOf().fieldOf("rules").forGetter(p -> p.rules)).apply(i, RuleProcessor::new)
+    );
     private final ImmutableList<ProcessorRule> rules;
 
     public RuleProcessor(final List<? extends ProcessorRule> rules) {
@@ -42,8 +45,8 @@ public class RuleProcessor extends StructureProcessor {
     }
 
     @Override
-    protected StructureProcessorType<?> getType() {
-        return StructureProcessorType.RULE;
+    public MapCodec<RuleProcessor> codec() {
+        return MAP_CODEC;
     }
 }
 

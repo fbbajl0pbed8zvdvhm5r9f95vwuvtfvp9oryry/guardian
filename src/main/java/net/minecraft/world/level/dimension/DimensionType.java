@@ -15,7 +15,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -36,7 +35,7 @@ public record DimensionType(
     int minY,
     int height,
     int logicalHeight,
-    TagKey<Block> infiniburn,
+    HolderSet<Block> infiniburn,
     float ambientLight,
     DimensionType.MonsterSettings monsterSettings,
     DimensionType.Skybox skybox,
@@ -92,7 +91,7 @@ public record DimensionType(
                         Codec.intRange(MIN_Y, MAX_Y).fieldOf("min_y").forGetter(DimensionType::minY),
                         Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height),
                         Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight),
-                        TagKey.hashedCodec(Registries.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
+                        RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
                         Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
                         DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings),
                         DimensionType.Skybox.CODEC.optionalFieldOf("skybox", DimensionType.Skybox.OVERWORLD).forGetter(DimensionType::skybox),

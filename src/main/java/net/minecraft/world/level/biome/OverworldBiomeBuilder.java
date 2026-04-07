@@ -1,6 +1,7 @@
 package net.minecraft.world.level.biome;
 
 import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.floats.Float2FloatFunction;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
@@ -13,7 +14,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.NoiseData;
 import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.BoundedFloatFunction;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.levelgen.DensityFunction;
@@ -150,16 +150,22 @@ public final class OverworldBiomeBuilder {
             .add(Registries.NOISE, NoiseData::bootstrap)
             .build(RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY));
         HolderGetter<DensityFunction> densityFunctions = builtIns.lookupOrThrow(Registries.DENSITY_FUNCTION);
-        DensityFunctions.Spline.Coordinate continents = new DensityFunctions.Spline.Coordinate(densityFunctions.getOrThrow(NoiseRouterData.CONTINENTS));
-        DensityFunctions.Spline.Coordinate erosion = new DensityFunctions.Spline.Coordinate(densityFunctions.getOrThrow(NoiseRouterData.EROSION));
-        DensityFunctions.Spline.Coordinate ridges = new DensityFunctions.Spline.Coordinate(densityFunctions.getOrThrow(NoiseRouterData.RIDGES_FOLDED));
+        DensityFunctions.Spline.Coordinate continents = new DensityFunctions.Spline.Coordinate(
+            new DensityFunctions.HolderHolder(densityFunctions.getOrThrow(NoiseRouterData.CONTINENTS))
+        );
+        DensityFunctions.Spline.Coordinate erosion = new DensityFunctions.Spline.Coordinate(
+            new DensityFunctions.HolderHolder(densityFunctions.getOrThrow(NoiseRouterData.EROSION))
+        );
+        DensityFunctions.Spline.Coordinate ridges = new DensityFunctions.Spline.Coordinate(
+            new DensityFunctions.HolderHolder(densityFunctions.getOrThrow(NoiseRouterData.RIDGES_FOLDED))
+        );
         biomes.accept(
             Pair.of(
                 Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.01F),
                 Biomes.PLAINS
             )
         );
-        if (TerrainProvider.buildErosionOffsetSpline(erosion, ridges, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, BoundedFloatFunction.IDENTITY) instanceof CubicSpline.Multipoint<?, ?> multipoint
+        if (TerrainProvider.buildErosionOffsetSpline(erosion, ridges, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, Float2FloatFunction.identity()) instanceof CubicSpline.Multipoint<?> multipoint
             )
          {
             ResourceKey<Biome> biome = Biomes.DESERT;
@@ -183,7 +189,7 @@ public final class OverworldBiomeBuilder {
             }
         }
 
-        if (TerrainProvider.overworldOffset(continents, erosion, ridges, false) instanceof CubicSpline.Multipoint<?, ?> multipoint) {
+        if (TerrainProvider.overworldOffset(continents, erosion, ridges, false) instanceof CubicSpline.Multipoint<?> multipoint) {
             for (float location : multipoint.locations()) {
                 biomes.accept(
                     Pair.of(
@@ -888,6 +894,9 @@ public final class OverworldBiomeBuilder {
         );
         this.addUndergroundBiome(
             biomes, this.FULL_RANGE, Climate.Parameter.span(0.7F, 1.0F), this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, 0.0F, Biomes.LUSH_CAVES
+        );
+        this.addUndergroundBiome(
+            biomes, this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.span(-1.1F, -0.95F), 0.0F, Biomes.SULFUR_CAVES
         );
         this.addBottomBiome(
             biomes,

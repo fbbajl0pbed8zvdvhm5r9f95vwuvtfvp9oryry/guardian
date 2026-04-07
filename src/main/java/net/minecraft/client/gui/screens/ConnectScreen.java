@@ -64,7 +64,7 @@ public class ConnectScreen extends Screen {
         final boolean isQuickPlay,
         final @Nullable TransferState transferState
     ) {
-        if (minecraft.screen instanceof ConnectScreen) {
+        if (minecraft.gui.screen() instanceof ConnectScreen) {
             LOGGER.error("Attempt to connect while already connecting");
         } else {
             Component connectFailedTitle;
@@ -85,7 +85,7 @@ public class ConnectScreen extends Screen {
             minecraft.prepareForMultiplayer();
             minecraft.updateReportEnvironment(ReportEnvironment.thirdParty(data.ip));
             minecraft.quickPlayLog().setWorldData(QuickPlayLog.Type.MULTIPLAYER, data.ip, data.name);
-            minecraft.setScreen(screen);
+            minecraft.gui.setScreen(screen);
             screen.connect(minecraft, hostAndPort, data, transferState);
         }
     }
@@ -115,9 +115,10 @@ public class ConnectScreen extends Screen {
 
                     if (resolvedAddress.isEmpty()) {
                         minecraft.execute(
-                            () -> minecraft.setScreen(
-                                new DisconnectedScreen(ConnectScreen.this.parent, ConnectScreen.this.connectFailedTitle, ConnectScreen.UNKNOWN_HOST_MESSAGE)
-                            )
+                            () -> minecraft.gui
+                                .setScreen(
+                                    new DisconnectedScreen(ConnectScreen.this.parent, ConnectScreen.this.connectFailedTitle, ConnectScreen.UNKNOWN_HOST_MESSAGE)
+                                )
                         );
                         return;
                     }
@@ -184,11 +185,14 @@ public class ConnectScreen extends Screen {
                         ? cause.getMessage()
                         : cause.getMessage().replaceAll(address.getHostName() + ":" + address.getPort(), "").replaceAll(address.toString(), "");
                     minecraft.execute(
-                        () -> minecraft.setScreen(
-                            new DisconnectedScreen(
-                                ConnectScreen.this.parent, ConnectScreen.this.connectFailedTitle, Component.translatable("disconnect.genericReason", message)
+                        () -> minecraft.gui
+                            .setScreen(
+                                new DisconnectedScreen(
+                                    ConnectScreen.this.parent,
+                                    ConnectScreen.this.connectFailedTitle,
+                                    Component.translatable("disconnect.genericReason", message)
+                                )
                             )
-                        )
                     );
                 }
             }
@@ -240,7 +244,7 @@ public class ConnectScreen extends Screen {
                 }
             }
 
-            this.minecraft.setScreen(this.parent);
+            this.minecraft.gui.setScreen(this.parent);
         }).bounds(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20).build());
     }
 

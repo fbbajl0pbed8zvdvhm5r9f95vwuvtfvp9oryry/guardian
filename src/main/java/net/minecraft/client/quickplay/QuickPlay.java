@@ -45,7 +45,7 @@ public class QuickPlay {
     public static void connect(final Minecraft minecraft, final GameConfig.QuickPlayVariant quickPlayVariant, final RealmsClient realmsClient) {
         if (!quickPlayVariant.isEnabled()) {
             LOGGER.error("Quick play disabled");
-            minecraft.setScreen(new TitleScreen());
+            minecraft.gui.setScreen(new TitleScreen());
         } else {
             switch (quickPlayVariant) {
                 case GameConfig.QuickPlayMultiplayerData multiplayerData:
@@ -64,7 +64,7 @@ public class QuickPlay {
                     break;
                 case GameConfig.QuickPlayDisabled disabled:
                     LOGGER.error("Quick play disabled");
-                    minecraft.setScreen(new TitleScreen());
+                    minecraft.gui.setScreen(new TitleScreen());
                     break;
                 default:
                     throw new MatchException(null, null);
@@ -89,10 +89,10 @@ public class QuickPlay {
 
     private static void joinSingleplayerWorld(final Minecraft minecraft, final @Nullable String identifier) {
         if (!StringUtil.isBlank(identifier) && minecraft.getLevelSource().levelExists(identifier)) {
-            minecraft.createWorldOpenFlows().openWorld(identifier, () -> minecraft.setScreen(new TitleScreen()));
+            minecraft.createWorldOpenFlows().openWorld(identifier, () -> minecraft.gui.setScreen(new TitleScreen()));
         } else {
             Screen parent = new SelectWorldScreen(new TitleScreen());
-            minecraft.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, INVALID_IDENTIFIER, TO_WORLD_LIST));
+            minecraft.gui.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, INVALID_IDENTIFIER, TO_WORLD_LIST));
         }
     }
 
@@ -118,21 +118,21 @@ public class QuickPlay {
             realmsServerList = realmsClient.listRealms();
         } catch (NumberFormatException e) {
             Screen parent = new RealmsMainScreen(new TitleScreen());
-            minecraft.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, INVALID_IDENTIFIER, TO_REALMS_LIST));
+            minecraft.gui.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, INVALID_IDENTIFIER, TO_REALMS_LIST));
             return;
         } catch (RealmsServiceException ex) {
             Screen parentx = new TitleScreen();
-            minecraft.setScreen(new DisconnectedScreen(parentx, ERROR_TITLE, REALM_CONNECT, TO_TITLE));
+            minecraft.gui.setScreen(new DisconnectedScreen(parentx, ERROR_TITLE, REALM_CONNECT, TO_TITLE));
             return;
         }
 
         RealmsServer server = realmsServerList.servers().stream().filter(realmsServer -> realmsServer.id == realmId).findFirst().orElse(null);
         if (server == null) {
             Screen parent = new RealmsMainScreen(new TitleScreen());
-            minecraft.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, REALM_PERMISSION, TO_REALMS_LIST));
+            minecraft.gui.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, REALM_PERMISSION, TO_REALMS_LIST));
         } else {
             TitleScreen titleScreen = new TitleScreen();
-            minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, new GetServerDetailsTask(titleScreen, server)));
+            minecraft.gui.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, new GetServerDetailsTask(titleScreen, server)));
         }
     }
 }

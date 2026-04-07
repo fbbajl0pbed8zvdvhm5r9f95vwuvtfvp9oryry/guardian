@@ -66,64 +66,19 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.SHEPHERD_2_GRAY_DYE_EMERALD,
                 VillagerTrades.SHEPHERD_2_BLACK_DYE_EMERALD,
                 VillagerTrades.SHEPHERD_2_LIGHT_BLUE_DYE_EMERALD,
-                VillagerTrades.SHEPHERD_2_LIME_DYE_EMERALD,
-                VillagerTrades.SHEPHERD_2_EMERALD_WHITE_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_ORANGE_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_MAGENTA_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_BLUE_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_LIGHT_BLUE_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_YELLOW_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_LIME_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_PINK_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_GRAY_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_LIGHT_GRAY_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_CYAN_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_PURPLE_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_BROWN_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_GREEN_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_RED_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_BLACK_WOOL,
-                VillagerTrades.SHEPHERD_2_EMERALD_WHITE_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_ORANGE_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_MAGENTA_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_BLUE_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_LIGHT_BLUE_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_YELLOW_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_LIME_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_PINK_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_GRAY_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_LIGHT_GRAY_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_CYAN_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_PURPLE_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_BROWN_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_GREEN_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_RED_CARPET,
-                VillagerTrades.SHEPHERD_2_EMERALD_BLACK_CARPET
-            );
+                VillagerTrades.SHEPHERD_2_LIME_DYE_EMERALD
+            )
+            .addAll(VillagerTrades.SHEPHERD_2_EMERALD_WOOL.asList())
+            .addAll(VillagerTrades.SHEPHERD_2_EMERALD_CARPETS.asList());
         this.tag(VillagerTradeTags.SHEPHERD_LEVEL_3)
             .add(
                 VillagerTrades.SHEPHERD_3_YELLOW_DYE_EMERALD,
                 VillagerTrades.SHEPHERD_3_LIGHT_GRAY_DYE_EMERALD,
                 VillagerTrades.SHEPHERD_3_ORANGE_DYE_EMERALD,
                 VillagerTrades.SHEPHERD_3_RED_DYE_EMERALD,
-                VillagerTrades.SHEPHERD_3_PINK_DYE_EMERALD,
-                VillagerTrades.SHEPHERD_3_EMERALD_WHITE_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_ORANGE_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_MAGENTA_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_BLUE_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_LIGHT_BLUE_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_YELLOW_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_LIME_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_PINK_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_GRAY_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_LIGHT_GRAY_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_CYAN_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_PURPLE_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_BROWN_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_GREEN_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_RED_BED,
-                VillagerTrades.SHEPHERD_3_EMERALD_BLACK_BED
-            );
+                VillagerTrades.SHEPHERD_3_PINK_DYE_EMERALD
+            )
+            .addAll(VillagerTrades.SHEPHERD_3_EMERALD_BED.asList());
         this.tag(VillagerTradeTags.SHEPHERD_LEVEL_4)
             .add(
                 VillagerTrades.SHEPHERD_4_BROWN_DYE_EMERALD,
@@ -131,24 +86,9 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.SHEPHERD_4_BLUE_DYE_EMERALD,
                 VillagerTrades.SHEPHERD_4_GREEN_DYE_EMERALD,
                 VillagerTrades.SHEPHERD_4_MAGENTA_DYE_EMERALD,
-                VillagerTrades.SHEPHERD_4_CYAN_DYE_EMERALD,
-                VillagerTrades.SHEPHERD_4_EMERALD_WHITE_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_ORANGE_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_MAGENTA_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_BLUE_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_LIGHT_BLUE_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_YELLOW_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_LIME_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_PINK_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_GRAY_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_LIGHT_GRAY_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_CYAN_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_PURPLE_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_BROWN_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_GREEN_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_RED_BANNER,
-                VillagerTrades.SHEPHERD_4_EMERALD_BLACK_BANNER
-            );
+                VillagerTrades.SHEPHERD_4_CYAN_DYE_EMERALD
+            )
+            .addAll(VillagerTrades.SHEPHERD_4_EMERALD_BANNER.asList());
         this.tag(VillagerTradeTags.SHEPHERD_LEVEL_5).add(VillagerTrades.SHEPHERD_5_EMERALD_PAINTING);
         this.tag(VillagerTradeTags.FLETCHER_LEVEL_1)
             .add(VillagerTrades.FLETCHER_1_STICK_EMERALD, VillagerTrades.FLETCHER_1_EMERALD_ARROW, VillagerTrades.FLETCHER_1_GRAVEL_AND_EMERALD_FLINT);
@@ -337,41 +277,9 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.MASON_3_EMERALD_POLISHED_GRANTITE
             );
         this.tag(VillagerTradeTags.MASON_LEVEL_4)
-            .add(
-                VillagerTrades.MASON_4_QUARTZ_EMERALD,
-                VillagerTrades.MASON_4_EMERALD_ORANGE_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_WHITE_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_BLUE_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_LIGHT_BLUE_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_GRAY_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_LIGHT_GRAY_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_BLACK_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_RED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_PINK_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_MAGENTA_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_LIME_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_GREEN_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_CYAN_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_PURPLE_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_YELLOW_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_BROWN_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_ORANGE_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_WHITE_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_BLUE_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_LIGHT_BLUE_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_GRAY_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_LIGHT_GRAY_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_BLACK_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_RED_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_PINK_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_MAGENTA_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_LIME_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_GREEN_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_CYAN_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_PURPLE_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_YELLOW_GLAZED_TERRACOTTA,
-                VillagerTrades.MASON_4_EMERALD_BROWN_GLAZED_TERRACOTTA
-            );
+            .add(VillagerTrades.MASON_4_QUARTZ_EMERALD)
+            .addAll(VillagerTrades.MASON_4_EMERALD_TERRACOTTA.asList())
+            .addAll(VillagerTrades.MASON_4_EMERALD_GLAZED_TERRACOTTA.asList());
         this.tag(VillagerTradeTags.MASON_LEVEL_5).add(VillagerTrades.MASON_5_EMERALD_QUARTZ_PILLAR, VillagerTrades.MASON_5_EMERALD_QUARTZ_BLOCK);
         this.tag(VillagerTradeTags.WANDERING_TRADER_BUYING)
             .add(
@@ -401,6 +309,7 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_LONG_INVISIBILITY_POTION
             );
         this.tag(VillagerTradeTags.WANDERING_TRADER_COMMON)
+            .addAll(VillagerTrades.WANDERING_TRADER_EMERALD_DYE.asList())
             .add(
                 VillagerTrades.WANDERING_TRADER_EMERALD_TROPICAL_FISH_BUCKET,
                 VillagerTrades.WANDERING_TRADER_EMERALD_PUFFERFISH_BUCKET,
@@ -439,22 +348,6 @@ public class VillagerTradesTagsProvider extends KeyTagProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_CHERRY_SAPLING,
                 VillagerTrades.WANDERING_TRADER_EMERALD_PALE_OAK_SAPLING,
                 VillagerTrades.WANDERING_TRADER_EMERALD_MANGROVE_PROPAGULE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_RED_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_WHITE_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_BLUE_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_PINK_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_BLACK_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_GREEN_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_LIGHT_GRAY_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_MAGENTA_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_YELLOW_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_GRAY_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_PURPLE_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_LIGHT_BLUE_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_LIME_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_ORANGE_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_BROWN_DYE,
-                VillagerTrades.WANDERING_TRADER_EMERALD_CYAN_DYE,
                 VillagerTrades.WANDERING_TRADER_EMERALD_BRAIN_CORAL_BLOCK,
                 VillagerTrades.WANDERING_TRADER_EMERALD_BUBBLE_CORAL_BLOCK,
                 VillagerTrades.WANDERING_TRADER_EMERALD_FIRE_CORAL_BLOCK,

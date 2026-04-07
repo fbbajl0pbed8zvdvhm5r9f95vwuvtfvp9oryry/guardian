@@ -39,8 +39,6 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
             lightCoords,
             overlayCoords,
             this.sprites.get(ConduitRenderer.SHELL_TEXTURE),
-            false,
-            false,
             -1,
             null,
             outlineColor

@@ -20,34 +20,21 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.TextureFilteringMethod;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-import net.minecraft.client.gui.font.ActiveArea;
-import net.minecraft.client.gui.font.EmptyArea;
-import net.minecraft.client.gui.font.TextRenderable;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.GuiBannerResultRenderer;
 import net.minecraft.client.gui.render.pip.GuiBookModelRenderer;
 import net.minecraft.client.gui.render.pip.GuiEntityRenderer;
 import net.minecraft.client.gui.render.pip.GuiProfilerChartRenderer;
 import net.minecraft.client.gui.render.pip.GuiSignRenderer;
 import net.minecraft.client.gui.render.pip.GuiSkinRenderer;
-import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -55,8 +42,6 @@ import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.WindowRenderState;
-import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
-import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -66,16 +51,13 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -114,6 +96,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     private final RandomSource random = RandomSource.create();
     public final ItemInHandRenderer itemInHandRenderer;
     private final ScreenEffectRenderer screenEffectRenderer;
+    private final DebugCrosshairRenderer debugCrosshairRenderer;
     private final RenderBuffers renderBuffers;
     private float spinningEffectTime;
     private float spinningEffectSpeed;
@@ -168,19 +151,21 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
             this.submitNodeStorage,
             this.featureRenderDispatcher,
             List.of(
-                new GuiEntityRenderer(bufferSource, minecraft.getEntityRenderDispatcher()),
-                new GuiSkinRenderer(bufferSource),
-                new GuiBookModelRenderer(bufferSource),
-                new GuiBannerResultRenderer(bufferSource, atlasManager),
-                new GuiSignRenderer(bufferSource, atlasManager),
-                new GuiProfilerChartRenderer(bufferSource)
+                new GuiEntityRenderer(minecraft.getEntityRenderDispatcher()),
+                new GuiSkinRenderer(),
+                new GuiBookModelRenderer(),
+                new GuiBannerResultRenderer(atlasManager),
+                new GuiSignRenderer(atlasManager),
+                new GuiProfilerChartRenderer()
             )
         );
-        this.screenEffectRenderer = new ScreenEffectRenderer(minecraft, atlasManager, bufferSource);
+        this.screenEffectRenderer = new ScreenEffectRenderer(minecraft, atlasManager);
+        this.debugCrosshairRenderer = new DebugCrosshairRenderer();
     }
 
     @Override
     public void close() {
+        this.debugCrosshairRenderer.close();
         this.globalSettingsUniform.close();
         this.lightmap.close();
         this.overlayTexture.close();
@@ -287,7 +272,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
 
         if (this.minecraft.level.tickRateManager().runsNormally()) {
             this.bossOverlayWorldDarkeningO = this.bossOverlayWorldDarkening;
-            if (this.minecraft.gui.getBossOverlay().shouldDarkenScreen()) {
+            if (this.minecraft.gui.hud.getBossOverlay().shouldDarkenScreen()) {
                 this.bossOverlayWorldDarkening += 0.05F;
                 if (this.bossOverlayWorldDarkening > 1.0F) {
                     this.bossOverlayWorldDarkening = 1.0F;
@@ -354,7 +339,6 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     private void renderItemInHand(final CameraRenderState cameraState, final float deltaPartialTick, final Matrix4fc modelViewMatrix) {
         if (!cameraState.isPanoramicMode) {
             this.featureRenderDispatcher.renderAllFeatures();
-            this.renderBuffers.bufferSource().endBatch();
             PoseStack poseStack = new PoseStack();
             poseStack.pushPose();
             poseStack.mulPose(modelViewMatrix.invert(new Matrix4f()));
@@ -367,7 +351,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
 
             if (this.gameRenderState.optionsRenderState.cameraType.isFirstPerson()
                 && !cameraState.entityRenderState.isSleeping
-                && !this.gameRenderState.optionsRenderState.hideGui
+                && !this.gameRenderState.guiRenderState.isHudHidden
                 && this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR) {
                 this.itemInHandRenderer
                     .renderHandsWithItems(
@@ -414,7 +398,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
             this.minecraft.levelRenderer.extractLevel(deltaTracker, this.mainCamera, worldPartialTicks);
         }
 
-        this.extractGui(deltaTracker, shouldRenderLevel, resourcesLoaded);
+        this.minecraft.gui.extractRenderState(deltaTracker, shouldRenderLevel, resourcesLoaded);
     }
 
     public void render(final DeltaTracker deltaTracker, final boolean advanceGameTime) {
@@ -428,7 +412,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         RenderSystem.getDevice()
             .createCommandEncoder()
             .clearColorAndDepthTextures(
-                mainRenderTarget.getColorTexture(), this.gameRenderState.guiRenderState.clearColorOverride, mainRenderTarget.getDepthTexture(), 1.0
+                mainRenderTarget.getColorTexture(), this.gameRenderState.guiRenderState.clearColorOverride, mainRenderTarget.getDepthTexture(), 0.0
             );
         boolean resourcesLoaded = this.minecraft.isGameLoadFinished();
         boolean shouldRenderLevel = resourcesLoaded && advanceGameTime && this.minecraft.level != null;
@@ -460,11 +444,11 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         }
 
         this.fogRenderer.endFrame();
-        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mainRenderTarget.getDepthTexture(), 1.0);
+        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(mainRenderTarget.getDepthTexture(), 0.0);
         this.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
         this.useUiLightmap = true;
         profiler.push("gui");
-        this.guiRenderer.render(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
+        this.guiRenderer.render();
         this.guiRenderer.endFrame();
         profiler.pop();
         this.useUiLightmap = false;
@@ -472,136 +456,6 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         this.featureRenderDispatcher.endFrame();
         this.resourcePool.endFrame();
         profiler.pop();
-    }
-
-    private void extractGui(final DeltaTracker deltaTracker, final boolean shouldRenderLevel, final boolean resourcesLoaded) {
-        ProfilerFiller profiler = Profiler.get();
-        int xMouse = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
-        int yMouse = (int)this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
-        profiler.push("gui");
-        this.gameRenderState.guiRenderState.reset();
-        GuiGraphicsExtractor graphics = new GuiGraphicsExtractor(this.minecraft, this.gameRenderState.guiRenderState, xMouse, yMouse);
-        if (shouldRenderLevel) {
-            profiler.push("inGameGui");
-            this.minecraft.gui.extractRenderState(graphics, deltaTracker);
-            profiler.pop();
-        }
-
-        if (this.minecraft.getOverlay() != null) {
-            profiler.push("overlay");
-
-            try {
-                this.minecraft.getOverlay().extractRenderState(graphics, xMouse, yMouse, deltaTracker.getGameTimeDeltaTicks());
-            } catch (Throwable t) {
-                CrashReport report = CrashReport.forThrowable(t, "Extracting overlay render state");
-                CrashReportCategory category = report.addCategory("Overlay details");
-                category.setDetail("Overlay name", () -> this.minecraft.getOverlay().getClass().getCanonicalName());
-                throw new ReportedException(report);
-            }
-
-            profiler.pop();
-        } else if (resourcesLoaded && this.minecraft.screen != null) {
-            profiler.push("screen");
-
-            try {
-                this.minecraft.screen.extractRenderStateWithTooltipAndSubtitles(graphics, xMouse, yMouse, deltaTracker.getGameTimeDeltaTicks());
-            } catch (Throwable t) {
-                CrashReport report = CrashReport.forThrowable(t, "Rendering screen");
-                CrashReportCategory category = report.addCategory("Screen render details");
-                category.setDetail("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
-                this.minecraft.mouseHandler.fillMousePositionDetails(category, this.minecraft.getWindow());
-                throw new ReportedException(report);
-            }
-
-            if (SharedConstants.DEBUG_CURSOR_POS) {
-                this.minecraft.mouseHandler.drawDebugMouseInfo(this.minecraft.font, graphics);
-            }
-
-            try {
-                if (this.minecraft.screen != null) {
-                    this.minecraft.screen.handleDelayedNarration();
-                }
-            } catch (Throwable t) {
-                CrashReport report = CrashReport.forThrowable(t, "Narrating screen");
-                CrashReportCategory category = report.addCategory("Screen details");
-                category.setDetail("Screen name", () -> this.minecraft.screen.getClass().getCanonicalName());
-                throw new ReportedException(report);
-            }
-
-            profiler.pop();
-        }
-
-        if (shouldRenderLevel) {
-            this.minecraft.gui.extractSavingIndicator(graphics, deltaTracker);
-        }
-
-        if (resourcesLoaded) {
-            try (Zone ignored = profiler.zone("toasts")) {
-                this.minecraft.getToastManager().extractRenderState(graphics);
-            }
-        }
-
-        if (!(this.minecraft.screen instanceof DebugOptionsScreen)) {
-            this.minecraft.gui.extractDebugOverlay(graphics);
-        }
-
-        this.minecraft.gui.extractDeferredSubtitles();
-        if (SharedConstants.DEBUG_ACTIVE_TEXT_AREAS) {
-            this.renderActiveTextDebug();
-        }
-
-        profiler.pop();
-        graphics.applyCursor(this.minecraft.getWindow());
-    }
-
-    private void renderActiveTextDebug() {
-        GuiRenderState guiRenderState = this.gameRenderState.guiRenderState;
-        guiRenderState.nextStratum();
-        guiRenderState.forEachText(
-            text -> text.ensurePrepared()
-                .visit(
-                    new Font.GlyphVisitor() {
-                        private int index;
-
-                        {
-                            Objects.requireNonNull(GameRenderer.this);
-                        }
-
-                        @Override
-                        public void acceptGlyph(final TextRenderable.Styled glyph) {
-                            this.renderDebugMarkers(glyph, false);
-                        }
-
-                        @Override
-                        public void acceptEmptyArea(final EmptyArea empty) {
-                            this.renderDebugMarkers(empty, true);
-                        }
-
-                        private void renderDebugMarkers(final ActiveArea glyph, final boolean isEmpty) {
-                            int intensity = (isEmpty ? 128 : 255) - (this.index++ & 1) * 64;
-                            Style style = glyph.style();
-                            int red = style.getClickEvent() != null ? intensity : 0;
-                            int green = style.getHoverEvent() != null ? intensity : 0;
-                            int blue = red != 0 && green != 0 ? 0 : intensity;
-                            int color = ARGB.color(128, red, green, blue);
-                            guiRenderState.addGuiElement(
-                                new ColoredRectangleRenderState(
-                                    RenderPipelines.GUI,
-                                    TextureSetup.noTexture(),
-                                    text.pose,
-                                    (int)glyph.activeLeft(),
-                                    (int)glyph.activeTop(),
-                                    (int)glyph.activeRight(),
-                                    (int)glyph.activeBottom(),
-                                    color,
-                                    color,
-                                    text.scissor
-                                )
-                            );
-                        }
-                    }
-                )
-        );
     }
 
     private void tryTakeScreenshotIfNeeded() {
@@ -656,7 +510,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         }
 
         Entity cameraEntity = this.minecraft.getCameraEntity();
-        boolean renderOutline = cameraEntity instanceof Player && !this.minecraft.options.hideGui;
+        boolean renderOutline = cameraEntity instanceof Player && !this.minecraft.gui.hud.isHidden();
         if (renderOutline && !((Player)cameraEntity).getAbilities().mayBuild) {
             ItemStack itemStack = ((LivingEntity)cameraEntity).getMainHandItem();
             HitResult hitResult = this.minecraft.hitResult;
@@ -714,7 +568,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         this.fogRenderer.updateBuffer(cameraState.fogData);
         GpuBufferSlice terrainFog = this.fogRenderer.getBuffer(FogRenderer.FogMode.WORLD);
         profiler.popPush("level");
-        boolean shouldCreateBossFog = this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
+        boolean shouldCreateBossFog = this.minecraft.gui.hud.getBossOverlay().shouldCreateWorldFog();
         this.minecraft
             .levelRenderer
             .renderLevel(
@@ -733,20 +587,20 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         this.hudProjection
             .setupPerspective(0.05F, 100.0F, cameraState.hudFov, this.gameRenderState.windowRenderState.width, this.gameRenderState.windowRenderState.height);
         RenderSystem.setProjectionMatrix(this.hud3dProjectionMatrixBuffer.getBuffer(this.hudProjection), ProjectionType.PERSPECTIVE);
-        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 1.0);
+        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 0.0);
         this.renderItemInHand(cameraState, cameraEntityPartialTicks, modelViewMatrix);
         profiler.popPush("screenEffects");
-        MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
         this.screenEffectRenderer
-            .renderScreenEffect(optionsState.cameraType.isFirstPerson(), isSleeping, worldPartialTicks, this.submitNodeStorage, optionsState.hideGui);
+            .submit(
+                optionsState.cameraType.isFirstPerson(), isSleeping, worldPartialTicks, this.submitNodeStorage, this.gameRenderState.guiRenderState.isHudHidden
+            );
         this.featureRenderDispatcher.renderAllFeatures();
-        bufferSource.endBatch();
         profiler.pop();
         RenderSystem.setShaderFog(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
-        if (this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)
+        if (this.gameRenderState.levelRenderState.render3dCrosshair
             && optionsState.cameraType.isFirstPerson()
-            && !optionsState.hideGui) {
-            this.minecraft.getDebugOverlay().render3dCrosshair(cameraState, this.gameRenderState.windowRenderState.guiScale);
+            && !this.gameRenderState.guiRenderState.isHudHidden) {
+            this.debugCrosshairRenderer.render(cameraState, this.gameRenderState.windowRenderState.guiScale);
         }
     }
 
@@ -773,7 +627,6 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         optionsState.maxAnisotropyValue = options.maxAnisotropyValue();
         optionsState.textureFiltering = options.textureFiltering().get();
         optionsState.bobView = options.bobView().get();
-        optionsState.hideGui = options.hideGui;
         optionsState.screenEffectScale = options.screenEffectScale().get().floatValue();
         optionsState.glintSpeed = options.glintSpeed().get();
         optionsState.glintStrength = options.glintStrength().get();

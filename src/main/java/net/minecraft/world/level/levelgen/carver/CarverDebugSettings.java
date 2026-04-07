@@ -10,7 +10,7 @@ public class CarverDebugSettings {
         false,
         Blocks.ACACIA_BUTTON.defaultBlockState(),
         Blocks.CANDLE.defaultBlockState(),
-        Blocks.ORANGE_STAINED_GLASS.defaultBlockState(),
+        Blocks.STAINED_GLASS.orange().defaultBlockState(),
         Blocks.GLASS.defaultBlockState()
     );
     public static final Codec<CarverDebugSettings> CODEC = RecordCodecBuilder.create(

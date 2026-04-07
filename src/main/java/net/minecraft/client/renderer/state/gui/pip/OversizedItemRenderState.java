@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
-import org.joml.Matrix3x2f;
+import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -15,7 +15,7 @@ public record OversizedItemRenderState(GuiItemRenderState guiItemRenderState, in
     }
 
     @Override
-    public Matrix3x2f pose() {
+    public Matrix3x2fc pose() {
         return this.guiItemRenderState.pose();
     }
 

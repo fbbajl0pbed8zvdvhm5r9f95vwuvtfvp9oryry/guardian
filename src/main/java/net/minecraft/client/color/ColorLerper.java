@@ -45,7 +45,12 @@ public class ColorLerper {
         }
 
         int src = color.getTextureDiffuseColor();
-        return ARGB.color(255, Mth.floor(ARGB.red(src) * brightness), Mth.floor(ARGB.green(src) * brightness), Mth.floor(ARGB.blue(src) * brightness));
+        return ARGB.color(
+            255,
+            Mth.clamp(Mth.floor(ARGB.red(src) * brightness), 0, 255),
+            Mth.clamp(Mth.floor(ARGB.green(src) * brightness), 0, 255),
+            Mth.clamp(Mth.floor(ARGB.blue(src) * brightness), 0, 255)
+        );
     }
 
     @Environment(EnvType.CLIENT)

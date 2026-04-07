@@ -119,7 +119,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
             commandBlock.setLastOutput(null);
         }
 
-        this.minecraft.setScreen(null);
+        this.minecraft.gui.setScreen(null);
     }
 
     protected abstract void populateAndSendPacket();

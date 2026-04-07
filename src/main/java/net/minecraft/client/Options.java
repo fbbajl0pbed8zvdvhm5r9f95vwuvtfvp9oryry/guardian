@@ -131,6 +131,16 @@ public class Options {
         120,
         value -> Minecraft.getInstance().getFramerateLimitTracker().setFramerateLimit(value)
     );
+    private PreferredGraphicsApi preferredGraphicsBackendFromStartup = PreferredGraphicsApi.DEFAULT;
+    private final OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend = new OptionInstance<>(
+        "options.graphicsApi",
+        OptionInstance.cachedConstantTooltip(Component.translatable("options.graphicsApi.tooltip")),
+        (caption, value) -> value.caption(),
+        new OptionInstance.Enum<>(List.of(PreferredGraphicsApi.values()), PreferredGraphicsApi.CODEC),
+        PreferredGraphicsApi.CODEC,
+        PreferredGraphicsApi.DEFAULT,
+        ignored -> {}
+    );
     private boolean isApplyingGraphicsPreset;
     private final OptionInstance<GraphicsPreset> graphicsPreset = new OptionInstance<>(
         "options.graphics.preset",
@@ -264,7 +274,7 @@ public class Options {
         (caption, value) -> percentValueLabel(caption, value * 0.9 + 0.1),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatLineSpacing = new OptionInstance<>(
         "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, value -> {}
@@ -285,7 +295,7 @@ public class Options {
         Options::percentValueLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.5,
-        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> panoramaSpeed = new OptionInstance<>(
         "options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, v -> {}
@@ -338,7 +348,7 @@ public class Options {
         (caption, value) -> value == 0.0 ? CommonComponents.optionStatus(caption, false) : percentValueLabel(caption, value),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatWidth = new OptionInstance<>(
         "options.chat.width",
@@ -346,7 +356,7 @@ public class Options {
         (caption, value) -> pixelValueLabel(caption, ChatComponent.getWidth(value)),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatHeightUnfocused = new OptionInstance<>(
         "options.chat.height.unfocused",
@@ -354,7 +364,7 @@ public class Options {
         (caption, value) -> pixelValueLabel(caption, ChatComponent.getHeight(value)),
         OptionInstance.UnitDouble.INSTANCE,
         ChatComponent.defaultUnfocusedPct(),
-        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatHeightFocused = new OptionInstance<>(
         "options.chat.height.focused",
@@ -362,7 +372,7 @@ public class Options {
         (caption, value) -> pixelValueLabel(caption, ChatComponent.getHeight(value)),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.getChat().rescaleChat()
+        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatDelay = new OptionInstance<>(
         "options.chat.delay_instant",
@@ -373,7 +383,7 @@ public class Options {
         new OptionInstance.IntRange(0, 60).xmap(value -> value / 10.0, value -> (int)(value * 10.0), true),
         Codec.doubleRange(0.0, 6.0),
         0.0,
-        value -> Minecraft.getInstance().getChatListener().setMessageDelay(value)
+        value -> Minecraft.getInstance().gui.chatListener().setMessageDelay(value)
     );
     private static final Component ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME = Component.translatable("options.notifications.display_time.tooltip");
     private final OptionInstance<Double> notificationDisplayTime = new OptionInstance<>(
@@ -480,11 +490,9 @@ public class Options {
     private final OptionInstance<Boolean> chatColors = OptionInstance.createBoolean("options.chat.color", true);
     private final OptionInstance<Boolean> chatLinks = OptionInstance.createBoolean("options.chat.links", true);
     private final OptionInstance<Boolean> chatLinksPrompt = OptionInstance.createBoolean("options.chat.links.prompt", true);
-    private final OptionInstance<Boolean> enableVsync = OptionInstance.createBoolean("options.vsync", true, value -> {
-        if (Minecraft.getInstance().getWindow() != null) {
-            Minecraft.getInstance().getWindow().updateVsync(value);
-        }
-    });
+    private final OptionInstance<Boolean> enableVsync = OptionInstance.createBoolean(
+        "options.vsync", true, value -> Minecraft.getInstance().invalidateSurfaceConfiguration()
+    );
     private final OptionInstance<Boolean> entityShadows = OptionInstance.createBoolean(
         "options.entityShadows", OptionInstance.noTooltip(), true, value -> this.setGraphicsPresetToCustom()
     );
@@ -739,7 +747,6 @@ public class Options {
         .toArray(KeyMapping[]::new);
     protected Minecraft minecraft;
     private final File optionsFile;
-    public boolean hideGui;
     private CameraType cameraType = CameraType.FIRST_PERSON;
     public String lastMpIp = "";
     public boolean smoothCamera;
@@ -925,7 +932,7 @@ public class Options {
         (caption, value) -> value.text(),
         new OptionInstance.Enum<>(Arrays.asList(MusicToastDisplayState.values()), MusicToastDisplayState.CODEC),
         MusicToastDisplayState.NEVER,
-        value -> this.minecraft.getToastManager().setMusicToastDisplayState(value)
+        value -> this.minecraft.gui.toastManager().setMusicToastDisplayState(value)
     );
     public boolean syncWrites;
     public boolean startedCleanly = true;
@@ -971,6 +978,14 @@ public class Options {
 
     public OptionInstance<Integer> framerateLimit() {
         return this.framerateLimit;
+    }
+
+    public OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend() {
+        return this.preferredGraphicsBackend;
+    }
+
+    public boolean hasPreferredGraphicsBackendChanged() {
+        return this.preferredGraphicsBackend.get() != this.preferredGraphicsBackendFromStartup;
     }
 
     public void applyGraphicsPreset(final GraphicsPreset value) {
@@ -1121,7 +1136,7 @@ public class Options {
     }
 
     public int maxAnisotropyValue() {
-        return Math.min(1 << this.maxAnisotropyBit.get(), RenderSystem.getDevice().getMaxSupportedAnisotropy());
+        return Math.min(1 << this.maxAnisotropyBit.get(), RenderSystem.getDevice().getDeviceInfo().limits().maxAnisotropy());
     }
 
     public OptionInstance<TextureFilteringMethod> textureFiltering() {
@@ -1332,7 +1347,7 @@ public class Options {
     private void setGraphicsPresetToCustom() {
         if (!this.isApplyingGraphicsPreset) {
             this.graphicsPreset.set(GraphicsPreset.CUSTOM);
-            if (this.minecraft.screen instanceof OptionsSubScreen optionsSubScreen) {
+            if (this.minecraft.gui.screen() instanceof OptionsSubScreen optionsSubScreen) {
                 optionsSubScreen.resetOption(this.graphicsPreset);
             }
         }
@@ -1458,6 +1473,7 @@ public class Options {
         access.process("darknessEffectScale", this.darknessEffectScale);
         access.process("glintSpeed", this.glintSpeed);
         access.process("glintStrength", this.glintStrength);
+        access.process("preferredGraphicsBackend", this.preferredGraphicsBackend);
         access.process("graphicsPreset", this.graphicsPreset);
         access.process("prioritizeChunkUpdates", this.prioritizeChunkUpdates);
         access.process("fullscreen", this.fullscreen);
@@ -1687,6 +1703,8 @@ public class Options {
         } catch (Exception e) {
             LOGGER.error("Failed to load options", e);
         }
+
+        this.preferredGraphicsBackendFromStartup = this.preferredGraphicsBackend.get();
     }
 
     private static boolean isTrue(final String value) {
