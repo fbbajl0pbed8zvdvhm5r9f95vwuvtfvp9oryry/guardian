@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.platform.BlendOp;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.platform.PolygonMode;
+import com.mojang.blaze3d.systems.GpuSurface;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -246,6 +247,15 @@ public final class VulkanConst {
         }
 
         return result;
+    }
+
+    static int toVk(final GpuSurface.PresentMode mode) {
+        return switch (mode) {
+            case IMMEDIATE -> 0;
+            case MAILBOX -> 1;
+            case FIFO -> 2;
+            case FIFO_RELAXED -> 3;
+        };
     }
 }
 

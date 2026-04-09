@@ -30,6 +30,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.SuppressForbidden;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.RandomSource;
@@ -44,7 +45,11 @@ import org.lwjgl.system.Configuration;
 import org.lwjgl.system.Library;
 import org.lwjgl.system.Platform;
 import org.lwjgl.util.freetype.FreeType;
+import org.lwjgl.util.shaderc.Shaderc;
+import org.lwjgl.util.spvc.Spvc;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import org.lwjgl.util.vma.Vma;
+import org.lwjgl.vulkan.VK;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -63,6 +68,10 @@ public class NativeLibrariesBootstrap {
         Supplier<String> stopCapturing = setupLWJGLCapture();
 
         try {
+            if (SharedConstants.DEBUG_SIMULATE_LIBRARY_LOAD_FAILURE) {
+                throw new UnsatisfiedLinkError("Simulated debug crash");
+            }
+
             loadLibrary(stopCapturing, "LWJGL system", NativeLibrariesBootstrap::loadLWJGLSystem);
             loadLibrary(stopCapturing, "GLFW", NativeLibrariesBootstrap::loadGlfw);
             loadLibrary(stopCapturing, "OpenGL", NativeLibrariesBootstrap::loadOpenGL);
@@ -70,6 +79,10 @@ public class NativeLibrariesBootstrap {
             loadLibrary(stopCapturing, "STB", NativeLibrariesBootstrap::loadSTB);
             loadLibrary(stopCapturing, "tinyfd", NativeLibrariesBootstrap::loadTinyFD);
             loadLibrary(stopCapturing, "freetype", NativeLibrariesBootstrap::loadFreeType);
+            loadLibrary(stopCapturing, "Vulkan", NativeLibrariesBootstrap::loadVulkan);
+            loadLibrary(stopCapturing, "shaderc", NativeLibrariesBootstrap::loadShaderc);
+            loadLibrary(stopCapturing, "spvc", NativeLibrariesBootstrap::loadSpvc);
+            loadLibrary(stopCapturing, "vma", NativeLibrariesBootstrap::loadVma);
         } finally {
             stopCapturing.get();
             Configuration.DEBUG_LOADER.set(originalDebugLoader);
@@ -233,7 +246,7 @@ public class NativeLibrariesBootstrap {
     }
 
     private static void loadGlfw() {
-        Objects.requireNonNull(GLFW.getLibrary(), "GLFW");
+        Objects.requireNonNull(GLFW.getLibrary());
     }
 
     private static void loadOpenGL() {
@@ -248,6 +261,25 @@ public class NativeLibrariesBootstrap {
         String lastStbError = STBImage.stbi_failure_reason();
         if (lastStbError != null) {
             throw new IllegalStateException("No error expected, but got " + lastStbError);
+        }
+    }
+
+    private static void loadVulkan() {
+        Objects.requireNonNull(VK.getFunctionProvider());
+    }
+
+    private static void loadShaderc() {
+        Objects.requireNonNull(Shaderc.getLibrary());
+    }
+
+    private static void loadSpvc() {
+        Objects.requireNonNull(Spvc.getLibrary());
+    }
+
+    private static void loadVma() {
+        try {
+            Vma.class.getFields();
+        } catch (Exception var1) {
         }
     }
 

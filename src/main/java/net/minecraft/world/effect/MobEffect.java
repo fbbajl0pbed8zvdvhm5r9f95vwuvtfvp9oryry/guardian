@@ -82,7 +82,7 @@ public class MobEffect implements FeatureElement {
         return true;
     }
 
-    public void applyInstantenousEffect(
+    public void applyInstantaneousEffect(
         final ServerLevel level,
         final @Nullable Entity source,
         final @Nullable Entity owner,
@@ -111,7 +111,7 @@ public class MobEffect implements FeatureElement {
     public void onMobHurt(final ServerLevel level, final LivingEntity mob, final int amplifier, final DamageSource source, final float damage) {
     }
 
-    public boolean isInstantenous() {
+    public boolean isInstantaneous() {
         return false;
     }
 

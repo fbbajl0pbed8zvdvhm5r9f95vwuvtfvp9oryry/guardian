@@ -26,6 +26,7 @@ import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
+import joptsimple.util.EnumConverter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -36,6 +37,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SuppressForbidden;
 import net.minecraft.client.ClientBootstrap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.PreferredGraphicsApi;
 import net.minecraft.client.User;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.client.telemetry.TelemetryProperty;
@@ -71,6 +73,9 @@ public class Main {
         parser.accepts("checkGlErrors");
         OptionSpec<Void> renderDebugLabelsOption = parser.accepts("renderDebugLabels");
         OptionSpec<Void> vulkanValidationOption = parser.accepts("vulkanValidation");
+        OptionSpec<PreferredGraphicsApi> graphicsBackendOption = parser.accepts("graphicsBackend")
+            .withRequiredArg()
+            .withValuesConvertedBy(new EnumConverter<PreferredGraphicsApi>(PreferredGraphicsApi.class) {});
         OptionSpec<Void> jfrProfilingOption = parser.accepts("jfrProfile");
         OptionSpec<Void> tracyProfilingOption = parser.accepts("tracy");
         OptionSpec<Void> tracyNoImageOption = parser.accepts("tracyNoImages");
@@ -161,7 +166,7 @@ public class Main {
             if (hostName != null) {
                 try {
                     proxy = new Proxy(Type.SOCKS, new InetSocketAddress(hostName, parseArgument(optionSet, proxyPortOption)));
-                } catch (Exception var70) {
+                } catch (Exception var72) {
                 }
             }
 
@@ -188,6 +193,7 @@ public class Main {
             boolean renderDebugLabels = optionSet.has(renderDebugLabelsOption);
             String versionType = parseArgument(optionSet, versionTypeString);
             boolean vulkanValidation = optionSet.has(vulkanValidationOption);
+            PreferredGraphicsApi forcedGraphicsApi = parseArgument(optionSet, graphicsBackendOption);
             File assetsDir = optionSet.has(assetsDirOption) ? parseArgument(optionSet, assetsDirOption) : new File(gameDir, "assets/");
             File resourcePackDir = optionSet.has(resourcePackDirOption) ? parseArgument(optionSet, resourcePackDirOption) : new File(gameDir, "resourcepacks/");
             UUID uuid = hasValidUuid(uuidOption, optionSet, logger)
@@ -220,6 +226,7 @@ public class Main {
                     captureTracyImages,
                     vulkanValidation,
                     renderDebugLabels,
+                    forcedGraphicsApi,
                     optionSet.has(offlineDeveloperMode)
                 ),
                 new GameConfig.QuickPlayData(quickPlayLogPath, quickPlayVariant)

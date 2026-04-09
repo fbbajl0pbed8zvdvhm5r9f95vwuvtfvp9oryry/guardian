@@ -5,12 +5,16 @@ import com.mojang.blaze3d.systems.GpuSurface;
 import com.mojang.blaze3d.systems.GpuSurfaceBackend;
 import com.mojang.blaze3d.systems.SurfaceException;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import java.util.Collection;
+import java.util.EnumSet;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class GlSurface implements GpuSurfaceBackend {
+    private static final Set<GpuSurface.PresentMode> SUPPORTED_PRESENT_MODES = EnumSet.of(GpuSurface.PresentMode.FIFO, GpuSurface.PresentMode.IMMEDIATE);
     private final long windowHandle;
 
     public GlSurface(final long windowHandle) {
@@ -19,7 +23,7 @@ public class GlSurface implements GpuSurfaceBackend {
 
     @Override
     public void configure(final GpuSurface.Configuration config) throws SurfaceException {
-        GLFW.glfwSwapInterval(config.vsync() ? 1 : 0);
+        GLFW.glfwSwapInterval(config.presentMode() == GpuSurface.PresentMode.FIFO ? 1 : 0);
     }
 
     @Override
@@ -43,6 +47,11 @@ public class GlSurface implements GpuSurfaceBackend {
 
     @Override
     public void close() {
+    }
+
+    @Override
+    public Collection<GpuSurface.PresentMode> supportedPresentModes() {
+        return SUPPORTED_PRESENT_MODES;
     }
 }
 

@@ -1,12 +1,12 @@
 package net.minecraft.world.effect;
 
-public class InstantenousMobEffect extends MobEffect {
-    public InstantenousMobEffect(final MobEffectCategory category, final int color) {
+public class InstantaneousMobEffect extends MobEffect {
+    public InstantaneousMobEffect(final MobEffectCategory category, final int color) {
         super(category, color);
     }
 
     @Override
-    public boolean isInstantenous() {
+    public boolean isInstantaneous() {
         return true;
     }
 

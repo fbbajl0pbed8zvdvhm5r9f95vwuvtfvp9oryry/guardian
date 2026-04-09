@@ -6,6 +6,7 @@ import java.net.Proxy;
 import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.PreferredGraphicsApi;
 import net.minecraft.client.User;
 import net.minecraft.client.resources.IndexedAssetSource;
 import net.minecraft.util.StringUtil;
@@ -62,6 +63,7 @@ public class GameConfig {
         public final boolean captureTracyImages;
         public final boolean renderDebugLabels;
         public final boolean vulkanValidation;
+        public final @Nullable PreferredGraphicsApi forcedGraphicsApi;
         public final boolean offlineDeveloperMode;
 
         public GameData(
@@ -73,6 +75,7 @@ public class GameConfig {
             final boolean captureTracyImages,
             final boolean vulkanValidation,
             final boolean renderDebugLabels,
+            final @Nullable PreferredGraphicsApi forcedGraphicsApi,
             final boolean offlineDeveloperMode
         ) {
             this.demo = demo;
@@ -83,6 +86,7 @@ public class GameConfig {
             this.captureTracyImages = captureTracyImages;
             this.vulkanValidation = vulkanValidation;
             this.renderDebugLabels = renderDebugLabels;
+            this.forcedGraphicsApi = forcedGraphicsApi;
             this.offlineDeveloperMode = offlineDeveloperMode;
         }
     }

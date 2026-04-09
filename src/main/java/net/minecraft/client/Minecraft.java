@@ -13,7 +13,6 @@ import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.blaze3d.TracyFrameCapture;
 import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.platform.BackendOptions;
 import com.mojang.blaze3d.platform.ClientShutdownWatchdog;
 import com.mojang.blaze3d.platform.DisplayData;
 import com.mojang.blaze3d.platform.FramerateLimitTracker;
@@ -435,13 +434,24 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             LOGGER.warn("Detected unexpected shutdown during last game startup: resetting fullscreen mode");
         }
 
-        Util.timeSource = RenderSystem.initBackendSystem(new BackendOptions(this.options.exclusiveFullscreen().get()));
+        Util.timeSource = RenderSystem.initBackendSystem();
         StringBuilder errorMsgBuilder = new StringBuilder("No supported graphics backend was found.");
         Window windowCandidate = null;
         GpuDevice device = null;
+        PreferredGraphicsApi forcedGraphicsApi = gameConfig.game.forcedGraphicsApi;
+        if (forcedGraphicsApi != null) {
+            LOGGER.warn(
+                "Graphics backend forced to {} by launch argument, in-game preferred graphics backend setting is ignored",
+                forcedGraphicsApi.getSerializedName()
+            );
+        }
 
-        for (GpuBackend backend : this.options.preferredGraphicsBackend().get().getBackendsToTry()) {
+        PreferredGraphicsApi preferredGraphicsBackend = forcedGraphicsApi == null ? this.options.preferredGraphicsBackend().get() : forcedGraphicsApi;
+
+        for (GpuBackend backend : preferredGraphicsBackend.getBackendsToTry()) {
             try {
+                GLFW.glfwDefaultWindowHints();
+                GLFW.glfwWindowHint(131088, GLX.glfwBool(!this.options.exclusiveFullscreen().get()));
                 windowCandidate = new Window(this, displayData, this.options.fullscreenVideoModeString, this.createTitle(), backend);
                 device = windowCandidate.backend()
                     .createDevice(
@@ -632,7 +642,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 if (!messages.isEmpty()) {
                     message.append("\n\nReported GL debug messages:\n").append(String.join("\n", messages));
                 }
-            } catch (Throwable var20) {
+            } catch (Throwable var22) {
             }
 
             this.window.setWindowed(this.mainRenderTarget.width, this.mainRenderTarget.height);
@@ -1174,7 +1184,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 int[] height = new int[1];
                 GLFW.glfwGetFramebufferSize(this.window.handle(), width, height);
                 if (width[0] != 0 || height[0] != 0) {
-                    GpuSurface.Configuration config = new GpuSurface.Configuration(width[0], height[0], this.options.enableVsync().get());
+                    GpuSurface.PresentMode presentMode = GpuSurface.PresentMode.getSupportedVsyncMode(
+                        this.windowSurface.supportedPresentModes(), this.options.enableVsync().get()
+                    );
+                    GpuSurface.Configuration config = new GpuSurface.Configuration(width[0], height[0], presentMode);
 
                     try {
                         this.windowSurface.configure(config);
@@ -2295,10 +2308,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     builder.append("unconfigured");
                 } else {
                     GpuSurface.Configuration config = minecraft.windowSurface.currentConfiguration().get();
-                    if (config.vsync()) {
-                        builder.append("vsync, ");
-                    }
-
+                    builder.append(config.presentMode()).append(", ");
                     builder.append(config.width()).append(" x ").append(config.height());
                 }
 

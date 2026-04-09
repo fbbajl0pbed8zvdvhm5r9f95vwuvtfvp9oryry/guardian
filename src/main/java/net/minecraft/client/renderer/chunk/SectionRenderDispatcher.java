@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.chunk;
 
-import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -74,8 +73,7 @@ public class SectionRenderDispatcher {
         int indexBufferHeapSize = 33554432;
         int stagingBufferSize = 102760448;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        GraphicsWorkarounds workarounds = GraphicsWorkarounds.get(gpuDevice);
-        this.stagingBuffer = StagingBuffer.create("Chunk", gpuDevice, 102760448, workarounds);
+        this.stagingBuffer = StagingBuffer.create("Chunk", gpuDevice, 102760448);
         this.chunkUberBuffers = Util.makeEnumMap(ChunkSectionLayer.class, layer -> {
             VertexFormat vertexFormat = layer.pipeline().getVertexFormat();
             UberGpuBuffer<SectionMesh> vertexUberBuffer = new UberGpuBuffer<>(layer.label(), 32, 134217728, vertexFormat.getVertexSize(), this.stagingBuffer);

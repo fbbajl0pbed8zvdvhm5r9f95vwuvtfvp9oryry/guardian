@@ -67,7 +67,6 @@ public class VulkanBackend implements GpuBackend {
 
     @Override
     public void setWindowHints() {
-        GLFW.glfwDefaultWindowHints();
         GLFW.glfwWindowHint(139265, 0);
     }
 
@@ -145,7 +144,7 @@ public class VulkanBackend implements GpuBackend {
         VkPhysicalDevice selectedDevice = null;
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            IntBuffer intBuffer = stack.mallocInt(1);
+            IntBuffer intBuffer = stack.callocInt(1);
             VulkanUtils.throwIfFailure(
                 VK12.vkEnumeratePhysicalDevices(instance.vkInstance(), intBuffer, null),
                 "Failed to get number of physical devices",
@@ -206,7 +205,7 @@ public class VulkanBackend implements GpuBackend {
                 isSuitableDevice = false;
             }
 
-            if (physicalDevice.graphicsQueueFamilyAndIndex().leftInt() == -1) {
+            if (physicalDevice.graphicsQueueFamilyAndIndex() == null) {
                 LOGGER.warn("Device [{}] does not have a graphics queue", deviceName);
                 isSuitableDevice = false;
             }

@@ -12,6 +12,7 @@ import com.mojang.blaze3d.systems.DeviceLimits;
 import com.mojang.blaze3d.systems.GpuDeviceBackend;
 import com.mojang.blaze3d.systems.GpuQueryPool;
 import com.mojang.blaze3d.systems.GpuSurfaceBackend;
+import com.mojang.blaze3d.systems.HintsAndWorkarounds;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
@@ -91,7 +92,8 @@ public class VulkanDevice implements GpuDeviceBackend {
             "Vulkan",
             limits.timestampPeriod(),
             new DeviceLimits((int)limits.maxSamplerAnisotropy(), (int)limits.minUniformBufferOffsetAlignment(), limits.maxImageDimension2D()),
-            Collections.unmodifiableSet(extensionNames)
+            Collections.unmodifiableSet(extensionNames),
+            new HintsAndWorkarounds(false, false, false)
         );
         IntIntPair graphicsQueueFamily = physicalDevice.graphicsQueueFamilyAndIndex();
         assert graphicsQueueFamily != null;
@@ -295,6 +297,8 @@ public class VulkanDevice implements GpuDeviceBackend {
         this.graphicsQueue.waitIdle();
         this.pipelineCache.values().forEach(VulkanRenderPipeline::destroy);
         this.pipelineCache.clear();
+        this.shaderCache.values().forEach(IntermediaryShaderModule::close);
+        this.shaderCache.clear();
     }
 
     @Override

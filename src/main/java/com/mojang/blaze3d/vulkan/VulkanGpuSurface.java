@@ -10,7 +10,11 @@ import it.unimi.dsi.fastutil.longs.LongArrays;
 import it.unimi.dsi.fastutil.longs.LongList;
 import java.nio.IntBuffer;
 import java.nio.LongBuffer;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
@@ -40,15 +44,11 @@ import org.lwjgl.vulkan.VkSurfaceFormatKHR.Buffer;
 
 @Environment(EnvType.CLIENT)
 public class VulkanGpuSurface implements GpuSurfaceBackend {
-    private static final int[] VSYNC_PRESENT_MODE_ORDER = new int[]{3, 2};
-    private static final int[] NOSYNC_PRESENT_MODE = new int[]{0, 1, 2};
     private static final int NO_CURRENT_IMAGE = -1;
     private final VulkanDevice device;
     private final VkQueue presentQueue;
     private final long surface;
     private final int swapchainImageFormat;
-    private final int vsyncPresentMode;
-    private final int nosyncPresentMode;
     private long swapchain;
     private int swapchainWidth;
     private int swapchainHeight;
@@ -60,6 +60,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
     private @Nullable SurfaceException eatenException = null;
     private boolean swapchainSuboptimal;
     private boolean swapchainOutOfDate;
+    private final Set<GpuSurface.PresentMode> supportedPresentModes;
 
     public VulkanGpuSurface(final VulkanDevice device, final long windowHandle) {
         this.device = device;
@@ -83,8 +84,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
                 KHRSurface.vkGetPhysicalDeviceSurfacePresentModesKHR(device.vkDevice().getPhysicalDevice(), this.surface, countPtr, presentModes),
                 "Failed to enumerate surface present modes"
             );
-            this.vsyncPresentMode = this.pickSwapchainPresentMode(VSYNC_PRESENT_MODE_ORDER, presentModes);
-            this.nosyncPresentMode = this.pickSwapchainPresentMode(NOSYNC_PRESENT_MODE, presentModes);
+            this.supportedPresentModes = Collections.unmodifiableSet(this.convertPresentModes(presentModes));
             IntBuffer formatCount = stack.callocInt(1);
             KHRSurface.vkGetPhysicalDeviceSurfaceFormatsKHR(device.vkDevice().getPhysicalDevice(), this.surface, formatCount, null);
             Buffer formatsBuffer = VkSurfaceFormatKHR.calloc(formatCount.get(0));
@@ -102,17 +102,32 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         }
     }
 
-    public int pickSwapchainPresentMode(final int[] preferenceOrder, final IntBuffer allowedModes) {
-        for (int preferredPresentMode : preferenceOrder) {
-            for (int j = 0; j < allowedModes.limit(); j++) {
-                int allowedPresentMode = allowedModes.get(j);
-                if (allowedPresentMode == preferredPresentMode) {
-                    return preferredPresentMode;
-                }
+    private Set<GpuSurface.PresentMode> convertPresentModes(final IntBuffer presentModes) {
+        Set<GpuSurface.PresentMode> result = EnumSet.noneOf(GpuSurface.PresentMode.class);
+
+        for (int i = 0; i < presentModes.limit(); i++) {
+            int mode = presentModes.get(i);
+            switch (mode) {
+                case 0:
+                    result.add(GpuSurface.PresentMode.IMMEDIATE);
+                    break;
+                case 1:
+                    result.add(GpuSurface.PresentMode.MAILBOX);
+                    break;
+                case 2:
+                    result.add(GpuSurface.PresentMode.FIFO);
+                    break;
+                case 3:
+                    result.add(GpuSurface.PresentMode.FIFO_RELAXED);
             }
         }
 
-        throw new IllegalStateException("Failed to find present mode to use, FIFO guaranteed by spec");
+        return result;
+    }
+
+    @Override
+    public Collection<GpuSurface.PresentMode> supportedPresentModes() {
+        return this.supportedPresentModes;
     }
 
     public VkSurfaceFormatKHR pickSwapchainSurfaceFormat(final Buffer formats) {
@@ -188,7 +203,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
 
             VkSwapchainCreateInfoKHR swapchainCreateInfo = VkSwapchainCreateInfoKHR.calloc(stack).sType$Default();
             swapchainCreateInfo.surface(this.surface);
-            int currentPresentMode = config.vsync() ? this.vsyncPresentMode : this.nosyncPresentMode;
+            int currentPresentMode = VulkanConst.toVk(config.presentMode());
             int requestedImageCount = currentPresentMode == 1 ? 3 : 2;
             swapchainCreateInfo.minImageCount(Math.max(requestedImageCount, surfaceCapabilities.minImageCount()));
             swapchainCreateInfo.imageFormat(this.swapchainImageFormat);

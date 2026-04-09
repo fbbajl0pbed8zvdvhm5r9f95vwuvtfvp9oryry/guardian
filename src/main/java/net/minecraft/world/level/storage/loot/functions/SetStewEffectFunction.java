@@ -62,7 +62,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             SetStewEffectFunction.EffectEntry entry = Util.getRandom(this.effects, context.getRandom());
             Holder<MobEffect> effect = entry.effect();
             int duration = entry.duration().getInt(context);
-            if (!effect.value().isInstantenous()) {
+            if (!effect.value().isInstantaneous()) {
                 duration *= 20;
             }
 

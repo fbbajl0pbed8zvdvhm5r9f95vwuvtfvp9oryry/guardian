@@ -146,7 +146,7 @@ public final class Window implements AutoCloseable {
     }
 
     public static String getPlatform() {
-        int platform = GLFW.glfwGetPlatform();
+        int platform = GLX.getGlfwPlatform();
 
         return switch (platform) {
             case 0 -> "<error>";
@@ -181,7 +181,7 @@ public final class Window implements AutoCloseable {
     }
 
     public void setIcon(final PackResources resources, final IconSet iconSet) throws IOException {
-        int platform = GLFW.glfwGetPlatform();
+        int platform = GLX.getGlfwPlatform();
         switch (platform) {
             case 393217:
             case 393220:
@@ -233,7 +233,10 @@ public final class Window implements AutoCloseable {
     }
 
     public void defaultErrorCallback(final int errorCode, final long description) {
-        RenderSystem.assertOnRenderThread();
+        if (!RenderSystem.isOnRenderThread()) {
+            LOGGER.error("Error callback from invalid thread ({})", Thread.currentThread().getName());
+        }
+
         String errorString = MemoryUtil.memUTF8(description);
         LOGGER.error("########## GL ERROR ##########");
         LOGGER.error("@ {}", this.errorSection);

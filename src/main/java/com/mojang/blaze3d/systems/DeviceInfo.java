@@ -13,7 +13,8 @@ public record DeviceInfo(
     String backendName,
     float timestampPeriod,
     DeviceLimits limits,
-    Set<String> underlyingExtensions
+    Set<String> underlyingExtensions,
+    HintsAndWorkarounds hintsAndWorkarounds
 ) {
 }
 

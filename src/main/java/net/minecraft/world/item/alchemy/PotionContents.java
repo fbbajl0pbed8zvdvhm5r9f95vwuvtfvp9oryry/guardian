@@ -155,8 +155,8 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         if (entity.level() instanceof ServerLevel serverLevel) {
             Player player = entity instanceof Player playerEntity ? playerEntity : null;
             this.forEachEffect(effect -> {
-                if (effect.getEffect().value().isInstantenous()) {
-                    effect.getEffect().value().applyInstantenousEffect(serverLevel, player, player, entity, effect.getAmplifier(), 1.0);
+                if (effect.getEffect().value().isInstantaneous()) {
+                    effect.getEffect().value().applyInstantaneousEffect(serverLevel, player, player, entity, effect.getAmplifier(), 1.0);
                 } else {
                     entity.addEffect(effect);
                 }
