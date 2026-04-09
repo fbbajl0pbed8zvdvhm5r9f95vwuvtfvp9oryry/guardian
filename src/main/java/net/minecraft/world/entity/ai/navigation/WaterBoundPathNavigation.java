@@ -56,5 +56,10 @@ public class WaterBoundPathNavigation extends PathNavigation {
     public boolean canNavigateGround() {
         return false;
     }
+
+    @Override
+    public float getMaxVerticalDistanceToWaypoint() {
+        return 0.5F;
+    }
 }
 

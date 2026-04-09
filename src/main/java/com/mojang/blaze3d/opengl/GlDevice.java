@@ -2,7 +2,6 @@ package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.GpuOutOfMemoryException;
-import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
@@ -11,8 +10,6 @@ import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
 import com.mojang.blaze3d.systems.DeviceInfo;
-import com.mojang.blaze3d.systems.DeviceLimits;
-import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.GpuDeviceBackend;
 import com.mojang.blaze3d.systems.GpuQueryPool;
 import com.mojang.blaze3d.systems.GpuSurfaceBackend;
@@ -80,22 +77,12 @@ class GlDevice implements GpuDeviceBackend {
             maxSupportedAnisotropy = 1;
         }
 
-        this.deviceInfo = new DeviceInfo(
-            GlStateManager._getString(7937),
-            GlStateManager._getString(7936),
-            GlStateManager._getString(7938),
-            capabilities.GL_ARB_clip_control,
-            "OpenGL",
-            1.0F,
-            new DeviceLimits(maxSupportedAnisotropy, GL11.glGetInteger(35380), getMaxSupportedTextureSize()),
-            Collections.unmodifiableSet(enabledExtensions)
-        );
-        GraphicsWorkarounds workarounds = GraphicsWorkarounds.get(new GpuDevice(this));
+        GlHeuristics heuristics = new GlHeuristics(GlStateManager._getString(7937));
         this.debugLog = GlDebug.enableDebugCallback(debugOptions.logLevel(), debugOptions.synchronousLogs(), enabledExtensions);
         this.debugLabels = GlDebugLabel.create(capabilities, debugOptions.useLabels(), enabledExtensions);
         this.vertexArrayCache = VertexArrayCache.create(capabilities, this.debugLabels, enabledExtensions);
         this.bufferStorage = BufferStorage.create(capabilities, enabledExtensions);
-        this.directStateAccess = DirectStateAccess.create(capabilities, enabledExtensions, workarounds);
+        this.directStateAccess = DirectStateAccess.create(capabilities, enabledExtensions, heuristics);
         this.defaultShaderSource = defaultShaderSource;
         this.encoder = new GlCommandEncoder(this);
         GL11.glEnable(34895);
@@ -104,6 +91,8 @@ class GlDevice implements GpuDeviceBackend {
             ARBClipControl.glClipControl(36001, 37727);
             enabledExtensions.add("GL_ARB_clip_control");
         }
+
+        this.deviceInfo = heuristics.createDeviceInfo(capabilities, maxSupportedAnisotropy, enabledExtensions);
     }
 
     public GlDebugLabel debugLabels() {
@@ -264,22 +253,6 @@ class GlDevice implements GpuDeviceBackend {
     @Override
     public boolean isDebuggingEnabled() {
         return this.debugLog != null;
-    }
-
-    private static int getMaxSupportedTextureSize() {
-        int maxReported = GlStateManager._getInteger(3379);
-
-        for (int texSize = Math.max(32768, maxReported); texSize >= 1024; texSize >>= 1) {
-            GlStateManager._texImage2D(32868, 0, 6408, texSize, texSize, 0, 6408, 5121, null);
-            int width = GlStateManager._getTexLevelParameter(32868, 0, 4096);
-            if (width != 0) {
-                return texSize;
-            }
-        }
-
-        int maxSupportedTextureSize = Math.max(maxReported, 1024);
-        LOGGER.info("Failed to determine maximum texture size by probing, trying GL_MAX_TEXTURE_SIZE = {}", maxSupportedTextureSize);
-        return maxSupportedTextureSize;
     }
 
     @Override

@@ -5,7 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
-class HealOrHarmMobEffect extends InstantenousMobEffect {
+class HealOrHarmMobEffect extends InstantaneousMobEffect {
     private final boolean isHarm;
 
     public HealOrHarmMobEffect(final MobEffectCategory category, final int color, final boolean isHarm) {
@@ -25,7 +25,7 @@ class HealOrHarmMobEffect extends InstantenousMobEffect {
     }
 
     @Override
-    public void applyInstantenousEffect(
+    public void applyInstantaneousEffect(
         final ServerLevel serverLevel,
         final @Nullable Entity source,
         final @Nullable Entity owner,

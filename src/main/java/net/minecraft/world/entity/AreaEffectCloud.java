@@ -227,10 +227,10 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                                         this.victims.put(entity, this.tickCount + this.reapplicationDelay);
 
                                         for (MobEffectInstance effect : allEffects) {
-                                            if (effect.getEffect().value().isInstantenous()) {
+                                            if (effect.getEffect().value().isInstantaneous()) {
                                                 effect.getEffect()
                                                     .value()
-                                                    .applyInstantenousEffect(serverLevel, this, this.getOwner(), entity, effect.getAmplifier(), 0.5);
+                                                    .applyInstantaneousEffect(serverLevel, this, this.getOwner(), entity, effect.getAmplifier(), 0.5);
                                             } else {
                                                 entity.addEffect(new MobEffectInstance(effect), this);
                                             }

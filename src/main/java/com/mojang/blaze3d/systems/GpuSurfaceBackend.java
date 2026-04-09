@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.systems;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
+import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -18,5 +19,7 @@ public interface GpuSurfaceBackend extends AutoCloseable {
 
     @Override
     void close();
+
+    Collection<GpuSurface.PresentMode> supportedPresentModes();
 }
 

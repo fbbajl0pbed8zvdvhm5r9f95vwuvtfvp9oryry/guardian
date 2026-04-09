@@ -15,6 +15,7 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.util.spvc.Spvc;
 import org.lwjgl.util.spvc.SpvcReflectedResource;
 import org.lwjgl.util.spvc.SpvcReflectedResource.Buffer;
@@ -24,7 +25,7 @@ import org.lwjgl.vulkan.VkShaderModuleCreateInfo;
 @Environment(EnvType.CLIENT)
 public record IntermediaryShaderModule(
     String name, ByteBuffer spirv, List<SpvUniformBuffer> uniformBuffers, List<SpvSampler> samplers, List<SpvVariable> outputs, List<SpvVariable> inputs
-) {
+) implements AutoCloseable {
     public static final IntermediaryShaderModule INVALID = new IntermediaryShaderModule(
         "invalid", ByteBuffer.allocate(1), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>()
     );
@@ -110,6 +111,11 @@ public record IntermediaryShaderModule(
         }
 
         return new IntermediaryShaderModule(filename, spirv, uniformBuffers, samplers, outputs, inputs);
+    }
+
+    @Override
+    public void close() {
+        MemoryUtil.memFree(this.spirv);
     }
 
     public void rebind(final List<String> inputVariables, final List<VulkanBindGroupLayout.Entry> entries) throws ShaderCompileException {

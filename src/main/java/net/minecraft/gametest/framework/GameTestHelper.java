@@ -4,7 +4,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import io.netty.channel.embedded.EmbeddedChannel;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -164,22 +163,11 @@ public class GameTestHelper {
     }
 
     public <E extends Entity> List<E> spawn(final EntityType<E> entityType, final Vec3 pos, final int amount) {
-        List<E> entities = new ArrayList<>();
-
-        for (int i = 0; i < amount; i++) {
-            entities.add(this.spawn(entityType, pos));
-        }
-
-        return entities;
-    }
-
-    public <E extends Entity> E spawn(final EntityType<E> entityType, final BlockPos pos, final Rotation rotation) {
-        Rotation rot = this.getTestRotation().getRotated(rotation);
-        return this.spawn(entityType, Vec3.atBottomCenterOf(pos), null, rot);
+        return this.spawnEntity(entityType, pos).spawn(amount);
     }
 
     public <E extends Entity> E spawn(final EntityType<E> entityType, final Vec3 pos) {
-        return this.spawn(entityType, pos, null, null);
+        return this.spawn(entityType, pos, null);
     }
 
     public <E extends Mob> E spawn(final EntityType<E> entityType, final int x, final int y, final int z, final EntitySpawnReason entitySpawnReason) {
@@ -187,33 +175,39 @@ public class GameTestHelper {
     }
 
     public <E extends Entity> E spawn(final EntityType<E> entityType, final Vec3 pos, final @Nullable EntitySpawnReason spawnReason) {
-        return this.spawn(entityType, pos, spawnReason, null);
+        return this.spawnEntity(entityType, pos).spawnReason(spawnReason).spawn();
     }
 
-    public <E extends Entity> E spawn(
-        final EntityType<E> entityType, final Vec3 pos, final @Nullable EntitySpawnReason spawnReason, final @Nullable Rotation rotation
-    ) {
-        ServerLevel level = this.getLevel();
-        E entity = entityType.create(level, EntitySpawnReason.STRUCTURE);
-        if (entity == null) {
-            throw this.assertionException(BlockPos.containing(pos), "test.error.spawn_failure", entityType.builtInRegistryHolder().getRegisteredName());
-        }
+    public <E extends Entity> GameTestEntityBuilder<E> spawnEntity(final EntityType<E> entityType, final Vec3 position) {
+        return new GameTestEntityBuilder<>(this, entityType, position);
+    }
 
-        if (entity instanceof Mob mob) {
-            mob.setPersistenceRequired();
-        }
+    public <E extends Entity> GameTestEntityBuilder<E> spawnEntity(final EntityType<E> entityType, final BlockPos position) {
+        return this.spawnEntity(entityType, Vec3.atBottomCenterOf(position));
+    }
 
-        Vec3 absoluteVec = this.absoluteVec(pos);
-        float yRot = entity.rotate(rotation == null ? this.getTestRotation() : rotation);
-        entity.snapTo(absoluteVec.x, absoluteVec.y, absoluteVec.z, yRot, entity.getXRot());
-        entity.setYBodyRot(yRot);
-        entity.setYHeadRot(yRot);
-        if (spawnReason != null && entity instanceof Mob mob) {
-            mob.finalizeSpawn(this.getLevel(), this.getLevel().getCurrentDifficultyAt(mob.blockPosition()), spawnReason, null);
-        }
+    public <E extends Entity> GameTestEntityBuilder<E> spawnEntity(final EntityType<E> entityType, final int x, final int y, final int z) {
+        return this.spawnEntity(entityType, new BlockPos(x, y, z));
+    }
 
-        level.addFreshEntityWithPassengers(entity);
-        return entity;
+    public <E extends Entity> GameTestEntityBuilder<E> spawnEntity(final EntityType<E> entityType, final float x, final float y, final float z) {
+        return this.spawnEntity(entityType, new Vec3(x, y, z));
+    }
+
+    public <E extends Mob> GameTestMobBuilder<E> spawnMob(final EntityType<E> entityType, final Vec3 position) {
+        return new GameTestMobBuilder<>(this, entityType, position);
+    }
+
+    public <E extends Mob> GameTestMobBuilder<E> spawnMob(final EntityType<E> entityType, final BlockPos position) {
+        return this.spawnMob(entityType, Vec3.atBottomCenterOf(position));
+    }
+
+    public <E extends Mob> GameTestMobBuilder<E> spawnMob(final EntityType<E> entityType, final int x, final int y, final int z) {
+        return this.spawnMob(entityType, new BlockPos(x, y, z));
+    }
+
+    public <E extends Mob> GameTestMobBuilder<E> spawnMob(final EntityType<E> entityType, final float x, final float y, final float z) {
+        return this.spawnMob(entityType, new Vec3(x, y, z));
     }
 
     public void hurt(final Entity entity, final DamageSource source, final float damage) {
@@ -272,9 +266,7 @@ public class GameTestHelper {
     }
 
     public <E extends Mob> E spawnWithNoFreeWill(final EntityType<E> entityType, final BlockPos pos) {
-        E entity = (E)this.spawn(entityType, pos);
-        entity.removeFreeWill();
-        return entity;
+        return this.spawnMob(entityType, pos).withNoFreeWill().spawn();
     }
 
     public <E extends Mob> E spawnWithNoFreeWill(final EntityType<E> entityType, final int x, final int y, final int z) {
@@ -289,12 +281,6 @@ public class GameTestHelper {
 
     public <E extends Mob> E spawnWithNoFreeWill(final EntityType<E> entityType, final float x, final float y, final float z) {
         return this.spawnWithNoFreeWill(entityType, new Vec3(x, y, z));
-    }
-
-    public <E extends Mob> E spawnWithNoFreeWill(final EntityType<E> entityType, final BlockPos pos, final Rotation rotation) {
-        E entity = (E)this.spawn(entityType, pos, rotation);
-        entity.removeFreeWill();
-        return entity;
     }
 
     public void moveTo(final Mob mob, final float x, final float y, final float z) {

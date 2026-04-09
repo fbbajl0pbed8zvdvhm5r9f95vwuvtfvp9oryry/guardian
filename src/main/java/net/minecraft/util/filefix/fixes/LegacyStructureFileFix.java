@@ -10,11 +10,13 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -199,17 +201,20 @@ public class LegacyStructureFileFix extends FileFix {
         final CompoundTag dataFixContext,
         final UpgradeProgress upgradeProgress
     ) {
-        for (Entry<LegacyStructureFileFix.LegacyStructureData> entry : structures.long2ObjectEntrySet()
+        List<Entry<LegacyStructureFileFix.LegacyStructureData>> entries = structures.long2ObjectEntrySet()
             .stream()
             .sorted(Comparator.comparingLong(entryx -> ChunkPos.pack(ChunkPos.getRegionX(entryx.getLongKey()), ChunkPos.getRegionZ(entryx.getLongKey()))))
-            .toList()) {
+            .toList();
+        LegacyStructureFileFix.IncrementalFutureSequence futures = new LegacyStructureFileFix.IncrementalFutureSequence(8);
+
+        for (Entry<LegacyStructureFileFix.LegacyStructureData> entry : entries) {
             if (upgradeProgress.isCanceled()) {
                 throw new CanceledFileFixException();
             }
 
             long pos = entry.getLongKey();
             LegacyStructureFileFix.LegacyStructureData legacyData = entry.getValue();
-            chunksAccess.updateChunk(ChunkPos.unpack(pos), dataFixContext, tag -> {
+            int finished = futures.push(chunksAccess.updateChunk(ChunkPos.unpack(pos), dataFixContext, tag -> {
                 CompoundTag levelTag = tag.getCompoundOrEmpty("Level");
                 CompoundTag structureTag = levelTag.getCompoundOrEmpty("Structures");
                 CompoundTag startTag = structureTag.getCompoundOrEmpty("Starts");
@@ -221,9 +226,11 @@ public class LegacyStructureFileFix extends FileFix {
                 levelTag.put("Structures", structureTag);
                 tag.put("Level", levelTag);
                 return tag;
-            });
-            upgradeProgress.incrementFinishedOperationsBy(1);
+            }));
+            upgradeProgress.incrementFinishedOperationsBy(finished);
         }
+
+        upgradeProgress.incrementFinishedOperationsBy(futures.waitForAll());
     }
 
     private record DimensionFixEntry(
@@ -232,6 +239,40 @@ public class LegacyStructureFileFix extends FileFix {
         FileAccess<ChunkNbt> chunkFileAccess,
         Long2ObjectOpenHashMap<LegacyStructureFileFix.LegacyStructureData> structures
     ) {
+    }
+
+    private static class IncrementalFutureSequence {
+        private final int maxConcurrency;
+        private final List<CompletableFuture<?>> futures;
+
+        public IncrementalFutureSequence(final int maxConcurrency) {
+            this.maxConcurrency = maxConcurrency;
+            this.futures = new ArrayList<>(maxConcurrency);
+        }
+
+        public int push(final CompletableFuture<?> future) {
+            int finished = 0;
+            if (this.futures.size() >= this.maxConcurrency) {
+                finished += this.waitOnAny();
+            }
+
+            this.futures.add(future);
+            return finished;
+        }
+
+        private int waitOnAny() {
+            int oldSize = this.futures.size();
+            CompletableFuture.anyOf(this.futures.toArray(CompletableFuture[]::new)).join();
+            this.futures.removeIf(CompletableFuture::isDone);
+            return oldSize - this.futures.size();
+        }
+
+        public int waitForAll() {
+            int oldSize = this.futures.size();
+            CompletableFuture.allOf(this.futures.toArray(CompletableFuture[]::new)).join();
+            this.futures.clear();
+            return oldSize;
+        }
     }
 
     public record LegacyStructureData(Map<String, Dynamic<?>> starts, Map<String, LongList> indexes) {

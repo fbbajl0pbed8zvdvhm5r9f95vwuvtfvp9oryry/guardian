@@ -56,8 +56,8 @@ public class ThrownSplashPotion extends AbstractThrownPotion {
 
                         for (MobEffectInstance effectInstance : mobEffects) {
                             Holder<MobEffect> effect = effectInstance.getEffect();
-                            if (effect.value().isInstantenous()) {
-                                effect.value().applyInstantenousEffect(level, this, this.getOwner(), entity, effectInstance.getAmplifier(), scale);
+                            if (effect.value().isInstantaneous()) {
+                                effect.value().applyInstantaneousEffect(level, this, this.getOwner(), entity, effectInstance.getAmplifier(), scale);
                             } else {
                                 int duration = effectInstance.mapDuration(d -> (int)(scale * d * durationScale + 0.5));
                                 MobEffectInstance newEffect = new MobEffectInstance(

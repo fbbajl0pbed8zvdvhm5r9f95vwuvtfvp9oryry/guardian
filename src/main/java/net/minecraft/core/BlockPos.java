@@ -425,6 +425,31 @@ public class BlockPos extends Vec3i {
         };
     }
 
+    public static Iterable<BlockPos> neighborColumn(final int startX, final int startY, final int startZ, final int endY) {
+        int yDirection = endY > startY ? 1 : -1;
+        int height = Math.abs(endY - startY) + 1;
+        Vec3i[] steps = new Vec3i[]{
+            new Vec3i(0, 0, 0), Direction.NORTH.getUnitVec3i(), Direction.EAST.getUnitVec3i(), Direction.SOUTH.getUnitVec3i(), Direction.WEST.getUnitVec3i()
+        };
+        int stepCount = steps.length * height;
+        return () -> new AbstractIterator<BlockPos>() {
+            private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            private int index;
+
+            protected BlockPos computeNext() {
+                if (this.index == stepCount) {
+                    return this.endOfData();
+                }
+
+                int y = this.index % height;
+                int stepIndex = this.index / height;
+                Vec3i step = steps[stepIndex];
+                this.index++;
+                return this.cursor.set(startX + step.getX(), startY + y * yDirection, startZ + step.getZ());
+            }
+        };
+    }
+
     public static Iterable<BlockPos.MutableBlockPos> spiralAround(
         final BlockPos center, final int radius, final Direction firstDirection, final Direction secondDirection
     ) {

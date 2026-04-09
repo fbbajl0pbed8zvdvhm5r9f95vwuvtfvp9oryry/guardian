@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.vertex;
 
-import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
@@ -17,8 +16,10 @@ public abstract class StagingBuffer implements AutoCloseable {
     private int nextWriteOffset;
     private int usedBufferCount;
 
-    public static StagingBuffer create(final String name, final GpuDevice gpuDevice, final int bufferSize, final GraphicsWorkarounds workarounds) {
-        return !workarounds.isGlOnDx12() ? new StagingBuffer.Cpu(bufferSize) : new StagingBuffer.PersistentlyMapped(name, gpuDevice, bufferSize);
+    public static StagingBuffer create(final String name, final GpuDevice gpuDevice, final int bufferSize) {
+        return !gpuDevice.getDeviceInfo().hintsAndWorkarounds().writeToBufferIsSlow()
+            ? new StagingBuffer.Cpu(bufferSize)
+            : new StagingBuffer.PersistentlyMapped(name, gpuDevice, bufferSize);
     }
 
     public StagingBuffer.@Nullable BufferHandle tryAppend(final ByteBuffer buffer) {

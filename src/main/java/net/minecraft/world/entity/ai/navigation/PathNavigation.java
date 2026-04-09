@@ -251,7 +251,9 @@ public abstract class PathNavigation {
         double xDistance = Math.abs(this.mob.getX() - (currentNodePos.getX() + 0.5));
         double yDistance = Math.abs(this.mob.getY() - currentNodePos.getY());
         double zDistance = Math.abs(this.mob.getZ() - (currentNodePos.getZ() + 0.5));
-        boolean isCloseEnoughToCurrentNode = xDistance < this.maxDistanceToWaypoint && zDistance < this.maxDistanceToWaypoint && yDistance < 1.0;
+        boolean isCloseEnoughToCurrentNode = xDistance < this.maxDistanceToWaypoint
+            && zDistance < this.maxDistanceToWaypoint
+            && yDistance < this.getMaxVerticalDistanceToWaypoint();
         if (isCloseEnoughToCurrentNode || this.canCutCorner(this.path.getNextNode().type) && this.shouldTargetNextNodeInDirection(mobPos)) {
             this.path.advance();
         }
@@ -414,6 +416,10 @@ public abstract class PathNavigation {
 
     public float getMaxDistanceToWaypoint() {
         return this.maxDistanceToWaypoint;
+    }
+
+    public float getMaxVerticalDistanceToWaypoint() {
+        return 1.0F;
     }
 
     public boolean isStuck() {

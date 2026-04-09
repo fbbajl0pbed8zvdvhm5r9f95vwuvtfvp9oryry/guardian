@@ -124,6 +124,7 @@ public class VulkanPhysicalDevice implements AutoCloseable {
         return switch (vendorId) {
             case 4098, 4130 -> "AMD";
             case 4112 -> "IMGTEC";
+            case 4203 -> "APPLE";
             case 4318, 4818 -> "NVIDIA";
             case 5045 -> "ARM";
             case 5140 -> "MICROSOFT";

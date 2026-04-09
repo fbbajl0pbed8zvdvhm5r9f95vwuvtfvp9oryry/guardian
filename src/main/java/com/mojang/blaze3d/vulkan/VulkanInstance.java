@@ -60,7 +60,7 @@ public class VulkanInstance {
             Set<String> availableExtensions = this.getSupportedInstanceExtensions();
             PointerBuffer glfwExtensions = GLFWVulkan.glfwGetRequiredInstanceExtensions();
             if (glfwExtensions == null) {
-                throw new RuntimeException("Failed to find the GLFW platform surface extensions");
+                throw new BackendCreationException("Failed to find the GLFW platform surface extensions", BackendCreationException.Reason.GLFW_ERROR);
             }
 
             while (glfwExtensions.remaining() > 0) {

@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.systems;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
+import java.util.Collection;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,12 +31,20 @@ public class GpuSurface implements AutoCloseable {
             throw new IllegalStateException("Cannot configure a surface while it is acquired");
         }
 
+        if (!this.supportedPresentModes().contains(config.presentMode())) {
+            throw new SurfaceException("Surface does not support present mode " + config.presentMode() + " (supported: " + this.supportedPresentModes() + ")");
+        }
+
         this.backend.configure(config);
         this.currentConfiguration = Optional.of(config);
     }
 
     public Optional<GpuSurface.Configuration> currentConfiguration() {
         return this.currentConfiguration;
+    }
+
+    public Collection<GpuSurface.PresentMode> supportedPresentModes() {
+        return this.backend.supportedPresentModes();
     }
 
     public boolean isSuboptimal() {
@@ -103,7 +112,30 @@ public class GpuSurface implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record Configuration(int width, int height, boolean vsync) {
+    public record Configuration(int width, int height, GpuSurface.PresentMode presentMode) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum PresentMode {
+        IMMEDIATE,
+        MAILBOX,
+        FIFO,
+        FIFO_RELAXED;
+
+        private static final GpuSurface.PresentMode[] PRESENT_MODES_VSYNC = new GpuSurface.PresentMode[]{FIFO_RELAXED, FIFO};
+        private static final GpuSurface.PresentMode[] PRESENT_MODES_NO_VSYNC = new GpuSurface.PresentMode[]{IMMEDIATE, MAILBOX, FIFO};
+
+        public static GpuSurface.PresentMode getSupportedVsyncMode(final Collection<GpuSurface.PresentMode> supportedModes, final boolean vsync) {
+            GpuSurface.PresentMode[] preferred = vsync ? PRESENT_MODES_VSYNC : PRESENT_MODES_NO_VSYNC;
+
+            for (GpuSurface.PresentMode mode : preferred) {
+                if (supportedModes.contains(mode)) {
+                    return mode;
+                }
+            }
+
+            throw new IllegalStateException("No supported presentation mode was found");
+        }
     }
 }
 

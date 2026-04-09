@@ -28,7 +28,7 @@ public class DebugEntryFps implements DebugScreenEntry {
                 "%d fps T: %s%s",
                 minecraft.getFps(),
                 framerateLimit == 260 ? "inf" : framerateLimit,
-                surfaceConfiguration.isPresent() && surfaceConfiguration.get().vsync() ? " vsync" : ""
+                presentModeName(surfaceConfiguration.map(GpuSurface.Configuration::presentMode).orElse(null))
             )
         );
     }
@@ -36,6 +36,16 @@ public class DebugEntryFps implements DebugScreenEntry {
     @Override
     public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
+    }
+
+    private static String presentModeName(final GpuSurface.@Nullable PresentMode mode) {
+        return switch (mode) {
+            case null -> "";
+            case IMMEDIATE -> " (immediate)";
+            case MAILBOX -> " (mailbox)";
+            case FIFO -> " (fifo)";
+            case FIFO_RELAXED -> " (fifo relaxed)";
+        };
     }
 }
 

@@ -46,7 +46,7 @@ public class Potion implements FeatureElement {
 
     public boolean hasInstantEffects() {
         for (MobEffectInstance effect : this.effects) {
-            if (effect.getEffect().value().isInstantenous()) {
+            if (effect.getEffect().value().isInstantaneous()) {
                 return true;
             }
         }

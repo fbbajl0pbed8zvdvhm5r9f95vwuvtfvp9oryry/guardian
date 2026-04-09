@@ -148,7 +148,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
 
     private VulkanGpuBuffer createStagingBuffer(final ByteBuffer data) {
         int size = data.remaining();
-        VulkanGpuBuffer stagingBuffer = new VulkanGpuBuffer(this.device, () -> "Staging buffer", 18, size, false);
+        VulkanGpuBuffer stagingBuffer = new VulkanGpuBuffer(this.device, () -> "Staging buffer", 22, size, false);
 
         try (GpuBuffer.MappedView mappedMemory = stagingBuffer.map(0L, data.remaining())) {
             MemoryUtil.memCopy(data, mappedMemory.data());
