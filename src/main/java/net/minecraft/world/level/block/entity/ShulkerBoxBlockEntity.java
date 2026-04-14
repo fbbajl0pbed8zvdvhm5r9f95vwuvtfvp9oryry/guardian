@@ -50,12 +50,12 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     private final @Nullable DyeColor color;
 
     public ShulkerBoxBlockEntity(final @Nullable DyeColor color, final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.SHULKER_BOX, worldPosition, blockState);
+        super(BlockEntityTypes.SHULKER_BOX, worldPosition, blockState);
         this.color = color;
     }
 
     public ShulkerBoxBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.SHULKER_BOX, worldPosition, blockState);
+        super(BlockEntityTypes.SHULKER_BOX, worldPosition, blockState);
         this.color = blockState.getBlock() instanceof ShulkerBoxBlock shulkerBoxBlock ? shulkerBoxBlock.getColor() : null;
     }
 

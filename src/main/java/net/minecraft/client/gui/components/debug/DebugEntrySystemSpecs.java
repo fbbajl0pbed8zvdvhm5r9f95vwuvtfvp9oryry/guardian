@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components.debug;
 
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.systems.DeviceInfo;
+import com.mojang.blaze3d.systems.DeviceType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import java.util.Locale;
@@ -37,10 +38,20 @@ public class DebugEntrySystemSpecs implements DebugScreenEntry {
                     Minecraft.getInstance().getWindow().getHeight(),
                     deviceInfo.vendorName()
                 ),
-                deviceInfo.name(),
+                String.format(Locale.ROOT, "%s%s", deviceInfo.name(), this.typeName(deviceInfo.type())),
                 String.format(Locale.ROOT, "%s %s", deviceInfo.backendName(), deviceInfo.driverInfo())
             )
         );
+    }
+
+    private String typeName(final DeviceType type) {
+        return switch (type) {
+            case OTHER -> "";
+            case INTEGRATED -> " (iGPU)";
+            case DISCRETE -> " (dGPU)";
+            case VIRTUAL -> " (vGPU)";
+            case CPU -> " (software)";
+        };
     }
 
     @Override

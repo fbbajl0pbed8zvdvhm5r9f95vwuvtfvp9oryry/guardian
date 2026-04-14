@@ -544,7 +544,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             return PathType.COCOA;
         }
 
-        if (!blockState.is(Blocks.WITHER_ROSE) && !blockState.is(Blocks.POINTED_DRIPSTONE)) {
+        if (!blockState.is(Blocks.WITHER_ROSE) && !blockState.is(BlockTags.SPELEOTHEMS)) {
             FluidState fluidState = blockState.getFluidState();
             if (fluidState.is(FluidTags.LAVA)) {
                 return PathType.LAVA;

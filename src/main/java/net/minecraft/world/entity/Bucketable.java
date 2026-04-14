@@ -1,7 +1,7 @@
 package net.minecraft.world.entity;
 
 import java.util.Optional;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,6 +79,10 @@ public interface Bucketable {
             Level level = pickupEntity.level();
             if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.FILLED_BUCKET.trigger(serverPlayer, bucket);
+            }
+
+            if (pickupEntity instanceof Leashable leashable) {
+                leashable.dropLeash();
             }
 
             pickupEntity.discard();

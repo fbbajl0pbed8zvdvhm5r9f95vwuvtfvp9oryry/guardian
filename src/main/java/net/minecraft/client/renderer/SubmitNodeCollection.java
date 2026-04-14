@@ -181,10 +181,10 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
 
     @Override
     public void submitCustomGeometry(
-        final PoseStack poseStack, final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
+        final PoseStack poseStack, final RenderType renderType, final int outlineColor, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
     ) {
         this.wasUsed = true;
-        this.customGeometrySubmits.add(poseStack, renderType, customGeometryRenderer);
+        this.customGeometrySubmits.add(poseStack, renderType, outlineColor, customGeometryRenderer);
     }
 
     @Override

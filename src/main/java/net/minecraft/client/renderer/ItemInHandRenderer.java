@@ -394,7 +394,7 @@ public class ItemInHandRenderer {
             );
         }
 
-        this.minecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+        this.minecraft.gameRenderer.featureRenderDispatcher().renderAllFeatures();
     }
 
     @VisibleForTesting

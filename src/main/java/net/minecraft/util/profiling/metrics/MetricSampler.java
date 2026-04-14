@@ -12,6 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 public class MetricSampler {
     private final String name;
+    private final MetricSampler.SamplingPhase samplingPhase;
     private final MetricCategory category;
     private final DoubleSupplier sampler;
     private final ByteBuf ticks;
@@ -23,12 +24,14 @@ public class MetricSampler {
 
     protected MetricSampler(
         final String name,
+        final MetricSampler.SamplingPhase samplingPhase,
         final MetricCategory category,
         final DoubleSupplier sampler,
         final @Nullable Runnable beforeTick,
         final MetricSampler.@Nullable ThresholdTest thresholdTest
     ) {
         this.name = name;
+        this.samplingPhase = samplingPhase;
         this.category = category;
         this.beforeTick = beforeTick;
         this.sampler = sampler;
@@ -39,11 +42,11 @@ public class MetricSampler {
     }
 
     public static MetricSampler create(final String name, final MetricCategory category, final DoubleSupplier sampler) {
-        return new MetricSampler(name, category, sampler, null, null);
+        return new MetricSampler(name, MetricSampler.SamplingPhase.END_TICK, category, sampler, null, null);
     }
 
-    public static <T> MetricSampler create(final String metricName, final MetricCategory category, final T context, final ToDoubleFunction<T> sampler) {
-        return builder(metricName, category, sampler, context).build();
+    public static MetricSampler createExtractSampler(final String name, final MetricCategory category, final DoubleSupplier sampler) {
+        return new MetricSampler(name, MetricSampler.SamplingPhase.EXTRACT, category, sampler, null, null);
     }
 
     public static <T> MetricSampler.MetricSamplerBuilder<T> builder(
@@ -94,6 +97,10 @@ public class MetricSampler {
         return this.name;
     }
 
+    public MetricSampler.SamplingPhase samplingPhase() {
+        return this.samplingPhase;
+    }
+
     public MetricCategory getCategory() {
         return this.category;
     }
@@ -142,6 +149,7 @@ public class MetricSampler {
         private final MetricCategory category;
         private final DoubleSupplier sampler;
         private final T context;
+        private MetricSampler.SamplingPhase samplingPhase = MetricSampler.SamplingPhase.END_TICK;
         private @Nullable Runnable beforeTick;
         private MetricSampler.@Nullable ThresholdTest thresholdTest;
 
@@ -162,8 +170,13 @@ public class MetricSampler {
             return this;
         }
 
+        public MetricSampler.MetricSamplerBuilder<T> withSamplingPhase(final MetricSampler.SamplingPhase samplingPhase) {
+            this.samplingPhase = samplingPhase;
+            return this;
+        }
+
         public MetricSampler build() {
-            return new MetricSampler(this.name, this.category, this.sampler, this.beforeTick, this.thresholdTest);
+            return new MetricSampler(this.name, this.samplingPhase, this.category, this.sampler, this.beforeTick, this.thresholdTest);
         }
     }
 
@@ -189,6 +202,11 @@ public class MetricSampler {
         public int getLastTick() {
             return this.lastTick;
         }
+    }
+
+    public enum SamplingPhase {
+        EXTRACT,
+        END_TICK;
     }
 
     public interface ThresholdTest {

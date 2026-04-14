@@ -3,11 +3,11 @@ package net.minecraft.world.item.trading;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.EnchantmentPredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.EnchantmentPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
@@ -27,7 +27,6 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.npc.villager.VillagerType;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -100,29 +99,25 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> SHEPHERD_2_BLACK_DYE_EMERALD = resourceKey("shepherd/2/black_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_2_LIGHT_BLUE_DYE_EMERALD = resourceKey("shepherd/2/light_blue_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_2_LIME_DYE_EMERALD = resourceKey("shepherd/2/lime_dye_emerald");
-    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_2_EMERALD_WOOL = ColorCollection.make(
-        color -> resourceKey("shepherd/2/emerald_" + color.getName() + "_wool")
-    );
-    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_2_EMERALD_CARPETS = ColorCollection.make(
-        color -> resourceKey("shepherd/2/emerald_" + color.getName() + "_carpet")
-    );
+    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_2_EMERALD_WOOL = ColorCollection.NAMES
+        .map(color -> resourceKey("shepherd/2/emerald_" + color + "_wool"));
+    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_2_EMERALD_CARPETS = ColorCollection.NAMES
+        .map(color -> resourceKey("shepherd/2/emerald_" + color + "_carpet"));
     public static final ResourceKey<VillagerTrade> SHEPHERD_3_YELLOW_DYE_EMERALD = resourceKey("shepherd/3/yellow_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_3_LIGHT_GRAY_DYE_EMERALD = resourceKey("shepherd/3/light_gray_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_3_ORANGE_DYE_EMERALD = resourceKey("shepherd/3/orange_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_3_RED_DYE_EMERALD = resourceKey("shepherd/3/red_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_3_PINK_DYE_EMERALD = resourceKey("shepherd/3/pink_dye_emerald");
-    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_3_EMERALD_BED = ColorCollection.make(
-        color -> resourceKey("shepherd/3/emerald_" + color.getName() + "_bed")
-    );
+    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_3_EMERALD_BED = ColorCollection.NAMES
+        .map(color -> resourceKey("shepherd/3/emerald_" + color + "_bed"));
     public static final ResourceKey<VillagerTrade> SHEPHERD_4_BROWN_DYE_EMERALD = resourceKey("shepherd/4/brown_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_4_PURPLE_DYE_EMERALD = resourceKey("shepherd/4/purple_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_4_BLUE_DYE_EMERALD = resourceKey("shepherd/4/blue_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_4_GREEN_DYE_EMERALD = resourceKey("shepherd/4/green_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_4_MAGENTA_DYE_EMERALD = resourceKey("shepherd/4/magenta_dye_emerald");
     public static final ResourceKey<VillagerTrade> SHEPHERD_4_CYAN_DYE_EMERALD = resourceKey("shepherd/4/cyan_dye_emerald");
-    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_4_EMERALD_BANNER = ColorCollection.make(
-        color -> resourceKey("shepherd/4/emerald_" + color.getName() + "_banner")
-    );
+    public static final ColorCollection<ResourceKey<VillagerTrade>> SHEPHERD_4_EMERALD_BANNER = ColorCollection.NAMES
+        .map(color -> resourceKey("shepherd/4/emerald_" + color + "_banner"));
     public static final ResourceKey<VillagerTrade> SHEPHERD_5_EMERALD_PAINTING = resourceKey("shepherd/5/emerald_painting");
     public static final ResourceKey<VillagerTrade> FLETCHER_1_STICK_EMERALD = resourceKey("fletcher/1/stick_emerald");
     public static final ResourceKey<VillagerTrade> FLETCHER_1_EMERALD_ARROW = resourceKey("fletcher/1/emerald_arrow");
@@ -293,12 +288,10 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> MASON_3_EMERALD_POLISHED_DIORITE = resourceKey("mason/3/emerald_polished_diorite");
     public static final ResourceKey<VillagerTrade> MASON_3_EMERALD_POLISHED_GRANTITE = resourceKey("mason/3/emerald_polished_granite");
     public static final ResourceKey<VillagerTrade> MASON_4_QUARTZ_EMERALD = resourceKey("mason/4/quartz_emerald");
-    public static final ColorCollection<ResourceKey<VillagerTrade>> MASON_4_EMERALD_TERRACOTTA = ColorCollection.make(
-        color -> resourceKey("mason/4/emerald_" + color.getName() + "_terracotta")
-    );
-    public static final ColorCollection<ResourceKey<VillagerTrade>> MASON_4_EMERALD_GLAZED_TERRACOTTA = ColorCollection.make(
-        color -> resourceKey("mason/4/emerald_" + color.getName() + "_glazed_terracotta")
-    );
+    public static final ColorCollection<ResourceKey<VillagerTrade>> MASON_4_EMERALD_TERRACOTTA = ColorCollection.NAMES
+        .map(color -> resourceKey("mason/4/emerald_" + color + "_terracotta"));
+    public static final ColorCollection<ResourceKey<VillagerTrade>> MASON_4_EMERALD_GLAZED_TERRACOTTA = ColorCollection.NAMES
+        .map(color -> resourceKey("mason/4/emerald_" + color + "_glazed_terracotta"));
     public static final ResourceKey<VillagerTrade> MASON_5_EMERALD_QUARTZ_PILLAR = resourceKey("mason/5/emerald_quartz_pillar");
     public static final ResourceKey<VillagerTrade> MASON_5_EMERALD_QUARTZ_BLOCK = resourceKey("mason/5/emerald_quartz_block");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_WATER_BOTTLE_EMERALD = resourceKey("wandering_trader/water_bottle_emerald");
@@ -364,9 +357,8 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_CHERRY_SAPLING = resourceKey("wandering_trader/emerald_cherry_sapling");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_PALE_OAK_SAPLING = resourceKey("wandering_trader/emerald_pale_oak_sapling");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_MANGROVE_PROPAGULE = resourceKey("wandering_trader/emerald_mangrove_propagule");
-    public static final ColorCollection<ResourceKey<VillagerTrade>> WANDERING_TRADER_EMERALD_DYE = ColorCollection.make(
-        color -> resourceKey("wandering_trader/emerald_" + color.getName() + "_dye")
-    );
+    public static final ColorCollection<ResourceKey<VillagerTrade>> WANDERING_TRADER_EMERALD_DYE = ColorCollection.NAMES
+        .map(color -> resourceKey("wandering_trader/emerald_" + color + "_dye"));
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_BRAIN_CORAL_BLOCK = resourceKey("wandering_trader/emerald_brain_coral_block");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_BUBBLE_CORAL_BLOCK = resourceKey("wandering_trader/emerald_bubble_coral_block");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_FIRE_CORAL_BLOCK = resourceKey("wandering_trader/emerald_fire_coral_block");
@@ -381,6 +373,7 @@ public class VillagerTrades {
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_SAND = resourceKey("wandering_trader/emerald_sand");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_RED_SAND = resourceKey("wandering_trader/emerald_red_sand");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_POINTED_DRIPSTONE = resourceKey("wandering_trader/emerald_pointed_dripstone");
+    public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_SULFUR_SPIKE = resourceKey("wandering_trader/emerald_sulfur_spike");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_ROOTED_DIRT = resourceKey("wandering_trader/emerald_rooted_dirt");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_MOSS_BLOCK = resourceKey("wandering_trader/emerald_moss_block");
     public static final ResourceKey<VillagerTrade> WANDERING_TRADER_EMERALD_PALE_MOSS_BLOCK = resourceKey("wandering_trader/emerald_pale_moss_block");
@@ -1646,6 +1639,10 @@ public class VillagerTrades {
             new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.POINTED_DRIPSTONE, 2), 5, 1, 0.05F, Optional.empty(), List.of())
         );
         context.register(
+            WANDERING_TRADER_EMERALD_SULFUR_SPIKE,
+            new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.SULFUR_SPIKE, 2), 5, 1, 0.05F, Optional.empty(), List.of())
+        );
+        context.register(
             WANDERING_TRADER_EMERALD_ROOTED_DIRT,
             new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.ROOTED_DIRT, 2), 5, 1, 0.05F, Optional.empty(), List.of())
         );
@@ -1729,12 +1726,13 @@ public class VillagerTrades {
     }
 
     private static void registerWanderingTraderDyes(final BootstrapContext<VillagerTrade> context) {
-        for (DyeColor color : DyeColor.VALUES) {
-            context.register(
-                WANDERING_TRADER_EMERALD_DYE.pick(color),
-                new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.DYE.pick(color), 3), 12, 1, 0.05F, Optional.empty(), List.of())
-            );
-        }
+        ColorCollection.zipApply(
+            WANDERING_TRADER_EMERALD_DYE,
+            Items.DYE,
+            (name, dye) -> context.register(
+                name, new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(dye, 3), 12, 1, 0.05F, Optional.empty(), List.of())
+            )
+        );
     }
 
     private static void registerMasonLevelFourTerracotta(final BootstrapContext<VillagerTrade> context) {
@@ -1743,15 +1741,15 @@ public class VillagerTrades {
     }
 
     private static void registerWanderingTraderTerracottaSellTrades(
-        final BootstrapContext<VillagerTrade> context, final ColorCollection<ResourceKey<VillagerTrade>> trade, final ColorCollection<Item> item
+        final BootstrapContext<VillagerTrade> context, final ColorCollection<ResourceKey<VillagerTrade>> trades, final ColorCollection<Item> items
     ) {
-        for (DyeColor color : DyeColor.VALUES) {
-            register(
-                context,
-                trade.pick(color),
-                new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(item.pick(color)), 12, 15, 0.05F, Optional.empty(), List.of())
-            );
-        }
+        ColorCollection.zipApply(
+            trades,
+            items,
+            (trade, item) -> register(
+                context, trade, new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(item), 12, 15, 0.05F, Optional.empty(), List.of())
+            )
+        );
     }
 
     private static void registerMasonLevelThreeBlocks(final BootstrapContext<VillagerTrade> context) {
@@ -1846,45 +1844,43 @@ public class VillagerTrades {
     }
 
     private static void registerWoolPurchases(final BootstrapContext<VillagerTrade> context) {
-        for (DyeColor color : DyeColor.VALUES) {
-            register(
-                context,
-                SHEPHERD_2_EMERALD_WOOL.pick(color),
-                new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.WOOL.pick(color)), 16, 5, 0.05F, Optional.empty(), List.of())
-            );
-        }
+        ColorCollection.zipApply(
+            SHEPHERD_2_EMERALD_WOOL,
+            Items.WOOL,
+            (name, wool) -> register(
+                context, name, new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(wool), 16, 5, 0.05F, Optional.empty(), List.of())
+            )
+        );
     }
 
     private static void registerCarpetPurchases(final BootstrapContext<VillagerTrade> context) {
-        for (DyeColor color : DyeColor.VALUES) {
-            register(
-                context,
-                SHEPHERD_2_EMERALD_CARPETS.pick(color),
-                new VillagerTrade(
-                    new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(Items.CARPET.pick(color), 4), 16, 5, 0.05F, Optional.empty(), List.of()
-                )
-            );
-        }
+        ColorCollection.zipApply(
+            SHEPHERD_2_EMERALD_CARPETS,
+            Items.CARPET,
+            (name, carpet) -> register(
+                context, name, new VillagerTrade(new TradeCost(Items.EMERALD, 1), new ItemStackTemplate(carpet, 4), 16, 5, 0.05F, Optional.empty(), List.of())
+            )
+        );
     }
 
     private static void registerBedTrades(final BootstrapContext<VillagerTrade> context) {
-        for (DyeColor color : DyeColor.VALUES) {
-            register(
-                context,
-                SHEPHERD_3_EMERALD_BED.pick(color),
-                new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(Items.BED.pick(color)), 12, 10, 0.05F, Optional.empty(), List.of())
-            );
-        }
+        ColorCollection.zipApply(
+            SHEPHERD_3_EMERALD_BED,
+            Items.BED,
+            (name, bed) -> register(
+                context, name, new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(bed), 12, 10, 0.05F, Optional.empty(), List.of())
+            )
+        );
     }
 
     private static void registerShepherdBannerTrades(final BootstrapContext<VillagerTrade> context) {
-        for (DyeColor color : DyeColor.VALUES) {
-            register(
-                context,
-                SHEPHERD_4_EMERALD_BANNER.pick(color),
-                new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(Items.BANNER.pick(color)), 12, 15, 0.05F, Optional.empty(), List.of())
-            );
-        }
+        ColorCollection.zipApply(
+            SHEPHERD_4_EMERALD_BANNER,
+            Items.BANNER,
+            (name, banner) -> register(
+                context, name, new VillagerTrade(new TradeCost(Items.EMERALD, 3), new ItemStackTemplate(banner), 12, 15, 0.05F, Optional.empty(), List.of())
+            )
+        );
     }
 
     private static void registerCartographerBannerTrades(final BootstrapContext<VillagerTrade> context, final HolderGetter<VillagerType> villagerVariants) {

@@ -448,7 +448,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final BlockBehaviour.StatePredicate isSuffocating;
         private final BlockBehaviour.StatePredicate isViewBlocking;
         private final BlockBehaviour.PostProcess postProcess;
-        private final BlockBehaviour.StatePredicate emissiveRendering;
+        private final Predicate<BlockState> emissiveRendering;
         private final BlockBehaviour.@Nullable OffsetFunction offsetFunction;
         private final boolean spawnTerrainParticles;
         private final NoteBlockInstrument instrument;
@@ -615,8 +615,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().getRenderShape(this.asState());
         }
 
-        public boolean emissiveRendering(final BlockGetter level, final BlockPos pos) {
-            return this.emissiveRendering.test(this.asState(), level, pos);
+        public boolean emissiveRendering() {
+            return this.emissiveRendering.test(this.asState());
         }
 
         public float getShadeBrightness(final BlockGetter level, final BlockPos pos) {
@@ -1014,7 +1014,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private BlockBehaviour.StatePredicate isSuffocating = (state, level, pos) -> state.blocksMotion() && state.isCollisionShapeFullBlock(level, pos);
         private BlockBehaviour.StatePredicate isViewBlocking = this.isSuffocating;
         private BlockBehaviour.PostProcess postProcess = (state, level, pos) -> null;
-        private BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
+        private Predicate<BlockState> emissiveRendering = var0 -> false;
         private boolean dynamicShape;
         private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         private BlockBehaviour.@Nullable OffsetFunction offsetFunction;
@@ -1221,7 +1221,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this;
         }
 
-        public BlockBehaviour.Properties emissiveRendering(final BlockBehaviour.StatePredicate emissiveRendering) {
+        public BlockBehaviour.Properties emissiveRendering(final Predicate<BlockState> emissiveRendering) {
             this.emissiveRendering = emissiveRendering;
             return this;
         }

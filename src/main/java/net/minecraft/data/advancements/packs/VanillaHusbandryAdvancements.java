@@ -10,27 +10,27 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.criterion.BeeNestDestroyedTrigger;
-import net.minecraft.advancements.criterion.BlockPredicate;
-import net.minecraft.advancements.criterion.BredAnimalsTrigger;
-import net.minecraft.advancements.criterion.ConsumeItemTrigger;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.EffectsChangedTrigger;
-import net.minecraft.advancements.criterion.EnchantmentPredicate;
-import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
-import net.minecraft.advancements.criterion.EntityFlagsPredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.FilledBucketTrigger;
-import net.minecraft.advancements.criterion.FishingRodHookedTrigger;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
-import net.minecraft.advancements.criterion.LocationPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.PickedUpItemTrigger;
-import net.minecraft.advancements.criterion.PlayerInteractTrigger;
-import net.minecraft.advancements.criterion.StartRidingTrigger;
-import net.minecraft.advancements.criterion.TameAnimalTrigger;
+import net.minecraft.advancements.predicates.BlockPredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.EnchantmentPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.LocationPredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.entity.EntityEquipmentPredicate;
+import net.minecraft.advancements.predicates.entity.EntityFlagsPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.BeeNestDestroyedTrigger;
+import net.minecraft.advancements.triggers.BredAnimalsTrigger;
+import net.minecraft.advancements.triggers.ConsumeItemTrigger;
+import net.minecraft.advancements.triggers.EffectsChangedTrigger;
+import net.minecraft.advancements.triggers.FilledBucketTrigger;
+import net.minecraft.advancements.triggers.FishingRodHookedTrigger;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.ItemUsedOnLocationTrigger;
+import net.minecraft.advancements.triggers.PickedUpItemTrigger;
+import net.minecraft.advancements.triggers.PlayerInteractTrigger;
+import net.minecraft.advancements.triggers.StartRidingTrigger;
+import net.minecraft.advancements.triggers.TameAnimalTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -47,6 +47,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.feline.CatVariant;
 import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.entity.animal.wolf.WolfVariant;
@@ -61,31 +62,31 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
     public static final List<EntityType<?>> BREEDABLE_ANIMALS = List.of(
-        EntityType.HORSE,
-        EntityType.DONKEY,
-        EntityType.MULE,
-        EntityType.SHEEP,
-        EntityType.COW,
-        EntityType.MOOSHROOM,
-        EntityType.PIG,
-        EntityType.CHICKEN,
-        EntityType.WOLF,
-        EntityType.OCELOT,
-        EntityType.RABBIT,
-        EntityType.LLAMA,
-        EntityType.CAT,
-        EntityType.PANDA,
-        EntityType.FOX,
-        EntityType.BEE,
-        EntityType.HOGLIN,
-        EntityType.STRIDER,
-        EntityType.GOAT,
-        EntityType.AXOLOTL,
-        EntityType.CAMEL,
-        EntityType.ARMADILLO,
-        EntityType.NAUTILUS
+        EntityTypes.HORSE,
+        EntityTypes.DONKEY,
+        EntityTypes.MULE,
+        EntityTypes.SHEEP,
+        EntityTypes.COW,
+        EntityTypes.MOOSHROOM,
+        EntityTypes.PIG,
+        EntityTypes.CHICKEN,
+        EntityTypes.WOLF,
+        EntityTypes.OCELOT,
+        EntityTypes.RABBIT,
+        EntityTypes.LLAMA,
+        EntityTypes.CAT,
+        EntityTypes.PANDA,
+        EntityTypes.FOX,
+        EntityTypes.BEE,
+        EntityTypes.HOGLIN,
+        EntityTypes.STRIDER,
+        EntityTypes.GOAT,
+        EntityTypes.AXOLOTL,
+        EntityTypes.CAMEL,
+        EntityTypes.ARMADILLO,
+        EntityTypes.NAUTILUS
     );
-    public static final List<EntityType<?>> INDIRECTLY_BREEDABLE_ANIMALS = List.of(EntityType.TURTLE, EntityType.FROG, EntityType.SNIFFER);
+    public static final List<EntityType<?>> INDIRECTLY_BREEDABLE_ANIMALS = List.of(EntityTypes.TURTLE, EntityTypes.FROG, EntityTypes.SNIFFER);
     private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};
     private static final Item[] FISH_BUCKETS = new Item[]{Items.COD_BUCKET, Items.TROPICAL_FISH_BUCKET, Items.PUFFERFISH_BUCKET, Items.SALMON_BUCKET};
     private static final Item[] EDIBLE_ITEMS = new Item[]{
@@ -287,7 +288,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .parent(theCutestPredetor)
             .addCriterion(
                 "kill_axolotl_target",
-                EffectsChangedTrigger.TriggerInstance.gotEffectsFrom(EntityPredicate.Builder.entity().of(entityTypes, EntityType.AXOLOTL))
+                EffectsChangedTrigger.TriggerInstance.gotEffectsFrom(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.AXOLOTL))
             )
             .display(
                 Items.TROPICAL_FISH_BUCKET,
@@ -484,7 +485,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                         .vehicle(
                             EntityPredicate.Builder.entity()
                                 .of(entityTypes, EntityTypeTags.BOAT)
-                                .passenger(EntityPredicate.Builder.entity().of(entityTypes, EntityType.GOAT))
+                                .passenger(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.GOAT))
                         )
                 )
             )
@@ -524,7 +525,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "allay_deliver_item_to_player",
                 PickedUpItemTrigger.TriggerInstance.thrownItemPickedUpByPlayer(
-                    Optional.empty(), Optional.empty(), Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(entityTypes, EntityType.ALLAY)))
+                    Optional.empty(), Optional.empty(), Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.ALLAY)))
                 )
             )
             .save(output, "husbandry/allay_deliver_item_to_player");
@@ -580,7 +581,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                     ItemPredicate.Builder.item().of(items, ItemTags.SNIFFER_FOOD),
                     Optional.of(
                         EntityPredicate.wrap(
-                            EntityPredicate.Builder.entity().of(entityTypes, EntityType.SNIFFER).flags(EntityFlagsPredicate.Builder.flags().setIsBaby(true))
+                            EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.SNIFFER).flags(EntityFlagsPredicate.Builder.flags().setIsBaby(true))
                         )
                     )
                 )
@@ -618,7 +619,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 "remove_wolf_armor",
                 PlayerInteractTrigger.TriggerInstance.equipmentSheared(
                     ItemPredicate.Builder.item().of(items, Items.WOLF_ARMOR),
-                    Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(entityTypes, EntityType.WOLF)))
+                    Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.WOLF)))
                 )
             )
             .save(output, "husbandry/remove_wolf_armor");
@@ -641,7 +642,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                     Optional.of(
                         EntityPredicate.wrap(
                             EntityPredicate.Builder.entity()
-                                .of(entityTypes, EntityType.WOLF)
+                                .of(entityTypes, EntityTypes.WOLF)
                                 .equipment(
                                     EntityEquipmentPredicate.Builder.equipment()
                                         .body(
@@ -716,7 +717,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                         Optional.of(
                             EntityPredicate.wrap(
                                 EntityPredicate.Builder.entity()
-                                    .of(entityTypes, EntityType.FROG)
+                                    .of(entityTypes, EntityTypes.FROG)
                                     .components(
                                         DataComponentMatchers.Builder.components()
                                             .exact(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, frogVariant))
@@ -797,10 +798,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 v -> advancement.addCriterion(
                     v.key().identifier().toString(),
                     TameAnimalTrigger.TriggerInstance.tamedAnimal(
-                        EntityPredicate.Builder.entity()
-                            .components(
-                                DataComponentMatchers.Builder.components().exact(DataComponentExactPredicate.expect(DataComponents.CAT_VARIANT, v)).build()
-                            )
+                        EntityPredicate.Builder.entity().components(DataComponentExactPredicate.expect(DataComponents.CAT_VARIANT, v))
                     )
                 )
             );
@@ -813,10 +811,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 v -> advancement.addCriterion(
                     v.key().identifier().toString(),
                     TameAnimalTrigger.TriggerInstance.tamedAnimal(
-                        EntityPredicate.Builder.entity()
-                            .components(
-                                DataComponentMatchers.Builder.components().exact(DataComponentExactPredicate.expect(DataComponents.WOLF_VARIANT, v)).build()
-                            )
+                        EntityPredicate.Builder.entity().components(DataComponentExactPredicate.expect(DataComponents.WOLF_VARIANT, v))
                     )
                 )
             );

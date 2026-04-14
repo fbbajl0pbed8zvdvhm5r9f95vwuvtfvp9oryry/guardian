@@ -13,6 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.vault.VaultBlockEntity;
 import net.minecraft.world.level.block.entity.vault.VaultState;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -83,14 +84,14 @@ public class VaultBlock extends BaseEntityBlock {
         return level instanceof ServerLevel serverLevel
             ? createTickerHelper(
                 type,
-                BlockEntityType.VAULT,
+                BlockEntityTypes.VAULT,
                 (innerLevel, pos, state, entity) -> VaultBlockEntity.Server.tick(
                     serverLevel, pos, state, entity.getConfig(), entity.getServerData(), entity.getSharedData()
                 )
             )
             : createTickerHelper(
                 type,
-                BlockEntityType.VAULT,
+                BlockEntityTypes.VAULT,
                 (innerLevel, pos, state, entity) -> VaultBlockEntity.Client.tick(innerLevel, pos, state, entity.getClientData(), entity.getSharedData())
             );
     }

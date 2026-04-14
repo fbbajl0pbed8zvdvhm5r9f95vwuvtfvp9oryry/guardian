@@ -151,13 +151,13 @@ public class ByteBufferBuilder implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     public class Result implements AutoCloseable {
         private final long offset;
-        private final int capacity;
+        private final int size;
         private final int generation;
         private boolean closed;
 
-        private Result(final long offset, final int capacity, final int generation) {
+        private Result(final long offset, final int size, final int generation) {
             this.offset = offset;
-            this.capacity = capacity;
+            this.size = size;
             this.generation = generation;
         }
 
@@ -165,8 +165,12 @@ public class ByteBufferBuilder implements AutoCloseable {
             if (!ByteBufferBuilder.this.isValid(this.generation)) {
                 throw new IllegalStateException("Buffer is no longer valid");
             } else {
-                return MemoryUtil.memByteBuffer(ByteBufferBuilder.this.pointer + this.offset, this.capacity);
+                return MemoryUtil.memByteBuffer(ByteBufferBuilder.this.pointer + this.offset, this.size);
             }
+        }
+
+        public int size() {
+            return this.size;
         }
 
         @Override

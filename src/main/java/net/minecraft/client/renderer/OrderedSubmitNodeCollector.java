@@ -186,7 +186,13 @@ public interface OrderedSubmitNodeCollector {
         ItemStackRenderState.FoilType foilType
     );
 
-    void submitCustomGeometry(PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer);
+    void submitCustomGeometry(PoseStack poseStack, RenderType renderType, int outlineColor, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer);
+
+    default void submitCustomGeometry(
+        final PoseStack poseStack, final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
+    ) {
+        this.submitCustomGeometry(poseStack, renderType, 0, customGeometryRenderer);
+    }
 
     void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer);
 }

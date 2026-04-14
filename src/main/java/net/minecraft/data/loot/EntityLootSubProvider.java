@@ -10,15 +10,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import net.minecraft.advancements.criterion.DamageSourcePredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.EnchantmentPredicate;
-import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
-import net.minecraft.advancements.criterion.EntityFlagsPredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.SheepPredicate;
+import net.minecraft.advancements.predicates.DamageSourcePredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.EnchantmentPredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.entity.EntityEquipmentPredicate;
+import net.minecraft.advancements.predicates.entity.EntityFlagsPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.SheepPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
@@ -30,6 +30,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.frog.FrogVariant;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.DyeColor;
@@ -104,12 +105,8 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                         LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS,
                             EntityPredicate.Builder.entity()
-                                .components(
-                                    DataComponentMatchers.Builder.components()
-                                        .exact(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, color))
-                                        .build()
-                                )
-                                .subPredicate(SheepPredicate.hasWool())
+                                .components(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, color))
+                                .sheep(SheepPredicate.hasWool())
                         )
                     )
             );
@@ -175,7 +172,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
 
     protected LootItemCondition.Builder killedByFrog(final HolderGetter<EntityType<?>> entityTypes) {
         return DamageSourceCondition.hasDamageSource(
-            DamageSourcePredicate.Builder.damageType().source(EntityPredicate.Builder.entity().of(entityTypes, EntityType.FROG))
+            DamageSourcePredicate.Builder.damageType().source(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.FROG))
         );
     }
 
@@ -186,12 +183,8 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
             DamageSourcePredicate.Builder.damageType()
                 .source(
                     EntityPredicate.Builder.entity()
-                        .of(entityTypes, EntityType.FROG)
-                        .components(
-                            DataComponentMatchers.Builder.components()
-                                .exact(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, frogVariants.getOrThrow(variant)))
-                                .build()
-                        )
+                        .of(entityTypes, EntityTypes.FROG)
+                        .components(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, frogVariants.getOrThrow(variant)))
                 )
         );
     }

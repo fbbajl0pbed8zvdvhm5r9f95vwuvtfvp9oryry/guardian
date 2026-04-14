@@ -288,6 +288,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         level.setBlock(
             pos,
             Blocks.COPPER_GOLEM_STATUE
+                .weathering()
                 .oxidized()
                 .defaultBlockState()
                 .setValue(

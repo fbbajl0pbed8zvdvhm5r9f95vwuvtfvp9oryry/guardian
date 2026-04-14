@@ -16,7 +16,7 @@ public class DebugEntryEntityRenderStats implements DebugScreenEntry {
         final @Nullable LevelChunk clientChunk,
         final @Nullable LevelChunk serverChunk
     ) {
-        String stats = Minecraft.getInstance().levelRenderer.getEntityStatistics();
+        String stats = Minecraft.getInstance().levelExtractor.entityStatistics();
         if (stats != null) {
             displayer.addLine(stats);
         }

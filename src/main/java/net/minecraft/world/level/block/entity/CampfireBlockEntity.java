@@ -47,7 +47,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private final int[] cookingTime = new int[4];
 
     public CampfireBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.CAMPFIRE, worldPosition, blockState);
+        super(BlockEntityTypes.CAMPFIRE, worldPosition, blockState);
     }
 
     public static void cookTick(

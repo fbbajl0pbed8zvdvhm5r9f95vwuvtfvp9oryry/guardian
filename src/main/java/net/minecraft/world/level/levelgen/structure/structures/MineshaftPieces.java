@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.vehicle.minecart.MinecartChest;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
@@ -368,7 +368,7 @@ public class MineshaftPieces {
                     .defaultBlockState()
                     .setValue(RailBlock.SHAPE, random.nextBoolean() ? RailShape.NORTH_SOUTH : RailShape.EAST_WEST);
                 this.placeBlock(level, state, x, y, z, chunkBB);
-                MinecartChest chest = EntityType.CHEST_MINECART.create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
+                MinecartChest chest = EntityTypes.CHEST_MINECART.create(level.getLevel(), EntitySpawnReason.CHUNK_GENERATION);
                 if (chest != null) {
                     chest.setInitialPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
                     chest.setLootTable(lootTable, random.nextLong());
@@ -431,7 +431,7 @@ public class MineshaftPieces {
                             this.hasPlacedSpider = true;
                             level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 2);
                             if (level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner) {
-                                spawner.setEntityId(EntityType.CAVE_SPIDER, random);
+                                spawner.setEntityId(EntityTypes.CAVE_SPIDER, random);
                             }
                         }
                     }

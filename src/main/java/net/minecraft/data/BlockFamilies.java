@@ -236,28 +236,31 @@ public class BlockFamilies {
         .generateStonecutterRecipe()
         .getFamily();
     public static final WeatheringCopperCollection<BlockFamily> CUT_COPPER = WeatheringCopperCollection.createFamily(
-        (prefix, state) -> familyBuilder(Blocks.CUT_COPPER.pick(state, true))
-            .slab(Blocks.CUT_COPPER_SLAB.pick(state, true))
-            .stairs(Blocks.CUT_COPPER_STAIRS.pick(state, true))
+        (prefix, state) -> familyBuilder(Blocks.CUT_COPPER.waxed().pick(state))
+            .slab(Blocks.CUT_COPPER_SLAB.waxed().pick(state))
+            .stairs(Blocks.CUT_COPPER_STAIRS.waxed().pick(state))
             .recipeGroupPrefix(prefix + "cut_copper")
             .dontGenerateModel()
             .generateStonecutterRecipe()
             .getFamily(),
-        (var0, state) -> familyBuilder(Blocks.CUT_COPPER.pick(state, false))
-            .slab(Blocks.CUT_COPPER_SLAB.pick(state, false))
-            .stairs(Blocks.CUT_COPPER_STAIRS.pick(state, false))
-            .chiseled(Blocks.CHISELED_COPPER.pick(state, false))
+        (var0, state) -> familyBuilder(Blocks.CUT_COPPER.weathering().pick(state))
+            .slab(Blocks.CUT_COPPER_SLAB.weathering().pick(state))
+            .stairs(Blocks.CUT_COPPER_STAIRS.weathering().pick(state))
+            .chiseled(Blocks.CHISELED_COPPER.weathering().pick(state))
             .dontGenerateModel()
             .generateStonecutterRecipe()
             .getFamily()
     );
     public static final WeatheringCopperCollection<BlockFamily> COPPER_BLOCK = WeatheringCopperCollection.createFamily(
-        (prefix, state) -> familyBuilder(Blocks.COPPER_BLOCK.pick(state, true))
-            .cut(Blocks.CUT_COPPER.pick(state, true))
+        (prefix, state) -> familyBuilder(Blocks.COPPER_BLOCK.waxed().pick(state))
+            .cut(Blocks.CUT_COPPER.waxed().pick(state))
             .recipeGroupPrefix(prefix + "cut_copper")
             .dontGenerateModel()
             .getFamily(),
-        (var0, state) -> familyBuilder(Blocks.COPPER_BLOCK.pick(state, false)).cut(Blocks.CUT_COPPER.pick(state, false)).dontGenerateModel().getFamily()
+        (var0, state) -> familyBuilder(Blocks.COPPER_BLOCK.weathering().pick(state))
+            .cut(Blocks.CUT_COPPER.weathering().pick(state))
+            .dontGenerateModel()
+            .getFamily()
     );
     public static final BlockFamily COBBLESTONE = familyBuilder(Blocks.COBBLESTONE)
         .wall(Blocks.COBBLESTONE_WALL)

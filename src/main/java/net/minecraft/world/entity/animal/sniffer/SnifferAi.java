@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.ActivityData;
@@ -92,7 +93,7 @@ public class SnifferAi {
         return ActivityData.create(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(0, new AnimalMakeLove(EntityType.SNIFFER) {
+                Pair.of(0, new AnimalMakeLove(EntityTypes.SNIFFER) {
                     @Override
                     protected void start(final ServerLevel level, final Animal body, final long timestamp) {
                         SnifferAi.resetSniffing((Sniffer)body);
@@ -115,7 +116,7 @@ public class SnifferAi {
                             Pair.of(SetWalkTargetFromLookTarget.create(1.0F, 3), 2),
                             Pair.of(new SnifferAi.Scenting(40, 80), 1),
                             Pair.of(new SnifferAi.Sniffing(40, 80), 1),
-                            Pair.of(SetEntityLookTarget.create(EntityType.PLAYER, 6.0F), 1),
+                            Pair.of(SetEntityLookTarget.create(EntityTypes.PLAYER, 6.0F), 1),
                             Pair.of(RandomStroll.stroll(1.0F), 1),
                             Pair.of(new DoNothing(5, 20), 2)
                         )

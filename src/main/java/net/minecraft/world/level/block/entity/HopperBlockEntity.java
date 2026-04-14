@@ -40,7 +40,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     private Direction facing;
 
     public HopperBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.HOPPER, worldPosition, blockState);
+        super(BlockEntityTypes.HOPPER, worldPosition, blockState);
         this.facing = blockState.getValue(HopperBlock.FACING);
     }
 

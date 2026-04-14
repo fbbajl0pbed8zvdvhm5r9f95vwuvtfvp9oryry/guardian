@@ -1,8 +1,7 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
@@ -39,11 +38,11 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                 )
         );
         ColorCollection.zipApply(
+            BuiltInLootTables.SHEAR_DYED_SHEEP,
+            Blocks.WOOL,
             (dyedSheep, wool) -> output.accept(
                 dyedSheep, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(1.0F, 3.0F)).add(LootItem.lootTableItem(wool)))
-            ),
-            BuiltInLootTables.SHEAR_DYED_SHEEP,
-            Blocks.WOOL
+            )
         );
         output.accept(
             BuiltInLootTables.SHEAR_SHEEP, LootTable.lootTable().withPool(EntityLootSubProvider.createSheepDispatchPool(BuiltInLootTables.SHEAR_DYED_SHEEP))
@@ -60,11 +59,7 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .components(
-                                                    DataComponentMatchers.Builder.components()
-                                                        .exact(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.RED))
-                                                        .build()
-                                                )
+                                                .components(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.RED))
                                         )
                                     ),
                                 NestedLootTable.lootTableReference(BuiltInLootTables.SHEAR_BROWN_MOOSHROOM)
@@ -72,11 +67,7 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .components(
-                                                    DataComponentMatchers.Builder.components()
-                                                        .exact(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN))
-                                                        .build()
-                                                )
+                                                .components(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN))
                                         )
                                     )
                             )

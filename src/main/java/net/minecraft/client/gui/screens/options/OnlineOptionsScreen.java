@@ -50,7 +50,7 @@ public class OnlineOptionsScreen extends OptionsSubScreen {
                     (caption, value) -> difficulty.getDisplayName(),
                     new OptionInstance.Enum<>(List.of(Unit.INSTANCE), Codec.EMPTY.codec()),
                     Unit.INSTANCE,
-                    value -> {}
+                    OptionInstance.NO_ACTION
                 );
             }
         );

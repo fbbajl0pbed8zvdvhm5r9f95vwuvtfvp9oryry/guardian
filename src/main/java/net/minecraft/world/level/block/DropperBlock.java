@@ -12,7 +12,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.entity.DropperBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -46,7 +46,7 @@ public class DropperBlock extends DispenserBlock {
 
     @Override
     protected void dispenseFrom(final ServerLevel level, final BlockState state, final BlockPos pos) {
-        DispenserBlockEntity blockEntity = level.getBlockEntity(pos, BlockEntityType.DROPPER).orElse(null);
+        DispenserBlockEntity blockEntity = level.getBlockEntity(pos, BlockEntityTypes.DROPPER).orElse(null);
         if (blockEntity == null) {
             LOGGER.warn("Ignoring dispensing attempt for Dropper without matching block entity at {}", pos);
         } else {

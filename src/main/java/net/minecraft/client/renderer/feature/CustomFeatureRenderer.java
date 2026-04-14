@@ -12,6 +12,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -19,25 +20,41 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 
 @Environment(EnvType.CLIENT)
 public class CustomFeatureRenderer {
-    public void renderSolid(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
+    public void renderSolid(
+        final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final OutlineBufferSource outlineBufferSource
+    ) {
         CustomFeatureRenderer.Storage storage = nodeCollection.getCustomGeometrySubmits();
 
         for (Entry<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> entry : storage.solidCustomGeometrySubmits.entrySet()) {
             for (SubmitNodeStorage.CustomGeometrySubmit customGeometrySubmit : entry.getValue()) {
                 VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
                 customGeometrySubmit.customGeometryRenderer().render(customGeometrySubmit.pose(), buffer);
+                this.renderOutline(customGeometrySubmit, outlineBufferSource);
             }
         }
     }
 
-    public void renderTranslucent(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
+    public void renderTranslucent(
+        final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource, final OutlineBufferSource outlineBufferSource
+    ) {
         CustomFeatureRenderer.Storage storage = nodeCollection.getCustomGeometrySubmits();
 
         for (Entry<RenderType, List<SubmitNodeStorage.CustomGeometrySubmit>> entry : storage.translucentCustomGeometrySubmits.entrySet()) {
             for (SubmitNodeStorage.CustomGeometrySubmit customGeometrySubmit : entry.getValue()) {
                 VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
                 customGeometrySubmit.customGeometryRenderer().render(customGeometrySubmit.pose(), buffer);
+                this.renderOutline(customGeometrySubmit, outlineBufferSource);
             }
+        }
+    }
+
+    public void renderOutline(final SubmitNodeStorage.CustomGeometrySubmit customGeometrySubmit, final OutlineBufferSource outlineBufferSource) {
+        RenderType renderType = customGeometrySubmit.renderType();
+        int outlineColor = customGeometrySubmit.outlineColor();
+        if (outlineColor != 0 && (renderType.outline().isPresent() || renderType.isOutline())) {
+            outlineBufferSource.setColor(outlineColor);
+            VertexConsumer outlineBuffer = outlineBufferSource.getBuffer(renderType);
+            customGeometrySubmit.customGeometryRenderer().render(customGeometrySubmit.pose(), outlineBuffer);
         }
     }
 
@@ -48,8 +65,15 @@ public class CustomFeatureRenderer {
         private final Set<RenderType> solidCustomGeometrySubmitsUsage = new ObjectOpenHashSet<>();
         private final Set<RenderType> translucentCustomGeometrySubmitsUsage = new ObjectOpenHashSet<>();
 
-        public void add(final PoseStack poseStack, final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer) {
-            SubmitNodeStorage.CustomGeometrySubmit submit = new SubmitNodeStorage.CustomGeometrySubmit(poseStack.last().copy(), customGeometryRenderer);
+        public void add(
+            final PoseStack poseStack,
+            final RenderType renderType,
+            final int outlineColor,
+            final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
+        ) {
+            SubmitNodeStorage.CustomGeometrySubmit submit = new SubmitNodeStorage.CustomGeometrySubmit(
+                poseStack.last().copy(), renderType, outlineColor, customGeometryRenderer
+            );
             if (!renderType.hasBlending()) {
                 this.solidCustomGeometrySubmits.computeIfAbsent(renderType, rt -> new ArrayList<>()).add(submit);
             } else {

@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ClampedNormalFloat;
+import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformFloat;
@@ -61,8 +62,10 @@ public class CaveFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> FOSSIL_COAL = FeatureUtils.createKey("fossil_coal");
     public static final ResourceKey<ConfiguredFeature<?, ?>> FOSSIL_DIAMONDS = FeatureUtils.createKey("fossil_diamonds");
     public static final ResourceKey<ConfiguredFeature<?, ?>> DRIPSTONE_CLUSTER = FeatureUtils.createKey("dripstone_cluster");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SULFUR_SPIKE_CLUSTER = FeatureUtils.createKey("sulfur_spike_cluster");
     public static final ResourceKey<ConfiguredFeature<?, ?>> LARGE_DRIPSTONE = FeatureUtils.createKey("large_dripstone");
     public static final ResourceKey<ConfiguredFeature<?, ?>> POINTED_DRIPSTONE = FeatureUtils.createKey("pointed_dripstone");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SULFUR_SPIKE = FeatureUtils.createKey("sulfur_spike");
     public static final ResourceKey<ConfiguredFeature<?, ?>> UNDERWATER_MAGMA = FeatureUtils.createKey("underwater_magma");
     public static final ResourceKey<ConfiguredFeature<?, ?>> GLOW_LICHEN = FeatureUtils.createKey("glow_lichen");
     public static final ResourceKey<ConfiguredFeature<?, ?>> ROOTED_AZALEA_TREE = FeatureUtils.createKey("rooted_azalea_tree");
@@ -221,6 +224,64 @@ public class CaveFeatures {
                             Blocks.DRIPSTONE_BLOCK.defaultBlockState(),
                             Blocks.POINTED_DRIPSTONE.defaultBlockState(),
                             blocks.getOrThrow(BlockTags.DRIPSTONE_REPLACEABLE),
+                            0.2F,
+                            0.7F,
+                            0.5F,
+                            0.5F
+                        ),
+                        EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
+                        RandomOffsetPlacement.vertical(ConstantInt.of(-1))
+                    )
+                )
+            )
+        );
+        FeatureUtils.register(
+            context,
+            SULFUR_SPIKE_CLUSTER,
+            Feature.SPELEOTHEM_CLUSTER,
+            new SpeleothemClusterConfiguration(
+                Blocks.SULFUR.defaultBlockState(),
+                Blocks.SULFUR_SPIKE.defaultBlockState(),
+                blocks.getOrThrow(BlockTags.SULFUR_SPIKE_REPLACEABLE),
+                12,
+                UniformInt.of(3, 6),
+                UniformInt.of(2, 8),
+                1,
+                3,
+                UniformInt.of(2, 4),
+                UniformFloat.of(0.3F, 0.7F),
+                ConstantFloat.ZERO,
+                0.1F,
+                3,
+                8
+            )
+        );
+        FeatureUtils.register(
+            context,
+            SULFUR_SPIKE,
+            Feature.SIMPLE_RANDOM_SELECTOR,
+            new CompositeFeatureConfiguration(
+                HolderSet.direct(
+                    PlacementUtils.inlinePlaced(
+                        Feature.SPELEOTHEM,
+                        new SpeleothemConfiguration(
+                            Blocks.SULFUR.defaultBlockState(),
+                            Blocks.SULFUR_SPIKE.defaultBlockState(),
+                            blocks.getOrThrow(BlockTags.SULFUR_SPIKE_REPLACEABLE),
+                            0.2F,
+                            0.7F,
+                            0.5F,
+                            0.5F
+                        ),
+                        EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
+                        RandomOffsetPlacement.vertical(ConstantInt.of(1))
+                    ),
+                    PlacementUtils.inlinePlaced(
+                        Feature.SPELEOTHEM,
+                        new SpeleothemConfiguration(
+                            Blocks.SULFUR.defaultBlockState(),
+                            Blocks.SULFUR_SPIKE.defaultBlockState(),
+                            blocks.getOrThrow(BlockTags.SULFUR_SPIKE_REPLACEABLE),
                             0.2F,
                             0.7F,
                             0.5F,

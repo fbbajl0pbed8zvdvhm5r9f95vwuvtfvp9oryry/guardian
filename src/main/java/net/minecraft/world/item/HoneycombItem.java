@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.server.level.ServerPlayer;
@@ -50,8 +50,7 @@ public class HoneycombItem extends Item implements SignApplicator {
                     Blocks.COPPER_LANTERN,
                     Blocks.COPPER_CHAIN
                 )
-                .map(WeatheringCopperCollection::waxedMapping)
-                .forEach(builderx::putAll);
+                .forEach(collection -> collection.zipUnwaxedWaxed(builderx::put));
             return builderx.build();
         }
     );
@@ -124,9 +123,7 @@ public class HoneycombItem extends Item implements SignApplicator {
             new HoneycombItem.WaxedRecipeGroup(Blocks.COPPER_LANTERN, var0x -> Pair.of(RecipeCategory.BUILDING_BLOCKS, "waxed_copper_lantern")),
             new HoneycombItem.WaxedRecipeGroup(Blocks.COPPER_BLOCK, var0x -> Pair.of(RecipeCategory.BUILDING_BLOCKS, "waxed_copper_block"))
         )) {
-            builder.putAll(
-                data.block.select((var0x, waxed) -> waxed).stream().collect(ImmutableMap.toImmutableMap(block -> (Block)block, data.recipeIdProvider))
-            );
+            data.block.waxed().forEach(block -> builder.put(block, data.recipeIdProvider.apply(block)));
         }
 
         WAXED_RECIPES = builder.build();

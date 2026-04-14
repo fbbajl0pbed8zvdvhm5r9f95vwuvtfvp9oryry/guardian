@@ -120,6 +120,17 @@ public abstract class TagsProvider<T> implements DataProvider {
         });
     }
 
+    protected TagAppender<T> tag(final TagKey<T> tag) {
+        TagBuilder builder = this.getOrCreateRawBuilder(tag);
+        return TagAppender.forBuilder(builder);
+    }
+
+    protected TagAppender<T> tag(final TagKey<T> tag, final boolean replace) {
+        TagBuilder builder = this.getOrCreateRawBuilder(tag);
+        builder.setReplace(replace);
+        return TagAppender.forBuilder(builder);
+    }
+
     @FunctionalInterface
     public interface TagLookup<T> extends Function<TagKey<T>, Optional<TagBuilder>> {
         static <T> TagsProvider.TagLookup<T> empty() {

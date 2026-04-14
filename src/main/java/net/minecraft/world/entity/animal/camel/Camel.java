@@ -28,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
@@ -81,7 +82,7 @@ public class Camel extends AbstractHorse {
     public final AnimationState sitUpAnimationState = new AnimationState();
     public final AnimationState idleAnimationState = new AnimationState();
     public final AnimationState dashAnimationState = new AnimationState();
-    private static final EntityDimensions SITTING_DIMENSIONS = EntityDimensions.scalable(EntityType.CAMEL.getWidth(), EntityType.CAMEL.getHeight() - 1.43F)
+    private static final EntityDimensions SITTING_DIMENSIONS = EntityDimensions.scalable(EntityTypes.CAMEL.getWidth(), EntityTypes.CAMEL.getHeight() - 1.43F)
         .withEyeHeight(0.845F);
     private int dashCooldown = 0;
     private int idleAnimationTimeout = 0;
@@ -471,7 +472,7 @@ public class Camel extends AbstractHorse {
     }
 
     public @Nullable Camel getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        return EntityType.CAMEL.create(level, EntitySpawnReason.BREEDING);
+        return EntityTypes.CAMEL.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override

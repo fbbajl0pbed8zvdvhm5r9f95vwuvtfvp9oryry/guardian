@@ -13,7 +13,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.behavior.AnimalMakeLove;
@@ -51,7 +51,7 @@ public class NautilusAi {
     private static final double MAX_TARGET_DETECTION_DISTANCE = 11.0;
     protected static final TargetingConditions ATTACK_TARGET_CONDITIONS = TargetingConditions.forCombat()
         .selector(
-            (target, level) -> (level.getGameRules().get(GameRules.MOB_GRIEFING) || !target.is(EntityType.ARMOR_STAND))
+            (target, level) -> (level.getGameRules().get(GameRules.MOB_GRIEFING) || !target.is(EntityTypes.ARMOR_STAND))
                 && level.getWorldBorder().isWithinBounds(target.getBoundingBox())
         );
 
@@ -82,7 +82,7 @@ public class NautilusAi {
         return ActivityData.create(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(1, new AnimalMakeLove(EntityType.NAUTILUS, 0.4F, 2)),
+                Pair.of(1, new AnimalMakeLove(EntityTypes.NAUTILUS, 0.4F, 2)),
                 Pair.of(2, new FollowTemptation(mob -> 1.3F, mob -> mob.isBaby() ? 2.5 : 3.5)),
                 Pair.of(3, StartAttacking.create(NautilusAi::findNearestValidAttackTarget)),
                 Pair.of(

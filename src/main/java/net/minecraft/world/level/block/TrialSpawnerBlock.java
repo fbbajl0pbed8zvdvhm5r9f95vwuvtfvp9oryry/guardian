@@ -7,6 +7,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerState;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -47,13 +48,13 @@ public class TrialSpawnerBlock extends BaseEntityBlock {
         return level instanceof ServerLevel serverLevel
             ? createTickerHelper(
                 type,
-                BlockEntityType.TRIAL_SPAWNER,
+                BlockEntityTypes.TRIAL_SPAWNER,
                 (innerLevel, pos, state, entity) -> entity.getTrialSpawner()
                     .tickServer(serverLevel, pos, state.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
             )
             : createTickerHelper(
                 type,
-                BlockEntityType.TRIAL_SPAWNER,
+                BlockEntityTypes.TRIAL_SPAWNER,
                 (innerLevel, pos, state, entity) -> entity.getTrialSpawner()
                     .tickClient(innerLevel, pos, state.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
             );

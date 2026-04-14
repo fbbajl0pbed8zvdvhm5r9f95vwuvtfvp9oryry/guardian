@@ -34,6 +34,7 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -338,7 +339,7 @@ public class Rabbit extends Animal {
     }
 
     public @Nullable Rabbit getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        Rabbit offspring = EntityType.RABBIT.create(level, EntitySpawnReason.BREEDING);
+        Rabbit offspring = EntityTypes.RABBIT.create(level, EntitySpawnReason.BREEDING);
         if (offspring != null) {
             Rabbit.Variant variant = getRandomRabbitVariant(level, this.blockPosition());
             if (this.random.nextInt(20) != 0) {

@@ -53,7 +53,7 @@ public record VulkanRenderPipeline(
         long pipelineLayout;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkPipelineLayoutCreateInfo createInfo = VkPipelineLayoutCreateInfo.calloc(stack).sType$Default().pSetLayouts(stack.longs(layout.handle()));
-            LongBuffer pointer = stack.mallocLong(1);
+            LongBuffer pointer = stack.callocLong(1);
             VulkanUtils.crashIfFailure(
                 VK12.vkCreatePipelineLayout(device.vkDevice(), createInfo, null, pointer), "Can't create pipeline for " + pipeline.getLocation()
             );
@@ -161,7 +161,7 @@ public record VulkanRenderPipeline(
                 .pDynamicState(dynamicStateInfo)
                 .layout(pipelineLayout)
                 .pNext(renderingInfo);
-            LongBuffer pointer = stack.mallocLong(1);
+            LongBuffer pointer = stack.callocLong(1);
             VulkanUtils.crashIfFailure(
                 VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
             );

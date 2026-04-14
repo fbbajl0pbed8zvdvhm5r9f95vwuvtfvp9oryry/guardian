@@ -78,7 +78,7 @@ public class NameTagFeatureRenderer {
                 poseStack.scale(0.025F, -0.025F, 0.025F);
                 Matrix4f pose = new Matrix4f(poseStack.last().pose());
                 float x = -minecraft.font.width(name) / 2.0F;
-                int backgroundColor = (int)(minecraft.gameRenderer.getGameRenderState().optionsRenderState.getBackgroundOpacity(0.25F) * 255.0F) << 24;
+                int backgroundColor = (int)(minecraft.gameRenderer.gameRenderState().optionsRenderState.getBackgroundOpacity(0.25F) * 255.0F) << 24;
                 if (seeThrough) {
                     this.nameTagSubmitsNormal
                         .add(

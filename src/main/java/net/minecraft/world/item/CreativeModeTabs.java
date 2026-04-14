@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -35,10 +36,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColorCollection;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import net.minecraft.world.level.block.TestBlock;
-import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
 import org.jspecify.annotations.Nullable;
 
@@ -450,25 +452,8 @@ public class CreativeModeTabs {
                     buildingBlocks.accept(Items.SMOOTH_QUARTZ_STAIRS);
                     buildingBlocks.accept(Items.SMOOTH_QUARTZ_SLAB);
                     buildingBlocks.accept(Items.AMETHYST_BLOCK);
-                    boolean waxed = false;
-
-                    for (boolean end = false; !end; waxed = true) {
-                        for (WeatheringCopper.WeatherState weatherState : WeatheringCopper.WeatherState.values()) {
-                            buildingBlocks.accept(Items.COPPER_BLOCK.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.CHISELED_COPPER.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.COPPER_GRATE.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.CUT_COPPER.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.CUT_COPPER_STAIRS.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.CUT_COPPER_SLAB.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.COPPER_BARS.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.COPPER_DOOR.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.COPPER_TRAPDOOR.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.COPPER_BULB.pick(weatherState, waxed));
-                            buildingBlocks.accept(Items.COPPER_CHAIN.pick(weatherState, waxed));
-                        }
-
-                        end = waxed;
-                    }
+                    copperBlockFamilies(family -> family.weathering().forEach(buildingBlocks::accept));
+                    copperBlockFamilies(family -> family.waxed().forEach(buildingBlocks::accept));
                 })
                 .build()
         );
@@ -497,24 +482,24 @@ public class CreativeModeTabs {
                 .title(Component.translatable("itemGroup.coloredBlocks"))
                 .icon(() -> new ItemStack(Blocks.WOOL.cyan()))
                 .displayItems((parameters, coloredBlocks) -> {
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.WOOL.pick(color)));
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.CARPET.pick(color)));
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.WOOL);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.CARPET);
                     coloredBlocks.accept(Items.TERRACOTTA);
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.DYED_TERRACOTTA.pick(color)));
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.CONCRETE.pick(color)));
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.CONCRETE_POWDER.pick(color)));
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.GLAZED_TERRACOTTA.pick(color)));
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.DYED_TERRACOTTA);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.CONCRETE);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.CONCRETE_POWDER);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.GLAZED_TERRACOTTA);
                     coloredBlocks.accept(Items.GLASS);
                     coloredBlocks.accept(Items.TINTED_GLASS);
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.STAINED_GLASS.pick(color)));
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.STAINED_GLASS);
                     coloredBlocks.accept(Items.GLASS_PANE);
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.STAINED_GLASS_PANE.pick(color)));
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.STAINED_GLASS_PANE);
                     coloredBlocks.accept(Items.SHULKER_BOX);
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.DYED_SHULKER_BOX.pick(color)));
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.BED.pick(color)));
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.DYED_SHULKER_BOX);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.BED);
                     coloredBlocks.accept(Items.CANDLE);
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.DYED_CANDLE.pick(color)));
-                    gameplayColorOrder.forEach(color -> coloredBlocks.accept(Items.BANNER.pick(color)));
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.DYED_CANDLE);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.BANNER);
                 })
                 .build()
         );
@@ -559,6 +544,7 @@ public class CreativeModeTabs {
                     naturalBlocks.accept(Items.TUFF);
                     naturalBlocks.accept(Items.DRIPSTONE_BLOCK);
                     naturalBlocks.accept(Items.POINTED_DRIPSTONE);
+                    naturalBlocks.accept(Items.SULFUR_SPIKE);
                     naturalBlocks.accept(Items.PRISMARINE);
                     naturalBlocks.accept(Items.CINNABAR);
                     naturalBlocks.accept(Items.SULFUR);
@@ -941,7 +927,7 @@ public class CreativeModeTabs {
                     redstoneBlocks.accept(Items.REPEATER);
                     redstoneBlocks.accept(Items.COMPARATOR);
                     redstoneBlocks.accept(Items.TARGET);
-                    Items.COPPER_BULB.select((var0x, waxed) -> waxed).forEach(redstoneBlocks::accept);
+                    Items.COPPER_BULB.waxed().forEach(redstoneBlocks::accept);
                     redstoneBlocks.accept(Items.LEVER);
                     redstoneBlocks.accept(Items.OAK_BUTTON);
                     redstoneBlocks.accept(Items.STONE_BUTTON);
@@ -958,7 +944,7 @@ public class CreativeModeTabs {
                     redstoneBlocks.accept(Items.STRING);
                     redstoneBlocks.accept(Items.LECTERN);
                     redstoneBlocks.accept(Items.DAYLIGHT_DETECTOR);
-                    redstoneBlocks.accept(Items.LIGHTNING_ROD.waxed());
+                    redstoneBlocks.accept(Items.LIGHTNING_ROD.waxed().unaffected());
                     redstoneBlocks.accept(Items.PISTON);
                     redstoneBlocks.accept(Items.STICKY_PISTON);
                     redstoneBlocks.accept(Items.SLIME_BLOCK);
@@ -968,7 +954,7 @@ public class CreativeModeTabs {
                     redstoneBlocks.accept(Items.CRAFTER);
                     redstoneBlocks.accept(Items.HOPPER);
                     redstoneBlocks.accept(Items.CHEST);
-                    redstoneBlocks.accept(Items.COPPER_CHEST.waxed());
+                    redstoneBlocks.accept(Items.COPPER_CHEST.waxed().unaffected());
                     redstoneBlocks.accept(Items.BARREL);
                     redstoneBlocks.accept(Items.CHISELED_BOOKSHELF);
                     redstoneBlocks.accept(Items.OAK_SHELF);
@@ -1660,6 +1646,12 @@ public class CreativeModeTabs {
         );
     }
 
+    private static void registerColoredItems(
+        final CreativeModeTab.Output coloredBlocks, final List<DyeColor> gameplayColorOrder, final ColorCollection<Item> items
+    ) {
+        gameplayColorOrder.forEach(color -> coloredBlocks.accept(items.pick(color)));
+    }
+
     public static void validate() {
         Map<Pair<CreativeModeTab.Row, Integer>, String> positions = new HashMap<>();
 
@@ -1766,6 +1758,20 @@ public class CreativeModeTabs {
             stack.set(DataComponents.PAINTING_VARIANT, painting);
             output.accept(stack, tabVisibility);
         });
+    }
+
+    private static void copperBlockFamilies(final Consumer<WeatheringCopperCollection<Item>> output) {
+        output.accept(Items.COPPER_BLOCK);
+        output.accept(Items.CHISELED_COPPER);
+        output.accept(Items.COPPER_GRATE);
+        output.accept(Items.CUT_COPPER);
+        output.accept(Items.CUT_COPPER_STAIRS);
+        output.accept(Items.CUT_COPPER_SLAB);
+        output.accept(Items.COPPER_BARS);
+        output.accept(Items.COPPER_DOOR);
+        output.accept(Items.COPPER_TRAPDOOR);
+        output.accept(Items.COPPER_BULB);
+        output.accept(Items.COPPER_CHAIN);
     }
 
     public static List<CreativeModeTab> tabs() {

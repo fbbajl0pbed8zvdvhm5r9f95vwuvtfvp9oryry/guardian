@@ -4,6 +4,7 @@ import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -159,33 +160,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
     @Override
     public void writeToBuffer(final GpuBufferSlice slice, final ByteBuffer data) {
         GlBuffer buffer = (GlBuffer)slice.buffer();
-        if (buffer.closed) {
-            throw new IllegalStateException("Buffer already closed");
-        }
-
-        if ((buffer.usage() & 8) == 0) {
-            throw new IllegalStateException("Buffer needs USAGE_COPY_DST to be a destination for a copy");
-        }
-
-        int length = data.remaining();
-        if (length > slice.length()) {
-            throw new IllegalArgumentException(
-                "Cannot write more data than the slice allows (attempting to write " + length + " bytes into a slice of length " + slice.length() + ")"
-            );
-        }
-
-        if (slice.length() + slice.offset() > buffer.size()) {
-            throw new IllegalArgumentException(
-                "Cannot write more data than this buffer can hold (attempting to write "
-                    + length
-                    + " bytes at offset "
-                    + slice.offset()
-                    + " to "
-                    + buffer.size()
-                    + " size buffer)"
-            );
-        }
-
         this.device.directStateAccess().bufferSubData(buffer.handle, slice.offset(), data, buffer.usage());
     }
 
@@ -496,7 +470,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
                 throw new IllegalStateException("Pipeline contains invalid shader program");
             }
 
-            for (RenderPipeline.UniformDescription uniform : renderPass.pipeline.info().getUniforms()) {
+            for (BindGroupLayout.UniformDescription uniform : BindGroupLayout.flattenUniforms(renderPass.pipeline.info().getBindGroupLayouts())) {
                 GpuBufferSlice value = renderPass.uniforms.get(uniform.name());
                 if (!dynamicUniforms.contains(uniform.name())) {
                     if (value == null) {
@@ -516,6 +490,10 @@ class GlCommandEncoder implements CommandEncoderBackend {
                     if (uniform.type() == UniformType.TEXEL_BUFFER) {
                         if (value.offset() != 0L || value.length() != value.buffer().size()) {
                             throw new IllegalStateException("Uniform texel buffers do not support a slice of a buffer, must be entire buffer");
+                        }
+
+                        if ((value.buffer().usage() & 256) == 0) {
+                            throw new IllegalStateException("Uniform texel buffer " + uniform.name() + " must have GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER");
                         }
 
                         if (uniform.gpuFormat() == null) {

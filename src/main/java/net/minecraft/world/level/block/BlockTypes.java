@@ -221,6 +221,7 @@ public class BlockTypes {
         Registry.register(registry, "structure", StructureBlock.CODEC);
         Registry.register(registry, "structure_void", StructureVoidBlock.CODEC);
         Registry.register(registry, "sugar_cane", SugarCaneBlock.CODEC);
+        Registry.register(registry, "sulfur_spike", SulfurSpikeBlock.CODEC);
         Registry.register(registry, "sweet_berry_bush", SweetBerryBushBlock.CODEC);
         Registry.register(registry, "tall_dry_grass", TallDryGrassBlock.CODEC);
         Registry.register(registry, "tall_flower", TallFlowerBlock.CODEC);

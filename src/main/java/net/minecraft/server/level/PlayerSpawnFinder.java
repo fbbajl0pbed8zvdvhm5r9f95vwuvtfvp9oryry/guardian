@@ -13,7 +13,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityDimensions;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.GameType;
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class PlayerSpawnFinder {
-    private static final EntityDimensions PLAYER_DIMENSIONS = EntityType.PLAYER.getDimensions();
+    private static final EntityDimensions PLAYER_DIMENSIONS = EntityTypes.PLAYER.getDimensions();
     private static final int ABSOLUTE_MAX_ATTEMPTS = 1024;
     private final ServerLevel level;
     private final BlockPos spawnSuggestion;

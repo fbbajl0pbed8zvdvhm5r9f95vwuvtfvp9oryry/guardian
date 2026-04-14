@@ -1,5 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.base.Suppliers;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -17,7 +20,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -32,24 +35,11 @@ public class CopperChestBlock extends ChestBlock {
             )
             .apply(i, CopperChestBlock::new)
     );
-    private static final Map<Block, Supplier<Block>> COPPER_TO_COPPER_CHEST_MAPPING = Map.of(
-        Blocks.COPPER_BLOCK.unaffected(),
-        () -> Blocks.COPPER_CHEST.unaffected(),
-        Blocks.COPPER_BLOCK.exposed(),
-        () -> Blocks.COPPER_CHEST.exposed(),
-        Blocks.COPPER_BLOCK.weathered(),
-        () -> Blocks.COPPER_CHEST.weathered(),
-        Blocks.COPPER_BLOCK.oxidized(),
-        () -> Blocks.COPPER_CHEST.oxidized(),
-        Blocks.COPPER_BLOCK.waxed(),
-        () -> Blocks.COPPER_CHEST.unaffected(),
-        Blocks.COPPER_BLOCK.waxedExposed(),
-        () -> Blocks.COPPER_CHEST.exposed(),
-        Blocks.COPPER_BLOCK.waxedWeathered(),
-        () -> Blocks.COPPER_CHEST.weathered(),
-        Blocks.COPPER_BLOCK.waxedOxidized(),
-        () -> Blocks.COPPER_CHEST.oxidized()
-    );
+    private static final Supplier<Map<Block, Block>> COPPER_TO_COPPER_CHEST_MAPPING = Suppliers.memoize(() -> {
+        Builder<Block, Block> result = ImmutableMap.builder();
+        WeatheringCopperCollection.zipApply(Blocks.COPPER_BLOCK, Blocks.COPPER_CHEST, result::put);
+        return result.buildOrThrow();
+    });
     private final WeatheringCopper.WeatherState weatherState;
 
     @Override
@@ -60,7 +50,7 @@ public class CopperChestBlock extends ChestBlock {
     public CopperChestBlock(
         final WeatheringCopper.WeatherState weatherState, final SoundEvent openSound, final SoundEvent closeSound, final BlockBehaviour.Properties properties
     ) {
-        super(() -> BlockEntityType.CHEST, openSound, closeSound, properties);
+        super(() -> BlockEntityTypes.CHEST, openSound, closeSound, properties);
         this.weatherState = weatherState;
     }
 
@@ -137,7 +127,8 @@ public class CopperChestBlock extends ChestBlock {
     }
 
     public static BlockState getFromCopperBlock(final Block copperBlock, final Direction facing, final Level level, final BlockPos pos) {
-        CopperChestBlock block = (CopperChestBlock)COPPER_TO_COPPER_CHEST_MAPPING.getOrDefault(copperBlock, Blocks.COPPER_CHEST.unaffected()::asBlock).get();
+        CopperChestBlock block = (CopperChestBlock)COPPER_TO_COPPER_CHEST_MAPPING.get()
+            .getOrDefault(copperBlock, Blocks.COPPER_CHEST.weathering().unaffected());
         ChestType chestType = block.getChestType(level, pos, facing);
         BlockState state = block.defaultBlockState().setValue(FACING, facing).setValue(TYPE, chestType);
         return getLeastOxidizedChestOfConnectedBlocks(state, level, pos);

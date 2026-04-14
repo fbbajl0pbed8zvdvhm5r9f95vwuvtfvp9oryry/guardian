@@ -46,7 +46,7 @@ dependencies {
     implementation("com.mojang:jtracy:1.0.37")
     implementation("com.mojang:logging:1.6.11")
     implementation("com.mojang:patchy:2.2.10")
-    implementation("com.mojang:text2speech:1.18.11")
+    implementation("com.mojang:text2speech:1.19.12")
     implementation("commons-codec:commons-codec:1.19.0")
     implementation("commons-io:commons-io:2.20.0")
     implementation("io.netty:netty-buffer:4.2.7.Final")

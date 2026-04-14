@@ -15,9 +15,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
-import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;
-import java.lang.management.ThreadMXBean;
 import java.net.Proxy;
 import java.nio.file.FileStore;
 import java.nio.file.Files;
@@ -1903,8 +1901,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     private void dumpThreads(final Path path) throws IOException {
-        ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
-        ThreadInfo[] threadInfos = threadMXBean.dumpAllThreads(true, true);
+        ThreadInfo[] threadInfos = Util.dumpThreadInfo();
         Arrays.sort(threadInfos, Comparator.comparing(ThreadInfo::getThreadName));
 
         try (Writer output = Files.newBufferedWriter(path)) {

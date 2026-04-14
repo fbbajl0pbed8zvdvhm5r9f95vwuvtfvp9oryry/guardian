@@ -74,7 +74,7 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> EQUIPMENT_TRIAL_CHAMBER = register("equipment/trial_chamber");
     public static final ResourceKey<LootTable> EQUIPMENT_TRIAL_CHAMBER_RANGED = register("equipment/trial_chamber_ranged");
     public static final ResourceKey<LootTable> EQUIPMENT_TRIAL_CHAMBER_MELEE = register("equipment/trial_chamber_melee");
-    public static final ColorCollection<ResourceKey<LootTable>> SHEEP = ColorCollection.make(color -> register("entities/sheep/" + color.getName()));
+    public static final ColorCollection<ResourceKey<LootTable>> SHEEP = ColorCollection.NAMES.map(color -> register("entities/sheep/" + color));
     public static final ResourceKey<LootTable> FISHING = register("gameplay/fishing");
     public static final ResourceKey<LootTable> FISHING_JUNK = register("gameplay/fishing/junk");
     public static final ResourceKey<LootTable> FISHING_TREASURE = register("gameplay/fishing/treasure");
@@ -117,7 +117,7 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> SHEAR_BROWN_MOOSHROOM = register("shearing/mooshroom/brown");
     public static final ResourceKey<LootTable> SHEAR_SNOW_GOLEM = register("shearing/snow_golem");
     public static final ResourceKey<LootTable> SHEAR_SHEEP = register("shearing/sheep");
-    public static final ColorCollection<ResourceKey<LootTable>> SHEAR_DYED_SHEEP = ColorCollection.make(color -> register("shearing/sheep/" + color.getName()));
+    public static final ColorCollection<ResourceKey<LootTable>> SHEAR_DYED_SHEEP = ColorCollection.NAMES.map(color -> register("shearing/sheep/" + color));
     public static final ResourceKey<LootTable> CHARGED_CREEPER = register("charged_creeper/root");
     public static final ResourceKey<LootTable> CHARGED_CREEPER_PIGLIN = register("charged_creeper/piglin");
     public static final ResourceKey<LootTable> CHARGED_CREEPER_CREEPER = register("charged_creeper/creeper");

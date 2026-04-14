@@ -1,233 +1,168 @@
 package net.minecraft.world.level.block;
 
-import com.google.common.collect.ImmutableBiMap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
-import java.util.Collection;
-import java.util.Objects;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
-import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.data.BlockFamily;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.function.TriFunction;
 
-public record WeatheringCopperCollection<T>(T unaffected, T exposed, T weathered, T oxidized, T waxed, T waxedExposed, T waxedWeathered, T waxedOxidized) {
-    public static <WaxedBlock extends Block, WeatheringBlock extends Block & WeatheringCopper> WeatheringCopperCollection<Block> registerBlocks(
-        final String id,
-        final TriFunction<String, Function<BlockBehaviour.Properties, Block>, BlockBehaviour.Properties, Block> register,
+public record WeatheringCopperCollection<T>(WeatheringCopperCollection.ByState<T> weathering, WeatheringCopperCollection.ByState<T> waxed) {
+    public static final WeatheringCopperCollection.ByState<WeatheringCopper.WeatherState> STATES = new WeatheringCopperCollection.ByState<>(
+        WeatheringCopper.WeatherState.UNAFFECTED,
+        WeatheringCopper.WeatherState.EXPOSED,
+        WeatheringCopper.WeatherState.WEATHERED,
+        WeatheringCopper.WeatherState.OXIDIZED
+    );
+    public static final WeatheringCopperCollection<String> PREFIXES = new WeatheringCopperCollection<>(
+        new WeatheringCopperCollection.ByState<>("", "exposed_", "weathered_", "oxidized_"),
+        new WeatheringCopperCollection.ByState<>("waxed_", "waxed_exposed_", "waxed_weathered_", "waxed_oxidized_")
+    );
+
+    public static WeatheringCopperCollection<String> prefixWithState(final WeatheringCopperCollection<String> ids) {
+        return zipMap(PREFIXES, ids, (state, id) -> state + id);
+    }
+
+    public static WeatheringCopperCollection<String> create(final String name) {
+        return same(WeatheringCopperCollection.ByState.create(name));
+    }
+
+    public static WeatheringCopperCollection<String> same(final WeatheringCopperCollection.ByState<String> byState) {
+        return new WeatheringCopperCollection<>(byState, byState);
+    }
+
+    public static <WaxedBlock extends Block, WeatheringBlock extends Block & WeatheringCopper, Id> WeatheringCopperCollection<Block> registerBlocks(
+        final WeatheringCopperCollection<Id> ids,
+        final TriFunction<Id, Function<BlockBehaviour.Properties, Block>, BlockBehaviour.Properties, Block> register,
         final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WaxedBlock> waxedBlockFactory,
         final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WeatheringBlock> weatheringFactory,
         final Function<WeatheringCopper.WeatherState, BlockBehaviour.Properties> propertiesSupplier
     ) {
-        return registerBlocks((var1, var2) -> id, register, waxedBlockFactory, weatheringFactory, propertiesSupplier);
+        return ids.apply(
+            weatheringIds -> zipMap(
+                STATES, weatheringIds, (state, id) -> register.apply(id, p -> weatheringFactory.apply(state, p), propertiesSupplier.apply(state))
+            ),
+            waxedIds -> zipMap(STATES, waxedIds, (state, id) -> register.apply(id, p -> waxedBlockFactory.apply(state, p), propertiesSupplier.apply(state)))
+        );
     }
 
-    public static <WaxedBlock extends Block, WeatheringBlock extends Block & WeatheringCopper> WeatheringCopperCollection<Block> registerBlocks(
-        final BiFunction<WeatheringCopper.WeatherState, Boolean, String> name,
-        final TriFunction<String, Function<BlockBehaviour.Properties, Block>, BlockBehaviour.Properties, Block> register,
-        final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WaxedBlock> waxedBlockFactory,
-        final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WeatheringBlock> weatheringFactory,
-        final Function<WeatheringCopper.WeatherState, BlockBehaviour.Properties> propertiesSupplier
+    public static <Id> WeatheringCopperCollection<Item> registerItems(
+        final WeatheringCopperCollection<Id> ids, final WeatheringCopperCollection<Block> blocks, final BiFunction<Id, Block, Item> itemFactory
     ) {
-        return new WeatheringCopperCollection<>(
-            registerWeatheringBlock(WeatheringCopper.WeatherState.UNAFFECTED, false, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier),
-            registerWeatheringBlock(WeatheringCopper.WeatherState.EXPOSED, false, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier),
-            registerWeatheringBlock(WeatheringCopper.WeatherState.WEATHERED, false, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier),
-            registerWeatheringBlock(WeatheringCopper.WeatherState.OXIDIZED, false, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier),
-            registerWeatheringBlock(WeatheringCopper.WeatherState.UNAFFECTED, true, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier),
-            registerWeatheringBlock(WeatheringCopper.WeatherState.EXPOSED, true, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier),
-            registerWeatheringBlock(WeatheringCopper.WeatherState.WEATHERED, true, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier),
-            registerWeatheringBlock(WeatheringCopper.WeatherState.OXIDIZED, true, name, register, waxedBlockFactory, weatheringFactory, propertiesSupplier)
-        );
-    }
-
-    private static <WaxedBlock extends Block, WeatheringBlock extends Block & WeatheringCopper> Block registerWeatheringBlock(
-        final WeatheringCopper.WeatherState state,
-        final Boolean isWaxed,
-        final BiFunction<WeatheringCopper.WeatherState, Boolean, String> name,
-        final TriFunction<String, Function<BlockBehaviour.Properties, Block>, BlockBehaviour.Properties, Block> register,
-        final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WaxedBlock> waxedBlockFactory,
-        final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WeatheringBlock> weatheringFactory,
-        final Function<WeatheringCopper.WeatherState, BlockBehaviour.Properties> propertiesSupplier
-    ) {
-        String id = name.apply(state, isWaxed);
-        return register.apply(
-            prefixByState(state, isWaxed) + id, p -> (isWaxed ? waxedBlockFactory : weatheringFactory).apply(state, p), propertiesSupplier.apply(state)
-        );
-    }
-
-    private static String prefixByState(final WeatheringCopper.WeatherState state, final boolean isWaxed) {
-        return switch (state) {
-            case UNAFFECTED -> isWaxed ? "waxed_" : "";
-            case EXPOSED -> isWaxed ? "waxed_exposed_" : "exposed_";
-            case WEATHERED -> isWaxed ? "waxed_weathered_" : "weathered_";
-            case OXIDIZED -> isWaxed ? "waxed_oxidized_" : "oxidized_";
-        };
-    }
-
-    public static WeatheringCopperCollection<Item> registerItems(final WeatheringCopperCollection<Block> blocks, final Function<Block, Item> itemFactory) {
-        return new WeatheringCopperCollection<>(
-            itemFactory.apply(blocks.unaffected()),
-            itemFactory.apply(blocks.exposed()),
-            itemFactory.apply(blocks.weathered()),
-            itemFactory.apply(blocks.oxidized()),
-            itemFactory.apply(blocks.waxed()),
-            itemFactory.apply(blocks.waxedExposed()),
-            itemFactory.apply(blocks.waxedWeathered()),
-            itemFactory.apply(blocks.waxedOxidized())
-        );
+        return zipMap(ids, blocks, itemFactory);
     }
 
     public static WeatheringCopperCollection<BlockFamily> createFamily(
         final BiFunction<String, WeatheringCopper.WeatherState, BlockFamily> waxedProvider,
         final BiFunction<String, WeatheringCopper.WeatherState, BlockFamily> weatheringProvider
     ) {
-        return new WeatheringCopperCollection<>(
-            weatheringProvider.apply(prefixByState(WeatheringCopper.WeatherState.UNAFFECTED, false), WeatheringCopper.WeatherState.UNAFFECTED),
-            weatheringProvider.apply(prefixByState(WeatheringCopper.WeatherState.EXPOSED, false), WeatheringCopper.WeatherState.EXPOSED),
-            weatheringProvider.apply(prefixByState(WeatheringCopper.WeatherState.WEATHERED, false), WeatheringCopper.WeatherState.WEATHERED),
-            weatheringProvider.apply(prefixByState(WeatheringCopper.WeatherState.OXIDIZED, false), WeatheringCopper.WeatherState.OXIDIZED),
-            waxedProvider.apply(prefixByState(WeatheringCopper.WeatherState.UNAFFECTED, true), WeatheringCopper.WeatherState.UNAFFECTED),
-            waxedProvider.apply(prefixByState(WeatheringCopper.WeatherState.EXPOSED, true), WeatheringCopper.WeatherState.EXPOSED),
-            waxedProvider.apply(prefixByState(WeatheringCopper.WeatherState.WEATHERED, true), WeatheringCopper.WeatherState.WEATHERED),
-            waxedProvider.apply(prefixByState(WeatheringCopper.WeatherState.OXIDIZED, true), WeatheringCopper.WeatherState.OXIDIZED)
+        return PREFIXES.apply(
+            weatheringPrefixes -> zipMap(weatheringPrefixes, STATES, weatheringProvider), waxedPrefixes -> zipMap(waxedPrefixes, STATES, waxedProvider)
         );
     }
 
-    public ImmutableBiMap<T, T> weatheringMapping() {
-        return ImmutableBiMap.of(this.unaffected, this.exposed, this.exposed, this.weathered, this.weathered, this.oxidized);
-    }
-
-    public ImmutableBiMap<T, T> waxedMapping() {
-        return ImmutableBiMap.of(
-            this.unaffected, this.waxed, this.exposed, this.waxedExposed, this.weathered, this.waxedWeathered, this.oxidized, this.waxedOxidized
-        );
-    }
-
-    public ImmutableList<T> asList() {
-        return ImmutableList.of(
-            this.unaffected, this.waxed, this.exposed, this.waxedExposed, this.weathered, this.waxedWeathered, this.oxidized, this.waxedOxidized
-        );
-    }
-
-    public void forEach(final Consumer<T> consumer) {
-        consumer.accept(this.unaffected);
-        consumer.accept(this.exposed);
-        consumer.accept(this.weathered);
-        consumer.accept(this.oxidized);
-        consumer.accept(this.waxed);
-        consumer.accept(this.waxedExposed);
-        consumer.accept(this.waxedWeathered);
-        consumer.accept(this.waxedOxidized);
-    }
-
-    public T pick(final WeatheringCopper.WeatherState state, final boolean isWaxed) {
-        return (T)(switch (state) {
-            case UNAFFECTED -> isWaxed ? this.waxed : this.unaffected;
-            case EXPOSED -> isWaxed ? this.waxedExposed : this.exposed;
-            case WEATHERED -> isWaxed ? this.waxedWeathered : this.weathered;
-            case OXIDIZED -> isWaxed ? this.waxedOxidized : this.oxidized;
-        });
-    }
-
-    public Collection<T> select(final BiPredicate<WeatheringCopper.WeatherState, Boolean> selector) {
-        Builder<T> builder = ImmutableList.builder();
-        if (selector.test(WeatheringCopper.WeatherState.UNAFFECTED, false)) {
-            builder.add(this.unaffected);
-        }
-
-        if (selector.test(WeatheringCopper.WeatherState.EXPOSED, false)) {
-            builder.add(this.exposed);
-        }
-
-        if (selector.test(WeatheringCopper.WeatherState.WEATHERED, false)) {
-            builder.add(this.weathered);
-        }
-
-        if (selector.test(WeatheringCopper.WeatherState.OXIDIZED, false)) {
-            builder.add(this.oxidized);
-        }
-
-        if (selector.test(WeatheringCopper.WeatherState.UNAFFECTED, true)) {
-            builder.add(this.waxed);
-        }
-
-        if (selector.test(WeatheringCopper.WeatherState.EXPOSED, true)) {
-            builder.add(this.waxedExposed);
-        }
-
-        if (selector.test(WeatheringCopper.WeatherState.WEATHERED, true)) {
-            builder.add(this.waxedWeathered);
-        }
-
-        if (selector.test(WeatheringCopper.WeatherState.OXIDIZED, true)) {
-            builder.add(this.waxedOxidized);
-        }
-
+    public List<T> asList() {
+        Builder<T> builder = ImmutableList.builderWithExpectedSize(8);
+        this.forEach(builder::add);
         return builder.build();
     }
 
-    public static <T> void zipApply(final BiConsumer<T, T> consumer, final WeatheringCopperCollection<T> first, final WeatheringCopperCollection<T> second) {
-        consumer.accept(first.unaffected, second.unaffected());
-        consumer.accept(first.exposed, second.exposed());
-        consumer.accept(first.weathered, second.weathered());
-        consumer.accept(first.oxidized, second.oxidized());
-        consumer.accept(first.waxed, second.waxed());
-        consumer.accept(first.waxedExposed, second.waxedExposed());
-        consumer.accept(first.waxedWeathered, second.waxedWeathered());
-        consumer.accept(first.waxedOxidized, second.waxedOxidized());
+    public void forEach(final Consumer<T> consumer) {
+        this.weathering.forEach(consumer);
+        this.waxed.forEach(consumer);
     }
 
-    public static <T> void zipApply(
-        final TriConsumer<T, T, T> consumer,
-        final WeatheringCopperCollection<T> first,
-        final WeatheringCopperCollection<T> second,
-        final WeatheringCopperCollection<T> third
+    public <U> WeatheringCopperCollection<U> map(final Function<T, U> mapper) {
+        return new WeatheringCopperCollection<>(this.weathering.map(mapper), this.waxed.map(mapper));
+    }
+
+    public <U> WeatheringCopperCollection<U> apply(final Function<WeatheringCopperCollection.ByState<T>, WeatheringCopperCollection.ByState<U>> mapper) {
+        return this.apply(mapper, mapper);
+    }
+
+    public <U> WeatheringCopperCollection<U> apply(
+        final Function<WeatheringCopperCollection.ByState<T>, WeatheringCopperCollection.ByState<U>> weatheringMapper,
+        final Function<WeatheringCopperCollection.ByState<T>, WeatheringCopperCollection.ByState<U>> waxedMapper
     ) {
-        consumer.accept(first.unaffected, second.unaffected(), third.unaffected());
-        consumer.accept(first.exposed, second.exposed(), third.exposed());
-        consumer.accept(first.weathered, second.weathered(), third.weathered());
-        consumer.accept(first.oxidized, second.oxidized(), third.oxidized());
-        consumer.accept(first.waxed, second.waxed(), third.waxed());
-        consumer.accept(first.waxedExposed, second.waxedExposed(), third.waxedExposed());
-        consumer.accept(first.waxedWeathered, second.waxedWeathered(), third.waxedWeathered());
-        consumer.accept(first.waxedOxidized, second.waxedOxidized(), third.waxedOxidized());
+        return new WeatheringCopperCollection<>(weatheringMapper.apply(this.weathering), waxedMapper.apply(this.waxed));
     }
 
-    public static <T> void zipApply(
-        final WeatheringCopperCollection.QuadConsumer<T, T, T, T> consumer,
-        final WeatheringCopperCollection<T> first,
-        final WeatheringCopperCollection<T> second,
-        final WeatheringCopperCollection<T> third,
-        final WeatheringCopperCollection<T> fourth
+    public static <T, U> void zipApply(final WeatheringCopperCollection<T> first, final WeatheringCopperCollection<U> second, final BiConsumer<T, U> consumer) {
+        zipApply(first.weathering, second.weathering, consumer);
+        zipApply(first.waxed, second.waxed, consumer);
+    }
+
+    public static <T, U, R> WeatheringCopperCollection<R> zipMap(
+        final WeatheringCopperCollection<T> first, final WeatheringCopperCollection<U> second, final BiFunction<T, U, R> operation
     ) {
-        consumer.accept(first.unaffected, second.unaffected(), third.unaffected(), fourth.unaffected());
-        consumer.accept(first.exposed, second.exposed(), third.exposed(), fourth.exposed());
-        consumer.accept(first.weathered, second.weathered(), third.weathered(), fourth.weathered());
-        consumer.accept(first.oxidized, second.oxidized(), third.oxidized(), fourth.oxidized());
-        consumer.accept(first.waxed, second.waxed(), third.waxed(), fourth.waxed());
-        consumer.accept(first.waxedExposed, second.waxedExposed(), third.waxedExposed(), fourth.waxedExposed());
-        consumer.accept(first.waxedWeathered, second.waxedWeathered(), third.waxedWeathered(), fourth.waxedWeathered());
-        consumer.accept(first.waxedOxidized, second.waxedOxidized(), third.waxedOxidized(), fourth.waxedOxidized());
+        return new WeatheringCopperCollection<>(zipMap(first.weathering, second.weathering, operation), zipMap(first.waxed, second.waxed, operation));
     }
 
-    @FunctionalInterface
-    public interface QuadConsumer<T, U, V, W> {
-        void accept(T t, U u, V v, W w);
+    public void zipUnwaxedWaxed(final BiConsumer<T, T> consumer) {
+        zipApply(this.weathering, this.waxed, consumer);
+    }
 
-        default WeatheringCopperCollection.QuadConsumer<T, U, V, W> andThen(
-            final WeatheringCopperCollection.QuadConsumer<? super T, ? super U, ? super V, ? super W> after
-        ) {
-            Objects.requireNonNull(after);
-            return (t, u, v, w) -> {
-                this.accept(t, u, v, w);
-                after.accept(t, u, v, w);
-            };
+    public static <T, U> void zipApply(
+        final WeatheringCopperCollection.ByState<T> first, final WeatheringCopperCollection.ByState<U> second, final BiConsumer<T, U> consumer
+    ) {
+        consumer.accept(first.unaffected, second.unaffected);
+        consumer.accept(first.exposed, second.exposed);
+        consumer.accept(first.weathered, second.weathered);
+        consumer.accept(first.oxidized, second.oxidized);
+    }
+
+    public static <T, U, R> WeatheringCopperCollection.ByState<R> zipMap(
+        final WeatheringCopperCollection.ByState<T> first, final WeatheringCopperCollection.ByState<U> second, final BiFunction<T, U, R> operation
+    ) {
+        return new WeatheringCopperCollection.ByState<>(
+            operation.apply(first.unaffected, second.unaffected),
+            operation.apply(first.exposed, second.exposed),
+            operation.apply(first.weathered, second.weathered),
+            operation.apply(first.oxidized, second.oxidized)
+        );
+    }
+
+    public void progressMapping(final BiConsumer<T, T> consumer) {
+        this.weathering.progressMapping(consumer);
+        this.waxed.progressMapping(consumer);
+    }
+
+    public record ByState<T>(T unaffected, T exposed, T weathered, T oxidized) {
+        public static <T> WeatheringCopperCollection.ByState<T> create(final T value) {
+            return new WeatheringCopperCollection.ByState<>(value, value, value, value);
+        }
+
+        public <U> WeatheringCopperCollection.ByState<U> map(final Function<T, U> mapper) {
+            return new WeatheringCopperCollection.ByState<>(
+                mapper.apply(this.unaffected), mapper.apply(this.exposed), mapper.apply(this.weathered), mapper.apply(this.oxidized)
+            );
+        }
+
+        public T pick(final WeatheringCopper.WeatherState state) {
+            return (T)(switch (state) {
+                case UNAFFECTED -> this.unaffected;
+                case EXPOSED -> this.exposed;
+                case WEATHERED -> this.weathered;
+                case OXIDIZED -> this.oxidized;
+            });
+        }
+
+        public void forEach(final Consumer<T> consumer) {
+            consumer.accept(this.unaffected);
+            consumer.accept(this.exposed);
+            consumer.accept(this.weathered);
+            consumer.accept(this.oxidized);
+        }
+
+        public void progressMapping(final BiConsumer<T, T> consumer) {
+            consumer.accept(this.unaffected, this.exposed);
+            consumer.accept(this.exposed, this.weathered);
+            consumer.accept(this.weathered, this.oxidized);
         }
     }
 }

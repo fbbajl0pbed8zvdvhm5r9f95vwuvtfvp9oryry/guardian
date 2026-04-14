@@ -175,7 +175,7 @@ public class FileDownload {
 
                     this.finished = true;
                 }
-            });
+            }, "Realms world download");
             this.currentThread.setUncaughtExceptionHandler(new RealmsDefaultUncaughtExceptionHandler(LOGGER));
             this.currentThread.start();
         }

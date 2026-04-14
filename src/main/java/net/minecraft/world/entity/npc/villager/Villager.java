@@ -48,6 +48,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -756,14 +757,14 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
             type = ((Villager)partner).getVillagerData().type();
         }
 
-        return new Villager(EntityType.VILLAGER, level, type);
+        return new Villager(EntityTypes.VILLAGER, level, type);
     }
 
     @Override
     public void thunderHit(final ServerLevel level, final LightningBolt lightningBolt) {
         if (level.getDifficulty() != Difficulty.PEACEFUL) {
             LOGGER.info("Villager {} was struck by lightning {}.", this, lightningBolt);
-            Witch witch = this.convertTo(EntityType.WITCH, ConversionParams.single(this, false, false), w -> {
+            Witch witch = this.convertTo(EntityTypes.WITCH, ConversionParams.single(this, false, false), w -> {
                 w.finalizeSpawn(level, level.getCurrentDifficultyAt(w.blockPosition()), EntitySpawnReason.CONVERSION, null);
                 w.setPersistenceRequired();
                 this.releaseAllPois();
@@ -848,7 +849,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
                 .toList();
             if (nearbyVillagersThatWantAGolem.size() >= villagersNeededToAgree) {
                 if (!SpawnUtil.trySpawnMob(
-                        EntityType.IRON_GOLEM,
+                        EntityTypes.IRON_GOLEM,
                         EntitySpawnReason.MOB_SUMMONED,
                         level,
                         this.blockPosition(),

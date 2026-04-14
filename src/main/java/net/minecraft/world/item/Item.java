@@ -45,6 +45,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -567,7 +568,7 @@ public class Item implements ItemLike, FeatureElement {
                     Equippable.builder(EquipmentSlot.BODY)
                         .setEquipSound(material.equipSound())
                         .setAsset(material.assetId())
-                        .setAllowedEntities(HolderSet.direct(EntityType.WOLF.builtInRegistryHolder()))
+                        .setAllowedEntities(HolderSet.direct(EntityTypes.WOLF.builtInRegistryHolder()))
                         .setCanBeSheared(true)
                         .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_UNEQUIP_WOLF))
                         .build()

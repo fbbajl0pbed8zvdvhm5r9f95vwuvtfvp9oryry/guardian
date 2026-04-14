@@ -224,7 +224,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
                 KHRSwapchain.vkGetSwapchainImagesKHR(this.device.vkDevice(), this.swapchain, imageCountPtr, null), "Failed to get swapchain image count"
             );
             int swapchainImageCount = imageCountPtr.get(0);
-            LongBuffer swapchainImagesPtr = stack.mallocLong(swapchainImageCount);
+            LongBuffer swapchainImagesPtr = stack.callocLong(swapchainImageCount);
             throwIfFailure(
                 KHRSwapchain.vkGetSwapchainImagesKHR(this.device.vkDevice(), this.swapchain, imageCountPtr, swapchainImagesPtr),
                 "Failed to get swapchain images"
@@ -275,7 +275,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         }
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            IntBuffer frameIndexPtr = stack.mallocInt(1);
+            IntBuffer frameIndexPtr = stack.callocInt(1);
             frameIndexPtr.put(0, -1);
             this.currentAcquireSemaphore++;
             this.currentAcquireSemaphore = this.currentAcquireSemaphore % this.acquireSemaphores.length;

@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
@@ -81,17 +82,19 @@ public class PostChain implements AutoCloseable {
             .withFragmentShader(config.fragmentShaderId())
             .withVertexShader(config.vertexShaderId())
             .withLocation(id);
+        BindGroupLayout.Builder bindGroupLayoutBuilder = BindGroupLayout.builder();
 
         for (PostChainConfig.Input input : config.inputs()) {
-            pipelineBuilder.withSampler(input.samplerName() + "Sampler");
+            bindGroupLayoutBuilder.withSampler(input.samplerName() + "Sampler");
         }
 
-        pipelineBuilder.withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER);
+        bindGroupLayoutBuilder.withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER);
 
         for (String uniformGroupName : config.uniforms().keySet()) {
-            pipelineBuilder.withUniform(uniformGroupName, UniformType.UNIFORM_BUFFER);
+            bindGroupLayoutBuilder.withUniform(uniformGroupName, UniformType.UNIFORM_BUFFER);
         }
 
+        pipelineBuilder.withBindGroupLayout(bindGroupLayoutBuilder.build());
         RenderPipeline pipeline = pipelineBuilder.build();
         List<PostPass.Input> inputs = new ArrayList<>();
 

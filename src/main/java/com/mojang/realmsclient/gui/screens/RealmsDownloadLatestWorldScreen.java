@@ -261,7 +261,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                 this.showDots = false;
                 this.finished = true;
             }
-        }).start();
+        }, "Realms world download monitor").start();
     }
 
     private void downloadCancelled() {

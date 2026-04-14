@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.ai.behavior;
 
 import net.minecraft.core.GlobalPos;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -28,8 +28,8 @@ public class SocializeAtBell {
                         if (level.getRandom().nextInt(100) == 0
                             && level.dimension() == memory.dimension()
                             && memory.pos().closerToCenterThan(body.position(), 4.0)
-                            && visibleEntities.contains(mob -> mob.is(EntityType.VILLAGER))) {
-                            visibleEntities.findClosest(mob -> mob.is(EntityType.VILLAGER) && mob.distanceToSqr(body) <= 32.0).ifPresent(mob -> {
+                            && visibleEntities.contains(mob -> mob.is(EntityTypes.VILLAGER))) {
+                            visibleEntities.findClosest(mob -> mob.is(EntityTypes.VILLAGER) && mob.distanceToSqr(body) <= 32.0).ifPresent(mob -> {
                                 interactionTarget.set(mob);
                                 lookTarget.set(new EntityTracker(mob, true));
                                 walkTarget.set(new WalkTarget(new EntityTracker(mob, false), 0.3F, 1));

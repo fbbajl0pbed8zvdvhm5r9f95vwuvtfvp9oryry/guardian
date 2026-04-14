@@ -33,7 +33,7 @@ public abstract class LeavesBlock extends Block implements SimpleWaterloggedBloc
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     protected final float leafParticleChance;
     private static final int TICK_DELAY = 1;
-    private static boolean cutoutLeaves = true;
+    private static volatile boolean cutoutLeaves = true;
 
     @Override
     public abstract MapCodec<? extends LeavesBlock> codec();

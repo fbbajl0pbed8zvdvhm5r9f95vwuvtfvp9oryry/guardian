@@ -21,6 +21,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LightningBolt;
@@ -59,7 +60,7 @@ public class ArmorStand extends LivingEntity {
     public static final Rotations DEFAULT_LEFT_LEG_POSE = new Rotations(-1.0F, 0.0F, -1.0F);
     public static final Rotations DEFAULT_RIGHT_LEG_POSE = new Rotations(1.0F, 0.0F, 1.0F);
     private static final EntityDimensions MARKER_DIMENSIONS = EntityDimensions.fixed(0.0F, 0.0F);
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.ARMOR_STAND.getDimensions().scale(0.5F).withEyeHeight(0.9875F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.ARMOR_STAND.getDimensions().scale(0.5F).withEyeHeight(0.9875F);
     private static final double FEET_OFFSET = 0.1;
     private static final double CHEST_OFFSET = 0.9;
     private static final double LEGS_OFFSET = 0.4;
@@ -93,7 +94,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     public ArmorStand(final Level level, final double x, final double y, final double z) {
-        this(EntityType.ARMOR_STAND, level);
+        this(EntityTypes.ARMOR_STAND, level);
         this.setPos(x, y, z);
     }
 

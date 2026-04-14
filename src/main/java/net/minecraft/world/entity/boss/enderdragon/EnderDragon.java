@@ -21,6 +21,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -87,7 +88,7 @@ public class EnderDragon extends Mob implements Enemy {
     private final BinaryHeap openSet = new BinaryHeap();
 
     public EnderDragon(final EntityType<? extends EnderDragon> type, final Level level) {
-        super(EntityType.ENDER_DRAGON, level);
+        super(EntityTypes.ENDER_DRAGON, level);
         this.head = new EnderDragonPart(this, "head", 1.0F, 1.0F);
         this.neck = new EnderDragonPart(this, "neck", 3.0F, 3.0F);
         this.body = new EnderDragonPart(this, "body", 5.0F, 3.0F);
