@@ -2,20 +2,13 @@ package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.GpuDevice;
-import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
-import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class VertexFormat {
@@ -26,8 +19,6 @@ public class VertexFormat {
     private final int vertexSize;
     private final int elementsMask;
     private final int[] offsetsByElement = new int[32];
-    private @Nullable GpuBuffer immediateDrawVertexBuffer;
-    private @Nullable GpuBuffer immediateDrawIndexBuffer;
 
     private VertexFormat(final List<VertexFormatElement> elements, final List<String> names, final IntList offsets, final int vertexSize) {
         this.elements = elements;
@@ -104,41 +95,6 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer target, final ByteBuffer buffer, @GpuBuffer.Usage final int usage, final Supplier<String> label) {
-        GpuDevice device = RenderSystem.getDevice();
-        if (device.getDeviceInfo().hintsAndWorkarounds().alwaysCreateFreshImmediateBuffer()) {
-            if (target != null) {
-                target.close();
-            }
-
-            return device.createBuffer(label, usage, buffer);
-        } else {
-            if (target == null) {
-                target = device.createBuffer(label, usage, buffer);
-            } else {
-                CommandEncoder encoder = device.createCommandEncoder();
-                if (target.size() < buffer.remaining()) {
-                    target.close();
-                    target = device.createBuffer(label, usage, buffer);
-                } else {
-                    encoder.writeToBuffer(target.slice(), buffer);
-                }
-            }
-
-            return target;
-        }
-    }
-
-    public GpuBuffer uploadImmediateVertexBuffer(final ByteBuffer buffer) {
-        this.immediateDrawVertexBuffer = uploadToBuffer(this.immediateDrawVertexBuffer, buffer, 40, () -> "Immediate vertex buffer for " + this);
-        return this.immediateDrawVertexBuffer;
-    }
-
-    public GpuBuffer uploadImmediateIndexBuffer(final ByteBuffer buffer) {
-        this.immediateDrawIndexBuffer = uploadToBuffer(this.immediateDrawIndexBuffer, buffer, 72, () -> "Immediate index buffer for " + this);
-        return this.immediateDrawIndexBuffer;
-    }
-
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final ImmutableMap.Builder<String, VertexFormatElement> elements = ImmutableMap.builder();
@@ -149,6 +105,10 @@ public class VertexFormat {
         }
 
         public VertexFormat.Builder add(final String name, final VertexFormatElement element) {
+            if (!Mth.isMultipleOf(this.offset, element.format().byteAlignment())) {
+                throw new IllegalArgumentException(name + " is not aligned to " + element.format().byteAlignment() + " as required by " + element.format());
+            }
+
             this.elements.put(name, element);
             this.offsets.add(this.offset);
             this.offset = this.offset + element.byteSize();

@@ -59,7 +59,7 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     };
 
     public BarrelBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.BARREL, worldPosition, blockState);
+        super(BlockEntityTypes.BARREL, worldPosition, blockState);
     }
 
     @Override

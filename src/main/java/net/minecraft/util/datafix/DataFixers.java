@@ -392,6 +392,7 @@ import net.minecraft.util.datafix.schemas.V4648;
 import net.minecraft.util.datafix.schemas.V4656;
 import net.minecraft.util.datafix.schemas.V4771;
 import net.minecraft.util.datafix.schemas.V4881;
+import net.minecraft.util.datafix.schemas.V4885;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -537,7 +538,7 @@ public class DataFixers {
         fixerUpper.addFixer(new BlockNameFlatteningFix(v1451_4, true));
         fixerUpper.addFixer(new ItemStackTheFlatteningFix(v1451_4, false));
         Schema v1451_5 = fixerUpper.addSchema(1451, 5, V1451_5::new);
-        fixerUpper.addFixer(new RemoveBlockEntityTagFix(v1451_5, Set.of("minecraft:noteblock", "minecraft:flower_pot")));
+        fixerUpper.addFixer(new RemoveBlockEntityTagFix(v1451_5, true, Set.of("minecraft:noteblock", "minecraft:flower_pot")));
         fixerUpper.addFixer(new ItemStackSpawnEggFix(v1451_5, false, "minecraft:spawn_egg"));
         fixerUpper.addFixer(new EntityWolfColorFix(v1451_5, false));
         fixerUpper.addFixer(new BlockEntityBannerColorFix(v1451_5, false));
@@ -1632,6 +1633,8 @@ public class DataFixers {
         fixerUpper.addFixer(new AddNewChoices(v4881, "Added Potent Sulfur", References.BLOCK_ENTITY));
         Schema blendingSchema = fixerUpper.addSchema(4882, SAME_NAMESPACED);
         fixerUpper.addFixer(new BlendingDataFix(blendingSchema));
+        Schema v4885 = fixerUpper.addSchema(4885, V4885::new);
+        fixerUpper.addFixer(new RemoveBlockEntityTagFix(v4885, Set.of("minecraft:bed")));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

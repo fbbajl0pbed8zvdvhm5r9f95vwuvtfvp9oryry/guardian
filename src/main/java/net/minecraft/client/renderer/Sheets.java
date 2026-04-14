@@ -17,15 +17,12 @@ import net.minecraft.client.renderer.special.ChestSpecialRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import net.minecraft.world.level.block.entity.DecoratedPotPattern;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Sheets {
@@ -73,9 +70,6 @@ public class Sheets {
     public static final SpriteId SHIELD_PATTERN_BASE = SHIELD_MAPPER.defaultNamespaceApply("base");
     private static final Map<Identifier, SpriteId> BANNER_SPRITES = new HashMap<>();
     private static final Map<Identifier, SpriteId> SHIELD_SPRITES = new HashMap<>();
-    public static final Map<ResourceKey<DecoratedPotPattern>, SpriteId> DECORATED_POT_SPRITES = BuiltInRegistries.DECORATED_POT_PATTERN
-        .listElements()
-        .collect(Collectors.toMap(Holder.Reference::key, holder -> DECORATED_POT_MAPPER.apply(holder.value().assetId())));
     public static final SpriteId DECORATED_POT_BASE = DECORATED_POT_MAPPER.defaultNamespaceApply("decorated_pot_base");
     public static final SpriteId DECORATED_POT_SIDE = DECORATED_POT_MAPPER.defaultNamespaceApply("decorated_pot_side");
     private static final SpriteId[] BED_TEXTURES = Arrays.stream(DyeColor.values())
@@ -86,10 +80,8 @@ public class Sheets {
     public static final MultiblockChestResources<SpriteId> CHEST_REGULAR = ChestSpecialRenderer.REGULAR.map(CHEST_MAPPER::apply);
     public static final MultiblockChestResources<SpriteId> CHEST_TRAPPED = ChestSpecialRenderer.TRAPPED.map(CHEST_MAPPER::apply);
     public static final MultiblockChestResources<SpriteId> CHEST_CHRISTMAS = ChestSpecialRenderer.CHRISTMAS.map(CHEST_MAPPER::apply);
-    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_UNAFFECTED = ChestSpecialRenderer.COPPER_UNAFFECTED.map(CHEST_MAPPER::apply);
-    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_EXPOSED = ChestSpecialRenderer.COPPER_EXPOSED.map(CHEST_MAPPER::apply);
-    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_WEATHERED = ChestSpecialRenderer.COPPER_WEATHERED.map(CHEST_MAPPER::apply);
-    public static final MultiblockChestResources<SpriteId> CHEST_COPPER_OXIDIZED = ChestSpecialRenderer.COPPER_OXIDIZED.map(CHEST_MAPPER::apply);
+    public static final WeatheringCopperCollection.ByState<MultiblockChestResources<SpriteId>> CHEST_COPPER = ChestSpecialRenderer.COPPER
+        .map(r -> r.map(CHEST_MAPPER::apply));
 
     public static RenderType armorTrimsSheet(final boolean decal) {
         return decal ? ARMOR_TRIMS_DECAL_SHEET_TYPE : ARMOR_TRIMS_SHEET_TYPE;
@@ -159,20 +151,16 @@ public class Sheets {
         return SHIELD_SPRITES.computeIfAbsent(pattern.value().assetId(), SHIELD_MAPPER::apply);
     }
 
-    public static @Nullable SpriteId getDecoratedPotSprite(final @Nullable ResourceKey<DecoratedPotPattern> pattern) {
-        return pattern == null ? null : DECORATED_POT_SPRITES.get(pattern);
-    }
-
     public static SpriteId chooseSprite(final ChestRenderState.ChestMaterialType materialType, final ChestType type) {
         return switch (materialType) {
             case ENDER_CHEST -> ENDER_CHEST_LOCATION;
             case REGULAR -> (SpriteId)CHEST_REGULAR.select(type);
             case CHRISTMAS -> (SpriteId)CHEST_CHRISTMAS.select(type);
             case TRAPPED -> (SpriteId)CHEST_TRAPPED.select(type);
-            case COPPER_UNAFFECTED -> (SpriteId)CHEST_COPPER_UNAFFECTED.select(type);
-            case COPPER_EXPOSED -> (SpriteId)CHEST_COPPER_EXPOSED.select(type);
-            case COPPER_WEATHERED -> (SpriteId)CHEST_COPPER_WEATHERED.select(type);
-            case COPPER_OXIDIZED -> (SpriteId)CHEST_COPPER_OXIDIZED.select(type);
+            case COPPER_UNAFFECTED -> (SpriteId)CHEST_COPPER.unaffected().select(type);
+            case COPPER_EXPOSED -> (SpriteId)CHEST_COPPER.exposed().select(type);
+            case COPPER_WEATHERED -> (SpriteId)CHEST_COPPER.weathered().select(type);
+            case COPPER_OXIDIZED -> (SpriteId)CHEST_COPPER.oxidized().select(type);
         };
     }
 }

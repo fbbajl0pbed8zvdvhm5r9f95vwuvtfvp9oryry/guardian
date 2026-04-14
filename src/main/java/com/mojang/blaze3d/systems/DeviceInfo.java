@@ -14,7 +14,8 @@ public record DeviceInfo(
     float timestampPeriod,
     DeviceLimits limits,
     Set<String> underlyingExtensions,
-    HintsAndWorkarounds hintsAndWorkarounds
+    HintsAndWorkarounds hintsAndWorkarounds,
+    DeviceType type
 ) {
 }
 

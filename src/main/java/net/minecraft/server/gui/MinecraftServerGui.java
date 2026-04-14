@@ -135,7 +135,7 @@ public class MinecraftServerGui extends JComponent {
             while ((line = LogQueues.getNextLogEvent("ServerGuiConsole")) != null) {
                 this.print(chatArea, scrollPane, line);
             }
-        });
+        }, "Server log monitor");
         this.logAppenderThread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         this.logAppenderThread.setDaemon(true);
         return panel;

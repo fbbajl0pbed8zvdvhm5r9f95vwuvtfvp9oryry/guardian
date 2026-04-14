@@ -142,7 +142,7 @@ public class FogRenderer implements AutoCloseable {
         } else if (entity instanceof LivingEntity livingEntity
             && livingEntity.hasEffect(MobEffects.NIGHT_VISION)
             && !livingEntity.hasEffect(MobEffects.DARKNESS)) {
-            brightenFactor = GameRenderer.getNightVisionScale(livingEntity, partialTicks);
+            brightenFactor = GameRenderer.nightVisionScale(livingEntity, partialTicks);
         } else {
             brightenFactor = 0.0F;
         }

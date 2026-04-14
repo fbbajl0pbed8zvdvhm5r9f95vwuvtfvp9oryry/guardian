@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -32,9 +33,9 @@ public class SkeletonHorse extends AbstractHorse {
     private static final int TRAP_MAX_LIFE = 18000;
     private static final boolean DEFAULT_IS_TRAP = false;
     private static final int DEFAULT_TRAP_TIME = 0;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.SKELETON_HORSE
+    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.SKELETON_HORSE
         .getDimensions()
-        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.SKELETON_HORSE.getHeight() - 0.25F, 0.0F))
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityTypes.SKELETON_HORSE.getHeight() - 0.25F, 0.0F))
         .scale(0.7F);
     private boolean isTrap = false;
     private int trapTime = 0;
@@ -166,7 +167,7 @@ public class SkeletonHorse extends AbstractHorse {
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        return EntityType.SKELETON_HORSE.create(level, EntitySpawnReason.BREEDING);
+        return EntityTypes.SKELETON_HORSE.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override

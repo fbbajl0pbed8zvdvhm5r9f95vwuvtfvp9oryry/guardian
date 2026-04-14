@@ -30,7 +30,6 @@ public final class RenderSetup {
     final boolean useOverlay;
     final boolean affectsCrumbling;
     final boolean sortOnUpload;
-    final int bufferSize;
     final LayeringTransform layeringTransform;
 
     private RenderSetup(
@@ -43,8 +42,7 @@ public final class RenderSetup {
         final TextureTransform textureTransform,
         final RenderSetup.OutlineProperty outlineProperty,
         final boolean affectsCrumbling,
-        final boolean sortOnUpload,
-        final int bufferSize
+        final boolean sortOnUpload
     ) {
         this.pipeline = pipeline;
         this.textures = textures;
@@ -56,7 +54,6 @@ public final class RenderSetup {
         this.layeringTransform = layeringTransform;
         this.affectsCrumbling = affectsCrumbling;
         this.sortOnUpload = sortOnUpload;
-        this.bufferSize = bufferSize;
     }
 
     @Override
@@ -145,7 +142,6 @@ public final class RenderSetup {
         private TextureTransform textureTransform = TextureTransform.DEFAULT_TEXTURING;
         private boolean affectsCrumbling = false;
         private boolean sortOnUpload = false;
-        private int bufferSize = 1536;
         private RenderSetup.OutlineProperty outlineProperty = RenderSetup.OutlineProperty.NONE;
         private final Map<String, RenderSetup.TextureBinding> textures = new HashMap<>();
 
@@ -183,11 +179,6 @@ public final class RenderSetup {
             return this;
         }
 
-        public RenderSetup.RenderSetupBuilder bufferSize(final int bufferSize) {
-            this.bufferSize = bufferSize;
-            return this;
-        }
-
         public RenderSetup.RenderSetupBuilder setLayeringTransform(final LayeringTransform layeringTransform) {
             this.layeringTransform = layeringTransform;
             return this;
@@ -219,8 +210,7 @@ public final class RenderSetup {
                 this.textureTransform,
                 this.outlineProperty,
                 this.affectsCrumbling,
-                this.sortOnUpload,
-                this.bufferSize
+                this.sortOnUpload
             );
         }
     }

@@ -50,8 +50,10 @@
         {pos: [1, 0, 2], state: "minecraft:air"},
         {pos: [1, 0, 3], state: "minecraft:air"},
         {pos: [2, 0, 2], state: "minecraft:air"},
+        {pos: [2, 0, 3], state: "minecraft:white_bed{part:foot,facing:east,occupied:false}"},
         {pos: [3, 0, 1], state: "minecraft:spruce_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}"},
         {pos: [3, 0, 2], state: "minecraft:air"},
+        {pos: [3, 0, 3], state: "minecraft:white_bed{part:head,facing:east,occupied:false}"},
         {pos: [4, 0, 0], state: "minecraft:snow{layers:1}"},
         {pos: [4, 0, 4], state: "minecraft:snow{layers:1}"},
         {pos: [5, 0, 0], state: "minecraft:snow{layers:1}"},
@@ -118,9 +120,7 @@
         {pos: [5, 3, 2], state: "minecraft:air"},
         {pos: [5, 3, 3], state: "minecraft:air"},
         {pos: [5, 3, 4], state: "minecraft:air"},
-        {pos: [0, 0, 1], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:snow_block", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
-        {pos: [2, 0, 3], state: "minecraft:white_bed{part:foot,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [3, 0, 3], state: "minecraft:white_bed{part:head,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}}
+        {pos: [0, 0, 1], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:snow_block", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}}
     ],
     entities: [],
     palette: [
@@ -130,11 +130,11 @@
         "minecraft:spruce_door{hinge:left,half:lower,powered:false,facing:west,open:false}",
         "minecraft:spruce_stairs{half:bottom,waterlogged:false,shape:straight,facing:west}",
         "minecraft:air",
+        "minecraft:white_bed{part:foot,facing:east,occupied:false}",
         "minecraft:spruce_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}",
+        "minecraft:white_bed{part:head,facing:east,occupied:false}",
         "minecraft:spruce_door{hinge:left,half:upper,powered:false,facing:west,open:false}",
         "minecraft:torch",
-        "minecraft:jigsaw{orientation:west_up}",
-        "minecraft:white_bed{part:foot,facing:east,occupied:false}",
-        "minecraft:white_bed{part:head,facing:east,occupied:false}"
+        "minecraft:jigsaw{orientation:west_up}"
     ]
 }

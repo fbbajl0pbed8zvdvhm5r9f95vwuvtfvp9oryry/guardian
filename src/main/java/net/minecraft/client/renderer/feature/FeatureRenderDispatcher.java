@@ -63,7 +63,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
                 .renderSolid(
                     collection, this.bufferSource, this.modelManager.getBlockStateModelSet(), this.outlineBufferSource, this.gameRenderState.optionsRenderState
                 );
-            this.customFeatureRenderer.renderSolid(collection, this.bufferSource);
+            this.customFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource);
             this.particleFeatureRenderer.renderSolid(collection);
         }
     }
@@ -84,7 +84,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
                     this.crumblingBufferSource,
                     this.gameRenderState.optionsRenderState
                 );
-            this.customFeatureRenderer.renderTranslucent(collection, this.bufferSource);
+            this.customFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource);
             this.shapeOutlineFeatureRenderer.renderTranslucent(collection, this.bufferSource, false);
         }
     }
@@ -105,7 +105,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         this.renderTranslucentFeatures();
         this.renderTranslucentAfterTerrain();
         this.clearSubmitNodes();
-        this.bufferSource.endBatch();
+        this.bufferSource.uploadAndDraw();
     }
 
     public void endFrame() {

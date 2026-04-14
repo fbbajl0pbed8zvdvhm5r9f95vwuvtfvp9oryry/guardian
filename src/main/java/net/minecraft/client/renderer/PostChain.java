@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
@@ -83,142 +84,144 @@ public class PostChain implements AutoCloseable {
             .withFragmentShader(config.fragmentShaderId())
             .withVertexShader(config.vertexShaderId())
             .withLocation(id);
+        BindGroupLayout.Builder bindGroupLayoutBuilder = BindGroupLayout.builder();
 
         for (PostChainConfig.Input input : config.inputs()) {
-            pipelineBuilder.withSampler(input.samplerName() + "Sampler");
+            bindGroupLayoutBuilder.withSampler(input.samplerName() + "Sampler");
         }
 
-        pipelineBuilder.withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER);
+        bindGroupLayoutBuilder.withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER);
 
         for (String uniformGroupName : config.uniforms().keySet()) {
-            pipelineBuilder.withUniform(uniformGroupName, UniformType.UNIFORM_BUFFER);
+            bindGroupLayoutBuilder.withUniform(uniformGroupName, UniformType.UNIFORM_BUFFER);
         }
 
+        pipelineBuilder.withBindGroupLayout(bindGroupLayoutBuilder.build());
         RenderPipeline pipeline = pipelineBuilder.build();
         List<PostPass.Input> inputs = new ArrayList<>();
 
         label110:
         for (PostChainConfig.Input input : config.inputs()) {
             Objects.requireNonNull(input);
-            PostChainConfig.Input var8 = input;
-            byte var9 = 0;
+            PostChainConfig.Input var9 = input;
+            byte var10 = 0;
 
             while (true) {
-                switch (SwitchBootstraps.typeSwitch<"typeSwitch",PostChainConfig.TextureInput,PostChainConfig.TargetInput>(var8, var9)) {
+                switch (SwitchBootstraps.typeSwitch<"typeSwitch",PostChainConfig.TextureInput,PostChainConfig.TargetInput>(var9, var10)) {
                     case 0:
-                        PostChainConfig.TextureInput var10 = (PostChainConfig.TextureInput)var8;
-                        PostChainConfig.TextureInput var52 = var10;
+                        PostChainConfig.TextureInput var11 = (PostChainConfig.TextureInput)var9;
+                        PostChainConfig.TextureInput var53 = var11;
 
                         try {
-                            var53 = var52.samplerName();
+                            var54 = var53.samplerName();
+                        } catch (Throwable var32) {
+                            throw new MatchException(var32.toString(), var32);
+                        }
+
+                        String var37 = var54;
+                        String samplerName = var37;
+                        var53 = var11;
+
+                        try {
+                            var56 = var53.location();
                         } catch (Throwable var31) {
                             throw new MatchException(var31.toString(), var31);
                         }
 
-                        String var36 = var53;
-                        String samplerName = var36;
-                        var52 = var10;
+                        Identifier var38 = var56;
+                        Identifier location = var38;
+                        var53 = var11;
 
                         try {
-                            var55 = var52.location();
+                            var58 = var53.width();
                         } catch (Throwable var30) {
                             throw new MatchException(var30.toString(), var30);
                         }
 
-                        Identifier var37 = var55;
-                        Identifier location = var37;
-                        var52 = var10;
-
-                        try {
-                            var57 = var52.width();
-                        } catch (Throwable var29) {
-                            throw new MatchException(var29.toString(), var29);
-                        }
-
-                        int var38 = var57;
+                        int var39 = var58;
                         if (true) {
-                            int width = var38;
-                            var52 = var10;
+                            int width = var39;
+                            var53 = var11;
 
                             try {
-                                var59 = var52.height();
-                            } catch (Throwable var28) {
-                                throw new MatchException(var28.toString(), var28);
+                                var60 = var53.height();
+                            } catch (Throwable var29) {
+                                throw new MatchException(var29.toString(), var29);
                             }
 
-                            int var39 = var59;
+                            int var40 = var60;
                             if (true) {
-                                int height = var39;
-                                var52 = var10;
+                                int height = var40;
+                                var53 = var11;
 
                                 try {
-                                    var61 = var52.bilinear();
-                                } catch (Throwable var27) {
-                                    throw new MatchException(var27.toString(), var27);
+                                    var62 = var53.bilinear();
+                                } catch (Throwable var28) {
+                                    throw new MatchException(var28.toString(), var28);
                                 }
 
-                                boolean var40 = var61;
+                                boolean var41 = var62;
                                 if (true) {
-                                    boolean bilinear = var40;
-                                    AbstractTexture var41 = textureManager.getTexture(location.withPath(path -> "textures/effect/" + path + ".png"));
-                                    inputs.add(new PostPass.TextureInput(samplerName, var41, width, height, bilinear));
+                                    boolean bilinear = var41;
+                                    AbstractTexture var42 = textureManager.getTexture(location.withPath(path -> "textures/effect/" + path + ".png"));
+                                    inputs.add(new PostPass.TextureInput(samplerName, var42, width, height, bilinear));
                                     continue label110;
                                 }
                             }
                         }
 
-                        var9 = 1;
+                        var10 = 1;
                         break;
                     case 1:
-                        PostChainConfig.TargetInput texture = (PostChainConfig.TargetInput)var8;
+                        PostChainConfig.TargetInput texture = (PostChainConfig.TargetInput)var9;
                         PostChainConfig.TargetInput var10000 = texture;
 
                         try {
-                            var45 = var10000.samplerName();
+                            var46 = var10000.samplerName();
+                        } catch (Throwable var27) {
+                            throw new MatchException(var27.toString(), var27);
+                        }
+
+                        String var22 = var46;
+                        String samplerName = var22;
+                        var10000 = texture;
+
+                        try {
+                            var48 = var10000.targetId();
                         } catch (Throwable var26) {
                             throw new MatchException(var26.toString(), var26);
                         }
 
-                        String var21 = var45;
-                        String samplerName = var21;
+                        Identifier var43 = var48;
+                        Identifier targetId = var43;
                         var10000 = texture;
 
                         try {
-                            var47 = var10000.targetId();
+                            var50 = var10000.useDepthBuffer();
                         } catch (Throwable var25) {
                             throw new MatchException(var25.toString(), var25);
                         }
 
-                        Identifier var42 = var47;
-                        Identifier targetId = var42;
-                        var10000 = texture;
-
-                        try {
-                            var49 = var10000.useDepthBuffer();
-                        } catch (Throwable var24) {
-                            throw new MatchException(var24.toString(), var24);
-                        }
-
-                        boolean var43 = var49;
+                        boolean var44 = var50;
                         if (true) {
-                            boolean useDepthBuffer = var43;
+                            boolean useDepthBuffer = var44;
                             var10000 = texture;
 
                             try {
-                                var51 = var10000.bilinear();
-                            } catch (Throwable var23) {
-                                throw new MatchException(var23.toString(), var23);
+                                var52 = var10000.bilinear();
+                            } catch (Throwable var24) {
+                                throw new MatchException(var24.toString(), var24);
                             }
 
-                            boolean var44 = var51;
+                            boolean var45 = var52;
                             if (true) {
-                                boolean bilinear = var44;
+                                boolean bilinear = var45;
                                 inputs.add(new PostPass.TargetInput(samplerName, targetId, useDepthBuffer, bilinear));
                                 continue label110;
                             }
                         }
 
-                        var9 = 2;
+                        var10 = 2;
                         break;
                     default:
                         throw new MatchException(null, null);

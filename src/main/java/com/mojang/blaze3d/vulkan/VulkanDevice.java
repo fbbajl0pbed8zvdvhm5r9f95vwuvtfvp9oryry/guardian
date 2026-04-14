@@ -93,7 +93,8 @@ public class VulkanDevice implements GpuDeviceBackend {
             limits.timestampPeriod(),
             new DeviceLimits((int)limits.maxSamplerAnisotropy(), (int)limits.minUniformBufferOffsetAlignment(), limits.maxImageDimension2D()),
             Collections.unmodifiableSet(extensionNames),
-            new HintsAndWorkarounds(false, false, false)
+            new HintsAndWorkarounds(false, false),
+            physicalDevice.deviceType()
         );
         IntIntPair graphicsQueueFamily = physicalDevice.graphicsQueueFamilyAndIndex();
 

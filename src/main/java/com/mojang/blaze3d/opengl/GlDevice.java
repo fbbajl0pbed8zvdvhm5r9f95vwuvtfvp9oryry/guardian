@@ -346,11 +346,14 @@ class GlDevice implements GpuDeviceBackend {
 
         try {
             GlProgram compiled = GlProgram.link(vertexShader, fragmentShader, pipeline.getVertexFormat(), pipeline.getLocation().toString());
-            compiled.setupUniforms(pipeline.getUniforms(), pipeline.getSamplers());
+            compiled.setupBindGroupLayouts(pipeline.getBindGroupLayouts());
             this.debugLabels.applyLabel(compiled);
             return compiled;
-        } catch (ShaderManager.CompilationException e) {
-            LOGGER.error("Couldn't compile program for pipeline {}: {}", pipeline.getLocation(), e);
+        } catch (IllegalArgumentException e) {
+            LOGGER.error("Couldn't compile program for pipeline {}: {}", pipeline.getLocation(), e.getMessage());
+            return GlProgram.INVALID_PROGRAM;
+        } catch (ShaderManager.CompilationException ex) {
+            LOGGER.error("Couldn't compile program for pipeline {}: {}", pipeline.getLocation(), ex);
             return GlProgram.INVALID_PROGRAM;
         }
     }

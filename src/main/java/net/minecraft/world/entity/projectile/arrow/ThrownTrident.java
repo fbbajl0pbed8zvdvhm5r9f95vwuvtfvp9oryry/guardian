@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
@@ -40,13 +41,13 @@ public class ThrownTrident extends AbstractArrow {
     }
 
     public ThrownTrident(final Level level, final LivingEntity owner, final ItemStack tridentItem) {
-        super(EntityType.TRIDENT, owner, level, tridentItem, null);
+        super(EntityTypes.TRIDENT, owner, level, tridentItem, null);
         this.entityData.set(ID_LOYALTY, this.getLoyaltyFromItem(tridentItem));
         this.entityData.set(ID_FOIL, tridentItem.hasFoil());
     }
 
     public ThrownTrident(final Level level, final double x, final double y, final double z, final ItemStack tridentItem) {
-        super(EntityType.TRIDENT, x, y, z, level, tridentItem, tridentItem);
+        super(EntityTypes.TRIDENT, x, y, z, level, tridentItem, tridentItem);
         this.entityData.set(ID_LOYALTY, this.getLoyaltyFromItem(tridentItem));
         this.entityData.set(ID_FOIL, tridentItem.hasFoil());
     }
@@ -127,7 +128,7 @@ public class ThrownTrident extends AbstractArrow {
 
         this.dealtDamage = true;
         if (entity.hurtOrSimulate(damageSource, dmg)) {
-            if (entity.is(EntityType.ENDERMAN)) {
+            if (entity.is(EntityTypes.ENDERMAN)) {
                 return;
             }
 

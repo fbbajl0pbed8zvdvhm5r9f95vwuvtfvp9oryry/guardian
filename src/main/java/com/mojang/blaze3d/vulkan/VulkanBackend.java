@@ -134,7 +134,7 @@ public class VulkanBackend implements GpuBackend {
                 .device(vkDevice)
                 .physicalDevice(vkDevice.getPhysicalDevice())
                 .pVulkanFunctions(vmaVulkanFunctions);
-            PointerBuffer pointer = stack.mallocPointer(1);
+            PointerBuffer pointer = stack.callocPointer(1);
             VulkanUtils.throwIfFailure(Vma.vmaCreateAllocator(createInfo, pointer), "Failed to create VMA allocator", BackendCreationException.Reason.OTHER);
             var6 = pointer.get(0);
         }
@@ -153,31 +153,43 @@ public class VulkanBackend implements GpuBackend {
                 "Failed to get number of physical devices",
                 BackendCreationException.Reason.VULKAN_NO_DEVICE
             );
-            int numDevices = intBuffer.get(0);
-            if (numDevices == 0) {
+            if (intBuffer.get(0) == 0) {
                 throw new BackendCreationException("No Vulkan capable devices", BackendCreationException.Reason.VULKAN_NO_DEVICE);
             }
 
-            PointerBuffer pPhysicalDevices = stack.mallocPointer(numDevices);
+            PointerBuffer pPhysicalDevices = stack.callocPointer(intBuffer.get(0));
             VulkanUtils.throwIfFailure(
                 VK12.vkEnumeratePhysicalDevices(instance.vkInstance(), intBuffer, pPhysicalDevices),
                 "Failed to get physical devices",
                 BackendCreationException.Reason.VULKAN_NO_DEVICE
             );
-            firstDevice = new VkPhysicalDevice(pPhysicalDevices.get(0), instance.vkInstance());
+            int numDevices = intBuffer.get(0);
+            if (numDevices == 0) {
+                throw new BackendCreationException("No Vulkan capable devices", BackendCreationException.Reason.VULKAN_NO_DEVICE);
+            }
 
             for (int i = 0; i < numDevices; i++) {
-                VkPhysicalDevice currentDevice = new VkPhysicalDevice(pPhysicalDevices.get(i), instance.vkInstance());
-                if (this.isDeviceSuitable(currentDevice)) {
-                    if (selectedDevice == null) {
-                        selectedDevice = currentDevice;
-                    } else if (this.isDeviceDiscrete(currentDevice) && !this.isDeviceDiscrete(selectedDevice)) {
-                        LOGGER.info("Preferring discrete GPU: {}", this.getDeviceName(currentDevice));
-                        selectedDevice = currentDevice;
-                        break;
+                if (pPhysicalDevices.get(i) != 0L) {
+                    VkPhysicalDevice currentDevice = new VkPhysicalDevice(pPhysicalDevices.get(i), instance.vkInstance());
+                    if (firstDevice == null) {
+                        firstDevice = currentDevice;
+                    }
+
+                    if (this.isDeviceSuitable(currentDevice)) {
+                        if (selectedDevice == null) {
+                            selectedDevice = currentDevice;
+                        } else if (this.isDeviceDiscrete(currentDevice) && !this.isDeviceDiscrete(selectedDevice)) {
+                            LOGGER.info("Preferring discrete GPU: {}", this.getDeviceName(currentDevice));
+                            selectedDevice = currentDevice;
+                            break;
+                        }
                     }
                 }
             }
+        }
+
+        if (firstDevice == null) {
+            throw new BackendCreationException("No Vulkan capable devices", BackendCreationException.Reason.VULKAN_NO_DEVICE);
         }
 
         if (selectedDevice == null) {
@@ -322,7 +334,7 @@ public class VulkanBackend implements GpuBackend {
             }
 
             queueCreationInfo.position(0);
-            PointerBuffer enabledExtensionsBuffer = stack.mallocPointer(deviceExtensions.size());
+            PointerBuffer enabledExtensionsBuffer = stack.callocPointer(deviceExtensions.size());
 
             for (String name : deviceExtensions) {
                 enabledExtensionsBuffer.put(stack.UTF8(name));
@@ -334,7 +346,7 @@ public class VulkanBackend implements GpuBackend {
             deviceCreateInfo.pQueueCreateInfos(queueCreationInfo);
             deviceCreateInfo.ppEnabledExtensionNames(enabledExtensionsBuffer);
             deviceCreateInfo.pEnabledFeatures(deviceFeatures.features());
-            PointerBuffer pointer = stack.mallocPointer(1);
+            PointerBuffer pointer = stack.callocPointer(1);
             VulkanUtils.throwIfFailure(
                 VK12.vkCreateDevice(physicalDevice.vkPhysicalDevice(), deviceCreateInfo, null, pointer),
                 "Failed to create device",

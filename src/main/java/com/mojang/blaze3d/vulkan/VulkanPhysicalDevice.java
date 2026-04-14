@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.vulkan;
 
+import com.mojang.blaze3d.systems.DeviceType;
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMaps;
@@ -40,7 +41,7 @@ public class VulkanPhysicalDevice implements AutoCloseable {
     public VulkanPhysicalDevice(final VkPhysicalDevice vkPhysicalDevice) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             this.vkPhysicalDevice = vkPhysicalDevice;
-            IntBuffer intBuffer = stack.mallocInt(1);
+            IntBuffer intBuffer = stack.callocInt(1);
             this.vkPhysicalDeviceProperties = VkPhysicalDeviceProperties2.calloc().sType$Default();
             this.vkPhysicalDeviceDriverProperties = VkPhysicalDeviceDriverProperties.calloc().sType$Default();
             this.vkPhysicalDeviceProperties.pNext(this.vkPhysicalDeviceDriverProperties);
@@ -194,6 +195,16 @@ public class VulkanPhysicalDevice implements AutoCloseable {
             this.vkPhysicalDeviceDriverProperties.driverNameString(),
             this.vkPhysicalDeviceDriverProperties.driverInfoString()
         );
+    }
+
+    public DeviceType deviceType() {
+        return switch (this.vkPhysicalDeviceProperties.properties().deviceType()) {
+            case 1 -> DeviceType.INTEGRATED;
+            case 2 -> DeviceType.DISCRETE;
+            case 3 -> DeviceType.VIRTUAL;
+            case 4 -> DeviceType.CPU;
+            default -> DeviceType.OTHER;
+        };
     }
 }
 

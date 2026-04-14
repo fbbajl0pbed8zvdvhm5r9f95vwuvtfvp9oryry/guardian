@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.TextureFilteringMethod;
 
 @Environment(EnvType.CLIENT)
@@ -26,6 +27,9 @@ public class OptionsRenderState {
     public CloudStatus cloudStatus = CloudStatus.OFF;
     public CameraType cameraType = CameraType.FIRST_PERSON;
     public int renderDistance;
+    public double chunkSectionFadeInTime;
+    public PrioritizeChunkUpdates prioritizeChunkUpdates;
+    public int fov;
 
     public float getBackgroundOpacity(final float defaultOpacity) {
         return this.backgroundForChatOnly ? defaultOpacity : this.textBackgroundOpacity;

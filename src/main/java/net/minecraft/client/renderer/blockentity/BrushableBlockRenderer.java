@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.state.BrushableBlockRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -12,6 +11,7 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -41,8 +41,8 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
         state.hitDirection = blockEntity.getHitDirection();
         state.dustProgress = blockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
         if (blockEntity.getLevel() != null && blockEntity.getHitDirection() != null) {
-            state.lightCoords = LevelRenderer.getLightCoords(
-                LevelRenderer.BrightnessGetter.DEFAULT,
+            state.lightCoords = LightCoordsUtil.getLightCoords(
+                LightCoordsUtil.BrightnessGetter.DEFAULT,
                 blockEntity.getLevel(),
                 blockEntity.getBlockState(),
                 blockEntity.getBlockPos().relative(blockEntity.getHitDirection())

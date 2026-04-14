@@ -55,7 +55,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         if (this.data != null) {
             Map<ChunkPos, String> serverData = this.data.serverData.getNow(null);
-            double y = this.minecraft.gameRenderer.getMainCamera().position().y * 0.85;
+            double y = this.minecraft.gameRenderer.mainCamera().position().y * 0.85;
 
             for (Entry<ChunkPos, String> entry : this.data.clientData.entrySet()) {
                 ChunkPos pos = entry.getKey();

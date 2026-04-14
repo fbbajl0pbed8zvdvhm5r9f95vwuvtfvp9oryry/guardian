@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.Mob;
@@ -40,9 +41,9 @@ public class ZombieHorse extends AbstractHorse {
     private static final double PER_RANDOM_JUMP_STRENGTH = 0.06666666666666667;
     private static final double BASE_SPEED = 9.0;
     private static final double PER_RANDOM_SPEED = 1.0;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.ZOMBIE_HORSE
+    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.ZOMBIE_HORSE
         .getDimensions()
-        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.ZOMBIE_HORSE.getHeight() - 0.25F, 0.0F))
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityTypes.ZOMBIE_HORSE.getHeight() - 0.25F, 0.0F))
         .scale(0.7F);
 
     public ZombieHorse(final EntityType<? extends ZombieHorse> type, final Level level) {
@@ -113,7 +114,7 @@ public class ZombieHorse extends AbstractHorse {
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        return EntityType.ZOMBIE_HORSE.create(level, EntitySpawnReason.BREEDING);
+        return EntityTypes.ZOMBIE_HORSE.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -132,7 +133,7 @@ public class ZombieHorse extends AbstractHorse {
         final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
         if (spawnReason == EntitySpawnReason.NATURAL) {
-            Zombie zombie = EntityType.ZOMBIE.create(this.level(), EntitySpawnReason.JOCKEY);
+            Zombie zombie = EntityTypes.ZOMBIE.create(this.level(), EntitySpawnReason.JOCKEY);
             if (zombie != null) {
                 zombie.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                 zombie.finalizeSpawn(level, difficulty, spawnReason, null);

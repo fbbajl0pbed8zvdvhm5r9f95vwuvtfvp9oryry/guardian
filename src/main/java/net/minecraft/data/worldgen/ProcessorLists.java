@@ -794,19 +794,19 @@ public class ProcessorLists {
                 new RuleProcessor(
                     List.of(
                         new ProcessorRule(
-                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed(), 0.1F),
+                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed().unaffected(), 0.1F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.COPPER_BULB.waxedOxidized().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.COPPER_BULB.waxed().oxidized().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         ),
                         new ProcessorRule(
-                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed(), 0.33333334F),
+                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed().unaffected(), 0.33333334F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.COPPER_BULB.waxedWeathered().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.COPPER_BULB.waxed().weathered().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         ),
                         new ProcessorRule(
-                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed(), 0.5F),
+                            new RandomBlockMatchTest(Blocks.COPPER_BULB.waxed().unaffected(), 0.5F),
                             AlwaysTrueTest.INSTANCE,
-                            Blocks.COPPER_BULB.waxedExposed().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
+                            Blocks.COPPER_BULB.waxed().exposed().defaultBlockState().setValue(CopperBulbBlock.LIT, true)
                         )
                     )
                 ),

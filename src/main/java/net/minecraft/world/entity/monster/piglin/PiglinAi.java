@@ -16,7 +16,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
@@ -163,7 +163,7 @@ public class PiglinAi {
                 babySometimesRideBabyHoglin(),
                 createIdleLookBehaviors(),
                 createIdleMovementBehaviors(),
-                SetLookAndInteract.create(EntityType.PLAYER, 4)
+                SetLookAndInteract.create(EntityTypes.PLAYER, 4)
             )
         );
     }
@@ -202,7 +202,7 @@ public class PiglinAi {
                 BehaviorBuilder.triggerIf(Piglin::isDancing, GoToTargetLocation.create(MemoryModuleType.CELEBRATE_LOCATION, 4, 0.6F)),
                 new RunOne<LivingEntity>(
                     ImmutableList.of(
-                        Pair.of(SetEntityLookTarget.create(EntityType.PIGLIN, 8.0F), 1),
+                        Pair.of(SetEntityLookTarget.create(EntityTypes.PIGLIN, 8.0F), 1),
                         Pair.of(RandomStroll.stroll(0.6F, 2, 1), 1),
                         Pair.of(new DoNothing(10, 20), 1)
                     )
@@ -263,8 +263,8 @@ public class PiglinAi {
 
     private static ImmutableList<Pair<OneShot<LivingEntity>, Integer>> createLookBehaviors() {
         return ImmutableList.of(
-            Pair.of(SetEntityLookTarget.create(EntityType.PLAYER, 8.0F), 1),
-            Pair.of(SetEntityLookTarget.create(EntityType.PIGLIN, 8.0F), 1),
+            Pair.of(SetEntityLookTarget.create(EntityTypes.PLAYER, 8.0F), 1),
+            Pair.of(SetEntityLookTarget.create(EntityTypes.PIGLIN, 8.0F), 1),
             Pair.of(SetEntityLookTarget.create(8.0F), 1)
         );
     }
@@ -282,7 +282,7 @@ public class PiglinAi {
         return new RunOne<>(
             ImmutableList.of(
                 Pair.of(RandomStroll.stroll(0.6F), 2),
-                Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
+                Pair.of(InteractWith.of(EntityTypes.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
                 Pair.of(BehaviorBuilder.triggerIf(PiglinAi::doesntSeeAnyPlayerHoldingLovedItem, SetWalkTargetFromLookTarget.create(0.6F, 3)), 2),
                 Pair.of(new DoNothing(30, 60), 1)
             )
@@ -456,7 +456,7 @@ public class PiglinAi {
     }
 
     private static boolean wantsToDance(final LivingEntity body, final LivingEntity killedTarget) {
-        return !killedTarget.is(EntityType.HOGLIN) ? false : RandomSource.createThreadLocalInstance(body.level().getGameTime()).nextFloat() < 0.1F;
+        return !killedTarget.is(EntityTypes.HOGLIN) ? false : RandomSource.createThreadLocalInstance(body.level().getGameTime()).nextFloat() < 0.1F;
     }
 
     protected static boolean wantsToPickup(final Piglin body, final ItemStack itemStack) {
@@ -587,7 +587,7 @@ public class PiglinAi {
                 if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, attacker)) {
                     broadcastAngerTarget(level, body, attacker);
                 }
-            } else if (attacker.is(EntityType.HOGLIN) && hoglinsOutnumberPiglins(body)) {
+            } else if (attacker.is(EntityTypes.HOGLIN) && hoglinsOutnumberPiglins(body)) {
                 setAvoidTargetAndDontHuntForAWhile(body, attacker);
                 broadcastRetreat(body, attacker);
             } else {
@@ -600,7 +600,7 @@ public class PiglinAi {
         if (!body.getBrain().isActive(Activity.AVOID)) {
             if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, attacker)) {
                 if (!BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(body, attacker, 4.0)) {
-                    if (attacker.is(EntityType.PLAYER) && level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
+                    if (attacker.is(EntityTypes.PLAYER) && level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
                         setAngerTargetToNearestTargetablePlayerIfFound(level, body, attacker);
                         broadcastUniversalAnger(level, body);
                     } else {
@@ -688,11 +688,11 @@ public class PiglinAi {
         if (Sensor.isEntityAttackableIgnoringLineOfSight(level, body, target)) {
             body.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             body.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, target.getUUID(), 600L);
-            if (target.is(EntityType.HOGLIN) && body.canHunt()) {
+            if (target.is(EntityTypes.HOGLIN) && body.canHunt()) {
                 dontKillAnyMoreHoglinsForAWhile(body);
             }
 
-            if (target.is(EntityType.PLAYER) && level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
+            if (target.is(EntityTypes.PLAYER) && level.getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
                 body.getBrain().setMemoryWithExpiry(MemoryModuleType.UNIVERSAL_ANGER, true, 600L);
             }
         }
@@ -753,7 +753,7 @@ public class PiglinAi {
             return true;
         } else {
             LivingEntity avoidedEntity = brain.getMemory(MemoryModuleType.AVOID_TARGET).get();
-            if (avoidedEntity.is(EntityType.HOGLIN)) {
+            if (avoidedEntity.is(EntityTypes.HOGLIN)) {
                 return piglinsEqualOrOutnumberHoglins(body);
             } else {
                 return isZombified(avoidedEntity) ? !brain.isMemoryValue(MemoryModuleType.NEAREST_VISIBLE_ZOMBIFIED, avoidedEntity) : false;
@@ -833,7 +833,7 @@ public class PiglinAi {
     }
 
     public static boolean isPlayerHoldingLovedItem(final LivingEntity entity) {
-        return entity.is(EntityType.PLAYER) && entity.isHolding(PiglinAi::isLovedItem);
+        return entity.is(EntityTypes.PLAYER) && entity.isHolding(PiglinAi::isLovedItem);
     }
 
     private static boolean isAdmiringDisabled(final Piglin body) {
@@ -853,7 +853,7 @@ public class PiglinAi {
     }
 
     public static boolean isZombified(final Entity entity) {
-        return entity.is(EntityType.ZOMBIFIED_PIGLIN) || entity.is(EntityType.ZOGLIN);
+        return entity.is(EntityTypes.ZOMBIFIED_PIGLIN) || entity.is(EntityTypes.ZOGLIN);
     }
 
     public static List<AbstractPiglin> findNearbyAdultPiglins(final Brain<?> brain) {

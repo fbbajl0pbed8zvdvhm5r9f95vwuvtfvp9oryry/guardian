@@ -67,7 +67,7 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     };
 
     public CrafterBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.CRAFTER, worldPosition, blockState);
+        super(BlockEntityTypes.CRAFTER, worldPosition, blockState);
     }
 
     @Override

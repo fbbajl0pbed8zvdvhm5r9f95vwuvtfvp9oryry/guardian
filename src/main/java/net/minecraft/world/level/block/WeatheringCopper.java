@@ -38,8 +38,7 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatheringCopper.W
                     Blocks.LIGHTNING_ROD,
                     Blocks.COPPER_CHAIN
                 )
-                .map(WeatheringCopperCollection::weatheringMapping)
-                .forEach(builder::putAll);
+                .forEach(collection -> collection.progressMapping(builder::put));
             return builder.build();
         }
     );

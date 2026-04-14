@@ -65,6 +65,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -173,7 +174,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     protected float hurtDir;
 
     public Player(final Level level, final GameProfile gameProfile) {
-        super(EntityType.PLAYER, level);
+        super(EntityTypes.PLAYER, level);
         this.setUUID(gameProfile.id());
         this.gameProfile = gameProfile;
         this.inventory = new Inventory(this, this.equipment);
@@ -467,7 +468,7 @@ public abstract class Player extends Avatar implements ContainerUser {
             List<Entity> orbs = Lists.newArrayList();
 
             for (Entity entity : entities) {
-                if (entity.is(EntityType.EXPERIENCE_ORB)) {
+                if (entity.is(EntityTypes.EXPERIENCE_ORB)) {
                     orbs.add(entity);
                 } else if (!entity.isRemoved()) {
                     this.touch(entity);
@@ -1767,7 +1768,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     protected static Optional<Parrot.Variant> extractParrotVariant(final CompoundTag tag) {
         if (!tag.isEmpty()) {
             EntityType<?> entityType = tag.read("id", EntityType.CODEC).orElse(null);
-            if (entityType == EntityType.PARROT) {
+            if (entityType == EntityTypes.PARROT) {
                 return tag.read("Variant", Parrot.Variant.LEGACY_CODEC);
             }
         }

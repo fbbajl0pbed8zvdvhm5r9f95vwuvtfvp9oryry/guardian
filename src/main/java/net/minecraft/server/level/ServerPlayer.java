@@ -27,7 +27,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -123,6 +123,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -786,7 +787,7 @@ public class ServerPlayer extends Player {
         if (!shoulderEntityTag.isEmpty() && !shoulderEntityTag.getBooleanOr("Silent", false)) {
             if (this.random.nextInt(200) == 0) {
                 EntityType<?> entityType = shoulderEntityTag.read("id", EntityType.CODEC).orElse(null);
-                if (entityType == EntityType.PARROT && !Parrot.imitateNearbyMobs(this.level(), this)) {
+                if (entityType == EntityTypes.PARROT && !Parrot.imitateNearbyMobs(this.level(), this)) {
                     this.level()
                         .playSound(
                             null,
@@ -1062,7 +1063,7 @@ public class ServerPlayer extends Player {
         if (block instanceof RespawnAnchorBlock && (forced || blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) && RespawnAnchorBlock.canSetSpawn(level, pos)
             )
          {
-            Optional<Vec3> standUpPosition = RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, level, pos);
+            Optional<Vec3> standUpPosition = RespawnAnchorBlock.findStandUpPosition(EntityTypes.PLAYER, level, pos);
             if (!forced && consumeSpawnBlock && standUpPosition.isPresent()) {
                 level.setBlock(pos, blockState.setValue(RespawnAnchorBlock.CHARGE, blockState.getValue(RespawnAnchorBlock.CHARGE) - 1), 3);
             }
@@ -1070,7 +1071,7 @@ public class ServerPlayer extends Player {
             return standUpPosition.map(p -> ServerPlayer.RespawnPosAngle.of(p, pos, 0.0F));
         } else {
             if (block instanceof BedBlock && level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos).canSetSpawn(level)) {
-                return BedBlock.findStandUpPosition(EntityType.PLAYER, level, pos, blockState.getValue(BedBlock.FACING), yaw)
+                return BedBlock.findStandUpPosition(EntityTypes.PLAYER, level, pos, blockState.getValue(BedBlock.FACING), yaw)
                     .map(p -> ServerPlayer.RespawnPosAngle.of(p, pos, 0.0F));
             }
 
@@ -1311,7 +1312,7 @@ public class ServerPlayer extends Player {
     public void onExplosionHit(final @Nullable Entity explosionCausedBy) {
         super.onExplosionHit(explosionCausedBy);
         this.currentExplosionCause = explosionCausedBy;
-        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.is(EntityType.WIND_CHARGE), this.position());
+        this.setIgnoreFallDamageFromCurrentImpulse(explosionCausedBy != null && explosionCausedBy.is(EntityTypes.WIND_CHARGE), this.position());
     }
 
     @Override

@@ -7,10 +7,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
-import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.PlayerTrigger;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.PlayerTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -132,25 +132,25 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.colorItemWithDye(dyes, Items.CARPET.asList(), "carpet_dye", RecipeCategory.DECORATIONS);
         this.colorItemWithDye(dyes, Items.HARNESS.asList(), "harness_dye", RecipeCategory.COMBAT);
         VanillaRecipeProvider var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.carpet(x$0, x$1), Blocks.CARPET, Blocks.WOOL);
+        ColorCollection.zipApply(Blocks.CARPET, Blocks.WOOL, (x$0, x$1) -> var2.carpet(x$0, x$1));
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.bedFromPlanksAndWool(x$0, x$1), Items.BED, Blocks.WOOL);
+        ColorCollection.zipApply(Items.BED, Blocks.WOOL, (x$0, x$1) -> var2.bedFromPlanksAndWool(x$0, x$1));
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.banner(x$0, x$1), Items.BANNER, Blocks.WOOL);
+        ColorCollection.zipApply(Items.BANNER, Blocks.WOOL, (x$0, x$1) -> var2.banner(x$0, x$1));
         this.carpet(Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK);
         this.carpet(Blocks.PALE_MOSS_CARPET, Blocks.PALE_MOSS_BLOCK);
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.harness(x$0, x$1), Items.HARNESS, Blocks.WOOL);
+        ColorCollection.zipApply(Items.HARNESS, Blocks.WOOL, (x$0, x$1) -> var2.harness(x$0, x$1));
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.stainedGlassFromGlassAndDye(x$0, x$1), Blocks.STAINED_GLASS, Items.DYE);
+        ColorCollection.zipApply(Blocks.STAINED_GLASS, Items.DYE, (x$0, x$1) -> var2.stainedGlassFromGlassAndDye(x$0, x$1));
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.stainedGlassPaneFromStainedGlass(x$0, x$1), Blocks.STAINED_GLASS_PANE, Blocks.STAINED_GLASS);
+        ColorCollection.zipApply(Blocks.STAINED_GLASS_PANE, Blocks.STAINED_GLASS, (x$0, x$1) -> var2.stainedGlassPaneFromStainedGlass(x$0, x$1));
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.stainedGlassPaneFromGlassPaneAndDye(x$0, x$1), Blocks.STAINED_GLASS_PANE, Items.DYE);
+        ColorCollection.zipApply(Blocks.STAINED_GLASS_PANE, Items.DYE, (x$0, x$1) -> var2.stainedGlassPaneFromGlassPaneAndDye(x$0, x$1));
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.coloredTerracottaFromTerracottaAndDye(x$0, x$1), Blocks.DYED_TERRACOTTA, Items.DYE);
+        ColorCollection.zipApply(Blocks.DYED_TERRACOTTA, Items.DYE, (x$0, x$1) -> var2.coloredTerracottaFromTerracottaAndDye(x$0, x$1));
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.concretePowder(x$0, x$1), Blocks.CONCRETE_POWDER, Items.DYE);
+        ColorCollection.zipApply(Blocks.CONCRETE_POWDER, Items.DYE, (x$0, x$1) -> var2.concretePowder(x$0, x$1));
         this.dryGhast(Blocks.DRIED_GHAST);
         this.shaped(RecipeCategory.DECORATIONS, Items.CANDLE)
             .define('S', Items.STRING)
@@ -161,7 +161,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_honeycomb", this.has(Items.HONEYCOMB))
             .save(this.output);
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.candle(x$0, x$1), Blocks.DYED_CANDLE, Items.DYE);
+        ColorCollection.zipApply(Blocks.DYED_CANDLE, Items.DYE, (x$0, x$1) -> var2.candle(x$0, x$1));
         this.shapeless(RecipeCategory.BUILDING_BLOCKS, Blocks.PACKED_MUD, 1)
             .requires(Blocks.MUD)
             .requires(Items.WHEAT)
@@ -393,13 +393,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
                     )
             )
             .save(this.output);
-        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHEST.unaffected())
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHEST.weathering().unaffected())
             .define('#', Items.COPPER_INGOT)
             .define('X', Items.CHEST)
             .pattern("###")
             .pattern("#X#")
             .pattern("###")
-            .unlockedBy("has_copper_chest", this.has(Items.COPPER_CHEST.unaffected()))
+            .unlockedBy("has_copper_chest", this.has(Items.COPPER_CHEST.weathering().unaffected()))
             .save(this.output);
         this.shapeless(RecipeCategory.TRANSPORTATION, Items.CHEST_MINECART)
             .requires(Blocks.CHEST)
@@ -498,15 +498,15 @@ public class VanillaRecipeProvider extends RecipeProvider {
             RecipeCategory.MISC,
             Items.COPPER_INGOT,
             RecipeCategory.BUILDING_BLOCKS,
-            Items.COPPER_BLOCK.unaffected(),
+            Items.COPPER_BLOCK.weathering().unaffected(),
             getSimpleRecipeName(Items.COPPER_INGOT),
             getItemName(Items.COPPER_INGOT)
         );
         this.shapeless(RecipeCategory.MISC, Items.COPPER_INGOT, 9)
-            .requires(Blocks.COPPER_BLOCK.waxed())
+            .requires(Blocks.COPPER_BLOCK.waxed().unaffected())
             .group(getItemName(Items.COPPER_INGOT))
-            .unlockedBy(getHasName(Blocks.COPPER_BLOCK.waxed()), this.has(Blocks.COPPER_BLOCK.waxed()))
-            .save(this.output, getConversionRecipeName(Items.COPPER_INGOT, Blocks.COPPER_BLOCK.waxed()));
+            .unlockedBy(getHasName(Blocks.COPPER_BLOCK.waxed().unaffected()), this.has(Blocks.COPPER_BLOCK.waxed().unaffected()))
+            .save(this.output, getConversionRecipeName(Items.COPPER_INGOT, Blocks.COPPER_BLOCK.waxed().unaffected()));
         this.waxRecipes(FeatureFlagSet.of(FeatureFlags.VANILLA));
         this.shapeless(RecipeCategory.MISC, Items.DYE.cyan(), 2)
             .requires(Items.DYE.blue())
@@ -633,6 +633,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_bow", this.has(Items.BOW))
             .save(this.output);
         this.twoByTwoPacker(RecipeCategory.BUILDING_BLOCKS, Blocks.DRIPSTONE_BLOCK, Items.POINTED_DRIPSTONE);
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.SULFUR, 1)
+            .define('#', Blocks.SULFUR_SPIKE)
+            .pattern("##")
+            .pattern("##")
+            .unlockedBy(getHasName(Blocks.SULFUR_SPIKE), this.has(Blocks.SULFUR_SPIKE))
+            .save(this.output, "sulfur_from_sulfur_spikes");
         this.shaped(RecipeCategory.REDSTONE, Blocks.DROPPER)
             .define('R', Items.REDSTONE)
             .define('#', Blocks.COBBLESTONE)
@@ -901,7 +907,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("###")
             .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
             .save(this.output);
-        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_BARS.unaffected(), 16)
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_BARS.weathering().unaffected(), 16)
             .define('#', Items.COPPER_INGOT)
             .pattern("###")
             .pattern("###")
@@ -1182,7 +1188,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.oneToOneConversionRecipe(Items.DYE.lightGray(), Blocks.OXEYE_DAISY, "light_gray_dye");
         this.oneToOneConversionRecipe(Items.DYE.lightGray(), Blocks.WHITE_TULIP, "light_gray_dye");
         this.pressurePlate(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Items.GOLD_INGOT);
-        this.shaped(RecipeCategory.REDSTONE, Blocks.LIGHTNING_ROD.unaffected())
+        this.shaped(RecipeCategory.REDSTONE, Blocks.LIGHTNING_ROD.weathering().unaffected())
             .define('#', Items.COPPER_INGOT)
             .pattern("#")
             .pattern("#")
@@ -1400,7 +1406,8 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("-")
             .unlockedBy("has_shulker_shell", this.has(Items.SHULKER_SHELL))
             .save(this.output);
-        this.shulkerBoxRecipes();
+        var2 = this;
+        ColorCollection.zipApply(Items.DYE, Items.DYED_SHULKER_BOX, (x$0, x$1) -> var2.dyedShulkerBoxRecipe(x$0, x$1));
         this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.PURPUR_BLOCK, 4)
             .define('F', Items.POPPED_CHORUS_FRUIT)
             .pattern("FF")
@@ -1746,7 +1753,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("XXX")
             .unlockedBy("has_soul_torch", this.has(Items.SOUL_TORCH))
             .save(this.output);
-        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_LANTERN.unaffected())
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_LANTERN.weathering().unaffected())
             .define('#', Items.COPPER_TORCH)
             .define('X', Items.COPPER_NUGGET)
             .pattern("XXX")
@@ -1996,7 +2003,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_iron_nugget", this.has(Items.IRON_NUGGET))
             .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
             .save(this.output);
-        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHAIN.unaffected())
+        this.shaped(RecipeCategory.DECORATIONS, Blocks.COPPER_CHAIN.weathering().unaffected())
             .define('I', Items.COPPER_INGOT)
             .define('N', Items.COPPER_NUGGET)
             .pattern("N")
@@ -2494,11 +2501,21 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.PURPUR_PILLAR, Blocks.PURPUR_BLOCK);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.POLISHED_BASALT, Blocks.BASALT);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_STONE_SLAB, Blocks.SMOOTH_STONE, 2);
-        WeatheringCopperCollection.zipApply((cutBlock, cutStairs, cutSlab, block) -> {
-            this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutBlock, block, 4);
-            this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutStairs, block, 4);
-            this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutSlab, block, 8);
-        }, Blocks.CUT_COPPER, Blocks.CUT_COPPER_STAIRS, Blocks.CUT_COPPER_SLAB, Blocks.COPPER_BLOCK);
+        WeatheringCopperCollection.zipApply(
+            Blocks.CUT_COPPER,
+            Blocks.COPPER_BLOCK,
+            (cutBlock, material) -> this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutBlock, material, 4)
+        );
+        WeatheringCopperCollection.zipApply(
+            Blocks.CUT_COPPER_STAIRS,
+            Blocks.COPPER_BLOCK,
+            (cutStairs, material) -> this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutStairs, material, 4)
+        );
+        WeatheringCopperCollection.zipApply(
+            Blocks.CUT_COPPER_SLAB,
+            Blocks.COPPER_BLOCK,
+            (cutSlab, material) -> this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, cutSlab, material, 8)
+        );
         smithingTrims().forEach(trim -> this.trimSmithing(trim.template(), trim.patternId(), trim.recipeId()));
         this.netheriteSmithing(Items.DIAMOND_CHESTPLATE, RecipeCategory.COMBAT, Items.NETHERITE_CHESTPLATE);
         this.netheriteSmithing(Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
@@ -2530,7 +2547,9 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.copySmithingTemplate(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, Items.TERRACOTTA);
         this.copySmithingTemplate(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, Items.TERRACOTTA);
         this.copySmithingTemplate(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, Items.BREEZE_ROD);
-        this.copySmithingTemplate(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, Ingredient.of(Items.COPPER_BLOCK.unaffected(), Items.COPPER_BLOCK.waxed()));
+        this.copySmithingTemplate(
+            Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, Ingredient.of(Items.COPPER_BLOCK.weathering().unaffected(), Items.COPPER_BLOCK.waxed().unaffected())
+        );
         this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.BAMBOO_BLOCK, Items.BAMBOO);
         this.planksFromLogs(Blocks.BAMBOO_PLANKS, ItemTags.BAMBOO_BLOCKS, 2);
         this.mosaicBuilder(RecipeCategory.DECORATIONS, Blocks.BAMBOO_MOSAIC, Blocks.BAMBOO_SLAB);
@@ -2595,21 +2614,25 @@ public class VanillaRecipeProvider extends RecipeProvider {
         WeatheringCopper.WeatherState.forEach(
             state -> {
                 this.stonecutterResultFromBase(
-                    RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.pick(state, false), Blocks.COPPER_BLOCK.pick(state, false), 4
+                    RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.weathering().pick(state), Blocks.COPPER_BLOCK.weathering().pick(state), 4
                 );
                 this.stonecutterResultFromBase(
-                    RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.pick(state, true), Blocks.COPPER_BLOCK.pick(state, true), 4
+                    RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.waxed().pick(state), Blocks.COPPER_BLOCK.waxed().pick(state), 4
                 );
-                this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.pick(state, true), Blocks.CUT_COPPER.pick(state, true), 1);
+                this.stonecutterResultFromBase(
+                    RecipeCategory.BUILDING_BLOCKS, Blocks.CHISELED_COPPER.waxed().pick(state), Blocks.CUT_COPPER.waxed().pick(state), 1
+                );
             }
         );
         var2 = this;
-        WeatheringCopperCollection.zipApply((x$0, x$1) -> var2.grate(x$0, x$1), Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK);
+        WeatheringCopperCollection.zipApply(Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK, (x$0, x$1) -> var2.grate(x$0, x$1));
         var2 = this;
-        WeatheringCopperCollection.zipApply((x$0, x$1) -> var2.copperBulb(x$0, x$1), Blocks.COPPER_BULB, Blocks.COPPER_BLOCK);
-        WeatheringCopper.WeatherState.forEach(state -> this.waxedChiseled(Blocks.CHISELED_COPPER.pick(state, true), Blocks.CUT_COPPER_SLAB.pick(state, true)));
+        WeatheringCopperCollection.zipApply(Blocks.COPPER_BULB, Blocks.COPPER_BLOCK, (x$0, x$1) -> var2.copperBulb(x$0, x$1));
+        WeatheringCopper.WeatherState.forEach(
+            state -> this.waxedChiseled(Blocks.CHISELED_COPPER.waxed().pick(state), Blocks.CUT_COPPER_SLAB.waxed().pick(state))
+        );
         WeatheringCopperCollection.zipApply(
-            (grate, block) -> this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, grate, block, 4), Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK
+            Blocks.COPPER_GRATE, Blocks.COPPER_BLOCK, (grate, block) -> this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, grate, block, 4)
         );
         this.shapeless(RecipeCategory.MISC, Items.WIND_CHARGE, 4)
             .requires(Items.BREEZE_ROD)
@@ -2623,10 +2646,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_breeze_rod", this.has(Items.BREEZE_ROD))
             .unlockedBy("has_heavy_core", this.has(Blocks.HEAVY_CORE))
             .save(this.output);
-        this.doorBuilder(Blocks.COPPER_DOOR.unaffected(), Ingredient.of(Items.COPPER_INGOT))
+        this.doorBuilder(Blocks.COPPER_DOOR.weathering().unaffected(), Ingredient.of(Items.COPPER_INGOT))
             .unlockedBy(getHasName(Items.COPPER_INGOT), this.has(Items.COPPER_INGOT))
             .save(this.output);
-        this.twoByTwoPacker(RecipeCategory.REDSTONE, Blocks.COPPER_TRAPDOOR.unaffected(), Items.COPPER_INGOT);
+        this.twoByTwoPacker(RecipeCategory.REDSTONE, Blocks.COPPER_TRAPDOOR.weathering().unaffected(), Items.COPPER_INGOT);
         this.shaped(RecipeCategory.TOOLS, Items.BUNDLE)
             .define('-', Items.STRING)
             .define('#', Items.LEATHER)
@@ -2634,21 +2657,9 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("#")
             .unlockedBy("has_string", this.has(Items.STRING))
             .save(this.output);
-        this.shapeless(RecipeCategory.BUILDING_BLOCKS, Items.SULFUR, 4)
-            .requires(Items.POTENT_SULFUR)
-            .group(getSimpleRecipeName(Items.POTENT_SULFUR))
-            .unlockedBy(getHasName(Items.POTENT_SULFUR), this.has(Items.POTENT_SULFUR))
-            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(getSimpleRecipeName(Items.SULFUR))));
-        this.shaped(RecipeCategory.BUILDING_BLOCKS, Items.POTENT_SULFUR)
-            .define('#', Items.SULFUR)
-            .pattern("###")
-            .pattern("###")
-            .pattern("###")
-            .group(getSimpleRecipeName(Items.POTENT_SULFUR))
-            .unlockedBy(getHasName(Items.SULFUR), this.has(Items.POTENT_SULFUR))
-            .save(this.output, ResourceKey.create(Registries.RECIPE, Identifier.parse(getSimpleRecipeName(Items.POTENT_SULFUR))));
+        this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.POTENT_SULFUR, Items.SULFUR);
         var2 = this;
-        ColorCollection.zipApply((x$0, x$1) -> var2.dyedBundleRecipe(x$0, x$1), Items.DYE, Items.DYED_BUNDLE);
+        ColorCollection.zipApply(Items.DYE, Items.DYED_BUNDLE, (x$0, x$1) -> var2.dyedBundleRecipe(x$0, x$1));
     }
 
     public static Stream<VanillaRecipeProvider.TrimTemplate> smithingTrims() {
@@ -2678,10 +2689,6 @@ public class VanillaRecipeProvider extends RecipeProvider {
                 ResourceKey<Recipe<?>> recipeId = ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace(getItemName(item) + "_smithing_trim"));
                 return new VanillaRecipeProvider.TrimTemplate(item, patternId, recipeId);
             });
-    }
-
-    private void shulkerBoxRecipes() {
-        DyeColor.VALUES.forEach(color -> this.dyedShulkerBoxRecipe(Items.DYE.pick(color), Items.DYED_SHULKER_BOX.pick(color)));
     }
 
     public static class Runner extends RecipeProvider.Runner {

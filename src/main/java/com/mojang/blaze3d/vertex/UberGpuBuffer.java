@@ -65,7 +65,7 @@ public class UberGpuBuffer<T> implements AutoCloseable {
 
         boolean newHeapCreatedOrDestroyed = false;
 
-        try (Zone var22 = Profiler.get().zone("Upload staged allocations")) {
+        try (Zone var22 = Profiler.get().zone("uploadStagedAllocations")) {
             for (Entry<T, UberGpuBuffer.StagedAllocationEntry<? extends T>> entry : this.stagedAllocations.entrySet()) {
                 try (UberGpuBuffer.StagedAllocationEntry<? extends T> staged = entry.getValue()) {
                     long allocationSize = staged.buffer.size();
@@ -80,7 +80,7 @@ public class UberGpuBuffer<T> implements AutoCloseable {
                         }
 
                         if (allocation == null) {
-                            try (Zone var25 = Profiler.get().zone("Create new heap")) {
+                            try (Zone var25 = Profiler.get().zone("createNewHeap")) {
                                 assert allocationSize <= (long)this.heapSize;
 
                                 String heapName = String.format(Locale.ROOT, "%s %d", this.name, this.nodes.size());

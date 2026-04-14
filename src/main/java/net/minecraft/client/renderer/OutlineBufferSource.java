@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -8,9 +7,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 @Environment(EnvType.CLIENT)
-public class OutlineBufferSource implements MultiBufferSource {
-    private final MultiBufferSource.BufferSource outlineBufferSource = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
+public class OutlineBufferSource implements MultiBufferSource, AutoCloseable {
+    private final MultiBufferSource.BufferSource outlineBufferSource;
     private int outlineColor = -1;
+
+    public OutlineBufferSource(final MultiBufferSource.BufferSource outlineBufferSource) {
+        this.outlineBufferSource = outlineBufferSource;
+    }
 
     @Override
     public VertexConsumer getBuffer(final RenderType renderType) {
@@ -33,7 +36,16 @@ public class OutlineBufferSource implements MultiBufferSource {
     }
 
     public void endOutlineBatch() {
-        this.outlineBufferSource.endBatch();
+        this.outlineBufferSource.uploadAndDraw();
+    }
+
+    public void endFrame() {
+        this.outlineBufferSource.endFrame();
+    }
+
+    @Override
+    public void close() {
+        this.outlineBufferSource.close();
     }
 
     @Environment(EnvType.CLIENT)

@@ -76,7 +76,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     };
 
     public BrewingStandBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.BREWING_STAND, worldPosition, blockState);
+        super(BlockEntityTypes.BREWING_STAND, worldPosition, blockState);
     }
 
     @Override

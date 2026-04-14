@@ -122,7 +122,7 @@ public interface VulkanDebug {
         @Override
         public void setup(final VkInstance vkInstance) {
             try (MemoryStack stack = MemoryStack.stackPush()) {
-                LongBuffer pointer = stack.mallocLong(1);
+                LongBuffer pointer = stack.callocLong(1);
                 VkDebugUtilsMessengerCreateInfoEXT createInfo = VkDebugUtilsMessengerCreateInfoEXT.calloc(stack)
                     .sType$Default()
                     .messageSeverity(this.severityBitmask)

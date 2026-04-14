@@ -13,24 +13,24 @@ public class SharedConstants {
     @Deprecated
     public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4884;
+    public static final int WORLD_VERSION = 4886;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 775;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 308;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 309;
     public static final int SNBT_NAG_VERSION = 4882;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean CRASH_EAGERLY = true;
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT_MAJOR = 85;
+    public static final int RESOURCE_PACK_FORMAT_MAJOR = 86;
     @Deprecated
     public static final int RESOURCE_PACK_FORMAT_MINOR = 0;
     @Deprecated
-    public static final int DATA_PACK_FORMAT_MAJOR = 101;
+    public static final int DATA_PACK_FORMAT_MAJOR = 102;
     @Deprecated
-    public static final int DATA_PACK_FORMAT_MINOR = 2;
+    public static final int DATA_PACK_FORMAT_MINOR = 0;
     public static final String RPC_MANAGEMENT_SERVER_API_VERSION = "2.0.0";
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
@@ -203,7 +203,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742132;
+        return 1073742133;
     }
 
     public static boolean debugVoidTerrain(final ChunkPos pos) {

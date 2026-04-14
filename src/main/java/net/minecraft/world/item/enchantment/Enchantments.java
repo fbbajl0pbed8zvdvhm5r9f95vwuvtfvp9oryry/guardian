@@ -3,18 +3,18 @@ package net.minecraft.world.item.enchantment;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.advancements.criterion.DamageSourcePredicate;
-import net.minecraft.advancements.criterion.EntityFlagsPredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.EntityTypePredicate;
-import net.minecraft.advancements.criterion.FoodPredicate;
-import net.minecraft.advancements.criterion.GameTypePredicate;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.LocationPredicate;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.MovementPredicate;
-import net.minecraft.advancements.criterion.PlayerPredicate;
-import net.minecraft.advancements.criterion.TagPredicate;
+import net.minecraft.advancements.predicates.DamageSourcePredicate;
+import net.minecraft.advancements.predicates.FoodPredicate;
+import net.minecraft.advancements.predicates.GameTypePredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.LocationPredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.TagPredicate;
+import net.minecraft.advancements.predicates.entity.EntityFlagsPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.EntityTypePredicate;
+import net.minecraft.advancements.predicates.entity.MovementPredicate;
+import net.minecraft.advancements.predicates.entity.PlayerPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Vec3i;
@@ -37,6 +37,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -450,7 +451,7 @@ public class Enchantments {
             .moving(MovementPredicate.horizontalSpeed(MinMaxBounds.Doubles.atLeast(1.0E-5F)))
             .movementAffectedBy(
                 LocationPredicate.Builder.location()
-                    .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
+                    .setBlock(net.minecraft.advancements.predicates.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
             );
         AllOfCondition.Builder soulSpeedMovementCondition = AllOfCondition.allOf(
             InvertedLootItemCondition.invert(
@@ -470,7 +471,7 @@ public class Enchantments {
                             EntityPredicate.Builder.entity()
                                 .movementAffectedBy(
                                     LocationPredicate.Builder.location()
-                                        .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
+                                        .setBlock(net.minecraft.advancements.predicates.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
                                 )
                         ),
                         LootItemEntityPropertyCondition.hasProperties(
@@ -486,7 +487,7 @@ public class Enchantments {
                         EntityPredicate.Builder.entity()
                             .movementAffectedBy(
                                 LocationPredicate.Builder.location()
-                                    .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
+                                    .setBlock(net.minecraft.advancements.predicates.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
                             )
                             .flags(EntityFlagsPredicate.Builder.flags().setIsFlying(false))
                     )
@@ -536,7 +537,7 @@ public class Enchantments {
                                 .flags(EntityFlagsPredicate.Builder.flags().setOnGround(true))
                                 .movementAffectedBy(
                                     LocationPredicate.Builder.location()
-                                        .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
+                                        .setBlock(net.minecraft.advancements.predicates.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
                                 )
                         )
                     )
@@ -730,7 +731,7 @@ public class Enchantments {
                     EnchantmentTarget.VICTIM,
                     new AddValue(LevelBasedValue.perLevel(0.01F)),
                     LootItemEntityPropertyCondition.hasProperties(
-                        LootContext.EntityTarget.ATTACKER, EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityType.PLAYER))
+                        LootContext.EntityTarget.ATTACKER, EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityTypes.PLAYER))
                     )
                 )
         );
@@ -1053,18 +1054,18 @@ public class Enchantments {
                         AnyOfCondition.anyOf(
                             InvertedLootItemCondition.invert(
                                 LootItemEntityPropertyCondition.hasProperties(
-                                    LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().subPredicate(PlayerPredicate.Builder.player().build())
+                                    LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().player(PlayerPredicate.Builder.player().build())
                                 )
                             ),
                             LootItemEntityPropertyCondition.hasProperties(
                                 LootContext.EntityTarget.THIS,
                                 EntityPredicate.Builder.entity()
-                                    .subPredicate(PlayerPredicate.Builder.player().setGameType(GameTypePredicate.of(GameType.CREATIVE)).build())
+                                    .player(PlayerPredicate.Builder.player().setGameType(GameTypePredicate.of(GameType.CREATIVE)).build())
                             ),
                             LootItemEntityPropertyCondition.hasProperties(
                                 LootContext.EntityTarget.THIS,
                                 EntityPredicate.Builder.entity()
-                                    .subPredicate(
+                                    .player(
                                         PlayerPredicate.Builder.player()
                                             .setFood(FoodPredicate.Builder.food().withLevel(MinMaxBounds.Ints.atLeast(Mth.floor(6.0F) + 1)).build())
                                             .build()
@@ -1093,7 +1094,7 @@ public class Enchantments {
                     EnchantmentTarget.ATTACKER,
                     EnchantmentTarget.VICTIM,
                     AllOf.entityEffects(
-                        new SummonEntityEffect(HolderSet.direct(EntityType.LIGHTNING_BOLT.builtInRegistryHolder()), false),
+                        new SummonEntityEffect(HolderSet.direct(EntityTypes.LIGHTNING_BOLT.builtInRegistryHolder()), false),
                         new PlaySoundEffect(List.of(SoundEvents.TRIDENT_THUNDER), ConstantFloat.of(5.0F), ConstantFloat.of(1.0F))
                     ),
                     AllOfCondition.allOf(
@@ -1102,25 +1103,25 @@ public class Enchantments {
                             LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().located(LocationPredicate.Builder.location().setCanSeeSky(true))
                         ),
                         LootItemEntityPropertyCondition.hasProperties(
-                            LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(entityTypes, EntityType.TRIDENT)
+                            LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.TRIDENT)
                         )
                     )
                 )
                 .withEffect(
                     EnchantmentEffectComponents.HIT_BLOCK,
                     AllOf.entityEffects(
-                        new SummonEntityEffect(HolderSet.direct(EntityType.LIGHTNING_BOLT.builtInRegistryHolder()), false),
+                        new SummonEntityEffect(HolderSet.direct(EntityTypes.LIGHTNING_BOLT.builtInRegistryHolder()), false),
                         new PlaySoundEffect(List.of(SoundEvents.TRIDENT_THUNDER), ConstantFloat.of(5.0F), ConstantFloat.of(1.0F))
                     ),
                     AllOfCondition.allOf(
                         WeatherCheck.weather().setThundering(true),
                         LootItemEntityPropertyCondition.hasProperties(
-                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().of(entityTypes, EntityType.TRIDENT)
+                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.TRIDENT)
                         ),
                         LocationCheck.checkLocation(
                             LocationPredicate.Builder.location()
                                 .setCanSeeSky(true)
-                                .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.LIGHTNING_RODS))
+                                .setBlock(net.minecraft.advancements.predicates.BlockPredicate.Builder.block().of(blocks, BlockTags.LIGHTNING_RODS))
                         )
                     )
                 )

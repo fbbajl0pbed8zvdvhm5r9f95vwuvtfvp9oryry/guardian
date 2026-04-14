@@ -31,10 +31,10 @@ public enum ChunkSectionLayerGroup {
         Minecraft minecraft = Minecraft.getInstance();
 
         RenderTarget renderTarget = switch (this) {
-            case TRANSLUCENT -> minecraft.levelRenderer.getTranslucentTarget();
-            default -> minecraft.getMainRenderTarget();
+            case TRANSLUCENT -> minecraft.levelRenderer.translucentTarget();
+            default -> minecraft.gameRenderer.mainRenderTarget();
         };
-        return renderTarget != null ? renderTarget : minecraft.getMainRenderTarget();
+        return renderTarget != null ? renderTarget : minecraft.gameRenderer.mainRenderTarget();
     }
 }
 

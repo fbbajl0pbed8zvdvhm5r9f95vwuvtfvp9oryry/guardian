@@ -32,6 +32,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -80,7 +81,7 @@ public class Panda extends Animal {
     private static final EntityDataAccessor<Byte> HIDDEN_GENE_ID = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
     private static final TargetingConditions BREED_TARGETING = TargetingConditions.forNonCombat().range(8.0);
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.PANDA
+    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.PANDA
         .getDimensions()
         .scale(0.5F)
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, 0.40625F, 0.0F));
@@ -247,7 +248,7 @@ public class Panda extends Animal {
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        Panda baby = EntityType.PANDA.create(level, EntitySpawnReason.BREEDING);
+        Panda baby = EntityTypes.PANDA.create(level, EntitySpawnReason.BREEDING);
         if (baby != null) {
             if (partner instanceof Panda partnerPanda) {
                 baby.setGeneFromParents(this, partnerPanda);

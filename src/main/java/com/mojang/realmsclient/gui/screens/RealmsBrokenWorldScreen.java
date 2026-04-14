@@ -198,7 +198,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                             this.minecraft.execute(() -> this.minecraft.gui.setScreen(this.createErrorScreen(e)));
                         }
                     }
-                }
+                },
+                "Realms open server"
             )
             .start();
     }

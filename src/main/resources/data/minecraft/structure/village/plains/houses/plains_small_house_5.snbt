@@ -319,12 +319,14 @@
         {pos: [4, 2, 6], state: "minecraft:air"},
         {pos: [4, 2, 8], state: "minecraft:air"},
         {pos: [5, 2, 0], state: "minecraft:air"},
+        {pos: [5, 2, 2], state: "minecraft:white_bed{part:foot,facing:east,occupied:false}"},
         {pos: [5, 2, 3], state: "minecraft:air"},
         {pos: [5, 2, 4], state: "minecraft:air"},
         {pos: [5, 2, 5], state: "minecraft:air"},
         {pos: [5, 2, 6], state: "minecraft:oak_fence{east:false,waterlogged:false,south:true,north:false,west:false}"},
         {pos: [5, 2, 8], state: "minecraft:air"},
         {pos: [6, 2, 0], state: "minecraft:air"},
+        {pos: [6, 2, 2], state: "minecraft:white_bed{part:head,facing:east,occupied:false}"},
         {pos: [6, 2, 3], state: "minecraft:air"},
         {pos: [6, 2, 4], state: "minecraft:air"},
         {pos: [6, 2, 5], state: "minecraft:oak_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}"},
@@ -856,9 +858,7 @@
         {pos: [8, 0, 3], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:dirt", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/plains/decor", target: "minecraft:bottom"}},
         {pos: [0, 1, 4], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:cobblestone_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:village/plains/streets", target: "minecraft:building_entrance"}},
         {pos: [3, 1, 2], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:oak_planks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/plains/villagers", target: "minecraft:bottom"}},
-        {pos: [3, 1, 5], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:oak_planks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/plains/villagers", target: "minecraft:bottom"}},
-        {pos: [5, 2, 2], state: "minecraft:white_bed{part:foot,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [6, 2, 2], state: "minecraft:white_bed{part:head,facing:east,occupied:false}", nbt: {id: "minecraft:bed"}}
+        {pos: [3, 1, 5], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:oak_planks", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/plains/villagers", target: "minecraft:bottom"}}
     ],
     entities: [],
     palette: [
@@ -872,7 +872,9 @@
         "minecraft:oak_door{hinge:left,half:lower,powered:false,facing:east,open:false}",
         "minecraft:ladder{waterlogged:false,facing:south}",
         "minecraft:green_carpet",
+        "minecraft:white_bed{part:foot,facing:east,occupied:false}",
         "minecraft:oak_fence{east:false,waterlogged:false,south:true,north:false,west:false}",
+        "minecraft:white_bed{part:head,facing:east,occupied:false}",
         "minecraft:oak_stairs{half:bottom,waterlogged:false,shape:straight,facing:east}",
         "minecraft:oak_door{hinge:left,half:upper,powered:false,facing:east,open:false}",
         "minecraft:wall_torch{facing:east}",
@@ -892,8 +894,6 @@
         "minecraft:oak_stairs{half:top,waterlogged:false,shape:straight,facing:south}",
         "minecraft:oak_stairs{half:bottom,waterlogged:false,shape:straight,facing:north}",
         "minecraft:jigsaw{orientation:up_north}",
-        "minecraft:jigsaw{orientation:west_up}",
-        "minecraft:white_bed{part:foot,facing:east,occupied:false}",
-        "minecraft:white_bed{part:head,facing:east,occupied:false}"
+        "minecraft:jigsaw{orientation:west_up}"
     ]
 }

@@ -111,6 +111,8 @@
         {pos: [4, 1, 1], state: "minecraft:air"},
         {pos: [4, 1, 2], state: "minecraft:air"},
         {pos: [4, 1, 3], state: "minecraft:air"},
+        {pos: [5, 1, 2], state: "minecraft:green_bed{part:foot,facing:south,occupied:false}"},
+        {pos: [5, 1, 3], state: "minecraft:green_bed{part:head,facing:south,occupied:false}"},
         {pos: [0, 2, 0], state: "minecraft:sandstone_wall{east:none,waterlogged:false,south:none,north:none,west:none,up:true}"},
         {pos: [0, 2, 1], state: "minecraft:air"},
         {pos: [0, 2, 2], state: "minecraft:air"},
@@ -204,9 +206,7 @@
         {pos: [6, 5, 4], state: "minecraft:air"},
         {pos: [0, 0, 3], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:sand", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/common/cats", target: "minecraft:bottom"}},
         {pos: [1, 0, 1], state: "minecraft:jigsaw{orientation:up_north}", nbt: {final_state: "minecraft:sand", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:bottom", pool: "minecraft:village/desert/zombie/villagers", target: "minecraft:bottom"}},
-        {pos: [0, 1, 2], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}},
-        {pos: [5, 1, 2], state: "minecraft:green_bed{part:foot,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}},
-        {pos: [5, 1, 3], state: "minecraft:green_bed{part:head,facing:south,occupied:false}", nbt: {id: "minecraft:bed"}}
+        {pos: [0, 1, 2], state: "minecraft:jigsaw{orientation:west_up}", nbt: {final_state: "minecraft:structure_void", id: "minecraft:jigsaw", joint: "aligned", name: "minecraft:building_entrance", pool: "minecraft:empty", target: "minecraft:building_entrance"}}
     ],
     entities: [],
     palette: [
@@ -219,6 +219,8 @@
         "minecraft:air",
         "minecraft:jungle_door{hinge:right,half:lower,powered:false,facing:west,open:false}",
         "minecraft:green_carpet",
+        "minecraft:green_bed{part:foot,facing:south,occupied:false}",
+        "minecraft:green_bed{part:head,facing:south,occupied:false}",
         "minecraft:jungle_door{hinge:right,half:upper,powered:false,facing:west,open:false}",
         "minecraft:torch",
         "minecraft:potted_cactus",
@@ -226,8 +228,6 @@
         "minecraft:smooth_sandstone_slab{waterlogged:false,type:top}",
         "minecraft:smooth_sandstone_slab{waterlogged:false,type:bottom}",
         "minecraft:jigsaw{orientation:up_north}",
-        "minecraft:jigsaw{orientation:west_up}",
-        "minecraft:green_bed{part:foot,facing:south,occupied:false}",
-        "minecraft:green_bed{part:head,facing:south,occupied:false}"
+        "minecraft:jigsaw{orientation:west_up}"
     ]
 }

@@ -1,8 +1,6 @@
 package com.mojang.blaze3d.pipeline;
 
-import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.platform.PolygonMode;
-import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -23,8 +21,7 @@ public class RenderPipeline {
     private final Identifier vertexShader;
     private final Identifier fragmentShader;
     private final ShaderDefines shaderDefines;
-    private final List<String> samplers;
-    private final List<RenderPipeline.UniformDescription> uniforms;
+    private final List<BindGroupLayout> bindGroupLayouts;
     private final @Nullable DepthStencilState depthStencilState;
     private final PolygonMode polygonMode;
     private final boolean cull;
@@ -39,8 +36,7 @@ public class RenderPipeline {
         final Identifier vertexShader,
         final Identifier fragmentShader,
         final ShaderDefines shaderDefines,
-        final List<String> samplers,
-        final List<RenderPipeline.UniformDescription> uniforms,
+        final List<BindGroupLayout> bindGroupLayouts,
         final ColorTargetState colorTargetState,
         final @Nullable DepthStencilState depthStencilState,
         final PolygonMode polygonMode,
@@ -53,8 +49,7 @@ public class RenderPipeline {
         this.vertexShader = vertexShader;
         this.fragmentShader = fragmentShader;
         this.shaderDefines = shaderDefines;
-        this.samplers = samplers;
-        this.uniforms = uniforms;
+        this.bindGroupLayouts = bindGroupLayouts;
         this.depthStencilState = depthStencilState;
         this.polygonMode = polygonMode;
         this.cull = cull;
@@ -117,12 +112,8 @@ public class RenderPipeline {
         return this.shaderDefines;
     }
 
-    public List<String> getSamplers() {
-        return this.samplers;
-    }
-
-    public List<RenderPipeline.UniformDescription> getUniforms() {
-        return this.uniforms;
+    public List<BindGroupLayout> getBindGroupLayouts() {
+        return this.bindGroupLayouts;
     }
 
     public boolean wantsDepthTexture() {
@@ -146,8 +137,7 @@ public class RenderPipeline {
         private Optional<Identifier> fragmentShader = Optional.empty();
         private Optional<Identifier> vertexShader = Optional.empty();
         private Optional<ShaderDefines.Builder> definesBuilder = Optional.empty();
-        private Optional<List<String>> samplers = Optional.empty();
-        private Optional<List<RenderPipeline.UniformDescription>> uniforms = Optional.empty();
+        private Optional<List<BindGroupLayout>> bindGroupLayouts = Optional.empty();
         private Optional<DepthStencilState> depthStencilState = Optional.empty();
         private Optional<PolygonMode> polygonMode = Optional.empty();
         private Optional<Boolean> cull = Optional.empty();
@@ -215,38 +205,12 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withSampler(final String sampler) {
-            if (this.samplers.isEmpty()) {
-                this.samplers = Optional.of(new ArrayList<>());
+        public RenderPipeline.Builder withBindGroupLayout(final BindGroupLayout bindGroupLayout) {
+            if (this.bindGroupLayouts.isEmpty()) {
+                this.bindGroupLayouts = Optional.of(new ArrayList<>());
             }
 
-            this.samplers.get().add(sampler);
-            return this;
-        }
-
-        public RenderPipeline.Builder withUniform(final String name, final UniformType type) {
-            if (this.uniforms.isEmpty()) {
-                this.uniforms = Optional.of(new ArrayList<>());
-            }
-
-            if (type == UniformType.TEXEL_BUFFER) {
-                throw new IllegalArgumentException("Cannot use texel buffer without specifying texture format");
-            }
-
-            this.uniforms.get().add(new RenderPipeline.UniformDescription(name, type));
-            return this;
-        }
-
-        public RenderPipeline.Builder withUniform(final String name, final UniformType type, final GpuFormat format) {
-            if (this.uniforms.isEmpty()) {
-                this.uniforms = Optional.of(new ArrayList<>());
-            }
-
-            if (type != UniformType.TEXEL_BUFFER) {
-                throw new IllegalArgumentException("Only texel buffer can specify texture format");
-            }
-
-            this.uniforms.get().add(new RenderPipeline.UniformDescription(name, format));
+            this.bindGroupLayouts.get().add(bindGroupLayout);
             return this;
         }
 
@@ -306,18 +270,11 @@ public class RenderPipeline {
                 }
             }
 
-            snippet.samplers.ifPresent(builderSamplers -> {
-                if (this.samplers.isPresent()) {
-                    this.samplers.get().addAll((Collection<? extends String>)builderSamplers);
+            snippet.bindGroupLayouts.ifPresent(snippetLayouts -> {
+                if (this.bindGroupLayouts.isPresent()) {
+                    this.bindGroupLayouts.get().addAll((Collection<? extends BindGroupLayout>)snippetLayouts);
                 } else {
-                    this.samplers = Optional.of(new ArrayList<>((Collection<? extends String>)builderSamplers));
-                }
-            });
-            snippet.uniforms.ifPresent(builderUniforms -> {
-                if (this.uniforms.isPresent()) {
-                    this.uniforms.get().addAll((Collection<? extends RenderPipeline.UniformDescription>)builderUniforms);
-                } else {
-                    this.uniforms = Optional.of(new ArrayList<>((Collection<? extends RenderPipeline.UniformDescription>)builderUniforms));
+                    this.bindGroupLayouts = Optional.of(new ArrayList<>((Collection<? extends BindGroupLayout>)snippetLayouts));
                 }
             });
             if (snippet.depthStencilState.isPresent()) {
@@ -350,8 +307,7 @@ public class RenderPipeline {
                 this.vertexShader,
                 this.fragmentShader,
                 this.definesBuilder.map(ShaderDefines.Builder::build),
-                this.samplers.map(Collections::unmodifiableList),
-                this.uniforms.map(Collections::unmodifiableList),
+                this.bindGroupLayouts.map(Collections::unmodifiableList),
                 this.colorTargetState,
                 this.depthStencilState,
                 this.polygonMode,
@@ -378,8 +334,7 @@ public class RenderPipeline {
                     this.vertexShader.get(),
                     this.fragmentShader.get(),
                     this.definesBuilder.orElse(ShaderDefines.builder()).build(),
-                    List.copyOf(this.samplers.orElse(new ArrayList<>())),
-                    this.uniforms.orElse(Collections.emptyList()),
+                    List.copyOf(this.bindGroupLayouts.orElse(new ArrayList<>())),
                     this.colorTargetState.orElse(ColorTargetState.DEFAULT),
                     this.depthStencilState.orElse(null),
                     this.polygonMode.orElse(PolygonMode.FILL),
@@ -397,8 +352,7 @@ public class RenderPipeline {
         Optional<Identifier> vertexShader,
         Optional<Identifier> fragmentShader,
         Optional<ShaderDefines> shaderDefines,
-        Optional<List<String>> samplers,
-        Optional<List<RenderPipeline.UniformDescription>> uniforms,
+        Optional<List<BindGroupLayout>> bindGroupLayouts,
         Optional<ColorTargetState> colorTargetState,
         Optional<DepthStencilState> depthStencilState,
         Optional<PolygonMode> polygonMode,
@@ -406,20 +360,6 @@ public class RenderPipeline {
         Optional<VertexFormat> vertexFormat,
         Optional<VertexFormat.Mode> vertexFormatMode
     ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record UniformDescription(String name, UniformType type, @Nullable GpuFormat gpuFormat) {
-        public UniformDescription(final String name, final UniformType type) {
-            this(name, type, null);
-            if (type == UniformType.TEXEL_BUFFER) {
-                throw new IllegalArgumentException("Texel buffer needs a texture format");
-            }
-        }
-
-        public UniformDescription(final String name, final GpuFormat gpuFormat) {
-            this(name, UniformType.TEXEL_BUFFER, gpuFormat);
-        }
     }
 }
 

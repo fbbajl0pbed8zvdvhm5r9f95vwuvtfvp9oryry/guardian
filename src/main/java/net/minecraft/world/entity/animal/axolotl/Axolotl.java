@@ -43,6 +43,7 @@ import net.minecraft.world.entity.Bucketable;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
@@ -336,7 +337,7 @@ public class Axolotl extends Animal implements Bucketable {
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        Axolotl baby = EntityType.AXOLOTL.create(level, EntitySpawnReason.BREEDING);
+        Axolotl baby = EntityTypes.AXOLOTL.create(level, EntitySpawnReason.BREEDING);
         if (baby != null) {
             Axolotl.Variant variant;
             if (useRareVariant(this.random)) {

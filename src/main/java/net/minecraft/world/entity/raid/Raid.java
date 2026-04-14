@@ -16,7 +16,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.SharedConstants;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.SectionPos;
@@ -44,6 +44,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnPlacementType;
@@ -63,7 +64,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class Raid {
-    public static final SpawnPlacementType RAVAGER_SPAWN_PLACEMENT_TYPE = SpawnPlacements.getPlacementType(EntityType.RAVAGER);
+    public static final SpawnPlacementType RAVAGER_SPAWN_PLACEMENT_TYPE = SpawnPlacements.getPlacementType(EntityTypes.RAVAGER);
     public static final MapCodec<Raid> MAP_CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 Codec.BOOL.fieldOf("started").forGetter(r -> r.started),
@@ -542,15 +543,15 @@ public class Raid {
                 }
 
                 this.joinRaid(level, groupNumber, raider, pos, false);
-                if (raiderType.entityType == EntityType.RAVAGER) {
+                if (raiderType.entityType == EntityTypes.RAVAGER) {
                     Raider ridingRaider = null;
                     if (groupNumber == this.getNumGroups(Difficulty.NORMAL)) {
-                        ridingRaider = EntityType.PILLAGER.create(level, EntitySpawnReason.EVENT);
+                        ridingRaider = EntityTypes.PILLAGER.create(level, EntitySpawnReason.EVENT);
                     } else if (groupNumber >= this.getNumGroups(Difficulty.HARD)) {
                         if (ravagersSpawned == 0) {
-                            ridingRaider = EntityType.EVOKER.create(level, EntitySpawnReason.EVENT);
+                            ridingRaider = EntityTypes.EVOKER.create(level, EntitySpawnReason.EVENT);
                         } else {
-                            ridingRaider = EntityType.VINDICATOR.create(level, EntitySpawnReason.EVENT);
+                            ridingRaider = EntityTypes.VINDICATOR.create(level, EntitySpawnReason.EVENT);
                         }
                     }
 
@@ -680,7 +681,7 @@ public class Raid {
                     if (level.hasChunksAt(spawnPos.getX() - 10, spawnPos.getZ() - 10, spawnPos.getX() + 10, spawnPos.getZ() + 10)
                         && level.isPositionEntityTicking(spawnPos)
                         && (
-                            RAVAGER_SPAWN_PLACEMENT_TYPE.isSpawnPositionOk(level, spawnPos, EntityType.RAVAGER)
+                            RAVAGER_SPAWN_PLACEMENT_TYPE.isSpawnPositionOk(level, spawnPos, EntityTypes.RAVAGER)
                                 || level.getBlockState(spawnPos.below()).is(Blocks.SNOW) && level.getBlockState(spawnPos).isAir()
                         )) {
                         return spawnPos;
@@ -830,11 +831,11 @@ public class Raid {
     }
 
     private enum RaiderType {
-        VINDICATOR(EntityType.VINDICATOR, new int[]{0, 0, 2, 0, 1, 4, 2, 5}),
-        EVOKER(EntityType.EVOKER, new int[]{0, 0, 0, 0, 0, 1, 1, 2}),
-        PILLAGER(EntityType.PILLAGER, new int[]{0, 4, 3, 3, 4, 4, 4, 2}),
-        WITCH(EntityType.WITCH, new int[]{0, 0, 0, 0, 3, 0, 0, 1}),
-        RAVAGER(EntityType.RAVAGER, new int[]{0, 0, 0, 1, 0, 1, 0, 2});
+        VINDICATOR(EntityTypes.VINDICATOR, new int[]{0, 0, 2, 0, 1, 4, 2, 5}),
+        EVOKER(EntityTypes.EVOKER, new int[]{0, 0, 0, 0, 0, 1, 1, 2}),
+        PILLAGER(EntityTypes.PILLAGER, new int[]{0, 4, 3, 3, 4, 4, 4, 2}),
+        WITCH(EntityTypes.WITCH, new int[]{0, 0, 0, 0, 3, 0, 0, 1}),
+        RAVAGER(EntityTypes.RAVAGER, new int[]{0, 0, 0, 1, 0, 1, 0, 2});
 
         private static final Raid.RaiderType[] VALUES = values();
         private final EntityType<? extends Raider> entityType;

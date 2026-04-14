@@ -280,17 +280,14 @@ public class RenderTypes {
         )
     );
     private static final Function<Identifier, RenderType> TEXT = Util.memoize(
-        texture -> RenderType.create(
-            "text", RenderSetup.builder(RenderPipelines.TEXT).withTexture("Sampler0", texture).useLightmap().bufferSize(786432).createRenderSetup()
-        )
+        texture -> RenderType.create("text", RenderSetup.builder(RenderPipelines.TEXT).withTexture("Sampler0", texture).useLightmap().createRenderSetup())
     );
     private static final RenderType TEXT_BACKGROUND = RenderType.create(
         "text_background", RenderSetup.builder(RenderPipelines.TEXT_BACKGROUND).useLightmap().sortOnUpload().createRenderSetup()
     );
     private static final Function<Identifier, RenderType> TEXT_GRAYSCALE = Util.memoize(
         texture -> RenderType.create(
-            "text_grayscale",
-            RenderSetup.builder(RenderPipelines.TEXT_GRAYSCALE).withTexture("Sampler0", texture).useLightmap().bufferSize(786432).createRenderSetup()
+            "text_grayscale", RenderSetup.builder(RenderPipelines.TEXT_GRAYSCALE).withTexture("Sampler0", texture).useLightmap().createRenderSetup()
         )
     );
     private static final Function<Identifier, RenderType> TEXT_POLYGON_OFFSET = Util.memoize(
@@ -367,7 +364,7 @@ public class RenderTypes {
         "debug_quads", RenderSetup.builder(RenderPipelines.DEBUG_QUADS).sortOnUpload().createRenderSetup()
     );
     private static final RenderType DEBUG_TRIANGLE_FAN = RenderType.create(
-        "debug_triangle_fan", RenderSetup.builder(RenderPipelines.DEBUG_TRIANGLE_FAN).sortOnUpload().createRenderSetup()
+        "debug_triangle_fan", RenderSetup.builder(RenderPipelines.DEBUG_TRIANGLE_FAN).createRenderSetup()
     );
     private static final Function<Identifier, RenderType> BLOCK_SCREEN_EFFECT = Util.memoize(
         texture -> RenderType.create(

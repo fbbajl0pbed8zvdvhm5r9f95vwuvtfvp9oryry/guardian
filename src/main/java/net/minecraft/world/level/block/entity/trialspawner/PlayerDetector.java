@@ -8,7 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
@@ -37,7 +37,7 @@ public interface PlayerDetector {
         .toList();
     PlayerDetector SHEEP = (level, selector, pos, requiredPlayerRange, requireLineOfSight) -> {
         AABB area = new AABB(pos).inflate(requiredPlayerRange);
-        return selector.getEntities(level, EntityType.SHEEP, area, LivingEntity::isAlive)
+        return selector.getEntities(level, EntityTypes.SHEEP, area, LivingEntity::isAlive)
             .stream()
             .filter(entity -> !requireLineOfSight || inLineOfSight(level, pos.getCenter(), entity.getEyePosition()))
             .map(Entity::getUUID)

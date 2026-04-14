@@ -13,5 +13,9 @@ public class GameRenderState {
     public final OptionsRenderState optionsRenderState = new OptionsRenderState();
     public final WindowRenderState windowRenderState = new WindowRenderState();
     public int framerateLimit;
+
+    public boolean useShaderTransparency() {
+        return !this.levelRenderState.cameraRenderState.isPanoramicMode && this.optionsRenderState.improvedTransparency;
+    }
 }
 

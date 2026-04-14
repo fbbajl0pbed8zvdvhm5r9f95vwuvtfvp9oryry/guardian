@@ -154,33 +154,6 @@ class GlCommandEncoder implements CommandEncoderBackend {
     @Override
     public void writeToBuffer(final GpuBufferSlice slice, final ByteBuffer data) {
         GlBuffer buffer = (GlBuffer)slice.buffer();
-        if (buffer.closed) {
-            throw new IllegalStateException("Buffer already closed");
-        }
-
-        if ((buffer.usage() & 8) == 0) {
-            throw new IllegalStateException("Buffer needs USAGE_COPY_DST to be a destination for a copy");
-        }
-
-        int length = data.remaining();
-        if (length > slice.length()) {
-            throw new IllegalArgumentException(
-                "Cannot write more data than the slice allows (attempting to write " + length + " bytes into a slice of length " + slice.length() + ")"
-            );
-        }
-
-        if (slice.length() + slice.offset() > buffer.size()) {
-            throw new IllegalArgumentException(
-                "Cannot write more data than this buffer can hold (attempting to write "
-                    + length
-                    + " bytes at offset "
-                    + slice.offset()
-                    + " to "
-                    + buffer.size()
-                    + " size buffer)"
-            );
-        }
-
         this.device.directStateAccess().bufferSubData(buffer.handle, slice.offset(), data, buffer.usage());
     }
 
@@ -505,7 +478,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         //
         // Bytecode:
         // 000: getstatic com/mojang/blaze3d/opengl/GlRenderPass.VALIDATION Z
-        // 003: ifeq 22b
+        // 003: ifeq 24f
         // 006: aload 1
         // 007: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
         // 00a: ifnonnull 018
@@ -527,506 +500,520 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 030: aload 1
         // 031: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
         // 034: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.info ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
-        // 037: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline.getUniforms ()Ljava/util/List;
-        // 03a: invokeinterface java/util/List.iterator ()Ljava/util/Iterator; 1
-        // 03f: astore 3
-        // 040: aload 3
-        // 041: invokeinterface java/util/Iterator.hasNext ()Z 1
-        // 046: ifeq 12c
-        // 049: aload 3
-        // 04a: invokeinterface java/util/Iterator.next ()Ljava/lang/Object; 1
-        // 04f: checkcast com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription
-        // 052: astore 4
-        // 054: aload 1
-        // 055: getfield com/mojang/blaze3d/opengl/GlRenderPass.uniforms Ljava/util/HashMap;
-        // 058: aload 4
-        // 05a: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.name ()Ljava/lang/String;
-        // 05d: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
-        // 060: checkcast com/mojang/blaze3d/buffers/GpuBufferSlice
-        // 063: astore 5
-        // 065: aload 2
-        // 066: aload 4
-        // 068: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.name ()Ljava/lang/String;
-        // 06b: invokeinterface java/util/Collection.contains (Ljava/lang/Object;)Z 2
-        // 070: ifeq 076
-        // 073: goto 040
-        // 076: aload 5
-        // 078: ifnonnull 095
-        // 07b: new java/lang/IllegalStateException
-        // 07e: dup
-        // 07f: aload 4
-        // 081: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.name ()Ljava/lang/String;
-        // 084: aload 4
-        // 086: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.type ()Lcom/mojang/blaze3d/shaders/UniformType;
-        // 089: invokestatic java/lang/String.valueOf (Ljava/lang/Object;)Ljava/lang/String;
-        // 08c: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Missing uniform \u0001 (should be \u0001)" ]
-        // 091: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 094: athrow
-        // 095: aload 4
-        // 097: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.type ()Lcom/mojang/blaze3d/shaders/UniformType;
-        // 09a: getstatic com/mojang/blaze3d/shaders/UniformType.UNIFORM_BUFFER Lcom/mojang/blaze3d/shaders/UniformType;
-        // 09d: if_acmpne 0de
-        // 0a0: aload 5
-        // 0a2: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
-        // 0a5: invokevirtual com/mojang/blaze3d/buffers/GpuBuffer.isClosed ()Z
-        // 0a8: ifeq 0bd
-        // 0ab: new java/lang/IllegalStateException
-        // 0ae: dup
-        // 0af: aload 4
-        // 0b1: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.name ()Ljava/lang/String;
-        // 0b4: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Uniform buffer \u0001 is already closed" ]
-        // 0b9: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 0bc: athrow
-        // 0bd: aload 5
-        // 0bf: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
-        // 0c2: invokevirtual com/mojang/blaze3d/buffers/GpuBuffer.usage ()I
-        // 0c5: sipush 128
-        // 0c8: iand
-        // 0c9: ifne 0de
-        // 0cc: new java/lang/IllegalStateException
-        // 0cf: dup
-        // 0d0: aload 4
-        // 0d2: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.name ()Ljava/lang/String;
-        // 0d5: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Uniform buffer \u0001 must have GpuBuffer.USAGE_UNIFORM" ]
-        // 0da: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 0dd: athrow
-        // 0de: aload 4
-        // 0e0: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.type ()Lcom/mojang/blaze3d/shaders/UniformType;
-        // 0e3: getstatic com/mojang/blaze3d/shaders/UniformType.TEXEL_BUFFER Lcom/mojang/blaze3d/shaders/UniformType;
-        // 0e6: if_acmpne 129
-        // 0e9: aload 5
-        // 0eb: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.offset ()J
-        // 0ee: lconst_0
-        // 0ef: lcmp
-        // 0f0: ifne 104
-        // 0f3: aload 5
-        // 0f5: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.length ()J
-        // 0f8: aload 5
-        // 0fa: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
-        // 0fd: invokevirtual com/mojang/blaze3d/buffers/GpuBuffer.size ()J
-        // 100: lcmp
-        // 101: ifeq 10f
-        // 104: new java/lang/IllegalStateException
-        // 107: dup
-        // 108: ldc_w "Uniform texel buffers do not support a slice of a buffer, must be entire buffer"
-        // 10b: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 10e: athrow
-        // 10f: aload 4
-        // 111: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.gpuFormat ()Lcom/mojang/blaze3d/GpuFormat;
-        // 114: ifnonnull 129
-        // 117: new java/lang/IllegalStateException
-        // 11a: dup
-        // 11b: aload 4
-        // 11d: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline$UniformDescription.name ()Ljava/lang/String;
-        // 120: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Invalid uniform texel buffer \u0001 (missing a texture format)" ]
-        // 125: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 128: athrow
-        // 129: goto 040
-        // 12c: aload 1
-        // 12d: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
-        // 130: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.program ()Lcom/mojang/blaze3d/opengl/GlProgram;
-        // 133: invokevirtual com/mojang/blaze3d/opengl/GlProgram.getUniforms ()Ljava/util/Map;
-        // 136: invokeinterface java/util/Map.entrySet ()Ljava/util/Set; 1
-        // 13b: invokeinterface java/util/Set.iterator ()Ljava/util/Iterator; 1
-        // 140: astore 3
-        // 141: aload 3
-        // 142: invokeinterface java/util/Iterator.hasNext ()Z 1
-        // 147: ifeq 1ff
-        // 14a: aload 3
-        // 14b: invokeinterface java/util/Iterator.next ()Ljava/lang/Object; 1
-        // 150: checkcast java/util/Map$Entry
-        // 153: astore 4
-        // 155: aload 4
-        // 157: invokeinterface java/util/Map$Entry.getValue ()Ljava/lang/Object; 1
-        // 15c: instanceof com/mojang/blaze3d/opengl/Uniform$Sampler
-        // 15f: ifeq 1fc
-        // 162: aload 4
-        // 164: invokeinterface java/util/Map$Entry.getKey ()Ljava/lang/Object; 1
-        // 169: checkcast java/lang/String
-        // 16c: astore 5
-        // 16e: aload 1
-        // 16f: getfield com/mojang/blaze3d/opengl/GlRenderPass.samplers Ljava/util/HashMap;
-        // 172: aload 5
-        // 174: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
-        // 177: checkcast com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler
-        // 17a: astore 6
-        // 17c: aload 6
-        // 17e: ifnonnull 190
-        // 181: new java/lang/IllegalStateException
-        // 184: dup
-        // 185: aload 5
-        // 187: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Missing sampler \u0001" ]
-        // 18c: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 18f: athrow
-        // 190: aload 6
-        // 192: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.view ()Lcom/mojang/blaze3d/opengl/GlTextureView;
-        // 195: astore 7
-        // 197: aload 7
-        // 199: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.isClosed ()Z
-        // 19c: ifeq 1b6
-        // 19f: new java/lang/IllegalStateException
-        // 1a2: dup
-        // 1a3: aload 5
-        // 1a5: aload 7
-        // 1a7: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
-        // 1aa: invokevirtual com/mojang/blaze3d/opengl/GlTexture.getLabel ()Ljava/lang/String;
-        // 1ad: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Texture view \u0001 (\u0001) has been closed!" ]
-        // 1b2: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 1b5: athrow
-        // 1b6: aload 7
-        // 1b8: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
-        // 1bb: invokevirtual com/mojang/blaze3d/opengl/GlTexture.usage ()I
-        // 1be: bipush 4
-        // 1bf: iand
-        // 1c0: ifne 1da
+        // 037: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline.getBindGroupLayouts ()Ljava/util/List;
+        // 03a: invokestatic com/mojang/blaze3d/pipeline/BindGroupLayout.flattenUniforms (Ljava/util/List;)Ljava/util/List;
+        // 03d: invokeinterface java/util/List.iterator ()Ljava/util/Iterator; 1
+        // 042: astore 3
+        // 043: aload 3
+        // 044: invokeinterface java/util/Iterator.hasNext ()Z 1
+        // 049: ifeq 150
+        // 04c: aload 3
+        // 04d: invokeinterface java/util/Iterator.next ()Ljava/lang/Object; 1
+        // 052: checkcast com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription
+        // 055: astore 4
+        // 057: aload 1
+        // 058: getfield com/mojang/blaze3d/opengl/GlRenderPass.uniforms Ljava/util/HashMap;
+        // 05b: aload 4
+        // 05d: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.name ()Ljava/lang/String;
+        // 060: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
+        // 063: checkcast com/mojang/blaze3d/buffers/GpuBufferSlice
+        // 066: astore 5
+        // 068: aload 2
+        // 069: aload 4
+        // 06b: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.name ()Ljava/lang/String;
+        // 06e: invokeinterface java/util/Collection.contains (Ljava/lang/Object;)Z 2
+        // 073: ifeq 079
+        // 076: goto 043
+        // 079: aload 5
+        // 07b: ifnonnull 098
+        // 07e: new java/lang/IllegalStateException
+        // 081: dup
+        // 082: aload 4
+        // 084: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.name ()Ljava/lang/String;
+        // 087: aload 4
+        // 089: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.type ()Lcom/mojang/blaze3d/shaders/UniformType;
+        // 08c: invokestatic java/lang/String.valueOf (Ljava/lang/Object;)Ljava/lang/String;
+        // 08f: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Missing uniform \u0001 (should be \u0001)" ]
+        // 094: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 097: athrow
+        // 098: aload 4
+        // 09a: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.type ()Lcom/mojang/blaze3d/shaders/UniformType;
+        // 09d: getstatic com/mojang/blaze3d/shaders/UniformType.UNIFORM_BUFFER Lcom/mojang/blaze3d/shaders/UniformType;
+        // 0a0: if_acmpne 0e1
+        // 0a3: aload 5
+        // 0a5: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
+        // 0a8: invokevirtual com/mojang/blaze3d/buffers/GpuBuffer.isClosed ()Z
+        // 0ab: ifeq 0c0
+        // 0ae: new java/lang/IllegalStateException
+        // 0b1: dup
+        // 0b2: aload 4
+        // 0b4: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.name ()Ljava/lang/String;
+        // 0b7: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Uniform buffer \u0001 is already closed" ]
+        // 0bc: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 0bf: athrow
+        // 0c0: aload 5
+        // 0c2: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
+        // 0c5: invokevirtual com/mojang/blaze3d/buffers/GpuBuffer.usage ()I
+        // 0c8: sipush 128
+        // 0cb: iand
+        // 0cc: ifne 0e1
+        // 0cf: new java/lang/IllegalStateException
+        // 0d2: dup
+        // 0d3: aload 4
+        // 0d5: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.name ()Ljava/lang/String;
+        // 0d8: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Uniform buffer \u0001 must have GpuBuffer.USAGE_UNIFORM" ]
+        // 0dd: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 0e0: athrow
+        // 0e1: aload 4
+        // 0e3: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.type ()Lcom/mojang/blaze3d/shaders/UniformType;
+        // 0e6: getstatic com/mojang/blaze3d/shaders/UniformType.TEXEL_BUFFER Lcom/mojang/blaze3d/shaders/UniformType;
+        // 0e9: if_acmpne 14d
+        // 0ec: aload 5
+        // 0ee: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.offset ()J
+        // 0f1: lconst_0
+        // 0f2: lcmp
+        // 0f3: ifne 107
+        // 0f6: aload 5
+        // 0f8: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.length ()J
+        // 0fb: aload 5
+        // 0fd: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
+        // 100: invokevirtual com/mojang/blaze3d/buffers/GpuBuffer.size ()J
+        // 103: lcmp
+        // 104: ifeq 112
+        // 107: new java/lang/IllegalStateException
+        // 10a: dup
+        // 10b: ldc_w "Uniform texel buffers do not support a slice of a buffer, must be entire buffer"
+        // 10e: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 111: athrow
+        // 112: aload 5
+        // 114: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
+        // 117: invokevirtual com/mojang/blaze3d/buffers/GpuBuffer.usage ()I
+        // 11a: sipush 256
+        // 11d: iand
+        // 11e: ifne 133
+        // 121: new java/lang/IllegalStateException
+        // 124: dup
+        // 125: aload 4
+        // 127: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.name ()Ljava/lang/String;
+        // 12a: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Uniform texel buffer \u0001 must have GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER" ]
+        // 12f: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 132: athrow
+        // 133: aload 4
+        // 135: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.gpuFormat ()Lcom/mojang/blaze3d/GpuFormat;
+        // 138: ifnonnull 14d
+        // 13b: new java/lang/IllegalStateException
+        // 13e: dup
+        // 13f: aload 4
+        // 141: invokevirtual com/mojang/blaze3d/pipeline/BindGroupLayout$UniformDescription.name ()Ljava/lang/String;
+        // 144: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Invalid uniform texel buffer \u0001 (missing a texture format)" ]
+        // 149: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 14c: athrow
+        // 14d: goto 043
+        // 150: aload 1
+        // 151: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
+        // 154: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.program ()Lcom/mojang/blaze3d/opengl/GlProgram;
+        // 157: invokevirtual com/mojang/blaze3d/opengl/GlProgram.getUniforms ()Ljava/util/Map;
+        // 15a: invokeinterface java/util/Map.entrySet ()Ljava/util/Set; 1
+        // 15f: invokeinterface java/util/Set.iterator ()Ljava/util/Iterator; 1
+        // 164: astore 3
+        // 165: aload 3
+        // 166: invokeinterface java/util/Iterator.hasNext ()Z 1
+        // 16b: ifeq 223
+        // 16e: aload 3
+        // 16f: invokeinterface java/util/Iterator.next ()Ljava/lang/Object; 1
+        // 174: checkcast java/util/Map$Entry
+        // 177: astore 4
+        // 179: aload 4
+        // 17b: invokeinterface java/util/Map$Entry.getValue ()Ljava/lang/Object; 1
+        // 180: instanceof com/mojang/blaze3d/opengl/Uniform$Sampler
+        // 183: ifeq 220
+        // 186: aload 4
+        // 188: invokeinterface java/util/Map$Entry.getKey ()Ljava/lang/Object; 1
+        // 18d: checkcast java/lang/String
+        // 190: astore 5
+        // 192: aload 1
+        // 193: getfield com/mojang/blaze3d/opengl/GlRenderPass.samplers Ljava/util/HashMap;
+        // 196: aload 5
+        // 198: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
+        // 19b: checkcast com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler
+        // 19e: astore 6
+        // 1a0: aload 6
+        // 1a2: ifnonnull 1b4
+        // 1a5: new java/lang/IllegalStateException
+        // 1a8: dup
+        // 1a9: aload 5
+        // 1ab: invokedynamic makeConcatWithConstants (Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Missing sampler \u0001" ]
+        // 1b0: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 1b3: athrow
+        // 1b4: aload 6
+        // 1b6: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.view ()Lcom/mojang/blaze3d/opengl/GlTextureView;
+        // 1b9: astore 7
+        // 1bb: aload 7
+        // 1bd: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.isClosed ()Z
+        // 1c0: ifeq 1da
         // 1c3: new java/lang/IllegalStateException
         // 1c6: dup
         // 1c7: aload 5
         // 1c9: aload 7
         // 1cb: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
         // 1ce: invokevirtual com/mojang/blaze3d/opengl/GlTexture.getLabel ()Ljava/lang/String;
-        // 1d1: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Texture view \u0001 (\u0001) must have USAGE_TEXTURE_BINDING!" ]
+        // 1d1: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Texture view \u0001 (\u0001) has been closed!" ]
         // 1d6: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
         // 1d9: athrow
-        // 1da: aload 6
-        // 1dc: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.sampler ()Lcom/mojang/blaze3d/opengl/GlSampler;
-        // 1df: invokevirtual com/mojang/blaze3d/opengl/GlSampler.isClosed ()Z
-        // 1e2: ifeq 1fc
-        // 1e5: new java/lang/IllegalStateException
-        // 1e8: dup
-        // 1e9: aload 5
-        // 1eb: aload 7
-        // 1ed: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
-        // 1f0: invokevirtual com/mojang/blaze3d/opengl/GlTexture.getLabel ()Ljava/lang/String;
-        // 1f3: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Sampler for \u0001 (\u0001) has been closed!" ]
-        // 1f8: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
-        // 1fb: athrow
-        // 1fc: goto 141
-        // 1ff: aload 1
-        // 200: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
-        // 203: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.info ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
-        // 206: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline.wantsDepthTexture ()Z
-        // 209: ifeq 241
-        // 20c: aload 1
-        // 20d: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.hasDepthTexture ()Z
-        // 210: ifne 241
-        // 213: getstatic com/mojang/blaze3d/opengl/GlCommandEncoder.LOGGER Lorg/slf4j/Logger;
-        // 216: ldc_w "Render pipeline {} wants a depth texture but none was provided - this is probably a bug"
-        // 219: aload 1
-        // 21a: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
-        // 21d: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.info ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
-        // 220: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline.getLocation ()Lnet/minecraft/resources/Identifier;
-        // 223: invokeinterface org/slf4j/Logger.warn (Ljava/lang/String;Ljava/lang/Object;)V 3
-        // 228: goto 241
-        // 22b: aload 1
-        // 22c: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
-        // 22f: ifnull 23f
-        // 232: aload 1
-        // 233: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
-        // 236: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.program ()Lcom/mojang/blaze3d/opengl/GlProgram;
-        // 239: getstatic com/mojang/blaze3d/opengl/GlProgram.INVALID_PROGRAM Lcom/mojang/blaze3d/opengl/GlProgram;
-        // 23c: if_acmpne 241
-        // 23f: bipush 0
-        // 240: ireturn
-        // 241: aload 1
-        // 242: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
-        // 245: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.info ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
-        // 248: astore 3
-        // 249: aload 1
-        // 24a: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
-        // 24d: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.program ()Lcom/mojang/blaze3d/opengl/GlProgram;
-        // 250: astore 4
-        // 252: aload 0
-        // 253: aload 3
-        // 254: invokevirtual com/mojang/blaze3d/opengl/GlCommandEncoder.applyPipelineState (Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V
-        // 257: aload 0
-        // 258: getfield com/mojang/blaze3d/opengl/GlCommandEncoder.lastProgram Lcom/mojang/blaze3d/opengl/GlProgram;
-        // 25b: aload 4
-        // 25d: if_acmpeq 264
-        // 260: bipush 1
-        // 261: goto 265
-        // 264: bipush 0
-        // 265: istore 5
-        // 267: iload 5
-        // 269: ifeq 27a
-        // 26c: aload 4
-        // 26e: invokevirtual com/mojang/blaze3d/opengl/GlProgram.getProgramId ()I
-        // 271: invokestatic com/mojang/blaze3d/opengl/GlStateManager._glUseProgram (I)V
-        // 274: aload 0
-        // 275: aload 4
-        // 277: putfield com/mojang/blaze3d/opengl/GlCommandEncoder.lastProgram Lcom/mojang/blaze3d/opengl/GlProgram;
-        // 27a: aload 4
-        // 27c: invokevirtual com/mojang/blaze3d/opengl/GlProgram.getUniforms ()Ljava/util/Map;
-        // 27f: invokeinterface java/util/Map.entrySet ()Ljava/util/Set; 1
-        // 284: invokeinterface java/util/Set.iterator ()Ljava/util/Iterator; 1
-        // 289: astore 6
-        // 28b: aload 6
-        // 28d: invokeinterface java/util/Iterator.hasNext ()Z 1
-        // 292: ifeq 4c9
-        // 295: aload 6
-        // 297: invokeinterface java/util/Iterator.next ()Ljava/lang/Object; 1
-        // 29c: checkcast java/util/Map$Entry
-        // 29f: astore 7
-        // 2a1: aload 7
-        // 2a3: invokeinterface java/util/Map$Entry.getKey ()Ljava/lang/Object; 1
-        // 2a8: checkcast java/lang/String
-        // 2ab: astore 8
-        // 2ad: aload 1
-        // 2ae: getfield com/mojang/blaze3d/opengl/GlRenderPass.dirtyUniforms Ljava/util/Set;
-        // 2b1: aload 8
-        // 2b3: invokeinterface java/util/Set.contains (Ljava/lang/Object;)Z 2
-        // 2b8: istore 9
-        // 2ba: aload 7
-        // 2bc: invokeinterface java/util/Map$Entry.getValue ()Ljava/lang/Object; 1
-        // 2c1: checkcast com/mojang/blaze3d/opengl/Uniform
-        // 2c4: dup
-        // 2c5: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
-        // 2c8: pop
-        // 2c9: astore 10
-        // 2cb: bipush 0
-        // 2cc: istore 11
-        // 2ce: aload 10
-        // 2d0: iload 11
-        // 2d2: invokedynamic typeSwitch (Lcom/mojang/blaze3d/opengl/Uniform;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ com/mojang/blaze3d/opengl/Uniform$Ubo, com/mojang/blaze3d/opengl/Uniform$Utb, com/mojang/blaze3d/opengl/Uniform$Sampler ]
-        // 2d7: tableswitch 25 0 2 35 124 286
-        // 2f0: new java/lang/MatchException
-        // 2f3: dup
-        // 2f4: aconst_null
-        // 2f5: aconst_null
-        // 2f6: invokespecial java/lang/MatchException.<init> (Ljava/lang/String;Ljava/lang/Throwable;)V
-        // 2f9: athrow
-        // 2fa: aload 10
-        // 2fc: checkcast com/mojang/blaze3d/opengl/Uniform$Ubo
-        // 2ff: astore 12
-        // 301: aload 12
-        // 303: invokevirtual com/mojang/blaze3d/opengl/Uniform$Ubo.blockBinding ()I
-        // 306: istore 14
-        // 308: iload 14
-        // 30a: istore 15
-        // 30c: bipush 1
-        // 30d: ifeq 317
-        // 310: iload 14
-        // 312: istore 13
-        // 314: goto 31d
-        // 317: bipush 1
-        // 318: istore 11
-        // 31a: goto 2ce
-        // 31d: iload 9
-        // 31f: ifne 325
-        // 322: goto 28b
-        // 325: aload 1
-        // 326: getfield com/mojang/blaze3d/opengl/GlRenderPass.uniforms Ljava/util/HashMap;
-        // 329: aload 8
-        // 32b: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
-        // 32e: checkcast com/mojang/blaze3d/buffers/GpuBufferSlice
-        // 331: astore 14
-        // 333: ldc_w 35345
-        // 336: iload 13
-        // 338: aload 14
-        // 33a: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
-        // 33d: checkcast com/mojang/blaze3d/opengl/GlBuffer
-        // 340: getfield com/mojang/blaze3d/opengl/GlBuffer.handle I
-        // 343: aload 14
-        // 345: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.offset ()J
-        // 348: aload 14
-        // 34a: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.length ()J
-        // 34d: invokestatic org/lwjgl/opengl/GL32.glBindBufferRange (IIIJJ)V
-        // 350: goto 4c6
-        // 353: aload 10
-        // 355: checkcast com/mojang/blaze3d/opengl/Uniform$Utb
-        // 358: astore 14
-        // 35a: aload 14
-        // 35c: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.location ()I
-        // 35f: istore 19
-        // 361: iload 19
-        // 363: istore 20
-        // 365: bipush 1
-        // 366: ifeq 3a1
-        // 369: iload 19
-        // 36b: istore 15
-        // 36d: aload 14
-        // 36f: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.samplerIndex ()I
-        // 372: istore 19
-        // 374: iload 19
-        // 376: istore 20
-        // 378: bipush 1
-        // 379: ifeq 3a1
-        // 37c: iload 19
-        // 37e: istore 16
-        // 380: aload 14
-        // 382: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.format ()Lcom/mojang/blaze3d/GpuFormat;
-        // 385: astore 19
-        // 387: aload 19
-        // 389: astore 17
-        // 38b: aload 14
-        // 38d: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.texture ()I
-        // 390: istore 19
-        // 392: iload 19
-        // 394: istore 20
-        // 396: bipush 1
-        // 397: ifeq 3a1
-        // 39a: iload 19
-        // 39c: istore 18
-        // 39e: goto 3a7
-        // 3a1: bipush 2
-        // 3a2: istore 11
-        // 3a4: goto 2ce
-        // 3a7: iload 5
-        // 3a9: ifne 3b1
-        // 3ac: iload 9
-        // 3ae: ifeq 3b8
-        // 3b1: iload 15
-        // 3b3: iload 16
-        // 3b5: invokestatic com/mojang/blaze3d/opengl/GlStateManager._glUniform1i (II)V
-        // 3b8: ldc_w 33984
-        // 3bb: iload 16
-        // 3bd: iadd
-        // 3be: invokestatic com/mojang/blaze3d/opengl/GlStateManager._activeTexture (I)V
-        // 3c1: ldc_w 35882
-        // 3c4: iload 18
-        // 3c6: invokestatic org/lwjgl/opengl/GL11C.glBindTexture (II)V
-        // 3c9: iload 9
-        // 3cb: ifeq 4c6
-        // 3ce: aload 1
-        // 3cf: getfield com/mojang/blaze3d/opengl/GlRenderPass.uniforms Ljava/util/HashMap;
-        // 3d2: aload 8
-        // 3d4: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
-        // 3d7: checkcast com/mojang/blaze3d/buffers/GpuBufferSlice
-        // 3da: astore 19
-        // 3dc: ldc_w 35882
-        // 3df: aload 17
-        // 3e1: invokestatic com/mojang/blaze3d/opengl/GlConst.toGlInternalId (Lcom/mojang/blaze3d/GpuFormat;)I
-        // 3e4: aload 19
-        // 3e6: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
-        // 3e9: checkcast com/mojang/blaze3d/opengl/GlBuffer
-        // 3ec: getfield com/mojang/blaze3d/opengl/GlBuffer.handle I
-        // 3ef: invokestatic org/lwjgl/opengl/GL31.glTexBuffer (III)V
-        // 3f2: goto 4c6
-        // 3f5: aload 10
-        // 3f7: checkcast com/mojang/blaze3d/opengl/Uniform$Sampler
-        // 3fa: astore 19
-        // 3fc: aload 19
-        // 3fe: invokevirtual com/mojang/blaze3d/opengl/Uniform$Sampler.location ()I
-        // 401: istore 22
-        // 403: iload 22
-        // 405: istore 23
-        // 407: bipush 1
-        // 408: ifeq 425
-        // 40b: iload 22
-        // 40d: istore 20
-        // 40f: aload 19
-        // 411: invokevirtual com/mojang/blaze3d/opengl/Uniform$Sampler.samplerIndex ()I
-        // 414: istore 22
-        // 416: iload 22
-        // 418: istore 23
-        // 41a: bipush 1
-        // 41b: ifeq 425
-        // 41e: iload 22
-        // 420: istore 21
-        // 422: goto 42b
-        // 425: bipush 3
-        // 426: istore 11
-        // 428: goto 2ce
-        // 42b: aload 1
-        // 42c: getfield com/mojang/blaze3d/opengl/GlRenderPass.samplers Ljava/util/HashMap;
-        // 42f: aload 8
-        // 431: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
-        // 434: checkcast com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler
-        // 437: astore 22
-        // 439: aload 22
-        // 43b: ifnonnull 441
-        // 43e: goto 28b
-        // 441: aload 22
-        // 443: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.view ()Lcom/mojang/blaze3d/opengl/GlTextureView;
-        // 446: astore 23
-        // 448: iload 5
-        // 44a: ifne 452
-        // 44d: iload 9
-        // 44f: ifeq 459
-        // 452: iload 20
-        // 454: iload 21
-        // 456: invokestatic com/mojang/blaze3d/opengl/GlStateManager._glUniform1i (II)V
-        // 459: ldc_w 33984
-        // 45c: iload 21
-        // 45e: iadd
-        // 45f: invokestatic com/mojang/blaze3d/opengl/GlStateManager._activeTexture (I)V
-        // 462: aload 23
-        // 464: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
-        // 467: astore 24
-        // 469: aload 24
-        // 46b: invokevirtual com/mojang/blaze3d/opengl/GlTexture.usage ()I
-        // 46e: bipush 16
-        // 470: iand
-        // 471: ifeq 487
-        // 474: ldc_w 34067
-        // 477: istore 25
-        // 479: ldc_w 34067
-        // 47c: aload 24
-        // 47e: getfield com/mojang/blaze3d/opengl/GlTexture.id I
-        // 481: invokestatic org/lwjgl/opengl/GL11.glBindTexture (II)V
-        // 484: goto 494
-        // 487: sipush 3553
-        // 48a: istore 25
-        // 48c: aload 24
-        // 48e: getfield com/mojang/blaze3d/opengl/GlTexture.id I
-        // 491: invokestatic com/mojang/blaze3d/opengl/GlStateManager._bindTexture (I)V
-        // 494: iload 21
-        // 496: aload 22
-        // 498: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.sampler ()Lcom/mojang/blaze3d/opengl/GlSampler;
-        // 49b: invokevirtual com/mojang/blaze3d/opengl/GlSampler.getId ()I
-        // 49e: invokestatic org/lwjgl/opengl/GL33C.glBindSampler (II)V
-        // 4a1: iload 25
-        // 4a3: ldc_w 33084
-        // 4a6: aload 23
-        // 4a8: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.baseMipLevel ()I
-        // 4ab: invokestatic com/mojang/blaze3d/opengl/GlStateManager._texParameter (III)V
-        // 4ae: iload 25
-        // 4b0: ldc_w 33085
-        // 4b3: aload 23
-        // 4b5: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.baseMipLevel ()I
-        // 4b8: aload 23
-        // 4ba: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.mipLevels ()I
-        // 4bd: iadd
-        // 4be: bipush 1
-        // 4bf: isub
-        // 4c0: invokestatic com/mojang/blaze3d/opengl/GlStateManager._texParameter (III)V
-        // 4c3: goto 4c6
-        // 4c6: goto 28b
-        // 4c9: aload 1
-        // 4ca: getfield com/mojang/blaze3d/opengl/GlRenderPass.dirtyUniforms Ljava/util/Set;
-        // 4cd: invokeinterface java/util/Set.clear ()V 1
-        // 4d2: aload 1
-        // 4d3: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.isScissorEnabled ()Z
-        // 4d6: ifeq 4f2
-        // 4d9: invokestatic com/mojang/blaze3d/opengl/GlStateManager._enableScissorTest ()V
-        // 4dc: aload 1
-        // 4dd: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorX ()I
-        // 4e0: aload 1
-        // 4e1: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorY ()I
-        // 4e4: aload 1
-        // 4e5: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorWidth ()I
-        // 4e8: aload 1
-        // 4e9: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorHeight ()I
-        // 4ec: invokestatic com/mojang/blaze3d/opengl/GlStateManager._scissorBox (IIII)V
-        // 4ef: goto 4f5
-        // 4f2: invokestatic com/mojang/blaze3d/opengl/GlStateManager._disableScissorTest ()V
-        // 4f5: bipush 1
-        // 4f6: ireturn
-        // 4f7: astore 6
-        // 4f9: new java/lang/MatchException
-        // 4fc: dup
-        // 4fd: aload 6
-        // 4ff: invokevirtual java/lang/Throwable.toString ()Ljava/lang/String;
-        // 502: aload 6
-        // 504: invokespecial java/lang/MatchException.<init> (Ljava/lang/String;Ljava/lang/Throwable;)V
-        // 507: athrow
-        // try (295 -> 296): 508 java/lang/Throwable
-        // try (332 -> 333): 508 java/lang/Throwable
-        // try (341 -> 342): 508 java/lang/Throwable
-        // try (350 -> 351): 508 java/lang/Throwable
-        // try (355 -> 356): 508 java/lang/Throwable
-        // try (402 -> 403): 508 java/lang/Throwable
-        // try (411 -> 412): 508 java/lang/Throwable
+        // 1da: aload 7
+        // 1dc: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
+        // 1df: invokevirtual com/mojang/blaze3d/opengl/GlTexture.usage ()I
+        // 1e2: bipush 4
+        // 1e3: iand
+        // 1e4: ifne 1fe
+        // 1e7: new java/lang/IllegalStateException
+        // 1ea: dup
+        // 1eb: aload 5
+        // 1ed: aload 7
+        // 1ef: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
+        // 1f2: invokevirtual com/mojang/blaze3d/opengl/GlTexture.getLabel ()Ljava/lang/String;
+        // 1f5: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Texture view \u0001 (\u0001) must have USAGE_TEXTURE_BINDING!" ]
+        // 1fa: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 1fd: athrow
+        // 1fe: aload 6
+        // 200: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.sampler ()Lcom/mojang/blaze3d/opengl/GlSampler;
+        // 203: invokevirtual com/mojang/blaze3d/opengl/GlSampler.isClosed ()Z
+        // 206: ifeq 220
+        // 209: new java/lang/IllegalStateException
+        // 20c: dup
+        // 20d: aload 5
+        // 20f: aload 7
+        // 211: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
+        // 214: invokevirtual com/mojang/blaze3d/opengl/GlTexture.getLabel ()Ljava/lang/String;
+        // 217: invokedynamic makeConcatWithConstants (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; bsm=java/lang/invoke/StringConcatFactory.makeConcatWithConstants (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ "Sampler for \u0001 (\u0001) has been closed!" ]
+        // 21c: invokespecial java/lang/IllegalStateException.<init> (Ljava/lang/String;)V
+        // 21f: athrow
+        // 220: goto 165
+        // 223: aload 1
+        // 224: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
+        // 227: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.info ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+        // 22a: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline.wantsDepthTexture ()Z
+        // 22d: ifeq 265
+        // 230: aload 1
+        // 231: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.hasDepthTexture ()Z
+        // 234: ifne 265
+        // 237: getstatic com/mojang/blaze3d/opengl/GlCommandEncoder.LOGGER Lorg/slf4j/Logger;
+        // 23a: ldc_w "Render pipeline {} wants a depth texture but none was provided - this is probably a bug"
+        // 23d: aload 1
+        // 23e: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
+        // 241: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.info ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+        // 244: invokevirtual com/mojang/blaze3d/pipeline/RenderPipeline.getLocation ()Lnet/minecraft/resources/Identifier;
+        // 247: invokeinterface org/slf4j/Logger.warn (Ljava/lang/String;Ljava/lang/Object;)V 3
+        // 24c: goto 265
+        // 24f: aload 1
+        // 250: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
+        // 253: ifnull 263
+        // 256: aload 1
+        // 257: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
+        // 25a: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.program ()Lcom/mojang/blaze3d/opengl/GlProgram;
+        // 25d: getstatic com/mojang/blaze3d/opengl/GlProgram.INVALID_PROGRAM Lcom/mojang/blaze3d/opengl/GlProgram;
+        // 260: if_acmpne 265
+        // 263: bipush 0
+        // 264: ireturn
+        // 265: aload 1
+        // 266: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
+        // 269: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.info ()Lcom/mojang/blaze3d/pipeline/RenderPipeline;
+        // 26c: astore 3
+        // 26d: aload 1
+        // 26e: getfield com/mojang/blaze3d/opengl/GlRenderPass.pipeline Lcom/mojang/blaze3d/opengl/GlRenderPipeline;
+        // 271: invokevirtual com/mojang/blaze3d/opengl/GlRenderPipeline.program ()Lcom/mojang/blaze3d/opengl/GlProgram;
+        // 274: astore 4
+        // 276: aload 0
+        // 277: aload 3
+        // 278: invokevirtual com/mojang/blaze3d/opengl/GlCommandEncoder.applyPipelineState (Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V
+        // 27b: aload 0
+        // 27c: getfield com/mojang/blaze3d/opengl/GlCommandEncoder.lastProgram Lcom/mojang/blaze3d/opengl/GlProgram;
+        // 27f: aload 4
+        // 281: if_acmpeq 288
+        // 284: bipush 1
+        // 285: goto 289
+        // 288: bipush 0
+        // 289: istore 5
+        // 28b: iload 5
+        // 28d: ifeq 29e
+        // 290: aload 4
+        // 292: invokevirtual com/mojang/blaze3d/opengl/GlProgram.getProgramId ()I
+        // 295: invokestatic com/mojang/blaze3d/opengl/GlStateManager._glUseProgram (I)V
+        // 298: aload 0
+        // 299: aload 4
+        // 29b: putfield com/mojang/blaze3d/opengl/GlCommandEncoder.lastProgram Lcom/mojang/blaze3d/opengl/GlProgram;
+        // 29e: aload 4
+        // 2a0: invokevirtual com/mojang/blaze3d/opengl/GlProgram.getUniforms ()Ljava/util/Map;
+        // 2a3: invokeinterface java/util/Map.entrySet ()Ljava/util/Set; 1
+        // 2a8: invokeinterface java/util/Set.iterator ()Ljava/util/Iterator; 1
+        // 2ad: astore 6
+        // 2af: aload 6
+        // 2b1: invokeinterface java/util/Iterator.hasNext ()Z 1
+        // 2b6: ifeq 4ed
+        // 2b9: aload 6
+        // 2bb: invokeinterface java/util/Iterator.next ()Ljava/lang/Object; 1
+        // 2c0: checkcast java/util/Map$Entry
+        // 2c3: astore 7
+        // 2c5: aload 7
+        // 2c7: invokeinterface java/util/Map$Entry.getKey ()Ljava/lang/Object; 1
+        // 2cc: checkcast java/lang/String
+        // 2cf: astore 8
+        // 2d1: aload 1
+        // 2d2: getfield com/mojang/blaze3d/opengl/GlRenderPass.dirtyUniforms Ljava/util/Set;
+        // 2d5: aload 8
+        // 2d7: invokeinterface java/util/Set.contains (Ljava/lang/Object;)Z 2
+        // 2dc: istore 9
+        // 2de: aload 7
+        // 2e0: invokeinterface java/util/Map$Entry.getValue ()Ljava/lang/Object; 1
+        // 2e5: checkcast com/mojang/blaze3d/opengl/Uniform
+        // 2e8: dup
+        // 2e9: invokestatic java/util/Objects.requireNonNull (Ljava/lang/Object;)Ljava/lang/Object;
+        // 2ec: pop
+        // 2ed: astore 10
+        // 2ef: bipush 0
+        // 2f0: istore 11
+        // 2f2: aload 10
+        // 2f4: iload 11
+        // 2f6: invokedynamic typeSwitch (Lcom/mojang/blaze3d/opengl/Uniform;I)I bsm=java/lang/runtime/SwitchBootstraps.typeSwitch (Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite; args=[ com/mojang/blaze3d/opengl/Uniform$Ubo, com/mojang/blaze3d/opengl/Uniform$Utb, com/mojang/blaze3d/opengl/Uniform$Sampler ]
+        // 2fb: tableswitch 25 0 2 35 124 286
+        // 314: new java/lang/MatchException
+        // 317: dup
+        // 318: aconst_null
+        // 319: aconst_null
+        // 31a: invokespecial java/lang/MatchException.<init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+        // 31d: athrow
+        // 31e: aload 10
+        // 320: checkcast com/mojang/blaze3d/opengl/Uniform$Ubo
+        // 323: astore 12
+        // 325: aload 12
+        // 327: invokevirtual com/mojang/blaze3d/opengl/Uniform$Ubo.blockBinding ()I
+        // 32a: istore 14
+        // 32c: iload 14
+        // 32e: istore 15
+        // 330: bipush 1
+        // 331: ifeq 33b
+        // 334: iload 14
+        // 336: istore 13
+        // 338: goto 341
+        // 33b: bipush 1
+        // 33c: istore 11
+        // 33e: goto 2f2
+        // 341: iload 9
+        // 343: ifne 349
+        // 346: goto 2af
+        // 349: aload 1
+        // 34a: getfield com/mojang/blaze3d/opengl/GlRenderPass.uniforms Ljava/util/HashMap;
+        // 34d: aload 8
+        // 34f: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
+        // 352: checkcast com/mojang/blaze3d/buffers/GpuBufferSlice
+        // 355: astore 14
+        // 357: ldc_w 35345
+        // 35a: iload 13
+        // 35c: aload 14
+        // 35e: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
+        // 361: checkcast com/mojang/blaze3d/opengl/GlBuffer
+        // 364: getfield com/mojang/blaze3d/opengl/GlBuffer.handle I
+        // 367: aload 14
+        // 369: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.offset ()J
+        // 36c: aload 14
+        // 36e: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.length ()J
+        // 371: invokestatic org/lwjgl/opengl/GL32.glBindBufferRange (IIIJJ)V
+        // 374: goto 4ea
+        // 377: aload 10
+        // 379: checkcast com/mojang/blaze3d/opengl/Uniform$Utb
+        // 37c: astore 14
+        // 37e: aload 14
+        // 380: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.location ()I
+        // 383: istore 19
+        // 385: iload 19
+        // 387: istore 20
+        // 389: bipush 1
+        // 38a: ifeq 3c5
+        // 38d: iload 19
+        // 38f: istore 15
+        // 391: aload 14
+        // 393: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.samplerIndex ()I
+        // 396: istore 19
+        // 398: iload 19
+        // 39a: istore 20
+        // 39c: bipush 1
+        // 39d: ifeq 3c5
+        // 3a0: iload 19
+        // 3a2: istore 16
+        // 3a4: aload 14
+        // 3a6: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.format ()Lcom/mojang/blaze3d/GpuFormat;
+        // 3a9: astore 19
+        // 3ab: aload 19
+        // 3ad: astore 17
+        // 3af: aload 14
+        // 3b1: invokevirtual com/mojang/blaze3d/opengl/Uniform$Utb.texture ()I
+        // 3b4: istore 19
+        // 3b6: iload 19
+        // 3b8: istore 20
+        // 3ba: bipush 1
+        // 3bb: ifeq 3c5
+        // 3be: iload 19
+        // 3c0: istore 18
+        // 3c2: goto 3cb
+        // 3c5: bipush 2
+        // 3c6: istore 11
+        // 3c8: goto 2f2
+        // 3cb: iload 5
+        // 3cd: ifne 3d5
+        // 3d0: iload 9
+        // 3d2: ifeq 3dc
+        // 3d5: iload 15
+        // 3d7: iload 16
+        // 3d9: invokestatic com/mojang/blaze3d/opengl/GlStateManager._glUniform1i (II)V
+        // 3dc: ldc_w 33984
+        // 3df: iload 16
+        // 3e1: iadd
+        // 3e2: invokestatic com/mojang/blaze3d/opengl/GlStateManager._activeTexture (I)V
+        // 3e5: ldc_w 35882
+        // 3e8: iload 18
+        // 3ea: invokestatic org/lwjgl/opengl/GL11C.glBindTexture (II)V
+        // 3ed: iload 9
+        // 3ef: ifeq 4ea
+        // 3f2: aload 1
+        // 3f3: getfield com/mojang/blaze3d/opengl/GlRenderPass.uniforms Ljava/util/HashMap;
+        // 3f6: aload 8
+        // 3f8: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
+        // 3fb: checkcast com/mojang/blaze3d/buffers/GpuBufferSlice
+        // 3fe: astore 19
+        // 400: ldc_w 35882
+        // 403: aload 17
+        // 405: invokestatic com/mojang/blaze3d/opengl/GlConst.toGlInternalId (Lcom/mojang/blaze3d/GpuFormat;)I
+        // 408: aload 19
+        // 40a: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
+        // 40d: checkcast com/mojang/blaze3d/opengl/GlBuffer
+        // 410: getfield com/mojang/blaze3d/opengl/GlBuffer.handle I
+        // 413: invokestatic org/lwjgl/opengl/GL31.glTexBuffer (III)V
+        // 416: goto 4ea
+        // 419: aload 10
+        // 41b: checkcast com/mojang/blaze3d/opengl/Uniform$Sampler
+        // 41e: astore 19
+        // 420: aload 19
+        // 422: invokevirtual com/mojang/blaze3d/opengl/Uniform$Sampler.location ()I
+        // 425: istore 22
+        // 427: iload 22
+        // 429: istore 23
+        // 42b: bipush 1
+        // 42c: ifeq 449
+        // 42f: iload 22
+        // 431: istore 20
+        // 433: aload 19
+        // 435: invokevirtual com/mojang/blaze3d/opengl/Uniform$Sampler.samplerIndex ()I
+        // 438: istore 22
+        // 43a: iload 22
+        // 43c: istore 23
+        // 43e: bipush 1
+        // 43f: ifeq 449
+        // 442: iload 22
+        // 444: istore 21
+        // 446: goto 44f
+        // 449: bipush 3
+        // 44a: istore 11
+        // 44c: goto 2f2
+        // 44f: aload 1
+        // 450: getfield com/mojang/blaze3d/opengl/GlRenderPass.samplers Ljava/util/HashMap;
+        // 453: aload 8
+        // 455: invokevirtual java/util/HashMap.get (Ljava/lang/Object;)Ljava/lang/Object;
+        // 458: checkcast com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler
+        // 45b: astore 22
+        // 45d: aload 22
+        // 45f: ifnonnull 465
+        // 462: goto 2af
+        // 465: aload 22
+        // 467: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.view ()Lcom/mojang/blaze3d/opengl/GlTextureView;
+        // 46a: astore 23
+        // 46c: iload 5
+        // 46e: ifne 476
+        // 471: iload 9
+        // 473: ifeq 47d
+        // 476: iload 20
+        // 478: iload 21
+        // 47a: invokestatic com/mojang/blaze3d/opengl/GlStateManager._glUniform1i (II)V
+        // 47d: ldc_w 33984
+        // 480: iload 21
+        // 482: iadd
+        // 483: invokestatic com/mojang/blaze3d/opengl/GlStateManager._activeTexture (I)V
+        // 486: aload 23
+        // 488: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.texture ()Lcom/mojang/blaze3d/opengl/GlTexture;
+        // 48b: astore 24
+        // 48d: aload 24
+        // 48f: invokevirtual com/mojang/blaze3d/opengl/GlTexture.usage ()I
+        // 492: bipush 16
+        // 494: iand
+        // 495: ifeq 4ab
+        // 498: ldc_w 34067
+        // 49b: istore 25
+        // 49d: ldc_w 34067
+        // 4a0: aload 24
+        // 4a2: getfield com/mojang/blaze3d/opengl/GlTexture.id I
+        // 4a5: invokestatic org/lwjgl/opengl/GL11.glBindTexture (II)V
+        // 4a8: goto 4b8
+        // 4ab: sipush 3553
+        // 4ae: istore 25
+        // 4b0: aload 24
+        // 4b2: getfield com/mojang/blaze3d/opengl/GlTexture.id I
+        // 4b5: invokestatic com/mojang/blaze3d/opengl/GlStateManager._bindTexture (I)V
+        // 4b8: iload 21
+        // 4ba: aload 22
+        // 4bc: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass$TextureViewAndSampler.sampler ()Lcom/mojang/blaze3d/opengl/GlSampler;
+        // 4bf: invokevirtual com/mojang/blaze3d/opengl/GlSampler.getId ()I
+        // 4c2: invokestatic org/lwjgl/opengl/GL33C.glBindSampler (II)V
+        // 4c5: iload 25
+        // 4c7: ldc_w 33084
+        // 4ca: aload 23
+        // 4cc: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.baseMipLevel ()I
+        // 4cf: invokestatic com/mojang/blaze3d/opengl/GlStateManager._texParameter (III)V
+        // 4d2: iload 25
+        // 4d4: ldc_w 33085
+        // 4d7: aload 23
+        // 4d9: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.baseMipLevel ()I
+        // 4dc: aload 23
+        // 4de: invokevirtual com/mojang/blaze3d/opengl/GlTextureView.mipLevels ()I
+        // 4e1: iadd
+        // 4e2: bipush 1
+        // 4e3: isub
+        // 4e4: invokestatic com/mojang/blaze3d/opengl/GlStateManager._texParameter (III)V
+        // 4e7: goto 4ea
+        // 4ea: goto 2af
+        // 4ed: aload 1
+        // 4ee: getfield com/mojang/blaze3d/opengl/GlRenderPass.dirtyUniforms Ljava/util/Set;
+        // 4f1: invokeinterface java/util/Set.clear ()V 1
+        // 4f6: aload 1
+        // 4f7: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.isScissorEnabled ()Z
+        // 4fa: ifeq 516
+        // 4fd: invokestatic com/mojang/blaze3d/opengl/GlStateManager._enableScissorTest ()V
+        // 500: aload 1
+        // 501: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorX ()I
+        // 504: aload 1
+        // 505: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorY ()I
+        // 508: aload 1
+        // 509: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorWidth ()I
+        // 50c: aload 1
+        // 50d: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.getScissorHeight ()I
+        // 510: invokestatic com/mojang/blaze3d/opengl/GlStateManager._scissorBox (IIII)V
+        // 513: goto 519
+        // 516: invokestatic com/mojang/blaze3d/opengl/GlStateManager._disableScissorTest ()V
+        // 519: bipush 1
+        // 51a: ireturn
+        // 51b: astore 6
+        // 51d: new java/lang/MatchException
+        // 520: dup
+        // 521: aload 6
+        // 523: invokevirtual java/lang/Throwable.toString ()Ljava/lang/String;
+        // 526: aload 6
+        // 528: invokespecial java/lang/MatchException.<init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+        // 52b: athrow
+        // try (309 -> 310): 522 java/lang/Throwable
+        // try (346 -> 347): 522 java/lang/Throwable
+        // try (355 -> 356): 522 java/lang/Throwable
+        // try (364 -> 365): 522 java/lang/Throwable
+        // try (369 -> 370): 522 java/lang/Throwable
+        // try (416 -> 417): 522 java/lang/Throwable
+        // try (425 -> 426): 522 java/lang/Throwable
     }
 
     private void applyPipelineState(final RenderPipeline pipeline) {

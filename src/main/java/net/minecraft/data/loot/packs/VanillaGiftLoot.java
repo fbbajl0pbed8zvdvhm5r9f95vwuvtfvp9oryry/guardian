@@ -1,8 +1,7 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
@@ -194,8 +193,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
         );
         output.accept(
             BuiltInLootTables.SHEPHERD_GIFT,
-            LootTable.lootTable()
-                .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).addAll(Items.WOOL.asList().stream().map(LootItem::lootTableItem).toList()))
+            LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).addAll(Items.WOOL.map(LootItem::lootTableItem).asList()))
         );
         output.accept(
             BuiltInLootTables.TOOLSMITH_GIFT,
@@ -262,13 +260,9 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
                                                 .components(
-                                                    DataComponentMatchers.Builder.components()
-                                                        .exact(
-                                                            DataComponentExactPredicate.expect(
-                                                                DataComponents.CHICKEN_VARIANT, chickenVariants.getOrThrow(ChickenVariants.TEMPERATE)
-                                                            )
-                                                        )
-                                                        .build()
+                                                    DataComponentExactPredicate.expect(
+                                                        DataComponents.CHICKEN_VARIANT, chickenVariants.getOrThrow(ChickenVariants.TEMPERATE)
+                                                    )
                                                 )
                                         )
                                     ),
@@ -278,13 +272,9 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
                                                 .components(
-                                                    DataComponentMatchers.Builder.components()
-                                                        .exact(
-                                                            DataComponentExactPredicate.expect(
-                                                                DataComponents.CHICKEN_VARIANT, chickenVariants.getOrThrow(ChickenVariants.WARM)
-                                                            )
-                                                        )
-                                                        .build()
+                                                    DataComponentExactPredicate.expect(
+                                                        DataComponents.CHICKEN_VARIANT, chickenVariants.getOrThrow(ChickenVariants.WARM)
+                                                    )
                                                 )
                                         )
                                     ),
@@ -294,13 +284,9 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
                                                 .components(
-                                                    DataComponentMatchers.Builder.components()
-                                                        .exact(
-                                                            DataComponentExactPredicate.expect(
-                                                                DataComponents.CHICKEN_VARIANT, chickenVariants.getOrThrow(ChickenVariants.COLD)
-                                                            )
-                                                        )
-                                                        .build()
+                                                    DataComponentExactPredicate.expect(
+                                                        DataComponents.CHICKEN_VARIANT, chickenVariants.getOrThrow(ChickenVariants.COLD)
+                                                    )
                                                 )
                                         )
                                     )

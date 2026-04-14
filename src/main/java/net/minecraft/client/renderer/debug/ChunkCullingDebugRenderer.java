@@ -35,9 +35,9 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
         boolean sectionPath = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
         boolean sectionVisibility = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
         if (sectionPath || sectionVisibility) {
-            SectionOcclusionGraph sectionOcclusionGraph = levelRenderer.getSectionOcclusionGraph();
+            SectionOcclusionGraph sectionOcclusionGraph = levelRenderer.sectionOcclusionGraph();
 
-            for (SectionRenderDispatcher.RenderSection section : levelRenderer.getVisibleSections()) {
+            for (SectionRenderDispatcher.RenderSection section : levelRenderer.visibleSections()) {
                 SectionOcclusionGraph.Node node = sectionOcclusionGraph.getNode(section);
                 if (node != null) {
                     BlockPos renderOffset = section.getRenderOrigin();
@@ -89,7 +89,7 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
             }
         }
 
-        Frustum capturedFrustum = this.minecraft.gameRenderer.getMainCamera().getCapturedFrustum();
+        Frustum capturedFrustum = this.minecraft.gameRenderer.mainCamera().getCapturedFrustum();
         if (capturedFrustum != null) {
             Vec3 offset = new Vec3(capturedFrustum.getCamX(), capturedFrustum.getCamY(), capturedFrustum.getCamZ());
             Vector4f[] frustumPoints = capturedFrustum.getFrustumPoints();

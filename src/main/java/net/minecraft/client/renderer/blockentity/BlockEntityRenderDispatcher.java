@@ -70,7 +70,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     }
 
     public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable S tryExtractRenderState(
-        final E blockEntity, final float partialTicks, final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
+        final E blockEntity, final float partialTicks, final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress, final boolean isGloballyRendered
     ) {
         BlockEntityRenderer<E, S> renderer = this.getRenderer(blockEntity);
         if (renderer == null) {
@@ -78,6 +78,10 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         }
 
         if (!blockEntity.hasLevel() || !blockEntity.getType().isValid(blockEntity.getBlockState())) {
+            return null;
+        }
+
+        if (isGloballyRendered != renderer.shouldRenderOffScreen()) {
             return null;
         }
 

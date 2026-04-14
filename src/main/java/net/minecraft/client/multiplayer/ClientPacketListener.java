@@ -277,6 +277,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
@@ -512,7 +513,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             dimensionType,
             this.serverChunkRadius,
             this.serverSimulationDistance,
-            this.minecraft.levelRenderer,
+            this.minecraft.levelExtractor,
             isDebug,
             spawnInfo.seed(),
             seaLevel
@@ -528,7 +529,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
         this.setClientLoaded(false);
         this.debugSubscriber.clear();
-        this.minecraft.levelRenderer.debugRenderer.refreshRendererList();
+        this.minecraft.levelExtractor.debugRenderer.refreshRendererList();
         this.minecraft.player.resetPos();
         this.minecraft.player.setId(packet.playerId());
         this.level.addEntity(this.minecraft.player);
@@ -589,7 +590,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     private @Nullable Entity createEntityFromPacket(final ClientboundAddEntityPacket packet) {
         EntityType<?> type = packet.getType();
-        if (type == EntityType.PLAYER) {
+        if (type == EntityTypes.PLAYER) {
             PlayerInfo playerInfo = this.getPlayerInfo(packet.getUUID());
             if (playerInfo == null) {
                 LOGGER.warn("Server attempted to add player prior to sending player info (Player id {})", packet.getUUID());
@@ -859,7 +860,6 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             LevelChunk chunk = this.level.getChunkSource().getChunk(x, z, false);
             if (chunk != null) {
                 this.enableChunkLight(chunk, x, z);
-                this.minecraft.levelRenderer.onChunkReadyToRender(chunk.getPos());
             }
         });
     }
@@ -880,7 +880,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             for (int xOffset = -1; xOffset <= 1; xOffset++) {
                 for (int zOffset = -1; zOffset <= 1; zOffset++) {
                     for (int y = this.level.getMinSectionY(); y <= this.level.getMaxSectionY(); y++) {
-                        this.minecraft.levelRenderer.setSectionDirty(data.pos().x() + xOffset, y, data.pos().z() + zOffset);
+                        this.minecraft.levelExtractor.setSectionDirty(data.pos().x() + xOffset, y, data.pos().z() + zOffset);
                     }
                 }
             }
@@ -1269,7 +1269,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 dimensionType,
                 this.serverChunkRadius,
                 this.serverSimulationDistance,
-                this.minecraft.levelRenderer,
+                this.minecraft.levelExtractor,
                 isDebug,
                 spawnInfo.seed(),
                 seaLevel
@@ -1631,7 +1631,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.levelLoadTracker = new LevelLoadTracker();
         }
 
-        this.levelLoadTracker.startClientLoad(player, level, this.minecraft.levelRenderer);
+        this.levelLoadTracker.startClientLoad(player, level);
         if (this.minecraft.gui.screen() instanceof LevelLoadingScreen loadingScreen) {
             loadingScreen.update(this.levelLoadTracker, reason);
         } else {
@@ -2525,7 +2525,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleGameTestHighlightPos(final ClientboundGameTestHighlightPosPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
-        this.minecraft.levelRenderer.gameTestBlockHighlightRenderer.highlightPos(packet.absolutePos(), packet.relativePos());
+        this.minecraft.levelExtractor.gameTestBlockHighlightRenderer.highlightPos(packet.absolutePos(), packet.relativePos());
     }
 
     @Override
@@ -2793,6 +2793,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.connection.send(new ServerboundPlayerLoadedPacket());
             this.setClientLoaded(true);
         }
+    }
+
+    public @Nullable Runnable getPlayerCompiledSectionCallback() {
+        return this.levelLoadTracker != null ? this.levelLoadTracker.getPlayerCompiledSectionCallback() : null;
     }
 
     public void prepareKeyPair() {

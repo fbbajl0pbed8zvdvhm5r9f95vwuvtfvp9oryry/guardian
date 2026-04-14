@@ -46,7 +46,7 @@ import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GpuWarnlistManager;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundEngine;
@@ -106,7 +106,7 @@ public class Options {
         } else {
             return value == 1.0 ? genericValueLabel(caption, Component.translatable("options.sensitivity.max")) : percentValueLabel(caption, 2.0 * value);
         }
-    }, OptionInstance.UnitDouble.INSTANCE, 0.5, value -> {});
+    }, OptionInstance.UnitDouble.INSTANCE, 0.5, OptionInstance.NO_ACTION);
     private final OptionInstance<Integer> renderDistance;
     private final OptionInstance<Integer> simulationDistance;
     private int serverRenderDistance = 0;
@@ -117,7 +117,7 @@ public class Options {
         new OptionInstance.IntRange(2, 20).xmap(value -> value / 4.0, value -> (int)(value * 4.0), true),
         Codec.doubleRange(0.5, 5.0),
         1.0,
-        value -> this.setGraphicsPresetToCustom()
+        var1 -> this.setGraphicsPresetToCustom()
     );
     public static final int UNLIMITED_FRAMERATE_CUTOFF = 260;
     private final OptionInstance<Integer> framerateLimit = new OptionInstance<>(
@@ -135,11 +135,11 @@ public class Options {
     private final OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend = new OptionInstance<>(
         "options.graphicsApi",
         OptionInstance.cachedConstantTooltip(Component.translatable("options.graphicsApi.tooltip")),
-        (caption, value) -> value.caption(),
+        (caption, value) -> ((PreferredGraphicsApi)value).caption(),
         new OptionInstance.Enum<>(List.of(PreferredGraphicsApi.values()), PreferredGraphicsApi.CODEC),
         PreferredGraphicsApi.CODEC,
         PreferredGraphicsApi.DEFAULT,
-        ignored -> {}
+        OptionInstance.NO_ACTION
     );
     private boolean isApplyingGraphicsPreset;
     private final OptionInstance<GraphicsPreset> graphicsPreset = new OptionInstance<>(
@@ -161,10 +161,10 @@ public class Options {
                 case AFK -> Tooltip.create(INACTIVITY_FPS_LIMIT_TOOLTIP_AFK);
             };
         },
-        (caption, value) -> value.caption(),
+        (caption, value) -> ((InactivityFpsLimit)value).caption(),
         new OptionInstance.Enum<>(Arrays.asList(InactivityFpsLimit.values()), InactivityFpsLimit.CODEC),
         InactivityFpsLimit.AFK,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<CloudStatus> cloudStatus = new OptionInstance<>(
         "options.renderClouds",
@@ -174,7 +174,7 @@ public class Options {
             Arrays.asList(CloudStatus.values()), Codec.withAlternative(CloudStatus.CODEC, Codec.BOOL, b -> b ? CloudStatus.FANCY : CloudStatus.OFF)
         ),
         CloudStatus.FANCY,
-        value -> this.setGraphicsPresetToCustom()
+        var1 -> this.setGraphicsPresetToCustom()
     );
     private final OptionInstance<Integer> cloudRange = new OptionInstance<>(
         "options.renderCloudsDistance",
@@ -182,8 +182,8 @@ public class Options {
         (caption, value) -> genericValueLabel(caption, Component.translatable("options.chunks", value)),
         new OptionInstance.IntRange(2, 128, true),
         128,
-        value -> {
-            operateOnLevelRenderer(levelRenderer -> levelRenderer.getCloudRenderer().markForRebuild());
+        var1 -> {
+            operateOnLevelExtractor(LevelExtractor::allChanged);
             this.setGraphicsPresetToCustom();
         }
     );
@@ -194,12 +194,12 @@ public class Options {
         (caption, value) -> genericValueLabel(caption, Component.translatable("options.blocks", value)),
         new OptionInstance.IntRange(3, 10, true),
         10,
-        ignored -> this.setGraphicsPresetToCustom()
+        var1 -> this.setGraphicsPresetToCustom()
     );
     private static final Component GRAPHICS_TOOLTIP_CUTOUT_LEAVES = Component.translatable("options.cutoutLeaves.tooltip");
     private final OptionInstance<Boolean> cutoutLeaves = OptionInstance.createBoolean(
-        "options.cutoutLeaves", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_CUTOUT_LEAVES), true, ignored -> {
-            operateOnLevelRenderer(LevelRenderer::allChanged);
+        "options.cutoutLeaves", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_CUTOUT_LEAVES), true, var1 -> {
+            operateOnLevelExtractor(LevelExtractor::allChanged);
             this.setGraphicsPresetToCustom();
         }
     );
@@ -215,13 +215,13 @@ public class Options {
             if (!this.isApplyingGraphicsPreset && value && gpuWarnlistManager.willShowWarning()) {
                 gpuWarnlistManager.showWarning();
             } else {
-                operateOnLevelRenderer(LevelRenderer::allChanged);
+                operateOnLevelExtractor(LevelExtractor::allChanged);
                 this.setGraphicsPresetToCustom();
             }
         }
     );
-    private final OptionInstance<Boolean> ambientOcclusion = OptionInstance.createBoolean("options.ao", true, value -> {
-        operateOnLevelRenderer(LevelRenderer::allChanged);
+    private final OptionInstance<Boolean> ambientOcclusion = OptionInstance.createBoolean("options.ao", true, var1 -> {
+        operateOnLevelExtractor(LevelExtractor::allChanged);
         this.setGraphicsPresetToCustom();
     });
     private static final Component GRAPHICS_TOOLTIP_CHUNK_FADE = Component.translatable("options.chunkFade.tooltip");
@@ -234,7 +234,7 @@ public class Options {
         new OptionInstance.IntRange(0, 40).xmap(value -> value / 20.0, value -> (int)(value * 20.0), true),
         Codec.doubleRange(0.0, 2.0),
         0.75,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NONE = Component.translatable("options.prioritizeChunkUpdates.none.tooltip");
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = Component.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
@@ -251,7 +251,7 @@ public class Options {
         (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(Arrays.asList(PrioritizeChunkUpdates.values()), PrioritizeChunkUpdates.LEGACY_CODEC),
         PrioritizeChunkUpdates.NONE,
-        value -> this.setGraphicsPresetToCustom()
+        var1 -> this.setGraphicsPresetToCustom()
     );
     public List<String> resourcePacks = Lists.newArrayList();
     public List<String> incompatibleResourcePacks = Lists.newArrayList();
@@ -274,10 +274,10 @@ public class Options {
         (caption, value) -> percentValueLabel(caption, value * 0.9 + 0.1),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
+        var0 -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatLineSpacing = new OptionInstance<>(
-        "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, value -> {}
+        "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, OptionInstance.NO_ACTION
     );
     private static final Component MENU_BACKGROUND_BLURRINESS_TOOLTIP = Component.translatable("options.accessibility.menu_background_blurriness.tooltip");
     private static final int BLURRINESS_DEFAULT_VALUE = 5;
@@ -287,7 +287,7 @@ public class Options {
         Options::genericValueOrOffLabel,
         new OptionInstance.IntRange(0, 10),
         5,
-        value -> this.setGraphicsPresetToCustom()
+        var1 -> this.setGraphicsPresetToCustom()
     );
     private final OptionInstance<Double> textBackgroundOpacity = new OptionInstance<>(
         "options.accessibility.text_background_opacity",
@@ -295,10 +295,15 @@ public class Options {
         Options::percentValueLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.5,
-        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
+        var0 -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> panoramaSpeed = new OptionInstance<>(
-        "options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, v -> {}
+        "options.accessibility.panorama_speed",
+        OptionInstance.noTooltip(),
+        Options::percentValueLabel,
+        OptionInstance.UnitDouble.INSTANCE,
+        1.0,
+        OptionInstance.NO_ACTION
     );
     private static final Component ACCESSIBILITY_TOOLTIP_CONTRAST_MODE = Component.translatable("options.accessibility.high_contrast.tooltip");
     private final OptionInstance<Boolean> highContrast = OptionInstance.createBoolean(
@@ -335,10 +340,10 @@ public class Options {
     private final OptionInstance<HumanoidArm> mainHand = new OptionInstance<>(
         "options.mainHand",
         OptionInstance.noTooltip(),
-        (caption, value) -> value.caption(),
+        (caption, value) -> ((HumanoidArm)value).caption(),
         new OptionInstance.Enum<>(Arrays.asList(HumanoidArm.values()), HumanoidArm.CODEC),
         HumanoidArm.RIGHT,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     public int overrideWidth;
     public int overrideHeight;
@@ -348,7 +353,7 @@ public class Options {
         (caption, value) -> value == 0.0 ? CommonComponents.optionStatus(caption, false) : percentValueLabel(caption, value),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
+        var0 -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatWidth = new OptionInstance<>(
         "options.chat.width",
@@ -356,7 +361,7 @@ public class Options {
         (caption, value) -> pixelValueLabel(caption, ChatComponent.getWidth(value)),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
+        var0 -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatHeightUnfocused = new OptionInstance<>(
         "options.chat.height.unfocused",
@@ -364,7 +369,7 @@ public class Options {
         (caption, value) -> pixelValueLabel(caption, ChatComponent.getHeight(value)),
         OptionInstance.UnitDouble.INSTANCE,
         ChatComponent.defaultUnfocusedPct(),
-        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
+        var0 -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatHeightFocused = new OptionInstance<>(
         "options.chat.height.focused",
@@ -372,7 +377,7 @@ public class Options {
         (caption, value) -> pixelValueLabel(caption, ChatComponent.getHeight(value)),
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
+        var0 -> Minecraft.getInstance().gui.hud.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatDelay = new OptionInstance<>(
         "options.chat.delay_instant",
@@ -393,7 +398,7 @@ public class Options {
         new OptionInstance.IntRange(5, 100).xmap(value -> value / 10.0, value -> (int)(value * 10.0), true),
         Codec.doubleRange(0.5, 10.0),
         1.0,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<Integer> mipmapLevels = new OptionInstance<>(
         "options.mipmapLevels",
@@ -401,7 +406,7 @@ public class Options {
         (caption, value) -> value == 0 ? CommonComponents.optionStatus(caption, false) : genericValueLabel(caption, value),
         new OptionInstance.IntRange(0, 4),
         4,
-        value -> this.setGraphicsPresetToCustom()
+        var1 -> this.setGraphicsPresetToCustom()
     );
     private static final Component GRAPHICS_TOOLTIP_ANISOTROPIC_FILTERING = Component.translatable("options.maxAnisotropy.tooltip");
     private final OptionInstance<Integer> maxAnisotropyBit = new OptionInstance<>(
@@ -412,9 +417,9 @@ public class Options {
             : genericValueLabel(caption, Component.translatable("options.multiplier", Integer.toString(1 << value))),
         new OptionInstance.IntRange(1, 3),
         2,
-        value -> {
+        var1 -> {
             this.setGraphicsPresetToCustom();
-            operateOnLevelRenderer(LevelRenderer::resetSampler);
+            operateOnLevelExtractor(LevelExtractor::resetSampler);
         }
     );
     private static final Component FILTERING_NONE_TOOLTIP = Component.translatable("options.textureFiltering.none.tooltip");
@@ -432,27 +437,27 @@ public class Options {
         (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(Arrays.asList(TextureFilteringMethod.values()), TextureFilteringMethod.LEGACY_CODEC),
         TextureFilteringMethod.NONE,
-        value -> {
+        var1 -> {
             this.setGraphicsPresetToCustom();
-            operateOnLevelRenderer(LevelRenderer::resetSampler);
+            operateOnLevelExtractor(LevelExtractor::resetSampler);
         }
     );
     private boolean useNativeTransport = true;
     private final OptionInstance<AttackIndicatorStatus> attackIndicator = new OptionInstance<>(
         "options.attackIndicator",
         OptionInstance.noTooltip(),
-        (caption, value) -> value.caption(),
+        (caption, value) -> ((AttackIndicatorStatus)value).caption(),
         new OptionInstance.Enum<>(Arrays.asList(AttackIndicatorStatus.values()), AttackIndicatorStatus.LEGACY_CODEC),
         AttackIndicatorStatus.CROSSHAIR,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     public TutorialSteps tutorialStep = TutorialSteps.MOVEMENT;
     public boolean joinedFirstServer = false;
     private final OptionInstance<Integer> biomeBlendRadius = new OptionInstance<>("options.biomeBlendRadius", OptionInstance.noTooltip(), (caption, value) -> {
         int dist = value * 2 + 1;
         return genericValueLabel(caption, Component.translatable("options.biomeBlendRadius." + dist));
-    }, new OptionInstance.IntRange(0, 7, false), 2, value -> {
-        operateOnLevelRenderer(LevelRenderer::allChanged);
+    }, new OptionInstance.IntRange(0, 7, false), 2, var1 -> {
+        operateOnLevelExtractor(LevelExtractor::allChanged);
         this.setGraphicsPresetToCustom();
     });
     private final OptionInstance<Double> mouseWheelSensitivity = new OptionInstance<>(
@@ -462,7 +467,7 @@ public class Options {
         new OptionInstance.IntRange(-200, 100).xmap(Options::logMouse, Options::unlogMouse, false),
         Codec.doubleRange(logMouse(-200), logMouse(100)),
         logMouse(0),
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<Boolean> rawMouseInput = OptionInstance.createBoolean("options.rawMouseInput", true, value -> {
         Window window = Minecraft.getInstance().getWindow();
@@ -491,17 +496,17 @@ public class Options {
     private final OptionInstance<Boolean> chatLinks = OptionInstance.createBoolean("options.chat.links", true);
     private final OptionInstance<Boolean> chatLinksPrompt = OptionInstance.createBoolean("options.chat.links.prompt", true);
     private final OptionInstance<Boolean> enableVsync = OptionInstance.createBoolean(
-        "options.vsync", true, value -> Minecraft.getInstance().invalidateSurfaceConfiguration()
+        "options.vsync", true, var0 -> Minecraft.getInstance().invalidateSurfaceConfiguration()
     );
     private final OptionInstance<Boolean> entityShadows = OptionInstance.createBoolean(
-        "options.entityShadows", OptionInstance.noTooltip(), true, value -> this.setGraphicsPresetToCustom()
+        "options.entityShadows", OptionInstance.noTooltip(), true, var1 -> this.setGraphicsPresetToCustom()
     );
-    private final OptionInstance<Boolean> forceUnicodeFont = OptionInstance.createBoolean("options.forceUnicodeFont", false, value -> updateFontOptions());
+    private final OptionInstance<Boolean> forceUnicodeFont = OptionInstance.createBoolean("options.forceUnicodeFont", false, var0 -> updateFontOptions());
     private final OptionInstance<Boolean> japaneseGlyphVariants = OptionInstance.createBoolean(
         "options.japaneseGlyphVariants",
         OptionInstance.cachedConstantTooltip(Component.translatable("options.japaneseGlyphVariants.tooltip")),
         japaneseGlyphVariantsDefault(),
-        value -> updateFontOptions()
+        var0 -> updateFontOptions()
     );
     private final OptionInstance<Boolean> invertXMouse = OptionInstance.createBoolean("options.invertMouseX", false);
     private final OptionInstance<Boolean> invertYMouse = OptionInstance.createBoolean("options.invertMouseY", false);
@@ -512,10 +517,10 @@ public class Options {
     );
     private static final Component ALLOW_SERVER_LISTING_TOOLTIP = Component.translatable("options.allowServerListing.tooltip");
     private final OptionInstance<Boolean> allowServerListing = OptionInstance.createBoolean(
-        "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, value -> {}
+        "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, OptionInstance.NO_ACTION
     );
     private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean(
-        "options.reducedDebugInfo", OptionInstance.noTooltip(), false, ignored -> Minecraft.getInstance().debugEntries.rebuildCurrentList()
+        "options.reducedDebugInfo", OptionInstance.noTooltip(), false, var0 -> Minecraft.getInstance().debugEntries.rebuildCurrentList()
     );
     private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.makeEnumMap(
         SoundSource.class, source -> this.createSoundSliderOptionInstance("soundCategory." + source.getName(), source)
@@ -530,7 +535,7 @@ public class Options {
         "options.directionalAudio",
         value -> value ? Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_ON) : Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_OFF),
         false,
-        value -> {
+        var0 -> {
             SoundManager soundManager = Minecraft.getInstance().getSoundManager();
             soundManager.reload();
             soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -544,7 +549,7 @@ public class Options {
             : Component.translatable("options.accessibility.text_background.everywhere"),
         OptionInstance.BOOLEAN_VALUES,
         true,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<Boolean> touchscreen = OptionInstance.createBoolean("options.touchscreen", false);
     private final OptionInstance<Boolean> fullscreen = OptionInstance.createBoolean("options.fullscreen", false, value -> {
@@ -576,16 +581,36 @@ public class Options {
     private static final Component KEY_TOGGLE = Component.translatable("options.key.toggle");
     private static final Component KEY_HOLD = Component.translatable("options.key.hold");
     private final OptionInstance<Boolean> toggleCrouch = new OptionInstance<>(
-        "key.sneak", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
+        "key.sneak",
+        OptionInstance.noTooltip(),
+        (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD,
+        OptionInstance.BOOLEAN_VALUES,
+        false,
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<Boolean> toggleSprint = new OptionInstance<>(
-        "key.sprint", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
+        "key.sprint",
+        OptionInstance.noTooltip(),
+        (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD,
+        OptionInstance.BOOLEAN_VALUES,
+        false,
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<Boolean> toggleAttack = new OptionInstance<>(
-        "key.attack", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
+        "key.attack",
+        OptionInstance.noTooltip(),
+        (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD,
+        OptionInstance.BOOLEAN_VALUES,
+        false,
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<Boolean> toggleUse = new OptionInstance<>(
-        "key.use", OptionInstance.noTooltip(), (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD, OptionInstance.BOOLEAN_VALUES, false, value -> {}
+        "key.use",
+        OptionInstance.noTooltip(),
+        (caption, value) -> value ? KEY_TOGGLE : KEY_HOLD,
+        OptionInstance.BOOLEAN_VALUES,
+        false,
+        OptionInstance.NO_ACTION
     );
     private static final Component SPRINT_WINDOW_TOOLTIP = Component.translatable("options.sprintWindow.tooltip");
     private final OptionInstance<Integer> sprintWindow = new OptionInstance<>(
@@ -596,7 +621,7 @@ public class Options {
             : genericValueLabel(caption, Component.translatable("options.value", value)),
         new OptionInstance.IntRange(0, 10),
         7,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     public boolean skipMultiplayerWarning;
     private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
@@ -763,7 +788,7 @@ public class Options {
         new OptionInstance.IntRange(30, 110),
         Codec.DOUBLE.xmap(value -> (int)(value * 40.0 + 70.0), value -> (value.intValue() - 70.0) / 40.0),
         70,
-        value -> operateOnLevelRenderer(LevelRenderer::needsUpdate)
+        OptionInstance.NO_ACTION
     );
     private static final Component TELEMETRY_TOOLTIP = Component.translatable(
         "options.telemetry.button.tooltip", Component.translatable("options.telemetry.state.minimal"), Component.translatable("options.telemetry.state.all")
@@ -782,7 +807,7 @@ public class Options {
             }
         },
         false,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private static final Component ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
     private final OptionInstance<Double> screenEffectScale = new OptionInstance<>(
@@ -791,7 +816,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private static final Component ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");
     private final OptionInstance<Double> fovEffectScale = new OptionInstance<>(
@@ -801,7 +826,7 @@ public class Options {
         OptionInstance.UnitDouble.INSTANCE.xmap(Mth::square, Math::sqrt),
         Codec.doubleRange(0.0, 1.0),
         1.0,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private static final Component ACCESSIBILITY_TOOLTIP_DARKNESS_EFFECT = Component.translatable("options.darknessEffectScale.tooltip");
     private final OptionInstance<Double> darknessEffectScale = new OptionInstance<>(
@@ -810,7 +835,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE.xmap(Mth::square, Math::sqrt),
         1.0,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private static final Component ACCESSIBILITY_TOOLTIP_GLINT_SPEED = Component.translatable("options.glintSpeed.tooltip");
     private final OptionInstance<Double> glintSpeed = new OptionInstance<>(
@@ -819,7 +844,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.5,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private static final Component ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH = Component.translatable("options.glintStrength.tooltip");
     private final OptionInstance<Double> glintStrength = new OptionInstance<>(
@@ -828,7 +853,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.75,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH = Component.translatable("options.damageTiltStrength.tooltip");
     private final OptionInstance<Double> damageTiltStrength = new OptionInstance<>(
@@ -837,7 +862,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     private final OptionInstance<Double> gamma = new OptionInstance<>(
         "options.gamma",
@@ -856,7 +881,7 @@ public class Options {
         },
         OptionInstance.UnitDouble.INSTANCE,
         0.5,
-        value -> {}
+        OptionInstance.NO_ACTION
     );
     public static final int AUTO_GUI_SCALE = 0;
     private static final int MAX_GUI_SCALE_INCLUSIVE = 2147483646;
@@ -869,7 +894,7 @@ public class Options {
             return !minecraftx.isRunning() ? 2147483646 : minecraftx.getWindow().calculateScale(0, minecraftx.isEnforceUnicode());
         }, 2147483646),
         0,
-        value -> this.minecraft.resizeGui()
+        var1 -> this.minecraft.resizeGui()
     );
     private final OptionInstance<ParticleStatus> particles = new OptionInstance<>(
         "options.particles",
@@ -877,7 +902,7 @@ public class Options {
         (caption, value) -> value.caption(),
         new OptionInstance.Enum<>(Arrays.asList(ParticleStatus.values()), ParticleStatus.LEGACY_CODEC),
         ParticleStatus.ALL,
-        value -> this.setGraphicsPresetToCustom()
+        var1 -> this.setGraphicsPresetToCustom()
     );
     private final OptionInstance<NarratorStatus> narrator = new OptionInstance<>(
         "options.narrator",
@@ -910,7 +935,7 @@ public class Options {
             Codec.STRING
         ),
         "",
-        value -> {
+        var0 -> {
             SoundManager soundManager = Minecraft.getInstance().getSoundManager();
             soundManager.reload();
             soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
@@ -941,10 +966,10 @@ public class Options {
         return deviceName.equals("");
     }
 
-    private static void operateOnLevelRenderer(final Consumer<LevelRenderer> consumer) {
-        LevelRenderer levelRenderer = Minecraft.getInstance().levelRenderer;
-        if (levelRenderer != null) {
-            consumer.accept(levelRenderer);
+    private static void operateOnLevelExtractor(final Consumer<LevelExtractor> consumer) {
+        LevelExtractor levelExtractor = Minecraft.getInstance().levelExtractor;
+        if (levelExtractor != null) {
+            consumer.accept(levelExtractor);
         }
     }
 
@@ -1428,10 +1453,7 @@ public class Options {
             (caption, value) -> genericValueLabel(caption, Component.translatable("options.chunks", value)),
             new OptionInstance.IntRange(2, largeDistances ? 32 : 16, false),
             12,
-            value -> {
-                operateOnLevelRenderer(LevelRenderer::needsUpdate);
-                this.setGraphicsPresetToCustom();
-            }
+            var1 -> this.setGraphicsPresetToCustom()
         );
         this.simulationDistance = new OptionInstance<>(
             "options.simulationDistance",
@@ -1439,7 +1461,7 @@ public class Options {
             (caption, value) -> genericValueLabel(caption, Component.translatable("options.chunks", value)),
             new OptionInstance.IntRange(SharedConstants.DEBUG_ALLOW_LOW_SIM_DISTANCE ? 2 : 5, largeDistances ? 32 : 16, false),
             12,
-            value -> this.setGraphicsPresetToCustom()
+            var1 -> this.setGraphicsPresetToCustom()
         );
         this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
         this.load();

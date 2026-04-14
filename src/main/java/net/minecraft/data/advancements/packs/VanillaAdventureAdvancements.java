@@ -20,42 +20,42 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.criterion.BlockPredicate;
-import net.minecraft.advancements.criterion.ChanneledLightningTrigger;
-import net.minecraft.advancements.criterion.DamagePredicate;
-import net.minecraft.advancements.criterion.DamageSourcePredicate;
-import net.minecraft.advancements.criterion.DataComponentMatchers;
-import net.minecraft.advancements.criterion.DistancePredicate;
-import net.minecraft.advancements.criterion.DistanceTrigger;
-import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
-import net.minecraft.advancements.criterion.EntityPredicate;
-import net.minecraft.advancements.criterion.FallAfterExplosionTrigger;
-import net.minecraft.advancements.criterion.InventoryChangeTrigger;
-import net.minecraft.advancements.criterion.ItemPredicate;
-import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
-import net.minecraft.advancements.criterion.KilledByArrowTrigger;
-import net.minecraft.advancements.criterion.KilledTrigger;
-import net.minecraft.advancements.criterion.LightningBoltPredicate;
-import net.minecraft.advancements.criterion.LightningStrikeTrigger;
-import net.minecraft.advancements.criterion.LocationPredicate;
-import net.minecraft.advancements.criterion.LootTableTrigger;
-import net.minecraft.advancements.criterion.MinMaxBounds;
-import net.minecraft.advancements.criterion.PlayerHurtEntityTrigger;
-import net.minecraft.advancements.criterion.PlayerInteractTrigger;
-import net.minecraft.advancements.criterion.PlayerPredicate;
-import net.minecraft.advancements.criterion.PlayerTrigger;
-import net.minecraft.advancements.criterion.RecipeCraftedTrigger;
-import net.minecraft.advancements.criterion.ShotCrossbowTrigger;
-import net.minecraft.advancements.criterion.SlideDownBlockTrigger;
-import net.minecraft.advancements.criterion.SpearMobsTrigger;
-import net.minecraft.advancements.criterion.StatePropertiesPredicate;
-import net.minecraft.advancements.criterion.SummonedEntityTrigger;
-import net.minecraft.advancements.criterion.TagPredicate;
-import net.minecraft.advancements.criterion.TargetBlockTrigger;
-import net.minecraft.advancements.criterion.TradeTrigger;
-import net.minecraft.advancements.criterion.UsedTotemTrigger;
-import net.minecraft.advancements.criterion.UsingItemTrigger;
+import net.minecraft.advancements.predicates.BlockPredicate;
+import net.minecraft.advancements.predicates.DamagePredicate;
+import net.minecraft.advancements.predicates.DamageSourcePredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.DistancePredicate;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.predicates.LocationPredicate;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.predicates.StatePropertiesPredicate;
+import net.minecraft.advancements.predicates.TagPredicate;
+import net.minecraft.advancements.predicates.entity.EntityEquipmentPredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.predicates.entity.LightningBoltPredicate;
+import net.minecraft.advancements.predicates.entity.PlayerPredicate;
+import net.minecraft.advancements.triggers.ChanneledLightningTrigger;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.DistanceTrigger;
+import net.minecraft.advancements.triggers.FallAfterExplosionTrigger;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.ItemUsedOnLocationTrigger;
+import net.minecraft.advancements.triggers.KilledByArrowTrigger;
+import net.minecraft.advancements.triggers.KilledTrigger;
+import net.minecraft.advancements.triggers.LightningStrikeTrigger;
+import net.minecraft.advancements.triggers.LootTableTrigger;
+import net.minecraft.advancements.triggers.PlayerHurtEntityTrigger;
+import net.minecraft.advancements.triggers.PlayerInteractTrigger;
+import net.minecraft.advancements.triggers.PlayerTrigger;
+import net.minecraft.advancements.triggers.RecipeCraftedTrigger;
+import net.minecraft.advancements.triggers.ShotCrossbowTrigger;
+import net.minecraft.advancements.triggers.SlideDownBlockTrigger;
+import net.minecraft.advancements.triggers.SpearMobsTrigger;
+import net.minecraft.advancements.triggers.SummonedEntityTrigger;
+import net.minecraft.advancements.triggers.TargetBlockTrigger;
+import net.minecraft.advancements.triggers.TradeTrigger;
+import net.minecraft.advancements.triggers.UsedTotemTrigger;
+import net.minecraft.advancements.triggers.UsingItemTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -78,6 +78,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.Item;
@@ -92,7 +93,6 @@ import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.VaultBlock;
-import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
@@ -114,50 +114,50 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
     private static final int Y_COORDINATE_AT_BOTTOM = -64;
     private static final int BEDROCK_THICKNESS = 5;
     private static final Map<MobCategory, Set<EntityType<?>>> EXCEPTIONS_BY_EXPECTED_CATEGORIES = Map.of(
-        MobCategory.MONSTER, Set.of(EntityType.GIANT, EntityType.ILLUSIONER, EntityType.WARDEN, EntityType.SULFUR_CUBE)
+        MobCategory.MONSTER, Set.of(EntityTypes.GIANT, EntityTypes.ILLUSIONER, EntityTypes.WARDEN, EntityTypes.SULFUR_CUBE)
     );
     private static final List<EntityType<?>> MOBS_TO_KILL = Arrays.asList(
-        EntityType.BLAZE,
-        EntityType.BOGGED,
-        EntityType.BREEZE,
-        EntityType.CAMEL_HUSK,
-        EntityType.CAVE_SPIDER,
-        EntityType.CREAKING,
-        EntityType.CREEPER,
-        EntityType.DROWNED,
-        EntityType.ELDER_GUARDIAN,
-        EntityType.ENDER_DRAGON,
-        EntityType.ENDERMAN,
-        EntityType.ENDERMITE,
-        EntityType.EVOKER,
-        EntityType.GHAST,
-        EntityType.GUARDIAN,
-        EntityType.HOGLIN,
-        EntityType.HUSK,
-        EntityType.MAGMA_CUBE,
-        EntityType.PARCHED,
-        EntityType.PHANTOM,
-        EntityType.PIGLIN,
-        EntityType.PIGLIN_BRUTE,
-        EntityType.PILLAGER,
-        EntityType.RAVAGER,
-        EntityType.SHULKER,
-        EntityType.SILVERFISH,
-        EntityType.SKELETON,
-        EntityType.SLIME,
-        EntityType.SPIDER,
-        EntityType.STRAY,
-        EntityType.VEX,
-        EntityType.VINDICATOR,
-        EntityType.WITCH,
-        EntityType.WITHER_SKELETON,
-        EntityType.WITHER,
-        EntityType.ZOGLIN,
-        EntityType.ZOMBIE_VILLAGER,
-        EntityType.ZOMBIE,
-        EntityType.ZOMBIE_HORSE,
-        EntityType.ZOMBIFIED_PIGLIN,
-        EntityType.ZOMBIE_NAUTILUS
+        EntityTypes.BLAZE,
+        EntityTypes.BOGGED,
+        EntityTypes.BREEZE,
+        EntityTypes.CAMEL_HUSK,
+        EntityTypes.CAVE_SPIDER,
+        EntityTypes.CREAKING,
+        EntityTypes.CREEPER,
+        EntityTypes.DROWNED,
+        EntityTypes.ELDER_GUARDIAN,
+        EntityTypes.ENDER_DRAGON,
+        EntityTypes.ENDERMAN,
+        EntityTypes.ENDERMITE,
+        EntityTypes.EVOKER,
+        EntityTypes.GHAST,
+        EntityTypes.GUARDIAN,
+        EntityTypes.HOGLIN,
+        EntityTypes.HUSK,
+        EntityTypes.MAGMA_CUBE,
+        EntityTypes.PARCHED,
+        EntityTypes.PHANTOM,
+        EntityTypes.PIGLIN,
+        EntityTypes.PIGLIN_BRUTE,
+        EntityTypes.PILLAGER,
+        EntityTypes.RAVAGER,
+        EntityTypes.SHULKER,
+        EntityTypes.SILVERFISH,
+        EntityTypes.SKELETON,
+        EntityTypes.SLIME,
+        EntityTypes.SPIDER,
+        EntityTypes.STRAY,
+        EntityTypes.VEX,
+        EntityTypes.VINDICATOR,
+        EntityTypes.WITCH,
+        EntityTypes.WITHER_SKELETON,
+        EntityTypes.WITHER,
+        EntityTypes.ZOGLIN,
+        EntityTypes.ZOMBIE_VILLAGER,
+        EntityTypes.ZOMBIE,
+        EntityTypes.ZOMBIE_HORSE,
+        EntityTypes.ZOMBIFIED_PIGLIN,
+        EntityTypes.ZOMBIE_NAUTILUS
     );
 
     private static Criterion<LightningStrikeTrigger.TriggerInstance> fireCountAndBystander(
@@ -167,7 +167,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             Optional.of(
                 EntityPredicate.Builder.entity()
                     .distance(DistancePredicate.absolute(MinMaxBounds.Doubles.atMost(30.0)))
-                    .subPredicate(LightningBoltPredicate.blockSetOnFire(fireCount))
+                    .lightingBolt(LightningBoltPredicate.blockSetOnFire(fireCount))
                     .build()
             ),
             bystander
@@ -176,7 +176,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
 
     private static Criterion<UsingItemTrigger.TriggerInstance> lookAtThroughItem(final EntityPredicate.Builder lookingAt, final ItemPredicate.Builder with) {
         return UsingItemTrigger.TriggerInstance.lookingAt(
-            EntityPredicate.Builder.entity().subPredicate(PlayerPredicate.Builder.player().setLookingAt(lookingAt).build()), with
+            EntityPredicate.Builder.entity().player(PlayerPredicate.Builder.player().setLookingAt(lookingAt).build()), with
         );
     }
 
@@ -292,7 +292,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                         .type(
                             DamageSourcePredicate.Builder.damageType()
                                 .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
-                                .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityType.TRIDENT))
+                                .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.TRIDENT))
                         )
                 )
             )
@@ -311,7 +311,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "struck_villager",
-                ChanneledLightningTrigger.TriggerInstance.channeledLightning(EntityPredicate.Builder.entity().of(entityTypes, EntityType.VILLAGER))
+                ChanneledLightningTrigger.TriggerInstance.channeledLightning(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.VILLAGER))
             )
             .save(output, "adventure/very_very_frightening");
         Advancement.Builder.advancement()
@@ -327,7 +327,8 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion(
-                "summoned_golem", SummonedEntityTrigger.TriggerInstance.summonedEntity(EntityPredicate.Builder.entity().of(entityTypes, EntityType.IRON_GOLEM))
+                "summoned_golem",
+                SummonedEntityTrigger.TriggerInstance.summonedEntity(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.IRON_GOLEM))
             )
             .save(output, "adventure/summon_iron_golem");
         Advancement.Builder.advancement()
@@ -347,7 +348,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "killed_skeleton",
                 KilledTrigger.TriggerInstance.playerKilledEntity(
                     EntityPredicate.Builder.entity()
-                        .of(entityTypes, EntityType.SKELETON)
+                        .of(entityTypes, EntityTypes.SKELETON)
                         .distance(DistancePredicate.horizontal(MinMaxBounds.Doubles.atLeast(50.0))),
                     DamageSourcePredicate.Builder.damageType().tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
                 )
@@ -409,7 +410,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "kill_pillager",
-                KilledByArrowTrigger.TriggerInstance.crossbowKilled(items, EntityPredicate.Builder.entity().of(entityTypes, EntityType.PILLAGER))
+                KilledByArrowTrigger.TriggerInstance.crossbowKilled(items, EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.PILLAGER))
             )
             .save(output, "adventure/whos_the_pillager_now");
         Advancement.Builder.advancement()
@@ -429,8 +430,8 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "two_birds",
                 KilledByArrowTrigger.TriggerInstance.crossbowKilled(
                     items,
-                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.PHANTOM),
-                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.PHANTOM)
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.PHANTOM),
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.PHANTOM)
                 )
             )
             .save(output, "adventure/two_birds_one_arrow");
@@ -543,7 +544,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         Advancement.Builder.advancement()
             .parent(root)
             .display(
-                Items.LIGHTNING_ROD.unaffected(),
+                Items.LIGHTNING_ROD.weathering().unaffected(),
                 Component.translatable("advancements.adventure.lightning_rod_with_villager_no_fire.title"),
                 Component.translatable("advancements.adventure.lightning_rod_with_villager_no_fire.description"),
                 null,
@@ -554,7 +555,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "lightning_rod_with_villager_no_fire",
-                fireCountAndBystander(MinMaxBounds.Ints.exactly(0), Optional.of(EntityPredicate.Builder.entity().of(entityTypes, EntityType.VILLAGER).build()))
+                fireCountAndBystander(MinMaxBounds.Ints.exactly(0), Optional.of(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.VILLAGER).build()))
             )
             .save(output, "adventure/lightning_rod_with_villager_no_fire");
         AdvancementHolder isItABird = Advancement.Builder.advancement()
@@ -571,7 +572,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "spyglass_at_parrot",
-                lookAtThroughItem(EntityPredicate.Builder.entity().of(entityTypes, EntityType.PARROT), ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
+                lookAtThroughItem(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.PARROT), ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
             )
             .save(output, "adventure/spyglass_at_parrot");
         AdvancementHolder isItABalloon = Advancement.Builder.advancement()
@@ -588,7 +589,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "spyglass_at_ghast",
-                lookAtThroughItem(EntityPredicate.Builder.entity().of(entityTypes, EntityType.GHAST), ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
+                lookAtThroughItem(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.GHAST), ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
             )
             .save(output, "adventure/spyglass_at_ghast");
         Advancement.Builder.advancement()
@@ -633,7 +634,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "spyglass_at_dragon",
                 lookAtThroughItem(
-                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.ENDER_DRAGON), ItemPredicate.Builder.item().of(items, Items.SPYGLASS)
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.ENDER_DRAGON), ItemPredicate.Builder.item().of(items, Items.SPYGLASS)
                 )
             )
             .save(output, "adventure/spyglass_at_dragon");
@@ -785,7 +786,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "brush_armadillo",
                 PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
                     ItemPredicate.Builder.item().of(items, Items.BRUSH),
-                    Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(entityTypes, EntityType.ARMADILLO)))
+                    Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.ARMADILLO)))
                 )
             )
             .save(output, "adventure/brush_armadillo");
@@ -811,7 +812,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         Advancement.Builder.advancement()
             .parent(trialsEdition)
             .display(
-                Items.COPPER_BULB.unaffected(),
+                Items.COPPER_BULB.weathering().unaffected(),
                 Component.translatable("advancements.adventure.lighten_up.title"),
                 Component.translatable("advancements.adventure.lighten_up.description"),
                 null,
@@ -826,7 +827,15 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LocationPredicate.Builder.location()
                         .setBlock(
                             BlockPredicate.Builder.block()
-                                .of(blocks, Blocks.COPPER_BULB.select((state, waxed) -> state != WeatheringCopper.WeatherState.UNAFFECTED))
+                                .of(
+                                    blocks,
+                                    Blocks.COPPER_BULB.weathering().exposed(),
+                                    Blocks.COPPER_BULB.weathering().weathered(),
+                                    Blocks.COPPER_BULB.weathering().oxidized(),
+                                    Blocks.COPPER_BULB.waxed().exposed(),
+                                    Blocks.COPPER_BULB.waxed().weathered(),
+                                    Blocks.COPPER_BULB.waxed().oxidized()
+                                )
                                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CopperBulbBlock.LIT, true))
                         ),
                     ItemPredicate.Builder.item().of(items, VanillaHusbandryAdvancements.WAX_SCRAPING_TOOLS)
@@ -899,10 +908,10 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "blowback",
                 KilledTrigger.TriggerInstance.playerKilledEntity(
-                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.BREEZE),
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.BREEZE),
                     DamageSourcePredicate.Builder.damageType()
                         .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
-                        .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityType.BREEZE_WIND_CHARGE))
+                        .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.BREEZE_WIND_CHARGE))
                 )
             )
             .save(output, "adventure/blowback");
@@ -958,7 +967,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "who_needs_rockets",
                 FallAfterExplosionTrigger.TriggerInstance.fallAfterExplosion(
-                    DistancePredicate.vertical(MinMaxBounds.Doubles.atLeast(7.0)), EntityPredicate.Builder.entity().of(entityTypes, EntityType.WIND_CHARGE)
+                    DistancePredicate.vertical(MinMaxBounds.Doubles.atLeast(7.0)), EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.WIND_CHARGE)
                 )
             )
             .save(output, "adventure/who_needs_rockets");
@@ -985,7 +994,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                                 .tag(TagPredicate.is(DamageTypeTags.IS_MACE_SMASH))
                                 .direct(
                                     EntityPredicate.Builder.entity()
-                                        .of(entityTypes, EntityType.PLAYER)
+                                        .of(entityTypes, EntityTypes.PLAYER)
                                         .equipment(EntityEquipmentPredicate.Builder.equipment().mainhand(ItemPredicate.Builder.item().of(items, Items.MACE)))
                                 )
                         )

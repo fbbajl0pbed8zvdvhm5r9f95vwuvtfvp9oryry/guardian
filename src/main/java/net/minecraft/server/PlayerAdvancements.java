@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -27,11 +28,10 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.AdvancementTree;
-import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionProgress;
-import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.advancements.triggers.Criterion;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.resources.Identifier;
@@ -59,6 +59,7 @@ public class PlayerAdvancements {
     private @Nullable AdvancementHolder lastSelectedTab;
     private boolean isFirstPacket = true;
     private final Codec<PlayerAdvancements.Data> codec;
+    private final Map<CriterionTrigger<?>, Map<PlayerAdvancements.TriggerInstanceKey, ? extends CriterionTriggerInstance>> activeTriggers = new IdentityHashMap<>();
 
     public PlayerAdvancements(
         final DataFixer dataFixer, final PlayerList playerList, final ServerAdvancementManager manager, final Path playerSavePath, final ServerPlayer player
@@ -76,14 +77,12 @@ public class PlayerAdvancements {
         this.player = player;
     }
 
-    public void stopListening() {
-        for (CriterionTrigger<?> trigger : BuiltInRegistries.TRIGGER_TYPES) {
-            trigger.removePlayerListeners(this);
-        }
+    public void clearTriggers() {
+        this.activeTriggers.clear();
     }
 
     public void reload(final ServerAdvancementManager manager) {
-        this.stopListening();
+        this.clearTriggers();
         this.progress.clear();
         this.visible.clear();
         this.rootsToUpdate.clear();
@@ -219,14 +218,10 @@ public class PlayerAdvancements {
             for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
                 CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
                 if (criterionProgress != null && !criterionProgress.isDone()) {
-                    this.registerListener(holder, entry.getKey(), entry.getValue());
+                    this.addListener(entry.getValue(), new PlayerAdvancements.TriggerInstanceKey(holder, entry.getKey()));
                 }
             }
         }
-    }
-
-    private <T extends CriterionTriggerInstance> void registerListener(final AdvancementHolder holder, final String key, final Criterion<T> criterion) {
-        criterion.trigger().addPlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), holder, key));
     }
 
     private void unregisterListeners(final AdvancementHolder holder) {
@@ -235,13 +230,9 @@ public class PlayerAdvancements {
         for (Entry<String, Criterion<?>> entry : holder.value().criteria().entrySet()) {
             CriterionProgress criterionProgress = advancementProgress.getCriterion(entry.getKey());
             if (criterionProgress != null && (criterionProgress.isDone() || advancementProgress.isDone())) {
-                this.removeListener(holder, entry.getKey(), entry.getValue());
+                this.removeListener(entry.getValue().trigger(), new PlayerAdvancements.TriggerInstanceKey(holder, entry.getKey()));
             }
         }
-    }
-
-    private <T extends CriterionTriggerInstance> void removeListener(final AdvancementHolder holder, final String key, final Criterion<T> criterion) {
-        criterion.trigger().removePlayerListener(this, new CriterionTrigger.Listener<>(criterion.triggerInstance(), holder, key));
     }
 
     public void flushDirty(final ServerPlayer player, final boolean showAdvancements) {
@@ -315,6 +306,28 @@ public class PlayerAdvancements {
         });
     }
 
+    private <T extends CriterionTriggerInstance> Map<PlayerAdvancements.TriggerInstanceKey, T> getOrCreateTriggerMapForType(final CriterionTrigger<T> type) {
+        return (Map<PlayerAdvancements.TriggerInstanceKey, T>)this.activeTriggers.computeIfAbsent(type, var0 -> new HashMap<>());
+    }
+
+    private <T extends CriterionTriggerInstance> void addListener(final Criterion<T> typeAndInstance, final PlayerAdvancements.TriggerInstanceKey criterion) {
+        this.getOrCreateTriggerMapForType(typeAndInstance.trigger()).put(criterion, typeAndInstance.triggerInstance());
+    }
+
+    public <T extends CriterionTriggerInstance> @Nullable Map<PlayerAdvancements.TriggerInstanceKey, T> getTriggerMapForType(final CriterionTrigger<T> type) {
+        return (Map<PlayerAdvancements.TriggerInstanceKey, T>)this.activeTriggers.get(type);
+    }
+
+    private <T extends CriterionTriggerInstance> void removeListener(final CriterionTrigger<T> type, final PlayerAdvancements.TriggerInstanceKey criterion) {
+        Map<PlayerAdvancements.TriggerInstanceKey, T> map = this.getTriggerMapForType(type);
+        if (map != null) {
+            map.remove(criterion);
+            if (map.isEmpty()) {
+                this.activeTriggers.remove(type);
+            }
+        }
+    }
+
     private record Data(Map<Identifier, AdvancementProgress> map) {
         public static final Codec<PlayerAdvancements.Data> CODEC = Codec.unboundedMap(Identifier.CODEC, AdvancementProgress.CODEC)
             .xmap(PlayerAdvancements.Data::new, PlayerAdvancements.Data::map);
@@ -322,6 +335,9 @@ public class PlayerAdvancements {
         public void forEach(final BiConsumer<Identifier, AdvancementProgress> consumer) {
             this.map.entrySet().stream().sorted(Entry.comparingByValue()).forEach(entry -> consumer.accept(entry.getKey(), entry.getValue()));
         }
+    }
+
+    public record TriggerInstanceKey(AdvancementHolder advancement, String criterion) {
     }
 }
 

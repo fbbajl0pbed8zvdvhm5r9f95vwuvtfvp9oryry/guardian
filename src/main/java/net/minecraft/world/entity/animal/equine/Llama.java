@@ -30,6 +30,7 @@ import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -68,9 +69,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     private static final int MAX_STRENGTH = 5;
     private static final EntityDataAccessor<Integer> DATA_STRENGTH_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_VARIANT_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.LLAMA
+    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.LLAMA
         .getDimensions()
-        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.LLAMA.getHeight() - 0.25F, -0.3F))
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityTypes.LLAMA.getHeight() - 0.25F, -0.3F))
         .scale(0.5F);
     private boolean didSpit;
     private @Nullable Llama caravanHead;
@@ -333,7 +334,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     protected @Nullable Llama makeNewLlama() {
-        return EntityType.LLAMA.create(this.level(), EntitySpawnReason.BREEDING);
+        return EntityTypes.LLAMA.create(this.level(), EntitySpawnReason.BREEDING);
     }
 
     private void spit(final LivingEntity target) {

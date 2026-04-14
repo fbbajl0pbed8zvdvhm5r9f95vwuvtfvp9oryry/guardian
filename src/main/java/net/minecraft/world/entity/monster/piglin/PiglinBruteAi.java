@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.ActivityData;
 import net.minecraft.world.entity.ai.Brain;
@@ -67,7 +67,7 @@ public class PiglinBruteAi {
                 StartAttacking.<PiglinBrute>create(PiglinBruteAi::findNearestValidAttackTarget),
                 createIdleLookBehaviors(),
                 createIdleMovementBehaviors(),
-                SetLookAndInteract.create(EntityType.PLAYER, 4)
+                SetLookAndInteract.create(EntityTypes.PLAYER, 4)
             )
         );
     }
@@ -88,9 +88,9 @@ public class PiglinBruteAi {
     private static RunOne<PiglinBrute> createIdleLookBehaviors() {
         return new RunOne<>(
             ImmutableList.of(
-                Pair.of(SetEntityLookTarget.create(EntityType.PLAYER, 8.0F), 1),
-                Pair.of(SetEntityLookTarget.create(EntityType.PIGLIN, 8.0F), 1),
-                Pair.of(SetEntityLookTarget.create(EntityType.PIGLIN_BRUTE, 8.0F), 1),
+                Pair.of(SetEntityLookTarget.create(EntityTypes.PLAYER, 8.0F), 1),
+                Pair.of(SetEntityLookTarget.create(EntityTypes.PIGLIN, 8.0F), 1),
+                Pair.of(SetEntityLookTarget.create(EntityTypes.PIGLIN_BRUTE, 8.0F), 1),
                 Pair.of(SetEntityLookTarget.create(8.0F), 1),
                 Pair.of(new DoNothing(30, 60), 1)
             )
@@ -101,8 +101,8 @@ public class PiglinBruteAi {
         return new RunOne<>(
             ImmutableList.of(
                 Pair.of(RandomStroll.stroll(0.6F), 2),
-                Pair.of(InteractWith.of(EntityType.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
-                Pair.of(InteractWith.of(EntityType.PIGLIN_BRUTE, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
+                Pair.of(InteractWith.of(EntityTypes.PIGLIN, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
+                Pair.of(InteractWith.of(EntityTypes.PIGLIN_BRUTE, 8, MemoryModuleType.INTERACTION_TARGET, 0.6F, 2), 2),
                 Pair.of(StrollToPoi.create(MemoryModuleType.HOME, 0.6F, 2, 100), 2),
                 Pair.of(StrollAroundPoi.create(MemoryModuleType.HOME, 0.6F, 5), 2),
                 Pair.of(new DoNothing(30, 60), 1)

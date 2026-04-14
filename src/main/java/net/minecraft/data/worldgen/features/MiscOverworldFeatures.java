@@ -89,7 +89,11 @@ public class MiscOverworldFeatures {
             LAKE_LAVA,
             Feature.LAKE,
             new LakeFeature.Configuration(
-                BlockStateProvider.simple(Blocks.LAVA.defaultBlockState()), BlockStateProvider.simple(Blocks.STONE.defaultBlockState())
+                BlockStateProvider.simple(Blocks.LAVA.defaultBlockState()),
+                BlockStateProvider.simple(Blocks.STONE.defaultBlockState()),
+                BlockPredicate.alwaysTrue(),
+                BlockPredicate.not(BlockPredicate.matchesTag(BlockTags.FEATURES_CANNOT_REPLACE)),
+                BlockPredicate.not(BlockPredicate.matchesTag(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE))
             )
         );
         FeatureUtils.register(
@@ -101,7 +105,11 @@ public class MiscOverworldFeatures {
                     PlacementUtils.inlinePlaced(
                         Feature.LAKE,
                         new LakeFeature.Configuration(
-                            BlockStateProvider.simple(Blocks.WATER.defaultBlockState()), BlockStateProvider.simple(Blocks.SULFUR.defaultBlockState())
+                            BlockStateProvider.simple(Blocks.WATER.defaultBlockState()),
+                            BlockStateProvider.simple(Blocks.SULFUR.defaultBlockState()),
+                            BlockPredicate.not(BlockPredicate.matchesBlocks(Blocks.SULFUR_SPIKE)),
+                            BlockPredicate.not(BlockPredicate.matchesTag(BlockTags.FEATURES_CANNOT_REPLACE)),
+                            BlockPredicate.not(BlockPredicate.matchesTag(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE))
                         )
                     ),
                     PlacementUtils.inlinePlaced(

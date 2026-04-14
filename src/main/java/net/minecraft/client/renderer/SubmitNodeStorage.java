@@ -143,9 +143,9 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Override
     public void submitCustomGeometry(
-        final PoseStack poseStack, final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
+        final PoseStack poseStack, final RenderType renderType, final int outlineColor, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
     ) {
-        this.order(0).submitCustomGeometry(poseStack, renderType, customGeometryRenderer);
+        this.order(0).submitCustomGeometry(poseStack, renderType, outlineColor, customGeometryRenderer);
     }
 
     @Override
@@ -183,7 +183,9 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Environment(EnvType.CLIENT)
-    public record CustomGeometrySubmit(PoseStack.Pose pose, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer) {
+    public record CustomGeometrySubmit(
+        PoseStack.Pose pose, RenderType renderType, int outlineColor, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
+    ) {
     }
 
     @Environment(EnvType.CLIENT)

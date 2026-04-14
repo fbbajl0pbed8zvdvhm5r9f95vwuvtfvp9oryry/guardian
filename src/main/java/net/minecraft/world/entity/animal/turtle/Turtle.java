@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.animal.turtle;
 
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.MoverType;
@@ -66,9 +67,9 @@ public class Turtle extends Animal {
     private static final EntityDataAccessor<Boolean> HAS_EGG = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> LAYING_EGG = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     private static final float BABY_SCALE = 0.3F;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityType.TURTLE
+    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.TURTLE
         .getDimensions()
-        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityType.TURTLE.getHeight(), -0.25F))
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, EntityTypes.TURTLE.getHeight(), -0.25F))
         .scale(0.3F);
     private static final boolean DEFAULT_HAS_EGG = false;
     private int layEggCounter;
@@ -226,7 +227,7 @@ public class Turtle extends Animal {
 
     @Override
     public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        return EntityType.TURTLE.create(level, EntitySpawnReason.BREEDING);
+        return EntityTypes.TURTLE.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override

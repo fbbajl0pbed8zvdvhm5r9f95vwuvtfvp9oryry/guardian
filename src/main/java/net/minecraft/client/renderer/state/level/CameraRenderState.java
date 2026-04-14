@@ -18,6 +18,8 @@ public class CameraRenderState {
     public float yRot;
     public boolean initialized;
     public boolean isPanoramicMode;
+    public boolean isFrustumCaptured;
+    public boolean smartCull;
     public Quaternionf orientation = new Quaternionf();
     public Frustum cullFrustum = new Frustum(new Matrix4f(), new Matrix4f());
     public FogType fogType = FogType.NONE;

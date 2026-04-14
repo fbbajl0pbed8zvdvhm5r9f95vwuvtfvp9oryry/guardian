@@ -468,7 +468,7 @@ public class RealmsMainScreen extends RealmsScreen {
             } catch (Throwable t) {
                 LOGGER.warn("Could not send ping result to Realms: ", t);
             }
-        }).start();
+        }, "Realms ping").start();
     }
 
     private List<Long> getOwnedNonExpiredRealmIds() {

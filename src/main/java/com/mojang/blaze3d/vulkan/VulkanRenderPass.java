@@ -2,6 +2,7 @@ package com.mojang.blaze3d.vulkan;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.GpuQueryPool;
@@ -241,7 +242,7 @@ public class VulkanRenderPass implements RenderPassBackend {
     private void pushDescriptors() {
         if (this.anyDescriptorDirty) {
             if (VALIDATION) {
-                for (RenderPipeline.UniformDescription uniform : this.pipeline.info().getUniforms()) {
+                for (BindGroupLayout.UniformDescription uniform : BindGroupLayout.flattenUniforms(this.pipeline.info().getBindGroupLayouts())) {
                     GpuBufferSlice value = this.uniforms.get(uniform.name());
                     if (value == null) {
                         throw new IllegalStateException("Missing uniform " + uniform.name() + " (should be " + uniform.type() + ")");
@@ -260,6 +261,10 @@ public class VulkanRenderPass implements RenderPassBackend {
                     if (uniform.type() == UniformType.TEXEL_BUFFER) {
                         if (value.offset() != 0L || value.length() != value.buffer().size()) {
                             throw new IllegalStateException("Uniform texel buffers do not support a slice of a buffer, must be entire buffer");
+                        }
+
+                        if ((value.buffer().usage() & 256) == 0) {
+                            throw new IllegalStateException("Uniform texel buffer " + uniform.name() + " must have GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER");
                         }
 
                         if (uniform.gpuFormat() == null) {
@@ -312,7 +317,7 @@ public class VulkanRenderPass implements RenderPassBackend {
                             throw new IllegalStateException("Missing uniform " + entry.name() + " (should be " + entry.type() + ")");
                         }
 
-                        LongBuffer bufferViewPtr = stack.mallocLong(1);
+                        LongBuffer bufferViewPtr = stack.callocLong(1);
 
                         try (MemoryStack var9 = stack.push()) {
                             assert entry.texelBufferFormat() != null;

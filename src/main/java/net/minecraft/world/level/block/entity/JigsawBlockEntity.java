@@ -44,7 +44,7 @@ public class JigsawBlockEntity extends BlockEntity {
     private int selectionPriority = 0;
 
     public JigsawBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.JIGSAW, worldPosition, blockState);
+        super(BlockEntityTypes.JIGSAW, worldPosition, blockState);
     }
 
     public Identifier getName() {

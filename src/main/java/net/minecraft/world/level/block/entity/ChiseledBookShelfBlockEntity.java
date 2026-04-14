@@ -29,7 +29,7 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBac
     private int lastInteractedSlot = -1;
 
     public ChiseledBookShelfBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
-        super(BlockEntityType.CHISELED_BOOKSHELF, worldPosition, blockState);
+        super(BlockEntityTypes.CHISELED_BOOKSHELF, worldPosition, blockState);
     }
 
     private void updateState(final int interactedSlot) {

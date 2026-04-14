@@ -10,7 +10,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 
 public class RideCommand {
     private static final DynamicCommandExceptionType ERROR_NOT_RIDING = new DynamicCommandExceptionType(
@@ -56,7 +56,7 @@ public class RideCommand {
             throw ERROR_ALREADY_RIDING.create(target.getDisplayName(), currentVehicle.getDisplayName());
         }
 
-        if (vehicle.is(EntityType.PLAYER)) {
+        if (vehicle.is(EntityTypes.PLAYER)) {
             throw ERROR_MOUNTING_PLAYER.create();
         }
 
