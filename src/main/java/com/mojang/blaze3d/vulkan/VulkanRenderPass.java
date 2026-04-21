@@ -41,6 +41,7 @@ public class VulkanRenderPass implements RenderPassBackend {
     private final Consumer<Destroyable> garbageQueue;
     private final VkCommandBuffer primaryCommandBuffer;
     final Supplier<VkCommandBuffer> secondaryCommandBufferSupplier;
+    private final RenderPass.RenderArea renderArea;
     private final int outputWidth;
     private final int outputHeight;
     private final boolean hasDepth;
@@ -56,6 +57,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         final Consumer<Destroyable> garbageQueue,
         final VkCommandBuffer primaryCommandBuffer,
         final Supplier<VkCommandBuffer> secondaryCommandBufferSupplier,
+        final RenderPass.RenderArea renderArea,
         final int outputWidth,
         final int outputHeight,
         final boolean hasDepth
@@ -64,6 +66,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         this.garbageQueue = garbageQueue;
         this.primaryCommandBuffer = primaryCommandBuffer;
         this.secondaryCommandBufferSupplier = secondaryCommandBufferSupplier;
+        this.renderArea = renderArea;
         this.outputWidth = outputWidth;
         this.outputHeight = outputHeight;
         this.hasDepth = hasDepth;
@@ -90,10 +93,9 @@ public class VulkanRenderPass implements RenderPassBackend {
                 viewport.minDepth(0.0F);
                 viewport.maxDepth(1.0F);
                 VK12.vkCmdSetViewport(this.currentSecondaryCommandBuffer, 0, viewport);
-                org.lwjgl.vulkan.VkRect2D.Buffer renderArea = VkRect2D.calloc(1, stack);
-                renderArea.extent().set(this.outputWidth, this.outputHeight);
-                renderArea.offset().set(0, 0);
-                VK12.vkCmdSetScissor(this.currentSecondaryCommandBuffer, 0, renderArea);
+                setScissor(
+                    stack, this.currentSecondaryCommandBuffer, this.renderArea.x(), this.renderArea.y(), this.renderArea.width(), this.renderArea.height()
+                );
             }
         }
 
@@ -167,16 +169,20 @@ public class VulkanRenderPass implements RenderPassBackend {
     @Override
     public void enableScissor(final int x, final int y, final int width, final int height) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            org.lwjgl.vulkan.VkRect2D.Buffer scissor = VkRect2D.calloc(1, stack);
-            scissor.offset().set(x, y);
-            scissor.extent().set(width, height);
-            VK12.vkCmdSetScissor(this.secondaryCommandBuffer(), 0, scissor);
+            setScissor(stack, this.secondaryCommandBuffer(), x, y, width, height);
         }
+    }
+
+    private static void setScissor(final MemoryStack stack, final VkCommandBuffer commandBuffer, final int x, final int y, final int width, final int height) {
+        org.lwjgl.vulkan.VkRect2D.Buffer scissor = VkRect2D.calloc(1, stack);
+        scissor.offset().set(x, y);
+        scissor.extent().set(width, height);
+        VK12.vkCmdSetScissor(commandBuffer, 0, scissor);
     }
 
     @Override
     public void disableScissor() {
-        this.enableScissor(0, 0, this.outputWidth, this.outputHeight);
+        this.enableScissor(this.renderArea.x(), this.renderArea.y(), this.renderArea.width(), this.renderArea.height());
     }
 
     @Override

@@ -31,6 +31,12 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
     public static final TelemetryProperty<String> PLATFORM = string("platform", "platform");
     public static final TelemetryProperty<Boolean> CLIENT_MODDED = bool("client_modded", "clientModded");
     public static final TelemetryProperty<String> LAUNCHER_NAME = string("launcher_name", "launcherName");
+    public static final TelemetryProperty<String> BACKEND_NAME = string("backend_name", "backendName");
+    public static final TelemetryProperty<String> BACKEND_FAILURE_MESSAGE = string("backend_failure_message", "backendFailureMessage");
+    public static final TelemetryProperty<String> BACKEND_FAILURE_REASON = string("backend_failure_reason", "backendFailureReason");
+    public static final TelemetryProperty<String> BACKEND_FAILURE_MISSING_CAPABILITIES = string(
+        "backend_failure_missing_capabilities", "backendFailureMissingCapabilities"
+    );
     public static final TelemetryProperty<UUID> WORLD_SESSION_ID = uuid("world_session_id", "worldSessionId");
     public static final TelemetryProperty<Boolean> SERVER_MODDED = bool("server_modded", "serverModded");
     public static final TelemetryProperty<TelemetryProperty.ServerType> SERVER_TYPE = create(

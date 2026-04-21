@@ -150,7 +150,6 @@ public class AtlasProvider implements DataProvider {
         return CompletableFuture.allOf(
             this.storeAtlas(cache, AtlasIds.ARMOR_TRIMS, armorTrims()),
             this.storeAtlas(cache, AtlasIds.BANNER_PATTERNS, bannerPatterns()),
-            this.storeAtlas(cache, AtlasIds.BEDS, simpleMapper(Sheets.BED_MAPPER)),
             this.storeAtlas(cache, AtlasIds.BLOCKS, blocksList()),
             this.storeAtlas(cache, AtlasIds.ITEMS, itemsList()),
             this.storeAtlas(cache, AtlasIds.CHESTS, simpleMapper(Sheets.CHEST_MAPPER)),

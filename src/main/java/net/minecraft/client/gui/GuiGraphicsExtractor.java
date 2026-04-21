@@ -91,7 +91,7 @@ public class GuiGraphicsExtractor {
     private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
     private final Minecraft minecraft;
     private final Matrix3x2fStack pose;
-    private final GuiGraphicsExtractor.ScissorStack scissorStack = new GuiGraphicsExtractor.ScissorStack();
+    private final GuiGraphicsExtractor.ScissorStack scissorStack;
     private final SpriteGetter sprites;
     private final TextureAtlas guiSprites;
     private final GuiRenderState guiRenderState;
@@ -112,6 +112,7 @@ public class GuiGraphicsExtractor {
         this.sprites = atlasManager;
         this.guiSprites = atlasManager.getAtlasOrThrow(AtlasIds.GUI);
         this.guiRenderState = guiRenderState;
+        this.scissorStack = new GuiGraphicsExtractor.ScissorStack(new ScreenRectangle(0, 0, this.guiWidth(), this.guiHeight()));
     }
 
     public GuiGraphicsExtractor(final Minecraft minecraft, final GuiRenderState guiRenderState, final int mouseX, final int mouseY) {
@@ -1439,27 +1440,25 @@ public class GuiGraphicsExtractor {
 
     @Environment(EnvType.CLIENT)
     private static class ScissorStack {
+        private final ScreenRectangle screenSize;
         private final Deque<ScreenRectangle> stack = new ArrayDeque<>();
 
-        public ScreenRectangle push(final ScreenRectangle rectangle) {
-            ScreenRectangle lastRectangle = this.stack.peekLast();
-            if (lastRectangle != null) {
-                ScreenRectangle intersection = Objects.requireNonNullElse(rectangle.intersection(lastRectangle), ScreenRectangle.empty());
-                this.stack.addLast(intersection);
-                return intersection;
-            } else {
-                this.stack.addLast(rectangle);
-                return rectangle;
-            }
+        private ScissorStack(final ScreenRectangle screenSize) {
+            this.screenSize = screenSize;
         }
 
-        public @Nullable ScreenRectangle pop() {
+        public void push(final ScreenRectangle rectangle) {
+            ScreenRectangle lastRectangle = Objects.requireNonNullElse(this.stack.peekLast(), this.screenSize);
+            ScreenRectangle intersection = Objects.requireNonNullElse(rectangle.intersection(lastRectangle), ScreenRectangle.empty());
+            this.stack.addLast(intersection);
+        }
+
+        public void pop() {
             if (this.stack.isEmpty()) {
                 throw new IllegalStateException("Scissor stack underflow");
             }
 
             this.stack.removeLast();
-            return this.stack.peekLast();
         }
 
         public @Nullable ScreenRectangle peek() {

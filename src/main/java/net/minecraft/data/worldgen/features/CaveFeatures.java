@@ -244,7 +244,7 @@ public class CaveFeatures {
                 Blocks.SULFUR_SPIKE.defaultBlockState(),
                 blocks.getOrThrow(BlockTags.SULFUR_SPIKE_REPLACEABLE),
                 12,
-                UniformInt.of(3, 6),
+                UniformInt.of(1, 4),
                 UniformInt.of(2, 8),
                 1,
                 3,

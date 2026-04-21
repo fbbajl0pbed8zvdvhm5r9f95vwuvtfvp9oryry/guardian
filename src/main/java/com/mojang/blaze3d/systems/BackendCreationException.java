@@ -30,6 +30,7 @@ public class BackendCreationException extends Exception {
     @Environment(EnvType.CLIENT)
     public enum Reason {
         GLFW_ERROR("glfw_error"),
+        VULKAN_LOADER_MISSING("vulkan_loader_missing"),
         VULKAN_INSTANCE_CREATION_FAILED("vulkan_instance_creation_failed"),
         VULKAN_NO_DEVICE("vulkan_no_device"),
         VULKAN_DEVICE_VERSION_TOO_LOW("vulkan_device_version_too_low"),

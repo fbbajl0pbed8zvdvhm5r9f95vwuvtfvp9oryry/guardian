@@ -291,6 +291,13 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
     }
 
     @Override
+    public void forEachInPalette(final Consumer<T> consumer) {
+        for (int i = 0; i < this.data.palette.getSize(); i++) {
+            consumer.accept(this.data.palette.valueFor(i));
+        }
+    }
+
+    @Override
     public PalettedContainer<T> copy() {
         return new PalettedContainer<>(this);
     }

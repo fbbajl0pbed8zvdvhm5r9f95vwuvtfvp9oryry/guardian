@@ -19,80 +19,59 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.feature.submit.TranslucentSubmit;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBakery;
-import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ModelFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
-    public void renderSolid(
-        final SubmitNodeCollection nodeCollection,
-        final MultiBufferSource.BufferSource bufferSource,
-        final OutlineBufferSource outlineBufferSource,
-        final MultiBufferSource.BufferSource crumblingBufferSource
-    ) {
+    public void renderSolid(final SubmitNodeCollection nodeCollection, final FeatureFrameContext context) {
         ModelFeatureRenderer.Storage storage = nodeCollection.getModelSubmits();
-        this.renderBatch(bufferSource, outlineBufferSource, storage.solidModelSubmits, crumblingBufferSource);
+        this.renderBatch(context, storage.solidModelSubmits);
     }
 
-    public void renderTranslucent(
-        final SubmitNodeCollection nodeCollection,
-        final MultiBufferSource.BufferSource bufferSource,
-        final OutlineBufferSource outlineBufferSource,
-        final MultiBufferSource.BufferSource crumblingBufferSource
-    ) {
+    public void renderTranslucent(final SubmitNodeCollection nodeCollection, final FeatureFrameContext context) {
         ModelFeatureRenderer.Storage storage = nodeCollection.getModelSubmits();
-        storage.translucentModelSubmits.sort(Comparator.comparingDouble(submit -> -submit.position().lengthSquared()));
-        this.renderTranslucents(bufferSource, outlineBufferSource, storage.translucentModelSubmits, crumblingBufferSource);
+        storage.translucentModelSubmits.sort(Comparator.comparingDouble(submit -> -submit.distanceToCameraSq()));
+        this.renderTranslucents(context, storage.translucentModelSubmits);
     }
 
-    private void renderTranslucents(
-        final MultiBufferSource.BufferSource bufferSource,
-        final OutlineBufferSource outlineBufferSource,
-        final List<SubmitNodeStorage.TranslucentModelSubmit<?>> submits,
-        final MultiBufferSource.BufferSource crumblingBufferSource
-    ) {
-        for (SubmitNodeStorage.TranslucentModelSubmit<?> submit : submits) {
-            this.renderModel(submit.modelSubmit(), submit.renderType(), bufferSource.getBuffer(submit.renderType()), outlineBufferSource, crumblingBufferSource);
+    private void renderTranslucents(final FeatureFrameContext context, final List<ModelFeatureRenderer.Submit<?>> submits) {
+        for (ModelFeatureRenderer.Submit<?> submit : submits) {
+            this.renderModel(submit, submit.renderType(), context.bufferSource(), context.outlineBufferSource());
         }
     }
 
-    private void renderBatch(
-        final MultiBufferSource.BufferSource bufferSource,
-        final OutlineBufferSource outlineBufferSource,
-        final Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> map,
-        final MultiBufferSource.BufferSource crumblingBufferSource
-    ) {
-        Iterable<Entry<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> entries;
+    private void renderBatch(final FeatureFrameContext context, final Map<RenderType, List<ModelFeatureRenderer.Submit<?>>> map) {
+        Iterable<Entry<RenderType, List<ModelFeatureRenderer.Submit<?>>>> entries;
         if (SharedConstants.DEBUG_SHUFFLE_MODELS) {
-            List<Entry<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>>> shuffledCopy = new ArrayList<>(map.entrySet());
+            List<Entry<RenderType, List<ModelFeatureRenderer.Submit<?>>>> shuffledCopy = new ArrayList<>(map.entrySet());
             Collections.shuffle(shuffledCopy);
             entries = shuffledCopy;
         } else {
             entries = map.entrySet();
         }
 
-        for (Entry<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> entry : entries) {
-            VertexConsumer buffer = bufferSource.getBuffer(entry.getKey());
-
-            for (SubmitNodeStorage.ModelSubmit<?> submit : entry.getValue()) {
-                this.renderModel(submit, entry.getKey(), buffer, outlineBufferSource, crumblingBufferSource);
+        for (Entry<RenderType, List<ModelFeatureRenderer.Submit<?>>> entry : entries) {
+            for (ModelFeatureRenderer.Submit<?> submit : entry.getValue()) {
+                this.renderModel(submit, entry.getKey(), context.bufferSource(), context.outlineBufferSource());
             }
         }
     }
 
     private <S> void renderModel(
-        final SubmitNodeStorage.ModelSubmit<S> submit,
+        final ModelFeatureRenderer.Submit<S> submit,
         final RenderType renderType,
-        final VertexConsumer buffer,
-        final OutlineBufferSource outlineBufferSource,
-        final MultiBufferSource.BufferSource crumblingBufferSource
+        final MultiBufferSource bufferSource,
+        final OutlineBufferSource outlineBufferSource
     ) {
         this.poseStack.pushPose();
         this.poseStack.last().set(submit.pose());
+        VertexConsumer buffer = bufferSource.getBuffer(renderType);
         Model<? super S> model = submit.model();
         VertexConsumer wrappedBuffer = submit.sprite() == null ? buffer : submit.sprite().wrap(buffer);
         model.setupAnim(submit.state());
@@ -111,9 +90,7 @@ public class ModelFeatureRenderer {
 
         if (submit.crumblingOverlay() != null && renderType.affectsCrumbling()) {
             VertexConsumer breakingBuffer = new SheetedDecalTextureGenerator(
-                crumblingBufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(submit.crumblingOverlay().progress())),
-                submit.crumblingOverlay().cameraPose(),
-                1.0F
+                bufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(submit.crumblingOverlay().progress())), submit.crumblingOverlay().cameraPose(), 1.0F
             );
             model.renderToBuffer(
                 this.poseStack,
@@ -133,24 +110,23 @@ public class ModelFeatureRenderer {
 
     @Environment(EnvType.CLIENT)
     public static class Storage {
-        private final Map<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> solidModelSubmits = new HashMap<>();
-        private final List<SubmitNodeStorage.TranslucentModelSubmit<?>> translucentModelSubmits = new ArrayList<>();
+        private final Map<RenderType, List<ModelFeatureRenderer.Submit<?>>> solidModelSubmits = new HashMap<>();
+        private final List<ModelFeatureRenderer.Submit<?>> translucentModelSubmits = new ArrayList<>();
         private final Set<RenderType> usedModelSubmitBuckets = new ObjectOpenHashSet<>();
 
-        public void add(final RenderType renderType, final SubmitNodeStorage.ModelSubmit<?> modelSubmit) {
+        public void add(final RenderType renderType, final ModelFeatureRenderer.Submit<?> submit) {
             if (!renderType.hasBlending()) {
-                this.solidModelSubmits.computeIfAbsent(renderType, ignored -> new ArrayList<>()).add(modelSubmit);
+                this.solidModelSubmits.computeIfAbsent(renderType, ignored -> new ArrayList<>()).add(submit);
             } else {
-                Vector3f position = modelSubmit.pose().pose().transformPosition(new Vector3f());
-                this.translucentModelSubmits.add(new SubmitNodeStorage.TranslucentModelSubmit<>(modelSubmit, renderType, position));
+                this.translucentModelSubmits.add(submit);
             }
         }
 
         public void clear() {
             this.translucentModelSubmits.clear();
 
-            for (Entry<RenderType, List<SubmitNodeStorage.ModelSubmit<?>>> bucketEntry : this.solidModelSubmits.entrySet()) {
-                List<SubmitNodeStorage.ModelSubmit<?>> bucket = bucketEntry.getValue();
+            for (Entry<RenderType, List<ModelFeatureRenderer.Submit<?>>> bucketEntry : this.solidModelSubmits.entrySet()) {
+                List<ModelFeatureRenderer.Submit<?>> bucket = bucketEntry.getValue();
                 if (!bucket.isEmpty()) {
                     this.usedModelSubmitBuckets.add(bucketEntry.getKey());
                     bucket.clear();
@@ -161,6 +137,25 @@ public class ModelFeatureRenderer {
         public void endFrame() {
             this.solidModelSubmits.keySet().removeIf(renderType -> !this.usedModelSubmitBuckets.contains(renderType));
             this.usedModelSubmitBuckets.clear();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Submit<S>(
+        RenderType renderType,
+        PoseStack.Pose pose,
+        Model<? super S> model,
+        S state,
+        int lightCoords,
+        int overlayCoords,
+        int tintedColor,
+        @Nullable TextureAtlasSprite sprite,
+        int outlineColor,
+        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+    ) implements TranslucentSubmit {
+        @Override
+        public float distanceToCameraSq() {
+            return TranslucentSubmit.computeDistanceToCameraSq(this.pose.pose());
         }
     }
 }

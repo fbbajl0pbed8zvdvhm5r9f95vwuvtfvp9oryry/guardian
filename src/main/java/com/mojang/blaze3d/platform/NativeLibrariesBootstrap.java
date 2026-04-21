@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
@@ -56,6 +57,7 @@ import org.slf4j.Logger;
 public class NativeLibrariesBootstrap {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final HexFormat HEX_FORMAT = HexFormat.of().withUpperCase();
+    private static boolean vulkanLoaderAvailable;
 
     public static void loadLibraries() throws IOException {
         Stopwatch stopwatch = Stopwatch.createStarted();
@@ -66,6 +68,8 @@ public class NativeLibrariesBootstrap {
         Boolean originalDebugLoader = Configuration.DEBUG_LOADER.get();
         Configuration.DEBUG_LOADER.set(true);
         Supplier<String> stopCapturing = setupLWJGLCapture();
+        int libraryIndex = -1;
+        List<NativeLibrariesBootstrap.LibraryLoadEntry> entries = new ArrayList<>();
 
         try {
             if (SharedConstants.DEBUG_SIMULATE_LIBRARY_LOAD_FAILURE) {
@@ -73,23 +77,40 @@ public class NativeLibrariesBootstrap {
             }
 
             loadLibrary(stopCapturing, "LWJGL system", NativeLibrariesBootstrap::loadLWJGLSystem);
-            loadLibrary(stopCapturing, "GLFW", NativeLibrariesBootstrap::loadGlfw);
-            loadLibrary(stopCapturing, "OpenGL", NativeLibrariesBootstrap::loadOpenGL);
-            loadLibrary(stopCapturing, "OpenAL", NativeLibrariesBootstrap::loadOpenAL);
-            loadLibrary(stopCapturing, "STB", NativeLibrariesBootstrap::loadSTB);
-            loadLibrary(stopCapturing, "tinyfd", NativeLibrariesBootstrap::loadTinyFD);
-            loadLibrary(stopCapturing, "freetype", NativeLibrariesBootstrap::loadFreeType);
-            loadLibrary(stopCapturing, "Vulkan", NativeLibrariesBootstrap::loadVulkan);
-            loadLibrary(stopCapturing, "shaderc", NativeLibrariesBootstrap::loadShaderc);
-            loadLibrary(stopCapturing, "spvc", NativeLibrariesBootstrap::loadSpvc);
-            loadLibrary(stopCapturing, "vma", NativeLibrariesBootstrap::loadVma);
+            vulkanLoaderAvailable = tryLoadingVulkan();
+            entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("GLFW", NativeLibrariesBootstrap::loadGlfw));
+            entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("OpenGL", NativeLibrariesBootstrap::loadOpenGL));
+            entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("OpenAL", NativeLibrariesBootstrap::loadOpenAL));
+            entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("STB", NativeLibrariesBootstrap::loadSTB));
+            entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("tinyfd", NativeLibrariesBootstrap::loadTinyFD));
+            entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("freetype", NativeLibrariesBootstrap::loadFreeType));
+            if (vulkanLoaderAvailable) {
+                entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("shaderc", NativeLibrariesBootstrap::loadShaderc));
+                entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("spvc", NativeLibrariesBootstrap::loadSpvc));
+                entries.add(new NativeLibrariesBootstrap.LibraryLoadEntry("vma", NativeLibrariesBootstrap::loadVma));
+            }
+
+            Collections.shuffle(entries);
+
+            for (libraryIndex = 0; libraryIndex < entries.size(); libraryIndex++) {
+                NativeLibrariesBootstrap.LibraryLoadEntry e = entries.get(libraryIndex);
+                loadLibrary(stopCapturing, e.name(), e.loader());
+            }
+        } catch (Throwable t) {
+            CrashReport crashReport = CrashReport.forThrowable(t, "Loading libraries");
+            CrashReportCategory librariesLoaded = crashReport.addCategory("Libraries loaded");
+            librariesLoaded.setDetail(
+                "Loading order", () -> entries.stream().map(NativeLibrariesBootstrap.LibraryLoadEntry::name).collect(Collectors.joining(","))
+            );
+            librariesLoaded.setDetail("Loading index", Integer.toString(libraryIndex));
+            throw new ReportedException(crashReport);
         } finally {
             stopCapturing.get();
             Configuration.DEBUG_LOADER.set(originalDebugLoader);
         }
 
-        long elapsed = stopwatch.stop().elapsed(TimeUnit.MILLISECONDS);
-        LOGGER.debug("Library load time: {} ms", elapsed);
+        long var13 = stopwatch.stop().elapsed(TimeUnit.MILLISECONDS);
+        LOGGER.debug("Library load time: {} ms", var13);
     }
 
     private static void createAndCheckDirectory(final String libraryDir) throws IOException {
@@ -173,7 +194,7 @@ public class NativeLibrariesBootstrap {
             CrashReport crashReport = CrashReport.forThrowable(t, "Loading library " + name);
             CrashReportCategory libraryInfoCategory = crashReport.addCategory("Library directory contents");
             String systemPropertyDir = System.getProperty("java.library.path", "");
-            String lwjglPropertyDir = Objects.requireNonNull(Configuration.LIBRARY_PATH.get(), "");
+            String lwjglPropertyDir = Configuration.LIBRARY_PATH.get("");
             if (systemPropertyDir.equals(lwjglPropertyDir)) {
                 libraryInfoCategory.setDetail("Contents of shared library directory", () -> listLibrariesDirectory(systemPropertyDir));
             } else {
@@ -181,6 +202,8 @@ public class NativeLibrariesBootstrap {
                 libraryInfoCategory.setDetail("Contents of org.lwjgl.librarypath", () -> listLibrariesDirectory(lwjglPropertyDir));
             }
 
+            libraryInfoCategory.setDetail("LWJGL platform", () -> Platform.get().toString());
+            libraryInfoCategory.setDetail("LWJGL architecture", () -> Platform.getArchitecture().toString());
             CrashReportCategory lwjglDebugLog = crashReport.addCategory("LWJGL debug log");
 
             try {
@@ -264,8 +287,22 @@ public class NativeLibrariesBootstrap {
         }
     }
 
-    private static void loadVulkan() {
-        Objects.requireNonNull(VK.getFunctionProvider());
+    private static boolean tryLoadingVulkan() {
+        if (Configuration.VULKAN_EXPLICIT_INIT.get() == null) {
+            Configuration.VULKAN_EXPLICIT_INIT.set(true);
+        }
+
+        try {
+            VK.create();
+            return true;
+        } catch (Throwable t) {
+            LOGGER.warn("Failed to load Vulkan loader", t);
+            return false;
+        }
+    }
+
+    public static boolean isVulkanLoaderAvailable() {
+        return vulkanLoaderAvailable;
     }
 
     private static void loadShaderc() {
@@ -329,6 +366,10 @@ public class NativeLibrariesBootstrap {
                 this.buffer.write(b);
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private record LibraryLoadEntry(String name, Runnable loader) {
     }
 }
 

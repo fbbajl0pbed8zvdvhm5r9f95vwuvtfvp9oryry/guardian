@@ -19,7 +19,6 @@ public class DefaultVertexFormat {
         .add("UV1", VertexFormatElement.UV1)
         .add("UV2", VertexFormatElement.UV2)
         .add("Normal", VertexFormatElement.NORMAL)
-        .padding(1)
         .build();
     public static final VertexFormat PARTICLE = VertexFormat.builder()
         .add("Position", VertexFormatElement.POSITION)
@@ -36,7 +35,6 @@ public class DefaultVertexFormat {
         .add("Position", VertexFormatElement.POSITION)
         .add("Color", VertexFormatElement.COLOR)
         .add("Normal", VertexFormatElement.NORMAL)
-        .padding(1)
         .build();
     public static final VertexFormat POSITION_COLOR_LIGHTMAP = VertexFormat.builder()
         .add("Position", VertexFormatElement.POSITION)
@@ -69,7 +67,6 @@ public class DefaultVertexFormat {
         .add("UV0", VertexFormatElement.UV0)
         .add("Color", VertexFormatElement.COLOR)
         .add("Normal", VertexFormatElement.NORMAL)
-        .padding(1)
         .build();
     public static final VertexFormat POSITION_COLOR_LINE_WIDTH = VertexFormat.builder()
         .add("Position", VertexFormatElement.POSITION)
@@ -80,7 +77,6 @@ public class DefaultVertexFormat {
         .add("Position", VertexFormatElement.POSITION)
         .add("Color", VertexFormatElement.COLOR)
         .add("Normal", VertexFormatElement.NORMAL)
-        .padding(1)
         .add("LineWidth", VertexFormatElement.LINE_WIDTH)
         .build();
 }

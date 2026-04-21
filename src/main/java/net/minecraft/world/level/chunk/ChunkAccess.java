@@ -347,6 +347,12 @@ public abstract class ChunkAccess implements LightChunk, StructureAccess, BiomeM
 
     public abstract TickContainerAccess<Fluid> getFluidTicks();
 
+    public void collectBiomesInPalette(final Set<Holder<Biome>> output) {
+        for (LevelChunkSection section : this.sections) {
+            section.getBiomes().forEachInPalette(output::add);
+        }
+    }
+
     public boolean canBeSerialized() {
         return true;
     }

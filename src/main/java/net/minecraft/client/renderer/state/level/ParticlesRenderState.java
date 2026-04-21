@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 
 @Environment(EnvType.CLIENT)
 public class ParticlesRenderState {
@@ -19,9 +19,9 @@ public class ParticlesRenderState {
         this.particles.add(state);
     }
 
-    public void submit(final SubmitNodeStorage submitNodeStorage, final CameraRenderState camera) {
+    public void submit(final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         for (ParticleGroupRenderState particle : this.particles) {
-            particle.submit(submitNodeStorage, camera);
+            particle.submit(submitNodeCollector, camera);
         }
     }
 }

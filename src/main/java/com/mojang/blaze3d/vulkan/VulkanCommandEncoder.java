@@ -6,6 +6,7 @@ import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
 import com.mojang.blaze3d.systems.GpuQueryPool;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -40,12 +41,10 @@ import org.lwjgl.vulkan.VkCommandBufferInheritanceInfo;
 import org.lwjgl.vulkan.VkCommandBufferInheritanceRenderingInfo;
 import org.lwjgl.vulkan.VkCommandPoolCreateInfo;
 import org.lwjgl.vulkan.VkDependencyInfo;
-import org.lwjgl.vulkan.VkExtent2D;
 import org.lwjgl.vulkan.VkImageCopy;
 import org.lwjgl.vulkan.VkImageSubresourceLayers;
 import org.lwjgl.vulkan.VkImageSubresourceRange;
 import org.lwjgl.vulkan.VkMemoryBarrier2;
-import org.lwjgl.vulkan.VkOffset2D;
 import org.lwjgl.vulkan.VkRect2D;
 import org.lwjgl.vulkan.VkRenderingAttachmentInfo;
 import org.lwjgl.vulkan.VkRenderingInfo;
@@ -265,26 +264,22 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
     }
 
     @Override
-    public RenderPassBackend createRenderPass(final Supplier<String> label, final GpuTextureView colorTexture, final OptionalInt clearColor) {
-        return this.createRenderPass(label, colorTexture, clearColor, null, OptionalDouble.empty());
-    }
-
-    @Override
     public RenderPassBackend createRenderPass(
         final Supplier<String> label,
         final GpuTextureView colorTexture,
         final OptionalInt clearColor,
         final @Nullable GpuTextureView depthTexture,
-        final OptionalDouble clearDepth
+        final OptionalDouble clearDepth,
+        final RenderPass.RenderArea renderArea
     ) {
         VulkanGpuTextureView vkColor = (VulkanGpuTextureView)colorTexture;
         VulkanGpuTextureView vulkanDepthAttachment = (VulkanGpuTextureView)depthTexture;
         this.device.instance().debug().beginDebugGroup(this.commandBuffer(), label);
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkExtent2D extent = VkExtent2D.calloc(stack).width(colorTexture.getWidth(0)).height(colorTexture.getHeight(0));
-            VkOffset2D offset = VkOffset2D.calloc(stack).set(0, 0);
-            org.lwjgl.vulkan.VkRect2D.Buffer renderArea = VkRect2D.calloc(1, stack).extent(extent).offset(offset);
+            VkRect2D vkRenderArea = VkRect2D.calloc(stack);
+            vkRenderArea.extent().set(renderArea.width(), renderArea.height());
+            vkRenderArea.offset().set(renderArea.x(), renderArea.y());
             org.lwjgl.vulkan.VkRenderingAttachmentInfo.Buffer colorAttachmentInfo = VkRenderingAttachmentInfo.calloc(1, stack);
             colorAttachmentInfo.sType$Default();
             colorAttachmentInfo.imageView(vkColor.vkImageView());
@@ -300,7 +295,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             }
 
             VkRenderingInfo renderingInfo = VkRenderingInfo.calloc(stack).sType$Default();
-            renderingInfo.renderArea(renderArea.get(0));
+            renderingInfo.renderArea(vkRenderArea);
             renderingInfo.flags(1);
             renderingInfo.layerCount(1);
             renderingInfo.viewMask(0);
@@ -339,6 +334,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
                 this::queueForDestroy,
                 this.commandBuffer(),
                 secondaryCommandBufferSupplier,
+                renderArea,
                 colorTexture.getWidth(0),
                 colorTexture.getHeight(0),
                 depthTexture != null
@@ -418,7 +414,14 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             GpuTextureView depthTextureView = this.device.createTextureView(depthTexture);
             MemoryStack stack = MemoryStack.stackPush();
         ) {
-            this.createRenderPass(() -> "ClearColorDepthTextures", colorTextureView, OptionalInt.empty(), depthTextureView, OptionalDouble.empty());
+            this.createRenderPass(
+                () -> "ClearColorDepthTextures",
+                colorTextureView,
+                OptionalInt.empty(),
+                depthTextureView,
+                OptionalDouble.empty(),
+                new RenderPass.RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0))
+            );
 
             assert this.currentRenderPass != null;
 

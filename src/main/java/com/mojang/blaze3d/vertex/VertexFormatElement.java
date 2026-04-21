@@ -19,7 +19,7 @@ public record VertexFormatElement(int id, int index, GpuFormat format) {
     public static final VertexFormatElement UV = UV0;
     public static final VertexFormatElement UV1 = register(3, 1, GpuFormat.RG16_SINT);
     public static final VertexFormatElement UV2 = register(4, 2, GpuFormat.RG16_SINT);
-    public static final VertexFormatElement NORMAL = register(5, 0, GpuFormat.RGB8_SNORM);
+    public static final VertexFormatElement NORMAL = register(5, 0, GpuFormat.RGBA8_SNORM);
     public static final VertexFormatElement LINE_WIDTH = register(6, 0, GpuFormat.R32_FLOAT);
 
     public VertexFormatElement(int id, int index, GpuFormat format) {

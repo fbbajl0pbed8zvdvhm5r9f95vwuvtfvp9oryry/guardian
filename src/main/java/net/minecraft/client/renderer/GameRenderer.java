@@ -150,14 +150,7 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         AtlasManager atlasManager = minecraft.getAtlasManager();
         this.submitNodeStorage = new SubmitNodeStorage();
         this.featureRenderDispatcher = new FeatureRenderDispatcher(
-            this.submitNodeStorage,
-            modelManager,
-            bufferSource,
-            atlasManager,
-            this.renderBuffers.outlineBufferSource(),
-            this.renderBuffers.crumblingBufferSource(),
-            minecraft.font,
-            this.gameRenderState
+            this.submitNodeStorage, modelManager, bufferSource, atlasManager, this.renderBuffers.outlineBufferSource(), minecraft.font, this.gameRenderState
         );
         this.guiRenderer = new GuiRenderer(
             this.gameRenderState.guiRenderState,
