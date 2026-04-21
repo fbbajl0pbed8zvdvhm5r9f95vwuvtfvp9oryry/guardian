@@ -6,6 +6,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 
 public class Attributes {
+    private static final double MAX_NAMEPLATE_DISTANCE = 512.0;
     public static final double DEFAULT_ATTACK_SPEED = 4.0;
     public static final Holder<Attribute> AIR_DRAG_MODIFIER = register(
         "air_drag_modifier", new RangedAttribute("attribute.name.air_drag_modifier", 1.0, 0.0, 2048.0).setSyncable(true)
@@ -18,6 +19,9 @@ public class Attributes {
     public static final Holder<Attribute> ATTACK_KNOCKBACK = register("attack_knockback", new RangedAttribute("attribute.name.attack_knockback", 0.0, 0.0, 5.0));
     public static final Holder<Attribute> ATTACK_SPEED = register(
         "attack_speed", new RangedAttribute("attribute.name.attack_speed", 4.0, 0.0, 1024.0).setSyncable(true)
+    );
+    public static final Holder<Attribute> BELOW_NAME_DISTANCE = register(
+        "below_name_distance", new RangedAttribute("attribute.name.below_name_distance", 10.0, 0.0, 512.0).setSyncable(true)
     );
     public static final Holder<Attribute> BLOCK_BREAK_SPEED = register(
         "block_break_speed", new RangedAttribute("attribute.name.block_break_speed", 1.0, 0.0, 1024.0).setSyncable(true)
@@ -73,6 +77,9 @@ public class Attributes {
     );
     public static final Holder<Attribute> MOVEMENT_SPEED = register(
         "movement_speed", new RangedAttribute("attribute.name.movement_speed", 0.7, 0.0, 1024.0).setSyncable(true)
+    );
+    public static final Holder<Attribute> NAMEPLATE_DISTANCE = register(
+        "nameplate_distance", new RangedAttribute("attribute.name.nameplate_distance", 64.0, 0.0, 512.0).setSyncable(true)
     );
     public static final Holder<Attribute> OXYGEN_BONUS = register(
         "oxygen_bonus", new RangedAttribute("attribute.name.oxygen_bonus", 0.0, 0.0, 1024.0).setSyncable(true)

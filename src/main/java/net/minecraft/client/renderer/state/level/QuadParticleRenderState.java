@@ -1,31 +1,19 @@
 package net.minecraft.client.renderer.state.level;
 
-import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Map.Entry;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.feature.ParticleFeatureRenderer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class QuadParticleRenderState implements ParticleGroupRenderState, SubmitNodeCollector.ParticleGroupRenderer {
+public class QuadParticleRenderState implements ParticleGroupRenderState {
     private static final int INITIAL_PARTICLE_CAPACITY = 1024;
     private static final int FLOATS_PER_PARTICLE = 12;
     private static final int INTS_PER_PARTICLE = 2;
@@ -61,70 +49,23 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
         this.particleCount = 0;
     }
 
-    @Override
     public boolean isEmpty() {
         return this.particleCount == 0;
     }
 
-    @Override
-    public QuadParticleRenderState.@Nullable PreparedBuffers prepare(final ParticleFeatureRenderer.ParticleBufferCache cachedBuffer, final boolean translucent) {
-        if (this.isEmpty()) {
-            return null;
-        }
-
-        int vertexCount = this.particleCount * 4;
-
-        try (ByteBufferBuilder builder = ByteBufferBuilder.exactlySized(vertexCount * DefaultVertexFormat.PARTICLE.getVertexSize())) {
-            BufferBuilder bufferBuilder = new BufferBuilder(builder, VertexFormat.Mode.QUADS, DefaultVertexFormat.PARTICLE);
-            Map<SingleQuadParticle.Layer, QuadParticleRenderState.PreparedLayer> preparedLayers = new HashMap<>();
-            int offset = 0;
-
-            for (Entry<SingleQuadParticle.Layer, QuadParticleRenderState.Storage> entry : this.particles.entrySet()) {
-                if (entry.getKey().translucent() == translucent) {
-                    entry.getValue()
-                        .forEachParticle(
-                            (x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords) -> this.renderRotatedQuad(
-                                bufferBuilder, x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords
-                            )
-                        );
-                    if (entry.getValue().count() > 0) {
-                        preparedLayers.put(entry.getKey(), new QuadParticleRenderState.PreparedLayer(offset, entry.getValue().count() * 6));
-                    }
-
-                    offset += entry.getValue().count() * 4;
-                }
-            }
-
-            MeshData mesh = bufferBuilder.build();
-            if (mesh != null) {
-                cachedBuffer.write(mesh.vertexBuffer());
-                RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS).getBuffer(mesh.drawState().indexCount());
-                GpuBufferSlice dynamicTransforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
-                return new QuadParticleRenderState.PreparedBuffers(mesh.drawState().indexCount(), dynamicTransforms, preparedLayers);
-            } else {
-                return null;
-            }
+    public void buildLayer(final SingleQuadParticle.Layer layer, final VertexConsumer bufferBuilder) {
+        QuadParticleRenderState.Storage storage = this.particles.get(layer);
+        if (storage != null) {
+            storage.forEachParticle(
+                (x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords) -> this.renderRotatedQuad(
+                    bufferBuilder, x, y, z, xRot, yRot, zRot, wRot, scale, u0, u1, v0, v1, color, lightCoords
+                )
+            );
         }
     }
 
-    @Override
-    public void render(
-        final QuadParticleRenderState.PreparedBuffers preparedBuffers,
-        final ParticleFeatureRenderer.ParticleBufferCache bufferCache,
-        final RenderPass renderPass,
-        final TextureManager textureManager
-    ) {
-        RenderSystem.AutoStorageIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        renderPass.setVertexBuffer(0, bufferCache.get());
-        renderPass.setIndexBuffer(indexBuffer.getBuffer(preparedBuffers.indexCount), indexBuffer.type());
-        renderPass.setUniform("DynamicTransforms", preparedBuffers.dynamicTransforms);
-
-        for (Entry<SingleQuadParticle.Layer, QuadParticleRenderState.PreparedLayer> entry : preparedBuffers.layers.entrySet()) {
-            renderPass.setPipeline(entry.getKey().pipeline());
-            AbstractTexture texture = textureManager.getTexture(entry.getKey().textureAtlasLocation());
-            renderPass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-            renderPass.drawIndexed(entry.getValue().vertexOffset, 0, entry.getValue().indexCount, 1);
-        }
+    public Set<SingleQuadParticle.Layer> layers() {
+        return this.particles.keySet();
     }
 
     protected void renderRotatedQuad(
@@ -172,7 +113,7 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
     @Override
     public void submit(final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         if (this.particleCount > 0) {
-            submitNodeCollector.submitParticleGroup(this);
+            submitNodeCollector.submitQuadParticleGroup(this);
         }
     }
 
@@ -195,14 +136,6 @@ public class QuadParticleRenderState implements ParticleGroupRenderState, Submit
             final int color,
             final int lightCoords
         );
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record PreparedBuffers(int indexCount, GpuBufferSlice dynamicTransforms, Map<SingleQuadParticle.Layer, QuadParticleRenderState.PreparedLayer> layers) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record PreparedLayer(int vertexOffset, int indexCount) {
     }
 
     @Environment(EnvType.CLIENT)

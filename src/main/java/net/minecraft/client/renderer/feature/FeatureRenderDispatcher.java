@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.feature;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.OutlineBufferSource;
@@ -18,7 +19,6 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     private final MultiBufferSource.BufferSource bufferSource;
     private final AtlasManager atlasManager;
     private final OutlineBufferSource outlineBufferSource;
-    private final MultiBufferSource.BufferSource crumblingBufferSource;
     private final Font font;
     private final GameRenderState gameRenderState;
     private final ShadowFeatureRenderer shadowFeatureRenderer = new ShadowFeatureRenderer();
@@ -29,9 +29,11 @@ public class FeatureRenderDispatcher implements AutoCloseable {
     private final LeashFeatureRenderer leashFeatureRenderer = new LeashFeatureRenderer();
     private final ItemFeatureRenderer itemFeatureRenderer = new ItemFeatureRenderer();
     private final CustomFeatureRenderer customFeatureRenderer = new CustomFeatureRenderer();
-    private final BlockFeatureRenderer blockFeatureRenderer = new BlockFeatureRenderer();
-    private final ParticleFeatureRenderer particleFeatureRenderer = new ParticleFeatureRenderer();
+    private final MovingBlockFeatureRenderer movingBlockFeatureRenderer = new MovingBlockFeatureRenderer();
+    private final BlockModelFeatureRenderer blockModelFeatureRenderer = new BlockModelFeatureRenderer();
+    private final QuadParticleFeatureRenderer particleFeatureRenderer = new QuadParticleFeatureRenderer();
     private final ShapeOutlineFeatureRenderer shapeOutlineFeatureRenderer = new ShapeOutlineFeatureRenderer();
+    private final GizmoFeatureRenderer gizmoFeatureRenderer = new GizmoFeatureRenderer();
 
     public FeatureRenderDispatcher(
         final SubmitNodeStorage submitNodeStorage,
@@ -39,7 +41,6 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         final MultiBufferSource.BufferSource bufferSource,
         final AtlasManager atlasManager,
         final OutlineBufferSource outlineBufferSource,
-        final MultiBufferSource.BufferSource crumblingBufferSource,
         final Font font,
         final GameRenderState gameRenderState
     ) {
@@ -48,51 +49,71 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         this.bufferSource = bufferSource;
         this.atlasManager = atlasManager;
         this.outlineBufferSource = outlineBufferSource;
-        this.crumblingBufferSource = crumblingBufferSource;
         this.font = font;
         this.gameRenderState = gameRenderState;
     }
 
+    private FeatureFrameContext createFrameContext() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return new FeatureFrameContext(
+            this.gameRenderState.optionsRenderState,
+            this.font,
+            this.modelManager.getBlockStateModelSet(),
+            minecraft.getBlockColors(),
+            minecraft.getTextureManager(),
+            this.atlasManager,
+            minecraft.gameRenderer.lightmap(),
+            this.bufferSource,
+            this.outlineBufferSource
+        );
+    }
+
     public void renderSolidFeatures() {
+        FeatureFrameContext context = this.createFrameContext();
+
         for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
-            this.modelFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.flameFeatureRenderer.renderSolid(collection, this.bufferSource, this.atlasManager);
-            this.leashFeatureRenderer.renderSolid(collection, this.bufferSource);
-            this.itemFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource);
-            this.blockFeatureRenderer
-                .renderSolid(
-                    collection, this.bufferSource, this.modelManager.getBlockStateModelSet(), this.outlineBufferSource, this.gameRenderState.optionsRenderState
-                );
-            this.customFeatureRenderer.renderSolid(collection, this.bufferSource, this.outlineBufferSource);
-            this.particleFeatureRenderer.renderSolid(collection);
+            this.modelFeatureRenderer.renderSolid(collection, context);
+            this.flameFeatureRenderer.renderSolid(collection, context);
+            this.leashFeatureRenderer.renderSolid(collection, context);
+            this.itemFeatureRenderer.renderSolid(collection, context);
+            this.movingBlockFeatureRenderer.renderSolid(collection, context);
+            this.blockModelFeatureRenderer.renderSolid(collection, context);
+            this.customFeatureRenderer.renderSolid(collection, context);
+            this.particleFeatureRenderer.renderSolid(collection, context);
         }
     }
 
     public void renderTranslucentFeatures() {
+        FeatureFrameContext context = this.createFrameContext();
+
         for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
-            this.shadowFeatureRenderer.renderTranslucent(collection, this.bufferSource);
-            this.modelFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource, this.crumblingBufferSource);
-            this.nameTagFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.font);
-            this.textFeatureRenderer.renderTranslucent(collection, this.bufferSource);
-            this.itemFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource);
-            this.blockFeatureRenderer
-                .renderTranslucent(
-                    collection,
-                    this.bufferSource,
-                    this.modelManager.getBlockStateModelSet(),
-                    this.outlineBufferSource,
-                    this.crumblingBufferSource,
-                    this.gameRenderState.optionsRenderState
-                );
-            this.customFeatureRenderer.renderTranslucent(collection, this.bufferSource, this.outlineBufferSource);
-            this.shapeOutlineFeatureRenderer.renderTranslucent(collection, this.bufferSource, false);
+            this.shadowFeatureRenderer.renderTranslucent(collection, context);
+            this.modelFeatureRenderer.renderTranslucent(collection, context);
+            this.nameTagFeatureRenderer.renderTranslucent(collection, context);
+            this.textFeatureRenderer.renderTranslucent(collection, context);
+            this.itemFeatureRenderer.renderTranslucent(collection, context);
+            this.movingBlockFeatureRenderer.renderTranslucent(collection, context);
+            this.blockModelFeatureRenderer.renderTranslucent(collection, context);
+            this.customFeatureRenderer.renderTranslucent(collection, context);
+            this.shapeOutlineFeatureRenderer.renderTranslucent(collection, context, false);
+            this.gizmoFeatureRenderer.render(collection, context, false);
         }
     }
 
     public void renderTranslucentAfterTerrain() {
+        FeatureFrameContext context = this.createFrameContext();
+
         for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
-            this.particleFeatureRenderer.renderTranslucent(collection);
-            this.shapeOutlineFeatureRenderer.renderTranslucent(collection, this.bufferSource, true);
+            this.particleFeatureRenderer.renderTranslucent(collection, context);
+            this.shapeOutlineFeatureRenderer.renderTranslucent(collection, context, true);
+        }
+    }
+
+    public void renderAlwaysOnTop() {
+        FeatureFrameContext context = this.createFrameContext();
+
+        for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
+            this.gizmoFeatureRenderer.render(collection, context, true);
         }
     }
 
@@ -104,6 +125,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         this.renderSolidFeatures();
         this.renderTranslucentFeatures();
         this.renderTranslucentAfterTerrain();
+        this.renderAlwaysOnTop();
         this.clearSubmitNodes();
         this.bufferSource.uploadAndDraw();
     }
@@ -114,6 +136,18 @@ public class FeatureRenderDispatcher implements AutoCloseable {
 
     public SubmitNodeStorage getSubmitNodeStorage() {
         return this.submitNodeStorage;
+    }
+
+    public boolean hasAnyAlwaysOnTop() {
+        for (SubmitNodeCollection collection : this.submitNodeStorage.getSubmitsPerOrder().values()) {
+            for (GizmoFeatureRenderer.Submit gizmos : collection.getGizmoSubmits()) {
+                if (gizmos.onTop()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     @Override

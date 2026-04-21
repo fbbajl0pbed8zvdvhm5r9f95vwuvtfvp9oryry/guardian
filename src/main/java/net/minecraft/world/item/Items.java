@@ -1282,7 +1282,7 @@ public class Items {
     );
     public static final Item SULFUR_CUBE_BUCKET = registerItem(
         ItemIds.SULFUR_CUBE_BUCKET,
-        p -> new MobBucketItem(EntityTypes.SULFUR_CUBE, Fluids.EMPTY, SoundEvents.EMPTY, p),
+        p -> new MobBucketItem(EntityTypes.SULFUR_CUBE, Fluids.EMPTY, SoundEvents.BUCKET_EMPTY_SULFUR_CUBE, p),
         new Item.Properties().stacksTo(1).component(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY)
     );
     public static final Item TADPOLE_BUCKET = registerItem(

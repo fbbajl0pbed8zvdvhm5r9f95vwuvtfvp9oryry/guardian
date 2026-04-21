@@ -1,11 +1,10 @@
 package net.minecraft.client.renderer.feature;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollection;
-import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -20,10 +19,10 @@ import org.joml.Vector3f;
 public class ShadowFeatureRenderer {
     private static final RenderType SHADOW_RENDER_TYPE = RenderTypes.entityShadow(Identifier.withDefaultNamespace("textures/misc/shadow.png"));
 
-    public void renderTranslucent(final SubmitNodeCollection nodeCollection, final MultiBufferSource.BufferSource bufferSource) {
-        VertexConsumer buffer = bufferSource.getBuffer(SHADOW_RENDER_TYPE);
+    public void renderTranslucent(final SubmitNodeCollection nodeCollection, final FeatureFrameContext context) {
+        VertexConsumer buffer = context.bufferSource().getBuffer(SHADOW_RENDER_TYPE);
 
-        for (SubmitNodeStorage.ShadowSubmit submit : nodeCollection.getShadowSubmits()) {
+        for (ShadowFeatureRenderer.Submit submit : nodeCollection.getShadowSubmits()) {
             for (EntityRenderState.ShadowPiece piece : submit.pieces()) {
                 AABB aabb = piece.shapeBelow().bounds();
                 float x01 = piece.relativeX() + (float)aabb.minX;
@@ -50,6 +49,10 @@ public class ShadowFeatureRenderer {
     ) {
         Vector3f position = pose.transformPosition(x, y, z, new Vector3f());
         buffer.addVertex(position.x(), position.y(), position.z(), color, u, v, OverlayTexture.NO_OVERLAY, 15728880, 0.0F, 1.0F, 0.0F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record Submit(Matrix4fc pose, float radius, List<EntityRenderState.ShadowPiece> pieces) {
     }
 }
 

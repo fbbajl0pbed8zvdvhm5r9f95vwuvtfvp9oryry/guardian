@@ -129,16 +129,12 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     ) {
         poseStack.pushPose();
         if (state.scoreText != null) {
-            submitNodeCollector.submitNameTag(
-                poseStack, state.nameTagAttachment, offset, state.scoreText, !state.isDiscrete, state.lightCoords, state.distanceToCameraSq, camera
-            );
+            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment, offset, state.scoreText, !state.isDiscrete, state.lightCoords, camera);
             poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
         }
 
         if (state.nameTag != null) {
-            submitNodeCollector.submitNameTag(
-                poseStack, state.nameTagAttachment, offset, state.nameTag, !state.isDiscrete, state.lightCoords, state.distanceToCameraSq, camera
-            );
+            submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment, offset, state.nameTag, !state.isDiscrete, state.lightCoords, camera);
         }
 
         poseStack.popPose();
@@ -187,23 +183,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             state.passengerOffset = null;
         }
 
-        if (this.entityRenderDispatcher.camera != null) {
-            state.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
-            boolean shouldShowName = state.distanceToCameraSq < 4096.0 && this.shouldShowName(entity, state.distanceToCameraSq);
-            if (shouldShowName) {
-                state.nameTag = this.getNameTag(entity);
-                state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
-            } else {
-                state.nameTag = null;
-            }
-
-            if (state.distanceToCameraSq < 100.0) {
-                state.scoreText = entity.belowNameDisplay();
-            } else {
-                state.scoreText = null;
-            }
-        }
-
+        this.extractNameplates(entity, state, partialTicks);
         state.isDiscrete = entity.isDiscrete();
         Level level = entity.level();
         if (entity instanceof Leashable leashable && leashable.getLeashHolder() instanceof Entity roper) {
@@ -262,6 +242,31 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         boolean appearsGlowing = minecraft.shouldEntityAppearGlowing(entity);
         state.outlineColor = appearsGlowing ? ARGB.opaque(entity.getTeamColor()) : 0;
         state.lightCoords = this.getPackedLightCoords(entity, partialTicks);
+    }
+
+    protected void extractNameplates(final T entity, final S state, final float partialTicks) {
+        this.extractNameplates(entity, state, partialTicks, 64.0, 10.0);
+    }
+
+    protected final void extractNameplates(
+        final T entity, final S state, final float partialTicks, final double nameplateDistance, final double belowNameDistance
+    ) {
+        if (this.entityRenderDispatcher.camera != null) {
+            state.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
+            boolean shouldShowName = state.distanceToCameraSq < Mth.square(nameplateDistance) && this.shouldShowName(entity, state.distanceToCameraSq);
+            if (shouldShowName) {
+                state.nameTag = this.getNameTag(entity);
+                state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));
+            } else {
+                state.nameTag = null;
+            }
+
+            if (state.distanceToCameraSq < Mth.square(belowNameDistance)) {
+                state.scoreText = entity.belowNameDisplay();
+            } else {
+                state.scoreText = null;
+            }
+        }
     }
 
     protected void finalizeRenderState(final T entity, final S state) {

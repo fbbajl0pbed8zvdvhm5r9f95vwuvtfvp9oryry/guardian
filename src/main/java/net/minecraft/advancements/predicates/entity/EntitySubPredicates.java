@@ -27,7 +27,7 @@ public class EntitySubPredicates {
         Registry.register(registry, "type_specific/lightning", LightningBoltPredicate.CODEC);
         Registry.register(registry, "type_specific/fishing_hook", FishingHookPredicate.CODEC);
         Registry.register(registry, "type_specific/player", PlayerPredicate.CODEC);
-        Registry.register(registry, "type_specific/slime", CubeMobPredicate.CODEC);
+        Registry.register(registry, "type_specific/cube_mob", CubeMobPredicate.CODEC);
         Registry.register(registry, "type_specific/raider", RaiderPredicate.CODEC);
         return Registry.register(registry, "type_specific/sheep", SheepPredicate.CODEC);
     }

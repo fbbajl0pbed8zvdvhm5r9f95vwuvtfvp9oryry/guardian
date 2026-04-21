@@ -341,7 +341,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             .add(Attributes.WAYPOINT_TRANSMIT_RANGE)
             .add(Attributes.BOUNCINESS)
             .add(Attributes.AIR_DRAG_MODIFIER)
-            .add(Attributes.FRICTION_MODIFIER);
+            .add(Attributes.FRICTION_MODIFIER)
+            .add(Attributes.NAMEPLATE_DISTANCE)
+            .add(Attributes.BELOW_NAME_DISTANCE);
     }
 
     @Override

@@ -213,6 +213,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     );
     public static final Supplier<GameRules> DEFAULT_GAME_RULES = () -> new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures());
     public static final NameAndId ANONYMOUS_PLAYER_PROFILE = new NameAndId(Util.NIL_UUID, "Anonymous Player");
+    public static final String SERVER_THREAD_NAME = "Server thread";
     protected final LevelStorageSource.LevelStorageAccess storageSource;
     protected final PlayerDataStorage playerDataStorage;
     private final SavedDataStorage savedDataStorage;

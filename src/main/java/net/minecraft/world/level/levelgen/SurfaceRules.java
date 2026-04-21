@@ -1,6 +1,5 @@
 package net.minecraft.world.level.levelgen;
 
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.serialization.Codec;
@@ -11,17 +10,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -71,12 +70,8 @@ public class SurfaceRules {
     }
 
     @SafeVarargs
-    public static SurfaceRules.ConditionSource isBiome(final ResourceKey<Biome>... target) {
-        return isBiome(List.of(target));
-    }
-
-    private static SurfaceRules.BiomeConditionSource isBiome(final List<ResourceKey<Biome>> target) {
-        return new SurfaceRules.BiomeConditionSource(target);
+    public static SurfaceRules.ConditionSource isBiome(final HolderGetter<Biome> biomes, final ResourceKey<Biome>... target) {
+        return new SurfaceRules.BiomeConditionSource(HolderSet.direct(biomes::getOrThrow, target));
     }
 
     public static SurfaceRules.ConditionSource noiseCondition(final ResourceKey<NormalNoise.NoiseParameters> noise, final double minRange) {
@@ -135,19 +130,17 @@ public class SurfaceRules {
         return new SurfaceRules.NoiseGradientRuleSource(noise, gradient);
     }
 
-    private static <A> MapCodec<? extends A> register(
-        final Registry<MapCodec<? extends A>> registry, final String name, final KeyDispatchDataCodec<? extends A> codec
-    ) {
-        return Registry.register(registry, name, codec.codec());
+    private static <A> MapCodec<? extends A> register(final Registry<MapCodec<? extends A>> registry, final String name, final MapCodec<? extends A> codec) {
+        return Registry.register(registry, name, codec);
     }
 
     private enum AbovePreliminarySurface implements SurfaceRules.ConditionSource {
         INSTANCE;
 
-        private static final KeyDispatchDataCodec<SurfaceRules.AbovePreliminarySurface> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
+        private static final MapCodec<SurfaceRules.AbovePreliminarySurface> CODEC = MapCodec.unit(INSTANCE);
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.AbovePreliminarySurface> codec() {
             return CODEC;
         }
 
@@ -159,10 +152,10 @@ public class SurfaceRules {
     private enum Bandlands implements SurfaceRules.RuleSource {
         INSTANCE;
 
-        private static final KeyDispatchDataCodec<SurfaceRules.Bandlands> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
+        private static final MapCodec<SurfaceRules.Bandlands> CODEC = MapCodec.unit(INSTANCE);
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {
+        public MapCodec<SurfaceRules.Bandlands> codec() {
             return CODEC;
         }
 
@@ -171,20 +164,14 @@ public class SurfaceRules {
         }
     }
 
-    private static final class BiomeConditionSource implements SurfaceRules.ConditionSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.BiomeConditionSource> CODEC = KeyDispatchDataCodec.of(
-            ResourceKey.codec(Registries.BIOME).listOf().fieldOf("biome_is").xmap(SurfaceRules::isBiome, e -> e.biomes)
+    private record BiomeConditionSource(HolderSet<Biome> biomes) implements SurfaceRules.ConditionSource {
+        private static final MapCodec<SurfaceRules.BiomeConditionSource> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(RegistryCodecs.homogeneousList(Registries.BIOME).fieldOf("biome_is").forGetter(SurfaceRules.BiomeConditionSource::biomes))
+                .apply(i, SurfaceRules.BiomeConditionSource::new)
         );
-        private final List<ResourceKey<Biome>> biomes;
-        private final Predicate<ResourceKey<Biome>> biomeNameTest;
-
-        private BiomeConditionSource(final List<ResourceKey<Biome>> biomes) {
-            this.biomes = biomes;
-            this.biomeNameTest = Set.copyOf(biomes)::contains;
-        }
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.BiomeConditionSource> codec() {
             return CODEC;
         }
 
@@ -196,25 +183,41 @@ public class SurfaceRules {
 
                 @Override
                 protected boolean compute() {
-                    return this.context.biome.get().is(BiomeConditionSource.this.biomeNameTest);
+                    return BiomeConditionSource.this.biomes.contains(this.context.getBiome());
+                }
+            }
+
+            if (ruleContext.possibleBiomes != null) {
+                if (this.canNeverMatch(ruleContext.possibleBiomes)) {
+                    return () -> false;
+                }
+
+                if (this.willAlwaysMatch(ruleContext.possibleBiomes)) {
+                    return () -> true;
                 }
             }
 
             return new BiomeCondition();
         }
 
-        @Override
-        public boolean equals(final Object o) {
-            if (this == o) {
-                return true;
-            } else {
-                return o instanceof SurfaceRules.BiomeConditionSource that ? this.biomes.equals(that.biomes) : false;
+        private boolean canNeverMatch(final Set<Holder<Biome>> possibleBiomes) {
+            for (Holder<Biome> biome : this.biomes) {
+                if (possibleBiomes.contains(biome)) {
+                    return false;
+                }
             }
+
+            return true;
         }
 
-        @Override
-        public int hashCode() {
-            return this.biomes.hashCode();
+        private boolean willAlwaysMatch(final Set<Holder<Biome>> possibleBiomes) {
+            for (Holder<Biome> possibleBiome : possibleBiomes) {
+                if (!this.biomes.contains(possibleBiome)) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         @Override
@@ -224,16 +227,16 @@ public class SurfaceRules {
     }
 
     private record BlockRuleSource(BlockState resultState, SurfaceRules.StateRule rule) implements SurfaceRules.RuleSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.BlockRuleSource> CODEC = KeyDispatchDataCodec.of(
-            BlockState.CODEC.xmap(SurfaceRules.BlockRuleSource::new, SurfaceRules.BlockRuleSource::resultState).fieldOf("result_state")
-        );
+        private static final MapCodec<SurfaceRules.BlockRuleSource> CODEC = BlockState.CODEC
+            .xmap(SurfaceRules.BlockRuleSource::new, SurfaceRules.BlockRuleSource::resultState)
+            .fieldOf("result_state");
 
         private BlockRuleSource(final BlockState state) {
             this(state, new SurfaceRules.StateRule(state));
         }
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {
+        public MapCodec<SurfaceRules.BlockRuleSource> codec() {
             return CODEC;
         }
 
@@ -249,7 +252,7 @@ public class SurfaceRules {
     public interface ConditionSource extends Function<SurfaceRules.Context, SurfaceRules.Condition> {
         Codec<SurfaceRules.ConditionSource> CODEC = BuiltInRegistries.MATERIAL_CONDITION
             .byNameCodec()
-            .dispatch(source -> source.codec().codec(), Function.identity());
+            .dispatch(SurfaceRules.ConditionSource::codec, Function.identity());
 
         static MapCodec<? extends SurfaceRules.ConditionSource> bootstrap(final Registry<MapCodec<? extends SurfaceRules.ConditionSource>> registry) {
             SurfaceRules.register(registry, "biome", SurfaceRules.BiomeConditionSource.CODEC);
@@ -265,7 +268,7 @@ public class SurfaceRules {
             return SurfaceRules.register(registry, "stone_depth", SurfaceRules.StoneDepthCheck.CODEC);
         }
 
-        KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec();
+        MapCodec<? extends SurfaceRules.ConditionSource> codec();
     }
 
     protected static final class Context {
@@ -283,6 +286,7 @@ public class SurfaceRules {
         private final NoiseChunk noiseChunk;
         private final Function<BlockPos, Holder<Biome>> biomeGetter;
         private final WorldGenerationContext context;
+        private final @Nullable Set<Holder<Biome>> possibleBiomes;
         private long lastPreliminarySurfaceCellOrigin = Long.MAX_VALUE;
         private final int[] preliminarySurfaceCache = new int[4];
         private long lastUpdateXZ = -9223372036854775807L;
@@ -295,7 +299,7 @@ public class SurfaceRules {
         private int minSurfaceLevel;
         private long lastUpdateY = -9223372036854775807L;
         private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        private Supplier<Holder<Biome>> biome;
+        private @Nullable Holder<Biome> biome;
         private int blockY;
         private int waterHeight;
         private int stoneDepthBelow;
@@ -307,8 +311,8 @@ public class SurfaceRules {
             final ChunkAccess chunk,
             final NoiseChunk noiseChunk,
             final Function<BlockPos, Holder<Biome>> biomeGetter,
-            final Registry<Biome> biomes,
-            final WorldGenerationContext context
+            final WorldGenerationContext context,
+            final @Nullable Set<Holder<Biome>> possibleBiomes
         ) {
             this.system = system;
             this.randomState = randomState;
@@ -316,6 +320,7 @@ public class SurfaceRules {
             this.noiseChunk = noiseChunk;
             this.biomeGetter = biomeGetter;
             this.context = context;
+            this.possibleBiomes = possibleBiomes;
         }
 
         protected void updateXZ(final int blockX, final int blockZ) {
@@ -326,11 +331,9 @@ public class SurfaceRules {
             this.surfaceDepth = this.system.getSurfaceDepth(blockX, blockZ);
         }
 
-        protected void updateY(
-            final int stoneDepthAbove, final int stoneDepthBelow, final int waterHeight, final int blockX, final int blockY, final int blockZ
-        ) {
+        protected void updateY(final int stoneDepthAbove, final int stoneDepthBelow, final int waterHeight, final int blockY) {
             this.lastUpdateY++;
-            this.biome = Suppliers.memoize(() -> this.biomeGetter.apply(this.pos.set(blockX, blockY, blockZ)));
+            this.biome = null;
             this.blockY = blockY;
             this.waterHeight = waterHeight;
             this.stoneDepthBelow = stoneDepthBelow;
@@ -344,6 +347,14 @@ public class SurfaceRules {
             }
 
             return this.surfaceSecondary;
+        }
+
+        protected Holder<Biome> getBiome() {
+            if (this.biome == null) {
+                this.biome = this.biomeGetter.apply(this.pos.set(this.blockX, this.blockY, this.blockZ));
+            }
+
+            return this.biome;
         }
 
         public int getSeaLevel() {
@@ -444,8 +455,7 @@ public class SurfaceRules {
             @Override
             protected boolean compute() {
                 return this.context
-                    .biome
-                    .get()
+                    .getBiome()
                     .value()
                     .coldEnoughToSnow(this.context.pos.set(this.context.blockX, this.context.blockY, this.context.blockZ), this.context.getSeaLevel());
             }
@@ -455,10 +465,10 @@ public class SurfaceRules {
     private enum Hole implements SurfaceRules.ConditionSource {
         INSTANCE;
 
-        private static final KeyDispatchDataCodec<SurfaceRules.Hole> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
+        private static final MapCodec<SurfaceRules.Hole> CODEC = MapCodec.unit(INSTANCE);
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.Hole> codec() {
             return CODEC;
         }
 
@@ -533,17 +543,16 @@ public class SurfaceRules {
     private record NoiseGradientRuleSource(ResourceKey<NormalNoise.NoiseParameters> noise, List<Optional<BlockState>> gradient)
         implements SurfaceRules.RuleSource {
         private static final Codec<Optional<BlockState>> OPTIONAL_STATE_CODEC = BlockState.CODEC.optionalFieldOf("state").codec();
-        public static final MapCodec<SurfaceRules.NoiseGradientRuleSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
+        public static final MapCodec<SurfaceRules.NoiseGradientRuleSource> CODEC = RecordCodecBuilder.mapCodec(
             i -> i.group(
                     ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(SurfaceRules.NoiseGradientRuleSource::noise),
                     ExtraCodecs.nonEmptyList(OPTIONAL_STATE_CODEC.listOf()).fieldOf("gradient").forGetter(SurfaceRules.NoiseGradientRuleSource::gradient)
                 )
                 .apply(i, SurfaceRules.NoiseGradientRuleSource::new)
         );
-        private static final KeyDispatchDataCodec<SurfaceRules.NoiseGradientRuleSource> CODEC = KeyDispatchDataCodec.of(MAP_CODEC);
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {
+        public MapCodec<SurfaceRules.NoiseGradientRuleSource> codec() {
             return CODEC;
         }
 
@@ -555,19 +564,17 @@ public class SurfaceRules {
 
     private record NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold, double maxThreshold)
         implements SurfaceRules.ConditionSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.NoiseThresholdConditionSource> CODEC = KeyDispatchDataCodec.of(
-            RecordCodecBuilder.mapCodec(
-                i -> i.group(
-                        ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(SurfaceRules.NoiseThresholdConditionSource::noise),
-                        Codec.DOUBLE.fieldOf("min_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::minThreshold),
-                        Codec.DOUBLE.fieldOf("max_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::maxThreshold)
-                    )
-                    .apply(i, SurfaceRules.NoiseThresholdConditionSource::new)
-            )
+        private static final MapCodec<SurfaceRules.NoiseThresholdConditionSource> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(SurfaceRules.NoiseThresholdConditionSource::noise),
+                    Codec.DOUBLE.fieldOf("min_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::minThreshold),
+                    Codec.DOUBLE.fieldOf("max_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::maxThreshold)
+                )
+                .apply(i, SurfaceRules.NoiseThresholdConditionSource::new)
         );
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.NoiseThresholdConditionSource> codec() {
             return CODEC;
         }
 
@@ -598,12 +605,12 @@ public class SurfaceRules {
     }
 
     private record NotConditionSource(SurfaceRules.ConditionSource target) implements SurfaceRules.ConditionSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.NotConditionSource> CODEC = KeyDispatchDataCodec.of(
-            SurfaceRules.ConditionSource.CODEC.xmap(SurfaceRules.NotConditionSource::new, SurfaceRules.NotConditionSource::target).fieldOf("invert")
-        );
+        private static final MapCodec<SurfaceRules.NotConditionSource> CODEC = SurfaceRules.ConditionSource.CODEC
+            .xmap(SurfaceRules.NotConditionSource::new, SurfaceRules.NotConditionSource::target)
+            .fieldOf("invert");
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.NotConditionSource> codec() {
             return CODEC;
         }
 
@@ -613,7 +620,7 @@ public class SurfaceRules {
     }
 
     public interface RuleSource extends Function<SurfaceRules.Context, SurfaceRules.SurfaceRule> {
-        Codec<SurfaceRules.RuleSource> CODEC = BuiltInRegistries.MATERIAL_RULE.byNameCodec().dispatch(source -> source.codec().codec(), Function.identity());
+        Codec<SurfaceRules.RuleSource> CODEC = BuiltInRegistries.MATERIAL_RULE.byNameCodec().dispatch(SurfaceRules.RuleSource::codec, Function.identity());
 
         static MapCodec<? extends SurfaceRules.RuleSource> bootstrap(final Registry<MapCodec<? extends SurfaceRules.RuleSource>> registry) {
             SurfaceRules.register(registry, "bandlands", SurfaceRules.Bandlands.CODEC);
@@ -623,7 +630,7 @@ public class SurfaceRules {
             return SurfaceRules.register(registry, "condition", SurfaceRules.TestRuleSource.CODEC);
         }
 
-        KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec();
+        MapCodec<? extends SurfaceRules.RuleSource> codec();
     }
 
     private record SequenceRule(List<SurfaceRules.SurfaceRule> rules) implements SurfaceRules.SurfaceRule {
@@ -641,12 +648,13 @@ public class SurfaceRules {
     }
 
     private record SequenceRuleSource(List<SurfaceRules.RuleSource> sequence) implements SurfaceRules.RuleSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.SequenceRuleSource> CODEC = KeyDispatchDataCodec.of(
-            SurfaceRules.RuleSource.CODEC.listOf().xmap(SurfaceRules.SequenceRuleSource::new, SurfaceRules.SequenceRuleSource::sequence).fieldOf("sequence")
-        );
+        private static final MapCodec<SurfaceRules.SequenceRuleSource> CODEC = SurfaceRules.RuleSource.CODEC
+            .listOf()
+            .xmap(SurfaceRules.SequenceRuleSource::new, SurfaceRules.SequenceRuleSource::sequence)
+            .fieldOf("sequence");
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {
+        public MapCodec<SurfaceRules.SequenceRuleSource> codec() {
             return CODEC;
         }
 
@@ -675,10 +683,10 @@ public class SurfaceRules {
     private enum Steep implements SurfaceRules.ConditionSource {
         INSTANCE;
 
-        private static final KeyDispatchDataCodec<SurfaceRules.Steep> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
+        private static final MapCodec<SurfaceRules.Steep> CODEC = MapCodec.unit(INSTANCE);
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.Steep> codec() {
             return CODEC;
         }
 
@@ -689,20 +697,18 @@ public class SurfaceRules {
 
     private record StoneDepthCheck(int offset, boolean addSurfaceDepth, int secondaryDepthRange, CaveSurface surfaceType)
         implements SurfaceRules.ConditionSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.StoneDepthCheck> CODEC = KeyDispatchDataCodec.of(
-            RecordCodecBuilder.mapCodec(
-                i -> i.group(
-                        Codec.INT.fieldOf("offset").forGetter(SurfaceRules.StoneDepthCheck::offset),
-                        Codec.BOOL.fieldOf("add_surface_depth").forGetter(SurfaceRules.StoneDepthCheck::addSurfaceDepth),
-                        Codec.INT.fieldOf("secondary_depth_range").forGetter(SurfaceRules.StoneDepthCheck::secondaryDepthRange),
-                        CaveSurface.CODEC.fieldOf("surface_type").forGetter(SurfaceRules.StoneDepthCheck::surfaceType)
-                    )
-                    .apply(i, SurfaceRules.StoneDepthCheck::new)
-            )
+        private static final MapCodec<SurfaceRules.StoneDepthCheck> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    Codec.INT.fieldOf("offset").forGetter(SurfaceRules.StoneDepthCheck::offset),
+                    Codec.BOOL.fieldOf("add_surface_depth").forGetter(SurfaceRules.StoneDepthCheck::addSurfaceDepth),
+                    Codec.INT.fieldOf("secondary_depth_range").forGetter(SurfaceRules.StoneDepthCheck::secondaryDepthRange),
+                    CaveSurface.CODEC.fieldOf("surface_type").forGetter(SurfaceRules.StoneDepthCheck::surfaceType)
+                )
+                .apply(i, SurfaceRules.StoneDepthCheck::new)
         );
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.StoneDepthCheck> codec() {
             return CODEC;
         }
 
@@ -736,10 +742,10 @@ public class SurfaceRules {
     private enum Temperature implements SurfaceRules.ConditionSource {
         INSTANCE;
 
-        private static final KeyDispatchDataCodec<SurfaceRules.Temperature> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
+        private static final MapCodec<SurfaceRules.Temperature> CODEC = MapCodec.unit(INSTANCE);
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.Temperature> codec() {
             return CODEC;
         }
 
@@ -756,18 +762,16 @@ public class SurfaceRules {
     }
 
     private record TestRuleSource(SurfaceRules.ConditionSource ifTrue, SurfaceRules.RuleSource thenRun) implements SurfaceRules.RuleSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.TestRuleSource> CODEC = KeyDispatchDataCodec.of(
-            RecordCodecBuilder.mapCodec(
-                i -> i.group(
-                        SurfaceRules.ConditionSource.CODEC.fieldOf("if_true").forGetter(SurfaceRules.TestRuleSource::ifTrue),
-                        SurfaceRules.RuleSource.CODEC.fieldOf("then_run").forGetter(SurfaceRules.TestRuleSource::thenRun)
-                    )
-                    .apply(i, SurfaceRules.TestRuleSource::new)
-            )
+        private static final MapCodec<SurfaceRules.TestRuleSource> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    SurfaceRules.ConditionSource.CODEC.fieldOf("if_true").forGetter(SurfaceRules.TestRuleSource::ifTrue),
+                    SurfaceRules.RuleSource.CODEC.fieldOf("then_run").forGetter(SurfaceRules.TestRuleSource::thenRun)
+                )
+                .apply(i, SurfaceRules.TestRuleSource::new)
         );
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {
+        public MapCodec<SurfaceRules.TestRuleSource> codec() {
             return CODEC;
         }
 
@@ -778,19 +782,17 @@ public class SurfaceRules {
 
     private record VerticalGradientConditionSource(Identifier randomName, VerticalAnchor trueAtAndBelow, VerticalAnchor falseAtAndAbove)
         implements SurfaceRules.ConditionSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.VerticalGradientConditionSource> CODEC = KeyDispatchDataCodec.of(
-            RecordCodecBuilder.mapCodec(
-                i -> i.group(
-                        Identifier.CODEC.fieldOf("random_name").forGetter(SurfaceRules.VerticalGradientConditionSource::randomName),
-                        VerticalAnchor.CODEC.fieldOf("true_at_and_below").forGetter(SurfaceRules.VerticalGradientConditionSource::trueAtAndBelow),
-                        VerticalAnchor.CODEC.fieldOf("false_at_and_above").forGetter(SurfaceRules.VerticalGradientConditionSource::falseAtAndAbove)
-                    )
-                    .apply(i, SurfaceRules.VerticalGradientConditionSource::new)
-            )
+        private static final MapCodec<SurfaceRules.VerticalGradientConditionSource> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    Identifier.CODEC.fieldOf("random_name").forGetter(SurfaceRules.VerticalGradientConditionSource::randomName),
+                    VerticalAnchor.CODEC.fieldOf("true_at_and_below").forGetter(SurfaceRules.VerticalGradientConditionSource::trueAtAndBelow),
+                    VerticalAnchor.CODEC.fieldOf("false_at_and_above").forGetter(SurfaceRules.VerticalGradientConditionSource::falseAtAndAbove)
+                )
+                .apply(i, SurfaceRules.VerticalGradientConditionSource::new)
         );
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.VerticalGradientConditionSource> codec() {
             return CODEC;
         }
 
@@ -826,19 +828,17 @@ public class SurfaceRules {
     }
 
     private record WaterConditionSource(int offset, int surfaceDepthMultiplier, boolean addStoneDepth) implements SurfaceRules.ConditionSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.WaterConditionSource> CODEC = KeyDispatchDataCodec.of(
-            RecordCodecBuilder.mapCodec(
-                i -> i.group(
-                        Codec.INT.fieldOf("offset").forGetter(SurfaceRules.WaterConditionSource::offset),
-                        Codec.intRange(-20, 20).fieldOf("surface_depth_multiplier").forGetter(SurfaceRules.WaterConditionSource::surfaceDepthMultiplier),
-                        Codec.BOOL.fieldOf("add_stone_depth").forGetter(SurfaceRules.WaterConditionSource::addStoneDepth)
-                    )
-                    .apply(i, SurfaceRules.WaterConditionSource::new)
-            )
+        private static final MapCodec<SurfaceRules.WaterConditionSource> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    Codec.INT.fieldOf("offset").forGetter(SurfaceRules.WaterConditionSource::offset),
+                    Codec.intRange(-20, 20).fieldOf("surface_depth_multiplier").forGetter(SurfaceRules.WaterConditionSource::surfaceDepthMultiplier),
+                    Codec.BOOL.fieldOf("add_stone_depth").forGetter(SurfaceRules.WaterConditionSource::addStoneDepth)
+                )
+                .apply(i, SurfaceRules.WaterConditionSource::new)
         );
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.WaterConditionSource> codec() {
             return CODEC;
         }
 
@@ -863,19 +863,17 @@ public class SurfaceRules {
     }
 
     private record YConditionSource(VerticalAnchor anchor, int surfaceDepthMultiplier, boolean addStoneDepth) implements SurfaceRules.ConditionSource {
-        private static final KeyDispatchDataCodec<SurfaceRules.YConditionSource> CODEC = KeyDispatchDataCodec.of(
-            RecordCodecBuilder.mapCodec(
-                i -> i.group(
-                        VerticalAnchor.CODEC.fieldOf("anchor").forGetter(SurfaceRules.YConditionSource::anchor),
-                        Codec.intRange(-20, 20).fieldOf("surface_depth_multiplier").forGetter(SurfaceRules.YConditionSource::surfaceDepthMultiplier),
-                        Codec.BOOL.fieldOf("add_stone_depth").forGetter(SurfaceRules.YConditionSource::addStoneDepth)
-                    )
-                    .apply(i, SurfaceRules.YConditionSource::new)
-            )
+        private static final MapCodec<SurfaceRules.YConditionSource> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(
+                    VerticalAnchor.CODEC.fieldOf("anchor").forGetter(SurfaceRules.YConditionSource::anchor),
+                    Codec.intRange(-20, 20).fieldOf("surface_depth_multiplier").forGetter(SurfaceRules.YConditionSource::surfaceDepthMultiplier),
+                    Codec.BOOL.fieldOf("add_stone_depth").forGetter(SurfaceRules.YConditionSource::addStoneDepth)
+                )
+                .apply(i, SurfaceRules.YConditionSource::new)
         );
 
         @Override
-        public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
+        public MapCodec<SurfaceRules.YConditionSource> codec() {
             return CODEC;
         }
 

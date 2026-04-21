@@ -8,13 +8,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
@@ -22,10 +23,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -49,10 +47,9 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         final Component name,
         final boolean seeThrough,
         final int lightCoords,
-        final double distanceToCameraSq,
         final CameraRenderState camera
     ) {
-        this.order(0).submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough, lightCoords, distanceToCameraSq, camera);
+        this.order(0).submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough, lightCoords, camera);
     }
 
     @Override
@@ -116,8 +113,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitBreakingBlockModel(final PoseStack poseStack, final BlockStateModel model, final long seed, final int progress) {
-        this.order(0).submitBreakingBlockModel(poseStack, model, seed, progress);
+    public void submitBreakingBlockModel(final PoseStack poseStack, final List<BlockStateModelPart> parts, final int progress) {
+        this.order(0).submitBreakingBlockModel(poseStack, parts, progress);
     }
 
     @Override
@@ -149,8 +146,13 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitParticleGroup(final SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer) {
-        this.order(0).submitParticleGroup(particleGroupRenderer);
+    public void submitQuadParticleGroup(final QuadParticleRenderState particles) {
+        this.order(0).submitQuadParticleGroup(particles);
+    }
+
+    @Override
+    public void submitGizmoPrimitives(final DrawableGizmoPrimitives.Group group, final CameraRenderState camera, final boolean onTop) {
+        this.order(0).submitGizmoPrimitives(group, camera, onTop);
     }
 
     public void clear() {
@@ -164,98 +166,6 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     public Int2ObjectAVLTreeMap<SubmitNodeCollection> getSubmitsPerOrder() {
         return this.submitsPerOrder;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record BlockModelSubmit(
-        PoseStack.Pose pose,
-        RenderType renderType,
-        List<BlockStateModelPart> modelParts,
-        int[] tintLayers,
-        int lightCoords,
-        int overlayCoords,
-        int outlineColor
-    ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record BreakingBlockModelSubmit(PoseStack.Pose pose, BlockStateModel model, long seed, int progress) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record CustomGeometrySubmit(
-        PoseStack.Pose pose, RenderType renderType, int outlineColor, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
-    ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record FlameSubmit(PoseStack.Pose pose, EntityRenderState entityRenderState, Quaternionf rotation) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record ItemSubmit(
-        PoseStack.Pose pose,
-        ItemDisplayContext displayContext,
-        int lightCoords,
-        int overlayCoords,
-        int outlineColor,
-        int[] tintLayers,
-        List<BakedQuad> quads,
-        ItemStackRenderState.FoilType foilType
-    ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record LeashSubmit(Matrix4f pose, EntityRenderState.LeashState leashState) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record ModelSubmit<S>(
-        PoseStack.Pose pose,
-        Model<? super S> model,
-        S state,
-        int lightCoords,
-        int overlayCoords,
-        int tintedColor,
-        @Nullable TextureAtlasSprite sprite,
-        int outlineColor,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
-    ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record MovingBlockSubmit(Matrix4fc pose, MovingBlockRenderState movingBlockRenderState) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record NameTagSubmit(Matrix4fc pose, float x, float y, Component text, int lightCoords, int color, int backgroundColor, double distanceToCameraSq) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record ShadowSubmit(Matrix4fc pose, float radius, List<EntityRenderState.ShadowPiece> pieces) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record ShapeOutlineSubmit(PoseStack.Pose pose, VoxelShape shape, RenderType renderType, int color, float width, boolean afterTerrain) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record TextSubmit(
-        Matrix4fc pose,
-        float x,
-        float y,
-        FormattedCharSequence string,
-        boolean dropShadow,
-        Font.DisplayMode displayMode,
-        int lightCoords,
-        int color,
-        int backgroundColor,
-        int outlineColor
-    ) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record TranslucentModelSubmit<S>(SubmitNodeStorage.ModelSubmit<S> modelSubmit, RenderType renderType, Vector3f position) {
     }
 }
 

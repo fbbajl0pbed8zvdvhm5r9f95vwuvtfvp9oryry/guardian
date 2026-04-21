@@ -38,6 +38,13 @@ public class TelemetryEventType {
             GLOBAL_PROPERTIES.stream(), Stream.of(TelemetryProperty.WORLD_SESSION_ID, TelemetryProperty.SERVER_MODDED, TelemetryProperty.SERVER_TYPE)
         )
         .toList();
+    public static final TelemetryEventType GRAPHICS_CAPABILITIES = builder("graphics_capabilities", "GraphicsCapabilities")
+        .defineAll(GLOBAL_PROPERTIES)
+        .define(TelemetryProperty.BACKEND_NAME)
+        .define(TelemetryProperty.BACKEND_FAILURE_MESSAGE)
+        .define(TelemetryProperty.BACKEND_FAILURE_REASON)
+        .define(TelemetryProperty.BACKEND_FAILURE_MISSING_CAPABILITIES)
+        .register();
     public static final TelemetryEventType WORLD_LOADED = builder("world_loaded", "WorldLoaded")
         .defineAll(WORLD_SESSION_PROPERTIES)
         .define(TelemetryProperty.GAME_MODE)

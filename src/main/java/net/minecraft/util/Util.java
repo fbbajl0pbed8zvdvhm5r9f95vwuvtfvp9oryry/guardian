@@ -7,6 +7,8 @@ import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.ImmutableList.Builder;
+import com.google.common.escape.Escaper;
+import com.google.common.escape.Escapers;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
@@ -46,6 +48,7 @@ import java.time.format.FormatStyle;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HexFormat;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -120,6 +123,27 @@ public class Util {
         .filter(p -> p.getScheme().equalsIgnoreCase("jar"))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("No jar file system provider found"));
+    public static final Escaper CONTROL_CHARACTER_ESCAPER = make(Escapers.builder(), escaper -> {
+        HexFormat hexFormat = HexFormat.of().withUpperCase();
+
+        for (char c = 0; c <= 255; c++) {
+            if (Character.isISOControl(c)) {
+                String replacement = switch (c) {
+                    case '\u0007' -> "\\a";
+                    case '\b' -> "\\b";
+                    case '\t' -> "\\t";
+                    case '\n' -> "\\n";
+                    case '\u000b' -> "\\v";
+                    case '\f' -> "\\f";
+                    case '\r' -> "\\r";
+                    default -> "\\x" + hexFormat.toHexDigits(c, 2);
+                };
+                escaper.addEscape(c, replacement);
+            }
+        }
+
+        escaper.addEscape('\\', "\\\\");
+    }).build();
     private static Consumer<String> thePauser = msg -> {};
 
     public static <K, V> Collector<Entry<? extends K, ? extends V>, ?, Map<K, V>> toMap() {
