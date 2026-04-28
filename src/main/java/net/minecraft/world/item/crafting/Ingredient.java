@@ -73,6 +73,11 @@ public final class Ingredient implements Predicate<ItemStack>, StackedContents.I
         return o instanceof Ingredient other ? Objects.equals(this.values, other.values) : false;
     }
 
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(this.values);
+    }
+
     public static Ingredient of(final ItemLike itemLike) {
         return new Ingredient(HolderSet.direct(itemLike.asItem().builtInRegistryHolder()));
     }

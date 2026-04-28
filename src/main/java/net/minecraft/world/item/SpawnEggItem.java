@@ -12,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
@@ -42,19 +41,17 @@ public class SpawnEggItem extends Item {
     @Override
     public InteractionResult useOn(final UseOnContext context) {
         Level level = context.getLevel();
-        if (!(level instanceof ServerLevel serverLevel)) {
+        ItemStack itemStack = context.getItemInHand();
+        EntityType<?> type = getType(itemStack);
+        if (type == null || !type.canSpawn(level)) {
+            return InteractionResult.FAIL;
+        } else if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
         } else {
-            ItemStack itemStack = context.getItemInHand();
             BlockPos pos = context.getClickedPos();
             Direction clickedFace = context.getClickedFace();
             BlockState blockState = level.getBlockState(pos);
             if (level.getBlockEntity(pos) instanceof Spawner spawnerHolder) {
-                EntityType<?> type = getType(itemStack);
-                if (type == null) {
-                    return InteractionResult.FAIL;
-                }
-
                 if (!serverLevel.isSpawnerBlockEnabled()) {
                     if (context.getPlayer() instanceof ServerPlayer serverPlayer) {
                         serverPlayer.sendSystemMessage(Component.translatable("advMode.notEnabled.spawner"));
@@ -76,34 +73,29 @@ public class SpawnEggItem extends Item {
                     spawnPos = pos.relative(clickedFace);
                 }
 
-                return spawnMob(context.getPlayer(), itemStack, level, spawnPos, true, !Objects.equals(pos, spawnPos) && clickedFace == Direction.UP);
+                return spawnMob(
+                    type, context.getPlayer(), itemStack, serverLevel, spawnPos, true, !Objects.equals(pos, spawnPos) && clickedFace == Direction.UP
+                );
             }
         }
     }
 
     private static InteractionResult spawnMob(
+        final EntityType<?> type,
         final @Nullable LivingEntity user,
         final ItemStack itemStack,
-        final Level level,
+        final ServerLevel level,
         final BlockPos spawnPos,
         final boolean tryMoveDown,
         final boolean movedUp
     ) {
-        EntityType<?> type = getType(itemStack);
-        if (type == null) {
-            return InteractionResult.FAIL;
-        }
-
-        if (!type.isAllowedInPeaceful() && level.getDifficulty() == Difficulty.PEACEFUL) {
-            return InteractionResult.FAIL;
-        }
-
-        if (type.spawn((ServerLevel)level, itemStack, user, spawnPos, EntitySpawnReason.SPAWN_ITEM_USE, tryMoveDown, movedUp) != null) {
+        if (type.spawn(level, itemStack, user, spawnPos, EntitySpawnReason.SPAWN_ITEM_USE, tryMoveDown, movedUp) != null) {
             itemStack.consume(1, user);
             level.gameEvent(user, GameEvent.ENTITY_PLACE, spawnPos);
+            return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.FAIL;
         }
-
-        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -114,6 +106,11 @@ public class SpawnEggItem extends Item {
             return InteractionResult.PASS;
         }
 
+        EntityType<?> type = getType(itemStack);
+        if (type == null || !type.canSpawn(level)) {
+            return InteractionResult.FAIL;
+        }
+
         if (level instanceof ServerLevel serverLevel) {
             BlockPos pos = hitResult.getBlockPos();
             if (!(level.getBlockState(pos).getBlock() instanceof LiquidBlock)) {
@@ -121,7 +118,7 @@ public class SpawnEggItem extends Item {
             }
 
             if (level.mayInteract(player, pos) && player.mayUseItemAt(pos, hitResult.getDirection(), itemStack)) {
-                InteractionResult result = spawnMob(player, itemStack, level, pos, false, false);
+                InteractionResult result = spawnMob(type, player, itemStack, serverLevel, pos, false, false);
                 if (result == InteractionResult.SUCCESS) {
                     player.awardStat(Stats.ITEM_USED.get(this));
                 }
@@ -156,8 +153,8 @@ public class SpawnEggItem extends Item {
         }
 
         Mob offspring;
-        if (parent instanceof AgeableMob) {
-            offspring = ((AgeableMob)parent).getBreedOffspring(level, (AgeableMob)parent);
+        if (parent instanceof AgeableMob ageableMob) {
+            offspring = ageableMob.getBreedOffspring(level, ageableMob);
         } else {
             offspring = type.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         }

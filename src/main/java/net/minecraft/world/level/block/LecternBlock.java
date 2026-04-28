@@ -188,7 +188,7 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return state.getValue(POWERED) ? 15 : 0;
     }
 
@@ -204,14 +204,9 @@ public class LecternBlock extends BaseEntityBlock {
 
     @Override
     protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
-        if (state.getValue(HAS_BOOK)) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof LecternBlockEntity) {
-                return ((LecternBlockEntity)blockEntity).getRedstoneSignal();
-            }
-        }
-
-        return 0;
+        return state.getValue(HAS_BOOK) && level.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity
+            ? lecternBlockEntity.getRedstoneSignal()
+            : 0;
     }
 
     @Override
@@ -254,9 +249,8 @@ public class LecternBlock extends BaseEntityBlock {
     }
 
     private void openScreen(final Level level, final BlockPos pos, final Player player) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof LecternBlockEntity) {
-            player.openMenu((LecternBlockEntity)blockEntity);
+        if (level.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
+            player.openMenu(lecternBlockEntity);
             player.awardStat(Stats.INTERACT_WITH_LECTERN);
         }
     }

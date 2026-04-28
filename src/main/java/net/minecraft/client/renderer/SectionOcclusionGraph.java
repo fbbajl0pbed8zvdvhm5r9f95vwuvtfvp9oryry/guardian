@@ -439,7 +439,7 @@ public class SectionOcclusionGraph {
 
         @Override
         public boolean equals(final Object obj) {
-            return !(obj instanceof SectionOcclusionGraph.Node other) ? false : this.section.getSectionNode() == other.section.getSectionNode();
+            return obj instanceof SectionOcclusionGraph.Node other ? this.section.getSectionNode() == other.section.getSectionNode() : false;
         }
     }
 

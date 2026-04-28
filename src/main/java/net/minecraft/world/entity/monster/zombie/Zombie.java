@@ -88,7 +88,7 @@ public class Zombie extends Monster {
     public static final int REINFORCEMENT_RANGE_MAX = 40;
     public static final int REINFORCEMENT_RANGE_MIN = 7;
     private static final int NOT_CONVERTING = -1;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.49F, 0.99F)
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.49F, 0.98F)
         .withEyeHeight(0.775F)
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.VEHICLE, 0.0F, 0.1875F, 0.0F));
     private static final float BREAK_DOOR_CHANCE = 0.1F;
@@ -261,6 +261,7 @@ public class Zombie extends Monster {
             EntityTypes.ZOMBIE_VILLAGER,
             ConversionParams.single(villager, true, true),
             zombie -> {
+                zombie.setVillagerDataFinalized(villager.getVillagerDataFinalized());
                 zombie.finalizeSpawn(
                     level, level.getCurrentDifficultyAt(zombie.blockPosition()), EntitySpawnReason.CONVERSION, new Zombie.ZombieGroupData(false, true)
                 );

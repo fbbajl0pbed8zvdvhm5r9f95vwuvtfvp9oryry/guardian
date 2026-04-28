@@ -7,7 +7,6 @@ import net.minecraft.core.particles.PowerParticleOption;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,9 +33,8 @@ public class DragonFireball extends AbstractHurtingProjectile {
             if (!this.level().isClientSide()) {
                 List<LivingEntity> entitiesOfClass = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
                 AreaEffectCloud cloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
-                Entity owner = this.getOwner();
-                if (owner instanceof LivingEntity) {
-                    cloud.setOwner((LivingEntity)owner);
+                if (this.getOwner() instanceof LivingEntity livingEntity) {
+                    cloud.setOwner(livingEntity);
                 }
 
                 cloud.setCustomParticle(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F));

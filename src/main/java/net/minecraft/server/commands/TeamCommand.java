@@ -8,20 +8,21 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
-import net.minecraft.ChatFormatting;
+import java.util.Optional;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ColorArgument;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
 import net.minecraft.commands.arguments.TeamArgument;
+import net.minecraft.commands.arguments.TeamColorArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
+import net.minecraft.world.scores.TeamColor;
 
 public class TeamCommand {
     private static final SimpleCommandExceptionType ERROR_TEAM_ALREADY_EXISTS = new SimpleCommandExceptionType(
@@ -137,9 +138,12 @@ public class TeamCommand {
                                 )
                                 .then(
                                     Commands.literal("color")
+                                        .then(Commands.literal("reset").executes(c -> clearColor(c.getSource(), TeamArgument.getTeam(c, "team"))))
                                         .then(
-                                            Commands.argument("value", ColorArgument.color())
-                                                .executes(c -> setColor(c.getSource(), TeamArgument.getTeam(c, "team"), ColorArgument.getColor(c, "value")))
+                                            Commands.argument("value", TeamColorArgument.teamColor())
+                                                .executes(
+                                                    c -> setColor(c.getSource(), TeamArgument.getTeam(c, "team"), TeamColorArgument.getTeamColor(c, "value"))
+                                                )
                                         )
                                 )
                                 .then(
@@ -166,12 +170,12 @@ public class TeamCommand {
                                     Commands.literal("nametagVisibility")
                                         .then(
                                             Commands.literal("never")
-                                                .executes(c -> setNametagVisibility(c.getSource(), TeamArgument.getTeam(c, "team"), Team.Visibility.NEVER))
+                                                .executes(c -> setNameTagVisibility(c.getSource(), TeamArgument.getTeam(c, "team"), Team.Visibility.NEVER))
                                         )
                                         .then(
                                             Commands.literal("hideForOtherTeams")
                                                 .executes(
-                                                    c -> setNametagVisibility(
+                                                    c -> setNameTagVisibility(
                                                         c.getSource(), TeamArgument.getTeam(c, "team"), Team.Visibility.HIDE_FOR_OTHER_TEAMS
                                                     )
                                                 )
@@ -179,12 +183,12 @@ public class TeamCommand {
                                         .then(
                                             Commands.literal("hideForOwnTeam")
                                                 .executes(
-                                                    c -> setNametagVisibility(c.getSource(), TeamArgument.getTeam(c, "team"), Team.Visibility.HIDE_FOR_OWN_TEAM)
+                                                    c -> setNameTagVisibility(c.getSource(), TeamArgument.getTeam(c, "team"), Team.Visibility.HIDE_FOR_OWN_TEAM)
                                                 )
                                         )
                                         .then(
                                             Commands.literal("always")
-                                                .executes(c -> setNametagVisibility(c.getSource(), TeamArgument.getTeam(c, "team"), Team.Visibility.ALWAYS))
+                                                .executes(c -> setNameTagVisibility(c.getSource(), TeamArgument.getTeam(c, "team"), Team.Visibility.ALWAYS))
                                         )
                                 )
                                 .then(
@@ -302,7 +306,7 @@ public class TeamCommand {
         return members.size();
     }
 
-    private static int setNametagVisibility(final CommandSourceStack source, final PlayerTeam team, final Team.Visibility visibility) throws CommandSyntaxException {
+    private static int setNameTagVisibility(final CommandSourceStack source, final PlayerTeam team, final Team.Visibility visibility) throws CommandSyntaxException {
         if (team.getNameTagVisibility() == visibility) {
             throw ERROR_TEAM_NAMETAG_VISIBLITY_UNCHANGED.create();
         }
@@ -382,13 +386,25 @@ public class TeamCommand {
         return 0;
     }
 
-    private static int setColor(final CommandSourceStack source, final PlayerTeam team, final ChatFormatting color) throws CommandSyntaxException {
-        if (team.getColor() == color) {
+    private static int setColor(final CommandSourceStack source, final PlayerTeam team, final TeamColor color) throws CommandSyntaxException {
+        Optional<TeamColor> currentColor = team.getColor();
+        if (currentColor.isPresent() && currentColor.get().equals(color)) {
             throw ERROR_TEAM_ALREADY_COLOR.create();
         }
 
-        team.setColor(color);
-        source.sendSuccess(() -> Component.translatable("commands.team.option.color.success", team.getFormattedDisplayName(), color.getName()), true);
+        team.setColor(Optional.of(color));
+        source.sendSuccess(() -> Component.translatable("commands.team.option.color.success", team.getFormattedDisplayName(), color.getSerializedName()), true);
+        return 0;
+    }
+
+    private static int clearColor(final CommandSourceStack source, final PlayerTeam team) throws CommandSyntaxException {
+        Optional<TeamColor> currentColor = team.getColor();
+        if (currentColor.isEmpty()) {
+            throw ERROR_TEAM_ALREADY_COLOR.create();
+        }
+
+        team.setColor(Optional.empty());
+        source.sendSuccess(() -> Component.translatable("commands.team.option.color.clear.success", team.getFormattedDisplayName()), true);
         return 0;
     }
 

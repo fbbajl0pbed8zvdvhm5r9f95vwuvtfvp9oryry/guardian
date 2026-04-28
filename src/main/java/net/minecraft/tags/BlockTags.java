@@ -243,6 +243,13 @@ public final class BlockTags {
     public static final TagKey<Block> TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS = create("triggers_ambient_desert_dry_vegetation_block_sounds");
     public static final TagKey<Block> TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS = create("triggers_ambient_dried_ghast_block_sounds");
     public static final TagKey<Block> SPELEOTHEMS = create("speleothems");
+    public static final TagKey<Block> FOX_IMMUNE_TO = create("fox_immune_to");
+    public static final TagKey<Block> POLAR_BEAR_IMMUNE_TO = create("polar_bear_immune_to");
+    public static final TagKey<Block> SNOW_GOLEM_IMMUNE_TO = create("snow_golem_immune_to");
+    public static final TagKey<Block> STRAY_IMMUNE_TO = create("stray_immune_to");
+    public static final TagKey<Block> WITHER_IMMUNE_TO = create("wither_immune_to");
+    public static final TagKey<Block> WITHER_SKELETON_IMMUNE_TO = create("wither_skeleton_immune_to");
+    public static final TagKey<Block> DEFAULT_IMMUNE_TO = create("default_immune_to");
     public static final TagKey<Block> AIR = create("air");
 
     private BlockTags() {

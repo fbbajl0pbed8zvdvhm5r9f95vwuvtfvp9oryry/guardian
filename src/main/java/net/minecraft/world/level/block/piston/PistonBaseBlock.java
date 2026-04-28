@@ -172,9 +172,8 @@ public class PistonBaseBlock extends DirectionalBlock {
             level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5F, random.nextFloat() * 0.25F + 0.6F);
             level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(extendedState));
         } else if (b0 == 1 || b0 == 2) {
-            BlockEntity prevBlockEntity = level.getBlockEntity(pos.relative(direction));
-            if (prevBlockEntity instanceof PistonMovingBlockEntity) {
-                ((PistonMovingBlockEntity)prevBlockEntity).finalTick();
+            if (level.getBlockEntity(pos.relative(direction)) instanceof PistonMovingBlockEntity pistonMovingBlockEntity) {
+                pistonMovingBlockEntity.finalTick();
             }
 
             BlockState movingPistonState = Blocks.MOVING_PISTON

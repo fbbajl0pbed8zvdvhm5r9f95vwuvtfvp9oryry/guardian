@@ -85,12 +85,12 @@ public class Slime extends AbstractCubeMob implements Enemy {
                 }
             }
 
-            if (!(level instanceof WorldGenLevel)) {
+            if (!(level instanceof WorldGenLevel worldGenLevel)) {
                 return false;
             }
 
             ChunkPos chunkPos = ChunkPos.containing(pos);
-            boolean slimeChunk = WorldgenRandom.seedSlimeChunk(chunkPos.x(), chunkPos.z(), ((WorldGenLevel)level).getSeed(), 987234911L).nextInt(10) == 0;
+            boolean slimeChunk = WorldgenRandom.seedSlimeChunk(chunkPos.x(), chunkPos.z(), worldGenLevel.getSeed(), 987234911L).nextInt(10) == 0;
             if (random.nextInt(10) == 0 && slimeChunk && pos.getY() < 40) {
                 return checkMobSpawnRules(type, level, spawnReason, pos, random);
             }

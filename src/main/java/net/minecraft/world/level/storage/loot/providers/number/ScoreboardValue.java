@@ -19,7 +19,7 @@ public record ScoreboardValue(ScoreboardNameProvider target, String score, float
         i -> i.group(
                 ScoreboardNameProviders.CODEC.fieldOf("target").forGetter(ScoreboardValue::target),
                 Codec.STRING.fieldOf("score").forGetter(ScoreboardValue::score),
-                Codec.FLOAT.fieldOf("scale").orElse(1.0F).forGetter(ScoreboardValue::scale)
+                Codec.FLOAT.optionalFieldOf("scale", 1.0F).forGetter(ScoreboardValue::scale)
             )
             .apply(i, ScoreboardValue::new)
     );

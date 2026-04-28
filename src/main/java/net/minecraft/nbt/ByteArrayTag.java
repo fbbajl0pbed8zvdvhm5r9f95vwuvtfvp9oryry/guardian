@@ -86,7 +86,7 @@ public final class ByteArrayTag implements CollectionTag {
 
     @Override
     public boolean equals(final Object obj) {
-        return this == obj ? true : obj instanceof ByteArrayTag && Arrays.equals(this.data, ((ByteArrayTag)obj).data);
+        return this == obj ? true : obj instanceof ByteArrayTag byteArrayTag && Arrays.equals(this.data, byteArrayTag.data);
     }
 
     @Override

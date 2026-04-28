@@ -252,6 +252,9 @@ public class LevelEventHandler {
                         pos, SoundEvents.WIND_CHARGE_THROW, SoundSource.BLOCKS, 0.5F, 0.4F / (this.level.getRandom().nextFloat() * 0.4F + 0.8F), false
                     );
                 break;
+            case 1052:
+                this.level.playLocalSound(pos, SoundEvents.SULFUR_SPIKE_LAND, SoundSource.BLOCKS, 2.0F, random.nextFloat() * 0.1F + 0.9F, false);
+                break;
             case 1500:
                 ComposterBlock.handleFill(this.level, pos, data > 0);
                 break;

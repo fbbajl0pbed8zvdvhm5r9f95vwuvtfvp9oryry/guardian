@@ -5475,7 +5475,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .noOcclusion()
-            .sound(SoundType.POINTED_DRIPSTONE)
+            .sound(SoundType.SULFUR_SPIKE)
             .randomTicks()
             .strength(1.5F, 3.0F)
             .dynamicShape()

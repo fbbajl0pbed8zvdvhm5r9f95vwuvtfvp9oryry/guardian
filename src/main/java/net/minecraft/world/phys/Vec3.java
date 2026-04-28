@@ -197,12 +197,16 @@ public class Vec3 implements Position {
     public boolean equals(final Object o) {
         if (this == o) {
             return true;
-        } else if (!(o instanceof Vec3 vec3)) {
-            return false;
-        } else if (Double.compare(vec3.x, this.x) != 0) {
-            return false;
+        }
+
+        if (o instanceof Vec3 vec3) {
+            if (Double.compare(vec3.x, this.x) != 0) {
+                return false;
+            } else {
+                return Double.compare(vec3.y, this.y) != 0 ? false : Double.compare(vec3.z, this.z) == 0;
+            }
         } else {
-            return Double.compare(vec3.y, this.y) != 0 ? false : Double.compare(vec3.z, this.z) == 0;
+            return false;
         }
     }
 

@@ -132,16 +132,12 @@ public class SlabBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
-        switch (type) {
-            case LAND:
-                return false;
-            case WATER:
-                return state.getFluidState().is(FluidTags.WATER);
-            case AIR:
-                return false;
-            default:
-                return false;
-        }
+        return switch (type) {
+            case LAND -> false;
+            case WATER -> state.getFluidState().is(FluidTags.WATER);
+            case AIR -> false;
+            default -> false;
+        };
     }
 }
 

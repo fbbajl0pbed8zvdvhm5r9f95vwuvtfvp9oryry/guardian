@@ -14,7 +14,7 @@ public class HugeFungusConfiguration implements FeatureConfiguration {
                 BlockState.CODEC.fieldOf("hat_state").forGetter(c -> c.hatState),
                 BlockState.CODEC.fieldOf("decor_state").forGetter(c -> c.decorState),
                 BlockPredicate.CODEC.fieldOf("replaceable_blocks").forGetter(c -> c.replaceableBlocks),
-                Codec.BOOL.fieldOf("planted").orElse(false).forGetter(c -> c.planted)
+                Codec.BOOL.optionalFieldOf("planted", false).forGetter(c -> c.planted)
             )
             .apply(i, HugeFungusConfiguration::new)
     );

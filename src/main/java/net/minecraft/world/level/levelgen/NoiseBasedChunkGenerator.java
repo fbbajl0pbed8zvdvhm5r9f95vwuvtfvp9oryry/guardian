@@ -145,7 +145,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                 DensityFunctions.BeardifierMarker.INSTANCE,
                 this.settings.value(),
                 this.globalFluidPicker.get(),
-                context.getBlender()
+                Blender.empty()
             );
             noiseChunk.initializeForFirstCellX();
             noiseChunk.advanceCellX(0);
@@ -451,7 +451,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                                     worldSurface.update(xInSection, posY, zInSection, state);
                                     if (aquifer.shouldScheduleFluidUpdate() && !state.getFluidState().isEmpty()) {
                                         blockPos.set(posX, posY, posZ);
-                                        centerChunk.markPosForPostprocessing(blockPos);
+                                        centerChunk.markPosForPostProcessing(blockPos);
                                     }
                                 }
                             }

@@ -71,14 +71,11 @@ public abstract class FaceAttachedHorizontalDirectionalBlock extends HorizontalD
     }
 
     protected static Direction getConnectedDirection(final BlockState state) {
-        switch ((AttachFace)state.getValue(FACE)) {
-            case CEILING:
-                return Direction.DOWN;
-            case FLOOR:
-                return Direction.UP;
-            default:
-                return state.getValue(FACING);
-        }
+        return switch ((AttachFace)state.getValue(FACE)) {
+            case CEILING -> Direction.DOWN;
+            case FLOOR -> Direction.UP;
+            default -> (Direction)state.getValue(FACING);
+        };
     }
 }
 

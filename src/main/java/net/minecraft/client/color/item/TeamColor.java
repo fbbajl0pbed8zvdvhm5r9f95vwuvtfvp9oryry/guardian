@@ -2,9 +2,9 @@ package net.minecraft.client.color.item;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.ExtraCodecs;
@@ -24,9 +24,9 @@ public record TeamColor(int defaultColor) implements ItemTintSource {
         if (owner != null) {
             Team team = owner.getTeam();
             if (team != null) {
-                ChatFormatting color = team.getColor();
-                if (color.getColor() != null) {
-                    return ARGB.opaque(color.getColor());
+                Optional<net.minecraft.world.scores.TeamColor> color = team.getColor();
+                if (color.isPresent()) {
+                    return ARGB.opaque(color.get().rgb());
                 }
             }
         }

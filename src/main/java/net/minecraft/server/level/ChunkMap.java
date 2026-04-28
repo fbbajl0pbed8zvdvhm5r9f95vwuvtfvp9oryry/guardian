@@ -873,7 +873,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
             ChunkHolder holder = entry.getValue();
             Optional<ChunkAccess> chunk = Optional.ofNullable(holder.getLatestChunk());
             Optional<LevelChunk> fullChunk = chunk.flatMap(
-                chunkAccess -> chunkAccess instanceof LevelChunk ? Optional.of((LevelChunk)chunkAccess) : Optional.empty()
+                chunkAccess -> chunkAccess instanceof LevelChunk levelChunk ? Optional.of(levelChunk) : Optional.empty()
             );
             csvOutput.writeRow(
                 pos.x(),
@@ -1189,9 +1189,8 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
             boolean sectionPosChanged = !Objects.equals(oldPos, newPos);
             if (sectionPosChanged) {
                 trackedEntity.updatePlayers(players);
-                Entity entity = trackedEntity.entity;
-                if (entity instanceof ServerPlayer) {
-                    movedPlayers.add((ServerPlayer)entity);
+                if (trackedEntity.entity instanceof ServerPlayer serverPlayer) {
+                    movedPlayers.add(serverPlayer);
                 }
 
                 trackedEntity.lastSectionPos = newPos;
@@ -1337,7 +1336,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
 
         @Override
         public boolean equals(final Object obj) {
-            return obj instanceof ChunkMap.TrackedEntity ? ((ChunkMap.TrackedEntity)obj).entity.getId() == this.entity.getId() : false;
+            return obj instanceof ChunkMap.TrackedEntity trackedEntity ? trackedEntity.entity.getId() == this.entity.getId() : false;
         }
 
         @Override

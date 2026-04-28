@@ -355,8 +355,8 @@ public class UpgradeData {
                         if (facing == Direction.NORTH || facing == Direction.EAST) {
                             BlockEntity one = level.getBlockEntity(pos);
                             BlockEntity two = level.getBlockEntity(neighbourPos);
-                            if (one instanceof ChestBlockEntity && two instanceof ChestBlockEntity) {
-                                ChestBlockEntity.swapContents((ChestBlockEntity)one, (ChestBlockEntity)two);
+                            if (one instanceof ChestBlockEntity firstChestBlockEntity && two instanceof ChestBlockEntity secondChestBlockEntity) {
+                                ChestBlockEntity.swapContents(firstChestBlockEntity, secondChestBlockEntity);
                             }
                         }
 

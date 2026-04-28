@@ -1,6 +1,7 @@
 package net.minecraft.commands;
 
 import com.mojang.serialization.Codec;
+import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.resources.Identifier;
@@ -32,6 +33,11 @@ public class CacheableFunction {
     @Override
     public boolean equals(final Object obj) {
         return obj == this ? true : obj instanceof CacheableFunction cacheableFunction && this.getId().equals(cacheableFunction.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.id);
     }
 }
 

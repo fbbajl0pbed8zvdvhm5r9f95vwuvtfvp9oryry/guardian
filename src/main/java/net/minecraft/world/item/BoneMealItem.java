@@ -64,9 +64,9 @@ public class BoneMealItem extends Item {
     public static boolean growCrop(final ItemStack itemStack, final Level level, final BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BonemealableBlock block && block.isValidBonemealTarget(level, pos, state)) {
-            if (level instanceof ServerLevel) {
+            if (level instanceof ServerLevel serverLevel) {
                 if (block.isBonemealSuccess(level, level.getRandom(), pos, state)) {
-                    block.performBonemeal((ServerLevel)level, level.getRandom(), pos, state);
+                    block.performBonemeal(serverLevel, level.getRandom(), pos, state);
                 }
 
                 itemStack.shrink(1);
@@ -80,62 +80,62 @@ public class BoneMealItem extends Item {
 
     public static boolean growWaterPlant(final ItemStack itemStack, final Level level, final BlockPos pos, final @Nullable Direction clickedFace) {
         if (level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).isFull()) {
-            if (!(level instanceof ServerLevel)) {
+            if (!(level instanceof ServerLevel serverLevel)) {
+                return true;
+            } else {
+                RandomSource random = level.getRandom();
+
+                label81:
+                for (int j = 0; j < 128; j++) {
+                    BlockPos testPos = pos;
+                    BlockState stateToGrow = Blocks.SEAGRASS.defaultBlockState();
+
+                    for (int i = 0; i < j / 16; i++) {
+                        testPos = testPos.offset(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
+                        if (level.getBlockState(testPos).isCollisionShapeFullBlock(level, testPos)) {
+                            continue label81;
+                        }
+                    }
+
+                    Holder<Biome> testBiome = level.getBiome(testPos);
+                    if (testBiome.is(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
+                        if (j == 0 && clickedFace != null && clickedFace.getAxis().isHorizontal()) {
+                            stateToGrow = BuiltInRegistries.BLOCK
+                                .getRandomElementOf(BlockTags.WALL_CORALS, level.getRandom())
+                                .map(h -> h.value().defaultBlockState())
+                                .orElse(stateToGrow);
+                            if (stateToGrow.hasProperty(BaseCoralWallFanBlock.FACING)) {
+                                stateToGrow = stateToGrow.setValue(BaseCoralWallFanBlock.FACING, clickedFace);
+                            }
+                        } else if (random.nextInt(4) == 0) {
+                            stateToGrow = BuiltInRegistries.BLOCK
+                                .getRandomElementOf(BlockTags.UNDERWATER_BONEMEALS, level.getRandom())
+                                .map(h -> h.value().defaultBlockState())
+                                .orElse(stateToGrow);
+                        }
+                    }
+
+                    if (stateToGrow.is(BlockTags.WALL_CORALS, s -> s.hasProperty(BaseCoralWallFanBlock.FACING))) {
+                        for (int d = 0; !stateToGrow.canSurvive(level, testPos) && d < 4; d++) {
+                            stateToGrow = stateToGrow.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
+                        }
+                    }
+
+                    if (stateToGrow.canSurvive(level, testPos)) {
+                        BlockState testState = level.getBlockState(testPos);
+                        if (testState.is(Blocks.WATER) && level.getFluidState(testPos).isFull()) {
+                            level.setBlock(testPos, stateToGrow, 3);
+                        } else if (testState.is(Blocks.SEAGRASS)
+                            && ((BonemealableBlock)Blocks.SEAGRASS).isValidBonemealTarget(level, testPos, testState)
+                            && random.nextInt(10) == 0) {
+                            ((BonemealableBlock)Blocks.SEAGRASS).performBonemeal(serverLevel, random, testPos, testState);
+                        }
+                    }
+                }
+
+                itemStack.shrink(1);
                 return true;
             }
-
-            RandomSource random = level.getRandom();
-
-            label80:
-            for (int j = 0; j < 128; j++) {
-                BlockPos testPos = pos;
-                BlockState stateToGrow = Blocks.SEAGRASS.defaultBlockState();
-
-                for (int i = 0; i < j / 16; i++) {
-                    testPos = testPos.offset(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
-                    if (level.getBlockState(testPos).isCollisionShapeFullBlock(level, testPos)) {
-                        continue label80;
-                    }
-                }
-
-                Holder<Biome> testBiome = level.getBiome(testPos);
-                if (testBiome.is(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
-                    if (j == 0 && clickedFace != null && clickedFace.getAxis().isHorizontal()) {
-                        stateToGrow = BuiltInRegistries.BLOCK
-                            .getRandomElementOf(BlockTags.WALL_CORALS, level.getRandom())
-                            .map(h -> h.value().defaultBlockState())
-                            .orElse(stateToGrow);
-                        if (stateToGrow.hasProperty(BaseCoralWallFanBlock.FACING)) {
-                            stateToGrow = stateToGrow.setValue(BaseCoralWallFanBlock.FACING, clickedFace);
-                        }
-                    } else if (random.nextInt(4) == 0) {
-                        stateToGrow = BuiltInRegistries.BLOCK
-                            .getRandomElementOf(BlockTags.UNDERWATER_BONEMEALS, level.getRandom())
-                            .map(h -> h.value().defaultBlockState())
-                            .orElse(stateToGrow);
-                    }
-                }
-
-                if (stateToGrow.is(BlockTags.WALL_CORALS, s -> s.hasProperty(BaseCoralWallFanBlock.FACING))) {
-                    for (int d = 0; !stateToGrow.canSurvive(level, testPos) && d < 4; d++) {
-                        stateToGrow = stateToGrow.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
-                    }
-                }
-
-                if (stateToGrow.canSurvive(level, testPos)) {
-                    BlockState testState = level.getBlockState(testPos);
-                    if (testState.is(Blocks.WATER) && level.getFluidState(testPos).isFull()) {
-                        level.setBlock(testPos, stateToGrow, 3);
-                    } else if (testState.is(Blocks.SEAGRASS)
-                        && ((BonemealableBlock)Blocks.SEAGRASS).isValidBonemealTarget(level, testPos, testState)
-                        && random.nextInt(10) == 0) {
-                        ((BonemealableBlock)Blocks.SEAGRASS).performBonemeal((ServerLevel)level, random, testPos, testState);
-                    }
-                }
-            }
-
-            itemStack.shrink(1);
-            return true;
         } else {
             return false;
         }

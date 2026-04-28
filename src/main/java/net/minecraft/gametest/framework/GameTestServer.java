@@ -41,6 +41,7 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.notifications.EmptyNotificationService;
+import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionSet;
@@ -164,7 +165,8 @@ public class GameTestServer extends MinecraftServer {
             DataFixers.getDataFixer(),
             NO_SERVICES,
             LoggingLevelLoadListener.forDedicatedServer(),
-            false
+            false,
+            new NotificationManager()
         );
         this.testSelection = testSelection;
         this.repeatCount = repeatCount;

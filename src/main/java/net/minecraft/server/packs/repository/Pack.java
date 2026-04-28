@@ -128,7 +128,7 @@ public class Pack {
         if (this == o) {
             return true;
         } else {
-            return !(o instanceof Pack that) ? false : this.location.equals(that.location);
+            return o instanceof Pack that ? this.location.equals(that.location) : false;
         }
     }
 

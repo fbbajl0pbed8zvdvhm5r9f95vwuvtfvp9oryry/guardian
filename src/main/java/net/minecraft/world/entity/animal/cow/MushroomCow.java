@@ -28,10 +28,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -54,6 +58,9 @@ import org.jspecify.annotations.Nullable;
 public class MushroomCow extends AbstractCow implements Shearable {
     private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(MushroomCow.class, EntityDataSerializers.INT);
     private static final int MUTATE_CHANCE = 1024;
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.45F, 0.7F)
+        .withEyeHeight(0.69F)
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, 0.75F, 0.0F));
     private static final String TAG_STEW_EFFECTS = "stew_effects";
     private @Nullable SuspiciousStewEffects stewEffects;
     private @Nullable UUID lastLightningBoltUUID;
@@ -233,6 +240,11 @@ public class MushroomCow extends AbstractCow implements Shearable {
         } else {
             return super.applyImplicitComponent(type, value);
         }
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
+        return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     public @Nullable MushroomCow getBreedOffspring(final ServerLevel level, final AgeableMob partner) {

@@ -629,9 +629,9 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
             passenger.setYRot(passenger.getYRot() + this.deltaRotation);
             passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
             this.clampRotation(passenger);
-            if (passenger instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
+            if (passenger instanceof Animal animal && this.getPassengers().size() == this.getMaxPassengers()) {
                 int rotationOffset = passenger.getId() % 2 == 0 ? 90 : 270;
-                passenger.setYBodyRot(((Animal)passenger).yBodyRot + rotationOffset);
+                passenger.setYBodyRot(animal.yBodyRot + rotationOffset);
                 passenger.setYHeadRot(passenger.getYHeadRot() + rotationOffset);
             }
         }

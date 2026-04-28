@@ -29,7 +29,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import org.jspecify.annotations.Nullable;
 
 public class Husk extends Zombie {
-    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.49F, 0.99F)
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.49F, 0.98F)
         .withEyeHeight(0.825F)
         .withAttachments(EntityAttachments.builder().attach(EntityAttachment.VEHICLE, 0.0F, 0.1875F, 0.0F));
 
@@ -65,9 +65,9 @@ public class Husk extends Zombie {
     @Override
     public boolean doHurtTarget(final ServerLevel level, final Entity target) {
         boolean result = super.doHurtTarget(level, target);
-        if (result && this.getMainHandItem().isEmpty() && target instanceof LivingEntity) {
+        if (result && this.getMainHandItem().isEmpty() && target instanceof LivingEntity livingEntity) {
             float difficulty = level.getCurrentDifficultyAt(this.blockPosition()).getEffectiveDifficulty();
-            ((LivingEntity)target).addEffect(new MobEffectInstance(MobEffects.HUNGER, 140 * (int)difficulty), this);
+            livingEntity.addEffect(new MobEffectInstance(MobEffects.HUNGER, 140 * (int)difficulty), this);
         }
 
         return result;

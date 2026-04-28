@@ -74,6 +74,7 @@ public final class ItemTags {
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_SLOW_SLIDING = bind("sulfur_cube_archetype/slow_sliding");
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_STICKY = bind("sulfur_cube_archetype/sticky");
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_HIGH_RESISTANCE = bind("sulfur_cube_archetype/high_resistance");
+    public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_EXPLOSIVE = bind("sulfur_cube_archetype/explosive");
     public static final TagKey<Item> SULFUR_CUBE_SWALLOWABLE = bind("sulfur_cube_swallowable");
     public static final TagKey<Item> BANNERS = bind("banners");
     public static final TagKey<Item> PIGLIN_REPELLENTS = bind("piglin_repellents");

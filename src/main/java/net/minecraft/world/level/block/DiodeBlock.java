@@ -67,20 +67,6 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return state.getSignal(level, pos, direction);
-    }
-
-    @Override
-    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        if (!state.getValue(POWERED)) {
-            return 0;
-        } else {
-            return state.getValue(FACING) == direction ? this.getOutputSignal(level, pos, state) : 0;
-        }
-    }
-
-    @Override
     protected void neighborChanged(
         final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
     ) {
@@ -150,6 +136,21 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     @Override
     protected boolean isSignalSource(final BlockState state) {
         return true;
+    }
+
+    @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(POWERED) ? this.getOutputSignal(level, pos, state) : 0;
+    }
+
+    @Override
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getSignal(level, pos, direction);
+    }
+
+    @Override
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(FACING) == direction ? this.ownSignal(state, level, pos) : 0;
     }
 
     @Override

@@ -16,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.MiscOverworldPlacements;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.Biomes;
@@ -37,8 +38,8 @@ public class FlatLevelGeneratorSettings {
             i -> i.group(
                     RegistryCodecs.homogeneousList(Registries.STRUCTURE_SET).lenientOptionalFieldOf("structure_overrides").forGetter(c -> c.structureOverrides),
                     FlatLayerInfo.CODEC.listOf().fieldOf("layers").forGetter(FlatLevelGeneratorSettings::getLayersInfo),
-                    Codec.BOOL.fieldOf("lakes").orElse(false).forGetter(s -> s.addLakes),
-                    Codec.BOOL.fieldOf("features").orElse(false).forGetter(s -> s.decoration),
+                    ExtraCodecs.optionalAlwaysPresentFieldOf(Codec.BOOL, "lakes", false).forGetter(s -> s.addLakes),
+                    ExtraCodecs.optionalAlwaysPresentFieldOf(Codec.BOOL, "features", false).forGetter(s -> s.decoration),
                     Biome.CODEC.lenientOptionalFieldOf("biome").orElseGet(Optional::empty).forGetter(s -> Optional.of(s.biome)),
                     RegistryOps.retrieveElement(Biomes.PLAINS),
                     RegistryOps.retrieveElement(MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND),
@@ -111,7 +112,7 @@ public class FlatLevelGeneratorSettings {
         FlatLevelGeneratorSettings settings = new FlatLevelGeneratorSettings(structureOverrides, biome, this.lakes);
 
         for (FlatLayerInfo layerInfo : layers) {
-            settings.layersInfo.add(new FlatLayerInfo(layerInfo.getHeight(), layerInfo.getBlockState().getBlock()));
+            settings.layersInfo.add(layerInfo);
             settings.updateLayers();
         }
 

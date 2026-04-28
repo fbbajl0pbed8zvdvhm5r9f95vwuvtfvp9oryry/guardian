@@ -6,7 +6,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 
 public class Attributes {
-    private static final double MAX_NAMEPLATE_DISTANCE = 512.0;
     public static final double DEFAULT_ATTACK_SPEED = 4.0;
     public static final Holder<Attribute> AIR_DRAG_MODIFIER = register(
         "air_drag_modifier", new RangedAttribute("attribute.name.air_drag_modifier", 1.0, 0.0, 2048.0).setSyncable(true)
@@ -78,8 +77,8 @@ public class Attributes {
     public static final Holder<Attribute> MOVEMENT_SPEED = register(
         "movement_speed", new RangedAttribute("attribute.name.movement_speed", 0.7, 0.0, 1024.0).setSyncable(true)
     );
-    public static final Holder<Attribute> NAMEPLATE_DISTANCE = register(
-        "nameplate_distance", new RangedAttribute("attribute.name.nameplate_distance", 64.0, 0.0, 512.0).setSyncable(true)
+    public static final Holder<Attribute> NAME_TAG_DISTANCE = register(
+        "name_tag_distance", new RangedAttribute("attribute.name.name_tag_distance", 64.0, 0.0, 512.0).setSyncable(true)
     );
     public static final Holder<Attribute> OXYGEN_BONUS = register(
         "oxygen_bonus", new RangedAttribute("attribute.name.oxygen_bonus", 0.0, 0.0, 1024.0).setSyncable(true)

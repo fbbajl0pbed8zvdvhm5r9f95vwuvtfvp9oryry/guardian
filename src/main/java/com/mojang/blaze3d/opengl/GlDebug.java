@@ -34,58 +34,38 @@ public class GlDebug {
     }
 
     public static String sourceToString(final int source) {
-        switch (source) {
-            case 33350:
-                return "API";
-            case 33351:
-                return "WINDOW SYSTEM";
-            case 33352:
-                return "SHADER COMPILER";
-            case 33353:
-                return "THIRD PARTY";
-            case 33354:
-                return "APPLICATION";
-            case 33355:
-                return "OTHER";
-            default:
-                return printUnknownToken(source);
-        }
+        return switch (source) {
+            case 33350 -> "API";
+            case 33351 -> "WINDOW SYSTEM";
+            case 33352 -> "SHADER COMPILER";
+            case 33353 -> "THIRD PARTY";
+            case 33354 -> "APPLICATION";
+            case 33355 -> "OTHER";
+            default -> printUnknownToken(source);
+        };
     }
 
     public static String typeToString(final int type) {
-        switch (type) {
-            case 33356:
-                return "ERROR";
-            case 33357:
-                return "DEPRECATED BEHAVIOR";
-            case 33358:
-                return "UNDEFINED BEHAVIOR";
-            case 33359:
-                return "PORTABILITY";
-            case 33360:
-                return "PERFORMANCE";
-            case 33361:
-                return "OTHER";
-            case 33384:
-                return "MARKER";
-            default:
-                return printUnknownToken(type);
-        }
+        return switch (type) {
+            case 33356 -> "ERROR";
+            case 33357 -> "DEPRECATED BEHAVIOR";
+            case 33358 -> "UNDEFINED BEHAVIOR";
+            case 33359 -> "PORTABILITY";
+            case 33360 -> "PERFORMANCE";
+            case 33361 -> "OTHER";
+            case 33384 -> "MARKER";
+            default -> printUnknownToken(type);
+        };
     }
 
     public static String severityToString(final int severity) {
-        switch (severity) {
-            case 33387:
-                return "NOTIFICATION";
-            case 37190:
-                return "HIGH";
-            case 37191:
-                return "MEDIUM";
-            case 37192:
-                return "LOW";
-            default:
-                return printUnknownToken(severity);
-        }
+        return switch (severity) {
+            case 33387 -> "NOTIFICATION";
+            case 37190 -> "HIGH";
+            case 37191 -> "MEDIUM";
+            case 37192 -> "LOW";
+            default -> printUnknownToken(severity);
+        };
     }
 
     private void printDebugLog(final int source, final int type, final int id, final int severity, final int length, final long message, final long userParam) {

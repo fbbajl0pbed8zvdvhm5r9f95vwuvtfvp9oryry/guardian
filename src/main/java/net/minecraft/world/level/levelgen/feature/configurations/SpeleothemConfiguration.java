@@ -22,10 +22,10 @@ public record SpeleothemConfiguration(
                 BlockState.CODEC.fieldOf("base_block").forGetter(c -> c.baseBlock),
                 BlockState.CODEC.fieldOf("pointed_block").forGetter(c -> c.pointedBlock),
                 RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("replaceable_blocks").forGetter(c -> c.replaceableBlocks),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_taller_generation").orElse(0.2F).forGetter(c -> c.chanceOfTallerGeneration),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_directional_spread").orElse(0.7F).forGetter(c -> c.chanceOfDirectionalSpread),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_spread_radius2").orElse(0.5F).forGetter(c -> c.chanceOfSpreadRadius2),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_spread_radius3").orElse(0.5F).forGetter(c -> c.chanceOfSpreadRadius3)
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance_of_taller_generation", 0.2F).forGetter(c -> c.chanceOfTallerGeneration),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance_of_directional_spread", 0.7F).forGetter(c -> c.chanceOfDirectionalSpread),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance_of_spread_radius2", 0.5F).forGetter(c -> c.chanceOfSpreadRadius2),
+                Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance_of_spread_radius3", 0.5F).forGetter(c -> c.chanceOfSpreadRadius3)
             )
             .apply(i, SpeleothemConfiguration::new)
     );

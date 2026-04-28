@@ -31,6 +31,7 @@ import net.minecraft.server.jsonrpc.methods.InvalidParameterJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.InvalidRequestJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.MethodNotFoundJsonRpcException;
 import net.minecraft.server.jsonrpc.methods.RemoteRpcErrorException;
+import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Contract;
@@ -139,19 +140,24 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
 
     @Contract("_,_,false->null;_,_,true->!null")
     private <Params, Result> @Nullable CompletableFuture<Result> sendRequest(
-        final Holder.Reference<? extends OutgoingRpcMethod<Params, ? extends Result>> method, final @Nullable Params params, final boolean expectReply
+        final Holder.Reference<? extends OutgoingRpcMethod<Params, ? extends Result>> methodHolder, final @Nullable Params params, final boolean expectReply
     ) {
-        List<JsonElement> jsonParams = params != null ? List.of(Objects.requireNonNull(method.value().encodeParams(params))) : List.of();
-        if (expectReply) {
-            CompletableFuture<Result> future = new CompletableFuture<>();
-            int id = this.transactionId.incrementAndGet();
-            long time = Util.timeSource.get(TimeUnit.MILLISECONDS);
-            this.pendingRequests.put(id, new PendingRpcRequest<>(method, future, time + 5000L));
-            this.channel.writeAndFlush(JsonRPCUtils.createRequest(id, method.key().identifier(), jsonParams));
-            return future;
+        OutgoingRpcMethod<Params, ? extends Result> method = (OutgoingRpcMethod<Params, ? extends Result>)methodHolder.value();
+        if (this.minecraftApi.notificationManager().server() == null && !method.attributes().allowPreServerInit()) {
+            return CompletableFuture.failedFuture(new InvalidRequestJsonRpcException("Method cannot be dispatched pre server initialization: " + method));
         } else {
-            this.channel.writeAndFlush(JsonRPCUtils.createRequest(null, method.key().identifier(), jsonParams));
-            return null;
+            List<JsonElement> jsonParams = params != null ? List.of(Objects.requireNonNull(method.encodeParams(params))) : List.of();
+            if (expectReply) {
+                CompletableFuture<Result> future = new CompletableFuture<>();
+                int id = this.transactionId.incrementAndGet();
+                long time = Util.timeSource.get(TimeUnit.MILLISECONDS);
+                this.pendingRequests.put(id, new PendingRpcRequest<>(methodHolder, future, time + 5000L));
+                this.channel.writeAndFlush(JsonRPCUtils.createRequest(id, methodHolder.key().identifier(), jsonParams));
+                return future;
+            } else {
+                this.channel.writeAndFlush(JsonRPCUtils.createRequest(null, methodHolder.key().identifier(), jsonParams));
+                return null;
+            }
         }
     }
 
@@ -229,7 +235,13 @@ public class Connection extends SimpleChannelInboundHandler<JsonElement> {
             throw new MethodNotFoundJsonRpcException("Method not found: " + method);
         }
 
-        if (incomingRpcMethod.get().attributes().runOnMainThread()) {
+        IncomingRpcMethod.Attributes attributes = incomingRpcMethod.get().attributes();
+        NotificationManager notificationManager = this.minecraftApi.notificationManager();
+        if (notificationManager != null && notificationManager.server() == null && !attributes.allowPreServerInit()) {
+            throw new InvalidRequestJsonRpcException("Method cannot be dispatched pre server initialization: " + method);
+        }
+
+        if (attributes.runOnMainThread()) {
             try {
                 return this.minecraftApi.<JsonElement>submit(() -> incomingRpcMethod.get().apply(this.minecraftApi, params, this.clientInfo)).join();
             } catch (CompletionException e) {

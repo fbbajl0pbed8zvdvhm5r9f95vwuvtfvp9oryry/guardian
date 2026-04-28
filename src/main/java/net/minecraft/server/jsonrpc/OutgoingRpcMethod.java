@@ -43,7 +43,7 @@ public interface OutgoingRpcMethod<Params, Result> {
         return new OutgoingRpcMethod.OutgoingRpcMethodBuilder<>(OutgoingRpcMethod.Method::new);
     }
 
-    record Attributes(boolean discoverable) {
+    record Attributes(boolean discoverable, boolean allowPreServerInit) {
     }
 
     @FunctionalInterface
@@ -83,11 +83,12 @@ public interface OutgoingRpcMethod<Params, Result> {
     }
 
     class OutgoingRpcMethodBuilder<Params, Result> {
-        public static final OutgoingRpcMethod.Attributes DEFAULT_ATTRIBUTES = new OutgoingRpcMethod.Attributes(true);
+        public static final OutgoingRpcMethod.Attributes DEFAULT_ATTRIBUTES = new OutgoingRpcMethod.Attributes(true, false);
         private final OutgoingRpcMethod.Factory<Params, Result> method;
         private String description = "";
         private @Nullable ParamInfo<Params> paramInfo;
         private @Nullable ResultInfo<Result> resultInfo;
+        private boolean allowPreServerInit = false;
 
         public OutgoingRpcMethodBuilder(final OutgoingRpcMethod.Factory<Params, Result> method) {
             this.method = method;
@@ -108,9 +109,21 @@ public interface OutgoingRpcMethod<Params, Result> {
             return this;
         }
 
+        public OutgoingRpcMethod.OutgoingRpcMethodBuilder<Params, Result> allowPreServerInit() {
+            this.allowPreServerInit = true;
+            return this;
+        }
+
         private OutgoingRpcMethod<Params, Result> build() {
             MethodInfo<Params, Result> methodInfo = new MethodInfo<>(this.description, this.paramInfo, this.resultInfo);
-            return this.method.create(methodInfo, DEFAULT_ATTRIBUTES);
+            OutgoingRpcMethod.Attributes attributes;
+            if (this.allowPreServerInit) {
+                attributes = new OutgoingRpcMethod.Attributes(DEFAULT_ATTRIBUTES.discoverable(), true);
+            } else {
+                attributes = DEFAULT_ATTRIBUTES;
+            }
+
+            return this.method.create(methodInfo, attributes);
         }
 
         public Holder.Reference<OutgoingRpcMethod<Params, Result>> register(final String key) {

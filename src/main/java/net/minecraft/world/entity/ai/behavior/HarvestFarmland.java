@@ -82,7 +82,7 @@ public class HarvestFarmland extends Behavior<Villager> {
         BlockState state = level.getBlockState(blockPos);
         Block block = state.getBlock();
         Block blockBelow = level.getBlockState(blockPos.below()).getBlock();
-        return block instanceof CropBlock && ((CropBlock)block).isMaxAge(state) || state.isAir() && blockBelow instanceof FarmlandBlock;
+        return block instanceof CropBlock cropBlock && cropBlock.isMaxAge(state) || state.isAir() && blockBelow instanceof FarmlandBlock;
     }
 
     protected void start(final ServerLevel level, final Villager body, final long timestamp) {
@@ -105,7 +105,7 @@ public class HarvestFarmland extends Behavior<Villager> {
                 BlockState blockState = level.getBlockState(this.aboveFarmlandPos);
                 Block block = blockState.getBlock();
                 Block blockBelow = level.getBlockState(this.aboveFarmlandPos.below()).getBlock();
-                if (block instanceof CropBlock && ((CropBlock)block).isMaxAge(blockState)) {
+                if (block instanceof CropBlock cropBlock && cropBlock.isMaxAge(blockState)) {
                     level.destroyBlock(this.aboveFarmlandPos, true, body);
                 }
 
@@ -142,7 +142,7 @@ public class HarvestFarmland extends Behavior<Villager> {
                     }
                 }
 
-                if (block instanceof CropBlock && !((CropBlock)block).isMaxAge(blockState)) {
+                if (block instanceof CropBlock cropBlock && !cropBlock.isMaxAge(blockState)) {
                     this.validFarmlandAroundVillager.remove(this.aboveFarmlandPos);
                     this.aboveFarmlandPos = this.getValidFarmland(level);
                     if (this.aboveFarmlandPos != null) {

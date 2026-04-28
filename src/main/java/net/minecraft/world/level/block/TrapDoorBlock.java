@@ -74,16 +74,12 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
 
     @Override
     protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
-        switch (type) {
-            case LAND:
-                return state.getValue(OPEN);
-            case WATER:
-                return state.getValue(WATERLOGGED);
-            case AIR:
-                return state.getValue(OPEN);
-            default:
-                return false;
-        }
+        return switch (type) {
+            case LAND -> state.getValue(OPEN);
+            case WATER -> state.getValue(WATERLOGGED);
+            case AIR -> state.getValue(OPEN);
+            default -> false;
+        };
     }
 
     @Override

@@ -1,19 +1,20 @@
 package net.minecraft.client.renderer.rendertype;
 
 import com.google.common.base.Suppliers;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.systems.SamplerCache;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
@@ -77,41 +78,31 @@ public final class RenderSetup {
         return new RenderSetup.RenderSetupBuilder(pipeline);
     }
 
-    public Map<String, RenderSetup.TextureAndSampler> getTextures() {
+    public List<PreparedRenderType.Texture> prepareTextures(
+        final TextureManager textureManager, final SamplerCache samplerCache, final GpuTextureView overlayTexture, final GpuTextureView lightmapTexture
+    ) {
         if (this.textures.isEmpty() && !this.useOverlay && !this.useLightmap) {
-            return Collections.emptyMap();
+            return List.of();
         }
 
-        Map<String, RenderSetup.TextureAndSampler> result = new HashMap<>();
+        Builder<PreparedRenderType.Texture> textures = ImmutableList.builderWithExpectedSize(this.textures.size() + 2);
         if (this.useOverlay) {
-            result.put(
-                "Sampler1",
-                new RenderSetup.TextureAndSampler(
-                    Minecraft.getInstance().gameRenderer.overlayTexture().getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
-                )
-            );
+            textures.add(new PreparedRenderType.Texture("Sampler1", overlayTexture, samplerCache.getClampToEdge(FilterMode.LINEAR)));
         }
 
         if (this.useLightmap) {
-            result.put(
-                "Sampler2",
-                new RenderSetup.TextureAndSampler(
-                    Minecraft.getInstance().gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
-                )
-            );
+            textures.add(new PreparedRenderType.Texture("Sampler2", lightmapTexture, samplerCache.getClampToEdge(FilterMode.LINEAR)));
         }
-
-        TextureManager textureManager = Minecraft.getInstance().getTextureManager();
 
         for (Entry<String, RenderSetup.TextureBinding> entry : this.textures.entrySet()) {
             AbstractTexture texture = textureManager.getTexture(entry.getValue().location);
             GpuSampler samplerOverride = entry.getValue().sampler().get();
-            result.put(
-                entry.getKey(), new RenderSetup.TextureAndSampler(texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler())
+            textures.add(
+                new PreparedRenderType.Texture(entry.getKey(), texture.getTextureView(), samplerOverride != null ? samplerOverride : texture.getSampler())
             );
         }
 
-        return result;
+        return textures.build();
     }
 
     @Environment(EnvType.CLIENT)
@@ -213,10 +204,6 @@ public final class RenderSetup {
                 this.sortOnUpload
             );
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record TextureAndSampler(GpuTextureView textureView, GpuSampler sampler) {
     }
 
     @Environment(EnvType.CLIENT)

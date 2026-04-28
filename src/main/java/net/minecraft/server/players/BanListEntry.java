@@ -101,5 +101,10 @@ public abstract class BanListEntry<T> extends StoredUserEntry<T> {
             return false;
         }
     }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.source, this.expires, this.reason, this.getUser());
+    }
 }
 

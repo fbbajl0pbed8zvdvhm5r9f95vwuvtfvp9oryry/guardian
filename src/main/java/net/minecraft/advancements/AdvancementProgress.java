@@ -37,7 +37,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     public static final Codec<AdvancementProgress> CODEC = RecordCodecBuilder.create(
         i -> i.group(
                 CRITERIA_CODEC.optionalFieldOf("criteria", Map.of()).forGetter(a -> a.criteria),
-                Codec.BOOL.fieldOf("done").orElse(true).forGetter(AdvancementProgress::isDone)
+                ExtraCodecs.optionalAlwaysPresentFieldOf(Codec.BOOL, "done", true).forGetter(AdvancementProgress::isDone)
             )
             .apply(i, (criteria, done) -> new AdvancementProgress(new HashMap<>(criteria)))
     );

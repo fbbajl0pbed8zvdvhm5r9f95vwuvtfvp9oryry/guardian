@@ -117,17 +117,13 @@ public class BellBlock extends BaseEntityBlock {
         if (clickedDirection.getAxis() != Direction.Axis.Y && !(clickY > 0.8124F)) {
             Direction facing = state.getValue(FACING);
             BellAttachType attachType = state.getValue(ATTACHMENT);
-            switch (attachType) {
-                case FLOOR:
-                    return facing.getAxis() == clickedDirection.getAxis();
-                case SINGLE_WALL:
-                case DOUBLE_WALL:
-                    return facing.getAxis() != clickedDirection.getAxis();
-                case CEILING:
-                    return true;
-                default:
-                    return false;
-            }
+
+            return switch (attachType) {
+                case FLOOR -> facing.getAxis() == clickedDirection.getAxis();
+                case SINGLE_WALL, DOUBLE_WALL -> facing.getAxis() != clickedDirection.getAxis();
+                case CEILING -> true;
+                default -> false;
+            };
         } else {
             return false;
         }
@@ -138,13 +134,12 @@ public class BellBlock extends BaseEntityBlock {
     }
 
     public boolean attemptToRing(final @Nullable Entity ringingEntity, final Level level, final BlockPos pos, @Nullable Direction direction) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (!level.isClientSide() && blockEntity instanceof BellBlockEntity) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof BellBlockEntity bellBlockEntity) {
             if (direction == null) {
                 direction = level.getBlockState(pos).getValue(FACING);
             }
 
-            ((BellBlockEntity)blockEntity).onHit(direction);
+            bellBlockEntity.onHit(direction);
             level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
             level.gameEvent(ringingEntity, GameEvent.BLOCK_CHANGE, pos);
             return true;
@@ -263,14 +258,11 @@ public class BellBlock extends BaseEntityBlock {
     }
 
     private static Direction getConnectedDirection(final BlockState state) {
-        switch ((BellAttachType)state.getValue(ATTACHMENT)) {
-            case FLOOR:
-                return Direction.UP;
-            case CEILING:
-                return Direction.DOWN;
-            default:
-                return state.getValue(FACING).getOpposite();
-        }
+        return switch ((BellAttachType)state.getValue(ATTACHMENT)) {
+            case FLOOR -> Direction.UP;
+            case CEILING -> Direction.DOWN;
+            default -> state.getValue(FACING).getOpposite();
+        };
     }
 
     @Override

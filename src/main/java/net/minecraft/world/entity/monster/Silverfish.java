@@ -25,7 +25,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -212,12 +211,11 @@ public class Silverfish extends Monster {
                         for (int zOff = 0; zOff <= 10 && zOff >= -10; zOff = (zOff <= 0 ? 1 : 0) - zOff) {
                             BlockPos testPos = basePos.offset(xOff, yOff, zOff);
                             BlockState blockState = level.getBlockState(testPos);
-                            Block block = blockState.getBlock();
-                            if (block instanceof InfestedBlock) {
+                            if (blockState.getBlock() instanceof InfestedBlock infestedBlock) {
                                 if (getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING)) {
                                     level.destroyBlock(testPos, true, this.silverfish);
                                 } else {
-                                    level.setBlock(testPos, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(testPos)), 3);
+                                    level.setBlock(testPos, infestedBlock.hostStateByInfested(level.getBlockState(testPos)), 3);
                                 }
 
                                 if (random.nextBoolean()) {

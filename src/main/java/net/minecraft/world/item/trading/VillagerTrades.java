@@ -664,8 +664,8 @@ public class VillagerTrades {
             context,
             FLETCHER_5_ARROW_AND_EMERALD_TIPPED_ARROW,
             new VillagerTrade(
-                new TradeCost(Items.ARROW, 5),
-                Optional.of(new TradeCost(Items.EMERALD, 2)),
+                new TradeCost(Items.EMERALD, 2),
+                Optional.of(new TradeCost(Items.ARROW, 5)),
                 new ItemStackTemplate(Items.TIPPED_ARROW, 5),
                 12,
                 30,

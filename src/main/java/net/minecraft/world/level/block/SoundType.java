@@ -835,6 +835,15 @@ public class SoundType {
         SoundEvents.POTENT_SULFUR_HIT,
         SoundEvents.POTENT_SULFUR_FALL
     );
+    public static final SoundType SULFUR_SPIKE = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.SULFUR_SPIKE_BREAK,
+        SoundEvents.SULFUR_SPIKE_STEP,
+        SoundEvents.SULFUR_SPIKE_PLACE,
+        SoundEvents.SULFUR_SPIKE_HIT,
+        SoundEvents.SULFUR_SPIKE_FALL
+    );
     public static final SoundType CINNABAR = new SoundType(
         1.0F, 1.0F, SoundEvents.CINNABAR_BREAK, SoundEvents.CINNABAR_STEP, SoundEvents.CINNABAR_PLACE, SoundEvents.CINNABAR_HIT, SoundEvents.CINNABAR_FALL
     );

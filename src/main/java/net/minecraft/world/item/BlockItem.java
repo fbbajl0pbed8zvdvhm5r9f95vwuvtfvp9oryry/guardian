@@ -78,8 +78,8 @@ public class BlockItem extends Item {
             this.updateCustomBlockEntityTag(pos, level, player, itemStack, placedState);
             updateBlockEntityComponents(level, pos, itemStack);
             placedState.getBlock().setPlacedBy(level, pos, placedState, player, itemStack);
-            if (player instanceof ServerPlayer) {
-                CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, pos, itemStack);
+            if (player instanceof ServerPlayer serverPlayer) {
+                CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, pos, itemStack);
             }
         }
 

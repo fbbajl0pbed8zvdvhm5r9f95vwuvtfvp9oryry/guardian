@@ -94,12 +94,13 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     }
 
     private void onDone() {
-        if (this.languageSelectionList != null
-            && this.languageSelectionList.getSelected() instanceof LanguageSelectScreen.LanguageSelectionList.Entry selectedEntry
-            && !selectedEntry.code.equals(this.languageManager.getSelected())) {
-            this.languageManager.setSelected(selectedEntry.code);
-            this.options.languageCode = selectedEntry.code;
-            this.minecraft.reloadResourcePacks();
+        if (this.languageSelectionList != null && this.languageSelectionList.getSelected() != null) {
+            LanguageSelectScreen.LanguageSelectionList.Entry selectedEntry = this.languageSelectionList.getSelected();
+            if (!selectedEntry.code.equals(this.languageManager.getSelected())) {
+                this.languageManager.setSelected(selectedEntry.code);
+                this.options.languageCode = selectedEntry.code;
+                this.minecraft.reloadResourcePacks();
+            }
         }
 
         this.minecraft.gui.setScreen(this.lastScreen);

@@ -123,11 +123,6 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     @Override
-    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return state.getValue(POWERED) ? 15 : 0;
-    }
-
-    @Override
     protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
         return state.getValue(POWERED) && getConnectedDirection(state) == direction ? 15 : 0;
     }
@@ -135,6 +130,11 @@ public class LeverBlock extends FaceAttachedHorizontalDirectionalBlock {
     @Override
     protected boolean isSignalSource(final BlockState state) {
         return true;
+    }
+
+    @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(POWERED) ? 15 : 0;
     }
 
     private void updateNeighbours(final BlockState state, final Level level, final BlockPos pos) {

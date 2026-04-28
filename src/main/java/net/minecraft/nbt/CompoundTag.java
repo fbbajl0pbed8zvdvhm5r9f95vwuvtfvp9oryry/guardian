@@ -410,7 +410,7 @@ public final class CompoundTag implements Tag {
 
     @Override
     public boolean equals(final Object obj) {
-        return this == obj ? true : obj instanceof CompoundTag && Objects.equals(this.tags, ((CompoundTag)obj).tags);
+        return this == obj ? true : obj instanceof CompoundTag compoundTag && Objects.equals(this.tags, compoundTag.tags);
     }
 
     @Override

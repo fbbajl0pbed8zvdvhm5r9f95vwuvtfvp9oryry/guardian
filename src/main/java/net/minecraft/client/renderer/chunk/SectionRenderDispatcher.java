@@ -204,7 +204,7 @@ public class SectionRenderDispatcher {
     public class RenderSection implements RotatingSectionStorage.Value {
         public final int index;
         public final AtomicReference<SectionMesh> sectionMesh;
-        private @Nullable SectionRenderDispatcher.RenderSection.CompileTask lastCompileTask;
+        private SectionRenderDispatcher.RenderSection.@Nullable CompileTask lastCompileTask;
         private SectionRenderDispatcher.RenderSection.@Nullable ResortTransparencyTask lastResortTransparencyTask;
         private AABB bb;
         private volatile long sectionNode;

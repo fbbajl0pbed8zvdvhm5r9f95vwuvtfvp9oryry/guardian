@@ -680,6 +680,14 @@ public class ExtraCodecs {
         return relaiveNormalizedSubPathCodec(x$0 -> var1.getPath(x$0)).xmap(baseFolder::resolve, baseFolder::relativize);
     }
 
+    public static <A> MapCodec<A> optionalAlwaysPresentFieldOf(final Codec<A> elementCodec, final String name, final A defaultValue, final boolean lenient) {
+        return Codec.optionalField(name, elementCodec, lenient).xmap(o -> o.orElse(defaultValue), Optional::of);
+    }
+
+    public static <A> MapCodec<A> optionalAlwaysPresentFieldOf(final Codec<A> elementCodec, final String name, final A defaultValue) {
+        return optionalAlwaysPresentFieldOf(elementCodec, name, defaultValue, false);
+    }
+
     public static class LateBoundIdMapper<I, V> {
         private final BiMap<I, V> idToValue = HashBiMap.create();
 

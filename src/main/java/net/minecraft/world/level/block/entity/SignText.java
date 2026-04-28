@@ -11,6 +11,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Player;
@@ -29,8 +30,8 @@ public class SignText {
         i -> i.group(
                 LINES_CODEC.fieldOf("messages").forGetter(o -> o.messages),
                 LINES_CODEC.lenientOptionalFieldOf("filtered_messages").forGetter(SignText::filteredMessages),
-                DyeColor.CODEC.fieldOf("color").orElse(DyeColor.BLACK).forGetter(o -> o.color),
-                Codec.BOOL.fieldOf("has_glowing_text").orElse(false).forGetter(o -> o.hasGlowingText)
+                ExtraCodecs.optionalAlwaysPresentFieldOf(DyeColor.CODEC, "color", DyeColor.BLACK).forGetter(o -> o.color),
+                ExtraCodecs.optionalAlwaysPresentFieldOf(Codec.BOOL, "has_glowing_text", false).forGetter(o -> o.hasGlowingText)
             )
             .apply(i, SignText::load)
     );

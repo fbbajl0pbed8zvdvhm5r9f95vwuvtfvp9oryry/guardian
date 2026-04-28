@@ -1,11 +1,11 @@
 package net.minecraft.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
+import java.util.Objects;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.jspecify.annotations.Nullable;
 
@@ -27,7 +27,28 @@ public interface DensityFunction {
 
     void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider);
 
-    DensityFunction mapAll(final DensityFunction.Visitor visitor);
+    DensityFunction mapChildren(final DensityFunction.Visitor visitor);
+
+    default DensityFunction mapAll(final DensityFunction.Visitor visitor) {
+        class RecursiveVisitor implements DensityFunction.Visitor {
+            RecursiveVisitor() {
+                Objects.requireNonNull(DensityFunction.this);
+                super();
+            }
+
+            @Override
+            public DensityFunction apply(final DensityFunction input) {
+                return visitor.apply(input.mapChildren(this));
+            }
+
+            @Override
+            public DensityFunction.NoiseHolder visitNoise(final DensityFunction.NoiseHolder noise) {
+                return visitor.visitNoise(noise);
+            }
+        }
+
+        return new RecursiveVisitor().apply(this);
+    }
 
     double minValue();
 
@@ -79,10 +100,6 @@ public interface DensityFunction {
         int blockY();
 
         int blockZ();
-
-        default Blender getBlender() {
-            return Blender.empty();
-        }
     }
 
     record NoiseHolder(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise noise) {
@@ -109,8 +126,8 @@ public interface DensityFunction {
         }
 
         @Override
-        default DensityFunction mapAll(final DensityFunction.Visitor visitor) {
-            return visitor.apply(this);
+        default DensityFunction mapChildren(final DensityFunction.Visitor visitor) {
+            return this;
         }
     }
 

@@ -55,7 +55,7 @@ public interface Recipe<T extends RecipeInput> {
         ) {
             return RecordCodecBuilder.mapCodec(
                 i -> i.group(
-                        categoryCodec.fieldOf("category").orElse(defaultCategory).forGetter(Recipe.BookInfo::category),
+                        categoryCodec.optionalFieldOf("category", defaultCategory).forGetter(Recipe.BookInfo::category),
                         Codec.STRING.optionalFieldOf("group", "").forGetter(Recipe.BookInfo::group)
                     )
                     .apply(i, constructor)

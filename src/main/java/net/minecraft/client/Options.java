@@ -551,7 +551,6 @@ public class Options {
         true,
         OptionInstance.NO_ACTION
     );
-    private final OptionInstance<Boolean> touchscreen = OptionInstance.createBoolean("options.touchscreen", false);
     private final OptionInstance<Boolean> fullscreen = OptionInstance.createBoolean("options.fullscreen", false, value -> {
         Minecraft minecraftx = Minecraft.getInstance();
         if (minecraftx.getWindow() != null && minecraftx.getWindow().isFullscreen() != value) {
@@ -1317,10 +1316,6 @@ public class Options {
         return this.backgroundForChatOnly;
     }
 
-    public OptionInstance<Boolean> touchscreen() {
-        return this.touchscreen;
-    }
-
     public OptionInstance<Boolean> fullscreen() {
         return this.fullscreen;
     }
@@ -1536,7 +1531,6 @@ public class Options {
         access.process("realmsNotifications", this.realmsNotifications);
         access.process("showSubtitles", this.showSubtitles);
         access.process("directionalAudio", this.directionalAudio);
-        access.process("touchscreen", this.touchscreen);
         access.process("bobView", this.bobView);
         access.process("toggleCrouch", this.toggleCrouch);
         access.process("toggleSprint", this.toggleSprint);

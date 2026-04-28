@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.MultifaceSpreadeableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.MultifaceGrowthConfiguration;
 
@@ -23,36 +24,39 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
         MultifaceGrowthConfiguration config = context.config();
         if (!isAirOrWater(level.getBlockState(origin))) {
             return false;
-        }
+        } else if (!(config.placeBlock instanceof MultifaceSpreadeableBlock placerBlock)) {
+            return false;
+        } else {
+            List var14 = config.getShuffledDirections(random);
+            if (placeGrowthIfPossible(placerBlock, level, origin, level.getBlockState(origin), config, random, var14)) {
+                return true;
+            }
 
-        List<Direction> searchDirections = config.getShuffledDirections(random);
-        if (placeGrowthIfPossible(level, origin, level.getBlockState(origin), config, random, searchDirections)) {
-            return true;
-        }
+            BlockPos.MutableBlockPos pos = origin.mutable();
 
-        BlockPos.MutableBlockPos pos = origin.mutable();
+            for (Direction searchDirection : var14) {
+                pos.set(origin);
+                List<Direction> placementDirections = config.getShuffledDirectionsExcept(random, searchDirection.getOpposite());
 
-        for (Direction searchDirection : searchDirections) {
-            pos.set(origin);
-            List<Direction> placementDirections = config.getShuffledDirectionsExcept(random, searchDirection.getOpposite());
+                for (int i = 0; i < config.searchRange; i++) {
+                    pos.setWithOffset(origin, searchDirection);
+                    BlockState state = level.getBlockState(pos);
+                    if (!isAirOrWater(state) && !state.is(config.placeBlock)) {
+                        break;
+                    }
 
-            for (int i = 0; i < config.searchRange; i++) {
-                pos.setWithOffset(origin, searchDirection);
-                BlockState state = level.getBlockState(pos);
-                if (!isAirOrWater(state) && !state.is(config.placeBlock)) {
-                    break;
-                }
-
-                if (placeGrowthIfPossible(level, pos, state, config, random, placementDirections)) {
-                    return true;
+                    if (placeGrowthIfPossible(placerBlock, level, pos, state, config, random, placementDirections)) {
+                        return true;
+                    }
                 }
             }
-        }
 
-        return false;
+            return false;
+        }
     }
 
     public static boolean placeGrowthIfPossible(
+        final MultifaceSpreadeableBlock placerBlock,
         final WorldGenLevel level,
         final BlockPos pos,
         final BlockState oldState,
@@ -65,15 +69,15 @@ public class MultifaceGrowthFeature extends Feature<MultifaceGrowthConfiguration
         for (Direction placementDirection : placementDirections) {
             BlockState neighbourState = level.getBlockState(mutable.setWithOffset(pos, placementDirection));
             if (neighbourState.is(config.canBePlacedOn)) {
-                BlockState newState = config.placeBlock.getStateForPlacement(oldState, level, pos, placementDirection);
+                BlockState newState = placerBlock.getStateForPlacement(oldState, level, pos, placementDirection);
                 if (newState == null) {
                     return false;
                 }
 
                 level.setBlock(pos, newState, 3);
-                level.getChunk(pos).markPosForPostprocessing(pos);
+                level.getChunk(pos).markPosForPostProcessing(pos);
                 if (random.nextFloat() < config.chanceOfSpreading) {
-                    config.placeBlock.getSpreader().spreadFromFaceTowardRandomDirection(newState, level, pos, placementDirection, random, true);
+                    placerBlock.getSpreader().spreadFromFaceTowardRandomDirection(newState, level, pos, placementDirection, random, true);
                 }
 
                 return true;

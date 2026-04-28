@@ -82,7 +82,11 @@ public class SectionUpdateTracker {
 
         @Override
         public void setSectionNode(final long sectionNode) {
-            this.sectionNode = sectionNode;
+            if (this.sectionNode != sectionNode) {
+                this.sectionNode = sectionNode;
+                this.isDirty = true;
+                this.isDirtyFromPlayer = false;
+            }
         }
 
         @Override

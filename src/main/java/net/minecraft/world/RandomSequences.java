@@ -171,6 +171,11 @@ public class RandomSequences extends SavedData {
                 return obj instanceof RandomSequences.DirtyMarkingRandomSource other ? this.random.equals(other.random) : false;
             }
         }
+
+        @Override
+        public int hashCode() {
+            return Objects.hashCode(this.random);
+        }
     }
 }
 

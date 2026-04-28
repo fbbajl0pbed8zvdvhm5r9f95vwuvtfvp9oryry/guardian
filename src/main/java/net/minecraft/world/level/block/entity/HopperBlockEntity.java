@@ -377,13 +377,11 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
 
     private static @Nullable Container getBlockContainer(final Level level, final BlockPos pos, final BlockState state) {
         Block block = state.getBlock();
-        if (block instanceof WorldlyContainerHolder) {
-            return ((WorldlyContainerHolder)block).getContainer(state, level, pos);
-        }
-
-        if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof Container container) {
-            if (container instanceof ChestBlockEntity && block instanceof ChestBlock) {
-                container = ChestBlock.getContainer((ChestBlock)block, state, level, pos, true);
+        if (block instanceof WorldlyContainerHolder worldlyContainerHolder) {
+            return worldlyContainerHolder.getContainer(state, level, pos);
+        } else if (state.hasBlockEntity() && level.getBlockEntity(pos) instanceof Container container) {
+            if (container instanceof ChestBlockEntity && block instanceof ChestBlock chestBlock) {
+                container = ChestBlock.getContainer(chestBlock, state, level, pos, true);
             }
 
             return container;

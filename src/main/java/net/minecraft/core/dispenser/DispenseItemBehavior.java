@@ -33,24 +33,17 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
-import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.CandleCakeBlock;
 import net.minecraft.world.level.block.CarvedPumpkinBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.SkullBlock;
-import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.WitherSkullBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -186,37 +179,7 @@ public interface DispenseItemBehavior {
                 }
             }
         });
-        DispenserBlock.registerBehavior(Items.FLINT_AND_STEEL, new OptionalDispenseItemBehavior() {
-            @Override
-            protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
-                ServerLevel level = source.level();
-                this.setSuccess(true);
-                Direction facing = source.state().getValue(DispenserBlock.FACING);
-                BlockPos targetPos = source.pos().relative(facing);
-                BlockState target = level.getBlockState(targetPos);
-                if (BaseFireBlock.canBePlacedAt(level, targetPos, facing)) {
-                    level.setBlockAndUpdate(targetPos, BaseFireBlock.getState(level, targetPos));
-                    level.gameEvent(null, GameEvent.BLOCK_PLACE, targetPos);
-                } else if (CampfireBlock.canLight(target) || CandleBlock.canLight(target) || CandleCakeBlock.canLight(target)) {
-                    level.setBlockAndUpdate(targetPos, target.setValue(BlockStateProperties.LIT, true));
-                    level.gameEvent(null, GameEvent.BLOCK_CHANGE, targetPos);
-                } else if (target.getBlock() instanceof TntBlock) {
-                    if (TntBlock.prime(level, targetPos)) {
-                        level.removeBlock(targetPos, false);
-                    } else {
-                        this.setSuccess(false);
-                    }
-                } else {
-                    this.setSuccess(false);
-                }
-
-                if (this.isSuccess()) {
-                    dispensed.hurtAndBreak(1, level, null, item -> {});
-                }
-
-                return dispensed;
-            }
-        });
+        DispenserBlock.registerBehavior(Items.FLINT_AND_STEEL, new FlintAndSteelDispenseItemBehavior());
         DispenserBlock.registerBehavior(Items.BONE_MEAL, new OptionalDispenseItemBehavior() {
             @Override
             protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
@@ -239,16 +202,20 @@ public interface DispenseItemBehavior {
                 if (!level.getGameRules().get(GameRules.TNT_EXPLODES)) {
                     this.setSuccess(false);
                     return dispensed;
-                } else {
-                    BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
-                    PrimedTnt tnt = new PrimedTnt(level, target.getX() + 0.5, target.getY(), target.getZ() + 0.5, null);
-                    level.addFreshEntity(tnt);
-                    level.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    level.gameEvent(null, GameEvent.ENTITY_PLACE, target);
-                    dispensed.shrink(1);
-                    this.setSuccess(true);
+                }
+
+                BlockPos target = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+                if (SulfurCubeBlockDispenseItemBehavior.dispenseBlock(level, target, dispensed)) {
                     return dispensed;
                 }
+
+                PrimedTnt tnt = new PrimedTnt(level, target.getX() + 0.5, target.getY(), target.getZ() + 0.5, null);
+                level.addFreshEntity(tnt);
+                level.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.gameEvent(null, GameEvent.ENTITY_PLACE, target);
+                dispensed.shrink(1);
+                this.setSuccess(true);
+                return dispensed;
             }
         });
         DispenserBlock.registerBehavior(
@@ -266,9 +233,8 @@ public interface DispenseItemBehavior {
                             3
                         );
                         level.gameEvent(null, GameEvent.BLOCK_PLACE, target);
-                        BlockEntity skull = level.getBlockEntity(target);
-                        if (skull instanceof SkullBlockEntity) {
-                            WitherSkullBlock.checkSpawn(level, target, (SkullBlockEntity)skull);
+                        if (level.getBlockEntity(target) instanceof SkullBlockEntity skullBlockEntity) {
+                            WitherSkullBlock.checkSpawn(level, target, skullBlockEntity);
                         }
 
                         dispensed.shrink(1);

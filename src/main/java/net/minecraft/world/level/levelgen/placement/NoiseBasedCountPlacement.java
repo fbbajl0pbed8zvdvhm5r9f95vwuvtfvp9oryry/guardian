@@ -12,7 +12,7 @@ public class NoiseBasedCountPlacement extends RepeatingPlacement {
         i -> i.group(
                 Codec.INT.fieldOf("noise_to_count_ratio").forGetter(c -> c.noiseToCountRatio),
                 Codec.DOUBLE.fieldOf("noise_factor").forGetter(c -> c.noiseFactor),
-                Codec.DOUBLE.fieldOf("noise_offset").orElse(0.0).forGetter(c -> c.noiseOffset)
+                Codec.DOUBLE.optionalFieldOf("noise_offset", 0.0).forGetter(c -> c.noiseOffset)
             )
             .apply(i, NoiseBasedCountPlacement::new)
     );

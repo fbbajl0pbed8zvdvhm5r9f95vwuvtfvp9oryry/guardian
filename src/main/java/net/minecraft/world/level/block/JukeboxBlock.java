@@ -98,7 +98,7 @@ public class JukeboxBlock extends BaseEntityBlock {
     }
 
     @Override
-    public int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukebox && jukebox.getSongPlayer().isPlaying() ? 15 : 0;
     }
 

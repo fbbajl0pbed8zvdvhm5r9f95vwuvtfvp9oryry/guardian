@@ -640,6 +640,7 @@ public class VanillaItemTagsProvider extends TagsProvider<Item> {
             .add(new BlockItemId[]{BlockItemIds.SHROOMLIGHT});
         this.tag(ItemTags.SULFUR_CUBE_ARCHETYPE_STICKY).add(new BlockItemId[]{BlockItemIds.HONEYCOMB_BLOCK});
         this.tag(ItemTags.SULFUR_CUBE_ARCHETYPE_HIGH_RESISTANCE).add(BlockItemIds.SOUL_SAND, BlockItemIds.SOUL_SOIL);
+        this.tag(ItemTags.SULFUR_CUBE_ARCHETYPE_EXPLOSIVE).add(new BlockItemId[]{BlockItemIds.TNT});
         this.tag(ItemTags.SULFUR_CUBE_SWALLOWABLE)
             .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_BOUNCY)
             .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_REGULAR)
@@ -649,7 +650,8 @@ public class VanillaItemTagsProvider extends TagsProvider<Item> {
             .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_FAST_SLIDING)
             .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_SLOW_SLIDING)
             .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_STICKY)
-            .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_HIGH_RESISTANCE);
+            .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_HIGH_RESISTANCE)
+            .addTag(ItemTags.SULFUR_CUBE_ARCHETYPE_EXPLOSIVE);
         this.tag(ItemTags.LOOM_DYES).addTag(ItemTags.DYES);
         this.tag(ItemTags.LOOM_PATTERNS)
             .add(

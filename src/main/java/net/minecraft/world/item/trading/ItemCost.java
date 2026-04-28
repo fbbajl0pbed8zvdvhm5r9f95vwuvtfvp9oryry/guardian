@@ -18,7 +18,7 @@ public record ItemCost(Holder<Item> item, int count, DataComponentExactPredicate
     public static final Codec<ItemCost> CODEC = RecordCodecBuilder.create(
         i -> i.group(
                 Item.CODEC.fieldOf("id").forGetter(ItemCost::item),
-                ExtraCodecs.POSITIVE_INT.fieldOf("count").orElse(1).forGetter(ItemCost::count),
+                ExtraCodecs.optionalAlwaysPresentFieldOf(ExtraCodecs.POSITIVE_INT, "count", 1).forGetter(ItemCost::count),
                 DataComponentExactPredicate.CODEC.optionalFieldOf("components", DataComponentExactPredicate.EMPTY).forGetter(ItemCost::components)
             )
             .apply(i, ItemCost::new)

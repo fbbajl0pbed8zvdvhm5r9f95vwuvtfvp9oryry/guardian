@@ -59,9 +59,8 @@ public class BarrelBlock extends BaseEntityBlock {
 
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof BarrelBlockEntity) {
-            ((BarrelBlockEntity)blockEntity).recheckOpen();
+        if (level.getBlockEntity(pos) instanceof BarrelBlockEntity barrelBlockEntity) {
+            barrelBlockEntity.recheckOpen();
         }
     }
 

@@ -376,7 +376,7 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
 
     @Override
     public boolean equals(final Object obj) {
-        return this == obj ? true : obj instanceof ListTag && Objects.equals(this.list, ((ListTag)obj).list);
+        return this == obj ? true : obj instanceof ListTag listTag && Objects.equals(this.list, listTag.list);
     }
 
     @Override

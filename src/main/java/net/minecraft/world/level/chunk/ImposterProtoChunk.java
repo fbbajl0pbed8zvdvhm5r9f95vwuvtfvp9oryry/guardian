@@ -188,7 +188,7 @@ public class ImposterProtoChunk extends ProtoChunk {
     }
 
     @Override
-    public void markPosForPostprocessing(final BlockPos blockPos) {
+    public void markPosForPostProcessing(final BlockPos blockPos) {
     }
 
     @Override

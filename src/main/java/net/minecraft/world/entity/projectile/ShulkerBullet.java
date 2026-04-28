@@ -280,7 +280,7 @@ public class ShulkerBullet extends Projectile {
         super.onHitEntity(hitResult);
         Entity target = hitResult.getEntity();
         Entity owner = this.getOwner();
-        LivingEntity livingOwner = owner instanceof LivingEntity ? (LivingEntity)owner : null;
+        LivingEntity livingOwner = owner instanceof LivingEntity livingEntity ? livingEntity : null;
         DamageSource damageSource = this.damageSources().mobProjectile(this, livingOwner);
         boolean wasHurt = target.hurtOrSimulate(damageSource, 4.0F);
         if (wasHurt) {

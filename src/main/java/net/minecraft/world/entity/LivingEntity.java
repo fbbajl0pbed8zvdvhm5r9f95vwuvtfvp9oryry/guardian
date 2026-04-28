@@ -342,7 +342,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             .add(Attributes.BOUNCINESS)
             .add(Attributes.AIR_DRAG_MODIFIER)
             .add(Attributes.FRICTION_MODIFIER)
-            .add(Attributes.NAMEPLATE_DISTANCE)
+            .add(Attributes.NAME_TAG_DISTANCE)
             .add(Attributes.BELOW_NAME_DISTANCE);
     }
 
@@ -643,8 +643,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public void setLastHurtMob(final Entity target) {
-        if (target instanceof LivingEntity) {
-            this.lastHurtMob = (LivingEntity)target;
+        if (target instanceof LivingEntity livingEntity) {
+            this.lastHurtMob = livingEntity;
         } else {
             this.lastHurtMob = null;
         }
@@ -1908,8 +1908,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             damage = Math.max(v / 25.0F, 0.0F);
             float damageResisted = oldDamage - damage;
             if (damageResisted > 0.0F && damageResisted < 3.4028235E37F) {
-                if (this instanceof ServerPlayer) {
-                    ((ServerPlayer)this).awardStat(Stats.DAMAGE_RESISTED, Math.round(damageResisted * 10.0F));
+                if (this instanceof ServerPlayer serverPlayer) {
+                    serverPlayer.awardStat(Stats.DAMAGE_RESISTED, Math.round(damageResisted * 10.0F));
                 } else if (damageSource.getEntity() instanceof ServerPlayer) {
                     ((ServerPlayer)damageSource.getEntity()).awardStat(Stats.DAMAGE_DEALT_RESISTED, Math.round(damageResisted * 10.0F));
                 }
@@ -3222,8 +3222,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         List<Entity> entities = this.level().getEntities(this, minmax);
         if (!entities.isEmpty()) {
             for (Entity entity : entities) {
-                if (entity instanceof LivingEntity) {
-                    this.doAutoAttackOnTouch((LivingEntity)entity);
+                if (entity instanceof LivingEntity livingEntity) {
+                    this.doAutoAttackOnTouch(livingEntity);
                     this.autoSpinAttackTicks = 0;
                     this.setDeltaMovement(this.getDeltaMovement().scale(-0.2));
                     break;
@@ -3282,9 +3282,8 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     public void onItemPickup(final ItemEntity entity) {
-        Entity thrower = entity.getOwner();
-        if (thrower instanceof ServerPlayer) {
-            CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayer)thrower, entity.getItem(), this);
+        if (entity.getOwner() instanceof ServerPlayer serverPlayer) {
+            CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger(serverPlayer, entity.getItem(), this);
         }
     }
 

@@ -558,8 +558,8 @@ public class StatsScreen extends Screen {
                     key2 = 0;
                 } else if (ItemStatisticsList.this.blockColumns.contains(ItemStatisticsList.this.sortColumn)) {
                     StatType<Block> type = (StatType<Block>)ItemStatisticsList.this.sortColumn;
-                    key1 = item1 instanceof BlockItem ? StatsScreen.this.stats.getValue(type, ((BlockItem)item1).getBlock()) : -1;
-                    key2 = item2 instanceof BlockItem ? StatsScreen.this.stats.getValue(type, ((BlockItem)item2).getBlock()) : -1;
+                    key1 = item1 instanceof BlockItem blockItem ? StatsScreen.this.stats.getValue(type, blockItem.getBlock()) : -1;
+                    key2 = item2 instanceof BlockItem blockItemx ? StatsScreen.this.stats.getValue(type, blockItemx.getBlock()) : -1;
                 } else {
                     StatType<Item> type = (StatType<Item>)ItemStatisticsList.this.sortColumn;
                     key1 = StatsScreen.this.stats.getValue(type, item1);

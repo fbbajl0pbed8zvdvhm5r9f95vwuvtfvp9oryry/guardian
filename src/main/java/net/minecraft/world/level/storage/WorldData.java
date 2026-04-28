@@ -40,14 +40,11 @@ public interface WorldData {
     }
 
     default String getStorageVersionName(final int version) {
-        switch (version) {
-            case 19132:
-                return "McRegion";
-            case 19133:
-                return "Anvil";
-            default:
-                return "Unknown?";
-        }
+        return switch (version) {
+            case 19132 -> "McRegion";
+            case 19133 -> "Anvil";
+            default -> "Unknown?";
+        };
     }
 
     ServerLevelData overworldData();
