@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -139,17 +138,12 @@ public abstract class StructurePiece {
             return x;
         }
 
-        switch (orientation) {
-            case NORTH:
-            case SOUTH:
-                return this.boundingBox.minX() + x;
-            case WEST:
-                return this.boundingBox.maxX() - z;
-            case EAST:
-                return this.boundingBox.minX() + z;
-            default:
-                return x;
-        }
+        return switch (orientation) {
+            case NORTH, SOUTH -> this.boundingBox.minX() + x;
+            case WEST -> this.boundingBox.maxX() - z;
+            case EAST -> this.boundingBox.minX() + z;
+            default -> x;
+        };
     }
 
     protected int getWorldY(final int y) {
@@ -162,17 +156,12 @@ public abstract class StructurePiece {
             return z;
         }
 
-        switch (orientation) {
-            case NORTH:
-                return this.boundingBox.maxZ() - z;
-            case SOUTH:
-                return this.boundingBox.minZ() + z;
-            case WEST:
-            case EAST:
-                return this.boundingBox.minZ() + x;
-            default:
-                return z;
-        }
+        return switch (orientation) {
+            case NORTH -> this.boundingBox.maxZ() - z;
+            case SOUTH -> this.boundingBox.minZ() + z;
+            case WEST, EAST -> this.boundingBox.minZ() + x;
+            default -> z;
+        };
     }
 
     protected void placeBlock(final WorldGenLevel level, BlockState blockState, final int x, final int y, final int z, final BoundingBox chunkBB) {
@@ -194,7 +183,7 @@ public abstract class StructurePiece {
                 }
 
                 if (SHAPE_CHECK_BLOCKS.contains(blockState.getBlock())) {
-                    level.getChunk(pos).markPosForPostprocessing(pos);
+                    level.getChunk(pos).markPosForPostProcessing(pos);
                 }
             }
         }
@@ -472,9 +461,8 @@ public abstract class StructurePiece {
             }
 
             level.setBlock(pos, blockState, 2);
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof ChestBlockEntity) {
-                ((ChestBlockEntity)blockEntity).setLootTable(lootTable, random.nextLong());
+            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chestBlockEntity) {
+                chestBlockEntity.setLootTable(lootTable, random.nextLong());
             }
 
             return true;
@@ -496,9 +484,8 @@ public abstract class StructurePiece {
         BlockPos pos = this.getWorldPos(x, y, z);
         if (chunkBB.isInside(pos) && !level.getBlockState(pos).is(Blocks.DISPENSER)) {
             this.placeBlock(level, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, facing), x, y, z, chunkBB);
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof DispenserBlockEntity) {
-                ((DispenserBlockEntity)blockEntity).setLootTable(lootTable, random.nextLong());
+            if (level.getBlockEntity(pos) instanceof DispenserBlockEntity dispenserBlockEntity) {
+                dispenserBlockEntity.setLootTable(lootTable, random.nextLong());
             }
 
             return true;

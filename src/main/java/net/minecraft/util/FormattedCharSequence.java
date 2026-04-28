@@ -53,16 +53,13 @@ public interface FormattedCharSequence {
 
     static FormattedCharSequence composite(final List<FormattedCharSequence> parts) {
         int size = parts.size();
-        switch (size) {
-            case 0:
-                return EMPTY;
-            case 1:
-                return parts.get(0);
-            case 2:
-                return fromPair(parts.get(0), parts.get(1));
-            default:
-                return fromList(ImmutableList.copyOf(parts));
-        }
+
+        return switch (size) {
+            case 0 -> EMPTY;
+            case 1 -> (FormattedCharSequence)parts.get(0);
+            case 2 -> fromPair(parts.get(0), parts.get(1));
+            default -> fromList(ImmutableList.copyOf(parts));
+        };
     }
 
     static FormattedCharSequence fromPair(final FormattedCharSequence first, final FormattedCharSequence second) {

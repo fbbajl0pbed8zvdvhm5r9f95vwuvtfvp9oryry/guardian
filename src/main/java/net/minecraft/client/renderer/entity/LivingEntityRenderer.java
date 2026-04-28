@@ -142,18 +142,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
     }
 
     private static float sleepDirectionToRotation(final Direction direction) {
-        switch (direction) {
-            case SOUTH:
-                return 90.0F;
-            case WEST:
-                return 0.0F;
-            case NORTH:
-                return 270.0F;
-            case EAST:
-                return 180.0F;
-            default:
-                return 0.0F;
-        }
+        return switch (direction) {
+            case SOUTH -> 90.0F;
+            case WEST -> 0.0F;
+            case NORTH -> 270.0F;
+            case EAST -> 180.0F;
+            default -> 0.0F;
+        };
     }
 
     protected boolean isShaking(final S state) {
@@ -219,18 +214,15 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             Team myTeam = player.getTeam();
             if (team != null) {
                 Team.Visibility visibility = team.getNameTagVisibility();
-                switch (visibility) {
-                    case ALWAYS:
-                        return isVisibleToPlayer;
-                    case NEVER:
-                        return false;
-                    case HIDE_FOR_OTHER_TEAMS:
-                        return myTeam == null ? isVisibleToPlayer : team.isAlliedTo(myTeam) && (team.canSeeFriendlyInvisibles() || isVisibleToPlayer);
-                    case HIDE_FOR_OWN_TEAM:
-                        return myTeam == null ? isVisibleToPlayer : !team.isAlliedTo(myTeam) && isVisibleToPlayer;
-                    default:
-                        return true;
-                }
+
+                return switch (visibility) {
+                    case ALWAYS -> isVisibleToPlayer;
+                    case NEVER -> false;
+                    case HIDE_FOR_OTHER_TEAMS -> myTeam == null
+                        ? isVisibleToPlayer
+                        : team.isAlliedTo(myTeam) && (team.canSeeFriendlyInvisibles() || isVisibleToPlayer);
+                    case HIDE_FOR_OWN_TEAM -> myTeam == null ? isVisibleToPlayer : !team.isAlliedTo(myTeam) && isVisibleToPlayer;
+                };
             }
         }
 
@@ -310,10 +302,10 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         state.isInvisibleToPlayer = state.isInvisible && entity.isInvisibleTo(minecraft.player);
     }
 
-    protected void extractNameplates(final T entity, final S state, final float partialTicks) {
-        double nameplateDistance = entity.getAttribute(Attributes.NAMEPLATE_DISTANCE).getValue();
+    protected void extractNameTags(final T entity, final S state, final float partialTicks) {
+        double nameTagDistance = entity.getAttribute(Attributes.NAME_TAG_DISTANCE).getValue();
         double belowNameDistance = entity.getAttribute(Attributes.BELOW_NAME_DISTANCE).getValue();
-        super.extractNameplates(entity, state, partialTicks, nameplateDistance, belowNameDistance);
+        super.extractNameTags(entity, state, partialTicks, nameTagDistance, belowNameDistance);
     }
 
     private static float solveBodyRot(final LivingEntity entity, final float headRot, final float partialTicks) {

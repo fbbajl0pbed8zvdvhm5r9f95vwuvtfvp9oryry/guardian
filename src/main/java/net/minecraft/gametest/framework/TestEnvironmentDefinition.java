@@ -22,6 +22,7 @@ import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.Unit;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.clock.WorldClock;
 import net.minecraft.world.level.gamerules.GameRule;
@@ -38,11 +39,12 @@ public interface TestEnvironmentDefinition<SavedDataType> {
 
     static MapCodec<? extends TestEnvironmentDefinition<?>> bootstrap(final Registry<MapCodec<? extends TestEnvironmentDefinition<?>>> registry) {
         Registry.register(registry, "all_of", TestEnvironmentDefinition.AllOf.CODEC);
-        Registry.register(registry, "game_rules", TestEnvironmentDefinition.SetGameRules.CODEC);
         Registry.register(registry, "clock_time", TestEnvironmentDefinition.ClockTime.CODEC);
+        Registry.register(registry, "difficulty", TestEnvironmentDefinition.SetDifficulty.CODEC);
+        Registry.register(registry, "function", TestEnvironmentDefinition.Functions.CODEC);
+        Registry.register(registry, "game_rules", TestEnvironmentDefinition.SetGameRules.CODEC);
         Registry.register(registry, "timeline_attributes", TestEnvironmentDefinition.Timelines.CODEC);
-        Registry.register(registry, "weather", TestEnvironmentDefinition.Weather.CODEC);
-        return Registry.register(registry, "function", TestEnvironmentDefinition.Functions.CODEC);
+        return Registry.register(registry, "weather", TestEnvironmentDefinition.Weather.CODEC);
     }
 
     SavedDataType setup(ServerLevel level);
@@ -163,6 +165,28 @@ public interface TestEnvironmentDefinition<SavedDataType> {
 
         @Override
         public MapCodec<TestEnvironmentDefinition.Functions> codec() {
+            return CODEC;
+        }
+    }
+
+    record SetDifficulty(Difficulty difficulty) implements TestEnvironmentDefinition<Difficulty> {
+        public static final MapCodec<TestEnvironmentDefinition.SetDifficulty> CODEC = RecordCodecBuilder.mapCodec(
+            i -> i.group(Difficulty.CODEC.fieldOf("difficulty").forGetter(TestEnvironmentDefinition.SetDifficulty::difficulty))
+                .apply(i, TestEnvironmentDefinition.SetDifficulty::new)
+        );
+
+        public Difficulty setup(final ServerLevel level) {
+            Difficulty oldDifficulty = level.getDifficulty();
+            level.getServer().setDifficulty(this.difficulty, true);
+            return oldDifficulty;
+        }
+
+        public void teardown(final ServerLevel level, final Difficulty saveData) {
+            level.getServer().setDifficulty(saveData, true);
+        }
+
+        @Override
+        public MapCodec<TestEnvironmentDefinition.SetDifficulty> codec() {
             return CODEC;
         }
     }

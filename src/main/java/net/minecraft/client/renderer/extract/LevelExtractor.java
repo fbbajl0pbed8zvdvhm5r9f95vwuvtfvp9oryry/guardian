@@ -214,7 +214,6 @@ public class LevelExtractor implements ResourceManagerReloadListener {
         double camY = cameraPos.y();
         double camZ = cameraPos.z();
         TickRateManager tickRateManager = this.minecraft.level.tickRateManager();
-        boolean shouldShowEntityOutlines = this.shouldShowEntityOutlines(camera);
         Entity.setViewScale(
             Mth.clamp(this.minecraft.options.getEffectiveRenderDistance() / 8.0, 1.0, 2.5) * this.minecraft.options.entityDistanceScaling().get()
         );
@@ -239,9 +238,6 @@ public class LevelExtractor implements ResourceManagerReloadListener {
                     float partialEntity = deltaTracker.getGameTimeDeltaPartialTick(!tickRateManager.isEntityFrozen(entity));
                     EntityRenderState state = this.extractEntity(entity, partialEntity);
                     output.entityRenderStates.add(state);
-                    if (state.appearsGlowing() && shouldShowEntityOutlines) {
-                        output.haveGlowingEntities = true;
-                    }
                 }
             }
         }

@@ -16,6 +16,7 @@ import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.util.valueproviders.WeightedListInt;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HugeMushroomBlock;
@@ -121,28 +122,36 @@ public class TreeFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> FALLEN_SUPER_BIRCH_TREE = FeatureUtils.createKey("fallen_super_birch_tree");
 
     private static TreeConfiguration.TreeConfigurationBuilder createStraightBlobTree(
-        final Block oakLog, final Block oakLeaves, final int baseHeight, final int heightRandA, final int heightRandB, final int blobRadius
+        final Block oakLog,
+        final Block oakLeaves,
+        final int baseHeight,
+        final int heightRandA,
+        final int heightRandB,
+        final int blobRadius,
+        final BlockStateProvider belowTrunkProvider
     ) {
         return new TreeConfiguration.TreeConfigurationBuilder(
             BlockStateProvider.simple(oakLog),
             new StraightTrunkPlacer(baseHeight, heightRandA, heightRandB),
             BlockStateProvider.simple(oakLeaves),
             new BlobFoliagePlacer(ConstantInt.of(blobRadius), ConstantInt.of(0), 3),
-            new TwoLayersFeatureSize(1, 0, 1)
+            new TwoLayersFeatureSize(1, 0, 1),
+            belowTrunkProvider
         );
     }
 
-    private static TreeConfiguration.TreeConfigurationBuilder createOak() {
-        return createStraightBlobTree(Blocks.OAK_LOG, Blocks.OAK_LEAVES, 4, 2, 0, 2).ignoreVines();
+    private static TreeConfiguration.TreeConfigurationBuilder createOak(final BlockStateProvider belowTrunkProvider) {
+        return createStraightBlobTree(Blocks.OAK_LOG, Blocks.OAK_LEAVES, 4, 2, 0, 2, belowTrunkProvider).ignoreVines();
     }
 
-    private static TreeConfiguration.TreeConfigurationBuilder createDarkOak() {
+    private static TreeConfiguration.TreeConfigurationBuilder createDarkOak(final BlockStateProvider belowTrunkProvider) {
         return new TreeConfiguration.TreeConfigurationBuilder(
             BlockStateProvider.simple(Blocks.DARK_OAK_LOG),
             new DarkOakTrunkPlacer(6, 2, 1),
             BlockStateProvider.simple(Blocks.DARK_OAK_LEAVES),
             new DarkOakFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0)),
-            new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
+            new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty()),
+            belowTrunkProvider
         );
     }
 
@@ -179,30 +188,31 @@ public class TreeFeatures {
             );
     }
 
-    private static TreeConfiguration.TreeConfigurationBuilder createBirch() {
-        return createStraightBlobTree(Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES, 5, 2, 0, 2).ignoreVines();
+    private static TreeConfiguration.TreeConfigurationBuilder createBirch(final BlockStateProvider belowTrunkProvider) {
+        return createStraightBlobTree(Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES, 5, 2, 0, 2, belowTrunkProvider).ignoreVines();
     }
 
-    private static TreeConfiguration.TreeConfigurationBuilder createSuperBirch() {
-        return createStraightBlobTree(Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES, 5, 2, 6, 2).ignoreVines();
+    private static TreeConfiguration.TreeConfigurationBuilder createSuperBirch(final BlockStateProvider belowTrunkProvider) {
+        return createStraightBlobTree(Blocks.BIRCH_LOG, Blocks.BIRCH_LEAVES, 5, 2, 6, 2, belowTrunkProvider).ignoreVines();
     }
 
-    private static TreeConfiguration.TreeConfigurationBuilder createJungleTree() {
-        return createStraightBlobTree(Blocks.JUNGLE_LOG, Blocks.JUNGLE_LEAVES, 4, 8, 0, 2);
+    private static TreeConfiguration.TreeConfigurationBuilder createJungleTree(final BlockStateProvider belowTrunkProvider) {
+        return createStraightBlobTree(Blocks.JUNGLE_LOG, Blocks.JUNGLE_LEAVES, 4, 8, 0, 2, belowTrunkProvider);
     }
 
-    private static TreeConfiguration.TreeConfigurationBuilder createFancyOak() {
+    private static TreeConfiguration.TreeConfigurationBuilder createFancyOak(final BlockStateProvider belowTrunkProvider) {
         return new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(Blocks.OAK_LOG),
                 new FancyTrunkPlacer(3, 11, 0),
                 BlockStateProvider.simple(Blocks.OAK_LEAVES),
                 new FancyFoliagePlacer(ConstantInt.of(2), ConstantInt.of(4), 4),
-                new TwoLayersFeatureSize(0, 0, 0, OptionalInt.of(4))
+                new TwoLayersFeatureSize(0, 0, 0, OptionalInt.of(4)),
+                belowTrunkProvider
             )
             .ignoreVines();
     }
 
-    private static TreeConfiguration.TreeConfigurationBuilder cherry() {
+    private static TreeConfiguration.TreeConfigurationBuilder cherry(final BlockStateProvider belowTrunkProvider) {
         return new TreeConfiguration.TreeConfigurationBuilder(
                 BlockStateProvider.simple(Blocks.CHERRY_LOG),
                 new CherryTrunkPlacer(
@@ -218,7 +228,8 @@ public class TreeFeatures {
                 ),
                 BlockStateProvider.simple(Blocks.CHERRY_LEAVES),
                 new CherryFoliagePlacer(ConstantInt.of(4), ConstantInt.of(0), ConstantInt.of(5), 0.25F, 0.5F, 0.16666667F, 0.33333334F),
-                new TwoLayersFeatureSize(1, 0, 2)
+                new TwoLayersFeatureSize(1, 0, 2),
+                belowTrunkProvider
             )
             .ignoreVines();
     }
@@ -377,8 +388,10 @@ public class TreeFeatures {
         PlaceOnGroundDecorator thickLeafLitter = new PlaceOnGroundDecorator(
             150, 2, 2, new WeightedStateProvider(VegetationFeatures.leafLitterPatchBuilder(1, 4))
         );
-        FeatureUtils.register(context, OAK, Feature.TREE, createOak().build());
-        FeatureUtils.register(context, DARK_OAK, Feature.TREE, createDarkOak().ignoreVines().build());
+        HolderGetter<Biome> biomes = context.lookup(Registries.BIOME);
+        BlockStateProvider belowTrunkProvider = TreeConfiguration.defaultPlaceBelowTreeTrunkProvider(biomes);
+        FeatureUtils.register(context, OAK, Feature.TREE, createOak(belowTrunkProvider).build());
+        FeatureUtils.register(context, DARK_OAK, Feature.TREE, createDarkOak(belowTrunkProvider).ignoreVines().build());
         FeatureUtils.register(
             context,
             PALE_OAK,
@@ -388,7 +401,8 @@ public class TreeFeatures {
                     new DarkOakTrunkPlacer(6, 2, 1),
                     BlockStateProvider.simple(Blocks.PALE_OAK_LEAVES),
                     new DarkOakFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0)),
-                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
+                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty()),
+                    belowTrunkProvider
                 )
                 .decorators(ImmutableList.of(new PaleMossDecorator(0.15F, 0.4F, 0.8F)))
                 .ignoreVines()
@@ -403,7 +417,8 @@ public class TreeFeatures {
                     new DarkOakTrunkPlacer(6, 2, 1),
                     BlockStateProvider.simple(Blocks.PALE_OAK_LEAVES),
                     new DarkOakFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0)),
-                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
+                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty()),
+                    belowTrunkProvider
                 )
                 .ignoreVines()
                 .build()
@@ -417,13 +432,14 @@ public class TreeFeatures {
                     new DarkOakTrunkPlacer(6, 2, 1),
                     BlockStateProvider.simple(Blocks.PALE_OAK_LEAVES),
                     new DarkOakFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0)),
-                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty())
+                    new ThreeLayersFeatureSize(1, 1, 0, 1, 2, OptionalInt.empty()),
+                    belowTrunkProvider
                 )
                 .decorators(ImmutableList.of(new PaleMossDecorator(0.15F, 0.4F, 0.8F), new CreakingHeartDecorator(1.0F)))
                 .ignoreVines()
                 .build()
         );
-        FeatureUtils.register(context, BIRCH, Feature.TREE, createBirch().build());
+        FeatureUtils.register(context, BIRCH, Feature.TREE, createBirch(belowTrunkProvider).build());
         FeatureUtils.register(
             context,
             ACACIA,
@@ -433,13 +449,14 @@ public class TreeFeatures {
                     new ForkingTrunkPlacer(5, 2, 2),
                     BlockStateProvider.simple(Blocks.ACACIA_LEAVES),
                     new AcaciaFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0)),
-                    new TwoLayersFeatureSize(1, 0, 2)
+                    new TwoLayersFeatureSize(1, 0, 2),
+                    belowTrunkProvider
                 )
                 .ignoreVines()
                 .build()
         );
-        FeatureUtils.register(context, CHERRY, Feature.TREE, cherry().build());
-        FeatureUtils.register(context, CHERRY_BEES_005, Feature.TREE, cherry().decorators(List.of(beehive005)).build());
+        FeatureUtils.register(context, CHERRY, Feature.TREE, cherry(belowTrunkProvider).build());
+        FeatureUtils.register(context, CHERRY_BEES_005, Feature.TREE, cherry(belowTrunkProvider).decorators(List.of(beehive005)).build());
         FeatureUtils.register(
             context,
             SPRUCE,
@@ -449,7 +466,8 @@ public class TreeFeatures {
                     new StraightTrunkPlacer(5, 2, 1),
                     BlockStateProvider.simple(Blocks.SPRUCE_LEAVES),
                     new SpruceFoliagePlacer(UniformInt.of(2, 3), UniformInt.of(0, 2), UniformInt.of(1, 2)),
-                    new TwoLayersFeatureSize(2, 0, 2)
+                    new TwoLayersFeatureSize(2, 0, 2),
+                    belowTrunkProvider
                 )
                 .ignoreVines()
                 .build()
@@ -463,7 +481,8 @@ public class TreeFeatures {
                     new StraightTrunkPlacer(6, 4, 0),
                     BlockStateProvider.simple(Blocks.SPRUCE_LEAVES),
                     new PineFoliagePlacer(ConstantInt.of(1), ConstantInt.of(1), UniformInt.of(3, 4)),
-                    new TwoLayersFeatureSize(2, 0, 2)
+                    new TwoLayersFeatureSize(2, 0, 2),
+                    belowTrunkProvider
                 )
                 .ignoreVines()
                 .build()
@@ -472,13 +491,13 @@ public class TreeFeatures {
             context,
             JUNGLE_TREE,
             Feature.TREE,
-            createJungleTree()
+            createJungleTree(belowTrunkProvider)
                 .decorators(ImmutableList.of(new CocoaDecorator(0.2F), TrunkVineDecorator.INSTANCE, new LeaveVineDecorator(0.25F)))
                 .ignoreVines()
                 .build()
         );
-        FeatureUtils.register(context, FANCY_OAK, Feature.TREE, createFancyOak().build());
-        FeatureUtils.register(context, JUNGLE_TREE_NO_VINE, Feature.TREE, createJungleTree().ignoreVines().build());
+        FeatureUtils.register(context, FANCY_OAK, Feature.TREE, createFancyOak(belowTrunkProvider).build());
+        FeatureUtils.register(context, JUNGLE_TREE_NO_VINE, Feature.TREE, createJungleTree(belowTrunkProvider).ignoreVines().build());
         FeatureUtils.register(
             context,
             MEGA_JUNGLE_TREE,
@@ -488,7 +507,8 @@ public class TreeFeatures {
                     new MegaJungleTrunkPlacer(10, 2, 19),
                     BlockStateProvider.simple(Blocks.JUNGLE_LEAVES),
                     new MegaJungleFoliagePlacer(ConstantInt.of(2), ConstantInt.of(0), 2),
-                    new TwoLayersFeatureSize(1, 1, 2)
+                    new TwoLayersFeatureSize(1, 1, 2),
+                    belowTrunkProvider
                 )
                 .decorators(ImmutableList.of(TrunkVineDecorator.INSTANCE, new LeaveVineDecorator(0.25F)))
                 .build()
@@ -502,7 +522,8 @@ public class TreeFeatures {
                     new GiantTrunkPlacer(13, 2, 14),
                     BlockStateProvider.simple(Blocks.SPRUCE_LEAVES),
                     new MegaPineFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0), UniformInt.of(13, 17)),
-                    new TwoLayersFeatureSize(1, 1, 2)
+                    new TwoLayersFeatureSize(1, 1, 2),
+                    belowTrunkProvider
                 )
                 .decorators(
                     ImmutableList.of(
@@ -522,7 +543,8 @@ public class TreeFeatures {
                     new GiantTrunkPlacer(13, 2, 14),
                     BlockStateProvider.simple(Blocks.SPRUCE_LEAVES),
                     new MegaPineFoliagePlacer(ConstantInt.of(0), ConstantInt.of(0), UniformInt.of(3, 7)),
-                    new TwoLayersFeatureSize(1, 1, 2)
+                    new TwoLayersFeatureSize(1, 1, 2),
+                    belowTrunkProvider
                 )
                 .decorators(
                     ImmutableList.of(
@@ -533,13 +555,17 @@ public class TreeFeatures {
                 )
                 .build()
         );
-        FeatureUtils.register(context, SUPER_BIRCH_BEES_0002, Feature.TREE, createSuperBirch().decorators(ImmutableList.of(beehive0002)).build());
-        FeatureUtils.register(context, SUPER_BIRCH_BEES, Feature.TREE, createSuperBirch().decorators(ImmutableList.of(beehive)).build());
+        FeatureUtils.register(
+            context, SUPER_BIRCH_BEES_0002, Feature.TREE, createSuperBirch(belowTrunkProvider).decorators(ImmutableList.of(beehive0002)).build()
+        );
+        FeatureUtils.register(context, SUPER_BIRCH_BEES, Feature.TREE, createSuperBirch(belowTrunkProvider).decorators(ImmutableList.of(beehive)).build());
         FeatureUtils.register(
             context,
             SWAMP_OAK,
             Feature.TREE,
-            createStraightBlobTree(Blocks.OAK_LOG, Blocks.OAK_LEAVES, 5, 3, 0, 3).decorators(ImmutableList.of(new LeaveVineDecorator(0.25F))).build()
+            createStraightBlobTree(Blocks.OAK_LOG, Blocks.OAK_LEAVES, 5, 3, 0, 3, belowTrunkProvider)
+                .decorators(ImmutableList.of(new LeaveVineDecorator(0.25F)))
+                .build()
         );
         FeatureUtils.register(
             context,
@@ -550,7 +576,8 @@ public class TreeFeatures {
                     new StraightTrunkPlacer(1, 0, 0),
                     BlockStateProvider.simple(Blocks.OAK_LEAVES),
                     new BushFoliagePlacer(ConstantInt.of(2), ConstantInt.of(1), 2),
-                    new TwoLayersFeatureSize(0, 0, 0)
+                    new TwoLayersFeatureSize(0, 0, 0),
+                    belowTrunkProvider
                 )
                 .build()
         );
@@ -567,7 +594,8 @@ public class TreeFeatures {
                             .add(Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState(), 1)
                     ),
                     new RandomSpreadFoliagePlacer(ConstantInt.of(3), ConstantInt.of(0), ConstantInt.of(2), 50),
-                    new TwoLayersFeatureSize(1, 0, 1)
+                    new TwoLayersFeatureSize(1, 0, 1),
+                    belowTrunkProvider
                 )
                 .belowTrunkProvider(BlockStateProvider.simple(Blocks.ROOTED_DIRT))
                 .build()
@@ -599,7 +627,7 @@ public class TreeFeatures {
                         )
                     ),
                     new TwoLayersFeatureSize(2, 0, 2),
-                    TreeConfiguration.PLACE_BELOW_OVERWORLD_TRUNKS
+                    TreeConfiguration.defaultPlaceBelowTreeTrunkProvider(biomes)
                 )
                 .decorators(
                     List.of(
@@ -649,7 +677,7 @@ public class TreeFeatures {
                         )
                     ),
                     new TwoLayersFeatureSize(3, 0, 2),
-                    TreeConfiguration.PLACE_BELOW_OVERWORLD_TRUNKS
+                    TreeConfiguration.defaultPlaceBelowTreeTrunkProvider(biomes)
                 )
                 .decorators(
                     List.of(
@@ -673,31 +701,46 @@ public class TreeFeatures {
                 .build()
         );
         FeatureUtils.register(
-            context, OAK_BEES_0002_LEAF_LITTER, Feature.TREE, createOak().decorators(List.of(beehive0002, sparseLeafLitter, thickLeafLitter)).build()
+            context,
+            OAK_BEES_0002_LEAF_LITTER,
+            Feature.TREE,
+            createOak(belowTrunkProvider).decorators(List.of(beehive0002, sparseLeafLitter, thickLeafLitter)).build()
         );
-        FeatureUtils.register(context, OAK_BEES_002, Feature.TREE, createOak().decorators(List.of(beehive002)).build());
-        FeatureUtils.register(context, OAK_BEES_005, Feature.TREE, createOak().decorators(List.of(beehive005)).build());
-        FeatureUtils.register(context, BIRCH_BEES_0002, Feature.TREE, createBirch().decorators(List.of(beehive0002)).build());
+        FeatureUtils.register(context, OAK_BEES_002, Feature.TREE, createOak(belowTrunkProvider).decorators(List.of(beehive002)).build());
+        FeatureUtils.register(context, OAK_BEES_005, Feature.TREE, createOak(belowTrunkProvider).decorators(List.of(beehive005)).build());
+        FeatureUtils.register(context, BIRCH_BEES_0002, Feature.TREE, createBirch(belowTrunkProvider).decorators(List.of(beehive0002)).build());
         FeatureUtils.register(
-            context, BIRCH_BEES_0002_LEAF_LITTER, Feature.TREE, createBirch().decorators(List.of(beehive0002, sparseLeafLitter, thickLeafLitter)).build()
+            context,
+            BIRCH_BEES_0002_LEAF_LITTER,
+            Feature.TREE,
+            createBirch(belowTrunkProvider).decorators(List.of(beehive0002, sparseLeafLitter, thickLeafLitter)).build()
         );
-        FeatureUtils.register(context, BIRCH_BEES_002, Feature.TREE, createBirch().decorators(List.of(beehive002)).build());
-        FeatureUtils.register(context, BIRCH_BEES_005, Feature.TREE, createBirch().decorators(List.of(beehive005)).build());
+        FeatureUtils.register(context, BIRCH_BEES_002, Feature.TREE, createBirch(belowTrunkProvider).decorators(List.of(beehive002)).build());
+        FeatureUtils.register(context, BIRCH_BEES_005, Feature.TREE, createBirch(belowTrunkProvider).decorators(List.of(beehive005)).build());
         FeatureUtils.register(
             context,
             FANCY_OAK_BEES_0002_LEAF_LITTER,
             Feature.TREE,
-            createFancyOak().decorators(List.of(beehive0002, sparseLeafLitter, thickLeafLitter)).build()
+            createFancyOak(belowTrunkProvider).decorators(List.of(beehive0002, sparseLeafLitter, thickLeafLitter)).build()
         );
-        FeatureUtils.register(context, FANCY_OAK_BEES_002, Feature.TREE, createFancyOak().decorators(List.of(beehive002)).build());
-        FeatureUtils.register(context, FANCY_OAK_BEES_005, Feature.TREE, createFancyOak().decorators(List.of(beehive005)).build());
-        FeatureUtils.register(context, FANCY_OAK_BEES, Feature.TREE, createFancyOak().decorators(List.of(beehive)).build());
-        FeatureUtils.register(context, OAK_LEAF_LITTER, Feature.TREE, createOak().decorators(ImmutableList.of(sparseLeafLitter, thickLeafLitter)).build());
+        FeatureUtils.register(context, FANCY_OAK_BEES_002, Feature.TREE, createFancyOak(belowTrunkProvider).decorators(List.of(beehive002)).build());
+        FeatureUtils.register(context, FANCY_OAK_BEES_005, Feature.TREE, createFancyOak(belowTrunkProvider).decorators(List.of(beehive005)).build());
+        FeatureUtils.register(context, FANCY_OAK_BEES, Feature.TREE, createFancyOak(belowTrunkProvider).decorators(List.of(beehive)).build());
         FeatureUtils.register(
-            context, DARK_OAK_LEAF_LITTER, Feature.TREE, createDarkOak().ignoreVines().decorators(ImmutableList.of(sparseLeafLitter, thickLeafLitter)).build()
+            context, OAK_LEAF_LITTER, Feature.TREE, createOak(belowTrunkProvider).decorators(ImmutableList.of(sparseLeafLitter, thickLeafLitter)).build()
         );
-        FeatureUtils.register(context, BIRCH_LEAF_LITTER, Feature.TREE, createBirch().decorators(ImmutableList.of(sparseLeafLitter, thickLeafLitter)).build());
-        FeatureUtils.register(context, FANCY_OAK_LEAF_LITTER, Feature.TREE, createFancyOak().decorators(List.of(sparseLeafLitter, thickLeafLitter)).build());
+        FeatureUtils.register(
+            context,
+            DARK_OAK_LEAF_LITTER,
+            Feature.TREE,
+            createDarkOak(belowTrunkProvider).ignoreVines().decorators(ImmutableList.of(sparseLeafLitter, thickLeafLitter)).build()
+        );
+        FeatureUtils.register(
+            context, BIRCH_LEAF_LITTER, Feature.TREE, createBirch(belowTrunkProvider).decorators(ImmutableList.of(sparseLeafLitter, thickLeafLitter)).build()
+        );
+        FeatureUtils.register(
+            context, FANCY_OAK_LEAF_LITTER, Feature.TREE, createFancyOak(belowTrunkProvider).decorators(List.of(sparseLeafLitter, thickLeafLitter)).build()
+        );
         FeatureUtils.register(context, FALLEN_OAK_TREE, Feature.FALLEN_TREE, createFallenOak().build());
         FeatureUtils.register(context, FALLEN_BIRCH_TREE, Feature.FALLEN_TREE, createFallenBirch(8).build());
         FeatureUtils.register(context, FALLEN_SUPER_BIRCH_TREE, Feature.FALLEN_TREE, createFallenBirch(15).build());

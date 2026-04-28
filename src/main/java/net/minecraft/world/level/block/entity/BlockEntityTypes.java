@@ -207,8 +207,8 @@ public class BlockEntityTypes {
     public static final BlockEntityType<CopperGolemStatueBlockEntity> COPPER_GOLEM_STATUE = register(
         BlockEntityTypeIds.COPPER_GOLEM_STATUE, CopperGolemStatueBlockEntity::new, Blocks.COPPER_GOLEM_STATUE.asList()
     );
-    public static final BlockEntityType<PotentSulfurEntity> POTENT_SULFUR = register(
-        BlockEntityTypeIds.POTENT_SULFUR, PotentSulfurEntity::new, Blocks.POTENT_SULFUR
+    public static final BlockEntityType<PotentSulfurBlockEntity> POTENT_SULFUR = register(
+        BlockEntityTypeIds.POTENT_SULFUR, PotentSulfurBlockEntity::new, Blocks.POTENT_SULFUR
     );
     static final Set<BlockEntityType<?>> OP_ONLY_CUSTOM_DATA = Set.of(COMMAND_BLOCK, LECTERN, SIGN, HANGING_SIGN, MOB_SPAWNER, TRIAL_SPAWNER);
 

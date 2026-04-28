@@ -48,6 +48,11 @@ public class DetectorRailBlock extends BaseRailBlock {
     }
 
     @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(POWERED) ? 15 : 0;
+    }
+
+    @Override
     protected void entityInside(
         final BlockState state,
         final Level level,
@@ -68,11 +73,6 @@ public class DetectorRailBlock extends BaseRailBlock {
         if (state.getValue(POWERED)) {
             this.checkPressed(level, pos, state);
         }
-    }
-
-    @Override
-    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return state.getValue(POWERED) ? 15 : 0;
     }
 
     @Override

@@ -137,33 +137,21 @@ enum AdvancementTabType {
     }
 
     public int getX(final int index) {
-        switch (this) {
-            case ABOVE:
-                return (this.width + 4) * index;
-            case BELOW:
-                return (this.width + 4) * index;
-            case LEFT:
-                return -this.width + 4;
-            case RIGHT:
-                return 248;
-            default:
-                throw new UnsupportedOperationException("Don't know what this tab type is!" + this);
-        }
+        return switch (this) {
+            case ABOVE -> (this.width + 4) * index;
+            case BELOW -> (this.width + 4) * index;
+            case LEFT -> -this.width + 4;
+            case RIGHT -> 248;
+        };
     }
 
     public int getY(final int index) {
-        switch (this) {
-            case ABOVE:
-                return -this.height + 4;
-            case BELOW:
-                return 136;
-            case LEFT:
-                return this.height * index;
-            case RIGHT:
-                return this.height * index;
-            default:
-                throw new UnsupportedOperationException("Don't know what this tab type is!" + this);
-        }
+        return switch (this) {
+            case ABOVE -> -this.height + 4;
+            case BELOW -> 136;
+            case LEFT -> this.height * index;
+            case RIGHT -> this.height * index;
+        };
     }
 
     public boolean isMouseOver(final int xo, final int yo, final int index, final double mx, final double my) {

@@ -134,11 +134,6 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     @Override
-    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return this.getSignalForState(state);
-    }
-
-    @Override
     protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
         return direction == Direction.UP ? this.getSignalForState(state) : 0;
     }
@@ -146,6 +141,11 @@ public abstract class BasePressurePlateBlock extends Block {
     @Override
     protected boolean isSignalSource(final BlockState state) {
         return true;
+    }
+
+    @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return this.getSignalForState(state);
     }
 
     protected static int getEntityCount(final Level level, final AABB entityDetectionBox, final Class<? extends Entity> entityClass) {

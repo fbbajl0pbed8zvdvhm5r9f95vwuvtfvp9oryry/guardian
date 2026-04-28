@@ -15,7 +15,7 @@ public class LargeDripstoneConfiguration implements FeatureConfiguration {
     public static final Codec<LargeDripstoneConfiguration> CODEC = RecordCodecBuilder.create(
         i -> i.group(
                 RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("replaceable_blocks").forGetter(c -> c.replaceableBlocks),
-                Codec.intRange(1, 512).fieldOf("floor_to_ceiling_search_range").orElse(30).forGetter(c -> c.floorToCeilingSearchRange),
+                Codec.intRange(1, 512).optionalFieldOf("floor_to_ceiling_search_range", 30).forGetter(c -> c.floorToCeilingSearchRange),
                 IntProviders.codec(1, 60).fieldOf("column_radius").forGetter(c -> c.columnRadius),
                 FloatProviders.codec(0.0F, 20.0F).fieldOf("height_scale").forGetter(c -> c.heightScale),
                 Codec.floatRange(0.1F, 1.0F).fieldOf("max_column_radius_to_cave_height_ratio").forGetter(c -> c.maxColumnRadiusToCaveHeightRatio),

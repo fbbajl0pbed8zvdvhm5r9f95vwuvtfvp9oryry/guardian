@@ -1,6 +1,5 @@
 package net.minecraft.world.entity;
 
-import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
@@ -22,10 +21,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Util;
 import net.minecraft.util.datafix.fixes.References;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureElement;
 import net.minecraft.world.flag.FeatureFlag;
@@ -57,7 +59,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     public static final StreamCodec<RegistryFriendlyByteBuf, EntityType<?>> STREAM_CODEC = ByteBufCodecs.registry(Registries.ENTITY_TYPE);
     private final EntityType.EntityFactory<T> factory;
     private final MobCategory category;
-    private final ImmutableSet<Block> immuneTo;
+    private final TagKey<Block> immuneTo;
     private final boolean serialize;
     private final boolean summon;
     private final boolean fireImmune;
@@ -83,7 +85,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         final boolean summon,
         final boolean fireImmune,
         final boolean canSpawnFarFromPlayer,
-        final ImmutableSet<Block> immuneTo,
+        final TagKey<Block> immuneTo,
         final EntityDimensions dimensions,
         final float spawnDimensionsScale,
         final int clientTrackingRange,
@@ -292,8 +294,12 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         return this.requiredFeatures;
     }
 
+    public boolean canSpawn(final Level level) {
+        return !this.isEnabled(level.enabledFeatures()) ? false : this.isAllowedInPeaceful() || level.getDifficulty() != Difficulty.PEACEFUL;
+    }
+
     public @Nullable T create(final Level level, final EntitySpawnReason reason) {
-        return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
+        return !this.canSpawn(level) ? null : this.factory.create(this, level);
     }
 
     public static Optional<Entity> create(final ValueInput input, final Level level, final EntitySpawnReason reason) {
@@ -317,7 +323,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     }
 
     public boolean isBlockDangerous(final BlockState state) {
-        if (this.immuneTo.contains(state.getBlock())) {
+        if (state.is(this.immuneTo)) {
             return false;
         } else {
             return !this.fireImmune && NodeEvaluator.isBurningBlock(state)
@@ -450,7 +456,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     public static class Builder<T extends Entity> {
         private final EntityType.EntityFactory<T> factory;
         private final MobCategory category;
-        private ImmutableSet<Block> immuneTo = ImmutableSet.of();
+        private TagKey<Block> immuneTo = BlockTags.DEFAULT_IMMUNE_TO;
         private boolean serialize = true;
         private boolean summon = true;
         private boolean fireImmune;
@@ -549,8 +555,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
             return this;
         }
 
-        public EntityType.Builder<T> immuneTo(final Block... blocks) {
-            this.immuneTo = ImmutableSet.copyOf(blocks);
+        public EntityType.Builder<T> immuneTo(final TagKey<Block> tag) {
+            this.immuneTo = tag;
             return this;
         }
 

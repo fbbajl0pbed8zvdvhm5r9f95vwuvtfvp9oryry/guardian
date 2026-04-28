@@ -343,9 +343,8 @@ public class StructureTemplate {
 
                         if (toPlace.isSource()) {
                             BlockState state = level.getBlockState(pos);
-                            Block block = state.getBlock();
-                            if (block instanceof LiquidBlockContainer) {
-                                ((LiquidBlockContainer)block).placeLiquid(level, pos, state, toPlace);
+                            if (state.getBlock() instanceof LiquidBlockContainer liquidBlockContainer) {
+                                liquidBlockContainer.placeLiquid(level, pos, state, toPlace);
                                 filled = true;
                                 iterator.remove();
                             }
@@ -521,13 +520,10 @@ public class StructureTemplate {
     }
 
     public Vec3i getSize(final Rotation rotation) {
-        switch (rotation) {
-            case COUNTERCLOCKWISE_90:
-            case CLOCKWISE_90:
-                return new Vec3i(this.size.getZ(), this.size.getY(), this.size.getX());
-            default:
-                return this.size;
-        }
+        return switch (rotation) {
+            case COUNTERCLOCKWISE_90, CLOCKWISE_90 -> new Vec3i(this.size.getZ(), this.size.getY(), this.size.getX());
+            default -> this.size;
+        };
     }
 
     public static BlockPos transform(final BlockPos pos, final Mirror mirror, final Rotation rotation, final BlockPos pivot) {
@@ -548,16 +544,13 @@ public class StructureTemplate {
 
         int pivotX = pivot.getX();
         int pivotZ = pivot.getZ();
-        switch (rotation) {
-            case COUNTERCLOCKWISE_90:
-                return new BlockPos(pivotX - pivotZ + z, y, pivotX + pivotZ - x);
-            case CLOCKWISE_90:
-                return new BlockPos(pivotX + pivotZ - z, y, pivotZ - pivotX + x);
-            case CLOCKWISE_180:
-                return new BlockPos(pivotX + pivotX - x, y, pivotZ + pivotZ - z);
-            default:
-                return wasMirrored ? new BlockPos(x, y, z) : pos;
-        }
+
+        return switch (rotation) {
+            case COUNTERCLOCKWISE_90 -> new BlockPos(pivotX - pivotZ + z, y, pivotX + pivotZ - x);
+            case CLOCKWISE_90 -> new BlockPos(pivotX + pivotZ - z, y, pivotZ - pivotX + x);
+            case CLOCKWISE_180 -> new BlockPos(pivotX + pivotX - x, y, pivotZ + pivotZ - z);
+            default -> wasMirrored ? new BlockPos(x, y, z) : pos;
+        };
     }
 
     public static Vec3 transform(final Vec3 pos, final Mirror mirror, final Rotation rotation, final BlockPos pivot) {
@@ -578,16 +571,13 @@ public class StructureTemplate {
 
         int pivotX = pivot.getX();
         int pivotZ = pivot.getZ();
-        switch (rotation) {
-            case COUNTERCLOCKWISE_90:
-                return new Vec3(pivotX - pivotZ + z, y, pivotX + pivotZ + 1 - x);
-            case CLOCKWISE_90:
-                return new Vec3(pivotX + pivotZ + 1 - z, y, pivotZ - pivotX + x);
-            case CLOCKWISE_180:
-                return new Vec3(pivotX + pivotX + 1 - x, y, pivotZ + pivotZ + 1 - z);
-            default:
-                return wasMirrored ? new Vec3(x, y, z) : pos;
-        }
+
+        return switch (rotation) {
+            case COUNTERCLOCKWISE_90 -> new Vec3(pivotX - pivotZ + z, y, pivotX + pivotZ + 1 - x);
+            case CLOCKWISE_90 -> new Vec3(pivotX + pivotZ + 1 - z, y, pivotZ - pivotX + x);
+            case CLOCKWISE_180 -> new Vec3(pivotX + pivotX + 1 - x, y, pivotZ + pivotZ + 1 - z);
+            default -> wasMirrored ? new Vec3(x, y, z) : pos;
+        };
     }
 
     public BlockPos getZeroPositionWithTransform(final BlockPos zeroPos, final Mirror mirror, final Rotation rotation) {
@@ -599,22 +589,13 @@ public class StructureTemplate {
         sizeZ--;
         int mirrorDeltaX = mirror == Mirror.FRONT_BACK ? sizeX : 0;
         int mirrorDeltaZ = mirror == Mirror.LEFT_RIGHT ? sizeZ : 0;
-        BlockPos targetPos = zeroPos;
-        switch (rotation) {
-            case COUNTERCLOCKWISE_90:
-                targetPos = zeroPos.offset(mirrorDeltaZ, 0, sizeX - mirrorDeltaX);
-                break;
-            case CLOCKWISE_90:
-                targetPos = zeroPos.offset(sizeZ - mirrorDeltaZ, 0, mirrorDeltaX);
-                break;
-            case CLOCKWISE_180:
-                targetPos = zeroPos.offset(sizeX - mirrorDeltaX, 0, sizeZ - mirrorDeltaZ);
-                break;
-            case NONE:
-                targetPos = zeroPos.offset(mirrorDeltaX, 0, mirrorDeltaZ);
-        }
 
-        return targetPos;
+        return switch (rotation) {
+            case COUNTERCLOCKWISE_90 -> zeroPos.offset(mirrorDeltaZ, 0, sizeX - mirrorDeltaX);
+            case CLOCKWISE_90 -> zeroPos.offset(sizeZ - mirrorDeltaZ, 0, mirrorDeltaX);
+            case CLOCKWISE_180 -> zeroPos.offset(sizeX - mirrorDeltaX, 0, sizeZ - mirrorDeltaZ);
+            case NONE -> zeroPos.offset(mirrorDeltaX, 0, mirrorDeltaZ);
+        };
     }
 
     public BoundingBox getBoundingBox(final StructurePlaceSettings settings, final BlockPos position) {

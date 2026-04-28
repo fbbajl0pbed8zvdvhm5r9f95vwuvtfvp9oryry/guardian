@@ -265,7 +265,7 @@ public class Util {
     }
 
     public static void throwAsRuntime(final Throwable throwable) {
-        throw throwable instanceof RuntimeException ? (RuntimeException)throwable : new RuntimeException(throwable);
+        throw throwable instanceof RuntimeException runtimeException ? runtimeException : new RuntimeException(throwable);
     }
 
     private static void onThreadException(final Thread thread, Throwable throwable) {

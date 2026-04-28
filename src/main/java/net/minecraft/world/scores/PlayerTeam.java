@@ -3,11 +3,14 @@ package net.minecraft.world.scores;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -18,8 +21,8 @@ import net.minecraft.network.chat.Style;
 import org.jspecify.annotations.Nullable;
 
 public class PlayerTeam extends Team {
-    private static final int BIT_FRIENDLY_FIRE = 0;
-    private static final int BIT_SEE_INVISIBLES = 1;
+    private static final byte BIT_FRIENDLY_FIRE = 1;
+    private static final byte BIT_SEE_INVISIBLES = 2;
     private final Scoreboard scoreboard;
     private final String name;
     private final Set<String> players = Sets.newHashSet();
@@ -30,7 +33,7 @@ public class PlayerTeam extends Team {
     private boolean seeFriendlyInvisibles = true;
     private Team.Visibility nameTagVisibility = Team.Visibility.ALWAYS;
     private Team.Visibility deathMessageVisibility = Team.Visibility.ALWAYS;
-    private ChatFormatting color = ChatFormatting.RESET;
+    private Optional<TeamColor> color = Optional.empty();
     private Team.CollisionRule collisionRule = Team.CollisionRule.ALWAYS;
     private final Style displayNameStyle;
 
@@ -45,7 +48,7 @@ public class PlayerTeam extends Team {
         return new PlayerTeam.Packed(
             this.name,
             Optional.of(this.displayName),
-            this.color != ChatFormatting.RESET ? Optional.of(this.color) : Optional.empty(),
+            this.color,
             this.allowFriendlyFire,
             this.seeFriendlyInvisibles,
             this.playerPrefix,
@@ -70,14 +73,13 @@ public class PlayerTeam extends Team {
         return this.displayName;
     }
 
-    public MutableComponent getFormattedDisplayName() {
-        MutableComponent result = ComponentUtils.wrapInSquareBrackets(this.displayName.copy().withStyle(this.displayNameStyle));
-        ChatFormatting color = this.getColor();
-        if (color != ChatFormatting.RESET) {
-            result.withStyle(color);
-        }
-
+    private MutableComponent applyColor(final MutableComponent result) {
+        this.color.ifPresent(teamColor -> result.withColor(teamColor.textColor()));
         return result;
+    }
+
+    public MutableComponent getFormattedDisplayName() {
+        return this.applyColor(ComponentUtils.wrapInSquareBrackets(this.displayName.copy().withStyle(this.displayNameStyle)));
     }
 
     public void setDisplayName(final Component displayName) {
@@ -114,13 +116,7 @@ public class PlayerTeam extends Team {
 
     @Override
     public MutableComponent getFormattedName(final Component teamMemberName) {
-        MutableComponent result = Component.empty().append(this.playerPrefix).append(teamMemberName).append(this.playerSuffix);
-        ChatFormatting color = this.getColor();
-        if (color != ChatFormatting.RESET) {
-            result.withStyle(color);
-        }
-
-        return result;
+        return this.applyColor(Component.empty().append(this.playerPrefix).append(teamMemberName).append(this.playerSuffix));
     }
 
     public static MutableComponent formatNameForTeam(final @Nullable Team team, final Component name) {
@@ -177,38 +173,44 @@ public class PlayerTeam extends Team {
         this.scoreboard.onTeamChanged(this);
     }
 
-    public int packOptions() {
-        int result = 0;
+    @PlayerTeam.OptionFlags
+    public byte packOptions() {
+        byte result = 0;
         if (this.isAllowFriendlyFire()) {
-            result |= 1;
+            result = (byte)(result | 1);
         }
 
         if (this.canSeeFriendlyInvisibles()) {
-            result |= 2;
+            result = (byte)(result | 2);
         }
 
         return result;
     }
 
-    public void unpackOptions(final int options) {
-        this.setAllowFriendlyFire((options & 1) > 0);
-        this.setSeeFriendlyInvisibles((options & 2) > 0);
+    public void unpackOptions(@PlayerTeam.OptionFlags final byte options) {
+        this.setAllowFriendlyFire((options & 1) != 0);
+        this.setSeeFriendlyInvisibles((options & 2) != 0);
     }
 
-    public void setColor(final ChatFormatting color) {
+    public void setColor(final Optional<TeamColor> color) {
         this.color = color;
         this.scoreboard.onTeamChanged(this);
     }
 
     @Override
-    public ChatFormatting getColor() {
+    public Optional<TeamColor> getColor() {
         return this.color;
+    }
+
+    @Retention(RetentionPolicy.CLASS)
+    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    public @interface OptionFlags {
     }
 
     public record Packed(
         String name,
         Optional<Component> displayName,
-        Optional<ChatFormatting> color,
+        Optional<TeamColor> color,
         boolean allowFriendlyFire,
         boolean seeFriendlyInvisibles,
         Component memberNamePrefix,
@@ -222,7 +224,7 @@ public class PlayerTeam extends Team {
             i -> i.group(
                     Codec.STRING.fieldOf("Name").forGetter(PlayerTeam.Packed::name),
                     ComponentSerialization.CODEC.optionalFieldOf("DisplayName").forGetter(PlayerTeam.Packed::displayName),
-                    ChatFormatting.COLOR_CODEC.optionalFieldOf("TeamColor").forGetter(PlayerTeam.Packed::color),
+                    TeamColor.CODEC.optionalFieldOf("TeamColor").forGetter(PlayerTeam.Packed::color),
                     Codec.BOOL.optionalFieldOf("AllowFriendlyFire", true).forGetter(PlayerTeam.Packed::allowFriendlyFire),
                     Codec.BOOL.optionalFieldOf("SeeFriendlyInvisibles", true).forGetter(PlayerTeam.Packed::seeFriendlyInvisibles),
                     ComponentSerialization.CODEC.optionalFieldOf("MemberNamePrefix", CommonComponents.EMPTY).forGetter(PlayerTeam.Packed::memberNamePrefix),

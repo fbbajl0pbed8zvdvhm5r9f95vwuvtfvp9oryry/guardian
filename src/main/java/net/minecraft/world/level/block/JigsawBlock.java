@@ -69,9 +69,8 @@ public class JigsawBlock extends Block implements EntityBlock, GameMasterBlock {
     protected InteractionResult useWithoutItem(
         final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
     ) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof JigsawBlockEntity && player.canUseGameMasterBlocks()) {
-            player.openJigsawBlock((JigsawBlockEntity)blockEntity);
+        if (level.getBlockEntity(pos) instanceof JigsawBlockEntity jigsawBlockEntity && player.canUseGameMasterBlocks()) {
+            player.openJigsawBlock(jigsawBlockEntity);
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;

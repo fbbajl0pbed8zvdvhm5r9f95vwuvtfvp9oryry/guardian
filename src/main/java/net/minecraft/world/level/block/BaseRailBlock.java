@@ -96,18 +96,13 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
             return true;
         }
 
-        switch (shape) {
-            case ASCENDING_EAST:
-                return !canSupportRigidBlock(level, pos.east());
-            case ASCENDING_WEST:
-                return !canSupportRigidBlock(level, pos.west());
-            case ASCENDING_NORTH:
-                return !canSupportRigidBlock(level, pos.north());
-            case ASCENDING_SOUTH:
-                return !canSupportRigidBlock(level, pos.south());
-            default:
-                return false;
-        }
+        return switch (shape) {
+            case ASCENDING_EAST -> !canSupportRigidBlock(level, pos.east());
+            case ASCENDING_WEST -> !canSupportRigidBlock(level, pos.west());
+            case ASCENDING_NORTH -> !canSupportRigidBlock(level, pos.north());
+            case ASCENDING_SOUTH -> !canSupportRigidBlock(level, pos.south());
+            default -> false;
+        };
     }
 
     protected void updateState(final BlockState state, final Level level, final BlockPos pos, final Block block) {

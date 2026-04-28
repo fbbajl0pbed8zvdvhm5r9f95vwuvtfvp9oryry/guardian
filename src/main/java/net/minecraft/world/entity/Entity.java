@@ -189,8 +189,9 @@ public abstract class Entity
     public static final int TOTAL_AIR_SUPPLY = 300;
     public static final int MAX_ENTITY_TAG_COUNT = 1024;
     private static final Codec<List<String>> TAG_LIST_CODEC = Codec.STRING.sizeLimitedListOf(1024);
-    public static final double DEFAULT_NAMEPLATE_DISTANCE = 64.0;
+    public static final double DEFAULT_NAME_TAG_DISTANCE = 64.0;
     public static final double DEFAULT_BELOW_NAME_DISTANCE = 10.0;
+    public static final double MAX_NAME_TAG_DISTANCE = 512.0;
     public static final float DELTA_AFFECTED_BY_BLOCKS_BELOW_0_2 = 0.2F;
     public static final double DELTA_AFFECTED_BY_BLOCKS_BELOW_0_5 = 0.500001;
     public static final double DELTA_AFFECTED_BY_BLOCKS_BELOW_1_0 = 0.999999;
@@ -328,7 +329,7 @@ public abstract class Entity
 
     public int getTeamColor() {
         Team team = this.getTeam();
-        return team != null && team.getColor().getColor() != null ? team.getColor().getColor() : 16777215;
+        return team != null && team.getColor().isPresent() ? team.getColor().get().rgb() : 16777215;
     }
 
     public boolean isSpectator() {
@@ -412,7 +413,7 @@ public abstract class Entity
 
     @Override
     public boolean equals(final Object obj) {
-        return obj instanceof Entity ? ((Entity)obj).id == this.id : false;
+        return obj instanceof Entity entity ? entity.id == this.id : false;
     }
 
     @Override
@@ -1989,8 +1990,8 @@ public abstract class Entity
     }
 
     public void awardKillScore(final Entity victim, final DamageSource killingBlow) {
-        if (victim instanceof ServerPlayer) {
-            CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger((ServerPlayer)victim, this, killingBlow);
+        if (victim instanceof ServerPlayer serverPlayer) {
+            CriteriaTriggers.ENTITY_KILLED_PLAYER.trigger(serverPlayer, this, killingBlow);
         }
     }
 
@@ -3274,11 +3275,13 @@ public abstract class Entity
         Objective objective = scoreboard.getDisplayObjective(DisplaySlot.BELOW_NAME);
         if (objective != null) {
             ReadOnlyScoreInfo score = scoreboard.getPlayerScoreInfo(this, objective);
-            Component formattedValue = ReadOnlyScoreInfo.safeFormatValue(score, objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
-            return Component.empty().append(formattedValue).append(CommonComponents.SPACE).append(objective.getDisplayName());
-        } else {
-            return null;
+            if (score != null) {
+                Component formattedValue = score.formatValue(objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
+                return Component.empty().append(formattedValue).append(CommonComponents.SPACE).append(objective.getDisplayName());
+            }
         }
+
+        return null;
     }
 
     public boolean teleportTo(

@@ -171,7 +171,7 @@ public class GameTestHelper {
         return this.spawn(entityType, pos, null);
     }
 
-    public <E extends Mob> E spawn(final EntityType<E> entityType, final int x, final int y, final int z, final EntitySpawnReason entitySpawnReason) {
+    public <E extends Mob> E spawn(final EntityType<E> entityType, final double x, final double y, final double z, final EntitySpawnReason entitySpawnReason) {
         return this.spawn(entityType, new Vec3(x, y, z), entitySpawnReason);
     }
 
@@ -1116,13 +1116,11 @@ public class GameTestHelper {
     public AABB getRelativeBounds() {
         AABB absolute = this.testInfo.getStructureBounds();
         Rotation rotation = this.testInfo.getRotation();
-        switch (rotation) {
-            case COUNTERCLOCKWISE_90:
-            case CLOCKWISE_90:
-                return new AABB(0.0, 0.0, 0.0, absolute.getZsize(), absolute.getYsize(), absolute.getXsize());
-            default:
-                return new AABB(0.0, 0.0, 0.0, absolute.getXsize(), absolute.getYsize(), absolute.getZsize());
-        }
+
+        return switch (rotation) {
+            case COUNTERCLOCKWISE_90, CLOCKWISE_90 -> new AABB(0.0, 0.0, 0.0, absolute.getZsize(), absolute.getYsize(), absolute.getXsize());
+            default -> new AABB(0.0, 0.0, 0.0, absolute.getXsize(), absolute.getYsize(), absolute.getZsize());
+        };
     }
 
     public void forEveryBlockInStructure(final Consumer<BlockPos> forBlock) {

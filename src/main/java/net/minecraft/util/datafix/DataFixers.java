@@ -239,6 +239,7 @@ import net.minecraft.util.datafix.fixes.RemoveBlockEntityTagFix;
 import net.minecraft.util.datafix.fixes.RemoveEmptyItemInBrushableBlockFix;
 import net.minecraft.util.datafix.fixes.RemoveGolemGossipFix;
 import net.minecraft.util.datafix.fixes.RenameEnchantmentsFix;
+import net.minecraft.util.datafix.fixes.RenameNameplateToNameTagFix;
 import net.minecraft.util.datafix.fixes.RenamedCoralFansFix;
 import net.minecraft.util.datafix.fixes.RenamedCoralFix;
 import net.minecraft.util.datafix.fixes.ReorganizePoi;
@@ -1635,6 +1636,8 @@ public class DataFixers {
         fixerUpper.addFixer(new BlendingDataFix(blendingSchema));
         Schema v4885 = fixerUpper.addSchema(4885, V4885::new);
         fixerUpper.addFixer(new RemoveBlockEntityTagFix(v4885, Set.of("minecraft:bed")));
+        Schema v4888 = fixerUpper.addSchema(4888, SAME_NAMESPACED);
+        fixerUpper.addFixer(new RenameNameplateToNameTagFix(v4888));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

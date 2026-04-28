@@ -39,6 +39,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Bucketable;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -108,7 +110,9 @@ public class Axolotl extends Animal implements Bucketable {
         this.idleOnGroundAnimationState,
         this.playDeadAnimationState
     );
-    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.5F, 0.25F).withEyeHeight(0.2F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityDimensions.scalable(0.375F, 0.21F)
+        .withEyeHeight(0.09375F)
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, 0.1875F, 0.0F));
     private static final int REGEN_BUFF_BASE_DURATION = 100;
 
     public Axolotl(final EntityType<? extends Axolotl> type, final Level level) {

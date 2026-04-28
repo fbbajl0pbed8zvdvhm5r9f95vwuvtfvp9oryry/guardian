@@ -10,6 +10,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ExtraCodecs;
 
 public record VillagerData(Holder<VillagerType> type, Holder<VillagerProfession> profession, int level) {
     public static final int MIN_VILLAGER_LEVEL = 1;
@@ -27,7 +28,7 @@ public record VillagerData(Holder<VillagerType> type, Holder<VillagerProfession>
                     .fieldOf("profession")
                     .orElseGet(() -> BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE))
                     .forGetter(d -> d.profession),
-                Codec.INT.fieldOf("level").orElse(1).forGetter(d -> d.level)
+                ExtraCodecs.optionalAlwaysPresentFieldOf(Codec.INT, "level", 1).forGetter(d -> d.level)
             )
             .apply(i, VillagerData::new)
     );

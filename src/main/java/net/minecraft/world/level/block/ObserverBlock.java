@@ -97,13 +97,18 @@ public class ObserverBlock extends DirectionalBlock {
     }
 
     @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(POWERED) ? 15 : 0;
+    }
+
+    @Override
     protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
         return state.getSignal(level, pos, direction);
     }
 
     @Override
     protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return state.getValue(POWERED) && state.getValue(FACING) == direction ? 15 : 0;
+        return state.getValue(FACING) == direction ? this.ownSignal(state, level, pos) : 0;
     }
 
     @Override

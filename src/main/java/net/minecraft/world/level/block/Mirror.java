@@ -28,14 +28,12 @@ public enum Mirror implements StringRepresentable {
     public int mirror(final int rotation, final int steps) {
         int halfSteps = steps / 2;
         int correctedRotation = rotation > halfSteps ? rotation - steps : rotation;
-        switch (this) {
-            case LEFT_RIGHT:
-                return (halfSteps - correctedRotation + steps) % steps;
-            case FRONT_BACK:
-                return (steps - correctedRotation) % steps;
-            default:
-                return rotation;
-        }
+
+        return switch (this) {
+            case LEFT_RIGHT -> (halfSteps - correctedRotation + steps) % steps;
+            case FRONT_BACK -> (steps - correctedRotation) % steps;
+            default -> rotation;
+        };
     }
 
     public Rotation getRotation(final Direction value) {

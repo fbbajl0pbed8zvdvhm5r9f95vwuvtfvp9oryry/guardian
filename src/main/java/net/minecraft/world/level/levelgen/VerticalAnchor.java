@@ -36,11 +36,9 @@ public interface VerticalAnchor {
     }
 
     private static Either<VerticalAnchor.Absolute, Either<VerticalAnchor.AboveBottom, VerticalAnchor.BelowTop>> split(final VerticalAnchor anchor) {
-        return anchor instanceof VerticalAnchor.Absolute
-            ? Either.left((VerticalAnchor.Absolute)anchor)
-            : Either.right(
-                anchor instanceof VerticalAnchor.AboveBottom ? Either.left((VerticalAnchor.AboveBottom)anchor) : Either.right((VerticalAnchor.BelowTop)anchor)
-            );
+        return anchor instanceof VerticalAnchor.Absolute absolute
+            ? Either.left(absolute)
+            : Either.right(anchor instanceof VerticalAnchor.AboveBottom aboveBottom ? Either.left(aboveBottom) : Either.right((VerticalAnchor.BelowTop)anchor));
     }
 
     int resolveY(final WorldGenerationContext heightAccessor);

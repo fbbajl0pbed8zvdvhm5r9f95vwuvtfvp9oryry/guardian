@@ -24,6 +24,7 @@ public class IncomingRpcMethods {
         registerGameRuleService(methodRegistry);
         return IncomingRpcMethod.<DiscoveryService.DiscoverResponse>method(apiService -> DiscoveryService.discover(Schema.getSchemaRegistry()))
             .undiscoverable()
+            .allowPreServerInit()
             .notOnMainThread()
             .response("result", Schema.DISCOVERY_SCHEMA)
             .register(methodRegistry, "rpc.discover");

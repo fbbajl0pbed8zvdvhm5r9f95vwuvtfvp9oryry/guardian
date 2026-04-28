@@ -78,46 +78,37 @@ public class KeyboardHandler {
     }
 
     private boolean handleChunkDebugKeys(final KeyEvent event) {
-        switch (event.key()) {
-            case 69:
+        return switch (event.key()) {
+            case 69 -> {
                 if (this.minecraft.player == null) {
-                    return false;
+                    yield false;
+                } else {
+                    boolean chunkSectionPaths = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_PATHS);
+                    this.debugFeedback("SectionPath: " + (chunkSectionPaths ? "shown" : "hidden"));
+                    yield true;
                 }
-
-                boolean chunkSectionPaths = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_PATHS);
-                this.debugFeedback("SectionPath: " + (chunkSectionPaths ? "shown" : "hidden"));
-                return true;
-            case 70:
+            }
+            case 70 -> {
                 boolean fogEnabled = FogRenderer.toggleFog();
                 this.debugFeedbackEnabledStatus("Fog: ", fogEnabled);
-                return true;
-            case 71:
-            case 72:
-            case 73:
-            case 74:
-            case 75:
-            case 77:
-            case 78:
-            case 80:
-            case 81:
-            case 82:
-            case 83:
-            case 84:
-            default:
-                return false;
-            case 76:
+                yield true;
+            }
+            default -> false;
+            case 76 -> {
                 this.minecraft.smartCull = !this.minecraft.smartCull;
                 this.debugFeedbackEnabledStatus("SmartCull: ", this.minecraft.smartCull);
-                return true;
-            case 79:
+                yield true;
+            }
+            case 79 -> {
                 if (this.minecraft.player == null) {
-                    return false;
+                    yield false;
+                } else {
+                    boolean renderOctree = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_OCTREE);
+                    this.debugFeedbackEnabledStatus("Frustum culling Octree: ", renderOctree);
+                    yield true;
                 }
-
-                boolean renderOctree = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_OCTREE);
-                this.debugFeedbackEnabledStatus("Frustum culling Octree: ", renderOctree);
-                return true;
-            case 85:
+            }
+            case 85 -> {
                 if (event.hasShiftDown()) {
                     this.minecraft.gameRenderer.mainCamera().killFrustum();
                     this.debugFeedback("Killed frustum");
@@ -126,20 +117,23 @@ public class KeyboardHandler {
                     this.debugFeedback("Captured frustum");
                 }
 
-                return true;
-            case 86:
+                yield true;
+            }
+            case 86 -> {
                 if (this.minecraft.player == null) {
-                    return false;
+                    yield false;
+                } else {
+                    boolean sectionVisibility = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
+                    this.debugFeedbackEnabledStatus("SectionVisibility: ", sectionVisibility);
+                    yield true;
                 }
-
-                boolean sectionVisibility = this.minecraft.debugEntries.toggleStatus(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
-                this.debugFeedbackEnabledStatus("SectionVisibility: ", sectionVisibility);
-                return true;
-            case 87:
+            }
+            case 87 -> {
                 this.minecraft.wireframe = !this.minecraft.wireframe;
                 this.debugFeedbackEnabledStatus("WireFrame: ", this.minecraft.wireframe);
-                return true;
-        }
+                yield true;
+            }
+        };
     }
 
     private void debugFeedbackEnabledStatus(final String prefix, final boolean isEnabled) {
@@ -466,7 +460,7 @@ public class KeyboardHandler {
                 }
             }
 
-            if (action == 1 && (!(screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
+            if (action == 1 && !(screen instanceof KeyBindsScreen keyBindsScreen && keyBindsScreen.lastKeySelection > Util.getMillis() - 20L)) {
                 if (options.keyFullscreen.matches(event)) {
                     window.toggleFullScreen();
                     boolean fullscreen = window.isFullscreen();
@@ -506,7 +500,7 @@ public class KeyboardHandler {
                         }
                     }
 
-                    LocalPlayer var21 = this.minecraft.player;
+                    LocalPlayer var22 = this.minecraft.player;
                 }
             }
 

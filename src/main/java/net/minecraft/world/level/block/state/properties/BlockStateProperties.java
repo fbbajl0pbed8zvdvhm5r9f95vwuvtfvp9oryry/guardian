@@ -158,5 +158,6 @@ public class BlockStateProperties {
     public static final EnumProperty<CopperGolemStatueBlock.Pose> COPPER_GOLEM_POSE = EnumProperty.create(
         "copper_golem_pose", CopperGolemStatueBlock.Pose.class
     );
+    public static final EnumProperty<PotentSulfurState> POTENT_SULFUR_STATE = EnumProperty.create("potent_sulfur_state", PotentSulfurState.class);
 }
 

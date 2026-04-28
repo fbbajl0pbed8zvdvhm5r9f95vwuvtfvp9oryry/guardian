@@ -11,7 +11,7 @@ public record HugeMushroomFeatureConfiguration(BlockStateProvider capProvider, B
         i -> i.group(
                 BlockStateProvider.CODEC.fieldOf("cap_provider").forGetter(c -> c.capProvider),
                 BlockStateProvider.CODEC.fieldOf("stem_provider").forGetter(c -> c.stemProvider),
-                Codec.INT.fieldOf("foliage_radius").orElse(2).forGetter(c -> c.foliageRadius),
+                Codec.INT.optionalFieldOf("foliage_radius", 2).forGetter(c -> c.foliageRadius),
                 BlockPredicate.CODEC.fieldOf("can_place_on").forGetter(c -> c.canPlaceOn)
             )
             .apply(i, HugeMushroomFeatureConfiguration::new)

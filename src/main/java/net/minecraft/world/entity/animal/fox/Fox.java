@@ -38,6 +38,8 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySelector;
@@ -128,7 +130,11 @@ public class Fox extends Animal {
     private static final Predicate<Entity> STALKABLE_PREY = entity -> entity instanceof Chicken || entity instanceof Rabbit;
     private static final Predicate<Entity> AVOID_PLAYERS = entity -> !entity.isDiscrete() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity);
     private static final int MIN_TICKS_BEFORE_EAT = 600;
-    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.FOX.getDimensions().scale(0.6F).withEyeHeight(0.2975F);
+    private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.FOX
+        .getDimensions()
+        .scale(0.6F)
+        .withEyeHeight(0.34375F)
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, 0.375F, 0.0F));
     private static final Codec<List<EntityReference<LivingEntity>>> TRUSTED_LIST_CODEC = EntityReference.<LivingEntity>codec().listOf();
     private static final boolean DEFAULT_SLEEPING = false;
     private static final boolean DEFAULT_SITTING = false;
@@ -823,8 +829,8 @@ public class Fox extends Animal {
                 return false;
             } else if (target instanceof Chicken || target instanceof Rabbit || target instanceof Monster) {
                 return true;
-            } else if (target instanceof TamableAnimal) {
-                return !((TamableAnimal)target).isTame();
+            } else if (target instanceof TamableAnimal tamableAnimal) {
+                return !tamableAnimal.isTame();
             } else if (target instanceof Player player && (player.isSpectator() || player.isCreative())) {
                 return false;
             } else {

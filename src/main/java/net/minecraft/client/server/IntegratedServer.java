@@ -29,6 +29,7 @@ import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.LevelLoadListener;
+import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.server.permissions.PermissionSet;
@@ -85,7 +86,8 @@ public class IntegratedServer extends MinecraftServer {
             minecraft.getFixerUpper(),
             services,
             levelLoadListener,
-            false
+            false,
+            new NotificationManager()
         );
         this.setSingleplayerProfile(minecraft.getGameProfile());
         this.setDemo(minecraft.isDemo());

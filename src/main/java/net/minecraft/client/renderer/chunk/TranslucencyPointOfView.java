@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.chunk;
 
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.SectionPos;
@@ -41,6 +42,11 @@ public final class TranslucencyPointOfView {
                 ? false
                 : this.x == otherPerspective.x && this.y == otherPerspective.y && this.z == otherPerspective.z;
         }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.x, this.y, this.z);
     }
 }
 

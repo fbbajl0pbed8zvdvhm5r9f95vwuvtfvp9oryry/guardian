@@ -40,46 +40,45 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
             SpeleothemUtils::isEmptyOrWater,
             state -> SpeleothemUtils.isBaseOrLava(state, Blocks.DRIPSTONE_BLOCK, config.replaceableBlocks)
         );
-        if (!column.isEmpty() && column.get() instanceof Column.Range) {
-            Column.Range columnRange = (Column.Range)column.get();
-            if (columnRange.height() < 4) {
-                return false;
-            }
-
-            int maxColumnRadiusBasedOnColumnHeight = (int)(columnRange.height() * config.maxColumnRadiusToCaveHeightRatio);
-            int maxColumnRadius = Mth.clamp(maxColumnRadiusBasedOnColumnHeight, config.columnRadius.minInclusive(), config.columnRadius.maxInclusive());
-            int radius = Mth.randomBetweenInclusive(random, config.columnRadius.minInclusive(), maxColumnRadius);
-            LargeDripstoneFeature.LargeDripstone stalactite = makeDripstone(
-                origin.atY(columnRange.ceiling() - 1), false, random, radius, config.stalactiteBluntness, config.heightScale
-            );
-            LargeDripstoneFeature.LargeDripstone stalagmite = makeDripstone(
-                origin.atY(columnRange.floor() + 1), true, random, radius, config.stalagmiteBluntness, config.heightScale
-            );
-            LargeDripstoneFeature.WindOffsetter wind;
-            if (stalactite.isSuitableForWind(config) && stalagmite.isSuitableForWind(config)) {
-                wind = new LargeDripstoneFeature.WindOffsetter(origin.getY(), random, config.windSpeed);
-            } else {
-                wind = LargeDripstoneFeature.WindOffsetter.noWind();
-            }
-
-            boolean stalactiteBaseEmbeddedInStone = stalactite.moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(level, wind);
-            boolean stalagmiteBaseEmbeddedInStone = stalagmite.moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(level, wind);
-            if (stalactiteBaseEmbeddedInStone) {
-                stalactite.placeBlocks(level, random, wind);
-            }
-
-            if (stalagmiteBaseEmbeddedInStone) {
-                stalagmite.placeBlocks(level, random, wind);
-            }
-
-            if (SharedConstants.DEBUG_LARGE_DRIPSTONE) {
-                this.placeDebugMarkers(level, origin, columnRange, wind);
-            }
-
-            return true;
-        } else {
+        if (!(!column.isEmpty() && column.get() instanceof Column.Range columnRange)) {
             return false;
         }
+
+        if (columnRange.height() < 4) {
+            return false;
+        }
+
+        int maxColumnRadiusBasedOnColumnHeight = (int)(columnRange.height() * config.maxColumnRadiusToCaveHeightRatio);
+        int maxColumnRadius = Mth.clamp(maxColumnRadiusBasedOnColumnHeight, config.columnRadius.minInclusive(), config.columnRadius.maxInclusive());
+        int radius = Mth.randomBetweenInclusive(random, config.columnRadius.minInclusive(), maxColumnRadius);
+        LargeDripstoneFeature.LargeDripstone stalactite = makeDripstone(
+            origin.atY(columnRange.ceiling() - 1), false, random, radius, config.stalactiteBluntness, config.heightScale
+        );
+        LargeDripstoneFeature.LargeDripstone stalagmite = makeDripstone(
+            origin.atY(columnRange.floor() + 1), true, random, radius, config.stalagmiteBluntness, config.heightScale
+        );
+        LargeDripstoneFeature.WindOffsetter wind;
+        if (stalactite.isSuitableForWind(config) && stalagmite.isSuitableForWind(config)) {
+            wind = new LargeDripstoneFeature.WindOffsetter(origin.getY(), random, config.windSpeed);
+        } else {
+            wind = LargeDripstoneFeature.WindOffsetter.noWind();
+        }
+
+        boolean stalactiteBaseEmbeddedInStone = stalactite.moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(level, wind);
+        boolean stalagmiteBaseEmbeddedInStone = stalagmite.moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(level, wind);
+        if (stalactiteBaseEmbeddedInStone) {
+            stalactite.placeBlocks(level, random, wind);
+        }
+
+        if (stalagmiteBaseEmbeddedInStone) {
+            stalagmite.placeBlocks(level, random, wind);
+        }
+
+        if (SharedConstants.DEBUG_LARGE_DRIPSTONE) {
+            this.placeDebugMarkers(level, origin, columnRange, wind);
+        }
+
+        return true;
     }
 
     private static LargeDripstoneFeature.LargeDripstone makeDripstone(

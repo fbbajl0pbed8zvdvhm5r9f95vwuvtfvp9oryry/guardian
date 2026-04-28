@@ -102,7 +102,6 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.MOB_ATTACK_NO_AGGRO,
                 DamageTypes.MOB_PROJECTILE,
                 DamageTypes.PLAYER_ATTACK,
-                DamageTypes.PLAYER_EXPLOSION,
                 DamageTypes.SPEAR,
                 DamageTypes.SPIT,
                 DamageTypes.STALAGMITE,
@@ -111,7 +110,8 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.THROWN,
                 DamageTypes.TRIDENT,
                 DamageTypes.WIND_CHARGE
-            );
+            )
+            .addTag(DamageTypeTags.IS_EXPLOSION);
         this.tag(DamageTypeTags.IGNITES_ARMOR_STANDS).add(DamageTypes.IN_FIRE, DamageTypes.CAMPFIRE);
         this.tag(DamageTypeTags.BURNS_ARMOR_STANDS).add(DamageTypes.ON_FIRE);
         this.tag(DamageTypeTags.AVOIDS_GUARDIAN_THORNS).add(DamageTypes.MAGIC, DamageTypes.THORNS).addTag(DamageTypeTags.IS_EXPLOSION);

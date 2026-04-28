@@ -41,8 +41,7 @@ public class CreakingAi {
             10,
             ImmutableList.of(
                 StartAttacking.create(
-                    (level, mob) -> mob instanceof Creaking creaking && creaking.isActive(),
-                    (level, mob) -> mob.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER)
+                    (level, mob) -> mob.isActive(), (level, mob) -> mob.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER)
                 ),
                 SetEntityLookTargetSometimes.create(8.0F, UniformInt.of(30, 60)),
                 new RunOne<>(

@@ -8,7 +8,6 @@ import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.net.SocketAddress;
 import java.security.PrivateKey;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -220,9 +219,9 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
             }
 
             private @Nullable InetAddress getAddress() {
-                SocketAddress remoteAddress = ServerLoginPacketListenerImpl.this.connection.getRemoteAddress();
-                return ServerLoginPacketListenerImpl.this.server.getPreventProxyConnections() && remoteAddress instanceof InetSocketAddress
-                    ? ((InetSocketAddress)remoteAddress).getAddress()
+                return ServerLoginPacketListenerImpl.this.server.getPreventProxyConnections()
+                        && ServerLoginPacketListenerImpl.this.connection.getRemoteAddress() instanceof InetSocketAddress inetSocketAddress
+                    ? inetSocketAddress.getAddress()
                     : null;
             }
         };

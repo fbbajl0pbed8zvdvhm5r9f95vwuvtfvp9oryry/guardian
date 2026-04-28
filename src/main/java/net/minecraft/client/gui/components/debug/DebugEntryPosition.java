@@ -44,7 +44,7 @@ public class DebugEntryPosition implements DebugScreenEntry {
                 case EAST -> "Towards positive X";
                 default -> "Invalid";
             };
-            LongSet chunks = serverOrClientLevel instanceof ServerLevel ? ((ServerLevel)serverOrClientLevel).getForceLoadedChunks() : LongSets.EMPTY_SET;
+            LongSet chunks = serverOrClientLevel instanceof ServerLevel serverLevel ? serverLevel.getForceLoadedChunks() : LongSets.EMPTY_SET;
             displayer.addToGroup(
                 GROUP,
                 List.of(

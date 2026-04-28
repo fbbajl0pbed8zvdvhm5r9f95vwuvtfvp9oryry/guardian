@@ -57,7 +57,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
 
             Container container = ((ChestMenu)player.containerMenu).getContainer();
             return container == ChestBlockEntity.this
-                || container instanceof CompoundContainer && ((CompoundContainer)container).contains(ChestBlockEntity.this);
+                || container instanceof CompoundContainer compoundContainer && compoundContainer.contains(ChestBlockEntity.this);
         }
     };
     private final ChestLidController chestLidController = new ChestLidController();
@@ -166,14 +166,9 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
 
     public static int getOpenCount(final BlockGetter level, final BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (state.hasBlockEntity()) {
-            BlockEntity blockEntity = level.getBlockEntity(pos);
-            if (blockEntity instanceof ChestBlockEntity) {
-                return ((ChestBlockEntity)blockEntity).openersCounter.getOpenerCount();
-            }
-        }
-
-        return 0;
+        return state.hasBlockEntity() && level.getBlockEntity(pos) instanceof ChestBlockEntity chestBlockEntity
+            ? chestBlockEntity.openersCounter.getOpenerCount()
+            : 0;
     }
 
     public static void swapContents(final ChestBlockEntity one, final ChestBlockEntity two) {

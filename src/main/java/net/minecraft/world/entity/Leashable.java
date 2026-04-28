@@ -337,9 +337,8 @@ public interface Leashable {
             return null;
         }
 
-        if (leashData.delayedLeashHolderId != 0
-            && entity.level().isClientSide()
-            && entity.level().getEntity(leashData.delayedLeashHolderId) instanceof Entity ntt) {
+        Entity ntt = entity.level().getEntity(leashData.delayedLeashHolderId);
+        if (leashData.delayedLeashHolderId != 0 && entity.level().isClientSide() && ntt != null) {
             leashData.setLeashHolder(ntt);
         }
 

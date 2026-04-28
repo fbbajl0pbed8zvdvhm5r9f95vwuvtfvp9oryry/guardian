@@ -3,6 +3,7 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import java.util.List;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
@@ -11,6 +12,7 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -31,7 +33,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     private final Int2ObjectAVLTreeMap<SubmitNodeCollection> submitsPerOrder = new Int2ObjectAVLTreeMap<>();
 
     public SubmitNodeCollection order(final int order) {
-        return this.submitsPerOrder.computeIfAbsent(order, ignored -> new SubmitNodeCollection(this));
+        return this.submitsPerOrder.computeIfAbsent(order, var0 -> new SubmitNodeCollection());
     }
 
     @Override
@@ -140,9 +142,9 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
 
     @Override
     public void submitCustomGeometry(
-        final PoseStack poseStack, final RenderType renderType, final int outlineColor, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
+        final PoseStack poseStack, final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
     ) {
-        this.order(0).submitCustomGeometry(poseStack, renderType, outlineColor, customGeometryRenderer);
+        this.order(0).submitCustomGeometry(poseStack, renderType, customGeometryRenderer);
     }
 
     @Override
@@ -155,17 +157,23 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         this.order(0).submitGizmoPrimitives(group, camera, onTop);
     }
 
-    public void clear() {
-        this.submitsPerOrder.values().forEach(SubmitNodeCollection::clear);
-    }
-
-    public void endFrame() {
-        this.submitsPerOrder.values().removeIf(collection -> !collection.wasUsed());
-        this.submitsPerOrder.values().forEach(SubmitNodeCollection::endFrame);
-    }
-
     public Int2ObjectAVLTreeMap<SubmitNodeCollection> getSubmitsPerOrder() {
         return this.submitsPerOrder;
+    }
+
+    public void drainPhases(final Consumer<FeatureRenderPhase<?>> consumer) {
+        this.submitsPerOrder.values().removeIf(collection -> {
+            boolean empty = true;
+
+            for (FeatureRenderPhase<?> phase : collection.allPhases()) {
+                if (!phase.isEmpty()) {
+                    consumer.accept(phase);
+                    empty = false;
+                }
+            }
+
+            return empty;
+        });
     }
 }
 

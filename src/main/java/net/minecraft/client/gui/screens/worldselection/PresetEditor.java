@@ -39,8 +39,8 @@ public interface PresetEditor {
             return new CreateFlatWorldScreen(
                 parent,
                 flatWorldSettings -> parent.getUiState().updateDimensions(flatWorldConfigurator(flatWorldSettings)),
-                overworld instanceof FlatLevelSource
-                    ? ((FlatLevelSource)overworld).settings()
+                overworld instanceof FlatLevelSource flatLevelSource
+                    ? flatLevelSource.settings()
                     : FlatLevelGeneratorSettings.getDefault(biomes, structureSets, placedFeatures)
             );
         },

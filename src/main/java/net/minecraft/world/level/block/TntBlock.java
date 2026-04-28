@@ -75,8 +75,7 @@ public class TntBlock extends Block {
     public void wasExploded(final ServerLevel level, final BlockPos pos, final Explosion explosion) {
         if (level.getGameRules().get(GameRules.TNT_EXPLODES)) {
             PrimedTnt primed = new PrimedTnt(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, explosion.getIndirectSourceEntity());
-            int fuse = primed.getFuse();
-            primed.setFuse((short)(level.getRandom().nextInt(fuse / 4) + fuse / 8));
+            primed.setFuse(PrimedTnt.getRandomShortFuse(primed.getFuse(), level.getRandom()));
             level.addFreshEntity(primed);
         }
     }
@@ -136,7 +135,7 @@ public class TntBlock extends Block {
             Entity owner = projectile.getOwner();
             if (projectile.isOnFire()
                 && projectile.mayInteract(serverLevel, pos)
-                && prime(level, pos, owner instanceof LivingEntity ? (LivingEntity)owner : null)) {
+                && prime(level, pos, owner instanceof LivingEntity livingEntity ? livingEntity : null)) {
                 level.removeBlock(pos, false);
             }
         }

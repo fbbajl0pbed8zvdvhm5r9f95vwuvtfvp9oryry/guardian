@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
@@ -140,7 +141,6 @@ import net.minecraft.world.entity.vehicle.minecart.MinecartSpawner;
 import net.minecraft.world.entity.vehicle.minecart.MinecartTNT;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 public class EntityTypes {
@@ -214,7 +214,7 @@ public class EntityTypes {
         EntityTypeIds.BAT, EntityType.Builder.of(Bat::new, MobCategory.AMBIENT).sized(0.5F, 0.9F).eyeHeight(0.45F).clientTrackingRange(5)
     );
     public static final EntityType<Bee> BEE = register(
-        EntityTypeIds.BEE, EntityType.Builder.of(Bee::new, MobCategory.CREATURE).sized(0.7F, 0.6F).eyeHeight(0.3F).clientTrackingRange(8)
+        EntityTypeIds.BEE, EntityType.Builder.of(Bee::new, MobCategory.CREATURE).sized(0.55F, 0.5F).eyeHeight(0.3F).clientTrackingRange(8)
     );
     public static final EntityType<Boat> BIRCH_BOAT = register(
         EntityTypeIds.BIRCH_BOAT,
@@ -472,7 +472,7 @@ public class EntityTypes {
             .eyeHeight(0.4F)
             .passengerAttachments(new Vec3(0.0, 0.6375, -0.25))
             .clientTrackingRange(8)
-            .immuneTo(Blocks.SWEET_BERRY_BUSH)
+            .immuneTo(BlockTags.FOX_IMMUNE_TO)
     );
     public static final EntityType<Frog> FROG = register(
         EntityTypeIds.FROG,
@@ -538,7 +538,7 @@ public class EntityTypes {
     );
     public static final EntityType<Hoglin> HOGLIN = register(
         EntityTypeIds.HOGLIN,
-        EntityType.Builder.of(Hoglin::new, MobCategory.MONSTER).sized(1.3964844F, 1.4F).passengerAttachments(1.49375F).clientTrackingRange(8)
+        EntityType.Builder.of(Hoglin::new, MobCategory.MONSTER).sized(1.3964844F, 1.4F).passengerAttachments(1.49375F).clientTrackingRange(8).notInPeaceful()
     );
     public static final EntityType<MinecartHopper> HOPPER_MINECART = register(
         EntityTypeIds.HOPPER_MINECART,
@@ -802,7 +802,7 @@ public class EntityTypes {
     );
     public static final EntityType<PolarBear> POLAR_BEAR = register(
         EntityTypeIds.POLAR_BEAR,
-        EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).immuneTo(Blocks.POWDER_SNOW).sized(1.4F, 1.4F).clientTrackingRange(10)
+        EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).immuneTo(BlockTags.POLAR_BEAR_IMMUNE_TO).sized(1.4F, 1.4F).clientTrackingRange(10)
     );
     public static final EntityType<ThrownSplashPotion> SPLASH_POTION = register(
         EntityTypeIds.SPLASH_POTION,
@@ -907,7 +907,11 @@ public class EntityTypes {
     );
     public static final EntityType<SnowGolem> SNOW_GOLEM = register(
         EntityTypeIds.SNOW_GOLEM,
-        EntityType.Builder.of(SnowGolem::new, MobCategory.MISC).immuneTo(Blocks.POWDER_SNOW).sized(0.7F, 1.9F).eyeHeight(1.7F).clientTrackingRange(8)
+        EntityType.Builder.of(SnowGolem::new, MobCategory.MISC)
+            .immuneTo(BlockTags.SNOW_GOLEM_IMMUNE_TO)
+            .sized(0.7F, 1.9F)
+            .eyeHeight(1.7F)
+            .clientTrackingRange(8)
     );
     public static final EntityType<MinecartSpawner> SPAWNER_MINECART = register(
         EntityTypeIds.SPAWNER_MINECART,
@@ -956,7 +960,7 @@ public class EntityTypes {
             .sized(0.6F, 1.99F)
             .eyeHeight(1.74F)
             .ridingOffset(-0.7F)
-            .immuneTo(Blocks.POWDER_SNOW)
+            .immuneTo(BlockTags.STRAY_IMMUNE_TO)
             .clientTrackingRange(8)
             .notInPeaceful()
     );
@@ -1072,7 +1076,7 @@ public class EntityTypes {
         EntityTypeIds.WITHER,
         EntityType.Builder.of(WitherBoss::new, MobCategory.MONSTER)
             .fireImmune()
-            .immuneTo(Blocks.WITHER_ROSE)
+            .immuneTo(BlockTags.WITHER_IMMUNE_TO)
             .sized(0.9F, 3.5F)
             .clientTrackingRange(10)
             .notInPeaceful()
@@ -1081,7 +1085,7 @@ public class EntityTypes {
         EntityTypeIds.WITHER_SKELETON,
         EntityType.Builder.of(WitherSkeleton::new, MobCategory.MONSTER)
             .fireImmune()
-            .immuneTo(Blocks.WITHER_ROSE)
+            .immuneTo(BlockTags.WITHER_SKELETON_IMMUNE_TO)
             .sized(0.7F, 2.4F)
             .eyeHeight(2.1F)
             .ridingOffset(-0.875F)

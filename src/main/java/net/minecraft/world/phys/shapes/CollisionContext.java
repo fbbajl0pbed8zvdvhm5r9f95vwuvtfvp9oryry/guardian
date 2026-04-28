@@ -39,7 +39,7 @@ public interface CollisionContext {
             player != null ? player.isDescending() : false,
             true,
             player != null ? player.getY() : -Double.MAX_VALUE,
-            player instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
+            player != null ? player.getMainHandItem() : ItemStack.EMPTY,
             false,
             player
         );

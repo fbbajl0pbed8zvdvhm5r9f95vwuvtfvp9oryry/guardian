@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.TeamColor;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, SpectatorMenuItem {
@@ -111,12 +112,9 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
 
         @Override
         public void extractIcon(final GuiGraphicsExtractor graphics, final float brightness, final float alpha) {
-            Integer teamColor = this.team.getColor().getColor();
-            if (teamColor != null) {
-                float red = (teamColor >> 16 & 0xFF) / 255.0F;
-                float green = (teamColor >> 8 & 0xFF) / 255.0F;
-                float blue = (teamColor & 0xFF) / 255.0F;
-                graphics.fill(1, 1, 15, 15, ARGB.colorFromFloat(alpha, red * brightness, green * brightness, blue * brightness));
+            Optional<TeamColor> teamColor = this.team.getColor();
+            if (teamColor.isPresent()) {
+                graphics.fill(1, 1, 15, 15, ARGB.scaleRGB(teamColor.get().rgb(), brightness));
             }
 
             PlayerFaceExtractor.extractRenderState(graphics, this.iconSkin.get(), 2, 2, 12, ARGB.colorFromFloat(alpha, brightness, brightness, brightness));

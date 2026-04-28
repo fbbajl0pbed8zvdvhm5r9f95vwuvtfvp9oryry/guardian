@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -21,9 +20,8 @@ public class HurtBySensor extends Sensor<LivingEntity> {
         DamageSource damageSource = body.getLastDamageSource();
         if (damageSource != null) {
             brain.setMemory(MemoryModuleType.HURT_BY, body.getLastDamageSource());
-            Entity entitySource = damageSource.getEntity();
-            if (entitySource instanceof LivingEntity) {
-                brain.setMemory(MemoryModuleType.HURT_BY_ENTITY, (LivingEntity)entitySource);
+            if (damageSource.getEntity() instanceof LivingEntity livingEntity) {
+                brain.setMemory(MemoryModuleType.HURT_BY_ENTITY, livingEntity);
             }
         } else {
             brain.eraseMemory(MemoryModuleType.HURT_BY);

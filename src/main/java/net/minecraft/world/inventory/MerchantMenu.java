@@ -152,7 +152,7 @@ public class MerchantMenu extends AbstractContainerMenu {
         super.removed(player);
         this.trader.setTradingPlayer(null);
         if (!this.trader.isClientSide()) {
-            if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer)player).hasDisconnected()) {
+            if (!player.isAlive() || player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected()) {
                 ItemStack itemStack = this.tradeContainer.removeItemNoUpdate(0);
                 if (!itemStack.isEmpty()) {
                     player.drop(itemStack, false);

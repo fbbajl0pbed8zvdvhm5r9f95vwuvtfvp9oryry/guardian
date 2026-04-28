@@ -86,7 +86,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
 
     @Override
     protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return state.getValue(LIT) && state.getValue(FACING) != direction ? 15 : 0;
+        return state.getValue(FACING) != direction ? this.ownSignal(state, level, pos) : 0;
     }
 
     @Override

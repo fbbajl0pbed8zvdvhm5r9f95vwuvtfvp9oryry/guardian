@@ -1,23 +1,26 @@
 package net.minecraft.client.renderer.feature;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.TextRenderable;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
 @Environment(EnvType.CLIENT)
-public class TextFeatureRenderer {
-    public void renderTranslucent(final SubmitNodeCollection nodeCollection, final FeatureFrameContext context) {
-        Font font = context.font();
-        TextFeatureRenderer.GlyphRenderer glyphRenderer = new TextFeatureRenderer.GlyphRenderer(context.bufferSource());
+public class TextFeatureRenderer extends RenderTypeFeatureRenderer<TextFeatureRenderer.Submit> {
+    public static final FeatureRendererType<TextFeatureRenderer.Submit> TYPE = FeatureRendererType.create("Text");
 
-        for (TextFeatureRenderer.Submit submit : nodeCollection.getTextSubmits()) {
+    @Override
+    protected void buildGroup(final FeatureFrameContext context, final List<TextFeatureRenderer.Submit> submits) {
+        Font font = context.font();
+        TextFeatureRenderer.GlyphRenderer glyphRenderer = new TextFeatureRenderer.GlyphRenderer();
+
+        for (TextFeatureRenderer.Submit submit : submits) {
             glyphRenderer.pose.set(submit.pose());
             glyphRenderer.lightCoords = submit.lightCoords();
             glyphRenderer.displayMode = submit.displayMode();
@@ -38,20 +41,15 @@ public class TextFeatureRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    private static class GlyphRenderer implements Font.GlyphVisitor {
-        private final MultiBufferSource bufferSource;
+    private class GlyphRenderer implements Font.GlyphVisitor {
         private final Matrix4f pose = new Matrix4f();
         private int lightCoords = 15728880;
         private Font.DisplayMode displayMode = Font.DisplayMode.NORMAL;
 
-        private GlyphRenderer(final MultiBufferSource bufferSource) {
-            this.bufferSource = bufferSource;
-        }
-
         @Override
         public void acceptRenderable(final TextRenderable renderable) {
-            VertexConsumer buffer = this.bufferSource.getBuffer(renderable.renderType(this.displayMode));
-            renderable.render(this.pose, buffer, this.lightCoords, false);
+            VertexConsumer builder = TextFeatureRenderer.this.getVertexBuilder(renderable.renderType(this.displayMode));
+            renderable.render(this.pose, builder, this.lightCoords, false);
         }
     }
 
@@ -67,7 +65,11 @@ public class TextFeatureRenderer {
         int color,
         int backgroundColor,
         int outlineColor
-    ) {
+    ) implements SubmitNode {
+        @Override
+        public FeatureRendererType<TextFeatureRenderer.Submit> featureType() {
+            return TextFeatureRenderer.TYPE;
+        }
     }
 }
 

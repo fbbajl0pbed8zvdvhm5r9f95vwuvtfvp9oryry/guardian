@@ -379,7 +379,7 @@ public class Scoreboard {
     protected void loadPlayerTeam(final PlayerTeam.Packed packed) {
         PlayerTeam team = this.addPlayerTeam(packed.name());
         packed.displayName().ifPresent(team::setDisplayName);
-        packed.color().ifPresent(team::setColor);
+        team.setColor(packed.color());
         team.setAllowFriendlyFire(packed.allowFriendlyFire());
         team.setSeeFriendlyInvisibles(packed.seeFriendlyInvisibles());
         team.setPlayerPrefix(packed.memberNamePrefix());

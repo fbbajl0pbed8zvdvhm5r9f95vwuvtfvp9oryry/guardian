@@ -51,9 +51,8 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
 
     @Override
     public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof TheEndGatewayBlockEntity) {
-            int particleCount = ((TheEndGatewayBlockEntity)blockEntity).getParticleAmount();
+        if (level.getBlockEntity(pos) instanceof TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
+            int particleCount = theEndGatewayBlockEntity.getParticleAmount();
 
             for (int i = 0; i < particleCount; i++) {
                 double x = pos.getX() + random.nextDouble();

@@ -92,7 +92,7 @@ public final class IntArrayTag implements CollectionTag {
 
     @Override
     public boolean equals(final Object obj) {
-        return this == obj ? true : obj instanceof IntArrayTag && Arrays.equals(this.data, ((IntArrayTag)obj).data);
+        return this == obj ? true : obj instanceof IntArrayTag intArrayTag && Arrays.equals(this.data, intArrayTag.data);
     }
 
     @Override

@@ -36,33 +36,23 @@ public class StructureUtils {
     public static @Nullable Path testStructuresSourceDir;
 
     public static Rotation getRotationForRotationSteps(final int rotationSteps) {
-        switch (rotationSteps) {
-            case 0:
-                return Rotation.NONE;
-            case 1:
-                return Rotation.CLOCKWISE_90;
-            case 2:
-                return Rotation.CLOCKWISE_180;
-            case 3:
-                return Rotation.COUNTERCLOCKWISE_90;
-            default:
-                throw new IllegalArgumentException("rotationSteps must be a value from 0-3. Got value " + rotationSteps);
-        }
+        return switch (rotationSteps) {
+            case 0 -> Rotation.NONE;
+            case 1 -> Rotation.CLOCKWISE_90;
+            case 2 -> Rotation.CLOCKWISE_180;
+            case 3 -> Rotation.COUNTERCLOCKWISE_90;
+            default -> throw new IllegalArgumentException("rotationSteps must be a value from 0-3. Got value " + rotationSteps);
+        };
     }
 
     public static int getRotationStepsForRotation(final Rotation rotation) {
-        switch (rotation) {
-            case NONE:
-                return 0;
-            case CLOCKWISE_90:
-                return 1;
-            case CLOCKWISE_180:
-                return 2;
-            case COUNTERCLOCKWISE_90:
-                return 3;
-            default:
-                throw new IllegalArgumentException("Unknown rotation value, don't know how many steps it represents: " + rotation);
-        }
+        return switch (rotation) {
+            case NONE -> 0;
+            case CLOCKWISE_90 -> 1;
+            case CLOCKWISE_180 -> 2;
+            case COUNTERCLOCKWISE_90 -> 3;
+            default -> throw new IllegalArgumentException("Unknown rotation value, don't know how many steps it represents: " + rotation);
+        };
     }
 
     public static TestInstanceBlockEntity createNewEmptyTest(

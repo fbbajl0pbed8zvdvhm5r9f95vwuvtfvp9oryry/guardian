@@ -24,7 +24,7 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
             .and(
                 i.group(
                     Codec.unboundedMap(Enchantment.CODEC, NumberProviders.CODEC).optionalFieldOf("enchantments", Map.of()).forGetter(f -> f.enchantments),
-                    Codec.BOOL.fieldOf("add").orElse(false).forGetter(f -> f.add)
+                    Codec.BOOL.optionalFieldOf("add", false).forGetter(f -> f.add)
                 )
             )
             .apply(i, SetEnchantmentsFunction::new)

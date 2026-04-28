@@ -38,7 +38,7 @@ public interface IncomingRpcMethod<Params, Result> {
         return new IncomingRpcMethod.IncomingRpcMethodBuilder<>(supplier);
     }
 
-    record Attributes(boolean runOnMainThread, boolean discoverable) {
+    record Attributes(boolean runOnMainThread, boolean discoverable, boolean allowPreServerInit) {
     }
 
     class IncomingRpcMethodBuilder<Params, Result> {
@@ -49,6 +49,7 @@ public interface IncomingRpcMethod<Params, Result> {
         private boolean runOnMainThread = true;
         private IncomingRpcMethod.@Nullable ParameterlessRpcMethodFunction<Result> parameterlessFunction;
         private IncomingRpcMethod.@Nullable RpcMethodFunction<Params, Result> parameterFunction;
+        private boolean allowPreServerInit = false;
 
         public IncomingRpcMethodBuilder(final IncomingRpcMethod.ParameterlessRpcMethodFunction<Result> function) {
             this.parameterlessFunction = function;
@@ -59,7 +60,7 @@ public interface IncomingRpcMethod<Params, Result> {
         }
 
         public IncomingRpcMethodBuilder(final Function<MinecraftApi, Result> supplier) {
-            this.parameterlessFunction = (apiService, clientInfo) -> supplier.apply(apiService);
+            this.parameterlessFunction = (apiService, var2) -> supplier.apply(apiService);
         }
 
         public IncomingRpcMethod.IncomingRpcMethodBuilder<Params, Result> description(final String description) {
@@ -87,12 +88,17 @@ public interface IncomingRpcMethod<Params, Result> {
             return this;
         }
 
+        public IncomingRpcMethod.IncomingRpcMethodBuilder<Params, Result> allowPreServerInit() {
+            this.allowPreServerInit = true;
+            return this;
+        }
+
         public IncomingRpcMethod<Params, Result> build() {
             if (this.resultInfo == null) {
                 throw new IllegalStateException("No response defined");
             }
 
-            IncomingRpcMethod.Attributes attributes = new IncomingRpcMethod.Attributes(this.runOnMainThread, this.discoverable);
+            IncomingRpcMethod.Attributes attributes = new IncomingRpcMethod.Attributes(this.runOnMainThread, this.discoverable, this.allowPreServerInit);
             MethodInfo<Params, Result> methodInfo = new MethodInfo<>(this.description, this.paramInfo, this.resultInfo);
             if (this.parameterlessFunction != null) {
                 return new IncomingRpcMethod.ParameterlessMethod<>(methodInfo, attributes, this.parameterlessFunction);

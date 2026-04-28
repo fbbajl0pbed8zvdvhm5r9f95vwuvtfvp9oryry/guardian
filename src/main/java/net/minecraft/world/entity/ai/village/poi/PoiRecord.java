@@ -91,7 +91,7 @@ public class PoiRecord {
             i -> i.group(
                     BlockPos.CODEC.fieldOf("pos").forGetter(PoiRecord.Packed::pos),
                     RegistryFixedCodec.create(Registries.POINT_OF_INTEREST_TYPE).fieldOf("type").forGetter(PoiRecord.Packed::poiType),
-                    Codec.INT.fieldOf("free_tickets").orElse(0).forGetter(PoiRecord.Packed::freeTickets)
+                    Codec.INT.optionalFieldOf("free_tickets", 0).forGetter(PoiRecord.Packed::freeTickets)
                 )
                 .apply(i, PoiRecord.Packed::new)
         );

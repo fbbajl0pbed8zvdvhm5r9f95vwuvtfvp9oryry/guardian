@@ -4,10 +4,10 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.longs.Long2IntMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ColumnPos;
@@ -38,8 +38,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
     private final DensityFunction fullNoiseDensity;
     private final NoiseChunk.BlockStateFiller blockStateRule;
     private final Blender blender;
-    private final NoiseChunk.FlatCache blendAlpha;
-    private final NoiseChunk.FlatCache blendOffset;
+    private final NoiseChunk.@Nullable FlatCache blendAlpha;
+    private final NoiseChunk.@Nullable FlatCache blendOffset;
     private final DensityFunctions.BeardifierOrMarker beardifier;
     private long lastBlendingDataPos = ChunkPos.INVALID_CHUNK_POS;
     private Blender.BlendingOutput lastBlendingOutput = new Blender.BlendingOutput(1.0, 0.0);
@@ -118,9 +118,10 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         this.noiseSizeXZ = QuartPos.fromBlock(cellCountXZ * this.cellWidth);
         this.blender = blender;
         this.beardifier = beardifier;
-        this.blendAlpha = new NoiseChunk.FlatCache(new NoiseChunk.BlendAlpha(), false);
-        this.blendOffset = new NoiseChunk.FlatCache(new NoiseChunk.BlendOffset(), false);
         if (!blender.isEmpty()) {
+            this.blendAlpha = new NoiseChunk.FlatCache(new NoiseChunk.BlendAlpha(), false);
+            this.blendOffset = new NoiseChunk.FlatCache(new NoiseChunk.BlendOffset(), false);
+
             for (int x = 0; x <= this.noiseSizeXZ; x++) {
                 int quartX = this.firstNoiseX + x;
                 int blockX = QuartPos.toBlock(quartX);
@@ -134,8 +135,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
                 }
             }
         } else {
-            Arrays.fill(this.blendAlpha.values, 1.0);
-            Arrays.fill(this.blendOffset.values, 0.0);
+            this.blendAlpha = null;
+            this.blendOffset = null;
         }
 
         NoiseRouter router = randomState.router();
@@ -225,11 +226,6 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         int blockX = ColumnPos.getX(key);
         int blockZ = ColumnPos.getZ(key);
         return Mth.floor(this.preliminarySurfaceLevel.compute(new DensityFunction.SinglePointContext(blockX, 0, blockZ)));
-    }
-
-    @Override
-    public Blender getBlender() {
-        return this.blender;
     }
 
     private void fillSlice(final boolean slice0, final int cellX) {
@@ -380,31 +376,34 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
     }
 
     private DensityFunction wrapNew(final DensityFunction function) {
-        if (function instanceof DensityFunctions.Marker marker) {
-            return switch (marker.type()) {
-                case Interpolated -> new NoiseChunk.NoiseInterpolator(marker.wrapped());
-                case FlatCache -> new NoiseChunk.FlatCache(marker.wrapped(), true);
-                case Cache2D -> new NoiseChunk.Cache2D(marker.wrapped());
-                case CacheOnce -> new NoiseChunk.CacheOnce(marker.wrapped());
-                case CacheAllInCell -> new NoiseChunk.CacheAllInCell(marker.wrapped());
-            };
-        } else {
-            if (this.blender != Blender.empty()) {
-                if (function == DensityFunctions.BlendAlpha.INSTANCE) {
-                    return this.blendAlpha;
-                }
-
-                if (function == DensityFunctions.BlendOffset.INSTANCE) {
-                    return this.blendOffset;
+        return switch (function) {
+            case DensityFunctions.Marker(DensityFunctions.Marker.Type type, DensityFunction wrapped) -> {
+                switch (type) {
+                    case Interpolated:
+                        yield new NoiseChunk.NoiseInterpolator(wrapped);
+                    case FlatCache:
+                        yield new NoiseChunk.FlatCache(wrapped, true);
+                    case Cache2D:
+                        yield new NoiseChunk.Cache2D(wrapped);
+                    case CacheOnce:
+                        yield new NoiseChunk.CacheOnce(wrapped);
+                    case CacheAllInCell:
+                        yield new NoiseChunk.CacheAllInCell(wrapped);
+                    case BlendDensity:
+                        yield !this.blender.isEmpty() ? new NoiseChunk.BlendDensity(wrapped) : wrapped;
+                    default:
+                        throw new MatchException(null, null);
                 }
             }
-
-            if (function == DensityFunctions.BeardifierMarker.INSTANCE) {
-                return this.beardifier;
-            } else {
-                return function instanceof DensityFunctions.HolderHolder holder ? holder.function().value() : function;
-            }
-        }
+            case DensityFunctions.HolderHolder(Holder<DensityFunction> holder) -> (DensityFunction)holder.value();
+            default -> function == DensityFunctions.BlendAlpha.INSTANCE && this.blendAlpha != null
+                ? this.blendAlpha
+                : (
+                    function == DensityFunctions.BlendOffset.INSTANCE && this.blendOffset != null
+                        ? this.blendOffset
+                        : (function == DensityFunctions.BeardifierMarker.INSTANCE ? this.beardifier : function)
+                );
+        };
     }
 
     private class BlendAlpha implements NoiseChunk.NoiseChunkDensityFunction {
@@ -414,8 +413,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         }
 
         @Override
-        public DensityFunction mapAll(final DensityFunction.Visitor visitor) {
-            return this.wrapped().mapAll(visitor);
+        public DensityFunction mapChildren(final DensityFunction.Visitor visitor) {
+            return visitor.apply(this.wrapped());
         }
 
         @Override
@@ -444,6 +443,49 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         }
     }
 
+    private class BlendDensity implements NoiseChunk.NoiseChunkDensityFunction, DensityFunctions.MarkerOrMarked {
+        private final DensityFunction input;
+
+        private BlendDensity(final DensityFunction input) {
+            this.input = input;
+        }
+
+        @Override
+        public double compute(final DensityFunction.FunctionContext context) {
+            return NoiseChunk.this.blender.blendDensity(context, this.input.compute(context));
+        }
+
+        @Override
+        public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
+            this.input.fillArray(output, contextProvider);
+
+            for (int i = 0; i < output.length; i++) {
+                DensityFunction.FunctionContext context = contextProvider.forIndex(i);
+                output[i] = NoiseChunk.this.blender.blendDensity(context, output[i]);
+            }
+        }
+
+        @Override
+        public double minValue() {
+            return Double.NEGATIVE_INFINITY;
+        }
+
+        @Override
+        public double maxValue() {
+            return Double.POSITIVE_INFINITY;
+        }
+
+        @Override
+        public DensityFunction wrapped() {
+            return this.input;
+        }
+
+        @Override
+        public DensityFunctions.Marker.Type type() {
+            return DensityFunctions.Marker.Type.BlendDensity;
+        }
+    }
+
     private class BlendOffset implements NoiseChunk.NoiseChunkDensityFunction {
         @Override
         public DensityFunction wrapped() {
@@ -451,8 +493,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         }
 
         @Override
-        public DensityFunction mapAll(final DensityFunction.Visitor visitor) {
-            return this.wrapped().mapAll(visitor);
+        public DensityFunction mapChildren(final DensityFunction.Visitor visitor) {
+            return visitor.apply(this.wrapped());
         }
 
         @Override

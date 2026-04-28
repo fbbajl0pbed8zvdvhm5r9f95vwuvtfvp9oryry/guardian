@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -80,6 +81,7 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.TeamColor;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -411,9 +413,9 @@ public class Hud {
         Objective teamObjective = null;
         PlayerTeam playerTeam = scoreboard.getPlayersTeam(this.minecraft.player.getScoreboardName());
         if (playerTeam != null) {
-            DisplaySlot displaySlot = DisplaySlot.teamColorToSlot(playerTeam.getColor());
-            if (displaySlot != null) {
-                teamObjective = scoreboard.getDisplayObjective(displaySlot);
+            Optional<TeamColor> teamColor = playerTeam.getColor();
+            if (teamColor.isPresent()) {
+                teamObjective = scoreboard.getDisplayObjective(teamColor.get().displaySlot());
             }
         }
 
@@ -738,8 +740,8 @@ public class Hud {
                 return null;
             }
 
-            if (vehicle instanceof LivingEntity) {
-                return (LivingEntity)vehicle;
+            if (vehicle instanceof LivingEntity livingEntity) {
+                return livingEntity;
             }
         }
 

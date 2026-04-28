@@ -538,7 +538,6 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         selectedTab = tab;
         this.quickCraftSlots.clear();
         this.menu.items.clear();
-        this.clearDraggingState();
         if (selectedTab.getType() == CreativeModeTab.Type.HOTBAR) {
             HotbarManager manager = this.minecraft.getHotbarManager();
 

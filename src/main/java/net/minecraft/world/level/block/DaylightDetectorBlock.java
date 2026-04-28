@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -52,11 +51,6 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
         return true;
     }
 
-    @Override
-    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return state.getValue(POWER);
-    }
-
     private static void updateSignalStrength(final BlockState state, final Level level, final BlockPos pos) {
         int target = level.getEffectiveSkyBrightness(pos);
         float sunAngle = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, pos) * (float) (Math.PI / 180.0);
@@ -96,6 +90,11 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
     @Override
     protected boolean isSignalSource(final BlockState state) {
         return true;
+    }
+
+    @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(POWER);
     }
 
     @Override

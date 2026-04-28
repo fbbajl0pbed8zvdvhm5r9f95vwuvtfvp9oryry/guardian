@@ -347,7 +347,7 @@ public class ItemInHandRenderer {
         poseStack.translate(invert * 0.56F, -0.52F + inverseArmHeight * -0.6F, -0.72F);
     }
 
-    public void renderHandsWithItems(
+    public void submitHandsWithItems(
         final float frameInterp, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final LocalPlayer player, final int lightCoords
     ) {
         this.synchronizeVisibleHandItems(player.getMainHandItem(), player.getOffhandItem());
@@ -363,7 +363,7 @@ public class ItemInHandRenderer {
             float mainHandAttack = attackHand == InteractionHand.MAIN_HAND ? attackValue : 0.0F;
             float mainhandInverseArmHeight = this.itemModelResolver.swapAnimationScale(this.mainHandItem)
                 * (1.0F - Mth.lerp(frameInterp, this.oMainHandHeight, this.mainHandHeight));
-            this.renderArmWithItem(
+            this.submitArmWithItem(
                 player,
                 frameInterp,
                 xRot,
@@ -381,7 +381,7 @@ public class ItemInHandRenderer {
             float offHandAttack = attackHand == InteractionHand.OFF_HAND ? attackValue : 0.0F;
             float offhandInverseArmHeight = this.itemModelResolver.swapAnimationScale(this.offHandItem)
                 * (1.0F - Mth.lerp(frameInterp, this.oOffHandHeight, this.offHandHeight));
-            this.renderArmWithItem(
+            this.submitArmWithItem(
                 player,
                 frameInterp,
                 xRot,
@@ -394,8 +394,6 @@ public class ItemInHandRenderer {
                 lightCoords
             );
         }
-
-        this.minecraft.gameRenderer.featureRenderDispatcher().renderAllFeatures();
     }
 
     @VisibleForTesting
@@ -431,7 +429,7 @@ public class ItemInHandRenderer {
         return item.is(Items.CROSSBOW) && CrossbowItem.isCharged(item);
     }
 
-    private void renderArmWithItem(
+    private void submitArmWithItem(
         final AbstractClientPlayer player,
         final float frameInterp,
         final float xRot,

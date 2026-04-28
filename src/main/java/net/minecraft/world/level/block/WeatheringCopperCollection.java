@@ -127,11 +127,6 @@ public record WeatheringCopperCollection<T>(WeatheringCopperCollection.ByState<T
         );
     }
 
-    public void progressMapping(final BiConsumer<T, T> consumer) {
-        this.weathering.progressMapping(consumer);
-        this.waxed.progressMapping(consumer);
-    }
-
     public record ByState<T>(T unaffected, T exposed, T weathered, T oxidized) {
         public static <T> WeatheringCopperCollection.ByState<T> create(final T value) {
             return new WeatheringCopperCollection.ByState<>(value, value, value, value);

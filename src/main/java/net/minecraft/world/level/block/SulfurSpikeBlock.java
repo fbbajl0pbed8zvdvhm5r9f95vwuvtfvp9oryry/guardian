@@ -18,5 +18,10 @@ public class SulfurSpikeBlock extends SpeleothemBlock {
     public SulfurSpikeBlock(final BlockState blockToGrowOn, final BlockBehaviour.Properties properties) {
         super(blockToGrowOn, properties);
     }
+
+    @Override
+    protected int getStalactiteLandingSound() {
+        return 1052;
+    }
 }
 

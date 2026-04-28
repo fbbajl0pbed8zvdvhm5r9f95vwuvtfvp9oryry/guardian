@@ -83,7 +83,8 @@ public class Panda extends Animal {
     private static final EntityDimensions BABY_DIMENSIONS = EntityTypes.PANDA
         .getDimensions()
         .scale(0.5F)
-        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, 0.40625F, 0.0F));
+        .withEyeHeight(0.28125F)
+        .withAttachments(EntityAttachments.builder().attach(EntityAttachment.PASSENGER, 0.0F, 0.5625F, 0.0F));
     private static final int FLAG_SNEEZE = 2;
     private static final int FLAG_ROLL = 4;
     private static final int FLAG_SIT = 8;

@@ -363,14 +363,13 @@ public class DataCommands {
     }
 
     private static int getNumeric(final CommandSourceStack source, final DataAccessor accessor, final NbtPathArgument.NbtPath path, final double scale) throws CommandSyntaxException {
-        Tag tag = getSingleTag(path, accessor);
-        if (!(tag instanceof NumericTag)) {
+        if (getSingleTag(path, accessor) instanceof NumericTag numericTag) {
+            int result = Mth.floor(numericTag.doubleValue() * scale);
+            source.sendSuccess(() -> accessor.getPrintSuccess(path, scale, result), false);
+            return result;
+        } else {
             throw ERROR_GET_NOT_NUMBER.create(path.toString());
         }
-
-        int result = Mth.floor(((NumericTag)tag).doubleValue() * scale);
-        source.sendSuccess(() -> accessor.getPrintSuccess(path, scale, result), false);
-        return result;
     }
 
     private static int getData(final CommandSourceStack source, final DataAccessor accessor) throws CommandSyntaxException {

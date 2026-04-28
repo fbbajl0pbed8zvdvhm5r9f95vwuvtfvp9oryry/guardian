@@ -96,12 +96,16 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
 
     @Override
     public void updateWidgetNarration(final NarrationElementOutput output) {
-        if (this.getHovered() instanceof E hovered) {
+        E hovered = this.getHovered();
+        if (hovered != null) {
             hovered.updateNarration(output.nest());
             this.narrateListElementPosition(output, hovered);
-        } else if (this.getFocused() instanceof E focused) {
-            focused.updateNarration(output.nest());
-            this.narrateListElementPosition(output, focused);
+        } else {
+            E focused = this.getFocused();
+            if (focused != null) {
+                focused.updateNarration(output.nest());
+                this.narrateListElementPosition(output, focused);
+            }
         }
     }
 

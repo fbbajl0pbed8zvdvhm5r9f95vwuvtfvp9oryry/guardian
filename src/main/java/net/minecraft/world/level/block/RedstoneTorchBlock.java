@@ -60,11 +60,6 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
         }
     }
 
-    @Override
-    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
-        return state.getValue(LIT) && Direction.UP != direction ? 15 : 0;
-    }
-
     protected boolean hasNeighborSignal(final Level level, final BlockPos pos, final BlockState state) {
         return level.hasSignal(pos.below(), Direction.DOWN);
     }
@@ -108,6 +103,16 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
     @Override
     protected boolean isSignalSource(final BlockState state) {
         return true;
+    }
+
+    @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(LIT) ? 15 : 0;
+    }
+
+    @Override
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return Direction.UP != direction ? this.ownSignal(state, level, pos) : 0;
     }
 
     @Override

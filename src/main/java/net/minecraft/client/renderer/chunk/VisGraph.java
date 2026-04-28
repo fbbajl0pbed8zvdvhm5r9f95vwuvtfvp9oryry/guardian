@@ -119,46 +119,14 @@ public class VisGraph {
     }
 
     private int getNeighborIndexAtFace(final int index, final Direction direction) {
-        switch (direction) {
-            case DOWN:
-                if ((index >> 8 & 15) == 0) {
-                    return -1;
-                }
-
-                return index - DY;
-            case UP:
-                if ((index >> 8 & 15) == 15) {
-                    return -1;
-                }
-
-                return index + DY;
-            case NORTH:
-                if ((index >> 4 & 15) == 0) {
-                    return -1;
-                }
-
-                return index - DZ;
-            case SOUTH:
-                if ((index >> 4 & 15) == 15) {
-                    return -1;
-                }
-
-                return index + DZ;
-            case WEST:
-                if ((index >> 0 & 15) == 0) {
-                    return -1;
-                }
-
-                return index - DX;
-            case EAST:
-                if ((index >> 0 & 15) == 15) {
-                    return -1;
-                }
-
-                return index + DX;
-            default:
-                return -1;
-        }
+        return switch (direction) {
+            case DOWN -> (index >> 8 & 15) == 0 ? -1 : index - DY;
+            case UP -> (index >> 8 & 15) == 15 ? -1 : index + DY;
+            case NORTH -> (index >> 4 & 15) == 0 ? -1 : index - DZ;
+            case SOUTH -> (index >> 4 & 15) == 15 ? -1 : index + DZ;
+            case WEST -> (index >> 0 & 15) == 0 ? -1 : index - DX;
+            case EAST -> (index >> 0 & 15) == 15 ? -1 : index + DX;
+        };
     }
 }
 

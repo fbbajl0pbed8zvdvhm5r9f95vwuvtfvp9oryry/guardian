@@ -17,6 +17,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SpawnUtil;
 import net.minecraft.util.Util;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -107,7 +108,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
 
                 if (entity.creakingInfo == null) {
                     if (updatedState.getValue(CreakingHeartBlock.STATE) == CreakingHeartState.AWAKE) {
-                        if (serverLevel.isSpawningMonsters()) {
+                        if (serverLevel.isSpawningMonsters() && serverLevel.getLevelData().getDifficulty() != Difficulty.PEACEFUL) {
                             Player player = level.getNearestPlayer(pos.getX(), pos.getY(), pos.getZ(), 32.0, false);
                             if (player != null) {
                                 Creaking creaking = spawnProtector(serverLevel, entity);
@@ -222,7 +223,8 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     }
 
     public void creakingHurt() {
-        if (this.getCreakingProtector().orElse(null) instanceof Creaking creaking) {
+        Optional<Creaking> creaking = this.getCreakingProtector();
+        if (!creaking.isEmpty()) {
             if (this.level instanceof ServerLevel serverLevel) {
                 if (this.emitter <= 0) {
                     this.emitParticles(serverLevel, 20, false);
@@ -238,7 +240,7 @@ public class CreakingHeartBlockEntity extends BlockEntity {
                     }
 
                     this.emitter = 100;
-                    this.emitterTarget = creaking.getBoundingBox().getCenter();
+                    this.emitterTarget = creaking.get().getBoundingBox().getCenter();
                 }
             }
         }
@@ -282,12 +284,13 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     }
 
     private void emitParticles(final ServerLevel serverLevel, final int count, final boolean towardsCreaking) {
-        if (this.getCreakingProtector().orElse(null) instanceof Creaking creaking) {
+        Optional<Creaking> creaking = this.getCreakingProtector();
+        if (!creaking.isEmpty()) {
             int color = towardsCreaking ? 16545810 : 6250335;
             RandomSource random = serverLevel.getRandom();
 
             for (double i = 0.0; i < count; i++) {
-                AABB box = creaking.getBoundingBox();
+                AABB box = creaking.get().getBoundingBox();
                 Vec3 source = box.getMinPosition()
                     .add(random.nextDouble() * box.getXsize(), random.nextDouble() * box.getYsize(), random.nextDouble() * box.getZsize());
                 Vec3 destination = Vec3.atLowerCornerOf(this.getBlockPos()).add(random.nextDouble(), random.nextDouble(), random.nextDouble());
@@ -309,7 +312,9 @@ public class CreakingHeartBlockEntity extends BlockEntity {
     }
 
     public void removeProtector(final @Nullable DamageSource damageSource) {
-        if (this.getCreakingProtector().orElse(null) instanceof Creaking creaking) {
+        Optional<Creaking> creakingProtector = this.getCreakingProtector();
+        if (creakingProtector.isPresent()) {
+            Creaking creaking = creakingProtector.get();
             if (damageSource == null) {
                 creaking.tearDown();
             } else {

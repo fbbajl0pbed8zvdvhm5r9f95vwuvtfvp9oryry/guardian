@@ -29,7 +29,7 @@ public class CaveSpider extends Spider {
     @Override
     public boolean doHurtTarget(final ServerLevel level, final Entity target) {
         if (super.doHurtTarget(level, target)) {
-            if (target instanceof LivingEntity) {
+            if (target instanceof LivingEntity livingEntity) {
                 int poisonTime = 0;
                 if (this.level().getDifficulty() == Difficulty.NORMAL) {
                     poisonTime = 7;
@@ -38,7 +38,7 @@ public class CaveSpider extends Spider {
                 }
 
                 if (poisonTime > 0) {
-                    ((LivingEntity)target).addEffect(new MobEffectInstance(MobEffects.POISON, poisonTime * 20, 0), this);
+                    livingEntity.addEffect(new MobEffectInstance(MobEffects.POISON, poisonTime * 20, 0), this);
                 }
             }
 

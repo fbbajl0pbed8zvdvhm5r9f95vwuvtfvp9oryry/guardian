@@ -1,6 +1,7 @@
 package net.minecraft.core.dispenser;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +21,12 @@ public class SpawnEggItemBehavior extends DefaultDispenseItemBehavior {
         }
 
         try {
-            type.spawn(source.level(), dispensed, null, source.pos().relative(direction), EntitySpawnReason.DISPENSER, direction != Direction.UP, false);
+            Entity spawned = type.spawn(
+                source.level(), dispensed, null, source.pos().relative(direction), EntitySpawnReason.DISPENSER, direction != Direction.UP, false
+            );
+            if (spawned == null) {
+                return dispensed;
+            }
         } catch (Exception e) {
             LOGGER.error("Error while dispensing spawn egg from dispenser at {}", source.pos(), e);
             return ItemStack.EMPTY;

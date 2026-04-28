@@ -179,14 +179,11 @@ public class Pufferfish extends AbstractFish {
     }
 
     private static float getScale(final int state) {
-        switch (state) {
-            case 0:
-                return 0.5F;
-            case 1:
-                return 0.7F;
-            default:
-                return 1.0F;
-        }
+        return switch (state) {
+            case 0 -> 0.5F;
+            case 1 -> 0.7F;
+            default -> 1.0F;
+        };
     }
 
     private static class PufferfishPuffGoal extends Goal {

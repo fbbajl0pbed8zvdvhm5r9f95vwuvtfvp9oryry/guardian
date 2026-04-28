@@ -183,10 +183,11 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             state.passengerOffset = null;
         }
 
-        this.extractNameplates(entity, state, partialTicks);
+        this.extractNameTags(entity, state, partialTicks);
         state.isDiscrete = entity.isDiscrete();
         Level level = entity.level();
-        if (entity instanceof Leashable leashable && leashable.getLeashHolder() instanceof Entity roper) {
+        if (entity instanceof Leashable leashable && leashable.getLeashHolder() != null) {
+            Entity roper = leashable.getLeashHolder();
             float entityYRot = entity.getPreciseBodyRotation(partialTicks) * (float) (Math.PI / 180.0);
             Vec3 attachOffset = leashable.getLeashOffset(partialTicks);
             BlockPos entityEyePos = BlockPos.containing(entity.getEyePosition(partialTicks));
@@ -244,16 +245,14 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         state.lightCoords = this.getPackedLightCoords(entity, partialTicks);
     }
 
-    protected void extractNameplates(final T entity, final S state, final float partialTicks) {
-        this.extractNameplates(entity, state, partialTicks, 64.0, 10.0);
+    protected void extractNameTags(final T entity, final S state, final float partialTicks) {
+        this.extractNameTags(entity, state, partialTicks, 64.0, 10.0);
     }
 
-    protected final void extractNameplates(
-        final T entity, final S state, final float partialTicks, final double nameplateDistance, final double belowNameDistance
-    ) {
+    protected final void extractNameTags(final T entity, final S state, final float partialTicks, final double nameTagDistance, final double belowNameDistance) {
         if (this.entityRenderDispatcher.camera != null) {
             state.distanceToCameraSq = this.entityRenderDispatcher.distanceToSqr(entity);
-            boolean shouldShowName = state.distanceToCameraSq < Mth.square(nameplateDistance) && this.shouldShowName(entity, state.distanceToCameraSq);
+            boolean shouldShowName = state.distanceToCameraSq < Mth.square(nameTagDistance) && this.shouldShowName(entity, state.distanceToCameraSq);
             if (shouldShowName) {
                 state.nameTag = this.getNameTag(entity);
                 state.nameTagAttachment = entity.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTicks));

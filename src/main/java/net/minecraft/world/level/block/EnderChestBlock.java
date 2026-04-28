@@ -170,9 +170,8 @@ public class EnderChestBlock extends AbstractChestBlock<EnderChestBlockEntity> i
 
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof EnderChestBlockEntity) {
-            ((EnderChestBlockEntity)blockEntity).recheckOpen();
+        if (level.getBlockEntity(pos) instanceof EnderChestBlockEntity enderChestBlockEntity) {
+            enderChestBlockEntity.recheckOpen();
         }
     }
 }

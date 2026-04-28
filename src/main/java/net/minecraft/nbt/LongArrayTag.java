@@ -92,7 +92,7 @@ public final class LongArrayTag implements CollectionTag {
 
     @Override
     public boolean equals(final Object obj) {
-        return this == obj ? true : obj instanceof LongArrayTag && Arrays.equals(this.data, ((LongArrayTag)obj).data);
+        return this == obj ? true : obj instanceof LongArrayTag longArrayTag && Arrays.equals(this.data, longArrayTag.data);
     }
 
     @Override

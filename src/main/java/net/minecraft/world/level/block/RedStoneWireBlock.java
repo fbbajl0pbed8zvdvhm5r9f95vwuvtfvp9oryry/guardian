@@ -367,7 +367,7 @@ public class RedStoneWireBlock extends Block {
     @Override
     protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
         if (this.shouldSignal && direction != Direction.DOWN) {
-            int power = state.getValue(POWER);
+            int power = this.ownSignal(state, level, pos);
             if (power == 0) {
                 return 0;
             } else {
@@ -379,6 +379,11 @@ public class RedStoneWireBlock extends Block {
         } else {
             return 0;
         }
+    }
+
+    @Override
+    protected int ownSignal(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.getValue(POWER);
     }
 
     protected static boolean shouldConnectTo(final BlockState blockState) {
@@ -448,25 +453,21 @@ public class RedStoneWireBlock extends Block {
 
     @Override
     protected BlockState rotate(final BlockState state, final Rotation rotation) {
-        switch (rotation) {
-            case CLOCKWISE_180:
-                return state.setValue(NORTH, state.getValue(SOUTH))
-                    .setValue(EAST, state.getValue(WEST))
-                    .setValue(SOUTH, state.getValue(NORTH))
-                    .setValue(WEST, state.getValue(EAST));
-            case COUNTERCLOCKWISE_90:
-                return state.setValue(NORTH, state.getValue(EAST))
-                    .setValue(EAST, state.getValue(SOUTH))
-                    .setValue(SOUTH, state.getValue(WEST))
-                    .setValue(WEST, state.getValue(NORTH));
-            case CLOCKWISE_90:
-                return state.setValue(NORTH, state.getValue(WEST))
-                    .setValue(EAST, state.getValue(NORTH))
-                    .setValue(SOUTH, state.getValue(EAST))
-                    .setValue(WEST, state.getValue(SOUTH));
-            default:
-                return state;
-        }
+        return switch (rotation) {
+            case CLOCKWISE_180 -> (BlockState)state.setValue(NORTH, state.getValue(SOUTH))
+                .setValue(EAST, state.getValue(WEST))
+                .setValue(SOUTH, state.getValue(NORTH))
+                .setValue(WEST, state.getValue(EAST));
+            case COUNTERCLOCKWISE_90 -> (BlockState)state.setValue(NORTH, state.getValue(EAST))
+                .setValue(EAST, state.getValue(SOUTH))
+                .setValue(SOUTH, state.getValue(WEST))
+                .setValue(WEST, state.getValue(NORTH));
+            case CLOCKWISE_90 -> (BlockState)state.setValue(NORTH, state.getValue(WEST))
+                .setValue(EAST, state.getValue(NORTH))
+                .setValue(SOUTH, state.getValue(EAST))
+                .setValue(WEST, state.getValue(SOUTH));
+            default -> state;
+        };
     }
 
     @Override

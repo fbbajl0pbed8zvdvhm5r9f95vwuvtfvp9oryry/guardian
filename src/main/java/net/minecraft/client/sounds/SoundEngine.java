@@ -292,8 +292,8 @@ public class SoundEngine {
             Entry<SoundInstance, Integer> next = queueIterator.next();
             if (this.tickCount >= next.getValue()) {
                 SoundInstance instance = next.getKey();
-                if (instance instanceof TickableSoundInstance) {
-                    ((TickableSoundInstance)instance).tick();
+                if (instance instanceof TickableSoundInstance tickableSoundInstance) {
+                    tickableSoundInstance.tick();
                 }
 
                 this.play(instance);
@@ -442,8 +442,8 @@ public class SoundEngine {
                     }));
                 }
 
-                if (instance instanceof TickableSoundInstance) {
-                    this.tickingSounds.add((TickableSoundInstance)instance);
+                if (instance instanceof TickableSoundInstance tickableSoundInstance) {
+                    this.tickingSounds.add(tickableSoundInstance);
                 }
 
                 return startedSilently ? SoundEngine.PlayResult.STARTED_SILENTLY : SoundEngine.PlayResult.STARTED;

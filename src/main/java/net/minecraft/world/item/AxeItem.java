@@ -71,8 +71,8 @@ public class AxeItem extends Item {
         }
 
         ItemStack itemInHand = context.getItemInHand();
-        if (player instanceof ServerPlayer) {
-            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, pos, itemInHand);
+        if (player instanceof ServerPlayer serverPlayer) {
+            CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, pos, itemInHand);
         }
 
         level.setBlock(pos, newBlock.get(), 11);

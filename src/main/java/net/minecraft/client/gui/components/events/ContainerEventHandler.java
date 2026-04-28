@@ -181,12 +181,14 @@ public interface ContainerEventHandler extends GuiEventListener {
         GuiEventListener focus = this.getFocused();
         ScreenDirection direction = arrowNavigation.direction();
         if (focus == null) {
-            if (arrowNavigation.previousFocus() instanceof ScreenRectangle previousFocus) {
-                return ComponentPath.path(this, this.nextFocusPathInDirection(previousFocus, arrowNavigation.direction(), null, arrowNavigation));
-            } else {
-                ScreenRectangle borderRectangle = this.getBorderForArrowNavigation(direction.getOpposite());
-                return ComponentPath.path(this, this.nextFocusPathInDirection(borderRectangle, direction, null, arrowNavigation));
+            if (arrowNavigation.previousFocus() != null) {
+                return ComponentPath.path(
+                    this, this.nextFocusPathInDirection(arrowNavigation.previousFocus(), arrowNavigation.direction(), null, arrowNavigation)
+                );
             }
+
+            ScreenRectangle borderRectangle = this.getBorderForArrowNavigation(direction.getOpposite());
+            return ComponentPath.path(this, this.nextFocusPathInDirection(borderRectangle, direction, null, arrowNavigation));
         } else {
             ScreenRectangle focusedRectangle = focus.getBorderForArrowNavigation(direction);
             return ComponentPath.path(

@@ -13,7 +13,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -114,9 +113,8 @@ public class IglooPieces {
         ) {
             if ("chest".equals(markerId)) {
                 level.setBlock(position, Blocks.AIR.defaultBlockState(), 3);
-                BlockEntity chest = level.getBlockEntity(position.below());
-                if (chest instanceof ChestBlockEntity) {
-                    ((ChestBlockEntity)chest).setLootTable(BuiltInLootTables.IGLOO_CHEST, random.nextLong());
+                if (level.getBlockEntity(position.below()) instanceof ChestBlockEntity chestBlockEntity) {
+                    chestBlockEntity.setLootTable(BuiltInLootTables.IGLOO_CHEST, random.nextLong());
                 }
             }
         }

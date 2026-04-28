@@ -168,9 +168,8 @@ public class HopperBlock extends BaseEntityBlock {
         final InsideBlockEffectApplier effectApplier,
         final boolean isPrecise
     ) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof HopperBlockEntity) {
-            HopperBlockEntity.entityInside(level, pos, state, entity, (HopperBlockEntity)blockEntity);
+        if (level.getBlockEntity(pos) instanceof HopperBlockEntity hopperBlockEntity) {
+            HopperBlockEntity.entityInside(level, pos, state, entity, hopperBlockEntity);
         }
     }
 

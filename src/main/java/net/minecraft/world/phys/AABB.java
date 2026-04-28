@@ -91,18 +91,22 @@ public class AABB {
     public boolean equals(final Object o) {
         if (this == o) {
             return true;
-        } else if (!(o instanceof AABB aabb)) {
-            return false;
-        } else if (Double.compare(aabb.minX, this.minX) != 0) {
-            return false;
-        } else if (Double.compare(aabb.minY, this.minY) != 0) {
-            return false;
-        } else if (Double.compare(aabb.minZ, this.minZ) != 0) {
-            return false;
-        } else if (Double.compare(aabb.maxX, this.maxX) != 0) {
-            return false;
+        }
+
+        if (o instanceof AABB aabb) {
+            if (Double.compare(aabb.minX, this.minX) != 0) {
+                return false;
+            } else if (Double.compare(aabb.minY, this.minY) != 0) {
+                return false;
+            } else if (Double.compare(aabb.minZ, this.minZ) != 0) {
+                return false;
+            } else if (Double.compare(aabb.maxX, this.maxX) != 0) {
+                return false;
+            } else {
+                return Double.compare(aabb.maxY, this.maxY) != 0 ? false : Double.compare(aabb.maxZ, this.maxZ) == 0;
+            }
         } else {
-            return Double.compare(aabb.maxY, this.maxY) != 0 ? false : Double.compare(aabb.maxZ, this.maxZ) == 0;
+            return false;
         }
     }
 

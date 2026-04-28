@@ -1791,8 +1791,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleUpdateMobEffect(final ClientboundUpdateMobEffectPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
-        Entity entity = this.level.getEntity(packet.getEntityId());
-        if (entity instanceof LivingEntity) {
+        if (this.level.getEntity(packet.getEntityId()) instanceof LivingEntity livingEntity) {
             Holder<MobEffect> effect = packet.getEffect();
             MobEffectInstance mobEffectInstance = new MobEffectInstance(
                 effect,
@@ -1807,7 +1806,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 mobEffectInstance.skipBlending();
             }
 
-            ((LivingEntity)entity).forceAddEffect(mobEffectInstance, null);
+            livingEntity.forceAddEffect(mobEffectInstance, null);
         }
     }
 
@@ -2275,13 +2274,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
         Optional<ClientboundSetPlayerTeamPacket.Parameters> parameters = packet.getParameters();
         parameters.ifPresent(p -> {
-            team.setDisplayName(p.getDisplayName());
-            team.setColor(p.getColor());
-            team.unpackOptions(p.getOptions());
-            team.setNameTagVisibility(p.getNametagVisibility());
-            team.setCollisionRule(p.getCollisionRule());
-            team.setPlayerPrefix(p.getPlayerPrefix());
-            team.setPlayerSuffix(p.getPlayerSuffix());
+            team.setDisplayName(p.displayName());
+            team.setColor(p.color());
+            team.unpackOptions(p.options());
+            team.setNameTagVisibility(p.nameTagVisibility());
+            team.setCollisionRule(p.collisionRule());
+            team.setPlayerPrefix(p.playerPrefix());
+            team.setPlayerSuffix(p.playerSuffix());
         });
         ClientboundSetPlayerTeamPacket.Action playerAction = packet.getPlayerAction();
         if (playerAction == ClientboundSetPlayerTeamPacket.Action.ADD) {
@@ -2348,22 +2347,22 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         Entity entity = this.level.getEntity(packet.getEntityId());
         if (entity != null) {
-            if (!(entity instanceof LivingEntity)) {
+            if (!(entity instanceof LivingEntity livingEntity)) {
                 throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + entity + ")");
-            }
+            } else {
+                AttributeMap attributes = livingEntity.getAttributes();
 
-            AttributeMap attributes = ((LivingEntity)entity).getAttributes();
+                for (ClientboundUpdateAttributesPacket.AttributeSnapshot attribute : packet.getValues()) {
+                    AttributeInstance instance = attributes.getInstance(attribute.attribute());
+                    if (instance == null) {
+                        LOGGER.warn("Entity {} does not have attribute {}", entity, attribute.attribute().getRegisteredName());
+                    } else {
+                        instance.setBaseValue(attribute.base());
+                        instance.removeModifiers();
 
-            for (ClientboundUpdateAttributesPacket.AttributeSnapshot attribute : packet.getValues()) {
-                AttributeInstance instance = attributes.getInstance(attribute.attribute());
-                if (instance == null) {
-                    LOGGER.warn("Entity {} does not have attribute {}", entity, attribute.attribute().getRegisteredName());
-                } else {
-                    instance.setBaseValue(attribute.base());
-                    instance.removeModifiers();
-
-                    for (AttributeModifier modifier : attribute.modifiers()) {
-                        instance.addTransientModifier(modifier);
+                        for (AttributeModifier modifier : attribute.modifiers()) {
+                            instance.addTransientModifier(modifier);
+                        }
                     }
                 }
             }

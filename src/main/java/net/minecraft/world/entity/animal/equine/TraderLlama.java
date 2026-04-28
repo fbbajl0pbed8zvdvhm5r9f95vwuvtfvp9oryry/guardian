@@ -157,9 +157,8 @@ public class TraderLlama extends Llama {
         @Override
         public void start() {
             this.mob.setTarget(this.ownerLastHurtBy);
-            Entity leashHolder = this.llama.getLeashHolder();
-            if (leashHolder instanceof WanderingTrader) {
-                this.timestamp = ((WanderingTrader)leashHolder).getLastHurtByMobTimestamp();
+            if (this.llama.getLeashHolder() instanceof WanderingTrader wanderingTrader) {
+                this.timestamp = wanderingTrader.getLastHurtByMobTimestamp();
             }
 
             super.start();

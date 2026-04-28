@@ -318,7 +318,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         final DataFixer fixerUpper,
         final Services services,
         final LevelLoadListener levelLoadListener,
-        final boolean propagatesCrashes
+        final boolean propagatesCrashes,
+        final NotificationManager notificationManager
     ) {
         super("Server", propagatesCrashes);
         this.registries = worldStem.registries();
@@ -353,8 +354,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.resources.managers.getRecipeManager().finalizeRecipeLoading(this.worldData.enabledFeatures());
         this.fuelValues = FuelValues.vanillaBurnTimes(this.registries.compositeAccess(), this.worldData.enabledFeatures());
         this.tickFrame = TracyClient.createDiscontinuousFrame("Server Tick");
-        this.notificationManager = new NotificationManager();
-        this.serverActivityMonitor = new ServerActivityMonitor(this.notificationManager, 30);
+        this.notificationManager = notificationManager;
+        this.serverActivityMonitor = new ServerActivityMonitor(notificationManager, 30);
         this.packetProcessor = new PacketProcessor(serverThread);
         this.clockManager = this.getDataStorage().computeIfAbsent(ServerClockManager.TYPE);
         this.clockManager.init(this);

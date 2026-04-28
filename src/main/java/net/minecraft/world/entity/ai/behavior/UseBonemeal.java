@@ -14,7 +14,6 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -68,8 +67,7 @@ public class UseBonemeal extends Behavior<Villager> {
 
     private boolean validPos(final BlockPos blockPos, final ServerLevel level) {
         BlockState state = level.getBlockState(blockPos);
-        Block block = state.getBlock();
-        return block instanceof CropBlock && !((CropBlock)block).isMaxAge(state);
+        return state.getBlock() instanceof CropBlock cropBlock && !cropBlock.isMaxAge(state);
     }
 
     protected void start(final ServerLevel level, final Villager body, final long timestamp) {

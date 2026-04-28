@@ -383,9 +383,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof ChestBlockEntity) {
-            ((ChestBlockEntity)blockEntity).recheckOpen();
+        if (level.getBlockEntity(pos) instanceof ChestBlockEntity chestBlockEntity) {
+            chestBlockEntity.recheckOpen();
         }
     }
 

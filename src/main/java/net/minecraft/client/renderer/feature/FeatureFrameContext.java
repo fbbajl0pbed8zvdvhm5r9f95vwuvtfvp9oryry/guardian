@@ -5,8 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.OutlineBufferSource;
+import net.minecraft.client.renderer.StagedVertexBuffer;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -21,8 +20,7 @@ public record FeatureFrameContext(
     TextureManager textureManager,
     AtlasManager atlasManager,
     GpuTextureView lightmap,
-    MultiBufferSource bufferSource,
-    OutlineBufferSource outlineBufferSource
+    StagedVertexBuffer stagedVertexBuffer
 ) {
 }
 
