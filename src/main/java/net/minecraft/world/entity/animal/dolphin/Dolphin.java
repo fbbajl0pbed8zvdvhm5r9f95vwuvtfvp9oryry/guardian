@@ -379,7 +379,7 @@ public class Dolphin extends AgeableWaterCreature {
         private final Dolphin dolphin;
         private boolean stuck;
 
-        DolphinSwimToTreasureGoal(final Dolphin dolphin) {
+        public DolphinSwimToTreasureGoal(final Dolphin dolphin) {
             this.dolphin = dolphin;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
@@ -469,7 +469,7 @@ public class Dolphin extends AgeableWaterCreature {
         private final double speedModifier;
         private @Nullable Player player;
 
-        DolphinSwimWithPlayerGoal(final Dolphin dolphin, final double speedModifier) {
+        public DolphinSwimWithPlayerGoal(final Dolphin dolphin, final double speedModifier) {
             this.dolphin = dolphin;
             this.speedModifier = speedModifier;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
@@ -515,7 +515,7 @@ public class Dolphin extends AgeableWaterCreature {
     private class PlayWithItemsGoal extends Goal {
         private int cooldown;
 
-        PlayWithItemsGoal() {
+        public PlayWithItemsGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 

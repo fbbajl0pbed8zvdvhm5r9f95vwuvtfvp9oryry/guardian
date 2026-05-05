@@ -112,7 +112,7 @@ public class ChaseClient {
     }
 
     private void handleTeleport(final Scanner scanner) {
-        this.parseTarget(scanner)
+        parseTarget(scanner)
             .ifPresent(
                 target -> this.executeCommand(
                     String.format(
@@ -129,7 +129,7 @@ public class ChaseClient {
             );
     }
 
-    private Optional<ChaseClient.TeleportTarget> parseTarget(final Scanner scanner) {
+    private static Optional<ChaseClient.TeleportTarget> parseTarget(final Scanner scanner) {
         ResourceKey<Level> levelType = ChaseCommand.DIMENSION_NAMES.get(scanner.next());
         if (levelType == null) {
             return Optional.empty();
@@ -169,7 +169,7 @@ public class ChaseClient {
             );
     }
 
-    record TeleportTarget(ResourceKey<Level> level, Vec3 pos, Vec2 rot) {
+    private record TeleportTarget(ResourceKey<Level> level, Vec3 pos, Vec2 rot) {
     }
 }
 

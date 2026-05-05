@@ -12,7 +12,7 @@ public interface StructureProcessor {
         final LevelReader level,
         final BlockPos targetPosition,
         final BlockPos referencePos,
-        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final BlockPos templateRelativePos,
         final StructureTemplate.StructureBlockInfo processedBlockInfo,
         final StructurePlaceSettings settings
     ) {
@@ -30,6 +30,10 @@ public interface StructureProcessor {
         final StructurePlaceSettings settings
     ) {
         return processedBlockInfoList;
+    }
+
+    default boolean evaluatesEntirePieceState() {
+        return false;
     }
 }
 

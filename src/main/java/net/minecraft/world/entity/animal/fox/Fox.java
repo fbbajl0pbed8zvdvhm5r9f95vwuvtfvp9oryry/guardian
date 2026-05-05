@@ -790,7 +790,7 @@ public class Fox extends Animal {
     }
 
     private class FaceplantGoal extends Goal {
-        int countdown;
+        private int countdown;
 
         public FaceplantGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.LOOK, Goal.Flag.JUMP, Goal.Flag.MOVE));

@@ -696,7 +696,7 @@ public class Bee extends Animal implements NeutralMob {
     }
 
     private class BeeAttackGoal extends MeleeAttackGoal {
-        BeeAttackGoal(final PathfinderMob mob, final double speedModifier, final boolean trackTarget) {
+        public BeeAttackGoal(final PathfinderMob mob, final double speedModifier, final boolean trackTarget) {
             super(mob, speedModifier, trackTarget);
         }
 
@@ -712,7 +712,7 @@ public class Bee extends Animal implements NeutralMob {
     }
 
     private static class BeeBecomeAngryTargetGoal extends NearestAttackableTargetGoal<Player> {
-        BeeBecomeAngryTargetGoal(final Bee bee) {
+        public BeeBecomeAngryTargetGoal(final Bee bee) {
             super(bee, Player.class, 10, true, false, bee::isAngryAt);
         }
 
@@ -779,7 +779,7 @@ public class Bee extends Animal implements NeutralMob {
         private static final int TICKS_BEFORE_HIVE_DROP = 60;
         private int ticksStuck;
 
-        BeeGoToHiveGoal() {
+        public BeeGoToHiveGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -889,7 +889,7 @@ public class Bee extends Animal implements NeutralMob {
         private static final int MAX_TRAVELLING_TICKS = 2400;
         private int travellingTicks;
 
-        BeeGoToKnownFlowerGoal() {
+        public BeeGoToKnownFlowerGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -938,7 +938,7 @@ public class Bee extends Animal implements NeutralMob {
     }
 
     private class BeeGrowCropGoal extends Bee.BaseBeeGoal {
-        static final int GROW_CHANCE = 30;
+        private static final int GROW_CHANCE = 30;
 
         @Override
         public boolean canBeeUse() {
@@ -997,7 +997,7 @@ public class Bee extends Animal implements NeutralMob {
     }
 
     private class BeeHurtByOtherGoal extends HurtByTargetGoal {
-        BeeHurtByOtherGoal(final Bee bee) {
+        public BeeHurtByOtherGoal(final Bee bee) {
             super(bee);
         }
 
@@ -1054,7 +1054,7 @@ public class Bee extends Animal implements NeutralMob {
     }
 
     private class BeeLookControl extends LookControl {
-        BeeLookControl(final Mob mob) {
+        public BeeLookControl(final Mob mob) {
             super(mob);
         }
 
@@ -1087,7 +1087,7 @@ public class Bee extends Animal implements NeutralMob {
         private static final int MAX_POLLINATING_TICKS = 600;
         private Long2LongOpenHashMap unreachableFlowerCache = new Long2LongOpenHashMap();
 
-        BeePollinateGoal() {
+        public BeePollinateGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -1245,7 +1245,7 @@ public class Bee extends Animal implements NeutralMob {
     }
 
     private class BeeWanderGoal extends Goal {
-        BeeWanderGoal() {
+        public BeeWanderGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 

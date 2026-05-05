@@ -28,7 +28,7 @@ public class CowModel extends QuadrupedModel<LivingEntityRenderState> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
-    static MeshDefinition createBaseCowModel() {
+    public static MeshDefinition createBaseCowModel() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild(

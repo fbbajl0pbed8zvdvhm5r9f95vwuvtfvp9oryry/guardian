@@ -1,6 +1,6 @@
 package net.minecraft.client.renderer.chunk;
 
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.IndexType;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -42,7 +42,7 @@ public interface SectionMesh extends AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record SectionDraw(int indexCount, VertexFormat.IndexType indexType, boolean hasCustomIndexBuffer) {
+    record SectionDraw(int indexCount, IndexType indexType, boolean hasCustomIndexBuffer) {
     }
 }
 

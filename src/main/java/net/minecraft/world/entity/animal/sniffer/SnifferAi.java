@@ -127,7 +127,7 @@ public class SnifferAi {
         );
     }
 
-    static void updateActivity(final Sniffer body) {
+    public static void updateActivity(final Sniffer body) {
         body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.DIG, Activity.SNIFF, Activity.IDLE));
     }
 

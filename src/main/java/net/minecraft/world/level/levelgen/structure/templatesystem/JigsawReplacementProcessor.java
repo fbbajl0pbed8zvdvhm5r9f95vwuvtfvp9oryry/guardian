@@ -26,7 +26,7 @@ public class JigsawReplacementProcessor implements StructureProcessor {
         final LevelReader level,
         final BlockPos targetPosition,
         final BlockPos referencePos,
-        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final BlockPos templateRelativePos,
         final StructureTemplate.StructureBlockInfo processedBlockInfo,
         final StructurePlaceSettings settings
     ) {

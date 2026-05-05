@@ -20,7 +20,7 @@ public final class OreVeinifier {
     private OreVeinifier() {
     }
 
-    protected static NoiseChunk.BlockStateFiller create(
+    static NoiseChunk.BlockStateFiller create(
         final DensityFunction veinToggle,
         final DensityFunction veinRidged,
         final DensityFunction veinGap,

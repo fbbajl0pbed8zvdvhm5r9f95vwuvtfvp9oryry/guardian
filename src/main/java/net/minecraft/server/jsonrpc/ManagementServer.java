@@ -58,10 +58,13 @@ public class ManagementServer {
         if (this.heartbeat != null && !this.heartbeat.cancel(true)) {
             LOGGER.warn("The existing heartbeat was not canceled and the new heartbeat of {} seconds has not been applied.", period);
             return false;
-        } else {
-            this.heartbeat = this.nioEventLoopGroup.scheduleAtFixedRate(notificationManager::statusHeartbeat, period, period, TimeUnit.SECONDS);
-            return true;
         }
+
+        if (period > 0L) {
+            this.heartbeat = this.nioEventLoopGroup.scheduleAtFixedRate(notificationManager::statusHeartbeat, period, period, TimeUnit.SECONDS);
+        }
+
+        return true;
     }
 
     public void onConnected(final Connection connection) {

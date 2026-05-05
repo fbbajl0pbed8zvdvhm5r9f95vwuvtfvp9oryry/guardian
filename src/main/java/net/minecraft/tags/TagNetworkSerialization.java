@@ -60,7 +60,7 @@ public class TagNetworkSerialization {
         public static final TagNetworkSerialization.NetworkPayload EMPTY = new TagNetworkSerialization.NetworkPayload(Map.of());
         private final Map<Identifier, IntList> tags;
 
-        NetworkPayload(final Map<Identifier, IntList> tags) {
+        public NetworkPayload(final Map<Identifier, IntList> tags) {
             this.tags = tags;
         }
 

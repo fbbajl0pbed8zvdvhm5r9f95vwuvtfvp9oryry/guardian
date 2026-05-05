@@ -198,7 +198,7 @@ public class JfrProfiler implements JvmProfiler {
 
     private void setupSummaryListener() {
         FlightRecorder.addListener(new FlightRecorderListener() {
-            final SummaryReporter summaryReporter = new SummaryReporter(() -> JfrProfiler.this.recording = null);
+            private final SummaryReporter summaryReporter = new SummaryReporter(() -> JfrProfiler.this.recording = null);
 
             @Override
             public void recordingStateChanged(final Recording rec) {

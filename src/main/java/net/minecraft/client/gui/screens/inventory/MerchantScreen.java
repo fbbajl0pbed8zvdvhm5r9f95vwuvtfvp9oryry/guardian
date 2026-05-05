@@ -300,7 +300,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     @Environment(EnvType.CLIENT)
     private class TradeOfferButton extends Button.Plain {
-        final int index;
+        private final int index;
 
         public TradeOfferButton(final int x, final int y, final int index, final Button.OnPress onPress) {
             super(x, y, 88, 20, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);

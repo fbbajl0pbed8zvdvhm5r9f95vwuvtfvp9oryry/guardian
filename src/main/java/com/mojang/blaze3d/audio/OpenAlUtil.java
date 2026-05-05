@@ -24,7 +24,7 @@ public class OpenAlUtil {
         };
     }
 
-    static boolean checkALError(final String location) {
+    public static boolean checkALError(final String location) {
         int error = AL10.alGetError();
         if (error != 0) {
             LOGGER.error("{}: {}", location, alErrorToString(error));
@@ -45,7 +45,7 @@ public class OpenAlUtil {
         };
     }
 
-    static boolean checkALCError(final long device, final String location) {
+    public static boolean checkALCError(final long device, final String location) {
         int error = ALC10.alcGetError(device);
         if (error != 0) {
             LOGGER.error("{} ({}): {}", location, device, alcErrorToString(error));
@@ -55,7 +55,7 @@ public class OpenAlUtil {
         }
     }
 
-    static int audioFormatToOpenAl(final AudioFormat audioFormat) {
+    public static int audioFormatToOpenAl(final AudioFormat audioFormat) {
         Encoding encoding = audioFormat.getEncoding();
         int channels = audioFormat.getChannels();
         int sampleSizeInBits = audioFormat.getSampleSizeInBits();

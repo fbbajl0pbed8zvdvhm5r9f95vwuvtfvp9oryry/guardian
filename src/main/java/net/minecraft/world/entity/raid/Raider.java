@@ -438,7 +438,7 @@ public abstract class Raider extends PatrollingMonster {
     public class RaiderCelebration extends Goal {
         private final Raider mob;
 
-        RaiderCelebration(final Raider mob) {
+        public RaiderCelebration(final Raider mob) {
             this.mob = mob;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }

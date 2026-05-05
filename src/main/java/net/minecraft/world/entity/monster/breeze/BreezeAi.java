@@ -78,7 +78,7 @@ public class BreezeAi {
         );
     }
 
-    static void updateActivity(final Breeze body) {
+    public static void updateActivity(final Breeze body) {
         body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
     }
 

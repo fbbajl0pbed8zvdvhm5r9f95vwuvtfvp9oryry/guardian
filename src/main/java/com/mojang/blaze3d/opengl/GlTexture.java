@@ -2,19 +2,17 @@ package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.textures.GpuTexture;
-import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class GlTexture extends GpuTexture {
+public class GlTexture extends GpuTexture implements FrameBufferAttachment {
     private static final int EMPTY = -1;
     protected final int id;
-    private int firstFboId = -1;
-    private int firstFboDepthId = -1;
-    private @Nullable Int2IntMap fboCache;
+    private final FrameBufferCache frameBufferCache;
+    private final List<FrameBufferCache.CacheKey> fboKeys = new ArrayList<>();
     protected boolean closed;
     private int views;
 
@@ -26,10 +24,12 @@ public class GlTexture extends GpuTexture {
         final int height,
         final int depthOrLayers,
         final int mipLevels,
-        final int id
+        final int id,
+        final FrameBufferCache frameBufferCache
     ) {
         super(usage, label, format, width, height, depthOrLayers, mipLevels);
         this.id = id;
+        this.frameBufferCache = frameBufferCache;
     }
 
     @Override
@@ -43,16 +43,11 @@ public class GlTexture extends GpuTexture {
     }
 
     private void destroyImmediately() {
-        GlStateManager._deleteTexture(this.id);
-        if (this.firstFboId != -1) {
-            GlStateManager._glDeleteFramebuffers(this.firstFboId);
+        while (!this.fboKeys.isEmpty()) {
+            this.frameBufferCache.destroyFbo(this.fboKeys.getLast());
         }
 
-        if (this.fboCache != null) {
-            for (int fbo : this.fboCache.values()) {
-                GlStateManager._glDeleteFramebuffers(fbo);
-            }
-        }
+        GlStateManager._deleteTexture(this.id);
     }
 
     @Override
@@ -60,33 +55,24 @@ public class GlTexture extends GpuTexture {
         return this.closed;
     }
 
-    public int getFbo(final DirectStateAccess dsa, final @Nullable GpuTexture depth) {
-        int depthId = depth == null ? 0 : ((GlTexture)depth).id;
-        if (this.firstFboDepthId == depthId) {
-            return this.firstFboId;
-        }
-
-        if (this.firstFboId == -1) {
-            this.firstFboId = this.createFbo(dsa, depthId);
-            this.firstFboDepthId = depthId;
-            return this.firstFboId;
-        }
-
-        if (this.fboCache == null) {
-            this.fboCache = new Int2IntArrayMap();
-        }
-
-        return this.fboCache.computeIfAbsent(depthId, _depthId -> this.createFbo(dsa, _depthId));
-    }
-
-    private int createFbo(final DirectStateAccess dsa, final int depthid) {
-        int fbo = dsa.createFrameBufferObject();
-        dsa.bindFrameBufferTextures(fbo, this.id, depthid, 0, 0);
-        return fbo;
-    }
-
+    @Override
     public int glId() {
         return this.id;
+    }
+
+    @Override
+    public int fboMipLevel() {
+        return 0;
+    }
+
+    @Override
+    public void addAssociatedFbo(final FrameBufferCache.CacheKey fboKey) {
+        this.fboKeys.add(fboKey);
+    }
+
+    @Override
+    public void removeAssociatedFbo(final FrameBufferCache.CacheKey fboKey) {
+        this.fboKeys.remove(fboKey);
     }
 
     public void addViews() {

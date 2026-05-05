@@ -448,21 +448,33 @@ public class StructureTemplate {
     ) {
         List<StructureTemplate.StructureBlockInfo> originalBlockInfoList = new ArrayList<>();
         List<StructureTemplate.StructureBlockInfo> processedBlockInfoList = new ArrayList<>();
+        boolean processOnlyInCurrentChunk = true;
+
+        for (StructureProcessor processor : settings.getProcessors()) {
+            if (processor.evaluatesEntirePieceState()) {
+                processOnlyInCurrentChunk = false;
+                break;
+            }
+        }
+
+        BoundingBox chunkBb = settings.getBoundingBox();
 
         for (StructureTemplate.StructureBlockInfo blockInfo : blockInfoList) {
             BlockPos blockPos = calculateRelativePosition(settings, blockInfo.pos).offset(position);
-            StructureTemplate.StructureBlockInfo processedBlockInfo = new StructureTemplate.StructureBlockInfo(
-                blockPos, blockInfo.state, blockInfo.nbt != null ? blockInfo.nbt.copy() : null
-            );
-            Iterator<StructureProcessor> iterator = settings.getProcessors().iterator();
+            if (!processOnlyInCurrentChunk || chunkBb == null || chunkBb.isInside(blockPos)) {
+                StructureTemplate.StructureBlockInfo processedBlockInfo = new StructureTemplate.StructureBlockInfo(
+                    blockPos, blockInfo.state, blockInfo.nbt != null ? blockInfo.nbt.copy() : null
+                );
+                Iterator<StructureProcessor> iterator = settings.getProcessors().iterator();
 
-            while (processedBlockInfo != null && iterator.hasNext()) {
-                processedBlockInfo = iterator.next().processBlock(level, position, referencePos, blockInfo, processedBlockInfo, settings);
-            }
+                while (processedBlockInfo != null && iterator.hasNext()) {
+                    processedBlockInfo = iterator.next().processBlock(level, position, referencePos, blockInfo.pos, processedBlockInfo, settings);
+                }
 
-            if (processedBlockInfo != null) {
-                processedBlockInfoList.add(processedBlockInfo);
-                originalBlockInfoList.add(blockInfo);
+                if (processedBlockInfo != null) {
+                    processedBlockInfoList.add(processedBlockInfo);
+                    originalBlockInfoList.add(blockInfo);
+                }
             }
         }
 

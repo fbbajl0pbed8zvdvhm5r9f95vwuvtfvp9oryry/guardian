@@ -42,12 +42,12 @@ public class BlockRotProcessor implements StructureProcessor {
         final LevelReader level,
         final BlockPos targetPosition,
         final BlockPos referencePos,
-        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final BlockPos templateRelativePos,
         final StructureTemplate.StructureBlockInfo processedBlockInfo,
         final StructurePlaceSettings settings
     ) {
         RandomSource random = settings.getRandom(processedBlockInfo.pos());
-        return (!this.rottableBlocks.isPresent() || originalBlockInfo.state().is(this.rottableBlocks.get())) && !(random.nextFloat() <= this.integrity)
+        return (!this.rottableBlocks.isPresent() || processedBlockInfo.state().is(this.rottableBlocks.get())) && !(random.nextFloat() <= this.integrity)
             ? null
             : processedBlockInfo;
     }

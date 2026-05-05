@@ -362,6 +362,7 @@ public class VillagerTradesTagsProvider extends TagsProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_SAND,
                 VillagerTrades.WANDERING_TRADER_EMERALD_RED_SAND,
                 VillagerTrades.WANDERING_TRADER_EMERALD_POINTED_DRIPSTONE,
+                VillagerTrades.WANDERING_TRADER_EMERALD_SULFUR_SPIKE,
                 VillagerTrades.WANDERING_TRADER_EMERALD_ROOTED_DIRT,
                 VillagerTrades.WANDERING_TRADER_EMERALD_MOSS_BLOCK,
                 VillagerTrades.WANDERING_TRADER_EMERALD_PALE_MOSS_BLOCK,

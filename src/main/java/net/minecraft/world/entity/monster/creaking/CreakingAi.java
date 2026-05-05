@@ -27,7 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.schedule.Activity;
 
 public class CreakingAi {
-    static ActivityData<Creaking> initCoreActivity() {
+    private static ActivityData<Creaking> initCoreActivity() {
         return ActivityData.create(Activity.CORE, 0, ImmutableList.of(new Swim<Creaking>(0.8F) {
             protected boolean checkExtraStartConditions(final ServerLevel level, final Creaking body) {
                 return body.canMove() && super.checkExtraStartConditions(level, body);
@@ -35,7 +35,7 @@ public class CreakingAi {
         }, new LookAtTargetSink(45, 90), new MoveToTargetSink()));
     }
 
-    static ActivityData<Creaking> initIdleActivity() {
+    private static ActivityData<Creaking> initIdleActivity() {
         return ActivityData.create(
             Activity.IDLE,
             10,
@@ -53,7 +53,7 @@ public class CreakingAi {
         );
     }
 
-    static ActivityData<Creaking> initFightActivity(final Creaking body) {
+    private static ActivityData<Creaking> initFightActivity(final Creaking body) {
         return ActivityData.create(
             Activity.FIGHT,
             10,

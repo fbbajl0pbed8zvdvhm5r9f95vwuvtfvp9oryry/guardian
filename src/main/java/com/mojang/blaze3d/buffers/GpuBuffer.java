@@ -4,7 +4,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -22,10 +21,12 @@ public abstract class GpuBuffer implements AutoCloseable {
     @GpuBuffer.Usage
     private final int usage;
     private final long size;
+    private final GpuBufferSlice defaultSlice;
 
     public GpuBuffer(@GpuBuffer.Usage final int usage, final long size) {
         this.size = size;
         this.usage = usage;
+        this.defaultSlice = new GpuBufferSlice(this, 0L, size);
     }
 
     public long size() {
@@ -53,16 +54,14 @@ public abstract class GpuBuffer implements AutoCloseable {
     }
 
     public GpuBufferSlice slice() {
-        return new GpuBufferSlice(this, 0L, this.size);
+        return this.defaultSlice;
     }
 
-    @Environment(EnvType.CLIENT)
-    public interface MappedView extends AutoCloseable {
-        ByteBuffer data();
-
-        @Override
-        void close();
+    public GpuBufferSlice.MappedView map(final boolean read, final boolean write) {
+        return this.map(0L, this.size, read, write);
     }
+
+    public abstract GpuBufferSlice.MappedView map(final long offset, final long length, final boolean read, final boolean write);
 
     @Retention(RetentionPolicy.CLASS)
     @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})

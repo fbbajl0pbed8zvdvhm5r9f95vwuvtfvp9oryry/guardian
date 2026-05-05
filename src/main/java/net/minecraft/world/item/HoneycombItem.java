@@ -129,7 +129,7 @@ public class HoneycombItem extends Item implements SignApplicator {
         WAXED_RECIPES = builder.build();
     }
 
-    record WaxedRecipeGroup(WeatheringCopperCollection<Block> block, Function<Block, Pair<RecipeCategory, String>> recipeIdProvider) {
+    private record WaxedRecipeGroup(WeatheringCopperCollection<Block> block, Function<Block, Pair<RecipeCategory, String>> recipeIdProvider) {
     }
 }
 

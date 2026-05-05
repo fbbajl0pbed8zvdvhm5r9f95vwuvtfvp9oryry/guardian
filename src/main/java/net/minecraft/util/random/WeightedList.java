@@ -42,6 +42,16 @@ public final class WeightedList<E> {
         return new WeightedList<>(List.of(new Weighted<>(value, 1)));
     }
 
+    public static <E> WeightedList<E> of(final E... items) {
+        WeightedList.Builder<E> builder = builder();
+
+        for (E item : items) {
+            builder.add(item);
+        }
+
+        return builder.build();
+    }
+
     @SafeVarargs
     public static <E> WeightedList<E> of(final Weighted<E>... items) {
         return new WeightedList<>(List.of(items));

@@ -37,9 +37,9 @@ public class PickedUpItemTrigger extends SimpleCriterionTrigger<PickedUpItemTrig
         );
 
         public static Criterion<PickedUpItemTrigger.TriggerInstance> thrownItemPickedUpByEntity(
-            final ContextAwarePredicate player, final Optional<ItemPredicate> item, final Optional<ContextAwarePredicate> entity
+            final Optional<ContextAwarePredicate> player, final Optional<ItemPredicate> item, final Optional<ContextAwarePredicate> entity
         ) {
-            return CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.createCriterion(new PickedUpItemTrigger.TriggerInstance(Optional.of(player), item, entity));
+            return CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.createCriterion(new PickedUpItemTrigger.TriggerInstance(player, item, entity));
         }
 
         public static Criterion<PickedUpItemTrigger.TriggerInstance> thrownItemPickedUpByPlayer(

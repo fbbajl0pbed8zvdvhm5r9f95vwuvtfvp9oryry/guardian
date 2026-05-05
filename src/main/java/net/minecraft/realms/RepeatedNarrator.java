@@ -31,14 +31,7 @@ public class RepeatedNarrator {
     }
 
     @Environment(EnvType.CLIENT)
-    private static class Params {
-        private final Component narration;
-        private final RateLimiter rateLimiter;
-
-        Params(final Component narration, final RateLimiter rateLimiter) {
-            this.narration = narration;
-            this.rateLimiter = rateLimiter;
-        }
+    private record Params(Component narration, RateLimiter rateLimiter) {
     }
 }
 

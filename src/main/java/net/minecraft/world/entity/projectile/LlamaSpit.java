@@ -49,16 +49,20 @@ public class LlamaSpit extends Projectile {
         double y = this.getY() + movement.y;
         double z = this.getZ() + movement.z;
         this.updateRotation();
-        float inertia = 0.99F;
         if (this.level().getBlockStates(this.getBoundingBox()).noneMatch(BlockBehaviour.BlockStateBase::isAir)) {
             this.discard();
         } else if (this.isInWater()) {
             this.discard();
         } else {
-            this.setDeltaMovement(movement.scale(0.99F));
+            this.setDeltaMovement(movement.scale(this.getAirDrag()));
             this.applyGravity();
             this.setPos(x, y, z);
         }
+    }
+
+    @Override
+    protected float getAirDrag() {
+        return 0.99F;
     }
 
     @Override

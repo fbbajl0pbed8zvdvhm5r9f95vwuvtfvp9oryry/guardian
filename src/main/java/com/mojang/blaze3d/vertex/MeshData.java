@@ -1,5 +1,7 @@
 package com.mojang.blaze3d.vertex;
 
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import it.unimi.dsi.fastutil.ints.IntConsumer;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
@@ -22,11 +24,12 @@ public class MeshData implements AutoCloseable {
     public static void decodeQuadCentroids(
         final ByteBuffer vertexBuffer, final int vertexCount, final VertexFormat format, final CompactVectorArray output, final int outputIndex
     ) {
-        int positionOffset = vertexBuffer.position() + format.getOffset(VertexFormatElement.POSITION);
-        if (positionOffset == -1) {
+        VertexFormatElement positionElement = format.getElement("Position");
+        if (positionElement == null) {
             throw new IllegalArgumentException("Cannot identify quad centers with no position element");
         }
 
+        int positionOffset = vertexBuffer.position() + positionElement.offset();
         int vertexStride = format.getVertexSize();
         int quadStride = vertexStride * 4;
         int quadCount = vertexCount / 4;
@@ -64,7 +67,7 @@ public class MeshData implements AutoCloseable {
     }
 
     public MeshData.@Nullable SortState sortQuads(final ByteBufferBuilder indexBufferTarget, final VertexSorting sorting) {
-        if (this.drawState.mode() != VertexFormat.Mode.QUADS) {
+        if (this.drawState.primitiveTopology() != PrimitiveTopology.QUADS) {
             return null;
         }
 
@@ -84,11 +87,11 @@ public class MeshData implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record DrawState(VertexFormat format, int vertexCount, int indexCount, VertexFormat.Mode mode, VertexFormat.IndexType indexType) {
+    public record DrawState(VertexFormat format, int vertexCount, int indexCount, PrimitiveTopology primitiveTopology, IndexType indexType) {
     }
 
     @Environment(EnvType.CLIENT)
-    public record SortState(CompactVectorArray centroids, VertexFormat.IndexType indexType) {
+    public record SortState(CompactVectorArray centroids, IndexType indexType) {
         public ByteBufferBuilder.@Nullable Result buildSortedIndexBuffer(final ByteBufferBuilder target, final VertexSorting sorting) {
             int[] startIndices = sorting.sort(this.centroids);
             long pointer = target.reserve(startIndices.length * 6 * this.indexType.bytes);
@@ -115,7 +118,7 @@ public class MeshData implements AutoCloseable {
             }
         }
 
-        private IntConsumer indexWriter(final long pointer, final VertexFormat.IndexType indexType) {
+        private IntConsumer indexWriter(final long pointer, final IndexType indexType) {
             MutableLong nextIndex = new MutableLong(pointer);
 
             return switch (indexType) {

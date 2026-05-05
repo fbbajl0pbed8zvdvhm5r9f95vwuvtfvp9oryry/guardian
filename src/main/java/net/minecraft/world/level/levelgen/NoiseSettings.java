@@ -19,11 +19,11 @@ public record NoiseSettings(int minY, int height, int noiseSizeHorizontal, int n
                 .apply(i, NoiseSettings::new)
         )
         .comapFlatMap(NoiseSettings::guardY, Function.identity());
-    protected static final NoiseSettings OVERWORLD_NOISE_SETTINGS = create(-64, 384, 1, 2);
-    protected static final NoiseSettings NETHER_NOISE_SETTINGS = create(0, 128, 1, 2);
-    protected static final NoiseSettings END_NOISE_SETTINGS = create(0, 128, 2, 1);
-    protected static final NoiseSettings CAVES_NOISE_SETTINGS = create(-64, 192, 1, 2);
-    protected static final NoiseSettings FLOATING_ISLANDS_NOISE_SETTINGS = create(0, 256, 2, 1);
+    static final NoiseSettings OVERWORLD_NOISE_SETTINGS = create(-64, 384, 1, 2);
+    static final NoiseSettings NETHER_NOISE_SETTINGS = create(0, 128, 1, 2);
+    static final NoiseSettings END_NOISE_SETTINGS = create(0, 128, 2, 1);
+    static final NoiseSettings CAVES_NOISE_SETTINGS = create(-64, 192, 1, 2);
+    static final NoiseSettings FLOATING_ISLANDS_NOISE_SETTINGS = create(0, 256, 2, 1);
 
     private static DataResult<NoiseSettings> guardY(final NoiseSettings dimensionType) {
         if (dimensionType.minY() + dimensionType.height() > DimensionType.MAX_Y + 1) {

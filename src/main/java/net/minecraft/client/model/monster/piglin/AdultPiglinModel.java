@@ -27,7 +27,7 @@ public class AdultPiglinModel extends PiglinModel {
     }
 
     @Override
-    float getDefaultEarAngleInDegrees() {
+    protected float getDefaultEarAngleInDegrees() {
         return 30.0F;
     }
 }

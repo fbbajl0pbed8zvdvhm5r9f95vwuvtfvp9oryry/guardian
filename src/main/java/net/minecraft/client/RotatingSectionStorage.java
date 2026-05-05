@@ -129,7 +129,7 @@ public class RotatingSectionStorage<T extends RotatingSectionStorage.Value> impl
     @Override
     public Iterator<T> iterator() {
         return new Iterator<T>() {
-            int i;
+            private int i;
 
             @Override
             public boolean hasNext() {

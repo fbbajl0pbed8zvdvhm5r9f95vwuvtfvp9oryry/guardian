@@ -21,9 +21,9 @@ public record VaultConfig(
     PlayerDetector playerDetector,
     PlayerDetector.EntitySelector entitySelector
 ) {
-    static final String TAG_NAME = "config";
-    static final VaultConfig DEFAULT = new VaultConfig();
-    static final Codec<VaultConfig> CODEC = RecordCodecBuilder.<VaultConfig>create(
+    public static final String TAG_NAME = "config";
+    public static final VaultConfig DEFAULT = new VaultConfig();
+    public static final Codec<VaultConfig> CODEC = RecordCodecBuilder.<VaultConfig>create(
             i -> i.group(
                     LootTable.KEY_CODEC.lenientOptionalFieldOf("loot_table", DEFAULT.lootTable()).forGetter(VaultConfig::lootTable),
                     Codec.DOUBLE.lenientOptionalFieldOf("activation_range", DEFAULT.activationRange()).forGetter(VaultConfig::activationRange),

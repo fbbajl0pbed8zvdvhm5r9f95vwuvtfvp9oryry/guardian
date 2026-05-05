@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.WeightedList;
+import net.minecraft.util.valueproviders.ClampedInt;
 import net.minecraft.util.valueproviders.ClampedNormalFloat;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.ConstantInt;
@@ -188,7 +189,7 @@ public class CaveFeatures {
             new LargeDripstoneConfiguration(
                 blocks.getOrThrow(BlockTags.DRIPSTONE_REPLACEABLE),
                 30,
-                UniformInt.of(3, 19),
+                ClampedInt.of(UniformInt.of(3, 19), 3, 16),
                 UniformFloat.of(0.4F, 2.0F),
                 0.33F,
                 UniformFloat.of(0.3F, 0.9F),
@@ -328,6 +329,8 @@ public class CaveFeatures {
             new RootSystemConfiguration(
                 PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(TreeFeatures.AZALEA_TREE)),
                 3,
+                0,
+                0,
                 3,
                 blocks.getOrThrow(BlockTags.AZALEA_ROOT_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.ROOTED_DIRT),
@@ -349,12 +352,10 @@ public class CaveFeatures {
             ROOTED_SULFUR_SPRING,
             Feature.ROOT_SYSTEM,
             new RootSystemConfiguration(
-                PlacementUtils.inlinePlaced(
-                    configuredFeatures.getOrThrow(MiscOverworldFeatures.SULFUR_SPRING),
-                    PlacementUtils.HEIGHTMAP_TOP_SOLID,
-                    RandomOffsetPlacement.vertical(ConstantInt.of(-2))
-                ),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(MiscOverworldFeatures.SULFUR_SPRING)),
                 5,
+                8,
+                2,
                 3,
                 blocks.getOrThrow(BlockTags.AZALEA_ROOT_REPLACEABLE),
                 BlockStateProvider.simple(Blocks.SULFUR),

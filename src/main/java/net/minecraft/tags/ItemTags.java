@@ -66,6 +66,7 @@ public final class ItemTags {
     public static final TagKey<Item> HANGING_SIGNS = BlockItemTags.HANGING_SIGNS.item();
     public static final TagKey<Item> BEE_FOOD = BlockItemTags.BEE_FOOD.item();
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_BOUNCY = bind("sulfur_cube_archetype/bouncy");
+    public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_SLOW_BOUNCY = bind("sulfur_cube_archetype/slow_bouncy");
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_REGULAR = bind("sulfur_cube_archetype/regular");
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_SLOW_FLAT = bind("sulfur_cube_archetype/slow_flat");
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_FAST_FLAT = bind("sulfur_cube_archetype/fast_flat");
@@ -75,6 +76,7 @@ public final class ItemTags {
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_STICKY = bind("sulfur_cube_archetype/sticky");
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_HIGH_RESISTANCE = bind("sulfur_cube_archetype/high_resistance");
     public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_EXPLOSIVE = bind("sulfur_cube_archetype/explosive");
+    public static final TagKey<Item> SULFUR_CUBE_ARCHETYPE_HOT = bind("sulfur_cube_archetype/hot");
     public static final TagKey<Item> SULFUR_CUBE_SWALLOWABLE = bind("sulfur_cube_swallowable");
     public static final TagKey<Item> BANNERS = bind("banners");
     public static final TagKey<Item> PIGLIN_REPELLENTS = bind("piglin_repellents");

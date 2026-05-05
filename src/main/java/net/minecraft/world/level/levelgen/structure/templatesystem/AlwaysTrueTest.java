@@ -1,7 +1,9 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class AlwaysTrueTest extends RuleTest {
@@ -9,6 +11,11 @@ public class AlwaysTrueTest extends RuleTest {
     public static final AlwaysTrueTest INSTANCE = new AlwaysTrueTest();
 
     private AlwaysTrueTest() {
+    }
+
+    @Override
+    public boolean testAgainstWorldState(final LevelReader level, final BlockPos pos, final RandomSource random) {
+        return true;
     }
 
     @Override

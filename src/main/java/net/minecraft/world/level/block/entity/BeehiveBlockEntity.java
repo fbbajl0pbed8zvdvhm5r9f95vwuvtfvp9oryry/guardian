@@ -63,7 +63,6 @@ public class BeehiveBlockEntity extends BlockEntity {
         "fall_distance",
         "FallFlying",
         "Fire",
-        "HurtByTimestamp",
         "HurtTime",
         "LeftHanded",
         "Motion",

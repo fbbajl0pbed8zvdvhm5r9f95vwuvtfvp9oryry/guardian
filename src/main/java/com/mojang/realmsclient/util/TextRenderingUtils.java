@@ -78,11 +78,11 @@ public class TextRenderingUtils {
     public static class Line {
         public final List<TextRenderingUtils.LineSegment> segments;
 
-        Line(final TextRenderingUtils.LineSegment... segments) {
+        public Line(final TextRenderingUtils.LineSegment... segments) {
             this(Arrays.asList(segments));
         }
 
-        Line(final List<TextRenderingUtils.LineSegment> segments) {
+        public Line(final List<TextRenderingUtils.LineSegment> segments) {
             this.segments = segments;
         }
 

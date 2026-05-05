@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.vulkan;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import java.nio.ByteBuffer;
 import java.nio.LongBuffer;
 import java.util.function.Supplier;
@@ -20,6 +21,7 @@ public class VulkanGpuBuffer extends GpuBuffer implements Destroyable {
     private boolean closed = false;
     private final long vkBuffer;
     private final long vmaAllocation;
+    private int mappingRefCount = 0;
 
     public VulkanGpuBuffer(
         final VulkanDevice device,
@@ -83,6 +85,10 @@ public class VulkanGpuBuffer extends GpuBuffer implements Destroyable {
     public void close() {
         if (!this.closed) {
             this.closed = true;
+            if (this.mappingRefCount != 0) {
+                throw new IllegalStateException("Attempt to close a mapped buffer");
+            }
+
             this.device.createCommandEncoder().queueForDestroy(this);
         }
     }
@@ -91,35 +97,62 @@ public class VulkanGpuBuffer extends GpuBuffer implements Destroyable {
         return this.vkBuffer;
     }
 
-    public GpuBuffer.MappedView map(final long offset, final long length) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            PointerBuffer pointer = stack.callocPointer(1);
-            VulkanUtils.crashIfFailure(Vma.vmaMapMemory(this.device.vma(), this.vmaAllocation, pointer), "Failed to map buffer");
-            ByteBuffer byteBuffer = MemoryUtil.memByteBuffer(pointer.get(0) + offset, (int)length);
-            return new VulkanGpuBuffer.VkMappedView(byteBuffer);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    private class VkMappedView implements GpuBuffer.MappedView {
-        private final ByteBuffer data;
-        private boolean closed = false;
-
-        private VkMappedView(final ByteBuffer data) {
-            this.data = data;
+    @Override
+    public GpuBufferSlice.MappedView map(final long offset, final long length, final boolean read, final boolean write) {
+        if (this.isClosed()) {
+            throw new IllegalStateException("Buffer already closed");
         }
 
-        @Override
-        public ByteBuffer data() {
-            return this.data;
+        if (!read && !write) {
+            throw new IllegalArgumentException("At least read or write must be true");
         }
 
-        @Override
-        public void close() {
-            if (!this.closed) {
-                this.closed = true;
-                Vma.vmaUnmapMemory(VulkanGpuBuffer.this.device.vma(), VulkanGpuBuffer.this.vmaAllocation);
+        if (read && (this.usage() & 1) == 0) {
+            throw new IllegalStateException("Buffer is not readable");
+        }
+
+        if (write && (this.usage() & 2) == 0) {
+            throw new IllegalStateException("Buffer is not writable");
+        }
+
+        if (offset + length > this.size()) {
+            throw new IllegalArgumentException(
+                "Cannot map more data than this buffer can hold (attempting to map "
+                    + length
+                    + " bytes at offset "
+                    + offset
+                    + " from "
+                    + this.size()
+                    + " size buffer)"
+            );
+        }
+
+        if (length > 2147483647L) {
+            throw new IllegalArgumentException("Mapping buffer slice larger than 2GB is not supported");
+        }
+
+        if (offset >= 0L && length >= 0L) {
+            this.mappingRefCount++;
+
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                PointerBuffer pointer = stack.callocPointer(1);
+                VulkanUtils.crashIfFailure(Vma.vmaMapMemory(this.device.vma(), this.vmaAllocation, pointer), "Failed to map buffer");
+                ByteBuffer byteBuffer = MemoryUtil.memByteBuffer(pointer.get(0) + offset, (int)length);
+                return new GpuBufferSlice.MappedView(this.slice(offset, length), byteBuffer, new Runnable() {
+                    private boolean closed = false;
+
+                    @Override
+                    public void run() {
+                        if (!this.closed) {
+                            this.closed = true;
+                            VulkanGpuBuffer.this.mappingRefCount--;
+                            Vma.vmaUnmapMemory(VulkanGpuBuffer.this.device.vma(), VulkanGpuBuffer.this.vmaAllocation);
+                        }
+                    }
+                });
             }
+        } else {
+            throw new IllegalArgumentException("Offset or length must be positive integer values");
         }
     }
 }

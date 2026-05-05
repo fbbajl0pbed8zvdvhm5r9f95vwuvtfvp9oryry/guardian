@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.vulkan;
 
 import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.platform.BlendFactor;
@@ -11,7 +12,6 @@ import com.mojang.blaze3d.systems.GpuSurface;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -215,8 +215,8 @@ public final class VulkanConst {
         };
     }
 
-    public static int toVk(final VertexFormat.Mode vertexFormatMode) {
-        return switch (vertexFormatMode) {
+    public static int toVk(final PrimitiveTopology primitiveTopology) {
+        return switch (primitiveTopology) {
             case LINES -> 3;
             case DEBUG_LINES -> 1;
             case DEBUG_LINE_STRIP -> 2;
@@ -228,7 +228,7 @@ public final class VulkanConst {
         };
     }
 
-    static int toVk(final ColorTargetState colorTargetState) {
+    public static int toVk(final ColorTargetState colorTargetState) {
         int result = 0;
         if (colorTargetState.writeAlpha()) {
             result |= 8;
@@ -249,7 +249,7 @@ public final class VulkanConst {
         return result;
     }
 
-    static int toVk(final GpuSurface.PresentMode mode) {
+    public static int toVk(final GpuSurface.PresentMode mode) {
         return switch (mode) {
             case IMMEDIATE -> 0;
             case MAILBOX -> 1;

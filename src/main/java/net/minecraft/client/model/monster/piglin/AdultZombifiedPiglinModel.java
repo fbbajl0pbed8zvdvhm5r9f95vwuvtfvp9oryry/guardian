@@ -12,7 +12,7 @@ public class AdultZombifiedPiglinModel extends ZombifiedPiglinModel {
     }
 
     @Override
-    float getDefaultEarAngleInDegrees() {
+    protected float getDefaultEarAngleInDegrees() {
         return 30.0F;
     }
 

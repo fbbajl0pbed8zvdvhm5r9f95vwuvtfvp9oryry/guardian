@@ -92,13 +92,13 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         }
 
         @Override
-        protected void refreshEntry() {
+        public void refreshEntry() {
         }
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry extends ContainerObjectSelectionList.Entry<KeyBindsList.Entry> {
-        abstract void refreshEntry();
+        public abstract void refreshEntry();
     }
 
     @Environment(EnvType.CLIENT)
@@ -160,7 +160,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
         }
 
         @Override
-        protected void refreshEntry() {
+        public void refreshEntry() {
             this.changeButton.setMessage(this.key.getTranslatedKeyMessage());
             this.resetButton.active = !this.key.isDefault();
             this.hasCollision = false;

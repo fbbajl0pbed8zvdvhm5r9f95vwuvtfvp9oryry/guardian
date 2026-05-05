@@ -90,7 +90,7 @@ public abstract class GlDebugLabel {
 
         @Override
         public void applyLabel(final VertexArrayCache.VertexArray vertexArray) {
-            KHRDebug.glObjectLabel(32884, vertexArray.id, StringUtil.truncateStringIfNecessary(vertexArray.format.toString(), this.maxLabelLength, true));
+            KHRDebug.glObjectLabel(32884, vertexArray.id, StringUtil.truncateStringIfNecessary(vertexArray.formatName, this.maxLabelLength, true));
         }
 
         @Override
@@ -140,7 +140,7 @@ public abstract class GlDebugLabel {
 
         @Override
         public void applyLabel(final VertexArrayCache.VertexArray vertexArray) {
-            EXTDebugLabel.glLabelObjectEXT(32884, vertexArray.id, StringUtil.truncateStringIfNecessary(vertexArray.format.toString(), 256, true));
+            EXTDebugLabel.glLabelObjectEXT(32884, vertexArray.id, StringUtil.truncateStringIfNecessary(vertexArray.formatName, 256, true));
         }
 
         @Override

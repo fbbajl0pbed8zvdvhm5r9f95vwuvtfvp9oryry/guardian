@@ -40,6 +40,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
 import org.lwjgl.vulkan.VkPhysicalDeviceSynchronization2Features;
+import org.lwjgl.vulkan.VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
 import org.lwjgl.vulkan.VkDeviceQueueCreateInfo.Buffer;
 import org.slf4j.Logger;
@@ -48,19 +49,27 @@ import org.slf4j.Logger;
 public class VulkanBackend implements GpuBackend {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Set<String> REQUIRED_DEVICE_EXTENSIONS = Set.of(
-        "VK_KHR_dynamic_rendering", "VK_KHR_push_descriptor", "VK_KHR_synchronization2", "VK_KHR_swapchain"
+        "VK_KHR_dynamic_rendering", "VK_KHR_push_descriptor", "VK_KHR_synchronization2", "VK_EXT_vertex_attribute_divisor", "VK_KHR_swapchain"
     );
     public static final VulkanPNextStruct VK10_FEATURES_STRUCT = new VulkanPNextStruct(1000059000, VkPhysicalDeviceProperties2.SIZEOF);
     public static final VulkanPNextStruct VK12_FEATURES_STRUCT = new VulkanPNextStruct(51, VkPhysicalDeviceVulkan12Features.SIZEOF);
     public static final VulkanPNextStruct SYNC2_FEATURES_STRUCT = new VulkanPNextStruct(1000314007, VkPhysicalDeviceSynchronization2Features.SIZEOF);
     public static final VulkanPNextStruct DYNAMIC_RENDERING_FEATURES_STURCT = new VulkanPNextStruct(1000044003, VkPhysicalDeviceDynamicRenderingFeatures.SIZEOF);
+    public static final VulkanPNextStruct VERTEX_ATTRIB_DIVISOR_FEATURES_STURCT = new VulkanPNextStruct(
+        1000190002, VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT.SIZEOF
+    );
     public static final Set<VulkanFeature> REQUIRED_DEVICE_FEATURES = Set.of(
         new VulkanFeature(VK10_FEATURES_STRUCT, "fillModeNonSolid", VkPhysicalDeviceFeatures.FILLMODENONSOLID),
         new VulkanFeature(VK10_FEATURES_STRUCT, "samplerAnisotropy", VkPhysicalDeviceFeatures.SAMPLERANISOTROPY),
         new VulkanFeature(VK12_FEATURES_STRUCT, "timelineSemaphore", VkPhysicalDeviceVulkan12Features.TIMELINESEMAPHORE),
         new VulkanFeature(VK12_FEATURES_STRUCT, "hostQueryReset", VkPhysicalDeviceVulkan12Features.HOSTQUERYRESET),
         new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2", VkPhysicalDeviceSynchronization2Features.SYNCHRONIZATION2),
-        new VulkanFeature(DYNAMIC_RENDERING_FEATURES_STURCT, "dynamicRendering", VkPhysicalDeviceDynamicRenderingFeatures.DYNAMICRENDERING)
+        new VulkanFeature(DYNAMIC_RENDERING_FEATURES_STURCT, "dynamicRendering", VkPhysicalDeviceDynamicRenderingFeatures.DYNAMICRENDERING),
+        new VulkanFeature(
+            VERTEX_ATTRIB_DIVISOR_FEATURES_STURCT,
+            "vertexAttributeInstanceRateDivisor",
+            VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT.VERTEXATTRIBUTEINSTANCERATEDIVISOR
+        )
     );
 
     @Override

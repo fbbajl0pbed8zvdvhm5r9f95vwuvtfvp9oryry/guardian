@@ -100,7 +100,7 @@ public final class Shapes {
     }
 
     @VisibleForTesting
-    protected static int findBits(final double min, final double max) {
+    static int findBits(final double min, final double max) {
         if (!(min < -1.0E-7) && !(max > 1.0000001)) {
             for (int bits = 0; bits <= 3; bits++) {
                 int intervals = 1 << bits;
@@ -119,7 +119,8 @@ public final class Shapes {
         }
     }
 
-    protected static long lcm(final int first, final int second) {
+    @VisibleForTesting
+    static long lcm(final int first, final int second) {
         return (long)first * (second / IntMath.gcd(first, second));
     }
 
@@ -296,7 +297,7 @@ public final class Shapes {
     }
 
     @VisibleForTesting
-    protected static IndexMerger createIndexMerger(
+    static IndexMerger createIndexMerger(
         final int cost, final DoubleList first, final DoubleList second, final boolean firstOnlyMatters, final boolean secondOnlyMatters
     ) {
         int firstSize = first.size() - 1;

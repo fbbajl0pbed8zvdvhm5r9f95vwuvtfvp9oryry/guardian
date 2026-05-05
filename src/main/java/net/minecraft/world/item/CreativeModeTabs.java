@@ -354,6 +354,7 @@ public class CreativeModeTabs {
                     buildingBlocks.accept(Items.CINNABAR_STAIRS);
                     buildingBlocks.accept(Items.CINNABAR_SLAB);
                     buildingBlocks.accept(Items.CINNABAR_WALL);
+                    buildingBlocks.accept(Items.CHISELED_CINNABAR);
                     buildingBlocks.accept(Items.POLISHED_CINNABAR);
                     buildingBlocks.accept(Items.POLISHED_CINNABAR_STAIRS);
                     buildingBlocks.accept(Items.POLISHED_CINNABAR_SLAB);
@@ -362,11 +363,11 @@ public class CreativeModeTabs {
                     buildingBlocks.accept(Items.CINNABAR_BRICK_STAIRS);
                     buildingBlocks.accept(Items.CINNABAR_BRICK_SLAB);
                     buildingBlocks.accept(Items.CINNABAR_BRICK_WALL);
-                    buildingBlocks.accept(Items.CHISELED_CINNABAR);
                     buildingBlocks.accept(Items.SULFUR);
                     buildingBlocks.accept(Items.SULFUR_STAIRS);
                     buildingBlocks.accept(Items.SULFUR_SLAB);
                     buildingBlocks.accept(Items.SULFUR_WALL);
+                    buildingBlocks.accept(Items.CHISELED_SULFUR);
                     buildingBlocks.accept(Items.POLISHED_SULFUR);
                     buildingBlocks.accept(Items.POLISHED_SULFUR_STAIRS);
                     buildingBlocks.accept(Items.POLISHED_SULFUR_SLAB);
@@ -375,7 +376,6 @@ public class CreativeModeTabs {
                     buildingBlocks.accept(Items.SULFUR_BRICK_STAIRS);
                     buildingBlocks.accept(Items.SULFUR_BRICK_SLAB);
                     buildingBlocks.accept(Items.SULFUR_BRICK_WALL);
-                    buildingBlocks.accept(Items.CHISELED_SULFUR);
                     buildingBlocks.accept(Items.SEA_LANTERN);
                     buildingBlocks.accept(Items.PRISMARINE);
                     buildingBlocks.accept(Items.PRISMARINE_STAIRS);
@@ -544,10 +544,10 @@ public class CreativeModeTabs {
                     naturalBlocks.accept(Items.TUFF);
                     naturalBlocks.accept(Items.DRIPSTONE_BLOCK);
                     naturalBlocks.accept(Items.POINTED_DRIPSTONE);
-                    naturalBlocks.accept(Items.SULFUR_SPIKE);
                     naturalBlocks.accept(Items.PRISMARINE);
                     naturalBlocks.accept(Items.CINNABAR);
                     naturalBlocks.accept(Items.SULFUR);
+                    naturalBlocks.accept(Items.SULFUR_SPIKE);
                     naturalBlocks.accept(Items.POTENT_SULFUR);
                     naturalBlocks.accept(Items.MAGMA_BLOCK);
                     naturalBlocks.accept(Items.OBSIDIAN);

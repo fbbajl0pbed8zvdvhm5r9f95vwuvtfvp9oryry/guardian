@@ -175,6 +175,10 @@ public class GameTestHelper {
         return this.spawn(entityType, new Vec3(x, y, z), entitySpawnReason);
     }
 
+    public <E extends Entity> E spawn(final EntityType<E> entityType, final BlockPos pos, final @Nullable EntitySpawnReason spawnReason) {
+        return this.spawnEntity(entityType, pos).spawnReason(spawnReason).spawn();
+    }
+
     public <E extends Entity> E spawn(final EntityType<E> entityType, final Vec3 pos, final @Nullable EntitySpawnReason spawnReason) {
         return this.spawnEntity(entityType, pos).spawnReason(spawnReason).spawn();
     }
@@ -289,7 +293,7 @@ public class GameTestHelper {
     }
 
     public void moveTo(final Mob mob, final BlockPos pos) {
-        this.moveTo(mob, pos.getBottomCenter());
+        this.moveTo(mob, Vec3.atBottomCenterOf(pos));
     }
 
     public void moveTo(final Mob mob, final Vec3 pos) {

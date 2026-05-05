@@ -115,7 +115,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         private final StringWidget realmOwnerName;
         private final StringWidget inviteDate;
 
-        Entry(final PendingInvite pendingInvite) {
+        public Entry(final PendingInvite pendingInvite) {
             this.pendingInvite = pendingInvite;
             int maxTextWidth = RealmsPendingInvitesScreen.this.pendingInvitationSelectionList.getRowWidth() - 32 - 32 - 42;
             this.realmName = new StringWidget(Component.literal(pendingInvite.realmName()), RealmsPendingInvitesScreen.this.font).setMaxWidth(maxTextWidth);

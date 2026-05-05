@@ -5,13 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum UniformType {
-    UNIFORM_BUFFER("ubo"),
-    TEXEL_BUFFER("utb");
-
-    final String name;
-
-    UniformType(final String name) {
-        this.name = name;
-    }
+    UNIFORM_BUFFER,
+    TEXEL_BUFFER;
 }
 

@@ -4,6 +4,8 @@ import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 
 public record ChunkPyramid(ImmutableList<ChunkStep> steps) {
     public static final ChunkPyramid GENERATION_PYRAMID = new ChunkPyramid.Builder()
@@ -52,6 +54,8 @@ public record ChunkPyramid(ImmutableList<ChunkStep> steps) {
         .step(ChunkStatus.SPAWN, s -> s)
         .step(ChunkStatus.FULL, s -> s.setTask(ChunkStatusTasks::full))
         .build();
+    private static final int SAFETY_MARGIN_CHUNKS = (32 + GENERATION_PYRAMID.getStepTo(ChunkStatus.FULL).accumulatedDependencies().size() + 1) * 2;
+    public static final int MAX_CHUNK_COORDINATE_VALUE = SectionPos.blockToSectionCoord(BlockPos.MAX_HORIZONTAL_COORDINATE) - SAFETY_MARGIN_CHUNKS;
 
     public ChunkStep getStepTo(final ChunkStatus status) {
         return this.steps.get(status.getIndex());

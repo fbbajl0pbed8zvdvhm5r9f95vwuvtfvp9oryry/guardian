@@ -13,6 +13,7 @@ public record DeviceInfo(
     String backendName,
     float timestampPeriod,
     DeviceLimits limits,
+    DeviceFeatures features,
     Set<String> underlyingExtensions,
     HintsAndWorkarounds hintsAndWorkarounds,
     DeviceType type

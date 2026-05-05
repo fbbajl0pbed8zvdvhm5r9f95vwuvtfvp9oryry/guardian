@@ -710,8 +710,8 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     @Override
-    protected void blockUsingItem(final ServerLevel level, final LivingEntity attacker) {
-        super.blockUsingItem(level, attacker);
+    protected void blockUsingItem(final ServerLevel level, final LivingEntity attacker, final DamageSource source, final float damage) {
+        super.blockUsingItem(level, attacker, source, damage);
         ItemStack itemBlockingWith = this.getItemBlockingWith();
         BlocksAttacks blocksAttacks = itemBlockingWith != null ? itemBlockingWith.get(DataComponents.BLOCKS_ATTACKS) : null;
         float secondsToDisableBlocking = attacker.getSecondsToDisableBlocking();
@@ -985,7 +985,9 @@ public abstract class Player extends Avatar implements ContainerUser {
                     Vec3 oldMovement = entity.getDeltaMovement();
                     boolean wasHurt = entity.hurtOrSimulate(damageSource, totalDamage);
                     if (wasHurt) {
-                        this.causeExtraKnockback(entity, this.getKnockback(entity, damageSource) + (knockbackAttack ? 0.5F : 0.0F), oldMovement);
+                        this.causeExtraKnockback(
+                            entity, this.getKnockback(entity, damageSource) + (knockbackAttack ? 0.5F : 0.0F), oldMovement, damageSource, totalDamage
+                        );
                         if (sweepAttack) {
                             this.doSweepAttack(entity, baseDamage, damageSource, attackStrengthScale);
                         }
@@ -1010,7 +1012,7 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     private DamageSource createAttackSource(final ItemStack attackingItemStack) {
-        return attackingItemStack.getDamageSource(this, () -> this.damageSources().playerAttack(this));
+        return attackingItemStack.getDamageSource(this);
     }
 
     private boolean cannotAttack(final Entity entity) {
@@ -1118,11 +1120,17 @@ public abstract class Player extends Avatar implements ContainerUser {
     }
 
     @Override
-    public void causeExtraKnockback(final Entity entity, final float knockbackAmount, final Vec3 oldMovement) {
+    public void causeExtraKnockback(
+        final Entity entity, final float knockbackAmount, final Vec3 oldMovement, final DamageSource damageSource, final float damage
+    ) {
         if (knockbackAmount > 0.0F) {
             if (entity instanceof LivingEntity livingTarget) {
                 livingTarget.knockback(
-                    knockbackAmount, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0))
+                    knockbackAmount,
+                    Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)),
+                    -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)),
+                    damageSource,
+                    damage
                 );
             } else {
                 entity.push(
@@ -1161,7 +1169,13 @@ public abstract class Player extends Avatar implements ContainerUser {
                     && this.distanceToSqr(nearby) < 9.0) {
                     float enchantedDamage = this.getEnchantedDamage(nearby, sweepDamage, damageSource) * attackStrengthScale;
                     if (nearby.hurtServer(serverLevel, damageSource, enchantedDamage)) {
-                        nearby.knockback(0.4F, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)));
+                        nearby.knockback(
+                            0.4F,
+                            Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)),
+                            -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)),
+                            damageSource,
+                            enchantedDamage
+                        );
                         EnchantmentHelper.doPostAttackEffects(serverLevel, nearby, damageSource);
                     }
                 }
@@ -1219,7 +1233,7 @@ public abstract class Player extends Avatar implements ContainerUser {
         Vec3 oldMovement = target.getDeltaMovement();
         boolean wasHurt = dealsDamage && target.hurtOrSimulate(damageSource, totalDamage);
         if (dealsKnockback) {
-            this.causeExtraKnockback(target, 0.4F + this.getKnockback(target, damageSource), oldMovement);
+            this.causeExtraKnockback(target, 0.4F + this.getKnockback(target, damageSource), oldMovement, damageSource, totalDamage);
         }
 
         boolean dismounted = false;
@@ -2030,6 +2044,11 @@ public abstract class Player extends Avatar implements ContainerUser {
     @Override
     public ResolvableProfile getProfile() {
         return ResolvableProfile.createResolved(this.gameProfile);
+    }
+
+    @Override
+    public DamageSource createDamageSource() {
+        return this.damageSources().playerAttack(this);
     }
 
     public record BedSleepingProblem(@Nullable Component message) {

@@ -25,20 +25,20 @@ public class FlintAndSteelDispenseItemBehavior extends OptionalDispenseItemBehav
         Direction facing = source.state().getValue(DispenserBlock.FACING);
         BlockPos targetPos = source.pos().relative(facing);
         BlockState target = level.getBlockState(targetPos);
-        if (BaseFireBlock.canBePlacedAt(level, targetPos, facing)) {
-            level.setBlockAndUpdate(targetPos, BaseFireBlock.getState(level, targetPos));
-            level.gameEvent(null, GameEvent.BLOCK_PLACE, targetPos);
-        } else if (CampfireBlock.canLight(target) || CandleBlock.canLight(target) || CandleCakeBlock.canLight(target)) {
-            level.setBlockAndUpdate(targetPos, target.setValue(BlockStateProperties.LIT, true));
-            level.gameEvent(null, GameEvent.BLOCK_CHANGE, targetPos);
-        } else if (target.getBlock() instanceof TntBlock) {
-            if (TntBlock.prime(level, targetPos)) {
-                level.removeBlock(targetPos, false);
-            } else {
-                this.setSuccess(false);
+        if (!tryIgniteExplosiveEntities(level, targetPos)) {
+            if (BaseFireBlock.canBePlacedAt(level, targetPos, facing)) {
+                level.setBlockAndUpdate(targetPos, BaseFireBlock.getState(level, targetPos));
+                level.gameEvent(null, GameEvent.BLOCK_PLACE, targetPos);
+            } else if (CampfireBlock.canLight(target) || CandleBlock.canLight(target) || CandleCakeBlock.canLight(target)) {
+                level.setBlockAndUpdate(targetPos, target.setValue(BlockStateProperties.LIT, true));
+                level.gameEvent(null, GameEvent.BLOCK_CHANGE, targetPos);
+            } else if (target.getBlock() instanceof TntBlock) {
+                if (TntBlock.prime(level, targetPos)) {
+                    level.removeBlock(targetPos, false);
+                } else {
+                    this.setSuccess(false);
+                }
             }
-        } else if (!tryIgniteExplosiveEntities(level, targetPos)) {
-            this.setSuccess(false);
         }
 
         if (this.isSuccess()) {

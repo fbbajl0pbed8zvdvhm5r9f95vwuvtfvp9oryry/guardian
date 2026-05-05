@@ -1,13 +1,14 @@
 package com.mojang.blaze3d.vulkan;
 
 import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.nio.LongBuffer;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.system.MemoryStack;
@@ -23,10 +24,12 @@ import org.lwjgl.vulkan.VkPipelineMultisampleStateCreateInfo;
 import org.lwjgl.vulkan.VkPipelineRasterizationStateCreateInfo;
 import org.lwjgl.vulkan.VkPipelineRenderingCreateInfoKHR;
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo;
+import org.lwjgl.vulkan.VkPipelineVertexInputDivisorStateCreateInfoEXT;
 import org.lwjgl.vulkan.VkPipelineVertexInputStateCreateInfo;
 import org.lwjgl.vulkan.VkPipelineViewportStateCreateInfo;
 import org.lwjgl.vulkan.VkVertexInputAttributeDescription;
 import org.lwjgl.vulkan.VkVertexInputBindingDescription;
+import org.lwjgl.vulkan.VkVertexInputBindingDivisorDescriptionEXT;
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer;
 
 @Environment(EnvType.CLIENT)
@@ -75,42 +78,62 @@ public record VulkanRenderPipeline(
                 .module(fragmentModule)
                 .pName(nameMain);
             shaderStages.put(vertexStage).put(fragmentStage).flip();
-            VertexFormat vertexFormat = pipeline.getVertexFormat();
+            VertexFormat[] vertexBindings = pipeline.getVertexFormatBindings();
             org.lwjgl.vulkan.VkVertexInputAttributeDescription.Buffer vertexAttributeDescriptions = VkVertexInputAttributeDescription.calloc(
-                vertexFormat.getElements().size(), stack
+                vertexBindings.length, stack
             );
             org.lwjgl.vulkan.VkVertexInputBindingDescription.Buffer vertexBindingDescriptions = VkVertexInputBindingDescription.calloc(
-                vertexFormat.getElements().isEmpty() ? 0 : 1, stack
+                vertexBindings.length, stack
             );
-            if (!vertexFormat.getElements().isEmpty()) {
-                VkVertexInputBindingDescription bindingDescription = VkVertexInputBindingDescription.calloc(stack)
-                    .binding(0)
-                    .stride(vertexFormat.getVertexSize())
-                    .inputRate(0);
-                vertexBindingDescriptions.put(bindingDescription);
-            }
+            org.lwjgl.vulkan.VkVertexInputBindingDivisorDescriptionEXT.Buffer vertexBindingDivisorDescriptions = VkVertexInputBindingDivisorDescriptionEXT.calloc(
+                vertexBindings.length, stack
+            );
+            int attribLocation = 0;
 
-            List<VertexFormatElement> elements = vertexFormat.getElements();
+            for (int i = 0; i < vertexBindings.length; i++) {
+                VertexFormat bindings = vertexBindings[i];
+                if (bindings != null) {
+                    VkVertexInputBindingDescription bindingDescription = VkVertexInputBindingDescription.calloc(stack)
+                        .binding(i)
+                        .stride(bindings.getVertexSize())
+                        .inputRate(bindings.getStepRate() > 0 ? 1 : 0);
+                    vertexBindingDescriptions.put(bindingDescription);
+                    if (bindings.getStepRate() > 0) {
+                        VkVertexInputBindingDivisorDescriptionEXT divisorBinding = VkVertexInputBindingDivisorDescriptionEXT.calloc(stack)
+                            .binding(i)
+                            .divisor(bindings.getStepRate());
+                        vertexBindingDivisorDescriptions.put(divisorBinding);
+                    }
 
-            for (int i = 0; i < elements.size(); i++) {
-                VertexFormatElement element = elements.get(i);
-                VkVertexInputAttributeDescription attributeDescription = VkVertexInputAttributeDescription.calloc(stack)
-                    .location(i)
-                    .binding(0)
-                    .offset(vertexFormat.getOffset(element))
-                    .format(VulkanConst.toVk(element.format()));
-                vertexAttributeDescriptions.put(attributeDescription);
+                    for (VertexFormatElement element : bindings.getElements()) {
+                        VkVertexInputAttributeDescription attributeDescription = VkVertexInputAttributeDescription.calloc(stack)
+                            .location(attribLocation)
+                            .binding(i)
+                            .offset(element.offset())
+                            .format(VulkanConst.toVk(element.format()));
+                        vertexAttributeDescriptions.put(attributeDescription);
+                        attribLocation++;
+                    }
+                }
             }
 
             vertexAttributeDescriptions.flip();
             vertexBindingDescriptions.flip();
+            vertexBindingDivisorDescriptions.flip();
+            VkPipelineVertexInputDivisorStateCreateInfoEXT vertexInputDivisorState = VkPipelineVertexInputDivisorStateCreateInfoEXT.calloc(stack)
+                .sType$Default()
+                .pVertexBindingDivisors(vertexBindingDivisorDescriptions);
             VkPipelineVertexInputStateCreateInfo vertexInputState = VkPipelineVertexInputStateCreateInfo.calloc(stack)
                 .sType$Default()
                 .pVertexAttributeDescriptions(vertexAttributeDescriptions)
                 .pVertexBindingDescriptions(vertexBindingDescriptions);
+            if (vertexInputDivisorState.vertexBindingDivisorCount() > 0) {
+                vertexInputState.pNext(vertexInputDivisorState);
+            }
+
             VkPipelineInputAssemblyStateCreateInfo inputAssemblyState = VkPipelineInputAssemblyStateCreateInfo.calloc(stack)
                 .sType$Default()
-                .topology(VulkanConst.toVk(pipeline.getVertexFormatMode()));
+                .topology(VulkanConst.toVk(pipeline.getPrimitiveTopology()));
             VkPipelineRasterizationStateCreateInfo rasterizationState = VkPipelineRasterizationStateCreateInfo.calloc(stack)
                 .sType$Default()
                 .polygonMode(VulkanConst.toVk(pipeline.getPolygonMode()))
@@ -129,12 +152,21 @@ public record VulkanRenderPipeline(
                 depthStencilState.depthCompareOp(VulkanConst.toVk(pipeline.getDepthStencilState().depthTest()));
             }
 
-            org.lwjgl.vulkan.VkPipelineColorBlendAttachmentState.Buffer blendAttachments = VkPipelineColorBlendAttachmentState.calloc(1, stack)
-                .colorWriteMask(VulkanConst.toVk(pipeline.getColorTargetState()));
-            if (pipeline.getColorTargetState().blendFunction().isPresent()) {
-                applyBlendInformation(blendAttachments, pipeline.getColorTargetState().blendFunction().get());
+            ColorTargetState[] colorTargetStates = pipeline.getColorTargetStates();
+            org.lwjgl.vulkan.VkPipelineColorBlendAttachmentState.Buffer blendAttachments = VkPipelineColorBlendAttachmentState.calloc(
+                colorTargetStates.length, stack
+            );
+
+            for (ColorTargetState colorTargetState : colorTargetStates) {
+                blendAttachments.colorWriteMask(colorTargetState != null ? VulkanConst.toVk(colorTargetState) : 0);
+                if (colorTargetState != null && colorTargetState.blendFunction().isPresent()) {
+                    applyBlendInformation(blendAttachments, colorTargetState.blendFunction().get());
+                }
+
+                blendAttachments.position(blendAttachments.position() + 1);
             }
 
+            blendAttachments.position(0);
             VkPipelineColorBlendStateCreateInfo colorBlendState = VkPipelineColorBlendStateCreateInfo.calloc(stack)
                 .sType$Default()
                 .pAttachments(blendAttachments);
@@ -145,7 +177,14 @@ public record VulkanRenderPipeline(
                 .sampleShadingEnable(false);
             VkPipelineDynamicStateCreateInfo dynamicStateInfo = VkPipelineDynamicStateCreateInfo.calloc(stack).sType$Default().pDynamicStates(stack.ints(1, 0));
             VkPipelineRenderingCreateInfoKHR renderingInfo = VkPipelineRenderingCreateInfoKHR.calloc(stack).sType$Default();
-            renderingInfo.pColorAttachmentFormats(stack.ints(37));
+            IntBuffer colorAttachmentFormats = stack.mallocInt(colorTargetStates.length);
+
+            for (int i = 0; i < colorTargetStates.length; i++) {
+                ColorTargetState colorTargetState = colorTargetStates[i];
+                colorAttachmentFormats.put(i, colorTargetState != null ? VulkanConst.toVk(colorTargetState.format()) : 0);
+            }
+
+            renderingInfo.pColorAttachmentFormats(colorAttachmentFormats);
             renderingInfo.depthAttachmentFormat(126);
             org.lwjgl.vulkan.VkGraphicsPipelineCreateInfo.Buffer createInfo = VkGraphicsPipelineCreateInfo.calloc(1, stack)
                 .sType$Default()

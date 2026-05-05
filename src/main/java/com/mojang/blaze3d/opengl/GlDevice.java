@@ -61,6 +61,7 @@ class GlDevice implements GpuDeviceBackend {
     private final ShaderSource defaultShaderSource;
     private final Map<RenderPipeline, GlRenderPipeline> pipelineCache = new IdentityHashMap<>();
     private final Map<GlDevice.ShaderCompilationKey, GlShaderModule> shaderCache = new HashMap<>();
+    private final FrameBufferCache frameBufferCache = new FrameBufferCache();
     private final VertexArrayCache vertexArrayCache;
     private final BufferStorage bufferStorage;
     private final DeviceInfo deviceInfo;
@@ -192,7 +193,7 @@ class GlDevice implements GpuDeviceBackend {
                 throw new IllegalStateException("OpenGL error " + error);
             }
 
-            GlTexture texture = new GlTexture(usage, label, format, width, height, depthOrLayers, mipLevels, id);
+            GlTexture texture = new GlTexture(usage, label, format, width, height, depthOrLayers, mipLevels, id, this.frameBufferCache);
             this.debugLabels.applyLabel(texture);
             return texture;
         } else {
@@ -207,7 +208,7 @@ class GlDevice implements GpuDeviceBackend {
 
     @Override
     public GpuTextureView createTextureView(final GpuTexture texture, final int baseMipLevel, final int mipLevels) {
-        return new GlTextureView((GlTexture)texture, baseMipLevel, mipLevels);
+        return new GlTextureView((GlTexture)texture, baseMipLevel, mipLevels, this.frameBufferCache);
     }
 
     @Override
@@ -345,7 +346,7 @@ class GlDevice implements GpuDeviceBackend {
         }
 
         try {
-            GlProgram compiled = GlProgram.link(vertexShader, fragmentShader, pipeline.getVertexFormat(), pipeline.getLocation().toString());
+            GlProgram compiled = GlProgram.link(vertexShader, fragmentShader, pipeline.getVertexFormatBindings(), pipeline.getLocation().toString());
             compiled.setupBindGroupLayouts(pipeline.getBindGroupLayouts());
             this.debugLabels.applyLabel(compiled);
             return compiled;
@@ -368,6 +369,10 @@ class GlDevice implements GpuDeviceBackend {
 
     public BufferStorage getBufferStorage() {
         return this.bufferStorage;
+    }
+
+    public FrameBufferCache frameBufferCache() {
+        return this.frameBufferCache;
     }
 
     @Override

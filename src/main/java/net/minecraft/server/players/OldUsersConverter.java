@@ -34,7 +34,7 @@ public class OldUsersConverter {
     public static final File OLD_OPLIST = new File("ops.txt");
     public static final File OLD_WHITELIST = new File("white-list.txt");
 
-    static List<String> readOldListFormat(final File file, final Map<String, String[]> userMap) throws IOException {
+    private static List<String> readOldListFormat(final File file, final Map<String, String[]> userMap) throws IOException {
         List<String> lines = Files.readLines(file, StandardCharsets.UTF_8);
 
         for (String line : lines) {

@@ -287,7 +287,7 @@ public class VaultBlockEntity extends BlockEntity {
             }
         }
 
-        static void setVaultState(
+        private static void setVaultState(
             final ServerLevel serverLevel,
             final BlockPos pos,
             final BlockState currentBlockState,

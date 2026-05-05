@@ -84,7 +84,7 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
             .build();
     }
 
-    static class CpuStats {
+    public static class CpuStats {
         private final SystemInfo systemInfo = new SystemInfo();
         private final CentralProcessor processor = this.systemInfo.getHardware().getProcessor();
         public final int nrOfCpus = this.processor.getLogicalProcessorCount();

@@ -136,12 +136,20 @@ public record IntermediaryShaderModule(
             remainingSamplers.add(sampler.name());
         }
 
+        String previousName = null;
+        int attribLocation = 0;
+
         for (int i = 0; i < inputVariables.size(); i++) {
             String variableName = inputVariables.get(i);
             SpvVariable inputVariable = this.getInputVariable(variableName);
             if (inputVariable != null) {
-                spvAsIntBuffer.put(inputVariable.locationOffset(), i);
-                remainingInputs.remove(variableName);
+                if (!variableName.equals(previousName)) {
+                    spvAsIntBuffer.put(inputVariable.locationOffset(), attribLocation);
+                    remainingInputs.remove(variableName);
+                }
+
+                attribLocation++;
+                previousName = variableName;
             }
         }
 
@@ -209,7 +217,7 @@ public record IntermediaryShaderModule(
         }
     }
 
-    @Nullable SpvUniformBuffer getUniformBuffer(final String name) {
+    private @Nullable SpvUniformBuffer getUniformBuffer(final String name) {
         for (SpvUniformBuffer ubo : this.uniformBuffers) {
             if (ubo.name().equals(name)) {
                 return ubo;
@@ -219,7 +227,7 @@ public record IntermediaryShaderModule(
         return null;
     }
 
-    @Nullable SpvSampler getSampler(final String name) {
+    private @Nullable SpvSampler getSampler(final String name) {
         for (SpvSampler sampler : this.samplers) {
             if (sampler.name().equals(name)) {
                 return sampler;
@@ -229,7 +237,7 @@ public record IntermediaryShaderModule(
         return null;
     }
 
-    @Nullable SpvVariable getInputVariable(final String name) {
+    private @Nullable SpvVariable getInputVariable(final String name) {
         for (SpvVariable variable : this.inputs) {
             if (variable.name().equals(name)) {
                 return variable;

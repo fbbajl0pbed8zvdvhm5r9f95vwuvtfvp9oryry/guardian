@@ -292,7 +292,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> {
     private final class DistanceTracker extends SectionTracker {
         private final Long2ByteMap levels = new Long2ByteOpenHashMap();
 
-        protected DistanceTracker() {
+        DistanceTracker() {
             super(7, 16, 256);
             this.levels.defaultReturnValue((byte)7);
         }

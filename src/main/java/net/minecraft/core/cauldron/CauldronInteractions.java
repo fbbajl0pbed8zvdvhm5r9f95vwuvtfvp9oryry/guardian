@@ -140,13 +140,13 @@ public class CauldronInteractions {
         addDefaultInteractions(POWDER_SNOW);
     }
 
-    static void addDefaultInteractions(final CauldronInteraction.Dispatcher interactionMap) {
+    public static void addDefaultInteractions(final CauldronInteraction.Dispatcher interactionMap) {
         interactionMap.put(Items.LAVA_BUCKET, CauldronInteractions::fillLavaInteraction);
         interactionMap.put(Items.WATER_BUCKET, CauldronInteractions::fillWaterInteraction);
         interactionMap.put(Items.POWDER_SNOW_BUCKET, CauldronInteractions::fillPowderSnowInteraction);
     }
 
-    static InteractionResult fillBucket(
+    public static InteractionResult fillBucket(
         final BlockState state,
         final Level level,
         final BlockPos pos,
@@ -174,7 +174,7 @@ public class CauldronInteractions {
         return InteractionResult.SUCCESS;
     }
 
-    static InteractionResult emptyBucket(
+    public static InteractionResult emptyBucket(
         final Level level,
         final BlockPos pos,
         final Player player,

@@ -30,7 +30,8 @@ public interface Timelines {
     int NIGHT_SKY_LIGHT_COLOR = ARGB.colorFromFloat(1.0F, 0.48F, 0.48F, 1.0F);
     float NIGHT_SKY_LIGHT_FACTOR = 0.24F;
     int NIGHT_SKY_COLOR_MULTIPLIER = -16777216;
-    int NIGHT_FOG_COLOR_MULTIPLIER = ARGB.colorFromFloat(1.0F, 0.06F, 0.06F, 0.09F);
+    int NIGHT_FOG_COLOR_MULTIPLIER_START = ARGB.colorFromFloat(1.0F, 0.05F, 0.05F, 0.09F);
+    int NIGHT_FOG_COLOR_MULTIPLIER_END = ARGB.colorFromFloat(1.0F, 0.09F, 0.09F, 0.09F);
     int NIGHT_CLOUD_COLOR_MULTIPLIER = ARGB.colorFromFloat(1.0F, 0.1F, 0.1F, 0.15F);
 
     static void bootstrap(final BootstrapContext<Timeline> context) {
@@ -61,8 +62,8 @@ public interface Timelines {
                     ColorModifier.MULTIPLY_RGB,
                     track -> track.addKeyframe(133, -1)
                         .addKeyframe(11867, -1)
-                        .addKeyframe(13670, NIGHT_FOG_COLOR_MULTIPLIER)
-                        .addKeyframe(22330, NIGHT_FOG_COLOR_MULTIPLIER)
+                        .addKeyframe(13670, NIGHT_FOG_COLOR_MULTIPLIER_START)
+                        .addKeyframe(22330, NIGHT_FOG_COLOR_MULTIPLIER_END)
                 )
                 .addModifierTrack(
                     EnvironmentAttributes.SKY_COLOR,

@@ -152,7 +152,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         public void close() {
         }
 
-        abstract boolean matches(final ServerSelectionList.Entry other);
+        protected abstract boolean matches(final ServerSelectionList.Entry other);
 
         public abstract void join();
     }
@@ -175,7 +175,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        boolean matches(final ServerSelectionList.Entry other) {
+        protected boolean matches(final ServerSelectionList.Entry other) {
             return other instanceof ServerSelectionList.LANHeader;
         }
 
@@ -244,7 +244,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        boolean matches(final ServerSelectionList.Entry other) {
+        protected boolean matches(final ServerSelectionList.Entry other) {
             return other instanceof ServerSelectionList.NetworkServerEntry networkServerEntry && networkServerEntry.serverData == this.serverData;
         }
     }
@@ -572,7 +572,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        boolean matches(final ServerSelectionList.Entry other) {
+        protected boolean matches(final ServerSelectionList.Entry other) {
             return other instanceof ServerSelectionList.OnlineServerEntry onlineServerEntry && onlineServerEntry.serverData == this.serverData;
         }
     }

@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.OptionalInt;
+import java.util.Optional;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -169,7 +169,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Du
             for (int level = 0; level < this.mipLevelCount; level++) {
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Animate " + this.location, this.mipViews[level], OptionalInt.empty())) {
+                        .createRenderPass(() -> "Animate " + this.location, this.mipViews[level], Optional.empty())) {
                     renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT);
 
                     for (int i = 0; i < staticSprites.size(); i++) {
@@ -237,7 +237,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Du
             for (int level = 0; level <= this.maxMipLevel; level++) {
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Animate " + this.location, this.mipViews[level], OptionalInt.empty())) {
+                        .createRenderPass(() -> "Animate " + this.location, this.mipViews[level], Optional.empty())) {
                     for (SpriteContents.AnimationState animationState : this.animatedTexturesStates) {
                         if (animationState.needsToDraw()) {
                             animationState.drawToAtlas(renderPass, animationState.getDrawUbo(level));

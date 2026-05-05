@@ -1,5 +1,7 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.GpuFormat;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
@@ -8,7 +10,6 @@ import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.platform.PolygonMode;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +31,8 @@ public class RenderPipelines {
     private static final RenderPipeline.Snippet GENERIC_BLOCKS_SNIPPET = RenderPipeline.builder()
         .withBindGroupLayout(BindGroupLayouts.FOG)
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
-        .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.BLOCK)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet TERRAIN_SNIPPET = RenderPipeline.builder(GENERIC_BLOCKS_SNIPPET)
@@ -49,14 +51,16 @@ public class RenderPipelines {
         .withVertexShader("core/entity")
         .withFragmentShader("core/entity")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
-        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet ENTITY_EMISSIVE_SNIPPET = RenderPipeline.builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
         .withVertexShader("core/entity")
         .withFragmentShader("core/entity")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withShaderDefine("EMISSIVE")
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
@@ -64,14 +68,16 @@ public class RenderPipelines {
         .withVertexShader("core/rendertype_beacon_beam")
         .withFragmentShader("core/rendertype_beacon_beam")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-        .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.BLOCK)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet ITEM_SNIPPET = RenderPipeline.builder(MATRICES_FOG_LIGHT_DIR_SNIPPET)
         .withVertexShader("core/item")
         .withFragmentShader("core/item")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1_SAMPLER2)
-        .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet TEXT_SNIPPET = RenderPipeline.builder()
@@ -79,12 +85,14 @@ public class RenderPipelines {
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
         .withDepthStencilState(DepthStencilState.DEFAULT)
-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet WORLD_TEXT_SNIPPET = RenderPipeline.builder(TEXT_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.FOG)
         .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet END_PORTAL_SNIPPET = RenderPipeline.builder()
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
@@ -93,14 +101,15 @@ public class RenderPipelines {
         .withVertexShader("core/rendertype_end_portal")
         .withFragmentShader("core/rendertype_end_portal")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
-        .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet CLOUDS_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
         .withVertexShader("core/rendertype_clouds")
         .withFragmentShader("core/rendertype_clouds")
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.QUADS)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withBindGroupLayout(BindGroupLayouts.CLOUD_INFO)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
@@ -110,7 +119,8 @@ public class RenderPipelines {
         .withFragmentShader("core/rendertype_lines")
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
         .withCull(false)
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, VertexFormat.Mode.LINES)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+        .withPrimitiveTopology(PrimitiveTopology.LINES)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet DEBUG_FILLED_SNIPPET = RenderPipeline.builder()
@@ -118,7 +128,8 @@ public class RenderPipelines {
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
         .withCull(false)
         .buildSnippet();
@@ -126,7 +137,8 @@ public class RenderPipelines {
         .withVertexShader("core/particle")
         .withFragmentShader("core/particle")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
-        .withVertexFormat(DefaultVertexFormat.PARTICLE, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet WEATHER_SNIPPET = RenderPipeline.builder(PARTICLE_SNIPPET)
@@ -138,7 +150,8 @@ public class RenderPipelines {
         .withVertexShader("core/gui")
         .withFragmentShader("core/gui")
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet GUI_TEXTURED_SNIPPET = RenderPipeline.builder()
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
@@ -146,7 +159,8 @@ public class RenderPipelines {
         .withFragmentShader("core/position_tex_color")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet GUI_TEXT_SNIPPET = RenderPipeline.builder(TEXT_SNIPPET)
         .withShaderDefine("IS_GUI")
@@ -157,11 +171,12 @@ public class RenderPipelines {
         .withVertexShader("core/rendertype_outline")
         .withFragmentShader("core/rendertype_outline")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-        .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
     public static final RenderPipeline.Snippet POST_PROCESSING_SNIPPET = RenderPipeline.builder()
         .withBindGroupLayout(BindGroupLayouts.GLOBALS)
-        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
         .buildSnippet();
     public static final RenderPipeline SOLID_BLOCK = register(RenderPipeline.builder(BLOCK_SNIPPET).withLocation("pipeline/solid_block").build());
     public static final RenderPipeline SOLID_TERRAIN = register(RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/solid_terrain").build());
@@ -329,7 +344,8 @@ public class RenderPipelines {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -343,7 +359,8 @@ public class RenderPipelines {
             .withShaderDefine("NO_CARDINAL_LIGHTING")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
@@ -354,7 +371,8 @@ public class RenderPipelines {
             .withFragmentShader("core/rendertype_entity_shadow")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexFormat(DefaultVertexFormat.ENTITY, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build()
     );
@@ -385,7 +403,8 @@ public class RenderPipelines {
             .withFragmentShader("core/rendertype_leash")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.TRIANGLE_STRIP)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_LIGHTMAP)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -395,8 +414,9 @@ public class RenderPipelines {
             .withLocation("pipeline/water_mask")
             .withVertexShader("core/rendertype_water_mask")
             .withFragmentShader("core/rendertype_water_mask")
-            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), 0))
-            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT), GpuFormat.RGBA8_UNORM, 0))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -411,7 +431,8 @@ public class RenderPipelines {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withCull(false)
             .withColorTargetState(new ColorTargetState(BlendFunction.GLINT))
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false))
             .build()
     );
@@ -424,7 +445,8 @@ public class RenderPipelines {
             .withFragmentShader("core/rendertype_crumbling")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.DST_COLOR, BlendFactor.SRC_COLOR, BlendFactor.ONE, BlendFactor.ZERO)))
-            .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.BLOCK)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 1.0F, 10.0F))
             .build()
     );
@@ -443,8 +465,9 @@ public class RenderPipelines {
             .withFragmentShader("core/text_background")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(DepthStencilState.DEFAULT)
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LIGHTMAP, VertexFormat.Mode.QUADS)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_LIGHTMAP)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build()
     );
     public static final RenderPipeline TEXT_GRAYSCALE = register(
@@ -487,7 +510,8 @@ public class RenderPipelines {
             .withLocation("pipeline/text_background_see_through")
             .withVertexShader("core/text_background")
             .withFragmentShader("core/text_background")
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withShaderDefine("IS_SEE_THROUGH")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(Optional.empty())
@@ -509,7 +533,8 @@ public class RenderPipelines {
             .withVertexShader("core/rendertype_lightning")
             .withFragmentShader("core/rendertype_lightning")
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -519,7 +544,8 @@ public class RenderPipelines {
             .withVertexShader("core/rendertype_lightning")
             .withFragmentShader("core/rendertype_lightning")
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLES)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -561,7 +587,8 @@ public class RenderPipelines {
             .withVertexShader("core/debug_point")
             .withFragmentShader("core/position_color")
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_LINE_WIDTH, VertexFormat.Mode.POINTS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_LINE_WIDTH)
+            .withPrimitiveTopology(PrimitiveTopology.POINTS)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
     );
@@ -575,7 +602,8 @@ public class RenderPipelines {
         RenderPipeline.builder(DEBUG_FILLED_SNIPPET)
             .withLocation("pipeline/debug_triangle_fan")
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_FAN)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
             .build()
     );
     public static final RenderPipeline WORLD_BORDER = register(
@@ -587,7 +615,8 @@ public class RenderPipelines {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
             .withCull(false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 3.0F, 3.0F))
             .build()
     );
@@ -612,7 +641,8 @@ public class RenderPipelines {
             .withLocation("pipeline/sky")
             .withVertexShader("core/sky")
             .withFragmentShader("core/sky")
-            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLE_FAN)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
             .build()
     );
     public static final RenderPipeline END_SKY = register(
@@ -623,7 +653,8 @@ public class RenderPipelines {
             .withFragmentShader("core/position_tex_color")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build()
     );
     public static final RenderPipeline SUNRISE_SUNSET = register(
@@ -633,7 +664,8 @@ public class RenderPipelines {
             .withVertexShader("core/position_color")
             .withFragmentShader("core/position_color")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.TRIANGLE_FAN)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
             .build()
     );
     public static final RenderPipeline STARS = register(
@@ -643,7 +675,8 @@ public class RenderPipelines {
             .withVertexShader("core/stars")
             .withFragmentShader("core/stars")
             .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
-            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build()
     );
     public static final RenderPipeline CELESTIAL = register(
@@ -654,7 +687,8 @@ public class RenderPipelines {
             .withFragmentShader("core/position_tex")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withColorTargetState(new ColorTargetState(BlendFunction.OVERLAY))
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build()
     );
     public static final RenderPipeline GUI = register(RenderPipeline.builder(GUI_SNIPPET).withLocation("pipeline/gui").build());
@@ -683,7 +717,7 @@ public class RenderPipelines {
     public static final RenderPipeline GUI_OPAQUE_TEXTURED_BACKGROUND = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/gui_opaque_textured_background")
-            .withColorTargetState(new ColorTargetState(Optional.empty(), 15))
+            .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, 15))
             .build()
     );
     public static final RenderPipeline GUI_NAUSEA_OVERLAY = register(
@@ -716,8 +750,8 @@ public class RenderPipelines {
             .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.ENTITY_OUTLINE_BLIT), 7))
-            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+            .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.ENTITY_OUTLINE_BLIT), GpuFormat.RGBA8_UNORM, 7))
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build()
     );
     public static final RenderPipeline TRACY_BLIT = register(
@@ -726,7 +760,7 @@ public class RenderPipelines {
             .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
-            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build()
     );
     public static final RenderPipeline PANORAMA = register(
@@ -736,7 +770,8 @@ public class RenderPipelines {
             .withVertexShader("core/panorama")
             .withFragmentShader("core/panorama")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+            .withVertexBinding(0, DefaultVertexFormat.POSITION)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .build()
     );
     public static final RenderPipeline OUTLINE_CULL = register(RenderPipeline.builder(OUTLINE_SNIPPET).withLocation("pipeline/outline_cull").build());
@@ -749,13 +784,13 @@ public class RenderPipelines {
             .withVertexShader("core/screenquad")
             .withFragmentShader("core/lightmap")
             .withBindGroupLayout(BindGroupLayouts.LIGHTMAP_INFO)
-            .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+            .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build()
     );
     public static final RenderPipeline.Snippet ANIMATE_SPRITE_SNIPPET = RenderPipeline.builder()
         .withVertexShader("core/animate_sprite")
         .withBindGroupLayout(BindGroupLayouts.SPRITE_ANIMATION_INFO)
-        .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+        .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
         .buildSnippet();
     public static final RenderPipeline ANIMATE_SPRITE_BLIT = register(
         RenderPipeline.builder(ANIMATE_SPRITE_SNIPPET)

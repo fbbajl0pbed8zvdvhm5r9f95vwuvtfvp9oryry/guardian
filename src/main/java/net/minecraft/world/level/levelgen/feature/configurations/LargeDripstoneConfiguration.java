@@ -16,7 +16,7 @@ public class LargeDripstoneConfiguration implements FeatureConfiguration {
         i -> i.group(
                 RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("replaceable_blocks").forGetter(c -> c.replaceableBlocks),
                 Codec.intRange(1, 512).optionalFieldOf("floor_to_ceiling_search_range", 30).forGetter(c -> c.floorToCeilingSearchRange),
-                IntProviders.codec(1, 60).fieldOf("column_radius").forGetter(c -> c.columnRadius),
+                IntProviders.codec(1, 16).fieldOf("column_radius").forGetter(c -> c.columnRadius),
                 FloatProviders.codec(0.0F, 20.0F).fieldOf("height_scale").forGetter(c -> c.heightScale),
                 Codec.floatRange(0.1F, 1.0F).fieldOf("max_column_radius_to_cave_height_ratio").forGetter(c -> c.maxColumnRadiusToCaveHeightRatio),
                 FloatProviders.codec(0.1F, 10.0F).fieldOf("stalactite_bluntness").forGetter(c -> c.stalactiteBluntness),

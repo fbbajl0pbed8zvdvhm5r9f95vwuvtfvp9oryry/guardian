@@ -566,7 +566,7 @@ public class Zombie extends Monster {
     }
 
     private class ZombieAttackTurtleEggGoal extends RemoveBlockGoal {
-        ZombieAttackTurtleEggGoal(final PathfinderMob mob, final double speedModifier, final int verticalSearchRange) {
+        public ZombieAttackTurtleEggGoal(final PathfinderMob mob, final double speedModifier, final int verticalSearchRange) {
             super(Blocks.TURTLE_EGG, mob, speedModifier, verticalSearchRange);
         }
 

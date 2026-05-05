@@ -52,7 +52,7 @@ public class Stray extends AbstractSkeleton {
     }
 
     @Override
-    SoundEvent getStepSound() {
+    protected SoundEvent getStepSound() {
         return SoundEvents.STRAY_STEP;
     }
 

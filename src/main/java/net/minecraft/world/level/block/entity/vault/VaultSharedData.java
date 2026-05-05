@@ -12,8 +12,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
 public class VaultSharedData {
-    static final String TAG_NAME = "shared_data";
-    static final Codec<VaultSharedData> CODEC = RecordCodecBuilder.create(
+    public static final String TAG_NAME = "shared_data";
+    public static final Codec<VaultSharedData> CODEC = RecordCodecBuilder.create(
         i -> i.group(
                 ItemStack.lenientOptionalFieldOf("display_item").forGetter(vault -> vault.displayItem),
                 UUIDUtil.CODEC_LINKED_SET.lenientOptionalFieldOf("connected_players", Set.of()).forGetter(vault -> vault.connectedPlayers),
@@ -28,13 +28,13 @@ public class VaultSharedData {
     private double connectedParticlesRange = VaultConfig.DEFAULT.deactivationRange();
     boolean isDirty;
 
-    VaultSharedData(final ItemStack displayItem, final Set<UUID> connectedPlayers, final double connectedParticlesRange) {
+    public VaultSharedData(final ItemStack displayItem, final Set<UUID> connectedPlayers, final double connectedParticlesRange) {
         this.displayItem = displayItem;
         this.connectedPlayers.addAll(connectedPlayers);
         this.connectedParticlesRange = connectedParticlesRange;
     }
 
-    VaultSharedData() {
+    public VaultSharedData() {
     }
 
     public ItemStack getDisplayItem() {

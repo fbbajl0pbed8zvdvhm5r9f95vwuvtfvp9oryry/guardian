@@ -183,7 +183,7 @@ public final class TrialSpawner {
                 return Optional.empty();
             }
 
-            if (!inLineOfSight(level, spawnerPos.getCenter(), spawnPos)) {
+            if (!inLineOfSight(level, Vec3.atCenterOf(spawnerPos), spawnPos)) {
                 return Optional.empty();
             }
 

@@ -44,7 +44,7 @@ public final class IoSummary<T> {
             .thenComparing(IoSummary.CountAndSize::totalCount)
             .reversed();
 
-        IoSummary.CountAndSize add(final IoSummary.CountAndSize that) {
+        public IoSummary.CountAndSize add(final IoSummary.CountAndSize that) {
             return new IoSummary.CountAndSize(this.totalCount + that.totalCount, this.totalSize + that.totalSize);
         }
 

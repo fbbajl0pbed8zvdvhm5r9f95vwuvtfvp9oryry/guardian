@@ -105,7 +105,7 @@ public class LongJump extends Behavior<Breeze> {
             return false;
         }
 
-        if (!BreezeUtil.hasLineOfSight(breeze, targetPos.getCenter()) && !BreezeUtil.hasLineOfSight(breeze, targetPos.above(4).getCenter())) {
+        if (!BreezeUtil.hasLineOfSight(breeze, Vec3.atCenterOf(targetPos)) && !BreezeUtil.hasLineOfSight(breeze, Vec3.atCenterOf(targetPos.above(4)))) {
             return false;
         }
 
@@ -130,7 +130,7 @@ public class LongJump extends Behavior<Breeze> {
         level.playSound(null, breeze, SoundEvents.BREEZE_CHARGE, SoundSource.HOSTILE, 1.0F, 1.0F);
         breeze.getBrain()
             .getMemory(MemoryModuleType.BREEZE_JUMP_TARGET)
-            .ifPresent(targetPos -> breeze.lookAt(EntityAnchorArgument.Anchor.EYES, targetPos.getCenter()));
+            .ifPresent(targetPos -> breeze.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(targetPos)));
     }
 
     protected void tick(final ServerLevel level, final Breeze breeze, final long timestamp) {

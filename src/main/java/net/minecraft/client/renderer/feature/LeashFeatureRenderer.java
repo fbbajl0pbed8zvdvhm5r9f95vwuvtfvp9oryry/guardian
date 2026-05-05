@@ -20,14 +20,13 @@ public class LeashFeatureRenderer extends RenderTypeFeatureRenderer<LeashFeature
 
     @Override
     protected void buildGroup(final FeatureFrameContext context, final List<LeashFeatureRenderer.Submit> submits) {
-        VertexConsumer builder = this.getVertexBuilder(RenderTypes.leash());
-
         for (LeashFeatureRenderer.Submit submit : submits) {
-            prepare(submit, builder);
+            this.prepare(submit);
         }
     }
 
-    private static void prepare(final LeashFeatureRenderer.Submit submit, final VertexConsumer builder) {
+    private void prepare(final LeashFeatureRenderer.Submit submit) {
+        VertexConsumer builder = this.getVertexBuilder(RenderTypes.leash());
         Matrix4f pose = submit.pose();
         EntityRenderState.LeashState leashState = submit.leashState();
         float dx = (float)(leashState.end.x - leashState.start.x);

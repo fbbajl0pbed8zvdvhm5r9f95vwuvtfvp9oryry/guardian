@@ -94,11 +94,11 @@ public sealed interface CubicSpline<I> permits CubicSpline.Multipoint, CubicSpli
         private final List<CubicSpline<I>> values = Lists.newArrayList();
         private final FloatList derivatives = new FloatArrayList();
 
-        protected Builder(final I coordinate) {
+        private Builder(final I coordinate) {
             this(coordinate, Float2FloatFunction.identity());
         }
 
-        protected Builder(final I coordinate, final Float2FloatFunction valueTransformer) {
+        private Builder(final I coordinate, final Float2FloatFunction valueTransformer) {
             this.coordinate = coordinate;
             this.valueTransformer = valueTransformer;
         }

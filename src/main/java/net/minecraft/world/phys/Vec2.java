@@ -78,5 +78,11 @@ public class Vec2 {
     public Vec2 negated() {
         return new Vec2(-this.x, -this.y);
     }
+
+    public Vec2 rotate(final double angleRadians) {
+        float cosine = Mth.cos(angleRadians);
+        float sine = Mth.sin(angleRadians);
+        return new Vec2(this.x * cosine - this.y * sine, this.y * cosine + this.x * sine);
+    }
 }
 

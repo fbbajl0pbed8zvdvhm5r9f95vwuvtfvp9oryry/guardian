@@ -10,7 +10,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-class DebugEntryVersion implements DebugScreenEntry {
+public class DebugEntryVersion implements DebugScreenEntry {
     @Override
     public void display(
         final DebugScreenDisplayer displayer, final @Nullable Level level, final @Nullable LevelChunk clientChunk, final @Nullable LevelChunk serverChunk

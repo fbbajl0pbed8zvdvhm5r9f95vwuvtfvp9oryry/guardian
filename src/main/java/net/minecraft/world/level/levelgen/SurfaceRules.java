@@ -6,9 +6,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -20,7 +22,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -74,14 +75,24 @@ public class SurfaceRules {
         return new SurfaceRules.BiomeConditionSource(HolderSet.direct(biomes::getOrThrow, target));
     }
 
-    public static SurfaceRules.ConditionSource noiseCondition(final ResourceKey<NormalNoise.NoiseParameters> noise, final double minRange) {
-        return noiseCondition(noise, minRange, Double.MAX_VALUE);
+    public static SurfaceRules.ConditionSource noiseCondition2d(final ResourceKey<NormalNoise.NoiseParameters> noise, final double minRange) {
+        return noiseCondition2d(noise, minRange, Double.MAX_VALUE);
     }
 
-    public static SurfaceRules.ConditionSource noiseCondition(
+    public static SurfaceRules.ConditionSource noiseCondition2d(
         final ResourceKey<NormalNoise.NoiseParameters> noise, final double minRange, final double maxRange
     ) {
-        return new SurfaceRules.NoiseThresholdConditionSource(noise, minRange, maxRange);
+        return new SurfaceRules.NoiseThresholdConditionSource(noise, minRange, maxRange, false);
+    }
+
+    public static SurfaceRules.ConditionSource noiseCondition3d(final ResourceKey<NormalNoise.NoiseParameters> noise, final double minRange) {
+        return noiseCondition3d(noise, minRange, Double.MAX_VALUE);
+    }
+
+    public static SurfaceRules.ConditionSource noiseCondition3d(
+        final ResourceKey<NormalNoise.NoiseParameters> noise, final double minRange, final double maxRange
+    ) {
+        return new SurfaceRules.NoiseThresholdConditionSource(noise, minRange, maxRange, true);
     }
 
     public static SurfaceRules.ConditionSource verticalGradient(
@@ -124,10 +135,6 @@ public class SurfaceRules {
 
     public static SurfaceRules.RuleSource bandlands() {
         return SurfaceRules.Bandlands.INSTANCE;
-    }
-
-    public static SurfaceRules.RuleSource noiseGradient(final ResourceKey<NormalNoise.NoiseParameters> noise, final List<Optional<BlockState>> gradient) {
-        return new SurfaceRules.NoiseGradientRuleSource(noise, gradient);
     }
 
     private static <A> MapCodec<? extends A> register(final Registry<MapCodec<? extends A>> registry, final String name, final MapCodec<? extends A> codec) {
@@ -289,6 +296,8 @@ public class SurfaceRules {
         private final @Nullable Set<Holder<Biome>> possibleBiomes;
         private long lastPreliminarySurfaceCellOrigin = Long.MAX_VALUE;
         private final int[] preliminarySurfaceCache = new int[4];
+        private final Map<ResourceKey<NormalNoise.NoiseParameters>, DoubleSupplier> noiseSamplers2d = new IdentityHashMap<>();
+        private final Map<ResourceKey<NormalNoise.NoiseParameters>, DoubleSupplier> noiseSamplers3d = new IdentityHashMap<>();
         private long lastUpdateXZ = -9223372036854775807L;
         private int blockX;
         private int blockZ;
@@ -403,6 +412,56 @@ public class SurfaceRules {
             return this.minSurfaceLevel;
         }
 
+        protected DoubleSupplier getNoiseSampler(final ResourceKey<NormalNoise.NoiseParameters> noiseId, final boolean is3d) {
+            return is3d
+                ? this.noiseSamplers3d.computeIfAbsent(noiseId, this::createNoiseSampler3d)
+                : this.noiseSamplers2d.computeIfAbsent(noiseId, this::createNoiseSampler2d);
+        }
+
+        private DoubleSupplier createNoiseSampler2d(final ResourceKey<NormalNoise.NoiseParameters> noiseId) {
+            final NormalNoise noise = this.randomState.getOrCreateNoise(noiseId);
+            return new DoubleSupplier() {
+                private long lastUpdateXZ;
+                private double lastNoise;
+
+                {
+                    this.lastUpdateXZ = Context.this.lastUpdateXZ - 1L;
+                }
+
+                @Override
+                public double getAsDouble() {
+                    if (this.lastUpdateXZ != Context.this.lastUpdateXZ) {
+                        this.lastNoise = noise.getValue(Context.this.blockX, 0.0, Context.this.blockZ);
+                        this.lastUpdateXZ = Context.this.lastUpdateXZ;
+                    }
+
+                    return this.lastNoise;
+                }
+            };
+        }
+
+        private DoubleSupplier createNoiseSampler3d(final ResourceKey<NormalNoise.NoiseParameters> noiseId) {
+            final NormalNoise noise = this.randomState.getOrCreateNoise(noiseId);
+            return new DoubleSupplier() {
+                private long lastUpdateY;
+                private double lastNoise;
+
+                {
+                    this.lastUpdateY = Context.this.lastUpdateY - 1L;
+                }
+
+                @Override
+                public double getAsDouble() {
+                    if (this.lastUpdateY != Context.this.lastUpdateY) {
+                        this.lastNoise = noise.getValue(Context.this.blockX, Context.this.blockY, Context.this.blockZ);
+                        this.lastUpdateY = Context.this.lastUpdateY;
+                    }
+
+                    return this.lastNoise;
+                }
+            };
+        }
+
         private final class AbovePreliminarySurfaceCondition implements SurfaceRules.Condition {
             @Override
             public boolean test() {
@@ -480,7 +539,7 @@ public class SurfaceRules {
     private abstract static class LazyCondition implements SurfaceRules.Condition {
         protected final SurfaceRules.Context context;
         private long lastUpdate;
-        @Nullable Boolean result;
+        private @Nullable Boolean result;
 
         protected LazyCondition(final SurfaceRules.Context context) {
             this.context = context;
@@ -530,45 +589,14 @@ public class SurfaceRules {
         }
     }
 
-    private record NoiseGradientRule(NormalNoise noise, List<@Nullable BlockState> gradient) implements SurfaceRules.SurfaceRule {
-        @Override
-        public @Nullable BlockState tryApply(final int blockX, final int blockY, final int blockZ) {
-            double noiseValue = this.noise.getValue(blockX, blockY, blockZ);
-            double normalizedNoiseValue = (noiseValue + 1.0) / 2.0;
-            int index = Mth.floor(normalizedNoiseValue * this.gradient.size());
-            return this.gradient.get(Mth.clamp(index, 0, this.gradient.size() - 1));
-        }
-    }
-
-    private record NoiseGradientRuleSource(ResourceKey<NormalNoise.NoiseParameters> noise, List<Optional<BlockState>> gradient)
-        implements SurfaceRules.RuleSource {
-        private static final Codec<Optional<BlockState>> OPTIONAL_STATE_CODEC = BlockState.CODEC.optionalFieldOf("state").codec();
-        public static final MapCodec<SurfaceRules.NoiseGradientRuleSource> CODEC = RecordCodecBuilder.mapCodec(
-            i -> i.group(
-                    ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(SurfaceRules.NoiseGradientRuleSource::noise),
-                    ExtraCodecs.nonEmptyList(OPTIONAL_STATE_CODEC.listOf()).fieldOf("gradient").forGetter(SurfaceRules.NoiseGradientRuleSource::gradient)
-                )
-                .apply(i, SurfaceRules.NoiseGradientRuleSource::new)
-        );
-
-        @Override
-        public MapCodec<SurfaceRules.NoiseGradientRuleSource> codec() {
-            return CODEC;
-        }
-
-        public SurfaceRules.SurfaceRule apply(final SurfaceRules.Context context) {
-            NormalNoise noise = context.randomState.getOrCreateNoise(this.noise);
-            return new SurfaceRules.NoiseGradientRule(noise, this.gradient.stream().map(s -> s.orElse(null)).toList());
-        }
-    }
-
-    private record NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold, double maxThreshold)
+    private record NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold, double maxThreshold, boolean is3d)
         implements SurfaceRules.ConditionSource {
         private static final MapCodec<SurfaceRules.NoiseThresholdConditionSource> CODEC = RecordCodecBuilder.mapCodec(
             i -> i.group(
                     ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(SurfaceRules.NoiseThresholdConditionSource::noise),
                     Codec.DOUBLE.fieldOf("min_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::minThreshold),
-                    Codec.DOUBLE.fieldOf("max_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::maxThreshold)
+                    Codec.DOUBLE.fieldOf("max_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::maxThreshold),
+                    Codec.BOOL.optionalFieldOf("is_3d", false).forGetter(SurfaceRules.NoiseThresholdConditionSource::is3d)
                 )
                 .apply(i, SurfaceRules.NoiseThresholdConditionSource::new)
         );
@@ -579,16 +607,12 @@ public class SurfaceRules {
         }
 
         public SurfaceRules.Condition apply(final SurfaceRules.Context ruleContext) {
-            final NormalNoise noise = ruleContext.randomState.getOrCreateNoise(this.noise);
+            final DoubleSupplier noise = ruleContext.getNoiseSampler(this.noise, this.is3d);
 
-            class NoiseThresholdCondition extends SurfaceRules.LazyXZCondition {
-                private NoiseThresholdCondition() {
-                    super(ruleContext);
-                }
-
+            class NoiseThresholdCondition implements SurfaceRules.Condition {
                 @Override
-                protected boolean compute() {
-                    double value = noise.getValue(this.context.blockX, 0.0, this.context.blockZ);
+                public boolean test() {
+                    double value = noise.getAsDouble();
                     return value >= NoiseThresholdConditionSource.this.minThreshold && value <= NoiseThresholdConditionSource.this.maxThreshold;
                 }
             }
@@ -624,7 +648,6 @@ public class SurfaceRules {
 
         static MapCodec<? extends SurfaceRules.RuleSource> bootstrap(final Registry<MapCodec<? extends SurfaceRules.RuleSource>> registry) {
             SurfaceRules.register(registry, "bandlands", SurfaceRules.Bandlands.CODEC);
-            SurfaceRules.register(registry, "noise_gradient", SurfaceRules.NoiseGradientRuleSource.CODEC);
             SurfaceRules.register(registry, "block", SurfaceRules.BlockRuleSource.CODEC);
             SurfaceRules.register(registry, "sequence", SurfaceRules.SequenceRuleSource.CODEC);
             return SurfaceRules.register(registry, "condition", SurfaceRules.TestRuleSource.CODEC);

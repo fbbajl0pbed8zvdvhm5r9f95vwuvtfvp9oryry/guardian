@@ -14,8 +14,8 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class ProjectionMatrixBuffer implements AutoCloseable {
-    GpuBuffer buffer;
-    GpuBufferSlice bufferSlice;
+    private final GpuBuffer buffer;
+    private final GpuBufferSlice bufferSlice;
     private @Nullable Projection lastUploadedProjection;
     private long projectionMatrixVersion;
     private final Matrix4f tempMatrix = new Matrix4f();

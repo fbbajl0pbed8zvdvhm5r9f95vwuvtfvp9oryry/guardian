@@ -1,15 +1,21 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.VisibleForDebug;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.ARBVertexAttribBinding;
+import org.lwjgl.opengl.GL33;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
@@ -23,11 +29,15 @@ public abstract class VertexArrayCache {
         }
     }
 
-    public abstract void bindVertexArray(final VertexFormat format, final @Nullable GlBuffer vertexBuffer);
+    public abstract VertexArrayCache.VertexArray bindVertexArray(
+        final @Nullable VertexFormat[] vertexBindings,
+        final @Nullable GpuBufferSlice[] vertexBuffers,
+        final VertexArrayCache.@Nullable VertexArray lastBoundVertexArray
+    );
 
     @Environment(EnvType.CLIENT)
     private static class Emulated extends VertexArrayCache {
-        private final Map<VertexFormat, VertexArrayCache.VertexArray> cache = new HashMap<>();
+        private final Map<List<@Nullable VertexFormat>, VertexArrayCache.VertexArray> cache = new HashMap<>();
         private final GlDebugLabel debugLabels;
 
         public Emulated(final GlDebugLabel debugLabels) {
@@ -35,48 +45,61 @@ public abstract class VertexArrayCache {
         }
 
         @Override
-        public void bindVertexArray(final VertexFormat format, final @Nullable GlBuffer vertexBuffer) {
-            VertexArrayCache.VertexArray vertexArray = this.cache.get(format);
+        public VertexArrayCache.VertexArray bindVertexArray(
+            final VertexFormat[] vertexBindings, final GpuBufferSlice[] vertexBuffers, final VertexArrayCache.VertexArray lastBoundVertexArray
+        ) {
+            List<VertexFormat> listBindings = Arrays.asList(vertexBindings);
+            VertexArrayCache.VertexArray vertexArray = this.cache.get(listBindings);
             if (vertexArray == null) {
                 int id = GlStateManager._glGenVertexArrays();
                 GlStateManager._glBindVertexArray(id);
-                if (vertexBuffer != null) {
-                    GlStateManager._glBindBuffer(34962, vertexBuffer.handle);
-                    setupCombinedAttributes(format, true);
-                }
-
-                VertexArrayCache.VertexArray vao = new VertexArrayCache.VertexArray(id, format, vertexBuffer);
+                setupCombinedAttributes(vertexBindings, true, vertexBuffers);
+                VertexArrayCache.VertexArray vao = new VertexArrayCache.VertexArray(id, vertexBindings);
                 this.debugLabels.applyLabel(vao);
-                this.cache.put(format, vao);
-            } else {
-                GlStateManager._glBindVertexArray(vertexArray.id);
-                if (vertexBuffer != null && vertexArray.lastVertexBuffer != vertexBuffer) {
-                    GlStateManager._glBindBuffer(34962, vertexBuffer.handle);
-                    vertexArray.lastVertexBuffer = vertexBuffer;
-                    setupCombinedAttributes(format, false);
-                }
+                this.cache.put(listBindings, vao);
+                return vao;
             }
+
+            GlStateManager._glBindVertexArray(vertexArray.id);
+            if (vertexArray != lastBoundVertexArray) {
+                setupCombinedAttributes(vertexBindings, false, vertexBuffers);
+            }
+
+            return vertexArray;
         }
 
-        private static void setupCombinedAttributes(final VertexFormat format, final boolean enable) {
-            int vertexSize = format.getVertexSize();
-            List<VertexFormatElement> elements = format.getElements();
+        private static void setupCombinedAttributes(
+            final @Nullable VertexFormat[] vertexBindings, final boolean enable, final @Nullable GpuBufferSlice[] vertexBuffers
+        ) {
+            int attributeIndex = 0;
 
-            for (int i = 0; i < elements.size(); i++) {
-                VertexFormatElement element = elements.get(i);
-                if (enable) {
-                    GlStateManager._enableVertexAttribArray(i);
-                }
+            for (int i = 0; i < vertexBindings.length; i++) {
+                VertexFormat vertexBinding = vertexBindings[i];
+                if (vertexBinding != null) {
+                    GlBuffer buffer = (GlBuffer)vertexBuffers[i].buffer();
+                    GlStateManager._glBindBuffer(34962, buffer.handle);
+                    int vertexSize = vertexBinding.getVertexSize();
 
-                int glExternalId = GlConst.toGlExternalId(element.format());
-                int glType = GlConst.toGlType(element.format());
-                boolean isIntegerFormat = GlConst.isGlFormatInteger(glExternalId);
-                boolean isNormalizedFormat = GlConst.isFormatNormalized(element.format());
-                int channelCount = GlConst.glFormatChannelCount(glExternalId);
-                if (isIntegerFormat) {
-                    GlStateManager._vertexAttribIPointer(i, channelCount, glType, vertexSize, format.getOffset(element));
-                } else {
-                    GlStateManager._vertexAttribPointer(i, channelCount, glType, isNormalizedFormat, vertexSize, format.getOffset(element));
+                    for (VertexFormatElement element : vertexBinding.getElements()) {
+                        long totalOffset = vertexBuffers[i].offset() + element.offset();
+                        int glExternalId = GlConst.toGlExternalId(element.format());
+                        int glType = GlConst.toGlType(element.format());
+                        boolean isIntegerFormat = GlConst.isGlFormatInteger(glExternalId);
+                        boolean isNormalizedFormat = GlConst.isFormatNormalized(element.format());
+                        int channelCount = GlConst.glFormatChannelCount(glExternalId);
+                        if (enable) {
+                            GlStateManager._enableVertexAttribArray(attributeIndex);
+                        }
+
+                        if (isIntegerFormat) {
+                            GlStateManager._vertexAttribIPointer(attributeIndex, channelCount, glType, vertexSize, totalOffset);
+                        } else {
+                            GlStateManager._vertexAttribPointer(attributeIndex, channelCount, glType, isNormalizedFormat, vertexSize, totalOffset);
+                        }
+
+                        GL33.glVertexAttribDivisor(attributeIndex, vertexBinding.getStepRate());
+                        attributeIndex++;
+                    }
                 }
             }
         }
@@ -84,7 +107,7 @@ public abstract class VertexArrayCache {
 
     @Environment(EnvType.CLIENT)
     private static class Separate extends VertexArrayCache {
-        private final Map<VertexFormat, VertexArrayCache.VertexArray> cache = new HashMap<>();
+        private final Map<List<@Nullable VertexFormat>, VertexArrayCache.VertexArray> cache = new HashMap<>();
         private final GlDebugLabel debugLabels;
         private final boolean needsMesaWorkaround;
 
@@ -99,63 +122,85 @@ public abstract class VertexArrayCache {
         }
 
         @Override
-        public void bindVertexArray(final VertexFormat format, final @Nullable GlBuffer vertexBuffer) {
-            VertexArrayCache.VertexArray vertexArray = this.cache.get(format);
-            if (vertexArray != null) {
-                GlStateManager._glBindVertexArray(vertexArray.id);
-                if (vertexBuffer != null && vertexArray.lastVertexBuffer != vertexBuffer) {
-                    if (this.needsMesaWorkaround && vertexArray.lastVertexBuffer != null && vertexArray.lastVertexBuffer.handle == vertexBuffer.handle) {
-                        ARBVertexAttribBinding.glBindVertexBuffer(0, 0, 0L, 0);
-                    }
-
-                    ARBVertexAttribBinding.glBindVertexBuffer(0, vertexBuffer.handle, 0L, format.getVertexSize());
-                    vertexArray.lastVertexBuffer = vertexBuffer;
-                }
-            } else {
+        public VertexArrayCache.VertexArray bindVertexArray(
+            final VertexFormat[] vertexBindings, final GpuBufferSlice[] vertexBuffers, final VertexArrayCache.VertexArray lastBoundVertexArray
+        ) {
+            List<VertexFormat> listBindings = Arrays.asList(vertexBindings);
+            VertexArrayCache.VertexArray vertexArray = this.cache.get(listBindings);
+            if (vertexArray == null) {
                 int id = GlStateManager._glGenVertexArrays();
                 GlStateManager._glBindVertexArray(id);
-                if (vertexBuffer != null) {
-                    List<VertexFormatElement> elements = format.getElements();
+                int attribLocation = 0;
 
-                    for (int i = 0; i < elements.size(); i++) {
-                        VertexFormatElement element = elements.get(i);
-                        GlStateManager._enableVertexAttribArray(i);
-                        int glExternalId = GlConst.toGlExternalId(element.format());
-                        int glType = GlConst.toGlType(element.format());
-                        boolean isIntegerFormat = GlConst.isGlFormatInteger(glExternalId);
-                        boolean isNormalizedFormat = GlConst.isFormatNormalized(element.format());
-                        int channelCount = GlConst.glFormatChannelCount(glExternalId);
-                        if (isIntegerFormat) {
-                            ARBVertexAttribBinding.glVertexAttribIFormat(i, channelCount, glType, format.getOffset(element));
-                        } else {
-                            ARBVertexAttribBinding.glVertexAttribFormat(i, channelCount, glType, isNormalizedFormat, format.getOffset(element));
+                for (int i = 0; i < vertexBindings.length; i++) {
+                    VertexFormat vertexBinding = vertexBindings[i];
+                    if (vertexBinding != null) {
+                        for (VertexFormatElement element : vertexBinding.getElements()) {
+                            if (element != null) {
+                                GlStateManager._enableVertexAttribArray(attribLocation);
+                                int glExternalId = GlConst.toGlExternalId(element.format());
+                                int glType = GlConst.toGlType(element.format());
+                                boolean isIntegerFormat = GlConst.isGlFormatInteger(glExternalId);
+                                boolean isNormalizedFormat = GlConst.isFormatNormalized(element.format());
+                                int channelCount = GlConst.glFormatChannelCount(glExternalId);
+                                if (isIntegerFormat) {
+                                    ARBVertexAttribBinding.glVertexAttribIFormat(attribLocation, channelCount, glType, element.offset());
+                                } else {
+                                    ARBVertexAttribBinding.glVertexAttribFormat(attribLocation, channelCount, glType, isNormalizedFormat, element.offset());
+                                }
+
+                                ARBVertexAttribBinding.glVertexAttribBinding(attribLocation, i);
+                                attribLocation++;
+                            }
                         }
 
-                        ARBVertexAttribBinding.glVertexAttribBinding(i, 0);
+                        ARBVertexAttribBinding.glVertexBindingDivisor(i, vertexBinding.getStepRate());
                     }
                 }
 
-                if (vertexBuffer != null) {
-                    ARBVertexAttribBinding.glBindVertexBuffer(0, vertexBuffer.handle, 0L, format.getVertexSize());
+                for (int i = 0; i < vertexBuffers.length; i++) {
+                    GpuBufferSlice vertexBufferSlice = vertexBuffers[i];
+                    if (vertexBufferSlice != null) {
+                        GlBuffer vertexBuffer = (GlBuffer)vertexBufferSlice.buffer();
+                        ARBVertexAttribBinding.glBindVertexBuffer(i, vertexBuffer.handle, vertexBufferSlice.offset(), vertexBindings[i].getVertexSize());
+                    }
                 }
 
-                VertexArrayCache.VertexArray vao = new VertexArrayCache.VertexArray(id, format, vertexBuffer);
+                VertexArrayCache.VertexArray vao = new VertexArrayCache.VertexArray(id, vertexBindings);
                 this.debugLabels.applyLabel(vao);
-                this.cache.put(format, vao);
+                this.cache.put(listBindings, vao);
+                return vao;
+            } else {
+                GlStateManager._glBindVertexArray(vertexArray.id);
+                if (vertexArray != lastBoundVertexArray) {
+                    for (int i = 0; i < vertexBuffers.length; i++) {
+                        GpuBufferSlice vertexBufferSlice = vertexBuffers[i];
+                        if (vertexBufferSlice != null) {
+                            GlBuffer vertexBuffer = (GlBuffer)vertexBufferSlice.buffer();
+                            if (this.needsMesaWorkaround) {
+                                ARBVertexAttribBinding.glBindVertexBuffer(i, 0, 0L, 0);
+                            }
+
+                            ARBVertexAttribBinding.glBindVertexBuffer(i, vertexBuffer.handle, vertexBufferSlice.offset(), vertexBindings[i].getVertexSize());
+                        }
+                    }
+                }
+
+                return vertexArray;
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class VertexArray {
+        @VisibleForDebug
         final int id;
-        final VertexFormat format;
-        @Nullable GlBuffer lastVertexBuffer;
+        @VisibleForDebug
+        final String formatName;
 
-        private VertexArray(final int id, final VertexFormat format, final @Nullable GlBuffer lastVertexBuffer) {
+        private VertexArray(final int id, final @Nullable VertexFormat[] vertexBindings) {
             this.id = id;
-            this.format = format;
-            this.lastVertexBuffer = lastVertexBuffer;
+            this.formatName = Arrays.stream(vertexBindings).filter(Objects::nonNull).map(VertexFormat::toString).collect(Collectors.joining(", "));
         }
     }
 }

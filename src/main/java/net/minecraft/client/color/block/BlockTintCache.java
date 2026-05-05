@@ -158,9 +158,9 @@ public class BlockTintCache {
 
     @Environment(EnvType.CLIENT)
     private static class LatestCacheInfo {
-        public int x = Integer.MIN_VALUE;
-        public int z = Integer.MIN_VALUE;
-        BlockTintCache.@Nullable CacheData cache;
+        private int x = Integer.MIN_VALUE;
+        private int z = Integer.MIN_VALUE;
+        private BlockTintCache.@Nullable CacheData cache;
     }
 }
 

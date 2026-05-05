@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntryDetailedMemory implements DebugScreenEntry {
     private static final Identifier GROUP = Identifier.withDefaultNamespace("memory");
-    final MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
+    private final MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
 
     @Override
     public void display(

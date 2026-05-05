@@ -5189,7 +5189,7 @@ public class Blocks {
             .strength(1.5F, 6.0F)
     );
     public static final Block POTENT_SULFUR = register(
-        BlockItemIds.POTENT_SULFUR, PotentSulfurBlock::new, BlockBehaviour.Properties.ofFullCopy(SULFUR).sound(SoundType.POTENT_SULFUR)
+        BlockItemIds.POTENT_SULFUR, PotentSulfurBlock::new, BlockBehaviour.Properties.ofFullCopy(SULFUR).sound(SoundType.POTENT_SULFUR).mapColor(MapColor.GOLD)
     );
     public static final Block SULFUR_SLAB = registerSlab(BlockItemIds.SULFUR_SLAB, SULFUR);
     public static final Block SULFUR_STAIRS = registerStair(BlockItemIds.SULFUR_STAIRS, SULFUR);
@@ -5471,7 +5471,7 @@ public class Blocks {
         BlockItemIds.SULFUR_SPIKE,
         p -> new SulfurSpikeBlock(SULFUR.defaultBlockState(), p),
         BlockBehaviour.Properties.of()
-            .mapColor(MapColor.TERRACOTTA_BROWN)
+            .mapColor(MapColor.COLOR_YELLOW)
             .forceSolidOn()
             .instrument(NoteBlockInstrument.BASEDRUM)
             .noOcclusion()

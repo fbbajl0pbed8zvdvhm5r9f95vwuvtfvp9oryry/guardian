@@ -31,13 +31,13 @@ public class ChunkStatusTasks {
         return chunk.getPersistedStatus().isOrAfter(ChunkStatus.LIGHT) && chunk.isLightCorrect();
     }
 
-    static CompletableFuture<ChunkAccess> passThrough(
+    public static CompletableFuture<ChunkAccess> passThrough(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> generateStructureStarts(
+    public static CompletableFuture<ChunkAccess> generateStructureStarts(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
@@ -57,14 +57,14 @@ public class ChunkStatusTasks {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> loadStructureStarts(
+    public static CompletableFuture<ChunkAccess> loadStructureStarts(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> cache, final ChunkAccess chunk
     ) {
         context.level().onStructureStartsAvailable(chunk);
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> generateStructureReferences(
+    public static CompletableFuture<ChunkAccess> generateStructureReferences(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
@@ -73,7 +73,7 @@ public class ChunkStatusTasks {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> generateBiomes(
+    public static CompletableFuture<ChunkAccess> generateBiomes(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
@@ -82,7 +82,7 @@ public class ChunkStatusTasks {
             .createBiomes(level.getChunkSource().randomState(), Blender.of(region), level.structureManager().forWorldGenRegion(region), chunk);
     }
 
-    static CompletableFuture<ChunkAccess> generateNoise(
+    public static CompletableFuture<ChunkAccess> generateNoise(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
@@ -104,7 +104,7 @@ public class ChunkStatusTasks {
             });
     }
 
-    static CompletableFuture<ChunkAccess> generateSurface(
+    public static CompletableFuture<ChunkAccess> generateSurface(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
@@ -113,7 +113,7 @@ public class ChunkStatusTasks {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> generateCarvers(
+    public static CompletableFuture<ChunkAccess> generateCarvers(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
@@ -134,7 +134,7 @@ public class ChunkStatusTasks {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> generateFeatures(
+    public static CompletableFuture<ChunkAccess> generateFeatures(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
@@ -151,7 +151,7 @@ public class ChunkStatusTasks {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> initializeLight(
+    public static CompletableFuture<ChunkAccess> initializeLight(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ThreadedLevelLightEngine lightEngine = context.lightEngine();
@@ -161,14 +161,14 @@ public class ChunkStatusTasks {
         return lightEngine.initializeLight(chunk, lighted);
     }
 
-    static CompletableFuture<ChunkAccess> light(
+    public static CompletableFuture<ChunkAccess> light(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         boolean lighted = isLighted(chunk);
         return context.lightEngine().lightChunk(chunk, lighted);
     }
 
-    static CompletableFuture<ChunkAccess> generateSpawn(
+    public static CompletableFuture<ChunkAccess> generateSpawn(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         if (!chunk.isUpgrading()) {
@@ -178,7 +178,7 @@ public class ChunkStatusTasks {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static CompletableFuture<ChunkAccess> full(
+    public static CompletableFuture<ChunkAccess> full(
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ChunkPos pos = chunk.getPos();

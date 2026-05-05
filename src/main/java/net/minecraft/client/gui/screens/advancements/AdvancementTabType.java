@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-enum AdvancementTabType {
+public enum AdvancementTabType {
     ABOVE(
         new AdvancementTabType.Sprites(
             Identifier.withDefaultNamespace("advancements/tab_above_left_selected"),

@@ -16,8 +16,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class VaultServerData {
-    static final String TAG_NAME = "server_data";
-    static final Codec<VaultServerData> CODEC = RecordCodecBuilder.create(
+    public static final String TAG_NAME = "server_data";
+    public static final Codec<VaultServerData> CODEC = RecordCodecBuilder.create(
         i -> i.group(
                 UUIDUtil.CODEC_LINKED_SET.lenientOptionalFieldOf("rewarded_players", Set.of()).forGetter(vault -> vault.rewardedPlayers),
                 Codec.LONG.lenientOptionalFieldOf("state_updating_resumes_at", 0L).forGetter(vault -> vault.stateUpdatingResumesAt),
@@ -34,14 +34,16 @@ public class VaultServerData {
     private int totalEjectionsNeeded;
     boolean isDirty;
 
-    VaultServerData(final Set<UUID> rewardedPlayers, final long stateUpdatingResumesAt, final List<ItemStack> itemsToEject, final int totalEjectionsNeeded) {
+    public VaultServerData(
+        final Set<UUID> rewardedPlayers, final long stateUpdatingResumesAt, final List<ItemStack> itemsToEject, final int totalEjectionsNeeded
+    ) {
         this.rewardedPlayers.addAll(rewardedPlayers);
         this.stateUpdatingResumesAt = stateUpdatingResumesAt;
         this.itemsToEject.addAll(itemsToEject);
         this.totalEjectionsNeeded = totalEjectionsNeeded;
     }
 
-    VaultServerData() {
+    public VaultServerData() {
     }
 
     void setLastInsertFailTimestamp(final long lastInsertFailTimestamp) {

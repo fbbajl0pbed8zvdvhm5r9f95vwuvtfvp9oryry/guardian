@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.systems.DeviceFeatures;
 import com.mojang.blaze3d.systems.DeviceInfo;
 import com.mojang.blaze3d.systems.DeviceLimits;
 import com.mojang.blaze3d.systems.DeviceType;
@@ -17,7 +18,7 @@ import org.lwjgl.opengl.GLCapabilities;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-class GlHeuristics {
+public class GlHeuristics {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final List<String> DEVICE_NAMES_THAT_IMPLY_CPU = List.of("mesa offscreen", "llvmpipe");
     private static final List<String> DEVICE_NAMES_THAT_IMPLY_VIRTUAL = List.of("virtgl");
@@ -72,7 +73,8 @@ class GlHeuristics {
             capabilities.GL_ARB_clip_control,
             "OpenGL",
             1.0F,
-            new DeviceLimits(maxSupportedAnisotropy, GL11.glGetInteger(35380), getMaxSupportedTextureSize()),
+            new DeviceLimits(maxSupportedAnisotropy, GL11.glGetInteger(35380), getMaxSupportedTextureSize(), GL11.glGetInteger(34852)),
+            new DeviceFeatures(enabledExtensions.contains("GL_ARB_buffer_storage")),
             Collections.unmodifiableSet(enabledExtensions),
             new HintsAndWorkarounds(this.isGlOnDx12(), this.isAmd()),
             this.guessDeviceType(renderer.toLowerCase(Locale.ROOT), vendor.toLowerCase(Locale.ROOT))

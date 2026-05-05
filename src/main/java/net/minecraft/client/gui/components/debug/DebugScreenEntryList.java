@@ -191,7 +191,7 @@ public class DebugScreenEntryList {
     }
 
     @Environment(EnvType.CLIENT)
-    record SerializedOptions(Optional<DebugScreenProfile> profile, Optional<Map<Identifier, DebugScreenEntryStatus>> custom) {
+    private record SerializedOptions(Optional<DebugScreenProfile> profile, Optional<Map<Identifier, DebugScreenEntryStatus>> custom) {
         private static final Codec<Map<Identifier, DebugScreenEntryStatus>> CUSTOM_ENTRIES_CODEC = Codec.unboundedMap(
             Identifier.CODEC, DebugScreenEntryStatus.CODEC
         );

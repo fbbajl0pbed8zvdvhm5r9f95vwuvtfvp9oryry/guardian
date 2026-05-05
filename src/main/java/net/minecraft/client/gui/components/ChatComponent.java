@@ -179,7 +179,7 @@ public class ChatComponent {
             }
 
             this.forEachLine(alphaCalculator, new ChatComponent.LineConsumer() {
-                boolean hoveredOverCurrentMessage;
+                private boolean hoveredOverCurrentMessage;
 
                 @Override
                 public void accept(final GuiMessage.Line line, final int lineIndex, final float alpha) {
