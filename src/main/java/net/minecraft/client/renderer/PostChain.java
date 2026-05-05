@@ -3,6 +3,7 @@ package net.minecraft.client.renderer;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
@@ -27,6 +28,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -245,7 +247,11 @@ public class PostChain implements AutoCloseable {
             Identifier id = entry.getKey();
             PostChainConfig.InternalTarget target = entry.getValue();
             RenderTargetDescriptor descriptor = new RenderTargetDescriptor(
-                target.width().orElse(screenWidth), target.height().orElse(screenHeight), true, target.clearColor()
+                target.width().orElse(screenWidth),
+                target.height().orElse(screenHeight),
+                true,
+                ARGB.vector4fFromARGB32(target.clearColor()),
+                GpuFormat.RGBA8_UNORM
             );
             if (target.persistent()) {
                 RenderTarget persistentTarget = this.getOrCreatePersistentTarget(id, descriptor);

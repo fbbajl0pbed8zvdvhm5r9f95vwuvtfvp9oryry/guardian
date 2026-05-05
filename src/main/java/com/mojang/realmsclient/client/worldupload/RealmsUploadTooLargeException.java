@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class RealmsUploadTooLargeException extends RealmsUploadException {
-    final long sizeLimit;
+    private final long sizeLimit;
 
     public RealmsUploadTooLargeException(final long sizeLimit) {
         this.sizeLimit = sizeLimit;

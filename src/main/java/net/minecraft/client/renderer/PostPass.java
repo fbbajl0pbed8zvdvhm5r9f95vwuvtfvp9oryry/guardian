@@ -20,8 +20,8 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -104,7 +104,7 @@ public class PostPass implements AutoCloseable {
                     )
                     .toList();
 
-                try (GpuBuffer.MappedView view = commandEncoder.mapBuffer(this.infoUbo.currentBuffer(), false, true)) {
+                try (GpuBufferSlice.MappedView view = this.infoUbo.currentBuffer().map(false, true)) {
                     Std140Builder builder = Std140Builder.intoBuffer(view.data());
                     builder.putVec2(outputTarget.width, outputTarget.height);
 
@@ -116,7 +116,7 @@ public class PostPass implements AutoCloseable {
                 try (RenderPass renderPass = commandEncoder.createRenderPass(
                         () -> "Post pass " + this.name,
                         outputTarget.getColorTextureView(),
-                        OptionalInt.empty(),
+                        Optional.empty(),
                         outputTarget.useDepth ? outputTarget.getDepthTextureView() : null,
                         OptionalDouble.empty()
                     )) {
@@ -169,7 +169,7 @@ public class PostPass implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record InputTexture(String samplerName, GpuTextureView view, GpuSampler sampler) {
+    private record InputTexture(String samplerName, GpuTextureView view, GpuSampler sampler) {
     }
 
     @Environment(EnvType.CLIENT)

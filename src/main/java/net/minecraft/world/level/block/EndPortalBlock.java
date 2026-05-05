@@ -87,7 +87,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
             return null;
         }
 
-        Vec3 spawnPos = spawnBlockPos.getBottomCenter();
+        Vec3 spawnPos = Vec3.atBottomCenterOf(spawnBlockPos);
         float yRot;
         float xRot;
         Set<Relative> relatives;
@@ -107,7 +107,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
                 return serverPlayer.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);
             }
 
-            spawnPos = entity.adjustSpawnLocation(newLevel, spawnBlockPos).getBottomCenter();
+            spawnPos = Vec3.atBottomCenterOf(entity.adjustSpawnLocation(newLevel, spawnBlockPos));
         }
 
         return new TeleportTransition(

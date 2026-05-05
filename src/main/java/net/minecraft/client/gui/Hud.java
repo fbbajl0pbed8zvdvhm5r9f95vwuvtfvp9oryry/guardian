@@ -1370,7 +1370,7 @@ public class Hud {
     }
 
     @Environment(EnvType.CLIENT)
-    enum ContextualInfo {
+    private enum ContextualInfo {
         EMPTY,
         EXPERIENCE,
         LOCATOR,

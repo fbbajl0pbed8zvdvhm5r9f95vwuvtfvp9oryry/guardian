@@ -91,6 +91,7 @@ public class Climate {
         return (new Climate.SpawnFinder(targetClimates, sampler)).result.location();
     }
 
+    @VisibleForTesting
     interface DistanceMetric<T> {
         long distance(Climate.RTree.Node<T> node, long[] target);
     }
@@ -237,7 +238,7 @@ public class Climate {
                 + Mth.square(this.offset);
         }
 
-        protected List<Climate.Parameter> parameterSpace() {
+        List<Climate.Parameter> parameterSpace() {
             return ImmutableList.of(
                 this.temperature,
                 this.humidity,
@@ -414,6 +415,7 @@ public class Climate {
             }
         }
 
+        @VisibleForTesting
         abstract static class Node<T> {
             protected final Climate.Parameter[] parameterSpace;
 
@@ -444,11 +446,11 @@ public class Climate {
         private static final class SubTree<T> extends Climate.RTree.Node<T> {
             private final Climate.RTree.Node<T>[] children;
 
-            protected SubTree(final List<? extends Climate.RTree.Node<T>> children) {
+            public SubTree(final List<? extends Climate.RTree.Node<T>> children) {
                 this(Climate.RTree.buildParameterSpace(children), children);
             }
 
-            protected SubTree(final List<Climate.Parameter> parameterSpace, final List<? extends Climate.RTree.Node<T>> children) {
+            public SubTree(final List<Climate.Parameter> parameterSpace, final List<? extends Climate.RTree.Node<T>> children) {
                 super(parameterSpace);
                 this.children = children.toArray(new Climate.RTree.Node[0]);
             }
@@ -563,7 +565,7 @@ public class Climate {
 
     public record TargetPoint(long temperature, long humidity, long continentalness, long erosion, long depth, long weirdness) {
         @VisibleForTesting
-        protected long[] toParameterArray() {
+        long[] toParameterArray() {
             return new long[]{this.temperature, this.humidity, this.continentalness, this.erosion, this.depth, this.weirdness, 0L};
         }
     }

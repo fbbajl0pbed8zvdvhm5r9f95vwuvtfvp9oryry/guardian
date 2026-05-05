@@ -31,8 +31,8 @@ public class StonecutterMenu extends AbstractContainerMenu {
     private SelectableRecipe.SingleInputSet<StonecutterRecipe> recipesForInput = SelectableRecipe.SingleInputSet.empty();
     private ItemStack input = ItemStack.EMPTY;
     private long lastSoundTime;
-    final Slot inputSlot;
-    final Slot resultSlot;
+    private final Slot inputSlot;
+    private final Slot resultSlot;
     private Runnable slotUpdateListener = () -> {};
     public final Container container = new SimpleContainer(1) {
         {

@@ -148,7 +148,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     public static final String TAG_FALL_FLYING = "FallFlying";
     public static final String TAG_HURT_TIME = "HurtTime";
     public static final String TAG_DEATH_TIME = "DeathTime";
-    public static final String TAG_HURT_BY_TIMESTAMP = "HurtByTimestamp";
     public static final String TAG_HEALTH = "Health";
     private static final Identifier SPEED_MODIFIER_POWDER_SNOW_ID = Identifier.withDefaultNamespace("powder_snow");
     private static final Identifier SPRINTING_MODIFIER_ID = Identifier.withDefaultNamespace("sprinting");
@@ -732,7 +731,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     protected void addAdditionalSaveData(final ValueOutput output) {
         output.putFloat("Health", this.getHealth());
         output.putShort("HurtTime", (short)this.hurtTime);
-        output.putInt("HurtByTimestamp", this.lastHurtByMobTimestamp);
         output.putShort("DeathTime", (short)this.deathTime);
         output.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
         output.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
@@ -800,7 +798,6 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.setHealth(input.getFloatOr("Health", this.getMaxHealth()));
         this.hurtTime = input.getShortOr("HurtTime", (short)0);
         this.deathTime = input.getShortOr("DeathTime", (short)0);
-        this.lastHurtByMobTimestamp = input.getIntOr("HurtByTimestamp", 0);
         input.getString("Team").ifPresent(teamName -> {
             Scoreboard scoreboard = this.level().getScoreboard();
             PlayerTeam team = scoreboard.getPlayerTeam(teamName);
@@ -821,7 +818,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         this.lastHurtByPlayer = EntityReference.read(input, "last_hurt_by_player");
         this.lastHurtByPlayerMemoryTime = input.getIntOr("last_hurt_by_player_memory_time", 0);
         this.lastHurtByMob = EntityReference.read(input, "last_hurt_by_mob");
-        this.lastHurtByMobTimestamp = input.getIntOr("ticks_since_last_hurt_by_mob", 0) + this.tickCount;
+        this.lastHurtByMobTimestamp = this.tickCount - input.getIntOr("ticks_since_last_hurt_by_mob", 0);
         this.equipment.setAll(input.read("equipment", EntityEquipment.CODEC).orElseGet(EntityEquipment::new));
         this.locatorBarIcon = input.read("locator_bar_icon", Waypoint.Icon.CODEC).orElseGet(Waypoint.Icon::new);
         this.currentImpulseContextResetGraceTime = input.getIntOr("current_impulse_context_reset_grace_time", 0);
@@ -1234,21 +1231,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             }
 
             if (!source.is(DamageTypeTags.NO_KNOCKBACK)) {
-                double xd = 0.0;
-                double zd = 0.0;
-                if (source.getDirectEntity() instanceof Projectile projectile) {
-                    DoubleDoubleImmutablePair knockbackDirection = projectile.calculateHorizontalHurtKnockbackDirection(this, source);
-                    xd = -knockbackDirection.leftDouble();
-                    zd = -knockbackDirection.rightDouble();
-                } else if (source.getSourcePosition() != null) {
-                    xd = source.getSourcePosition().x() - this.getX();
-                    zd = source.getSourcePosition().z() - this.getZ();
-                }
-
-                this.knockback(0.4F, xd, zd);
-                if (!blocked) {
-                    this.indicateDamage(xd, zd);
-                }
+                this.dealDefaultKnockback(source, damage, blocked);
             }
         }
 
@@ -1290,6 +1273,24 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return success;
     }
 
+    public void dealDefaultKnockback(final DamageSource source, final float damage, final boolean blocked) {
+        double xd = 0.0;
+        double zd = 0.0;
+        if (source.getDirectEntity() instanceof Projectile projectile) {
+            DoubleDoubleImmutablePair knockbackDirection = projectile.calculateHorizontalHurtKnockbackDirection(this, source);
+            xd = -knockbackDirection.leftDouble();
+            zd = -knockbackDirection.rightDouble();
+        } else if (source.getSourcePosition() != null) {
+            xd = source.getSourcePosition().x() - this.getX();
+            zd = source.getSourcePosition().z() - this.getZ();
+        }
+
+        this.knockback(0.4F, xd, zd, source, damage);
+        if (!blocked) {
+            this.indicateDamage(xd, zd);
+        }
+    }
+
     public float applyItemBlocking(final ServerLevel level, final DamageSource source, final float damage) {
         if (damage <= 0.0F) {
             return 0.0F;
@@ -1319,7 +1320,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 float damageBlocked = blocksAttacks.resolveBlockedDamage(source, damage, angle);
                 blocksAttacks.hurtBlockingItem(this.level(), blockingWith, this, this.getUsedItemHand(), damageBlocked);
                 if (damageBlocked > 0.0F && !source.is(DamageTypeTags.IS_PROJECTILE) && source.getDirectEntity() instanceof LivingEntity livingEntity) {
-                    this.blockUsingItem(level, livingEntity);
+                    this.blockUsingItem(level, livingEntity, source, damage);
                 }
 
                 return damageBlocked;
@@ -1360,12 +1361,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return EntityReference.getPlayer(this.lastHurtByPlayer, this.level());
     }
 
-    protected void blockUsingItem(final ServerLevel level, final LivingEntity attacker) {
-        attacker.blockedByItem(this);
+    protected void blockUsingItem(final ServerLevel level, final LivingEntity attacker, final DamageSource source, final float damage) {
+        attacker.blockedByItem(this, source, damage);
     }
 
-    protected void blockedByItem(final LivingEntity defender) {
-        defender.knockback(0.5, defender.getX() - this.getX(), defender.getZ() - this.getZ());
+    protected void blockedByItem(final LivingEntity defender, final DamageSource source, final float damage) {
+        defender.knockback(0.5, defender.getX() - this.getX(), defender.getZ() - this.getZ(), source, damage);
     }
 
     private boolean checkTotemDeathProtection(final DamageSource killingDamage) {
@@ -1623,7 +1624,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
-    public void knockback(double power, double xd, double zd) {
+    public void knockback(double power, double xd, double zd, final DamageSource source, final float damage) {
         power *= 1.0 - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         if (!(power <= 0.0)) {
             this.needsSync = true;
@@ -2477,6 +2478,23 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
+    @Override
+    protected float getAirDrag() {
+        float entityAirDragModifier = (float)this.getAttributeValue(Attributes.AIR_DRAG_MODIFIER);
+        if (!this.omnidirectionalAirMover()) {
+            return computeModifiedFriction(0.98F, entityAirDragModifier);
+        }
+
+        BlockPos posBelow = this.getBlockPosBelowThatAffectsMyMovement();
+        float blockFriction = this.onGround()
+            ? computeModifiedFriction(
+                this.level().getBlockState(posBelow).getBlock().getFriction(), (float)this.getAttributeValue(Attributes.FRICTION_MODIFIER)
+            )
+            : 1.0F;
+        float airDrag = computeModifiedFriction(0.91F, entityAirDragModifier);
+        return blockFriction * airDrag;
+    }
+
     protected void travelInFluid(final Vec3 input) {
         boolean isFalling = this.getDeltaMovement().y <= 0.0;
         double oldY = this.getY();
@@ -2714,9 +2732,11 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return false;
     }
 
-    public void causeExtraKnockback(final Entity target, final float knockback, final Vec3 oldMovement) {
+    public void causeExtraKnockback(final Entity target, final float knockback, final Vec3 oldMovement, final DamageSource damageSource, final float damage) {
         if (knockback > 0.0F && target instanceof LivingEntity livingTarget) {
-            livingTarget.knockback(knockback, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)));
+            livingTarget.knockback(
+                knockback, Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)), -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)), damageSource, damage
+            );
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 1.0, 0.6));
         }
     }
@@ -2872,14 +2892,14 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
             return false;
         } else {
             ItemStack weaponItem = this.getItemBySlot(weaponSlot);
-            DamageSource damageSource = weaponItem.getDamageSource(this, () -> this.damageSources().mobAttack(this));
+            DamageSource damageSource = weaponItem.getDamageSource(this);
             float postEnchantmentDamage = EnchantmentHelper.modifyDamage(serverLevel, weaponItem, target, damageSource, baseDamage);
             Vec3 oldMovement = target.getDeltaMovement();
             boolean affected = dealsKnockback;
             boolean dealtDamage = dealsDamage && target.hurtServer(serverLevel, damageSource, postEnchantmentDamage);
             affected |= dealtDamage;
             if (dealsKnockback) {
-                this.causeExtraKnockback(target, 0.4F + this.getKnockback(target, damageSource), oldMovement);
+                this.causeExtraKnockback(target, 0.4F + this.getKnockback(target, damageSource), oldMovement, damageSource, postEnchantmentDamage);
             }
 
             if (dismounts && target.isPassenger()) {
@@ -3850,12 +3870,12 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return true;
     }
 
-    public final EquipmentSlot getEquipmentSlotForItem(final ItemStack itemStack) {
+    public EquipmentSlot getEquipmentSlotForItem(final ItemStack itemStack) {
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         return equippable != null && this.canUseSlot(equippable.slot()) ? equippable.slot() : EquipmentSlot.MAINHAND;
     }
 
-    public final boolean isEquippableInSlot(final ItemStack itemStack, final EquipmentSlot slot) {
+    public boolean isEquippableInSlot(final ItemStack itemStack, final EquipmentSlot slot) {
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         return equippable == null
             ? slot == EquipmentSlot.MAINHAND && this.canUseSlot(EquipmentSlot.MAINHAND)
@@ -4011,6 +4031,10 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     @Override
     public Waypoint.Icon waypointIcon() {
         return this.locatorBarIcon;
+    }
+
+    public DamageSource createDamageSource() {
+        return this.damageSources().mobAttack(this);
     }
 
     public record Fallsounds(SoundEvent small, SoundEvent big) {

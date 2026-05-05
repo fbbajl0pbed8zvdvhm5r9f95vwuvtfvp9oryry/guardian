@@ -49,7 +49,7 @@ public class Parched extends AbstractSkeleton {
     }
 
     @Override
-    SoundEvent getStepSound() {
+    protected SoundEvent getStepSound() {
         return SoundEvents.PARCHED_STEP;
     }
 

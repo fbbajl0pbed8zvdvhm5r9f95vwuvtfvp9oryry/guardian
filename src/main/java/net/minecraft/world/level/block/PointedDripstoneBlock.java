@@ -233,7 +233,7 @@ public class PointedDripstoneBlock extends SpeleothemBlock {
         return !Shapes.joinIsNotEmpty(REQUIRED_SPACE_TO_DRIP_THROUGH_NON_SOLID_BLOCK, collisionShape, BooleanOp.AND);
     }
 
-    record FluidInfo(BlockPos pos, Fluid fluid, BlockState sourceState) {
+    private record FluidInfo(BlockPos pos, Fluid fluid, BlockState sourceState) {
     }
 }
 

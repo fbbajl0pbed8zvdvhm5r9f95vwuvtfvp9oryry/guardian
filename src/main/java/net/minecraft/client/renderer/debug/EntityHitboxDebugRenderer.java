@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class EntityHitboxDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
-    final Minecraft minecraft;
+    private final Minecraft minecraft;
 
     public EntityHitboxDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;

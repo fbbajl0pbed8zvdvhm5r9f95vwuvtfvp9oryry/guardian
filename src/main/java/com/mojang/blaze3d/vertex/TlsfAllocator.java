@@ -310,12 +310,12 @@ public class TlsfAllocator {
     @Environment(EnvType.CLIENT)
     private static class Block {
         private long size = 0L;
-        final TlsfAllocator.Heap heap;
-        long offsetFromHeap;
-        TlsfAllocator.@Nullable Block nextFreeBlock;
-        TlsfAllocator.@Nullable Block previousFreeBlock;
-        TlsfAllocator.@Nullable Block nextPhysicalBlock;
-        TlsfAllocator.@Nullable Block previousPhysicalBlock;
+        public final TlsfAllocator.Heap heap;
+        public long offsetFromHeap;
+        public TlsfAllocator.@Nullable Block nextFreeBlock;
+        public TlsfAllocator.@Nullable Block previousFreeBlock;
+        public TlsfAllocator.@Nullable Block nextPhysicalBlock;
+        public TlsfAllocator.@Nullable Block previousPhysicalBlock;
         private static final int BLOCK_HEADER_FREE_BIT = 1;
 
         private Block(
@@ -362,7 +362,7 @@ public class TlsfAllocator {
     public static class Heap {
         private final long size;
 
-        Heap(final long size) {
+        public Heap(final long size) {
             this.size = size;
         }
     }

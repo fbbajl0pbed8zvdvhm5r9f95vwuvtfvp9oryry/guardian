@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.IndexType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -9,7 +10,6 @@ import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -22,25 +22,33 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 class GlRenderPass implements RenderPassBackend {
-    protected static final int MAX_VERTEX_BUFFERS = 1;
     public static final boolean VALIDATION = SharedConstants.IS_RUNNING_IN_IDE;
     private final GlCommandEncoder encoder;
     private final GlDevice device;
     private final boolean hasDepthTexture;
     private final ScissorState defaultScissorState;
     protected @Nullable GlRenderPipeline pipeline;
-    protected final @Nullable GpuBuffer[] vertexBuffers = new GpuBuffer[1];
+    protected final @Nullable GpuBufferSlice[] vertexBuffers = new GpuBufferSlice[16];
+    protected boolean vertexBufferDirty = true;
     protected @Nullable GpuBuffer indexBuffer;
-    protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
+    protected IndexType indexType = IndexType.INT;
     private final ScissorState scissorState = new ScissorState();
     protected final HashMap<String, GpuBufferSlice> uniforms = new HashMap<>();
     protected final HashMap<String, GlRenderPass.TextureViewAndSampler> samplers = new HashMap<>();
     protected final Set<String> dirtyUniforms = new HashSet<>();
+    protected final int colorAttachmentCount;
 
-    public GlRenderPass(final GlCommandEncoder encoder, final GlDevice device, final boolean hasDepthTexture, final ScissorState defaultScissorState) {
+    public GlRenderPass(
+        final GlCommandEncoder encoder,
+        final GlDevice device,
+        final boolean hasDepthTexture,
+        final int colorAttachmentCount,
+        final ScissorState defaultScissorState
+    ) {
         this.encoder = encoder;
         this.device = device;
         this.hasDepthTexture = hasDepthTexture;
+        this.colorAttachmentCount = colorAttachmentCount;
         this.defaultScissorState = defaultScissorState;
         this.scissorState.setFrom(defaultScissorState);
     }
@@ -123,16 +131,17 @@ class GlRenderPass implements RenderPassBackend {
     }
 
     @Override
-    public void setVertexBuffer(final int slot, final GpuBuffer vertexBuffer) {
-        if (slot >= 0 && slot < 1) {
-            this.vertexBuffers[slot] = vertexBuffer;
-        } else {
-            throw new IllegalArgumentException("Vertex buffer slot is out of range: " + slot);
-        }
+    public void setVertexBuffer(final int slot, final @Nullable GpuBufferSlice vertexBuffer) {
+        GpuBuffer inputBuffer = vertexBuffer != null ? vertexBuffer.buffer() : null;
+        GpuBuffer existingBuffer = this.vertexBuffers[slot] != null ? this.vertexBuffers[slot].buffer() : null;
+        long inputOffset = vertexBuffer != null ? vertexBuffer.offset() : 0L;
+        long exitingOffset = this.vertexBuffers[slot] != null ? this.vertexBuffers[slot].offset() : 0L;
+        this.vertexBufferDirty |= inputBuffer != existingBuffer || inputOffset != exitingOffset;
+        this.vertexBuffers[slot] = vertexBuffer;
     }
 
     @Override
-    public void setIndexBuffer(final @Nullable GpuBuffer indexBuffer, final VertexFormat.IndexType indexType) {
+    public void setIndexBuffer(final @Nullable GpuBuffer indexBuffer, final IndexType indexType) {
         this.indexBuffer = indexBuffer;
         this.indexType = indexType;
     }
@@ -146,7 +155,7 @@ class GlRenderPass implements RenderPassBackend {
     public <T> void drawMultipleIndexed(
         final Collection<RenderPass.Draw<T>> draws,
         final @Nullable GpuBuffer defaultIndexBuffer,
-        final VertexFormat.@Nullable IndexType defaultIndexType,
+        final @Nullable IndexType defaultIndexType,
         final Collection<String> dynamicUniforms,
         final T uniformArgument
     ) {

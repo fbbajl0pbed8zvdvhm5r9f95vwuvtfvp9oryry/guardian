@@ -272,7 +272,7 @@ public class CommandSuggestions {
     private static boolean hasMessageArguments(final ParseResults<ClientSuggestionProvider> parseResults) {
         @Environment(EnvType.CLIENT)
         class Visitor implements ArgumentVisitor.Output<ClientSuggestionProvider> {
-            boolean foundMessageArgument;
+            private boolean foundMessageArgument;
 
             @Override
             public <T> void accept(

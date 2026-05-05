@@ -27,11 +27,11 @@ public class SetFireworkExplosionFunction extends LootItemConditionalFunction {
             .apply(i, SetFireworkExplosionFunction::new)
     );
     public static final FireworkExplosion DEFAULT_VALUE = new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, IntList.of(), IntList.of(), false, false);
-    final Optional<FireworkExplosion.Shape> shape;
-    final Optional<IntList> colors;
-    final Optional<IntList> fadeColors;
-    final Optional<Boolean> trail;
-    final Optional<Boolean> twinkle;
+    private final Optional<FireworkExplosion.Shape> shape;
+    private final Optional<IntList> colors;
+    private final Optional<IntList> fadeColors;
+    private final Optional<Boolean> trail;
+    private final Optional<Boolean> twinkle;
 
     public SetFireworkExplosionFunction(
         final List<LootItemCondition> predicates,

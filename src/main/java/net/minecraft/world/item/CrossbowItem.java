@@ -208,7 +208,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
     @Override
     public void onUseTick(final Level level, final LivingEntity entity, final ItemStack itemStack, final int ticksRemaining) {
         if (!level.isClientSide()) {
-            CrossbowItem.ChargingSounds sounds = this.getChargingSounds(itemStack);
+            CrossbowItem.ChargingSounds sounds = getChargingSounds(itemStack);
             float tickPercent = (float)(itemStack.getUseDuration(entity) - ticksRemaining) / getChargeDuration(itemStack, entity);
             if (tickPercent < 0.2F) {
                 this.startSoundPlayed = false;
@@ -260,7 +260,7 @@ public class CrossbowItem extends ProjectileWeaponItem {
         return ItemUseAnimation.CROSSBOW;
     }
 
-    CrossbowItem.ChargingSounds getChargingSounds(final ItemStack itemStack) {
+    private static CrossbowItem.ChargingSounds getChargingSounds(final ItemStack itemStack) {
         return EnchantmentHelper.pickHighestLevel(itemStack, EnchantmentEffectComponents.CROSSBOW_CHARGING_SOUNDS).orElse(DEFAULT_SOUNDS);
     }
 

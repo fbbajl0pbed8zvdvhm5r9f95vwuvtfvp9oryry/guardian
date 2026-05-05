@@ -1,17 +1,24 @@
 package net.minecraft.data.worldgen.features;
 
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
+import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.PotentSulfurBlock;
+import net.minecraft.world.level.block.state.properties.PotentSulfurState;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -24,9 +31,14 @@ import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConf
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.TemplateFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.WeightedRandomFeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedStateProvider;
+import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
+import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.material.Fluids;
 
 public class MiscOverworldFeatures {
@@ -114,29 +126,106 @@ public class MiscOverworldFeatures {
                     ),
                     PlacementUtils.inlinePlaced(
                         Feature.SIMPLE_BLOCK,
-                        new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.POTENT_SULFUR)),
-                        EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), 4)
+                        new SimpleBlockConfiguration(
+                            BlockStateProvider.simple(Blocks.POTENT_SULFUR.defaultBlockState().setValue(PotentSulfurBlock.STATE, PotentSulfurState.WET))
+                        ),
+                        EnvironmentScanPlacement.scanningFor(
+                            Direction.DOWN,
+                            BlockPredicate.allOf(BlockPredicate.solid(), BlockPredicate.matchesFluids(Direction.UP.getUnitVec3i(), Fluids.WATER)),
+                            4
+                        )
                     )
                 )
             )
         );
+        BiFunction<Integer, Integer, Holder<PlacedFeature>> tuffCover = (count, spread) -> PlacementUtils.inlinePlaced(
+            Feature.SIMPLE_BLOCK,
+            new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.TUFF)),
+            CountPlacement.of(count),
+            RandomOffsetPlacement.ofTriangle(spread, 3),
+            EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), 4),
+            BlockPredicateFilter.forPredicate(BlockPredicate.solid())
+        );
+        Function<WeightedList<TemplateFeatureConfiguration.TemplateEntry>, Holder<PlacedFeature>> sulfurSprings = entries -> PlacementUtils.inlinePlaced(
+            Feature.TEMPLATE, new TemplateFeatureConfiguration(entries), RandomOffsetPlacement.vertical(ConstantInt.of(-7))
+        );
         FeatureUtils.register(
             context,
             SULFUR_SPRING,
-            Feature.TEMPLATE,
-            new TemplateFeatureConfiguration(
-                WeightedList.<TemplateFeatureConfiguration.TemplateEntry>builder()
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_1")), 5000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_2")), 5000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_3")), 5000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_4")), 5000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_medium_1")), 3000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_medium_2")), 3000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_medium_3")), 3000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_large_1")), 1000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_large_2")), 1000)
-                    .add(TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_extra_large_1")), 500)
-                    .build()
+            Feature.WEIGHTED_RANDOM_SELECTOR,
+            new WeightedRandomFeatureConfiguration(
+                WeightedList.of(
+                    new Weighted<>(
+                        PlacementUtils.inlinePlaced(
+                            Feature.SEQUENCE,
+                            new CompositeFeatureConfiguration(
+                                HolderSet.direct(
+                                    tuffCover.apply(64, 7),
+                                    sulfurSprings.apply(
+                                        WeightedList.of(
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_1")),
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_2")),
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_3")),
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_small_4"))
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+                        200
+                    ),
+                    new Weighted<>(
+                        PlacementUtils.inlinePlaced(
+                            Feature.SEQUENCE,
+                            new CompositeFeatureConfiguration(
+                                HolderSet.direct(
+                                    tuffCover.apply(80, 8),
+                                    sulfurSprings.apply(
+                                        WeightedList.of(
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_medium_1")),
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_medium_2")),
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_medium_3"))
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+                        90
+                    ),
+                    new Weighted<>(
+                        PlacementUtils.inlinePlaced(
+                            Feature.SEQUENCE,
+                            new CompositeFeatureConfiguration(
+                                HolderSet.direct(
+                                    tuffCover.apply(96, 9),
+                                    sulfurSprings.apply(
+                                        WeightedList.of(
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_large_1")),
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_large_2"))
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+                        20
+                    ),
+                    new Weighted<>(
+                        PlacementUtils.inlinePlaced(
+                            Feature.SEQUENCE,
+                            new CompositeFeatureConfiguration(
+                                HolderSet.direct(
+                                    tuffCover.apply(128, 10),
+                                    sulfurSprings.apply(
+                                        WeightedList.of(
+                                            TemplateFeatureConfiguration.TemplateEntry.of(Identifier.withDefaultNamespace("spring/sulfur_spring_extra_large_1"))
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+                        5
+                    )
+                )
             )
         );
         FeatureUtils.register(

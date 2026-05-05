@@ -68,7 +68,7 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         this.zMax = voxelShape.lastFull(Direction.Axis.Z);
     }
 
-    protected int getIndex(final int x, final int y, final int z) {
+    private int getIndex(final int x, final int y, final int z) {
         return (x * this.ySize + y) * this.zSize + z;
     }
 
@@ -109,7 +109,7 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         return axis.choose(this.xMax, this.yMax, this.zMax);
     }
 
-    static BitSetDiscreteVoxelShape join(
+    public static BitSetDiscreteVoxelShape join(
         final DiscreteVoxelShape first,
         final DiscreteVoxelShape second,
         final IndexMerger xMerger,
@@ -157,7 +157,7 @@ public final class BitSetDiscreteVoxelShape extends DiscreteVoxelShape {
         return shape;
     }
 
-    protected static void forAllBoxes(final DiscreteVoxelShape voxelShape, final DiscreteVoxelShape.IntLineConsumer consumer, final boolean mergeNeighbors) {
+    static void forAllBoxes(final DiscreteVoxelShape voxelShape, final DiscreteVoxelShape.IntLineConsumer consumer, final boolean mergeNeighbors) {
         BitSetDiscreteVoxelShape shape = new BitSetDiscreteVoxelShape(voxelShape);
 
         for (int y = 0; y < shape.ySize; y++) {

@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.buffers;
 
+import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -20,6 +21,18 @@ public record GpuBufferSlice(GpuBuffer buffer, long offset, long length) {
                     + this.length
                     + ")"
             );
+        }
+    }
+
+    public GpuBufferSlice.MappedView map(final boolean read, final boolean write) {
+        return this.buffer.map(this.offset, this.length, read, write);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record MappedView(GpuBufferSlice slice, ByteBuffer data, Runnable onClose) implements AutoCloseable {
+        @Override
+        public void close() {
+            this.onClose.run();
         }
     }
 }

@@ -59,7 +59,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
         );
         LargeDripstoneFeature.WindOffsetter wind;
         if (stalactite.isSuitableForWind(config) && stalagmite.isSuitableForWind(config)) {
-            wind = new LargeDripstoneFeature.WindOffsetter(origin.getY(), random, config.windSpeed);
+            wind = new LargeDripstoneFeature.WindOffsetter(origin.getY(), random, config.windSpeed, 16 - radius);
         } else {
             wind = LargeDripstoneFeature.WindOffsetter.noWind();
         }
@@ -200,9 +200,11 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
     private static final class WindOffsetter {
         private final int originY;
         private final @Nullable Vec3 windSpeed;
+        private final int maxOffset;
 
-        private WindOffsetter(final int originY, final RandomSource random, final FloatProvider windSpeedRange) {
+        private WindOffsetter(final int originY, final RandomSource random, final FloatProvider windSpeedRange, final int maxOffset) {
             this.originY = originY;
+            this.maxOffset = maxOffset;
             float speed = windSpeedRange.sample(random);
             float direction = Mth.randomBetween(random, 0.0F, (float) Math.PI);
             this.windSpeed = new Vec3(Mth.cos(direction) * speed, 0.0, Mth.sin(direction) * speed);
@@ -211,6 +213,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
         private WindOffsetter() {
             this.originY = 0;
             this.windSpeed = null;
+            this.maxOffset = 0;
         }
 
         private static LargeDripstoneFeature.WindOffsetter noWind() {
@@ -224,7 +227,9 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
             int dy = this.originY - pos.getY();
             Vec3 totalWindAdjust = this.windSpeed.scale(dy);
-            return pos.offset(Mth.floor(totalWindAdjust.x), 0, Mth.floor(totalWindAdjust.z));
+            int dx = Mth.clamp(Mth.floor(totalWindAdjust.x), -this.maxOffset, this.maxOffset);
+            int dz = Mth.clamp(Mth.floor(totalWindAdjust.z), -this.maxOffset, this.maxOffset);
+            return pos.offset(dx, 0, dz);
         }
     }
 }

@@ -786,7 +786,6 @@ public class CreateWorldScreen extends Screen {
             CycleButton<WorldCreationUiState.WorldTypeEntry> typeButton = helper.addChild(
                 CycleButton.builder(WorldCreationUiState.WorldTypeEntry::describePreset, CreateWorldScreen.this.uiState.getWorldType())
                     .withValues(this.createWorldTypeValueSupplier())
-                    .withCustomNarration(CreateWorldScreen.WorldTab::createTypeButtonNarration)
                     .create(
                         0,
                         0,
@@ -864,12 +863,6 @@ public class CreateWorldScreen extends Screen {
                     return CreateWorldScreen.this.uiState.getNormalPresetList();
                 }
             };
-        }
-
-        private static MutableComponent createTypeButtonNarration(final CycleButton<WorldCreationUiState.WorldTypeEntry> button) {
-            return button.getValue().isAmplified()
-                ? CommonComponents.joinForNarration(button.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT)
-                : button.createDefaultNarrationMessage();
         }
     }
 }

@@ -179,6 +179,48 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .addCriterion("torchflower", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.TORCHFLOWER_CROP))
             .addCriterion("pitcher_pod", ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(Blocks.PITCHER_CROP))
             .save(output, "husbandry/plant_seed");
+        Advancement.Builder.advancement()
+            .parent(root)
+            .display(
+                Items.TNT,
+                Component.translatable("advancements.husbandry.uh_oh.title"),
+                Component.translatable("advancements.husbandry.uh_oh.description"),
+                null,
+                AdvancementType.TASK,
+                true,
+                true,
+                false
+            )
+            .requirements(AdvancementRequirements.Strategy.OR)
+            .addCriterion(
+                "pick_up_dropped_tnt",
+                PickedUpItemTrigger.TriggerInstance.thrownItemPickedUpByEntity(
+                    Optional.empty(),
+                    Optional.of(ItemPredicate.Builder.item().of(items, ItemTags.SULFUR_CUBE_ARCHETYPE_EXPLOSIVE).build()),
+                    Optional.of(
+                        EntityPredicate.wrap(
+                            EntityPredicate.Builder.entity()
+                                .of(entityTypes, EntityTypes.SULFUR_CUBE)
+                                .flags(EntityFlagsPredicate.Builder.flags().setIsBaby(false))
+                        )
+                    )
+                )
+            )
+            .addCriterion(
+                "give_tnt_directly",
+                PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
+                    Optional.empty(),
+                    ItemPredicate.Builder.item().of(items, ItemTags.SULFUR_CUBE_ARCHETYPE_EXPLOSIVE),
+                    Optional.of(
+                        EntityPredicate.wrap(
+                            EntityPredicate.Builder.entity()
+                                .of(entityTypes, EntityTypes.SULFUR_CUBE)
+                                .flags(EntityFlagsPredicate.Builder.flags().setIsBaby(false))
+                        )
+                    )
+                )
+            )
+            .save(output, "husbandry/uh_oh");
         AdvancementHolder breedAnAnimalAdvancement = Advancement.Builder.advancement()
             .parent(root)
             .display(

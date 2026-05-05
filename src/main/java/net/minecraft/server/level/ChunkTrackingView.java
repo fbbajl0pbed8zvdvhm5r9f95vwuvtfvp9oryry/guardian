@@ -97,7 +97,7 @@ public interface ChunkTrackingView {
         }
 
         @VisibleForTesting
-        protected boolean squareIntersects(final ChunkTrackingView.Positioned other) {
+        boolean squareIntersects(final ChunkTrackingView.Positioned other) {
             return this.minX() <= other.maxX() && this.maxX() >= other.minX() && this.minZ() <= other.maxZ() && this.maxZ() >= other.minZ();
         }
 

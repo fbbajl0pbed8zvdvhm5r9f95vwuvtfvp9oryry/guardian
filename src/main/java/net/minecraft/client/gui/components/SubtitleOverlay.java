@@ -134,11 +134,11 @@ public class SubtitleOverlay implements SoundEventListener {
     }
 
     @Environment(EnvType.CLIENT)
-    record SoundPlayedAt(Vec3 location, long time) {
+    private record SoundPlayedAt(Vec3 location, long time) {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Subtitle {
+    private static class Subtitle {
         private final Component text;
         private final float range;
         private final List<SubtitleOverlay.SoundPlayedAt> playedAt = new ArrayList<>();

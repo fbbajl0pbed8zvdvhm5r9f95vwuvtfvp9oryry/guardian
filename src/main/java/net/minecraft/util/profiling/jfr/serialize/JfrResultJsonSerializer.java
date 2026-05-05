@@ -44,7 +44,7 @@ public class JfrResultJsonSerializer {
     private static final String DURATION_NANOS_TOTAL = "durationNanosTotal";
     private static final String TOTAL_BYTES = "totalBytes";
     private static final String COUNT_PER_SECOND = "countPerSecond";
-    final Gson gson = new GsonBuilder().setPrettyPrinting().setLongSerializationPolicy(LongSerializationPolicy.DEFAULT).create();
+    private final Gson gson = new GsonBuilder().setPrettyPrinting().setLongSerializationPolicy(LongSerializationPolicy.DEFAULT).create();
 
     private static void serializePacketId(final PacketIdentification identifier, final JsonObject output) {
         output.addProperty("protocolId", identifier.protocolId());

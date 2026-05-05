@@ -139,7 +139,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
             return this.createMenu(containerId, inventory);
         }
 
-        sendChestLockedNotifications(this.getBlockPos().getCenter(), player, this.getDisplayName());
+        sendChestLockedNotifications(Vec3.atCenterOf(this.getBlockPos()), player, this.getDisplayName());
         return null;
     }
 

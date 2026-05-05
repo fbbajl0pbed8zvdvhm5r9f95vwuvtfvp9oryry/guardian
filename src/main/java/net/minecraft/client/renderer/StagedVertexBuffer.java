@@ -1,6 +1,9 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
@@ -41,20 +44,20 @@ public class StagedVertexBuffer implements AutoCloseable {
         this.indexBufferPool = new StagedVertexBuffer.GpuBufferPool(() -> label.get() + " - Index", 72);
     }
 
-    public StagedVertexBuffer.Draw appendDraw(final VertexFormat format, final VertexFormat.Mode mode) {
-        return this.appendDraw(format, mode, null);
+    public StagedVertexBuffer.Draw appendDraw(final VertexFormat format, final PrimitiveTopology primitiveTopology) {
+        return this.appendDraw(format, primitiveTopology, null);
     }
 
-    public StagedVertexBuffer.Draw appendDraw(final VertexFormat format, final VertexFormat.Mode mode, final @Nullable VertexSorting quadSorting) {
+    public StagedVertexBuffer.Draw appendDraw(final VertexFormat format, final PrimitiveTopology primitiveTopology, final @Nullable VertexSorting quadSorting) {
         if (this.currentVertexBuffer != null) {
             throw new IllegalStateException("Cannot append draw after upload");
         }
 
-        if (quadSorting != null && mode != VertexFormat.Mode.QUADS) {
-            throw new IllegalArgumentException("Cannot sort draw with " + mode);
+        if (quadSorting != null && primitiveTopology != PrimitiveTopology.QUADS) {
+            throw new IllegalArgumentException("Cannot sort draw with " + primitiveTopology);
         }
 
-        StagedVertexBuffer.Draw draw = new StagedVertexBuffer.Draw(format, mode, quadSorting);
+        StagedVertexBuffer.Draw draw = new StagedVertexBuffer.Draw(format, primitiveTopology, quadSorting);
         this.draws.add(draw);
         return draw;
     }
@@ -70,7 +73,7 @@ public class StagedVertexBuffer implements AutoCloseable {
 
         this.finishLastVertexBuilder();
         this.lastBuildingDraw = draw;
-        this.lastVertexBuilder = new BufferBuilder(this.stagingBuffer, draw.mode, draw.format);
+        this.lastVertexBuilder = new BufferBuilder(this.stagingBuffer, draw.primitiveTopology, draw.format);
         return this.lastVertexBuilder;
     }
 
@@ -101,11 +104,11 @@ public class StagedVertexBuffer implements AutoCloseable {
                     draw.vertexOffset = Mth.roundToward(nextVertexOffset, draw.format.getVertexSize());
                     nextVertexOffset = draw.vertexOffset + draw.vertexBufferSize;
                     if (draw.quadSorting != null) {
-                        VertexFormat.IndexType indexType = draw.indexType();
+                        IndexType indexType = draw.indexType();
                         draw.indexOffset = Mth.roundToward(nextIndexOffset, indexType.bytes);
                         nextIndexOffset = draw.indexOffset + draw.indexCount * indexType.bytes;
                     } else {
-                        RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(draw.mode);
+                        RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(draw.primitiveTopology);
                         autoIndices.getBuffer(draw.indexCount);
                     }
                 }
@@ -134,7 +137,7 @@ public class StagedVertexBuffer implements AutoCloseable {
         int stagingBufferSize = vertexBufferSize + indexBufferSize;
         GpuBuffer stagingBuffer = this.stagingGpuBufferPool.acquire(device, stagingBufferSize);
 
-        try (GpuBuffer.MappedView view = commandEncoder.mapBuffer(stagingBuffer.slice(0L, stagingBufferSize), false, true)) {
+        try (GpuBufferSlice.MappedView view = stagingBuffer.slice(0L, stagingBufferSize).map(false, true)) {
             ByteBuffer buffer = view.data();
 
             for (StagedVertexBuffer.Draw draw : draws) {
@@ -188,11 +191,11 @@ public class StagedVertexBuffer implements AutoCloseable {
         } else {
             int baseVertex = draw.vertexOffset / draw.format.getVertexSize();
             if (this.currentIndexBuffer != null && draw.quadSorting != null) {
-                VertexFormat.IndexType indexType = draw.indexType();
+                IndexType indexType = draw.indexType();
                 int firstIndex = draw.indexOffset / indexType.bytes;
                 return new StagedVertexBuffer.ExecuteInfo(this.currentVertexBuffer, this.currentIndexBuffer, indexType, baseVertex, firstIndex, draw.indexCount);
             } else {
-                RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(draw.mode);
+                RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(draw.primitiveTopology);
                 GpuBuffer indexBuffer = autoIndices.getBuffer(draw.indexCount);
                 return new StagedVertexBuffer.ExecuteInfo(this.currentVertexBuffer, indexBuffer, autoIndices.type(), baseVertex, 0, draw.indexCount);
             }
@@ -224,7 +227,7 @@ public class StagedVertexBuffer implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     public static class Draw {
         private final VertexFormat format;
-        private final VertexFormat.Mode mode;
+        private final PrimitiveTopology primitiveTopology;
         private final @Nullable VertexSorting quadSorting;
         private final List<ByteBufferBuilder.Result> vertexBufferSlices = new ArrayList<>();
         private int vertexBufferSize;
@@ -233,9 +236,9 @@ public class StagedVertexBuffer implements AutoCloseable {
         private int vertexOffset;
         private int indexOffset;
 
-        private Draw(final VertexFormat format, final VertexFormat.Mode mode, final @Nullable VertexSorting quadSorting) {
+        private Draw(final VertexFormat format, final PrimitiveTopology primitiveTopology, final @Nullable VertexSorting quadSorting) {
             this.format = format;
-            this.mode = mode;
+            this.primitiveTopology = primitiveTopology;
             this.quadSorting = quadSorting;
         }
 
@@ -248,8 +251,8 @@ public class StagedVertexBuffer implements AutoCloseable {
             this.indexCount = this.indexCount + mesh.drawState().indexCount();
         }
 
-        private VertexFormat.IndexType indexType() {
-            return VertexFormat.IndexType.least(this.vertexCount);
+        private IndexType indexType() {
+            return IndexType.least(this.vertexCount);
         }
 
         private void freeVertexData() {
@@ -263,7 +266,7 @@ public class StagedVertexBuffer implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    public record ExecuteInfo(GpuBuffer vertexBuffer, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int baseVertex, int firstIndex, int indexCount) {
+    public record ExecuteInfo(GpuBuffer vertexBuffer, GpuBuffer indexBuffer, IndexType indexType, int baseVertex, int firstIndex, int indexCount) {
     }
 
     @Environment(EnvType.CLIENT)

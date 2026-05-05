@@ -40,7 +40,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     private static final String TAG_BLOCK_STATE = "block_state";
     public static final String TAG_FUSE = "fuse";
     private static final String TAG_EXPLOSION_POWER = "explosion_power";
-    private static final ExplosionDamageCalculator USED_PORTAL_DAMAGE_CALCULATOR = new ExplosionDamageCalculator() {
+    public static final ExplosionDamageCalculator USED_PORTAL_DAMAGE_CALCULATOR = new ExplosionDamageCalculator() {
         @Override
         public boolean shouldBlockExplode(final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState state, final float power) {
             return state.is(Blocks.NETHER_PORTAL) ? false : super.shouldBlockExplode(explosion, level, pos, state, power);
@@ -101,7 +101,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.applyGravity();
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.applyEffectsFromBlocks();
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.98));
+        this.setDeltaMovement(this.getDeltaMovement().scale(this.getAirDrag()));
         if (this.onGround()) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.7, -0.5, 0.7));
         }
@@ -178,7 +178,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     public static int getRandomShortFuse(final int fuse, final RandomSource random) {
-        return random.nextInt(fuse / 4) + fuse / 8;
+        return random.nextInt(Math.max(1, fuse / 4)) + fuse / 8;
     }
 
     public void setBlockState(final BlockState blockState) {

@@ -1,5 +1,7 @@
 package com.mojang.blaze3d.systems;
 
+import com.mojang.blaze3d.IndexType;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -7,7 +9,6 @@ import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
 import java.util.Locale;
@@ -209,10 +210,10 @@ public class RenderSystem {
         return modelViewStack;
     }
 
-    public static RenderSystem.AutoStorageIndexBuffer getSequentialBuffer(final VertexFormat.Mode primitiveMode) {
+    public static RenderSystem.AutoStorageIndexBuffer getSequentialBuffer(final PrimitiveTopology primitiveTopology) {
         assertOnRenderThread();
 
-        return switch (primitiveMode) {
+        return switch (primitiveTopology) {
             case QUADS -> sharedSequentialQuad;
             case LINES -> sharedSequentialLines;
             default -> sharedSequential;
@@ -300,7 +301,7 @@ public class RenderSystem {
         private final int indexStride;
         private final RenderSystem.AutoStorageIndexBuffer.IndexGenerator generator;
         private @Nullable GpuBuffer buffer;
-        private VertexFormat.IndexType type = VertexFormat.IndexType.SHORT;
+        private IndexType type = IndexType.SHORT;
         private int indexCount;
 
         private AutoStorageIndexBuffer(final int vertexStride, final int indexStride, final RenderSystem.AutoStorageIndexBuffer.IndexGenerator generator) {
@@ -331,7 +332,7 @@ public class RenderSystem {
                 RenderSystem.LOGGER.debug("Growing IndexBuffer: Old limit {}, new limit {}.", this.indexCount, indexCount);
                 int primitiveCount = indexCount / this.indexStride;
                 int vertexCount = primitiveCount * this.vertexStride;
-                VertexFormat.IndexType type = VertexFormat.IndexType.least(vertexCount);
+                IndexType type = IndexType.least(vertexCount);
                 int bufferSize = Mth.roundToward(indexCount * type.bytes, 4);
                 ByteBuffer data = MemoryUtil.memAlloc(bufferSize);
 
@@ -367,7 +368,7 @@ public class RenderSystem {
             }
         }
 
-        public VertexFormat.IndexType type() {
+        public IndexType type() {
             return this.type;
         }
 
@@ -378,7 +379,7 @@ public class RenderSystem {
     }
 
     @Environment(EnvType.CLIENT)
-    record GpuAsyncTask(Runnable callback, GpuFence fence) {
+    private record GpuAsyncTask(Runnable callback, GpuFence fence) {
     }
 }
 

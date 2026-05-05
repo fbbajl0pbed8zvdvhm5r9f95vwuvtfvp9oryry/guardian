@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.vulkan;
 
+import com.mojang.blaze3d.IndexType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
@@ -10,7 +11,6 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.nio.LongBuffer;
 import java.util.Collection;
 import java.util.HashMap;
@@ -40,8 +40,8 @@ public class VulkanRenderPass implements RenderPassBackend {
     private final VulkanDevice device;
     private final Consumer<Destroyable> garbageQueue;
     private final VkCommandBuffer primaryCommandBuffer;
-    final Supplier<VkCommandBuffer> secondaryCommandBufferSupplier;
-    private final RenderPass.RenderArea renderArea;
+    private final Supplier<VkCommandBuffer> secondaryCommandBufferSupplier;
+    private final RenderPass.@Nullable RenderArea renderArea;
     private final int outputWidth;
     private final int outputHeight;
     private final boolean hasDepth;
@@ -57,7 +57,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         final Consumer<Destroyable> garbageQueue,
         final VkCommandBuffer primaryCommandBuffer,
         final Supplier<VkCommandBuffer> secondaryCommandBufferSupplier,
-        final RenderPass.RenderArea renderArea,
+        final RenderPass.@Nullable RenderArea renderArea,
         final int outputWidth,
         final int outputHeight,
         final boolean hasDepth
@@ -93,9 +93,11 @@ public class VulkanRenderPass implements RenderPassBackend {
                 viewport.minDepth(0.0F);
                 viewport.maxDepth(1.0F);
                 VK12.vkCmdSetViewport(this.currentSecondaryCommandBuffer, 0, viewport);
-                setScissor(
-                    stack, this.currentSecondaryCommandBuffer, this.renderArea.x(), this.renderArea.y(), this.renderArea.width(), this.renderArea.height()
-                );
+                if (this.renderArea != null) {
+                    setScissor(
+                        stack, this.currentSecondaryCommandBuffer, this.renderArea.x(), this.renderArea.y(), this.renderArea.width(), this.renderArea.height()
+                    );
+                }
             }
         }
 
@@ -182,18 +184,24 @@ public class VulkanRenderPass implements RenderPassBackend {
 
     @Override
     public void disableScissor() {
-        this.enableScissor(this.renderArea.x(), this.renderArea.y(), this.renderArea.width(), this.renderArea.height());
-    }
-
-    @Override
-    public void setVertexBuffer(final int slot, final GpuBuffer vertexBuffer) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VK12.vkCmdBindVertexBuffers(this.secondaryCommandBuffer(), slot, stack.longs(((VulkanGpuBuffer)vertexBuffer).vkBuffer()), stack.longs(0L));
+        if (this.renderArea != null) {
+            this.enableScissor(this.renderArea.x(), this.renderArea.y(), this.renderArea.width(), this.renderArea.height());
+        } else {
+            this.enableScissor(0, 0, this.outputWidth, this.outputHeight);
         }
     }
 
     @Override
-    public void setIndexBuffer(final GpuBuffer indexBuffer, final VertexFormat.IndexType indexType) {
+    public void setVertexBuffer(final int slot, final @Nullable GpuBufferSlice vertexBuffer) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            long buffer = vertexBuffer != null ? ((VulkanGpuBuffer)vertexBuffer.buffer()).vkBuffer() : 0L;
+            long offset = vertexBuffer != null ? vertexBuffer.offset() : 0L;
+            VK12.vkCmdBindVertexBuffers(this.secondaryCommandBuffer(), slot, stack.longs(buffer), stack.longs(offset));
+        }
+    }
+
+    @Override
+    public void setIndexBuffer(final GpuBuffer indexBuffer, final IndexType indexType) {
         int type = switch (indexType) {
             case SHORT -> 0;
             case INT -> 1;
@@ -215,7 +223,7 @@ public class VulkanRenderPass implements RenderPassBackend {
     public <T> void drawMultipleIndexed(
         final Collection<RenderPass.Draw<T>> draws,
         final @Nullable GpuBuffer defaultIndexBuffer,
-        final VertexFormat.@Nullable IndexType defaultIndexType,
+        final @Nullable IndexType defaultIndexType,
         final Collection<String> dynamicUniforms,
         final T uniformArgument
     ) {
@@ -232,7 +240,7 @@ public class VulkanRenderPass implements RenderPassBackend {
             this.setIndexBuffer(
                 draw.indexBuffer() == null ? defaultIndexBuffer : draw.indexBuffer(), draw.indexType() == null ? defaultIndexType : draw.indexType()
             );
-            this.setVertexBuffer(0, draw.vertexBuffer());
+            this.setVertexBuffer(0, draw.vertexBuffer().slice());
             this.drawIndexed(draw.baseVertex(), draw.firstIndex(), draw.indexCount(), 1);
         }
     }

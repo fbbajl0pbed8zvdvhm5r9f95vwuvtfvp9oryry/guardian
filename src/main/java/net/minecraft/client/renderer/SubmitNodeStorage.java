@@ -97,8 +97,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitMovingBlock(final PoseStack poseStack, final MovingBlockRenderState movingBlockRenderState) {
-        this.order(0).submitMovingBlock(poseStack, movingBlockRenderState);
+    public void submitMovingBlock(final PoseStack poseStack, final MovingBlockRenderState movingBlockRenderState, final int outlineColor) {
+        this.order(0).submitMovingBlock(poseStack, movingBlockRenderState, outlineColor);
     }
 
     @Override

@@ -56,7 +56,7 @@ public class WitherSkeleton extends AbstractSkeleton {
     }
 
     @Override
-    SoundEvent getStepSound() {
+    protected SoundEvent getStepSound() {
         return SoundEvents.WITHER_SKELETON_STEP;
     }
 

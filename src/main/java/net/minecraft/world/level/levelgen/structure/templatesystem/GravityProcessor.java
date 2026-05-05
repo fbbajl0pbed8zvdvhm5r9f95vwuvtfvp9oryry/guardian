@@ -30,7 +30,7 @@ public class GravityProcessor implements StructureProcessor {
         final LevelReader level,
         final BlockPos targetPosition,
         final BlockPos referencePos,
-        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final BlockPos templateRelativePos,
         final StructureTemplate.StructureBlockInfo processedBlockInfo,
         final StructurePlaceSettings settings
     ) {
@@ -49,7 +49,7 @@ public class GravityProcessor implements StructureProcessor {
 
         BlockPos pos = processedBlockInfo.pos();
         int height = level.getHeight(heightmap, pos.getX(), pos.getZ()) + this.offset;
-        int delta = originalBlockInfo.pos().getY();
+        int delta = templateRelativePos.getY();
         return new StructureTemplate.StructureBlockInfo(
             new BlockPos(pos.getX(), height + delta, pos.getZ()), processedBlockInfo.state(), processedBlockInfo.nbt()
         );

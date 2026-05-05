@@ -21,7 +21,7 @@ public class CaveCarverConfiguration extends CarverConfiguration {
     );
     public final FloatProvider horizontalRadiusMultiplier;
     public final FloatProvider verticalRadiusMultiplier;
-    final FloatProvider floorLevel;
+    public final FloatProvider floorLevel;
 
     public CaveCarverConfiguration(
         final float probability,

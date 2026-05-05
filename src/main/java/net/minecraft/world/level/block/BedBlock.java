@@ -98,7 +98,7 @@ public class BedBlock extends HorizontalDirectionalBlock {
                 level.removeBlock(blockPos, false);
             }
 
-            Vec3 boomPos = pos.getCenter();
+            Vec3 boomPos = Vec3.atCenterOf(pos);
             level.explode(null, level.damageSources().badRespawnPointExplosion(boomPos), null, boomPos, 5.0F, true, Level.ExplosionInteraction.BLOCK);
             return InteractionResult.SUCCESS_SERVER;
         } else if (state.getValue(OCCUPIED)) {

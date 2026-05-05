@@ -139,11 +139,20 @@ public class PackSelectionScreen extends Screen {
     }
 
     private void updateFilteredEntries(final String value) {
-        this.filterEntries(value, this.model.getSelected(), this.selectedPackList);
-        this.filterEntries(value, this.model.getUnselected(), this.availablePackList);
+        this.updateFilteredEntries(value, null);
     }
 
-    private void filterEntries(final String value, final Stream<PackSelectionModel.Entry> oldEntries, final @Nullable TransferableSelectionList listToUpdate) {
+    private void updateFilteredEntries(final String value, final PackSelectionModel.@Nullable EntryBase transferredEntry) {
+        this.filterEntries(value, this.model.getSelected(), this.selectedPackList, transferredEntry);
+        this.filterEntries(value, this.model.getUnselected(), this.availablePackList, transferredEntry);
+    }
+
+    private void filterEntries(
+        final String value,
+        final Stream<PackSelectionModel.Entry> oldEntries,
+        final @Nullable TransferableSelectionList listToUpdate,
+        final PackSelectionModel.@Nullable EntryBase transferredEntry
+    ) {
         if (listToUpdate != null) {
             String lowerCaseValue = value.toLowerCase(Locale.ROOT);
             Stream<PackSelectionModel.Entry> filteredEntries = oldEntries.filter(
@@ -152,7 +161,7 @@ public class PackSelectionScreen extends Screen {
                     || packEntry.getTitle().getString().toLowerCase(Locale.ROOT).contains(lowerCaseValue)
                     || packEntry.getDescription().getString().toLowerCase(Locale.ROOT).contains(lowerCaseValue)
             );
-            listToUpdate.updateList(filteredEntries, null);
+            listToUpdate.updateList(filteredEntries, transferredEntry);
         }
     }
 
@@ -196,7 +205,7 @@ public class PackSelectionScreen extends Screen {
         }
 
         if (this.search != null) {
-            this.updateFilteredEntries(this.search.getValue());
+            this.updateFilteredEntries(this.search.getValue(), transferredEntry);
         }
 
         if (this.doneButton != null) {

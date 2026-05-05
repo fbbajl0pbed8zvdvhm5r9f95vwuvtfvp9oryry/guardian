@@ -139,7 +139,7 @@ public class CompassAngleState extends NeedleDirectionHelper {
             return this.name;
         }
 
-        abstract @Nullable GlobalPos get(final ClientLevel level, final ItemStack itemStack, final @Nullable ItemOwner entity);
+        public abstract @Nullable GlobalPos get(final ClientLevel level, final ItemStack itemStack, final @Nullable ItemOwner entity);
     }
 }
 

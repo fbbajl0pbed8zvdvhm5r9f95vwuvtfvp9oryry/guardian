@@ -68,9 +68,6 @@ public class GeyserEruptionParticle extends NoRenderParticle {
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<GeyserParticleOptions> {
-        public Provider(final SpriteSet sprites) {
-        }
-
         public @Nullable Particle createParticle(
             final GeyserParticleOptions options,
             final ClientLevel level,

@@ -21,7 +21,7 @@ public record ProtectedBlockProcessor(HolderSet<Block> cannotReplace) implements
         final LevelReader level,
         final BlockPos targetPosition,
         final BlockPos referencePos,
-        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final BlockPos templateRelativePos,
         final StructureTemplate.StructureBlockInfo processedBlockInfo,
         final StructurePlaceSettings settings
     ) {

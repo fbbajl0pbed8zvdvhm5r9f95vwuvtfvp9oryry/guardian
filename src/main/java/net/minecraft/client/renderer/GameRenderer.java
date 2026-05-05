@@ -398,8 +398,9 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
     public void render(final DeltaTracker deltaTracker, final boolean advanceGameTime) {
         ProfilerFiller profiler = Profiler.get();
         profiler.push("render");
-        if (this.gameRenderState.windowRenderState.isResized) {
-            this.resize(this.gameRenderState.windowRenderState.width, this.gameRenderState.windowRenderState.height);
+        WindowRenderState windowRenderState = this.gameRenderState.windowRenderState;
+        if (windowRenderState.width != this.mainRenderTarget.width || windowRenderState.height != this.mainRenderTarget.height) {
+            this.resize(windowRenderState.width, windowRenderState.height);
         }
 
         RenderSystem.getDevice()
@@ -411,8 +412,8 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         boolean shouldRenderLevel = resourcesLoaded && advanceGameTime && this.minecraft.level != null;
         this.globalSettingsUniform
             .update(
-                this.gameRenderState.windowRenderState.width,
-                this.gameRenderState.windowRenderState.height,
+                windowRenderState.width,
+                windowRenderState.height,
                 this.gameRenderState.optionsRenderState.glintStrength,
                 this.minecraft.level == null ? 0L : this.minecraft.level.getGameTime(),
                 deltaTracker,
@@ -598,7 +599,6 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
         windowState.guiScale = window.getGuiScale();
         windowState.appropriateLineWidth = window.getAppropriateLineWidth();
         windowState.isMinimized = window.isMinimized();
-        windowState.isResized = window.isResized();
     }
 
     private void extractOptions() {

@@ -88,7 +88,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
             this.height = height;
         }
 
-        FontTexture.@Nullable Node insert(final GlyphBitmap glyph) {
+        public FontTexture.@Nullable Node insert(final GlyphBitmap glyph) {
             if (this.left != null && this.right != null) {
                 FontTexture.Node newNode = this.left.insert(glyph);
                 if (newNode == null) {

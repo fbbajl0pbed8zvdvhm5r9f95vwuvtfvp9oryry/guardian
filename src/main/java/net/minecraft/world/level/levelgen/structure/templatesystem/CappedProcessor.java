@@ -35,6 +35,11 @@ public class CappedProcessor implements StructureProcessor {
     }
 
     @Override
+    public boolean evaluatesEntirePieceState() {
+        return true;
+    }
+
+    @Override
     public final List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
         final ServerLevelAccessor level,
         final BlockPos position,
@@ -69,7 +74,7 @@ public class CappedProcessor implements StructureProcessor {
                 StructureTemplate.StructureBlockInfo originalBlockInfo = originalBlockInfoList.get(index);
                 StructureTemplate.StructureBlockInfo processedBlockInfo = processedBlockInfoList.get(index);
                 StructureTemplate.StructureBlockInfo maybeAltered = this.delegate
-                    .processBlock(level, position, referencePos, originalBlockInfo, processedBlockInfo, settings);
+                    .processBlock(level, position, referencePos, originalBlockInfo.pos(), processedBlockInfo, settings);
                 if (maybeAltered != null && !processedBlockInfo.equals(maybeAltered)) {
                     replaced++;
                     processedBlockInfoList.set(index, maybeAltered);

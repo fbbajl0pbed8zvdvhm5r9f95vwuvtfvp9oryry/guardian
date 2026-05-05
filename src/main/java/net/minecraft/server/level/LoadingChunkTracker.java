@@ -2,7 +2,7 @@ package net.minecraft.server.level;
 
 import net.minecraft.world.level.TicketStorage;
 
-class LoadingChunkTracker extends ChunkTracker {
+public class LoadingChunkTracker extends ChunkTracker {
     private static final int MAX_LEVEL = ChunkLevel.MAX_LEVEL + 1;
     private final DistanceManager distanceManager;
     private final TicketStorage ticketStorage;

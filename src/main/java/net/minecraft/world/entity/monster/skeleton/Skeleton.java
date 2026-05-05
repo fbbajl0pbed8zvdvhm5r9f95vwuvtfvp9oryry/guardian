@@ -121,7 +121,7 @@ public class Skeleton extends AbstractSkeleton {
     }
 
     @Override
-    SoundEvent getStepSound() {
+    protected SoundEvent getStepSound() {
         return SoundEvents.SKELETON_STEP;
     }
 }

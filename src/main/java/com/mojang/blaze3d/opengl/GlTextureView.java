@@ -1,24 +1,22 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
-import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class GlTextureView extends GpuTextureView {
+public class GlTextureView extends GpuTextureView implements FrameBufferAttachment {
     private static final int EMPTY = -1;
     private boolean closed;
-    private int firstFboId = -1;
-    private int firstFboDepthId = -1;
-    private @Nullable Int2IntMap fboCache;
+    private final FrameBufferCache frameBufferCache;
+    private final List<FrameBufferCache.CacheKey> fboKeys = new ArrayList<>();
 
-    protected GlTextureView(final GlTexture texture, final int baseMipLevel, final int mipLevels) {
+    protected GlTextureView(final GlTexture texture, final int baseMipLevel, final int mipLevels, final FrameBufferCache frameBufferCache) {
         super(texture, baseMipLevel, mipLevels);
         texture.addViews();
+        this.frameBufferCache = frameBufferCache;
     }
 
     @Override
@@ -31,45 +29,35 @@ public class GlTextureView extends GpuTextureView {
         if (!this.closed) {
             this.closed = true;
             this.texture().removeViews();
-            if (this.firstFboId != -1) {
-                GlStateManager._glDeleteFramebuffers(this.firstFboId);
-            }
 
-            if (this.fboCache != null) {
-                for (int fbo : this.fboCache.values()) {
-                    GlStateManager._glDeleteFramebuffers(fbo);
-                }
+            while (!this.fboKeys.isEmpty()) {
+                this.frameBufferCache.destroyFbo(this.fboKeys.getLast());
             }
         }
-    }
-
-    public int getFbo(final DirectStateAccess dsa, final @Nullable GpuTexture depth) {
-        int depthId = depth == null ? 0 : ((GlTexture)depth).id;
-        if (this.firstFboDepthId == depthId) {
-            return this.firstFboId;
-        }
-
-        if (this.firstFboId == -1) {
-            this.firstFboId = this.createFbo(dsa, depthId);
-            this.firstFboDepthId = depthId;
-            return this.firstFboId;
-        }
-
-        if (this.fboCache == null) {
-            this.fboCache = new Int2IntArrayMap();
-        }
-
-        return this.fboCache.computeIfAbsent(depthId, _depthId -> this.createFbo(dsa, _depthId));
-    }
-
-    private int createFbo(final DirectStateAccess dsa, final int depthid) {
-        int fbo = dsa.createFrameBufferObject();
-        dsa.bindFrameBufferTextures(fbo, this.texture().id, depthid, this.baseMipLevel(), 0);
-        return fbo;
     }
 
     public GlTexture texture() {
         return (GlTexture)super.texture();
+    }
+
+    @Override
+    public int glId() {
+        return this.texture().id;
+    }
+
+    @Override
+    public int fboMipLevel() {
+        return this.baseMipLevel();
+    }
+
+    @Override
+    public void addAssociatedFbo(final FrameBufferCache.CacheKey fboKey) {
+        this.fboKeys.add(fboKey);
+    }
+
+    @Override
+    public void removeAssociatedFbo(final FrameBufferCache.CacheKey fboKey) {
+        this.fboKeys.remove(fboKey);
     }
 }
 

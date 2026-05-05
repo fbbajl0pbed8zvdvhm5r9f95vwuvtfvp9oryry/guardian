@@ -401,13 +401,13 @@ public interface Leashable {
     }
 
     record Wrench(Vec3 force, double torque) {
-        static final Leashable.Wrench ZERO = new Leashable.Wrench(Vec3.ZERO, 0.0);
+        public static final Leashable.Wrench ZERO = new Leashable.Wrench(Vec3.ZERO, 0.0);
 
-        static double torqueFromForce(final Vec3 leverArm, final Vec3 force) {
+        public static double torqueFromForce(final Vec3 leverArm, final Vec3 force) {
             return leverArm.z * force.x - leverArm.x * force.z;
         }
 
-        static Leashable.Wrench accumulate(final List<Leashable.Wrench> wrenches) {
+        public static Leashable.Wrench accumulate(final List<Leashable.Wrench> wrenches) {
             if (wrenches.isEmpty()) {
                 return ZERO;
             }

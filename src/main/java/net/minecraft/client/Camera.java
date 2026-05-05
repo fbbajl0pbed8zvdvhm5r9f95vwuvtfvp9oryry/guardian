@@ -64,7 +64,7 @@ public class Camera implements TrackedWaypoint.Camera {
     private final Projection projection = new Projection();
     private Frustum cullFrustum = new Frustum(new Matrix4f(), new Matrix4f());
     private @Nullable Frustum capturedFrustum;
-    boolean captureFrustum;
+    private boolean captureFrustum;
     private final Matrix4f cachedViewRotMatrix = new Matrix4f();
     private final Matrix4f cachedViewRotProjMatrix = new Matrix4f();
     private long lastProjectionVersion = -1L;

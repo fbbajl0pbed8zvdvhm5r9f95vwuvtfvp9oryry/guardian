@@ -15,12 +15,12 @@ public class MinecartCommandBlockEditScreen extends AbstractCommandBlockEditScre
     }
 
     @Override
-    public BaseCommandBlock getCommandBlock() {
+    protected BaseCommandBlock getCommandBlock() {
         return this.minecart.getCommandBlock();
     }
 
     @Override
-    int getPreviousY() {
+    protected int getPreviousY() {
         return 150;
     }
 

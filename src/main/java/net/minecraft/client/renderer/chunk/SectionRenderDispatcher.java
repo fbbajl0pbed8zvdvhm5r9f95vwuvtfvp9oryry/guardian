@@ -71,7 +71,7 @@ public class SectionRenderDispatcher {
         GpuDevice gpuDevice = RenderSystem.getDevice();
         this.stagingBuffer = StagingBuffer.create("Chunk", gpuDevice, 102760448);
         this.chunkUberBuffers = Util.makeEnumMap(ChunkSectionLayer.class, layer -> {
-            VertexFormat vertexFormat = layer.pipeline().getVertexFormat();
+            VertexFormat vertexFormat = layer.pipeline().getVertexFormatBinding(0);
             UberGpuBuffer<SectionMesh> vertexUberBuffer = new UberGpuBuffer<>(layer.label(), 32, 134217728, vertexFormat.getVertexSize(), this.stagingBuffer);
             UberGpuBuffer<SectionMesh> indexUberBuffer = new UberGpuBuffer<>(layer.label(), 64, 33554432, 8, this.stagingBuffer);
             return new SectionRenderDispatcher.SectionUberBuffers(vertexUberBuffer, indexUberBuffer);

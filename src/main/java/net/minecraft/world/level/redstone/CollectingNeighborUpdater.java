@@ -111,7 +111,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         }
     }
 
-    record FullNeighborUpdate(BlockState state, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston)
+    private record FullNeighborUpdate(BlockState state, BlockPos pos, Block block, @Nullable Orientation orientation, boolean movedByPiston)
         implements CollectingNeighborUpdater.NeighborUpdates {
         @Override
         public boolean runNext(final Level level) {
@@ -125,14 +125,16 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         }
     }
 
-    static final class MultiNeighborUpdate implements CollectingNeighborUpdater.NeighborUpdates {
+    private static final class MultiNeighborUpdate implements CollectingNeighborUpdater.NeighborUpdates {
         private final BlockPos sourcePos;
         private final Block sourceBlock;
         private @Nullable Orientation orientation;
         private final @Nullable Direction skipDirection;
         private int idx = 0;
 
-        MultiNeighborUpdate(final BlockPos sourcePos, final Block sourceBlock, final @Nullable Orientation orientation, final @Nullable Direction skipDirection) {
+        public MultiNeighborUpdate(
+            final BlockPos sourcePos, final Block sourceBlock, final @Nullable Orientation orientation, final @Nullable Direction skipDirection
+        ) {
             this.sourcePos = sourcePos;
             this.sourceBlock = sourceBlock;
             this.orientation = orientation;
@@ -198,7 +200,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         }
     }
 
-    record SimpleNeighborUpdate(BlockPos pos, Block block, @Nullable Orientation orientation) implements CollectingNeighborUpdater.NeighborUpdates {
+    private record SimpleNeighborUpdate(BlockPos pos, Block block, @Nullable Orientation orientation) implements CollectingNeighborUpdater.NeighborUpdates {
         @Override
         public boolean runNext(final Level level) {
             BlockState state = level.getBlockState(this.pos);

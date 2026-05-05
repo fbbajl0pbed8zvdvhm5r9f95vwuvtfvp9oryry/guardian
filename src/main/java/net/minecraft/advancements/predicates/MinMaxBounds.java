@@ -100,7 +100,7 @@ public interface MinMaxBounds<T extends Number & Comparable<T>> {
             return new MinMaxBounds.Bounds<>(this.min.map(mapper), this.max.map(mapper));
         }
 
-        static <T extends Number & Comparable<T>> Codec<MinMaxBounds.Bounds<T>> createCodec(final Codec<T> numberCodec) {
+        public static <T extends Number & Comparable<T>> Codec<MinMaxBounds.Bounds<T>> createCodec(final Codec<T> numberCodec) {
             Codec<MinMaxBounds.Bounds<T>> rangeCodec = RecordCodecBuilder.create(
                 i -> i.group(
                         numberCodec.optionalFieldOf("min").forGetter(MinMaxBounds.Bounds::min),
@@ -114,7 +114,7 @@ public interface MinMaxBounds<T extends Number & Comparable<T>> {
             });
         }
 
-        static <B extends ByteBuf, T extends Number & Comparable<T>> StreamCodec<B, MinMaxBounds.Bounds<T>> createStreamCodec(
+        public static <B extends ByteBuf, T extends Number & Comparable<T>> StreamCodec<B, MinMaxBounds.Bounds<T>> createStreamCodec(
             final StreamCodec<B, T> numberCodec
         ) {
             return new StreamCodec<B, MinMaxBounds.Bounds<T>>() {

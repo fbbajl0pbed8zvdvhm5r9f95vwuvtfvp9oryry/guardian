@@ -1,5 +1,6 @@
 package net.minecraft.world.level.validation;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.nio.file.FileSystem;
@@ -60,7 +61,7 @@ public class PathAllowList implements PathMatcher {
             return this.type().compile(fileSystem, this.pattern);
         }
 
-        static Optional<PathAllowList.ConfigEntry> parse(final String definition) {
+        public static Optional<PathAllowList.ConfigEntry> parse(final String definition) {
             if (definition.isBlank() || definition.startsWith("#")) {
                 return Optional.empty();
             }
@@ -84,14 +85,17 @@ public class PathAllowList implements PathMatcher {
             };
         }
 
+        @VisibleForTesting
         static PathAllowList.ConfigEntry glob(final String pattern) {
             return new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, "glob:" + pattern);
         }
 
+        @VisibleForTesting
         static PathAllowList.ConfigEntry regex(final String pattern) {
             return new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, "regex:" + pattern);
         }
 
+        @VisibleForTesting
         static PathAllowList.ConfigEntry prefix(final String pattern) {
             return new PathAllowList.ConfigEntry(PathAllowList.EntryType.PREFIX, pattern);
         }

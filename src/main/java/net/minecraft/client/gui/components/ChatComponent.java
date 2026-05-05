@@ -180,7 +180,7 @@ public class ChatComponent {
             }
 
             this.forEachLine(alphaCalculator, new ChatComponent.LineConsumer() {
-                boolean hoveredOverCurrentMessage;
+                private boolean hoveredOverCurrentMessage;
 
                 {
                     Objects.requireNonNull(ChatComponent.this);

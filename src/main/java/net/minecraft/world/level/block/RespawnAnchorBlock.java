@@ -175,7 +175,7 @@ public class RespawnAnchorBlock extends Block {
                     : super.getBlockExplosionResistance(explosion, levelx, testPos, block, fluid);
             }
         };
-        Vec3 boomPos = pos.getCenter();
+        Vec3 boomPos = Vec3.atCenterOf(pos);
         level.explode(null, level.damageSources().badRespawnPointExplosion(boomPos), damageCalculator, boomPos, 5.0F, true, Level.ExplosionInteraction.BLOCK);
     }
 

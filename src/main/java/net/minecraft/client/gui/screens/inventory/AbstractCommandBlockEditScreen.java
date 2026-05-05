@@ -40,9 +40,9 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         }
     }
 
-    abstract BaseCommandBlock getCommandBlock();
+    protected abstract BaseCommandBlock getCommandBlock();
 
-    abstract int getPreviousY();
+    protected abstract int getPreviousY();
 
     @Override
     protected void init() {

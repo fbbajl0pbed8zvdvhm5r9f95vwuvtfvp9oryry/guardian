@@ -23,12 +23,12 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     }
 
     @Override
-    BaseCommandBlock getCommandBlock() {
+    protected BaseCommandBlock getCommandBlock() {
         return this.autoCommandBlock.getCommandBlock();
     }
 
     @Override
-    int getPreviousY() {
+    protected int getPreviousY() {
         return 135;
     }
 

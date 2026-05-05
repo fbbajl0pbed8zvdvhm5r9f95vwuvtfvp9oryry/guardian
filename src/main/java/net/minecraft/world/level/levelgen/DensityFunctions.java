@@ -35,7 +35,7 @@ public final class DensityFunctions {
     private static final Codec<DensityFunction> CODEC = BuiltInRegistries.DENSITY_FUNCTION_TYPE
         .byNameCodec()
         .dispatch(function -> function.codec().codec(), Function.identity());
-    protected static final double MAX_REASONABLE_NOISE_VALUE = 1000000.0;
+    static final double MAX_REASONABLE_NOISE_VALUE = 1000000.0;
     private static final Codec<Double> NOISE_VALUE_CODEC = Codec.doubleRange(-1000000.0, 1000000.0);
     public static final Codec<DensityFunction> DIRECT_CODEC = Codec.either(NOISE_VALUE_CODEC, CODEC)
         .xmap(
@@ -335,7 +335,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected enum BeardifierMarker implements DensityFunctions.BeardifierOrMarker {
+    enum BeardifierMarker implements DensityFunctions.BeardifierOrMarker {
         INSTANCE;
 
         @Override
@@ -368,7 +368,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected enum BlendAlpha implements DensityFunction.SimpleFunction {
+    enum BlendAlpha implements DensityFunction.SimpleFunction {
         INSTANCE;
 
         public static final KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
@@ -399,7 +399,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected enum BlendOffset implements DensityFunction.SimpleFunction {
+    enum BlendOffset implements DensityFunction.SimpleFunction {
         INSTANCE;
 
         public static final KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
@@ -772,7 +772,7 @@ public final class DensityFunctions {
             return this.type.codec;
         }
 
-        enum Type implements StringRepresentable {
+        public enum Type implements StringRepresentable {
             ABS("abs"),
             SQUARE("square"),
             CUBE("cube"),
@@ -797,7 +797,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected record Marker(DensityFunctions.Marker.Type type, DensityFunction wrapped) implements DensityFunctions.MarkerOrMarked {
+    record Marker(DensityFunctions.Marker.Type type, DensityFunction wrapped) implements DensityFunctions.MarkerOrMarked {
         @Override
         public double compute(final DensityFunction.FunctionContext context) {
             return this.wrapped.compute(context);
@@ -818,7 +818,7 @@ public final class DensityFunctions {
             return this.type == DensityFunctions.Marker.Type.BlendDensity ? Double.POSITIVE_INFINITY : this.wrapped.maxValue();
         }
 
-        enum Type implements StringRepresentable {
+        public enum Type implements StringRepresentable {
             Interpolated("interpolated"),
             FlatCache("flat_cache"),
             Cache2D("cache_2d"),
@@ -907,7 +907,7 @@ public final class DensityFunctions {
             return new DensityFunctions.MulOrAdd(this.specificType, function, minValue, maxValue, this.argument);
         }
 
-        enum Type {
+        public enum Type {
             MUL,
             ADD;
         }
@@ -1095,7 +1095,7 @@ public final class DensityFunctions {
         }
     }
 
-    interface ShiftNoise extends DensityFunction {
+    protected interface ShiftNoise extends DensityFunction {
         DensityFunction.NoiseHolder offsetNoise();
 
         @Override
@@ -1279,7 +1279,7 @@ public final class DensityFunctions {
         double transform(DensityFunction.FunctionContext contextSupplier, final double input);
     }
 
-    interface TwoArgumentSimpleFunction extends DensityFunction {
+    public interface TwoArgumentSimpleFunction extends DensityFunction {
         Logger LOGGER = LogUtils.getLogger();
 
         static DensityFunctions.TwoArgumentSimpleFunction create(

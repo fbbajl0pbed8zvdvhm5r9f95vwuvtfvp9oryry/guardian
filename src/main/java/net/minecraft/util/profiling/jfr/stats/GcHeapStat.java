@@ -44,7 +44,7 @@ public record GcHeapStat(Instant timestamp, long heapUsed, GcHeapStat.Timing tim
         }
     }
 
-    enum Timing {
+    public enum Timing {
         BEFORE_GC,
         AFTER_GC;
     }

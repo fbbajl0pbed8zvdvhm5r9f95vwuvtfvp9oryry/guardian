@@ -44,7 +44,7 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
         }
     }
 
-    static void extractSpawnerData(
+    public static void extractSpawnerData(
         final SpawnerRenderState state,
         final float partialTicks,
         final @Nullable Entity displayEntity,

@@ -55,6 +55,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 import net.minecraft.world.level.levelgen.feature.configurations.TwistingVinesConfig;
 import net.minecraft.world.level.levelgen.feature.configurations.UnderwaterMagmaConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.WeightedRandomFeatureConfiguration;
 
 public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<NoneFeatureConfiguration> NO_OP = register("no_op", new NoOpFeature(NoneFeatureConfiguration.CODEC));
@@ -133,8 +134,12 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final BonusChestFeature BONUS_CHEST = register("bonus_chest", new BonusChestFeature(NoneFeatureConfiguration.CODEC));
     public static final Feature<NoneFeatureConfiguration> BASALT_PILLAR = register("basalt_pillar", new BasaltPillarFeature(NoneFeatureConfiguration.CODEC));
     public static final Feature<OreConfiguration> SCATTERED_ORE = register("scattered_ore", new ScatteredOreFeature(OreConfiguration.CODEC));
+    @Deprecated
     public static final Feature<RandomFeatureConfiguration> RANDOM_SELECTOR = register(
         "random_selector", new RandomSelectorFeature(RandomFeatureConfiguration.CODEC)
+    );
+    public static final Feature<WeightedRandomFeatureConfiguration> WEIGHTED_RANDOM_SELECTOR = register(
+        "weighted_random_selector", new WeightedRandomSelectorFeature(WeightedRandomFeatureConfiguration.CODEC)
     );
     public static final Feature<CompositeFeatureConfiguration> SIMPLE_RANDOM_SELECTOR = register(
         "simple_random_selector", new SimpleRandomSelectorFeature(CompositeFeatureConfiguration.CODEC)

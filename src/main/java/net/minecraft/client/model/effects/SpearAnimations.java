@@ -154,7 +154,7 @@ public class SpearAnimations {
     }
 
     @Environment(EnvType.CLIENT)
-    record UseParams(
+    private record UseParams(
         float raiseProgress,
         float raiseProgressStart,
         float raiseProgressMiddle,

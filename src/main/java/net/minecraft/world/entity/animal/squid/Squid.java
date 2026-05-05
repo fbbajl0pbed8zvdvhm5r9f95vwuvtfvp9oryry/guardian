@@ -168,7 +168,7 @@ public class Squid extends AgeableWaterCreature {
                     yd -= this.getGravity();
                 }
 
-                this.setDeltaMovement(0.0, yd * 0.98F, 0.0);
+                this.setDeltaMovement(0.0, yd * this.getAirDrag(), 0.0);
             }
 
             this.xBodyRot = this.xBodyRot + (-90.0F - this.xBodyRot) * 0.02F;

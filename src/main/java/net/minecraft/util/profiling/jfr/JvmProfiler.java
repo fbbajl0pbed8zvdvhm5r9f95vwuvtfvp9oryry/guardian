@@ -50,7 +50,7 @@ public interface JvmProfiler {
 
     class NoOpProfiler implements JvmProfiler {
         private static final Logger LOGGER = LogUtils.getLogger();
-        static final ProfiledDuration noOpCommit = ignored -> {};
+        private static final ProfiledDuration NO_OP_COMMIT = ignored -> {};
 
         @Override
         public boolean start(final Environment environment) {
@@ -101,7 +101,7 @@ public interface JvmProfiler {
 
         @Override
         public ProfiledDuration onWorldLoadedStarted() {
-            return noOpCommit;
+            return NO_OP_COMMIT;
         }
 
         @Override
@@ -111,7 +111,7 @@ public interface JvmProfiler {
 
         @Override
         public ProfiledDuration onStructureGenerate(final ChunkPos sourceChunkPos, final ResourceKey<Level> dimension, final Holder<Structure> structure) {
-            return noOpCommit;
+            return NO_OP_COMMIT;
         }
     }
 }

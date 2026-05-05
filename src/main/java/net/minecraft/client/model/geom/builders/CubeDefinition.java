@@ -20,7 +20,7 @@ public final class CubeDefinition {
     private final UVPair texScale;
     private final Set<Direction> visibleFaces;
 
-    protected CubeDefinition(
+    public CubeDefinition(
         final @Nullable String comment,
         final float xTexOffs,
         final float yTexOffs,

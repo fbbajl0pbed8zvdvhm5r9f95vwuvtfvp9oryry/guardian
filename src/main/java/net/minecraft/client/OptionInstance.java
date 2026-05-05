@@ -228,7 +228,7 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    interface CycleableValueSet<T> extends OptionInstance.ValueSet<T> {
+    public interface CycleableValueSet<T> extends OptionInstance.ValueSet<T> {
         CycleButton.ValueListSupplier<T> valueListSupplier();
 
         default OptionInstance.CycleableValueSet.ValueSetter<T> valueSetter() {
@@ -290,7 +290,7 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    interface IntRangeBase extends OptionInstance.SliderableValueSet<Integer> {
+    public interface IntRangeBase extends OptionInstance.SliderableValueSet<Integer> {
         int minInclusive();
 
         int maxInclusive();
@@ -541,7 +541,7 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    interface SliderableOrCyclableValueSet<T> extends OptionInstance.SliderableValueSet<T>, OptionInstance.CycleableValueSet<T> {
+    public interface SliderableOrCyclableValueSet<T> extends OptionInstance.SliderableValueSet<T>, OptionInstance.CycleableValueSet<T> {
         boolean createCycleButton();
 
         @Override

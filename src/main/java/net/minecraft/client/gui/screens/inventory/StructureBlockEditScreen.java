@@ -267,13 +267,19 @@ public class StructureBlockEditScreen extends Screen {
         this.rot90Button.active = true;
         this.rot180Button.active = true;
         this.rot270Button.active = true;
-
-        this.rot0Button.active = switch (this.structure.getRotation()) {
-            case NONE -> false;
-            case CLOCKWISE_180 -> false;
-            case COUNTERCLOCKWISE_90 -> false;
-            case CLOCKWISE_90 -> false;
-        };
+        switch (this.structure.getRotation()) {
+            case NONE:
+                this.rot0Button.active = false;
+                break;
+            case CLOCKWISE_180:
+                this.rot180Button.active = false;
+                break;
+            case COUNTERCLOCKWISE_90:
+                this.rot270Button.active = false;
+                break;
+            case CLOCKWISE_90:
+                this.rot90Button.active = false;
+        }
     }
 
     private void updateMode(final StructureMode mode) {

@@ -14,6 +14,8 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 public record RootSystemConfiguration(
     Holder<PlacedFeature> treeFeature,
     int requiredVerticalSpaceForTree,
+    int levelTestDistance,
+    int maxLevelDeviation,
     int rootRadius,
     HolderSet<Block> rootReplaceable,
     BlockStateProvider rootStateProvider,
@@ -30,6 +32,8 @@ public record RootSystemConfiguration(
         i -> i.group(
                 PlacedFeature.CODEC.fieldOf("feature").forGetter(RootSystemConfiguration::treeFeature),
                 Codec.intRange(1, 64).fieldOf("required_vertical_space_for_tree").forGetter(RootSystemConfiguration::requiredVerticalSpaceForTree),
+                Codec.intRange(0, 16).fieldOf("level_test_distance").forGetter(RootSystemConfiguration::levelTestDistance),
+                Codec.intRange(0, 64).fieldOf("max_level_deviation").forGetter(RootSystemConfiguration::maxLevelDeviation),
                 Codec.intRange(1, 64).fieldOf("root_radius").forGetter(RootSystemConfiguration::rootRadius),
                 RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("root_replaceable").forGetter(RootSystemConfiguration::rootReplaceable),
                 BlockStateProvider.CODEC.fieldOf("root_state_provider").forGetter(RootSystemConfiguration::rootStateProvider),
