@@ -1157,6 +1157,7 @@ public class CreativeModeTabs {
                         toolsAndUtilities.accept(Items.MUSIC_DISC_PIGSTEP);
                         toolsAndUtilities.accept(Items.MUSIC_DISC_TEARS);
                         toolsAndUtilities.accept(Items.MUSIC_DISC_LAVA_CHICKEN);
+                        toolsAndUtilities.accept(Items.MUSIC_DISC_BOUNCE);
                     }
                 )
                 .build()

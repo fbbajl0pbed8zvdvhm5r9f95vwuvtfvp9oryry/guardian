@@ -72,6 +72,8 @@ public abstract class RecipeProvider {
         .put(BlockFamily.Variant.CUSTOM_FENCE_GATE, (context, result, base) -> context.fenceGateBuilder(result, Ingredient.of(base)))
         .put(BlockFamily.Variant.FENCE_GATE, (context, result, base) -> context.fenceGateBuilder(result, Ingredient.of(base)))
         .put(BlockFamily.Variant.SIGN, (context, result, base) -> context.signBuilder(result, Ingredient.of(base)))
+        .put(BlockFamily.Variant.CUSTOM_HANGING_SIGN, (context, result, base) -> context.hangingSignBuilder(result, Ingredient.of(base)))
+        .put(BlockFamily.Variant.HANGING_SIGN, (context, result, base) -> context.hangingSignBuilder(result, Ingredient.of(base)))
         .put(BlockFamily.Variant.SLAB, (context, result, base) -> context.slabBuilder(RecipeCategory.BUILDING_BLOCKS, result, Ingredient.of(base)))
         .put(BlockFamily.Variant.STAIRS, (context, result, base) -> context.stairBuilder(result, Ingredient.of(base)))
         .put(BlockFamily.Variant.PRESSURE_PLATE, (context, result, base) -> context.pressurePlateBuilder(RecipeCategory.REDSTONE, result, Ingredient.of(base)))
@@ -294,16 +296,14 @@ public abstract class RecipeProvider {
             .pattern(" X ");
     }
 
-    protected void hangingSign(final ItemLike result, final ItemLike ingredient) {
-        this.shaped(RecipeCategory.DECORATIONS, result, 6)
+    protected RecipeBuilder hangingSignBuilder(final ItemLike result, final Ingredient ingredient) {
+        return this.shaped(RecipeCategory.DECORATIONS, result, 6)
             .group("hanging_sign")
             .define('#', ingredient)
             .define('X', Items.IRON_CHAIN)
             .pattern("X X")
             .pattern("###")
-            .pattern("###")
-            .unlockedBy("has_stripped_logs", this.has(ingredient))
-            .save(this.output);
+            .pattern("###");
     }
 
     protected void colorItemWithDye(final List<Item> dyes, final List<Item> items, final String groupName, final RecipeCategory category) {
@@ -765,11 +765,12 @@ public abstract class RecipeProvider {
     }
 
     private Block getBaseBlockForCrafting(final BlockFamily family, final BlockFamily.Variant variant) {
-        if (variant == BlockFamily.Variant.CHISELED) {
-            if (!family.getVariants().containsKey(BlockFamily.Variant.SLAB)) {
-                throw new IllegalStateException("Slab is not defined for the family.");
+        BlockFamily.Variant baseVariant = variant.getBaseVariantForCrafting();
+        if (baseVariant != null) {
+            if (!family.getVariants().containsKey(baseVariant)) {
+                throw new IllegalStateException(baseVariant.name() + " is not defined for the family.");
             } else {
-                return family.get(BlockFamily.Variant.SLAB);
+                return family.get(baseVariant);
             }
         } else {
             return family.getBaseBlock();

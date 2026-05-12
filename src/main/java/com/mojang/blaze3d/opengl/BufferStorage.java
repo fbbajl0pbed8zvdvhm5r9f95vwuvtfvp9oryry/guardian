@@ -27,7 +27,7 @@ public abstract class BufferStorage {
     @Environment(EnvType.CLIENT)
     private static class Immutable extends BufferStorage {
         @Override
-        public GlBuffer createBuffer(final DirectStateAccess dsa, final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final long size) {
+        public GlBuffer createBuffer(final DirectStateAccess dsa, final @Nullable Supplier<String> label, final @GpuBuffer.Usage int usage, final long size) {
             int buffer = dsa.createBuffer();
             dsa.bufferStorage(buffer, size, usage);
             return new GlBuffer(label, dsa, usage, size, buffer, true);
@@ -35,7 +35,7 @@ public abstract class BufferStorage {
 
         @Override
         public GlBuffer createBuffer(
-            final DirectStateAccess dsa, final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final ByteBuffer data
+            final DirectStateAccess dsa, final @Nullable Supplier<String> label, final @GpuBuffer.Usage int usage, final ByteBuffer data
         ) {
             int buffer = dsa.createBuffer();
             int size = data.remaining();
@@ -47,7 +47,7 @@ public abstract class BufferStorage {
     @Environment(EnvType.CLIENT)
     private static class Mutable extends BufferStorage {
         @Override
-        public GlBuffer createBuffer(final DirectStateAccess dsa, final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final long size) {
+        public GlBuffer createBuffer(final DirectStateAccess dsa, final @Nullable Supplier<String> label, final @GpuBuffer.Usage int usage, final long size) {
             int buffer = dsa.createBuffer();
             dsa.bufferData(buffer, size, usage);
             return new GlBuffer(label, dsa, usage, size, buffer, false);
@@ -55,7 +55,7 @@ public abstract class BufferStorage {
 
         @Override
         public GlBuffer createBuffer(
-            final DirectStateAccess dsa, final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final ByteBuffer data
+            final DirectStateAccess dsa, final @Nullable Supplier<String> label, final @GpuBuffer.Usage int usage, final ByteBuffer data
         ) {
             int buffer = dsa.createBuffer();
             int size = data.remaining();

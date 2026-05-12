@@ -25,7 +25,7 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
 
     public VulkanGpuTexture(
         final VulkanDevice device,
-        @GpuTexture.Usage final int usage,
+        final @GpuTexture.Usage int usage,
         final String label,
         final GpuFormat format,
         final int width,
@@ -54,7 +54,9 @@ public class VulkanGpuTexture extends GpuTexture implements Destroyable {
             LongBuffer imageHandlePtr = stack.callocLong(1);
             PointerBuffer allocationHandlePtr = stack.callocPointer(1);
             VulkanUtils.crashIfFailure(
-                Vma.vmaCreateImage(device.vma(), imageCreateInfo, allocationCreateInfo, imageHandlePtr, allocationHandlePtr, null), "Failed to create image"
+                device,
+                Vma.vmaCreateImage(device.vma(), imageCreateInfo, allocationCreateInfo, imageHandlePtr, allocationHandlePtr, null),
+                "Failed to create image"
             );
             this.vkImage = imageHandlePtr.get(0);
             this.vmaAllocation = allocationHandlePtr.get(0);

@@ -32,8 +32,7 @@ import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.DiscreteVoxelShape;
 
 public class TreeFeature extends Feature<TreeConfiguration> {
-    @Block.UpdateFlags
-    private static final int BLOCK_UPDATE_FLAGS = 19;
+    private static final @Block.UpdateFlags int BLOCK_UPDATE_FLAGS = 19;
 
     public TreeFeature(final Codec<TreeConfiguration> codec) {
         super(codec);

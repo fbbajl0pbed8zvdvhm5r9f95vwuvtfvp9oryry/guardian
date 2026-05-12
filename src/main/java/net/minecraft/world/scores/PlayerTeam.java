@@ -173,8 +173,7 @@ public class PlayerTeam extends Team {
         this.scoreboard.onTeamChanged(this);
     }
 
-    @PlayerTeam.OptionFlags
-    public byte packOptions() {
+    public @PlayerTeam.OptionFlags byte packOptions() {
         byte result = 0;
         if (this.isAllowFriendlyFire()) {
             result = (byte)(result | 1);
@@ -187,7 +186,7 @@ public class PlayerTeam extends Team {
         return result;
     }
 
-    public void unpackOptions(@PlayerTeam.OptionFlags final byte options) {
+    public void unpackOptions(final @PlayerTeam.OptionFlags byte options) {
         this.setAllowFriendlyFire((options & 1) != 0);
         this.setSeeFriendlyInvisibles((options & 2) != 0);
     }
@@ -203,7 +202,7 @@ public class PlayerTeam extends Team {
     }
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     public @interface OptionFlags {
     }
 

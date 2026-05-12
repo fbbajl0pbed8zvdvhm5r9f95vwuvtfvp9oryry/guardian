@@ -5,6 +5,7 @@ import com.mojang.blaze3d.systems.GpuSurface;
 import com.mojang.blaze3d.systems.GpuSurfaceBackend;
 import com.mojang.blaze3d.systems.SurfaceException;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.vulkan.checkpoints.CheckpointExtension;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrays;
 import it.unimi.dsi.fastutil.longs.LongList;
@@ -13,6 +14,7 @@ import java.nio.LongBuffer;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -20,12 +22,12 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFWVulkan;
 import org.lwjgl.system.MemoryStack;
+import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.vulkan.KHRSurface;
 import org.lwjgl.vulkan.KHRSwapchain;
 import org.lwjgl.vulkan.KHRSynchronization2;
 import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkCommandBuffer;
-import org.lwjgl.vulkan.VkCommandBufferBeginInfo;
 import org.lwjgl.vulkan.VkDependencyInfo;
 import org.lwjgl.vulkan.VkExtent2D;
 import org.lwjgl.vulkan.VkImageBlit;
@@ -69,18 +71,21 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             LongBuffer handlePtr = stack.longs(0L);
             VulkanUtils.crashIfFailure(
+                device,
                 GLFWVulkan.glfwCreateWindowSurface(device.vkDevice().getPhysicalDevice().getInstance(), windowHandle, null, handlePtr),
                 "Failed to create window surface"
             );
             this.surface = handlePtr.get(0);
             IntBuffer countPtr = stack.callocInt(1);
             VulkanUtils.crashIfFailure(
+                device,
                 KHRSurface.vkGetPhysicalDeviceSurfacePresentModesKHR(device.vkDevice().getPhysicalDevice(), this.surface, countPtr, null),
                 "Failed to enumerate surface present modes"
             );
             int presentModeCount = countPtr.get(0);
             IntBuffer presentModes = stack.callocInt(presentModeCount);
             VulkanUtils.crashIfFailure(
+                device,
                 KHRSurface.vkGetPhysicalDeviceSurfacePresentModesKHR(device.vkDevice().getPhysicalDevice(), this.surface, countPtr, presentModes),
                 "Failed to enumerate surface present modes"
             );
@@ -90,12 +95,13 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             Buffer formatsBuffer = VkSurfaceFormatKHR.calloc(formatCount.get(0));
             KHRSurface.vkGetPhysicalDeviceSurfaceFormatsKHR(device.vkDevice().getPhysicalDevice(), this.surface, formatCount, formatsBuffer);
             this.swapchainImageFormat = this.pickSwapchainSurfaceFormat(formatsBuffer).format();
+            MemoryUtil.memFree(formatsBuffer);
             VkSemaphoreCreateInfo semaphoreCreateInfo = VkSemaphoreCreateInfo.calloc(stack).sType$Default();
             LongBuffer semaphoreHandlePtr = stack.callocLong(1);
 
             for (int i = 0; i < this.acquireSemaphores.length; i++) {
                 VulkanUtils.crashIfFailure(
-                    VK12.vkCreateSemaphore(device.vkDevice(), semaphoreCreateInfo, null, semaphoreHandlePtr), "Failed to create VkSemaphore(binary)"
+                    device, VK12.vkCreateSemaphore(device.vkDevice(), semaphoreCreateInfo, null, semaphoreHandlePtr), "Failed to create VkSemaphore(binary)"
                 );
                 this.acquireSemaphores[i] = semaphoreHandlePtr.get(0);
             }
@@ -282,7 +288,8 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             long acquireSemaphore = this.acquireSemaphores[this.currentAcquireSemaphore];
             int result = KHRSwapchain.vkAcquireNextImageKHR(this.device.vkDevice(), this.swapchain, 5000000000L, acquireSemaphore, 0L, frameIndexPtr);
             if (result == 2) {
-                throw new IllegalStateException("GPU timeout attempting to acquire next frame");
+                List<CheckpointExtension.QueueCheckpoints> checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false);
+                throw new IllegalStateException("GPU timeout attempting to acquire next frame: " + VulkanUtils.formatCheckpoints(checkpoints));
             }
 
             this.currentImageIndex = frameIndexPtr.get(0);
@@ -295,7 +302,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             if (result == 1000001003) {
                 this.swapchainSuboptimal = true;
             } else {
-                VulkanUtils.crashIfFailure(result, "Failed to acquire image");
+                VulkanUtils.crashIfFailure(this.device, result, "Failed to acquire image");
             }
         }
     }
@@ -309,17 +316,11 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
         assert this.currentImageIndex != -1;
 
         VulkanCommandEncoder vulkanCommandEncoder = (VulkanCommandEncoder)commandEncoder;
-        VkCommandBuffer blitCommandBuffer = vulkanCommandEncoder.allocateTransientCommandBuffer(true);
+        VkCommandBuffer blitCommandBuffer = vulkanCommandEncoder.allocateAndBeginTransientCommandBuffer();
         long swapchainImage = this.swapchainImages.getLong(this.currentImageIndex);
         MemoryStack stack = MemoryStack.stackGet();
 
         try (MemoryStack var8 = stack.push()) {
-            VkCommandBufferBeginInfo beginInfo = VkCommandBufferBeginInfo.calloc(stack).sType$Default();
-            beginInfo.flags(1);
-            VulkanUtils.crashIfFailure(VK12.vkBeginCommandBuffer(blitCommandBuffer, beginInfo), "Failed to begin VkCommandBuffer");
-        }
-
-        try (MemoryStack var22 = stack.push()) {
             org.lwjgl.vulkan.VkImageMemoryBarrier2.Buffer imageBarrier = VkImageMemoryBarrier2.calloc(1, stack).sType$Default();
             imageBarrier.srcStageMask(0L);
             imageBarrier.srcAccessMask(0L);
@@ -341,7 +342,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             KHRSynchronization2.vkCmdPipelineBarrier2KHR(blitCommandBuffer, depinfo);
         }
 
-        try (MemoryStack var23 = stack.push()) {
+        try (MemoryStack var20 = stack.push()) {
             org.lwjgl.vulkan.VkOffset3D.Buffer srcOffsets = VkOffset3D.calloc(2, stack);
             srcOffsets.x(0).y(0).z(0);
             srcOffsets.position(1);
@@ -363,14 +364,14 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             dstSubresource.baseArrayLayer(0);
             dstSubresource.layerCount(1);
             org.lwjgl.vulkan.VkImageBlit.Buffer blitRegion = VkImageBlit.calloc(1, stack);
-            blitRegion.srcSubresource(dstSubresource);
+            blitRegion.srcSubresource(srcSubresource);
             blitRegion.srcOffsets(srcOffsets);
             blitRegion.dstSubresource(dstSubresource);
             blitRegion.dstOffsets(dstOffsets);
             VK12.vkCmdBlitImage(blitCommandBuffer, ((VulkanGpuTexture)textureView.texture()).vkImage(), 1, swapchainImage, 7, blitRegion, 0);
         }
 
-        try (MemoryStack var24 = stack.push()) {
+        try (MemoryStack var21 = stack.push()) {
             org.lwjgl.vulkan.VkImageMemoryBarrier2.Buffer imageBarrier = VkImageMemoryBarrier2.calloc(1, stack).sType$Default();
             imageBarrier.srcStageMask(4096L);
             imageBarrier.srcAccessMask(4096L);
@@ -398,7 +399,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             KHRSynchronization2.vkCmdPipelineBarrier2KHR(blitCommandBuffer, depinfo);
         }
 
-        VulkanUtils.crashIfFailure(VK12.vkEndCommandBuffer(blitCommandBuffer), "Failed to end VkCommandBuffer");
+        VulkanUtils.crashIfFailure(this.device, VK12.vkEndCommandBuffer(blitCommandBuffer), "Failed to end VkCommandBuffer");
         vulkanCommandEncoder.waitSemaphore(this.acquireSemaphores[this.currentAcquireSemaphore], 0L, 65536L);
         vulkanCommandEncoder.execute(blitCommandBuffer);
         vulkanCommandEncoder.signalSemaphore(this.presentSemaphores[this.currentImageIndex], 0L, 4096L);
@@ -425,7 +426,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             } else if (result == 1000001003) {
                 this.swapchainSuboptimal = true;
             } else {
-                VulkanUtils.crashIfFailure(result, "Failed to present image");
+                VulkanUtils.crashIfFailure(this.device, result, "Failed to present image");
             }
         }
     }

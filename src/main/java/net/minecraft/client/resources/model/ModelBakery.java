@@ -2,6 +2,7 @@ package net.minecraft.client.resources.model;
 
 import com.google.common.collect.Interner;
 import com.google.common.collect.Interners;
+import com.google.common.collect.Multimap;
 import com.mojang.logging.LogUtils;
 import java.util.HashMap;
 import java.util.List;
@@ -198,6 +199,11 @@ public class ModelBakery {
             boolean usesBlockLight = unbaked.getTopGuiLight().lightLikeBlock();
             ItemTransforms transforms = unbaked.getTopTransforms();
             QuadCollection geometry = unbaked.bakeTopGeometry(textureSlots, missingModelBakery, BlockModelRotation.IDENTITY);
+            Multimap<Identifier, Identifier> forbiddenSprites = SimpleModelWrapper.findNonBlockSprites(geometry);
+            if (forbiddenSprites != null) {
+                throw new IllegalStateException("Missing block contains sprites from outside of block atlas: " + forbiddenSprites);
+            }
+
             Material.Baked particleMaterial = unbaked.resolveParticleMaterial(textureSlots, missingModelBakery);
             SimpleModelWrapper missingModelPart = new SimpleModelWrapper(geometry, hasAmbientOcclusion, particleMaterial);
             BlockStateModel bakedBlockModel = new SingleVariant(missingModelPart);

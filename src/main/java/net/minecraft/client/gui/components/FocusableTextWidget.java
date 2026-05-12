@@ -1,13 +1,16 @@
 package net.minecraft.client.gui.components;
 
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
@@ -122,6 +125,19 @@ public class FocusableTextWidget extends MultiLineTextWidget {
 
     @Override
     public void playDownSound(final SoundManager soundManager) {
+    }
+
+    @Override
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.isActive() && event.isSelection()) {
+            Optional<Style> clickableStyle = this.getMessage()
+                .visit((style, text) -> style.getClickEvent() != null ? Optional.of(style) : Optional.empty(), Style.EMPTY);
+            if (clickableStyle.isPresent() && this.handleStyleClick(clickableStyle.get())) {
+                return true;
+            }
+        }
+
+        return super.keyPressed(event);
     }
 
     public static FocusableTextWidget.Builder builder(final Component message, final Font font) {

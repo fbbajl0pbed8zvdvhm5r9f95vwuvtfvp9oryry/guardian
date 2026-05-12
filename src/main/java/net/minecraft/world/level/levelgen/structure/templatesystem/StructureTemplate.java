@@ -254,7 +254,7 @@ public class StructureTemplate {
         final BlockPos referencePos,
         final StructurePlaceSettings settings,
         final RandomSource random,
-        @Block.UpdateFlags final int updateMode
+        final @Block.UpdateFlags int updateMode
     ) {
         if (this.palettes.isEmpty()) {
             return false;
@@ -408,13 +408,13 @@ public class StructureTemplate {
         }
     }
 
-    public static void updateShapeAtEdge(final LevelAccessor level, @Block.UpdateFlags final int updateMode, final DiscreteVoxelShape shape, final BlockPos pos) {
+    public static void updateShapeAtEdge(final LevelAccessor level, final @Block.UpdateFlags int updateMode, final DiscreteVoxelShape shape, final BlockPos pos) {
         updateShapeAtEdge(level, updateMode, shape, pos.getX(), pos.getY(), pos.getZ());
     }
 
     public static void updateShapeAtEdge(
         final LevelAccessor level,
-        @Block.UpdateFlags final int updateMode,
+        final @Block.UpdateFlags int updateMode,
         final DiscreteVoxelShape shape,
         final int startX,
         final int startY,

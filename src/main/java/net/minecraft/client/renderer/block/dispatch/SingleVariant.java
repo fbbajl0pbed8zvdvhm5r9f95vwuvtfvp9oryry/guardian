@@ -28,9 +28,8 @@ public class SingleVariant implements BlockStateModel {
         return this.model.particleMaterial();
     }
 
-    @BakedQuad.MaterialFlags
     @Override
-    public int materialFlags() {
+    public @BakedQuad.MaterialFlags int materialFlags() {
         return this.model.materialFlags();
     }
 

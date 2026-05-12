@@ -21,8 +21,10 @@ import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
+import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.CharacterEvent;
@@ -422,7 +424,7 @@ public class KeyboardHandler {
         this.setClipboard(command);
     }
 
-    private void keyPress(final long handle, @KeyEvent.Action final int action, final KeyEvent event) {
+    private void keyPress(final long handle, final @KeyEvent.Action int action, final KeyEvent event) {
         Window window = this.minecraft.getWindow();
         if (handle == window.handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
@@ -485,6 +487,12 @@ public class KeyboardHandler {
                     }
 
                     return;
+                }
+
+                if (options.keyFriends.matches(event)
+                    && (screen == null || screen instanceof TitleScreen || screen instanceof PauseScreen)
+                    && this.minecraft.getPlayerSocialManager().isFriendListEnabled()) {
+                    this.minecraft.gui.setScreen(new FriendsOverlayScreen(screen));
                 }
             }
 

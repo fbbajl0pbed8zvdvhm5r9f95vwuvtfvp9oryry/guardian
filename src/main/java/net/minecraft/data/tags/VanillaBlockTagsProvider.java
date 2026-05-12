@@ -302,6 +302,8 @@ public class VanillaBlockTagsProvider extends TagsProvider<Block> {
             .add(new BlockItemId[]{BlockItemIds.WEEPING_VINES})
             .add(BlockIds.WEEPING_VINES_PLANT)
             .addTag(BlockTags.CAVE_VINES);
+        this.tag(BlockTags.CAUSES_PERIODIC_GEYSER_ERUPTIONS).add(new BlockItemId[]{BlockItemIds.MAGMA_BLOCK});
+        this.tag(BlockTags.CAUSES_CONTINUOUS_GEYSER_ERUPTIONS).add(BlockIds.LAVA);
         this.tag(BlockTags.INFINIBURN_OVERWORLD).add(BlockItemIds.NETHERRACK, BlockItemIds.MAGMA_BLOCK);
         this.tag(BlockTags.INFINIBURN_NETHER).addTag(BlockTags.INFINIBURN_OVERWORLD);
         this.tag(BlockTags.INFINIBURN_END).addTag(BlockTags.INFINIBURN_OVERWORLD).add(new BlockItemId[]{BlockItemIds.BEDROCK});

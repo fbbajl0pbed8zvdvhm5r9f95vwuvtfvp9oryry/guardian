@@ -754,7 +754,8 @@ public abstract class Entity
             boolean xCollision = !Mth.equal(delta.x, movement.x);
             boolean zCollision = !Mth.equal(delta.z, movement.z);
             this.horizontalCollision = xCollision || zCollision;
-            if (Math.abs(delta.y) > 0.0 || this.isLocalInstanceAuthoritative()) {
+            boolean movedVertically = Math.abs(delta.y) > 0.0;
+            if (movedVertically || this.isLocalInstanceAuthoritative()) {
                 this.verticalCollision = delta.y != movement.y;
                 this.verticalCollisionBelow = this.verticalCollision && delta.y < 0.0;
                 this.setOnGroundWithMovement(this.verticalCollisionBelow, this.horizontalCollision, movement);
@@ -775,7 +776,7 @@ public abstract class Entity
             if (this.isRemoved()) {
                 profiler.pop();
             } else {
-                if (this.canSimulateMovement() && (this.verticalCollision || this.horizontalCollision)) {
+                if (this.canSimulateMovement() && (movedVertically && this.verticalCollision || this.horizontalCollision)) {
                     this.restituteMovementAfterCollisions(effectState, xCollision, zCollision, movement);
                 }
 
@@ -1146,7 +1147,7 @@ public abstract class Entity
                 stepUpAABB = stepUpAABB.expandTowards(0.0, -1.0E-5F, 0.0);
             }
 
-            List<VoxelShape> colliders = collectColliders(this, this.level, entityColliders, stepUpAABB);
+            List<VoxelShape> colliders = collectCollidersIgnoringWorldBorder(this, this.level, entityColliders, stepUpAABB);
             float stepHeightToSkip = (float)movementStep.y;
             float[] candidateStepUpHeights = collectCandidateStepUpHeights(groundedAABB, colliders, this.maxUpStep(), stepHeightToSkip);
 
@@ -1186,18 +1187,25 @@ public abstract class Entity
     }
 
     public static Vec3 collideBoundingBox(
-        final @Nullable Entity source, final Vec3 movement, final AABB boundingBox, final Level level, final List<VoxelShape> entityColliders
+        final Entity source, final Vec3 movement, final AABB boundingBox, final Level level, final List<VoxelShape> entityColliders
     ) {
-        List<VoxelShape> colliders = collectColliders(source, level, entityColliders, boundingBox.expandTowards(movement));
+        List<VoxelShape> colliders = collectCollidersIgnoringWorldBorder(source, level, entityColliders, boundingBox.expandTowards(movement));
+        return collideWithShapes(movement, boundingBox, colliders);
+    }
+
+    public static Vec3 collideBoundingBox(
+        final CollisionContext source, final Vec3 movement, final AABB boundingBox, final Level level, final List<VoxelShape> entityColliders
+    ) {
+        List<VoxelShape> colliders = collectCollidersIgnoringWorldBorder(source, level, entityColliders, boundingBox.expandTowards(movement));
         return collideWithShapes(movement, boundingBox, colliders);
     }
 
     public static List<VoxelShape> collectAllColliders(final @Nullable Entity source, final Level level, final AABB boundingBox) {
         List<VoxelShape> entityColliders = level.getEntityCollisions(source, boundingBox);
-        return collectColliders(source, level, entityColliders, boundingBox);
+        return collectCollidersIgnoringWorldBorder(source, level, entityColliders, boundingBox);
     }
 
-    private static List<VoxelShape> collectColliders(
+    private static List<VoxelShape> collectCollidersIgnoringWorldBorder(
         final @Nullable Entity source, final Level level, final List<VoxelShape> entityColliders, final AABB boundingBox
     ) {
         Builder<VoxelShape> colliders = ImmutableList.builderWithExpectedSize(entityColliders.size() + 1);
@@ -1212,6 +1220,18 @@ public abstract class Entity
         }
 
         colliders.addAll(level.getBlockCollisions(source, boundingBox));
+        return colliders.build();
+    }
+
+    private static List<VoxelShape> collectCollidersIgnoringWorldBorder(
+        final CollisionContext source, final Level level, final List<VoxelShape> entityColliders, final AABB boundingBox
+    ) {
+        Builder<VoxelShape> colliders = ImmutableList.builderWithExpectedSize(entityColliders.size() + 1);
+        if (!entityColliders.isEmpty()) {
+            colliders.addAll(entityColliders);
+        }
+
+        colliders.addAll(level.getBlockCollisionsFromContext(source, boundingBox));
         return colliders.build();
     }
 
@@ -2753,11 +2773,11 @@ public abstract class Entity
         this.setSharedFlag(5, invisible);
     }
 
-    protected boolean getSharedFlag(@Entity.Flags final int flag) {
+    protected boolean getSharedFlag(final @Entity.Flags int flag) {
         return (this.entityData.get(DATA_SHARED_FLAGS_ID) & 1 << flag) != 0;
     }
 
-    protected void setSharedFlag(@Entity.Flags final int flag, final boolean value) {
+    protected void setSharedFlag(final @Entity.Flags int flag, final boolean value) {
         byte currentValue = this.entityData.get(DATA_SHARED_FLAGS_ID);
         if (value) {
             this.entityData.set(DATA_SHARED_FLAGS_ID, (byte)(currentValue | 1 << flag));
@@ -4071,7 +4091,7 @@ public abstract class Entity
     }
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     public @interface Flags {
     }
 

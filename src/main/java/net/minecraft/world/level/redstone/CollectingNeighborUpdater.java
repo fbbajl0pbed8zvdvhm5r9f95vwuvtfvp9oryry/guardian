@@ -38,7 +38,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
         final BlockState neighborState,
         final BlockPos pos,
         final BlockPos neighborPos,
-        @Block.UpdateFlags final int updateFlags,
+        final @Block.UpdateFlags int updateFlags,
         final int updateLimit
     ) {
         this.addAndRun(

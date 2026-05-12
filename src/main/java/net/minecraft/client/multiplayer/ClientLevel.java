@@ -200,7 +200,7 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
         return this.globallyRenderedBlockEntities;
     }
 
-    public void setServerVerifiedBlockState(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlag) {
+    public void setServerVerifiedBlockState(final BlockPos pos, final BlockState blockState, final @Block.UpdateFlags int updateFlag) {
         if (!this.blockStatePredictionHandler.updateKnownServerState(pos, blockState)) {
             super.setBlock(pos, blockState, updateFlag, 512);
         }
@@ -222,7 +222,7 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
     }
 
     @Override
-    public boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags, final int updateLimit) {
+    public boolean setBlock(final BlockPos pos, final BlockState blockState, final @Block.UpdateFlags int updateFlags, final int updateLimit) {
         if (this.blockStatePredictionHandler.isPredicting()) {
             BlockState oldState = this.getBlockState(pos);
             boolean success = super.setBlock(pos, blockState, updateFlags, updateLimit);
@@ -555,6 +555,7 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
 
     public void disconnect(final Component message) {
         this.connection.getConnection().disconnect(message);
+        this.minecraft.getPlayerSocialManager().getPresenceHandler().tryUpdatePresence();
     }
 
     public void animateTick(final int xt, final int yt, final int zt) {
@@ -830,7 +831,7 @@ public class ClientLevel extends Level implements BlockAndTintGetter, CacheSlot.
     }
 
     @Override
-    public void sendBlockUpdated(final BlockPos pos, final BlockState old, final BlockState current, @Block.UpdateFlags final int updateFlags) {
+    public void sendBlockUpdated(final BlockPos pos, final BlockState old, final BlockState current, final @Block.UpdateFlags int updateFlags) {
         this.levelExtractor.blockChanged(pos, updateFlags);
     }
 

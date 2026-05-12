@@ -65,7 +65,7 @@ public interface LevelAccessor extends CommonLevelAccessor, ScheduledTickAccess 
         final BlockPos pos,
         final BlockPos neighborPos,
         final BlockState neighborState,
-        @Block.UpdateFlags final int updateFlags,
+        final @Block.UpdateFlags int updateFlags,
         final int updateLimit
     ) {
         NeighborUpdater.executeShapeUpdate(this, direction, pos, neighborPos, neighborState, updateFlags, updateLimit - 1);

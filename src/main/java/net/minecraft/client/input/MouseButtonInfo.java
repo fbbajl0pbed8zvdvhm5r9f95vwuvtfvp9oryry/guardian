@@ -9,20 +9,19 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public record MouseButtonInfo(@MouseButtonInfo.MouseButton int button, @InputWithModifiers.Modifiers int modifiers) implements InputWithModifiers {
-    @MouseButtonInfo.MouseButton
     @Override
-    public int input() {
+    public @MouseButtonInfo.MouseButton int input() {
         return this.button;
     }
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     @Environment(EnvType.CLIENT)
     public @interface Action {
     }
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     @Environment(EnvType.CLIENT)
     public @interface MouseButton {
     }

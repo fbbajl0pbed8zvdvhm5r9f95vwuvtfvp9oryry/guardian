@@ -132,7 +132,7 @@ public class PostPass implements AutoCloseable {
                         renderPass.bindTexture(inputx.samplerName() + "Sampler", inputx.view(), inputx.sampler());
                     }
 
-                    renderPass.draw(0, 3);
+                    renderPass.draw(3, 1, 0, 0);
                 }
 
                 this.infoUbo.rotate();

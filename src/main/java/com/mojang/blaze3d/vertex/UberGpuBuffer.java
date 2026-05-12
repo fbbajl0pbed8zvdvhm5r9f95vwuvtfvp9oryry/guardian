@@ -22,8 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class UberGpuBuffer<T> implements AutoCloseable {
-    @GpuBuffer.Usage
-    private final int bufferUsage;
+    private final @GpuBuffer.Usage int bufferUsage;
     private final int heapSize;
     private final int alignSize;
     private final String name;
@@ -33,7 +32,7 @@ public class UberGpuBuffer<T> implements AutoCloseable {
     private final ObjectOpenHashSet<T> skippedStagedAllocations = new ObjectOpenHashSet<>(32);
     private final Map<T, TlsfAllocator.Allocation> allocationMap = new HashMap<>(256);
 
-    public UberGpuBuffer(final String name, @GpuBuffer.Usage final int bufferUsage, final int heapSize, final int alignSize, final StagingBuffer stagingBuffer) {
+    public UberGpuBuffer(final String name, final @GpuBuffer.Usage int bufferUsage, final int heapSize, final int alignSize, final StagingBuffer stagingBuffer) {
         this.name = "UberBuffer " + name;
         this.bufferUsage = bufferUsage;
         this.heapSize = heapSize;
@@ -189,7 +188,7 @@ public class UberGpuBuffer<T> implements AutoCloseable {
     public static class UberGpuBufferHeap extends TlsfAllocator.Heap {
         private final GpuBuffer gpuBuffer;
 
-        public UberGpuBufferHeap(final long size, final GpuDevice gpuDevice, @GpuBuffer.Usage final int usage, final String name) {
+        public UberGpuBufferHeap(final long size, final GpuDevice gpuDevice, final @GpuBuffer.Usage int usage, final String name) {
             super(size);
             this.gpuBuffer = gpuDevice.createBuffer(() -> name, usage | 8 | 16, size);
         }

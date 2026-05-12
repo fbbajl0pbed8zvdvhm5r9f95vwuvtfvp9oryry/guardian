@@ -119,6 +119,8 @@ public class ChatListener {
 
             if (this.minecraft.isBlocked(senderId)) {
                 return false;
+            } else if (this.minecraft.isFriendOnlyRestricted(senderId)) {
+                return false;
             } else {
                 LocalPlayer receiver = this.minecraft.player;
                 if (receiver != null && receiver.chatAbilities().canReceivePlayerMessages()) {
@@ -165,6 +167,10 @@ public class ChatListener {
         }
 
         if (!this.minecraft.isBlocked(message.sender()) && !message.isFullyFiltered()) {
+            if (this.minecraft.isFriendOnlyRestricted(message.sender())) {
+                return false;
+            }
+
             LocalPlayer receiver = this.minecraft.player;
             if (receiver != null && receiver.chatAbilities().canReceivePlayerMessages()) {
                 GuiMessageTag tag = trustLevel.createTag(message);
@@ -211,17 +217,20 @@ public class ChatListener {
     }
 
     public void handleSystemMessage(final Component message, final boolean remote) {
-        if (!this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(this.guessChatUUID(message))) {
-            LocalPlayer receiver = this.minecraft.player;
-            if (receiver != null && receiver.chatAbilities().canReceiveSystemMessages()) {
-                if (remote) {
-                    this.minecraft.gui.hud.getChat().addServerSystemMessage(message);
-                    this.logSystemMessage(message, Instant.now());
-                } else {
-                    this.minecraft.gui.hud.getChat().addClientSystemMessage(message);
-                }
+        UUID guessedUUID = this.guessChatUUID(message);
+        if (!this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(guessedUUID)) {
+            if (guessedUUID == Util.NIL_UUID || !this.minecraft.isFriendOnlyRestricted(guessedUUID)) {
+                LocalPlayer receiver = this.minecraft.player;
+                if (receiver != null && receiver.chatAbilities().canReceiveSystemMessages()) {
+                    if (remote) {
+                        this.minecraft.gui.hud.getChat().addServerSystemMessage(message);
+                        this.logSystemMessage(message, Instant.now());
+                    } else {
+                        this.minecraft.gui.hud.getChat().addClientSystemMessage(message);
+                    }
 
-                this.minecraft.getNarrator().saySystemChatQueued(message);
+                    this.minecraft.getNarrator().saySystemChatQueued(message);
+                }
             }
         }
     }

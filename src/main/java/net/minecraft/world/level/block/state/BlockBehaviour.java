@@ -131,7 +131,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     }
 
     protected void updateIndirectNeighbourShapes(
-        final BlockState state, final LevelAccessor level, final BlockPos pos, @Block.UpdateFlags final int updateFlags, final int updateLimit
+        final BlockState state, final LevelAccessor level, final BlockPos pos, final @Block.UpdateFlags int updateFlags, final int updateLimit
     ) {
     }
 
@@ -734,11 +734,11 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.getBlock().neighborChanged(this.asState(), level, pos, block, orientation, movedByPiston);
         }
 
-        public final void updateNeighbourShapes(final LevelAccessor level, final BlockPos pos, @Block.UpdateFlags final int updateFlags) {
+        public final void updateNeighbourShapes(final LevelAccessor level, final BlockPos pos, final @Block.UpdateFlags int updateFlags) {
             this.updateNeighbourShapes(level, pos, updateFlags, 512);
         }
 
-        public final void updateNeighbourShapes(final LevelAccessor level, final BlockPos pos, @Block.UpdateFlags final int updateFlags, final int updateLimit) {
+        public final void updateNeighbourShapes(final LevelAccessor level, final BlockPos pos, final @Block.UpdateFlags int updateFlags, final int updateLimit) {
             BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
             for (Direction direction : BlockBehaviour.UPDATE_SHAPE_ORDER) {
@@ -747,12 +747,12 @@ public abstract class BlockBehaviour implements FeatureElement {
             }
         }
 
-        public final void updateIndirectNeighbourShapes(final LevelAccessor level, final BlockPos pos, @Block.UpdateFlags final int updateFlags) {
+        public final void updateIndirectNeighbourShapes(final LevelAccessor level, final BlockPos pos, final @Block.UpdateFlags int updateFlags) {
             this.updateIndirectNeighbourShapes(level, pos, updateFlags, 512);
         }
 
         public void updateIndirectNeighbourShapes(
-            final LevelAccessor level, final BlockPos pos, @Block.UpdateFlags final int updateFlags, final int updateLimit
+            final LevelAccessor level, final BlockPos pos, final @Block.UpdateFlags int updateFlags, final int updateLimit
         ) {
             this.getBlock().updateIndirectNeighbourShapes(this.asState(), level, pos, updateFlags, updateLimit);
         }

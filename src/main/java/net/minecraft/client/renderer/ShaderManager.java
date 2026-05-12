@@ -165,6 +165,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
 
         if (!failedLoads.isEmpty()) {
             device.clearPipelineCache();
+            device.loadCriticalShaders();
             throw new RuntimeException(
                 "Failed to load required shader programs:\n" + failedLoads.stream().map(entry -> " - " + entry).collect(Collectors.joining("\n"))
             );

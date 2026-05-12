@@ -11,20 +11,17 @@ import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.RenderPassDescriptor;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.vulkan.checkpoints.CheckpointExtension;
 import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
 import java.nio.LongBuffer;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
-import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.PointerBuffer;
-import org.lwjgl.system.MathUtil;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.vulkan.KHRDynamicRendering;
@@ -38,11 +35,7 @@ import org.lwjgl.vulkan.VkClearDepthStencilValue;
 import org.lwjgl.vulkan.VkClearRect;
 import org.lwjgl.vulkan.VkClearValue;
 import org.lwjgl.vulkan.VkCommandBuffer;
-import org.lwjgl.vulkan.VkCommandBufferAllocateInfo;
 import org.lwjgl.vulkan.VkCommandBufferBeginInfo;
-import org.lwjgl.vulkan.VkCommandBufferInheritanceInfo;
-import org.lwjgl.vulkan.VkCommandBufferInheritanceRenderingInfo;
-import org.lwjgl.vulkan.VkCommandPoolCreateInfo;
 import org.lwjgl.vulkan.VkDependencyInfo;
 import org.lwjgl.vulkan.VkImageCopy;
 import org.lwjgl.vulkan.VkImageSubresourceLayers;
@@ -63,10 +56,10 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
     private final long submitSemaphore;
     private long currentSubmitIndex = 2L;
     private long completedSubmitIndex = 0L;
+    private final CheckpointExtension.CheckpointStorage checkpointStorage;
     private VulkanQueue.Submission submissionBuilder;
     private final DestructionQueue<Destroyable> destroyQueue = new DestructionQueue<>(2, Destroyable::destroy);
-    private final DestructionQueue<VkCommandBuffer> commandBufferDestroyQueue;
-    private final long commandPool;
+    private final VulkanCommandPool[] commandPools = new VulkanCommandPool[2];
     private @Nullable VkCommandBuffer currentCommandBuffer;
     private @Nullable VulkanRenderPass currentRenderPass;
 
@@ -82,61 +75,29 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             semaphoreCreateInfo.pNext(semaphoreTypeCreateInfo);
             LongBuffer semaphoreHandlePtr = stack.callocLong(1);
             VulkanUtils.crashIfFailure(
-                VK12.vkCreateSemaphore(device.vkDevice(), semaphoreCreateInfo, null, semaphoreHandlePtr), "Failed to create submit VkSemaphore"
+                device, VK12.vkCreateSemaphore(device.vkDevice(), semaphoreCreateInfo, null, semaphoreHandlePtr), "Failed to create submit VkSemaphore"
             );
             this.submitSemaphore = semaphoreHandlePtr.get(0);
         }
 
-        try (MemoryStack stack = baseStack.push()) {
-            VkCommandPoolCreateInfo commandPoolCreateInfo = VkCommandPoolCreateInfo.calloc(stack).sType$Default();
-            commandPoolCreateInfo.flags(1);
-            commandPoolCreateInfo.queueFamilyIndex(device.graphicsQueue().queueFamilyIndex());
-            LongBuffer commandPoolHandlePtr = stack.callocLong(1);
-            VulkanUtils.crashIfFailure(
-                VK12.vkCreateCommandPool(device.vkDevice(), commandPoolCreateInfo, null, commandPoolHandlePtr), "Failed to create VkCommandPool"
-            );
-            this.commandPool = commandPoolHandlePtr.get(0);
+        for (int i = 0; i < 2; i++) {
+            this.commandPools[i] = new VulkanCommandPool(device, device.graphicsQueue());
         }
 
+        this.checkpointStorage = device.checkpointExtension().createStorage(device, device.graphicsQueue(), 2);
         this.submissionBuilder = device.graphicsQueue().beginSubmit();
-        this.commandBufferDestroyQueue = new DestructionQueue<>(2, new DestructionQueue.Destroyer<VkCommandBuffer>() {
-            private PointerBuffer commandBuffers;
-
-            {
-                Objects.requireNonNull(VulkanCommandEncoder.this);
-                this.commandBuffers = PointerBuffer.allocateDirect(64);
-            }
-
-            @Override
-            public void begin(final int count) {
-                if (this.commandBuffers.capacity() < count) {
-                    this.commandBuffers = PointerBuffer.allocateDirect(MathUtil.mathRoundPoT(count));
-                }
-
-                this.commandBuffers.clear();
-            }
-
-            public void destroy(final VkCommandBuffer commandBuffer) {
-                this.commandBuffers.put(commandBuffer);
-            }
-
-            @Override
-            public void end() {
-                this.commandBuffers.flip();
-                if (this.commandBuffers.limit() != 0) {
-                    VK12.vkFreeCommandBuffers(device.vkDevice(), VulkanCommandEncoder.this.commandPool, this.commandBuffers);
-                }
-            }
-        });
     }
 
     @Override
     public void destroy() {
         this.submissionBuilder.close();
         this.device.graphicsQueue().waitIdle();
-        this.commandBufferDestroyQueue.close();
         this.destroyQueue.close();
-        VK12.vkDestroyCommandPool(this.device.vkDevice(), this.commandPool, null);
+
+        for (int i = 0; i < 2; i++) {
+            this.commandPools[i].destroy();
+        }
+
         VK12.vkDestroySemaphore(this.device.vkDevice(), this.submitSemaphore, null);
     }
 
@@ -144,8 +105,8 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         this.destroyQueue.add(destroyable);
     }
 
-    public void queueForDestroy(final VkCommandBuffer commandBuffer) {
-        this.commandBufferDestroyQueue.add(commandBuffer);
+    private VulkanCommandPool currentCommandPool() {
+        return this.commandPools[(int)(this.currentSubmitIndex % 2L)];
     }
 
     private VulkanGpuBuffer createStagingBuffer(final ByteBuffer data) {
@@ -159,21 +120,17 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         return stagingBuffer;
     }
 
-    public VkCommandBuffer allocateTransientCommandBuffer(final boolean primary) {
-        VkCommandBuffer var6;
+    public VkCommandBuffer allocateAndBeginTransientCommandBuffer() {
+        VkCommandBuffer var4;
         try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkCommandBufferAllocateInfo allocateInfo = VkCommandBufferAllocateInfo.calloc(stack).sType$Default();
-            allocateInfo.commandPool(this.commandPool);
-            allocateInfo.level(primary ? 0 : 1);
-            allocateInfo.commandBufferCount(1);
-            PointerBuffer bufferPtr = stack.callocPointer(1);
-            VulkanUtils.crashIfFailure(VK12.vkAllocateCommandBuffers(this.device.vkDevice(), allocateInfo, bufferPtr), "Failed to allocated VkCommandBuffer");
-            VkCommandBuffer commandBuffer = new VkCommandBuffer(bufferPtr.get(0), this.device.vkDevice());
-            this.queueForDestroy(commandBuffer);
-            var6 = commandBuffer;
+            VkCommandBuffer commandBuffer = this.currentCommandPool().allocateBuffer();
+            VkCommandBufferBeginInfo beginInfo = VkCommandBufferBeginInfo.calloc(stack).sType$Default();
+            beginInfo.flags(1);
+            VulkanUtils.crashIfFailure(this.device, VK12.vkBeginCommandBuffer(commandBuffer, beginInfo), "Failed to begin VkCommandBuffer");
+            var4 = commandBuffer;
         }
 
-        return var6;
+        return var4;
     }
 
     private VkCommandBuffer commandBuffer() {
@@ -181,37 +138,13 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             return this.currentCommandBuffer;
         }
 
-        VkCommandBuffer var3;
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            this.currentCommandBuffer = this.allocateTransientCommandBuffer(true);
-            VkCommandBufferBeginInfo beginInfo = VkCommandBufferBeginInfo.calloc(stack).sType$Default();
-            beginInfo.flags(1);
-            VulkanUtils.crashIfFailure(VK12.vkBeginCommandBuffer(this.currentCommandBuffer, beginInfo), "Failed to begin VkCommandBuffer");
-            this.submissionBuilder.executeCommands(this.currentCommandBuffer);
-            var3 = this.currentCommandBuffer;
+        if (this.currentRenderPass != null) {
+            throw new IllegalStateException("Cannot start command buffer while inside RenderPass");
         }
 
-        return var3;
-    }
-
-    private VkCommandBuffer renderpassCommandBuffer(final IntBuffer colorAttachmentFormats, final int depthFormat) {
-        VkCommandBuffer var8;
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkCommandBuffer renderpassCommandBuffer = this.allocateTransientCommandBuffer(false);
-            VkCommandBufferInheritanceRenderingInfo dynamicRenderinginheritanceInfo = VkCommandBufferInheritanceRenderingInfo.calloc(stack).sType$Default();
-            dynamicRenderinginheritanceInfo.pColorAttachmentFormats(colorAttachmentFormats);
-            dynamicRenderinginheritanceInfo.depthAttachmentFormat(depthFormat);
-            dynamicRenderinginheritanceInfo.rasterizationSamples(1);
-            VkCommandBufferInheritanceInfo inheritanceInfo = VkCommandBufferInheritanceInfo.calloc(stack).sType$Default();
-            inheritanceInfo.pNext(dynamicRenderinginheritanceInfo);
-            VkCommandBufferBeginInfo beginInfo = VkCommandBufferBeginInfo.calloc(stack).sType$Default();
-            beginInfo.flags(3);
-            beginInfo.pInheritanceInfo(inheritanceInfo);
-            VulkanUtils.crashIfFailure(VK12.vkBeginCommandBuffer(renderpassCommandBuffer, beginInfo), "Failed to begin VkCommandBuffer");
-            var8 = renderpassCommandBuffer;
-        }
-
-        return var8;
+        this.currentCommandBuffer = this.allocateAndBeginTransientCommandBuffer();
+        this.submissionBuilder.executeCommands(this.currentCommandBuffer);
+        return this.currentCommandBuffer;
     }
 
     VkCommandBuffer textureInitCommandBuffer() {
@@ -220,22 +153,38 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
 
     private void endCommandBuffer() {
         if (this.currentCommandBuffer != null) {
-            VulkanUtils.crashIfFailure(VK12.vkEndCommandBuffer(this.currentCommandBuffer), "Failed to end VkCommandBuffer");
+            if (this.currentRenderPass != null) {
+                throw new IllegalStateException("Cannot end command buffer while inside RenderPass");
+            }
+
+            VulkanUtils.crashIfFailure(this.device, VK12.vkEndCommandBuffer(this.currentCommandBuffer), "Failed to end VkCommandBuffer");
             this.currentCommandBuffer = null;
         }
     }
 
     public void waitSemaphore(final long vkSemaphore, final long value, final long stageMask) {
+        if (this.currentRenderPass != null) {
+            throw new IllegalStateException("Cannot add semaphore operation while inside RenderPass");
+        }
+
         this.endCommandBuffer();
         this.submissionBuilder.waitSemaphore(vkSemaphore, value, stageMask);
     }
 
     public void execute(final VkCommandBuffer commandBuffer) {
+        if (this.currentRenderPass != null) {
+            throw new IllegalStateException("Cannot execute command buffer while inside RenderPass");
+        }
+
         this.endCommandBuffer();
         this.submissionBuilder.executeCommands(commandBuffer);
     }
 
     public void signalSemaphore(final long vkSemaphore, final long value, final long stageMask) {
+        if (this.currentRenderPass != null) {
+            throw new IllegalStateException("Cannot add semaphore operation while inside RenderPass");
+        }
+
         this.endCommandBuffer();
         this.submissionBuilder.signalSemaphore(vkSemaphore, value, stageMask);
     }
@@ -259,11 +208,13 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         this.submissionBuilder = this.device.graphicsQueue().beginSubmit();
         this.currentSubmitIndex++;
         if (!this.awaitSubmitCompletion(this.currentSubmitIndex - 2L, 5000L)) {
-            throw new IllegalStateException("5s timeout reached when waiting for VK semaphore");
+            List<CheckpointExtension.QueueCheckpoints> checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false);
+            throw new IllegalStateException("5s timeout reached when waiting for VK semaphore: " + VulkanUtils.formatCheckpoints(checkpoints));
         }
 
-        this.commandBufferDestroyQueue.rotate();
+        this.currentCommandPool().reset();
         this.destroyQueue.rotate();
+        this.checkpointStorage.rotate();
     }
 
     @Override
@@ -278,6 +229,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
 
         RenderPassDescriptor.Attachment<OptionalDouble> depthAttachment = descriptor.depthAttachment();
         this.device.instance().debug().beginDebugGroup(this.commandBuffer(), descriptor.label());
+        this.checkpointStorage.recordCheckpoint(this.commandBuffer(), CheckpointExtension.CheckpointType.BEGIN_RENDER_PASS, descriptor.label());
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
             int width = 0;
@@ -334,7 +286,6 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             colorAttachmentInfo.position(0);
             VkRenderingInfo renderingInfo = VkRenderingInfo.calloc(stack).sType$Default();
             renderingInfo.renderArea(vkRenderArea);
-            renderingInfo.flags(1);
             renderingInfo.layerCount(1);
             renderingInfo.viewMask(0);
             renderingInfo.pColorAttachments(colorAttachmentInfo);
@@ -358,31 +309,16 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             }
 
             KHRDynamicRendering.vkCmdBeginRenderingKHR(this.commandBuffer(), renderingInfo);
-            Supplier<VkCommandBuffer> secondaryCommandBufferSupplier = () -> {
-                VkCommandBuffer var8;
-                try (MemoryStack memStack = MemoryStack.stackPush()) {
-                    IntBuffer colorFormats = memStack.mallocInt(colorTextures.length);
-
-                    for (int ix = 0; ix < colorTextures.length; ix++) {
-                        colorFormats.put(ix, colorTextures[ix] != null ? VulkanConst.toVk(colorTextures[ix].texture().getFormat()) : 0);
-                    }
-
-                    var8 = this.renderpassCommandBuffer(
-                        colorFormats, depthAttachment == null ? 0 : VulkanConst.toVk(depthAttachment.textureView().texture().getFormat())
-                    );
-                }
-
-                return var8;
-            };
             this.currentRenderPass = new VulkanRenderPass(
                 this.device,
-                this::queueForDestroy,
+                this,
                 this.commandBuffer(),
-                secondaryCommandBufferSupplier,
+                this.checkpointStorage,
                 descriptor.renderArea,
                 width,
                 height,
-                depthAttachment != null
+                depthAttachment != null,
+                descriptor.label()
             );
         }
 
@@ -395,9 +331,10 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             throw new IllegalStateException("Cannot submit a renderpass if one hasn't been started!");
         }
 
-        this.currentRenderPass.end();
         KHRDynamicRendering.vkCmdEndRenderingKHR(this.commandBuffer());
         this.device.instance().debug().endDebugGroup(this.commandBuffer());
+        this.checkpointStorage.recordCheckpoint(this.commandBuffer(), CheckpointExtension.CheckpointType.END_RENDER_PASS, this.currentRenderPass.getLabel());
+        this.currentRenderPass = null;
 
         try (MemoryStack stack = MemoryStack.stackPush()) {
             this.memoryBarrier(stack);
@@ -485,10 +422,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             attachments.aspectMask(2);
             attachments.clearValue(depthClearValue);
             attachments.position(0);
-            VkCommandBuffer secondaryCommandBuffer = this.currentRenderPass.allocateTransientRenderpassCommandBuffer();
-            VK12.vkCmdClearAttachments(secondaryCommandBuffer, attachments, rects);
-            VulkanUtils.crashIfFailure(VK12.vkEndCommandBuffer(secondaryCommandBuffer), "Failed to end VkCommandBuffer");
-            this.currentRenderPass.executeCommandBuffer(secondaryCommandBuffer);
+            VK12.vkCmdClearAttachments(this.commandBuffer(), attachments, rects);
             this.submitRenderPass();
         }
     }
@@ -693,7 +627,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             waitInfo.pValues(stack.longs(submitIndex));
             waitInfo.semaphoreCount(1);
             int result = VK12.vkWaitSemaphores(this.device.vkDevice(), waitInfo, timeoutMs * 1000000L);
-            VulkanUtils.crashIfFailure(result, "Failed to wait for semaphore");
+            VulkanUtils.crashIfFailure(this.device, result, "Failed to wait for semaphore");
             boolean completed = result == 0;
             if (completed) {
                 this.completedSubmitIndex = submitIndex;
@@ -741,17 +675,14 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
     }
 
     public long getTimestampNow() {
-        long var6;
+        long var5;
         try (
             MemoryStack stack = MemoryStack.stackPush();
             VulkanQueryPool queryPool = (VulkanQueryPool)this.device.createTimestampQueryPool(1);
         ) {
-            VkCommandBuffer commandBuffer = this.allocateTransientCommandBuffer(true);
-            VkCommandBufferBeginInfo beginInfo = VkCommandBufferBeginInfo.calloc(stack).sType$Default();
-            beginInfo.flags(1);
-            VulkanUtils.crashIfFailure(VK12.vkBeginCommandBuffer(commandBuffer, beginInfo), "Failed to begin VkCommandBuffer");
+            VkCommandBuffer commandBuffer = this.allocateAndBeginTransientCommandBuffer();
             KHRSynchronization2.vkCmdWriteTimestamp2KHR(commandBuffer, 0L, queryPool.vkQueryPool(), 0);
-            VulkanUtils.crashIfFailure(VK12.vkEndCommandBuffer(commandBuffer), "Failed to end VkCommandBuffer");
+            VulkanUtils.crashIfFailure(this.device, VK12.vkEndCommandBuffer(commandBuffer), "Failed to end VkCommandBuffer");
 
             try (VulkanQueue.Submission submit = this.device.graphicsQueue().beginSubmit()) {
                 submit.executeCommands(commandBuffer);
@@ -759,12 +690,14 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
 
             LongBuffer timestampPtr = stack.callocLong(1);
             VulkanUtils.crashIfFailure(
-                VK12.vkGetQueryPoolResults(this.device.vkDevice(), queryPool.vkQueryPool(), 0, 1, timestampPtr, 0L, 3), "Cannot fetch current timestamp"
+                this.device,
+                VK12.vkGetQueryPoolResults(this.device.vkDevice(), queryPool.vkQueryPool(), 0, 1, timestampPtr, 0L, 3),
+                "Cannot fetch current timestamp"
             );
-            var6 = timestampPtr.get(0);
+            var5 = timestampPtr.get(0);
         }
 
-        return var6;
+        return var5;
     }
 }
 

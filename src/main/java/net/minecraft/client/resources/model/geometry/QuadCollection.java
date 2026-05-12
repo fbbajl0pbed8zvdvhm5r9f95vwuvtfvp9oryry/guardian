@@ -44,8 +44,7 @@ public class QuadCollection {
         this.down = down;
     }
 
-    @BakedQuad.MaterialFlags
-    private static int computeMaterialFlags(final List<BakedQuad> quads) {
+    private static @BakedQuad.MaterialFlags int computeMaterialFlags(final List<BakedQuad> quads) {
         int flags = 0;
 
         for (BakedQuad quad : quads) {
@@ -71,8 +70,7 @@ public class QuadCollection {
         return this.all;
     }
 
-    @BakedQuad.MaterialFlags
-    public int materialFlags() {
+    public @BakedQuad.MaterialFlags int materialFlags() {
         if (this.materialFlags == -1) {
             this.materialFlags = computeMaterialFlags(this.all);
         }
@@ -80,7 +78,7 @@ public class QuadCollection {
         return this.materialFlags;
     }
 
-    public boolean hasMaterialFlag(@BakedQuad.MaterialFlags final int flag) {
+    public boolean hasMaterialFlag(final @BakedQuad.MaterialFlags int flag) {
         return (this.materialFlags() & flag) != 0;
     }
 

@@ -30,9 +30,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.LoadingTab;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -59,7 +59,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private boolean stateChanged;
     private final TabManager tabManager;
     private @Nullable Button playButton;
-    private @Nullable TabNavigationBar tabNavigationBar;
+    private @Nullable MenuTabBar tabNavigationBar;
     final HeaderAndFooterLayout layout;
 
     public RealmsConfigureWorldScreen(
@@ -92,7 +92,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         }
 
         Component loadingTitle = Component.translatable("mco.configure.world.loading");
-        this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width)
+        this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width)
             .addTabs(
                 new LoadingTab(this.getFont(), RealmsWorldsTab.TITLE, loadingTitle),
                 new LoadingTab(this.getFont(), RealmsPlayersTab.TITLE, loadingTitle),
@@ -151,7 +151,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.updateWidth(this.width);
+            this.tabNavigationBar.arrangeElements(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabManager.setTabArea(tabArea);
@@ -242,7 +242,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             }
 
             this.tabNavigationBar = this.addRenderableWidget(
-                TabNavigationBar.builder(this.tabManager, this.width)
+                MenuTabBar.builder(this.tabManager, this.width)
                     .addTabs(
                         new RealmsWorldsTab(this, Objects.requireNonNull(this.minecraft), this.serverData),
                         new RealmsPlayersTab(this, this.minecraft, this.serverData),

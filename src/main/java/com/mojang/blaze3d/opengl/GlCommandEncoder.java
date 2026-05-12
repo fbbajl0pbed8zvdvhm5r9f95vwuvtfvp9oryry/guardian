@@ -31,9 +31,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL31;
-import org.lwjgl.opengl.GL32;
+import org.lwjgl.opengl.ARBBaseInstance;
+import org.lwjgl.opengl.ARBDrawIndirect;
+import org.lwjgl.opengl.ARBMultiDrawIndirect;
+import org.lwjgl.opengl.GL33C;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -137,7 +138,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
     @Override
     public void clearColorTexture(final GpuTexture colorTexture, final Vector4fc clearColor) {
         this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)colorTexture).id, 0, 0, 36160);
-        GL11.glClearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
+        GL33C.glClearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
         GlStateManager._disableScissorTest();
         GlStateManager._colorMask(15);
         GlStateManager._clear(16384);
@@ -152,8 +153,8 @@ class GlCommandEncoder implements CommandEncoderBackend {
             .getFbo(this.device.directStateAccess(), Collections.singletonList((GlTexture)colorTexture), (GlTexture)depthTexture);
         GlStateManager._glBindFramebuffer(36160, fbo);
         GlStateManager._disableScissorTest();
-        GL11.glClearDepth(clearDepth);
-        GL11.glClearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
+        GL33C.glClearDepth(clearDepth);
+        GL33C.glClearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(15);
         GlStateManager._clear(16640);
@@ -177,8 +178,8 @@ class GlCommandEncoder implements CommandEncoderBackend {
         GlStateManager._glBindFramebuffer(36160, fbo);
         GlStateManager._scissorBox(regionX, regionY, regionWidth, regionHeight);
         GlStateManager._enableScissorTest();
-        GL11.glClearDepth(clearDepth);
-        GL11.glClearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
+        GL33C.glClearDepth(clearDepth);
+        GL33C.glClearColor(clearColor.x(), clearColor.y(), clearColor.z(), clearColor.w());
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(15);
         GlStateManager._clear(16640);
@@ -188,12 +189,12 @@ class GlCommandEncoder implements CommandEncoderBackend {
     @Override
     public void clearDepthTexture(final GpuTexture depthTexture, final double clearDepth) {
         this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, 0, ((GlTexture)depthTexture).id, 0, 36160);
-        GL11.glDrawBuffer(0);
-        GL11.glClearDepth(clearDepth);
+        GL33C.glDrawBuffer(0);
+        GL33C.glClearDepth(clearDepth);
         GlStateManager._depthMask(true);
         GlStateManager._disableScissorTest();
         GlStateManager._clear(256);
-        GL11.glDrawBuffer(36064);
+        GL33C.glDrawBuffer(36064);
         GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, 0, 0);
         GlStateManager._glBindFramebuffer(36160, 0);
     }
@@ -230,7 +231,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         int target;
         if ((destination.usage() & 16) != 0) {
             target = GlConst.CUBEMAP_TARGETS[depthOrLayer % 6];
-            GL11.glBindTexture(34067, ((GlTexture)destination).id);
+            GL33C.glBindTexture(34067, ((GlTexture)destination).id);
         } else {
             target = 3553;
             GlStateManager._bindTexture(((GlTexture)destination).id);
@@ -258,7 +259,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         int target;
         if ((destination.usage() & 16) != 0) {
             target = GlConst.CUBEMAP_TARGETS[depthOrLayer % 6];
-            GL11.glBindTexture(34067, ((GlTexture)destination).id);
+            GL33C.glBindTexture(34067, ((GlTexture)destination).id);
         } else {
             target = 3553;
             GlStateManager._bindTexture(((GlTexture)destination).id);
@@ -404,7 +405,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
                             int patt2$temp = var9x;
                             if (true) {
                                 int blockBinding = patt2$temp;
-                                GL32.glBindBufferRange(35345, blockBinding, ((GlBuffer)buffer.buffer()).handle, buffer.offset(), buffer.length());
+                                GL33C.glBindBufferRange(35345, blockBinding, ((GlBuffer)buffer.buffer()).handle, buffer.offset(), buffer.length());
                             }
                         }
                     });
@@ -417,7 +418,38 @@ class GlCommandEncoder implements CommandEncoderBackend {
                     renderPass.vertexBufferDirty = false;
                 }
 
-                this.drawFromBuffers(renderPass, draw.baseVertex(), draw.firstIndex(), draw.indexCount(), indexType, renderPass.pipeline, 1);
+                this.drawFromBuffers(renderPass, draw.baseVertex(), draw.firstIndex(), draw.indexCount(), indexType, renderPass.pipeline, 1, 0);
+            }
+        }
+    }
+
+    private void validateDraw(final GlRenderPass renderPass, final @Nullable IndexType indexType) {
+        if (GlRenderPass.VALIDATION) {
+            if (indexType != null) {
+                if (renderPass.indexBuffer == null) {
+                    throw new IllegalStateException("Missing index buffer");
+                }
+
+                ((GlBuffer)renderPass.indexBuffer).checkCanBeUsed();
+                if (renderPass.indexBuffer.isClosed()) {
+                    throw new IllegalStateException("Index buffer has been closed!");
+                }
+
+                if ((renderPass.indexBuffer.usage() & 64) == 0) {
+                    throw new IllegalStateException("Index buffer must have GpuBuffer.USAGE_INDEX!");
+                }
+            }
+
+            GlRenderPipeline pipeline = renderPass.pipeline;
+
+            for (int i = 0; i < 16; i++) {
+                if (renderPass.vertexBuffers[i] == null && pipeline != null && pipeline.info().getVertexFormatBindings()[i] != null) {
+                    throw new IllegalStateException("Vertex format contains elements but vertex buffer at slot " + i + " is null");
+                }
+
+                if (renderPass.vertexBuffers[i] != null) {
+                    ((GlBuffer)renderPass.vertexBuffers[i].buffer()).checkCanBeUsed();
+                }
             }
         }
     }
@@ -428,45 +460,49 @@ class GlCommandEncoder implements CommandEncoderBackend {
         final int firstIndex,
         final int drawCount,
         final @Nullable IndexType indexType,
-        final int instanceCount
+        final int instanceCount,
+        final int firstInstance
     ) {
         if (this.trySetup(renderPass, Collections.emptyList())) {
-            if (GlRenderPass.VALIDATION) {
-                if (indexType != null) {
-                    if (renderPass.indexBuffer == null) {
-                        throw new IllegalStateException("Missing index buffer");
-                    }
-
-                    ((GlBuffer)renderPass.indexBuffer).checkCanBeUsed();
-                    if (renderPass.indexBuffer.isClosed()) {
-                        throw new IllegalStateException("Index buffer has been closed!");
-                    }
-
-                    if ((renderPass.indexBuffer.usage() & 64) == 0) {
-                        throw new IllegalStateException("Index buffer must have GpuBuffer.USAGE_INDEX!");
-                    }
-                }
-
-                GlRenderPipeline pipeline = renderPass.pipeline;
-
-                for (int i = 0; i < 16; i++) {
-                    if (renderPass.vertexBuffers[i] == null && pipeline != null && pipeline.info().getVertexFormatBindings()[i] != null) {
-                        throw new IllegalStateException("Vertex format contains elements but vertex buffer at slot " + i + " is null");
-                    }
-
-                    if (renderPass.vertexBuffers[i] != null) {
-                        ((GlBuffer)renderPass.vertexBuffers[i].buffer()).checkCanBeUsed();
-                    }
-                }
-            }
-
+            this.validateDraw(renderPass, indexType);
             this.lastVertexArray = this.device
                 .vertexArrayCache()
                 .bindVertexArray(
                     renderPass.pipeline.info().getVertexFormatBindings(), renderPass.vertexBuffers, renderPass.vertexBufferDirty ? null : this.lastVertexArray
                 );
             renderPass.vertexBufferDirty = false;
-            this.drawFromBuffers(renderPass, baseVertex, firstIndex, drawCount, indexType, renderPass.pipeline, instanceCount);
+            this.drawFromBuffers(renderPass, baseVertex, firstIndex, drawCount, indexType, renderPass.pipeline, instanceCount, firstInstance);
+        }
+    }
+
+    protected void executeDrawIndirect(
+        final GlRenderPass renderPass, final @Nullable IndexType indexType, final GlBuffer commands, final long offset, final int drawCount
+    ) {
+        if (this.trySetup(renderPass, Collections.emptyList())) {
+            this.validateDraw(renderPass, indexType);
+            this.lastVertexArray = this.device
+                .vertexArrayCache()
+                .bindVertexArray(
+                    renderPass.pipeline.info().getVertexFormatBindings(), renderPass.vertexBuffers, renderPass.vertexBufferDirty ? null : this.lastVertexArray
+                );
+            renderPass.vertexBufferDirty = false;
+            GlStateManager._glBindBuffer(36671, commands.handle);
+            if (indexType == null) {
+                if (drawCount > 1) {
+                    ARBMultiDrawIndirect.glMultiDrawArraysIndirect(GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()), offset, drawCount, 0);
+                } else {
+                    ARBDrawIndirect.glDrawArraysIndirect(GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()), offset);
+                }
+            } else {
+                GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle);
+                if (drawCount > 1) {
+                    ARBMultiDrawIndirect.glMultiDrawElementsIndirect(
+                        GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()), GlConst.toGl(indexType), offset, drawCount, 0
+                    );
+                } else {
+                    ARBDrawIndirect.glDrawElementsIndirect(GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()), GlConst.toGl(indexType), offset);
+                }
+            }
         }
     }
 
@@ -477,42 +513,37 @@ class GlCommandEncoder implements CommandEncoderBackend {
         final int drawCount,
         final @Nullable IndexType indexType,
         final GlRenderPipeline pipeline,
-        final int instanceCount
+        final int instanceCount,
+        final int firstInstance
     ) {
         if (indexType != null) {
             GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle);
-            if (instanceCount > 1) {
-                if (baseVertex > 0) {
-                    GL32.glDrawElementsInstancedBaseVertex(
-                        GlConst.toGl(pipeline.info().getPrimitiveTopology()),
-                        drawCount,
-                        GlConst.toGl(indexType),
-                        (long)firstIndex * indexType.bytes,
-                        instanceCount,
-                        baseVertex
-                    );
-                } else {
-                    GL31.glDrawElementsInstanced(
-                        GlConst.toGl(pipeline.info().getPrimitiveTopology()),
-                        drawCount,
-                        GlConst.toGl(indexType),
-                        (long)firstIndex * indexType.bytes,
-                        instanceCount
-                    );
-                }
-            } else if (baseVertex > 0) {
-                GL32.glDrawElementsBaseVertex(
-                    GlConst.toGl(pipeline.info().getPrimitiveTopology()), drawCount, GlConst.toGl(indexType), (long)firstIndex * indexType.bytes, baseVertex
+            if (firstInstance > 0) {
+                ARBBaseInstance.glDrawElementsInstancedBaseVertexBaseInstance(
+                    GlConst.toGl(pipeline.info().getPrimitiveTopology()),
+                    drawCount,
+                    GlConst.toGl(indexType),
+                    (long)firstIndex * indexType.bytes,
+                    instanceCount,
+                    baseVertex,
+                    firstInstance
                 );
             } else {
-                GlStateManager._drawElements(
-                    GlConst.toGl(pipeline.info().getPrimitiveTopology()), drawCount, GlConst.toGl(indexType), (long)firstIndex * indexType.bytes
+                GL33C.glDrawElementsInstancedBaseVertex(
+                    GlConst.toGl(pipeline.info().getPrimitiveTopology()),
+                    drawCount,
+                    GlConst.toGl(indexType),
+                    (long)firstIndex * indexType.bytes,
+                    instanceCount,
+                    baseVertex
                 );
             }
-        } else if (instanceCount > 1) {
-            GL31.glDrawArraysInstanced(GlConst.toGl(pipeline.info().getPrimitiveTopology()), baseVertex, drawCount, instanceCount);
+        } else if (firstInstance > 0) {
+            ARBBaseInstance.glDrawArraysInstancedBaseInstance(
+                GlConst.toGl(pipeline.info().getPrimitiveTopology()), baseVertex, drawCount, instanceCount, firstInstance
+            );
         } else {
-            GlStateManager._drawArrays(GlConst.toGl(pipeline.info().getPrimitiveTopology()), baseVertex, drawCount);
+            GL33C.glDrawArraysInstanced(GlConst.toGl(pipeline.info().getPrimitiveTopology()), baseVertex, drawCount, instanceCount);
         }
     }
 
@@ -879,7 +910,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 375: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.offset ()J
         // 378: aload 14
         // 37a: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.length ()J
-        // 37d: invokestatic org/lwjgl/opengl/GL32.glBindBufferRange (IIIJJ)V
+        // 37d: invokestatic org/lwjgl/opengl/GL33C.glBindBufferRange (IIIJJ)V
         // 380: goto 4f6
         // 383: aload 10
         // 385: checkcast com/mojang/blaze3d/opengl/Uniform$Utb
@@ -933,7 +964,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 3ee: invokestatic com/mojang/blaze3d/opengl/GlStateManager._activeTexture (I)V
         // 3f1: ldc_w 35882
         // 3f4: iload 18
-        // 3f6: invokestatic org/lwjgl/opengl/GL11C.glBindTexture (II)V
+        // 3f6: invokestatic org/lwjgl/opengl/GL33C.glBindTexture (II)V
         // 3f9: iload 9
         // 3fb: ifeq 4f6
         // 3fe: aload 1
@@ -949,7 +980,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 416: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
         // 419: checkcast com/mojang/blaze3d/opengl/GlBuffer
         // 41c: getfield com/mojang/blaze3d/opengl/GlBuffer.handle I
-        // 41f: invokestatic org/lwjgl/opengl/GL31.glTexBuffer (III)V
+        // 41f: invokestatic org/lwjgl/opengl/GL33C.glTexBuffer (III)V
         // 422: goto 4f6
         // 425: aload 10
         // 427: checkcast com/mojang/blaze3d/opengl/Uniform$Sampler
@@ -1012,7 +1043,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 4a9: ldc_w 34067
         // 4ac: aload 24
         // 4ae: getfield com/mojang/blaze3d/opengl/GlTexture.id I
-        // 4b1: invokestatic org/lwjgl/opengl/GL11.glBindTexture (II)V
+        // 4b1: invokestatic org/lwjgl/opengl/GL33C.glBindTexture (II)V
         // 4b4: goto 4c4
         // 4b7: sipush 3553
         // 4ba: istore 25
@@ -1063,7 +1094,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 521: iinc 7 1
         // 524: goto 50d
         // 527: aload 6
-        // 529: invokestatic org/lwjgl/opengl/GL30.glDrawBuffers ([I)V
+        // 529: invokestatic org/lwjgl/opengl/GL33C.glDrawBuffers ([I)V
         // 52c: aload 1
         // 52d: invokevirtual com/mojang/blaze3d/opengl/GlRenderPass.isScissorEnabled ()Z
         // 530: ifeq 54c

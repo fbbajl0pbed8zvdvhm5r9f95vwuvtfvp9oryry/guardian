@@ -274,13 +274,12 @@ public class StagedVertexBuffer implements AutoCloseable {
         private static final int BUFFER_SIZE_INCREMENT = 262144;
         private static final int MAX_REUSE_SIZE_FACTOR = 4;
         private final Supplier<String> label;
-        @GpuBuffer.Usage
-        private final int usage;
+        private final @GpuBuffer.Usage int usage;
         private final List<GpuBuffer> available = new ArrayList<>();
         private final List<GpuBuffer> usedThisFrame = new ArrayList<>();
         private final List<StagedVertexBuffer.GpuBufferPool.PendingRecycle> pendingRecycle = new ArrayList<>();
 
-        private GpuBufferPool(final Supplier<String> label, @GpuBuffer.Usage final int usage) {
+        private GpuBufferPool(final Supplier<String> label, final @GpuBuffer.Usage int usage) {
             this.label = label;
             this.usage = usage;
         }

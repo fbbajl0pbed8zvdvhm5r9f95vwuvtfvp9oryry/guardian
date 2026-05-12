@@ -16,7 +16,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.ShaderManager;
 import org.jspecify.annotations.Nullable;
-import org.lwjgl.opengl.GL31;
+import org.lwjgl.opengl.GL33C;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -95,12 +95,12 @@ public class GlProgram implements AutoCloseable {
 
             Record var10000_1 = switch (uniformDescription.type()) {
                 case UNIFORM_BUFFER -> {
-                    int index = GL31.glGetUniformBlockIndex(this.programId, uniformName);
+                    int index = GL33C.glGetUniformBlockIndex(this.programId, uniformName);
                     if (index == -1) {
                         yield null;
                     } else {
                         int uboBinding = nextUboBinding++;
-                        GL31.glUniformBlockBinding(this.programId, index, uboBinding);
+                        GL33C.glUniformBlockBinding(this.programId, index, uboBinding);
                         yield new Uniform.Ubo(uboBinding);
                     }
                 }
@@ -135,11 +135,11 @@ public class GlProgram implements AutoCloseable {
         int totalDefinedBlocks = GlStateManager.glGetProgrami(this.programId, 35382);
 
         for (int i = 0; i < totalDefinedBlocks; i++) {
-            String name = GL31.glGetActiveUniformBlockName(this.programId, i);
+            String name = GL33C.glGetActiveUniformBlockName(this.programId, i);
             if (!this.uniformsByName.containsKey(name)) {
                 if (!samplers.contains(name) && BUILT_IN_UNIFORMS.contains(name)) {
                     int uboBinding = nextUboBinding++;
-                    GL31.glUniformBlockBinding(this.programId, i, uboBinding);
+                    GL33C.glUniformBlockBinding(this.programId, i, uboBinding);
                     this.uniformsByName.put(name, new Uniform.Ubo(uboBinding));
                 } else {
                     LOGGER.warn("Found unknown and unsupported uniform {} in {}", name, this.debugLabel);

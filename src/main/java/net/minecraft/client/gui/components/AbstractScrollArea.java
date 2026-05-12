@@ -159,6 +159,7 @@ public abstract class AbstractScrollArea extends AbstractWidget {
         int scrollRate,
         boolean resizingScrollbar
     ) {
+        public static final AbstractScrollArea.ScrollbarSettings NO_SCROLL = AbstractScrollArea.defaultSettings(0);
     }
 }
 

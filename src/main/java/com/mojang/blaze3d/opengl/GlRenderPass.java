@@ -147,8 +147,13 @@ class GlRenderPass implements RenderPassBackend {
     }
 
     @Override
-    public void drawIndexed(final int baseVertex, final int firstIndex, final int indexCount, final int instanceCount) {
-        this.encoder.executeDraw(this, baseVertex, firstIndex, indexCount, this.indexType, instanceCount);
+    public void drawIndexed(final int indexCount, final int instanceCount, final int firstIndex, final int vertexOffset, final int firstInstance) {
+        this.encoder.executeDraw(this, vertexOffset, firstIndex, indexCount, this.indexType, instanceCount, firstInstance);
+    }
+
+    @Override
+    public void drawIndexedIndirect(final GpuBufferSlice commands, final int drawCount) {
+        this.encoder.executeDrawIndirect(this, this.indexType, (GlBuffer)commands.buffer(), commands.offset(), drawCount);
     }
 
     @Override
@@ -163,8 +168,13 @@ class GlRenderPass implements RenderPassBackend {
     }
 
     @Override
-    public void draw(final int firstVertex, final int vertexCount) {
-        this.encoder.executeDraw(this, firstVertex, 0, vertexCount, null, 1);
+    public void draw(final int vertexCount, final int instanceCount, final int firstVertex, final int firstInstance) {
+        this.encoder.executeDraw(this, firstVertex, 0, vertexCount, null, instanceCount, firstInstance);
+    }
+
+    @Override
+    public void drawIndirect(final GpuBufferSlice commands, final int drawCount) {
+        this.encoder.executeDrawIndirect(this, null, (GlBuffer)commands.buffer(), commands.offset(), drawCount);
     }
 
     @Override

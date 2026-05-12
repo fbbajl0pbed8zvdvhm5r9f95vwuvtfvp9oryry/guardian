@@ -26,10 +26,9 @@ public interface BlockStateModel {
 
     Material.Baked particleMaterial();
 
-    @BakedQuad.MaterialFlags
-    int materialFlags();
+    @BakedQuad.MaterialFlags int materialFlags();
 
-    default boolean hasMaterialFlag(@BakedQuad.MaterialFlags final int flag) {
+    default boolean hasMaterialFlag(final @BakedQuad.MaterialFlags int flag) {
         return (this.materialFlags() & flag) != 0;
     }
 

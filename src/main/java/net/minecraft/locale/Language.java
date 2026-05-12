@@ -29,7 +29,8 @@ public abstract class Language {
     private static final Gson GSON = new Gson();
     private static final Pattern UNSUPPORTED_FORMAT_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d.]*[df]");
     public static final String DEFAULT = "en_us";
-    private static volatile Language instance = loadDefault();
+    public static final Language DEFAULT_INSTANCE = loadDefault();
+    private static volatile Language instance = DEFAULT_INSTANCE;
 
     private static Language loadDefault() {
         DeprecatedTranslationsInfo deprecatedInfo = DeprecatedTranslationsInfo.loadFromDefaultResource();

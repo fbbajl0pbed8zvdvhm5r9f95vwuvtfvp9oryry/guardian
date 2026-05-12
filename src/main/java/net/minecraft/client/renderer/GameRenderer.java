@@ -35,7 +35,6 @@ import net.minecraft.client.gui.render.pip.GuiBannerResultRenderer;
 import net.minecraft.client.gui.render.pip.GuiBookModelRenderer;
 import net.minecraft.client.gui.render.pip.GuiEntityRenderer;
 import net.minecraft.client.gui.render.pip.GuiProfilerChartRenderer;
-import net.minecraft.client.gui.render.pip.GuiSignRenderer;
 import net.minecraft.client.gui.render.pip.GuiSkinRenderer;
 import net.minecraft.client.main.SilentInitException;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -156,7 +155,6 @@ public class GameRenderer implements AutoCloseable, TrackedWaypoint.Projector {
                 new GuiSkinRenderer(),
                 new GuiBookModelRenderer(),
                 new GuiBannerResultRenderer(atlasManager),
-                new GuiSignRenderer(atlasManager),
                 new GuiProfilerChartRenderer()
             )
         );

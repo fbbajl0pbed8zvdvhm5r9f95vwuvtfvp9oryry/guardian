@@ -32,7 +32,7 @@ public class VulkanGpuTextureView extends GpuTextureView implements Destroyable 
             subresourceRange.baseArrayLayer(0);
             subresourceRange.layerCount(isCubemap ? 6 : 1);
             LongBuffer handlePtr = stack.callocLong(1);
-            VulkanUtils.crashIfFailure(VK12.vkCreateImageView(device.vkDevice(), imageViewCreateInfo, null, handlePtr), "Failed to create VkImageView");
+            VulkanUtils.crashIfFailure(device, VK12.vkCreateImageView(device.vkDevice(), imageViewCreateInfo, null, handlePtr), "Failed to create VkImageView");
             this.vkImageView = handlePtr.get(0);
             device.instance().debug().setObjectName(device.vkDevice(), 14, this.vkImageView, texture.getLabel());
         }

@@ -23,10 +23,12 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class GpuDevice {
     private final GpuDeviceBackend backend;
+    private final Runnable criticalShaderLoader;
     private final @Nullable TracyGpuProfiler profiler;
 
-    public GpuDevice(final GpuDeviceBackend backend) {
+    public GpuDevice(final GpuDeviceBackend backend, final Runnable criticalShaderLoader) {
         this.backend = backend;
+        this.criticalShaderLoader = criticalShaderLoader;
         if (TracyClient.isAvailable()) {
             this.profiler = new TracyGpuProfiler(this);
         } else {
@@ -60,7 +62,7 @@ public class GpuDevice {
 
     public GpuTexture createTexture(
         final @Nullable Supplier<String> label,
-        @GpuTexture.Usage final int usage,
+        final @GpuTexture.Usage int usage,
         final GpuFormat format,
         final int width,
         final int height,
@@ -73,7 +75,7 @@ public class GpuDevice {
 
     public GpuTexture createTexture(
         final @Nullable String label,
-        @GpuTexture.Usage final int usage,
+        final @GpuTexture.Usage int usage,
         final GpuFormat format,
         final int width,
         final int height,
@@ -84,7 +86,7 @@ public class GpuDevice {
         return this.backend.createTexture(label, usage, format, width, height, depthOrLayers, mipLevels);
     }
 
-    private void verifyTextureCreationArgs(@GpuTexture.Usage final int usage, final int width, final int height, final int depthOrLayers, final int mipLevels) {
+    private void verifyTextureCreationArgs(final @GpuTexture.Usage int usage, final int width, final int height, final int depthOrLayers, final int mipLevels) {
         if (mipLevels < 1) {
             throw new IllegalArgumentException("mipLevels must be at least 1");
         }
@@ -152,7 +154,7 @@ public class GpuDevice {
         }
     }
 
-    public GpuBuffer createBuffer(final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final long size) {
+    public GpuBuffer createBuffer(final @Nullable Supplier<String> label, final @GpuBuffer.Usage int usage, final long size) {
         if (size <= 0L) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         } else {
@@ -160,7 +162,7 @@ public class GpuDevice {
         }
     }
 
-    public GpuBuffer createBuffer(final @Nullable Supplier<String> label, @GpuBuffer.Usage final int usage, final ByteBuffer data) {
+    public GpuBuffer createBuffer(final @Nullable Supplier<String> label, final @GpuBuffer.Usage int usage, final ByteBuffer data) {
         if (!data.hasRemaining()) {
             throw new IllegalArgumentException("Buffer source must not be empty");
         } else {
@@ -186,6 +188,10 @@ public class GpuDevice {
 
     public void clearPipelineCache() {
         this.backend.clearPipelineCache();
+    }
+
+    public void loadCriticalShaders() {
+        this.criticalShaderLoader.run();
     }
 
     public void close() {

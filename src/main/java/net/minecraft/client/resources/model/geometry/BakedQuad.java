@@ -54,7 +54,7 @@ public record BakedQuad(
     }
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     @Environment(EnvType.CLIENT)
     public @interface MaterialFlags {
     }
@@ -79,8 +79,7 @@ public record BakedQuad(
             return this.tintIndex != -1;
         }
 
-        @BakedQuad.MaterialFlags
-        public int flags() {
+        public @BakedQuad.MaterialFlags int flags() {
             int flags = 0;
             flags |= this.layer.translucent() ? 1 : 0;
             return flags | (this.sprite.contents().isAnimated() ? 2 : 0);

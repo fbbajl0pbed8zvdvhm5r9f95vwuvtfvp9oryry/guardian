@@ -163,7 +163,7 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         return getUpdatedState(this.defaultBlockState(), context.getLevel(), context.getClickedPos(), true);
     }
 
-    public static void placeAt(final LevelAccessor level, final BlockPos pos, final RandomSource random, @Block.UpdateFlags final int updateType) {
+    public static void placeAt(final LevelAccessor level, final BlockPos pos, final RandomSource random, final @Block.UpdateFlags int updateType) {
         BlockState simpleCarpetLayer = Blocks.PALE_MOSS_CARPET.defaultBlockState();
         BlockState adjustedCarpetLayer = getUpdatedState(simpleCarpetLayer, level, pos, true);
         level.setBlock(pos, adjustedCarpetLayer, updateType);

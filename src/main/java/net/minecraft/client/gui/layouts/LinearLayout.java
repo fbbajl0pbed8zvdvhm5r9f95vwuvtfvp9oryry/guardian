@@ -51,6 +51,12 @@ public class LinearLayout implements Layout {
     }
 
     @Override
+    public void removeChildren() {
+        this.wrapped.removeChildren();
+        this.nextChildIndex = 0;
+    }
+
+    @Override
     public void arrangeElements() {
         this.wrapped.arrangeElements();
     }

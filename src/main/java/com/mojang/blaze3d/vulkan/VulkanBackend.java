@@ -7,6 +7,10 @@ import com.mojang.blaze3d.shaders.ShaderSource;
 import com.mojang.blaze3d.systems.BackendCreationException;
 import com.mojang.blaze3d.systems.GpuBackend;
 import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.vulkan.checkpoints.AmdCheckpointExtension;
+import com.mojang.blaze3d.vulkan.checkpoints.CheckpointExtension;
+import com.mojang.blaze3d.vulkan.checkpoints.NoopCheckpointExtension;
+import com.mojang.blaze3d.vulkan.checkpoints.NvidiaCheckpointExtension;
 import com.mojang.blaze3d.vulkan.init.VulkanFeature;
 import com.mojang.blaze3d.vulkan.init.VulkanPNextStruct;
 import com.mojang.logging.LogUtils;
@@ -41,6 +45,7 @@ import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
 import org.lwjgl.vulkan.VkPhysicalDeviceSynchronization2Features;
 import org.lwjgl.vulkan.VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT;
+import org.lwjgl.vulkan.VkPhysicalDeviceVulkan11Features;
 import org.lwjgl.vulkan.VkPhysicalDeviceVulkan12Features;
 import org.lwjgl.vulkan.VkDeviceQueueCreateInfo.Buffer;
 import org.slf4j.Logger;
@@ -52,6 +57,7 @@ public class VulkanBackend implements GpuBackend {
         "VK_KHR_dynamic_rendering", "VK_KHR_push_descriptor", "VK_KHR_synchronization2", "VK_EXT_vertex_attribute_divisor", "VK_KHR_swapchain"
     );
     public static final VulkanPNextStruct VK10_FEATURES_STRUCT = new VulkanPNextStruct(1000059000, VkPhysicalDeviceProperties2.SIZEOF);
+    public static final VulkanPNextStruct VK11_FEATURES_STRUCT = new VulkanPNextStruct(49, VkPhysicalDeviceVulkan11Features.SIZEOF);
     public static final VulkanPNextStruct VK12_FEATURES_STRUCT = new VulkanPNextStruct(51, VkPhysicalDeviceVulkan12Features.SIZEOF);
     public static final VulkanPNextStruct SYNC2_FEATURES_STRUCT = new VulkanPNextStruct(1000314007, VkPhysicalDeviceSynchronization2Features.SIZEOF);
     public static final VulkanPNextStruct DYNAMIC_RENDERING_FEATURES_STURCT = new VulkanPNextStruct(1000044003, VkPhysicalDeviceDynamicRenderingFeatures.SIZEOF);
@@ -59,8 +65,10 @@ public class VulkanBackend implements GpuBackend {
         1000190002, VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT.SIZEOF
     );
     public static final Set<VulkanFeature> REQUIRED_DEVICE_FEATURES = Set.of(
+        new VulkanFeature(VK10_FEATURES_STRUCT, "multiDrawIndirect", VkPhysicalDeviceFeatures.MULTIDRAWINDIRECT),
         new VulkanFeature(VK10_FEATURES_STRUCT, "fillModeNonSolid", VkPhysicalDeviceFeatures.FILLMODENONSOLID),
         new VulkanFeature(VK10_FEATURES_STRUCT, "samplerAnisotropy", VkPhysicalDeviceFeatures.SAMPLERANISOTROPY),
+        new VulkanFeature(VK11_FEATURES_STRUCT, "shaderDrawParameters", VkPhysicalDeviceVulkan11Features.SHADERDRAWPARAMETERS),
         new VulkanFeature(VK12_FEATURES_STRUCT, "timelineSemaphore", VkPhysicalDeviceVulkan12Features.TIMELINESEMAPHORE),
         new VulkanFeature(VK12_FEATURES_STRUCT, "hostQueryReset", VkPhysicalDeviceVulkan12Features.HOSTQUERYRESET),
         new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2", VkPhysicalDeviceSynchronization2Features.SYNCHRONIZATION2),
@@ -92,7 +100,9 @@ public class VulkanBackend implements GpuBackend {
     }
 
     @Override
-    public GpuDevice createDevice(final long window, final ShaderSource defaultShaderSource, final GpuDebugOptions debugOptions) throws BackendCreationException {
+    public GpuDevice createDevice(
+        final long window, final ShaderSource defaultShaderSource, final GpuDebugOptions debugOptions, final Runnable criticalShaderLoader
+    ) throws BackendCreationException {
         if (!NativeLibrariesBootstrap.isVulkanLoaderAvailable()) {
             throw new BackendCreationException("Vulkan loader library is missing", BackendCreationException.Reason.VULKAN_LOADER_MISSING);
         }
@@ -106,6 +116,7 @@ public class VulkanBackend implements GpuBackend {
         VulkanPhysicalDevice physicalDevice = null;
         VkDevice device = null;
         long vma = 0L;
+        CheckpointExtension checkpointExtension = NoopCheckpointExtension.INSTANCE;
 
         try {
             boolean renderdocAttached = "1".equals(System.getenv("ENABLE_VULKAN_RENDERDOC_CAPTURE"));
@@ -113,6 +124,14 @@ public class VulkanBackend implements GpuBackend {
             physicalDevice = findPhysicalDevice(instance);
             if (physicalDevice.hasDeviceExtension("VK_KHR_portability_subset")) {
                 deviceExtensions.add("VK_KHR_portability_subset");
+            }
+
+            if (physicalDevice.hasDeviceExtension("VK_AMD_buffer_marker")) {
+                deviceExtensions.add("VK_AMD_buffer_marker");
+                checkpointExtension = new AmdCheckpointExtension();
+            } else if (physicalDevice.hasDeviceExtension("VK_NV_device_diagnostic_checkpoints")) {
+                deviceExtensions.add("VK_NV_device_diagnostic_checkpoints");
+                checkpointExtension = new NvidiaCheckpointExtension();
             }
 
             device = createDevice(deviceExtensions, physicalDevice);
@@ -137,7 +156,9 @@ public class VulkanBackend implements GpuBackend {
             throw e;
         }
 
-        return new GpuDevice(new VulkanDevice(defaultShaderSource, instance, physicalDevice, deviceExtensions, device, vma));
+        return new GpuDevice(
+            new VulkanDevice(defaultShaderSource, instance, physicalDevice, deviceExtensions, device, vma, checkpointExtension), criticalShaderLoader
+        );
     }
 
     private static long createVma(final VkDevice vkDevice) throws BackendCreationException {
@@ -228,13 +249,23 @@ public class VulkanBackend implements GpuBackend {
         return var3;
     }
 
-    private static boolean isDeviceSuitable(final VkPhysicalDevice vkPhysicalDevice) {
-        boolean var15;
+    private static boolean isDeviceSuitable(final VkPhysicalDevice vkPhysicalDevice) throws BackendCreationException {
+        boolean var17;
         try (
             VulkanPhysicalDevice physicalDevice = new VulkanPhysicalDevice(vkPhysicalDevice);
             MemoryStack stack = MemoryStack.stackPush();
         ) {
             String deviceName = physicalDevice.deviceName();
+            VulkanUtils.DeviceUUID deviceUUID = new VulkanUtils.DeviceUUID(
+                physicalDevice.vkPhysicalDeviceDriverProperties().driverID(),
+                physicalDevice.vkPhysicalDeviceProperties().vendorID(),
+                physicalDevice.vkPhysicalDeviceProperties().deviceID()
+            );
+            if (VulkanUtils.KNOWN_PROBLEMATIC_DEVICES.contains(deviceUUID)) {
+                LOGGER.warn("Device [{}] is known to be problematic, skipping", deviceName);
+                return false;
+            }
+
             Set<String> missingExtensions = physicalDevice.getMissingExtensions(REQUIRED_DEVICE_EXTENSIONS);
             VkPhysicalDeviceFeatures2 deviceFeatures = VkPhysicalDeviceFeatures2.calloc(stack).sType$Default();
 
@@ -270,10 +301,10 @@ public class VulkanBackend implements GpuBackend {
                 LOGGER.debug("Device [{}] is suitable", deviceName);
             }
 
-            var15 = isSuitableDevice;
+            var17 = isSuitableDevice;
         }
 
-        return var15;
+        return var17;
     }
 
     private static boolean isDeviceDiscrete(final VkPhysicalDevice vkPhysicalDevice) {

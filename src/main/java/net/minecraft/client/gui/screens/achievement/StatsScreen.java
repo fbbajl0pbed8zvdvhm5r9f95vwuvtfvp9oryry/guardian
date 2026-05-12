@@ -25,8 +25,8 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.components.tabs.LoadingTab;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -68,7 +68,7 @@ public class StatsScreen extends Screen {
     private static final int LIST_WIDTH = 280;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final TabManager tabManager;
-    private @Nullable TabNavigationBar tabNavigationBar;
+    private @Nullable MenuTabBar tabNavigationBar;
     private final StatsCounter stats;
     private boolean isLoading;
 
@@ -86,7 +86,7 @@ public class StatsScreen extends Screen {
     @Override
     protected void init() {
         Component loadingTitle = PENDING_TEXT;
-        this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width)
+        this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width)
             .addTabs(
                 new LoadingTab(this.getFont(), GENERAL_BUTTON, loadingTitle),
                 new LoadingTab(this.getFont(), ITEMS_BUTTON, loadingTitle),
@@ -113,7 +113,7 @@ public class StatsScreen extends Screen {
                 this.removeWidget(this.tabNavigationBar);
             }
 
-            this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width)
+            this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width)
                 .addTabs(
                     new StatsScreen.StatisticsTab(GENERAL_BUTTON, new StatsScreen.GeneralStatisticsList(this.minecraft)),
                     new StatsScreen.StatisticsTab(ITEMS_BUTTON, new StatsScreen.ItemStatisticsList(this.minecraft)),
@@ -145,7 +145,7 @@ public class StatsScreen extends Screen {
     @Override
     protected void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.updateWidth(this.width);
+            this.tabNavigationBar.arrangeElements(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabNavigationBar.getTabs().forEach(tab -> tab.visitChildren(child -> child.setHeight(tabArea.height())));

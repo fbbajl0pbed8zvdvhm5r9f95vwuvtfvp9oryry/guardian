@@ -18,8 +18,7 @@ public interface BlockStateModelPart {
 
     Material.Baked particleMaterial();
 
-    @BakedQuad.MaterialFlags
-    int materialFlags();
+    @BakedQuad.MaterialFlags int materialFlags();
 
     @Environment(EnvType.CLIENT)
     interface Unbaked extends ResolvableModel {

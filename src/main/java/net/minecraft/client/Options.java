@@ -132,9 +132,19 @@ public class Options {
         value -> Minecraft.getInstance().getFramerateLimitTracker().setFramerateLimit(value)
     );
     private PreferredGraphicsApi preferredGraphicsBackendFromStartup = PreferredGraphicsApi.DEFAULT;
+    private static final Component GRAPHICS_API_TOOLTIP = Component.translatable("options.graphicsApi.tooltip");
     private final OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend = new OptionInstance<>(
         "options.graphicsApi",
-        OptionInstance.cachedConstantTooltip(Component.translatable("options.graphicsApi.tooltip")),
+        value -> {
+            List<Component> tooltipLines = new ArrayList<>();
+            if (value != this.preferredGraphicsBackendFromStartup) {
+                tooltipLines.add(TOOLTIP_NEEDS_RESTART);
+                tooltipLines.add(CommonComponents.EMPTY);
+            }
+
+            tooltipLines.add(GRAPHICS_API_TOOLTIP);
+            return Tooltip.create(CommonComponents.joinLines(tooltipLines));
+        },
         (caption, value) -> ((PreferredGraphicsApi)value).caption(),
         new OptionInstance.Enum<>(List.of(PreferredGraphicsApi.values()), PreferredGraphicsApi.CODEC),
         PreferredGraphicsApi.CODEC,
@@ -522,6 +532,19 @@ public class Options {
     private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean(
         "options.reducedDebugInfo", OptionInstance.noTooltip(), false, var0 -> Minecraft.getInstance().debugEntries.rebuildCurrentList()
     );
+    private static final Component IN_GAME_NOTIFICATION_TOOLTIP = Component.translatable("options.inGameNotification.tooltip");
+    private final OptionInstance<Boolean> inGameNotification = OptionInstance.createBoolean(
+        "options.inGameNotification", OptionInstance.cachedConstantTooltip(IN_GAME_NOTIFICATION_TOOLTIP), false
+    );
+    private final OptionInstance<PresenceSharing> sharePresence = new OptionInstance<>(
+        "options.sharePresence",
+        value -> Tooltip.create(value.getTooltip()),
+        (var0, value) -> value.getTranslation(),
+        new OptionInstance.Enum<>(List.of(PresenceSharing.values()), PresenceSharing.CODEC),
+        PresenceSharing.CODEC,
+        PresenceSharing.ALL,
+        var0 -> {}
+    );
     private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.makeEnumMap(
         SoundSource.class, source -> this.createSoundSliderOptionInstance("soundCategory." + source.getName(), source)
     );
@@ -558,11 +581,11 @@ public class Options {
             this.fullscreen().set(minecraftx.getWindow().isFullscreen());
         }
     });
-    private boolean initialExclusiveFullscreen;
+    private boolean exclusiveFullscreenFromStartup;
     private static final Component TOOLTIP_EXCLUSIVE_FULLSCREEN_WARNING = Component.translatable("options.exclusiveFullscreen.warningTooltip");
     private final OptionInstance<Boolean> exclusiveFullscreen = OptionInstance.createBoolean("options.exclusiveFullscreen", value -> {
         List<Component> tooltipLines = new ArrayList<>();
-        if (value != this.initialExclusiveFullscreen) {
+        if (value != this.exclusiveFullscreenFromStartup) {
             tooltipLines.add(TOOLTIP_NEEDS_RESTART);
         }
 
@@ -623,6 +646,7 @@ public class Options {
         OptionInstance.NO_ACTION
     );
     public boolean skipMultiplayerWarning;
+    public boolean skipFriendsListPromo;
     private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
     private final OptionInstance<Boolean> hideMatchedNames = OptionInstance.createBoolean(
         "options.hideMatchedNames", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_HIDE_MATCHED_NAMES), true
@@ -654,6 +678,7 @@ public class Options {
     public final KeyMapping keyChat = new KeyMapping("key.chat", 84, KeyMapping.Category.MULTIPLAYER);
     public final KeyMapping keyPlayerList = new KeyMapping("key.playerlist", 258, KeyMapping.Category.MULTIPLAYER);
     public final KeyMapping keyCommand = new KeyMapping("key.command", 47, KeyMapping.Category.MULTIPLAYER);
+    public final KeyMapping keyFriends = new KeyMapping("key.friends", 79, KeyMapping.Category.MULTIPLAYER);
     public final KeyMapping keySocialInteractions = new KeyMapping("key.socialInteractions", 80, KeyMapping.Category.MULTIPLAYER);
     public final KeyMapping keyScreenshot = new KeyMapping("key.screenshot", 291, KeyMapping.Category.MISC);
     public final KeyMapping keyTogglePerspective = new KeyMapping("key.togglePerspective", 294, KeyMapping.Category.MISC);
@@ -747,6 +772,7 @@ public class Options {
                 this.keyPlayerList,
                 this.keyPickItem,
                 this.keyCommand,
+                this.keyFriends,
                 this.keySocialInteractions,
                 this.keyToggleGui,
                 this.keyToggleSpectatorShaderEffects,
@@ -1008,8 +1034,9 @@ public class Options {
         return this.preferredGraphicsBackend;
     }
 
-    public boolean hasPreferredGraphicsBackendChanged() {
-        return this.preferredGraphicsBackend.get() != this.preferredGraphicsBackendFromStartup;
+    public boolean isRestartRequiredToApplyVideoSettings() {
+        return this.preferredGraphicsBackend.get() != this.preferredGraphicsBackendFromStartup
+            || this.exclusiveFullscreen.get() != this.exclusiveFullscreenFromStartup;
     }
 
     public void applyGraphicsPreset(final GraphicsPreset value) {
@@ -1275,6 +1302,14 @@ public class Options {
         return this.reducedDebugInfo;
     }
 
+    public OptionInstance<Boolean> inGameNotification() {
+        return this.inGameNotification;
+    }
+
+    public OptionInstance<PresenceSharing> sharePresence() {
+        return this.sharePresence;
+    }
+
     public final float getFinalSoundSourceVolume(final SoundSource source) {
         return source == SoundSource.MASTER
             ? this.getSoundSourceVolume(source)
@@ -1460,7 +1495,6 @@ public class Options {
         );
         this.syncWrites = Util.getPlatform() == Util.OS.WINDOWS;
         this.load();
-        this.initialExclusiveFullscreen = this.exclusiveFullscreen.get();
     }
 
     public float getBackgroundOpacity(final float defaultOpacity) {
@@ -1574,11 +1608,14 @@ public class Options {
         access.process("allowCursorChanges", this.allowCursorChanges);
         this.glDebugVerbosity = access.process("glDebugVerbosity", this.glDebugVerbosity);
         this.skipMultiplayerWarning = access.process("skipMultiplayerWarning", this.skipMultiplayerWarning);
+        this.skipFriendsListPromo = access.process("skipFriendsListPromo", this.skipFriendsListPromo);
         access.process("hideMatchedNames", this.hideMatchedNames);
         this.joinedFirstServer = access.process("joinedFirstServer", this.joinedFirstServer);
         this.syncWrites = access.process("syncChunkWrites", this.syncWrites);
         access.process("showAutosaveIndicator", this.showAutosaveIndicator);
         access.process("allowServerListing", this.allowServerListing);
+        access.process("inGameNotification", this.inGameNotification);
+        access.process("sharePresence", this.sharePresence);
         access.process("onlyShowSecureChat", this.onlyShowSecureChat);
         access.process("saveChatDrafts", this.saveChatDrafts);
         access.process("panoramaScrollSpeed", this.panoramaSpeed);
@@ -1721,6 +1758,7 @@ public class Options {
         }
 
         this.preferredGraphicsBackendFromStartup = this.preferredGraphicsBackend.get();
+        this.exclusiveFullscreenFromStartup = this.exclusiveFullscreen.get();
     }
 
     private static boolean isTrue(final String value) {
