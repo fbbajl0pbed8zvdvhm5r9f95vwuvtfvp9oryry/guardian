@@ -210,12 +210,12 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     @Override
-    public boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags) {
+    public boolean setBlock(final BlockPos pos, final BlockState blockState, final @Block.UpdateFlags int updateFlags) {
         return this.setBlock(pos, blockState, updateFlags, 512);
     }
 
     @Override
-    public boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags, final int updateLimit) {
+    public boolean setBlock(final BlockPos pos, final BlockState blockState, final @Block.UpdateFlags int updateFlags, final int updateLimit) {
         if (!this.isInValidBounds(pos)) {
             return false;
         }
@@ -331,7 +331,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         final BlockPos pos,
         final BlockPos neighborPos,
         final BlockState neighborState,
-        @Block.UpdateFlags final int updateFlags,
+        final @Block.UpdateFlags int updateFlags,
         final int updateLimit
     ) {
         this.neighborUpdater.shapeUpdate(direction, neighborState, pos, neighborPos, updateFlags, updateLimit);

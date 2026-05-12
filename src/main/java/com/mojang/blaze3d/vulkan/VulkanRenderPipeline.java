@@ -58,7 +58,7 @@ public record VulkanRenderPipeline(
             VkPipelineLayoutCreateInfo createInfo = VkPipelineLayoutCreateInfo.calloc(stack).sType$Default().pSetLayouts(stack.longs(layout.handle()));
             LongBuffer pointer = stack.callocLong(1);
             VulkanUtils.crashIfFailure(
-                VK12.vkCreatePipelineLayout(device.vkDevice(), createInfo, null, pointer), "Can't create pipeline for " + pipeline.getLocation()
+                device, VK12.vkCreatePipelineLayout(device.vkDevice(), createInfo, null, pointer), "Can't create pipeline for " + pipeline.getLocation()
             );
             pipelineLayout = pointer.get(0);
             device.instance().debug().setObjectName(device.vkDevice(), 17, pipelineLayout, () -> "Pipeline layout for " + pipeline.getLocation());
@@ -202,7 +202,7 @@ public record VulkanRenderPipeline(
                 .pNext(renderingInfo);
             LongBuffer pointer = stack.callocLong(1);
             VulkanUtils.crashIfFailure(
-                VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
+                device, VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
             );
             long withDepthPipeline = pointer.get(0);
             device.instance().debug().setObjectName(device.vkDevice(), 19, withDepthPipeline, () -> "Pipeline " + pipeline.getLocation());
@@ -210,7 +210,9 @@ public record VulkanRenderPipeline(
             if (pipeline.getDepthStencilState() == null) {
                 renderingInfo.depthAttachmentFormat(0);
                 VulkanUtils.crashIfFailure(
-                    VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer), "Can't compile pipeline " + pipeline.getLocation()
+                    device,
+                    VK12.vkCreateGraphicsPipelines(device.vkDevice(), 0L, createInfo, null, pointer),
+                    "Can't compile pipeline " + pipeline.getLocation()
                 );
                 withoutDepthPipeline = pointer.get(0);
                 device.instance().debug().setObjectName(device.vkDevice(), 19, withoutDepthPipeline, () -> "Pipeline " + pipeline.getLocation());

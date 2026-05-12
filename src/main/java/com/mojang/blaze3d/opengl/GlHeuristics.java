@@ -13,7 +13,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Util;
-import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.slf4j.Logger;
 
@@ -73,8 +73,14 @@ public class GlHeuristics {
             capabilities.GL_ARB_clip_control,
             "OpenGL",
             1.0F,
-            new DeviceLimits(maxSupportedAnisotropy, GL11.glGetInteger(35380), getMaxSupportedTextureSize(), GL11.glGetInteger(34852)),
-            new DeviceFeatures(enabledExtensions.contains("GL_ARB_buffer_storage")),
+            new DeviceLimits(maxSupportedAnisotropy, GL33C.glGetInteger(35380), getMaxSupportedTextureSize(), Long.MAX_VALUE, GL33C.glGetInteger(34852)),
+            new DeviceFeatures(
+                enabledExtensions.contains("GL_ARB_shader_draw_parameters"),
+                enabledExtensions.contains("GL_ARB_multi_draw_indirect"),
+                enabledExtensions.contains("GL_ARB_draw_indirect"),
+                enabledExtensions.contains("GL_ARB_base_instance"),
+                enabledExtensions.contains("GL_ARB_buffer_storage")
+            ),
             Collections.unmodifiableSet(enabledExtensions),
             new HintsAndWorkarounds(this.isGlOnDx12(), this.isAmd()),
             this.guessDeviceType(renderer.toLowerCase(Locale.ROOT), vendor.toLowerCase(Locale.ROOT))

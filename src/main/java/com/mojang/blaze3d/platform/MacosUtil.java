@@ -31,7 +31,11 @@ public class MacosUtil {
     }
 
     private static Optional<NSObject> getNsWindow(final Window window) {
-        long nsWindow = GLFWNativeCocoa.glfwGetCocoaWindow(window.handle());
+        return getNsWindow(window.handle());
+    }
+
+    private static Optional<NSObject> getNsWindow(final long windowHandle) {
+        long nsWindow = GLFWNativeCocoa.glfwGetCocoaWindow(windowHandle);
         return nsWindow != 0L ? Optional.of(new NSObject(new Pointer(nsWindow))) : Optional.empty();
     }
 
@@ -55,6 +59,13 @@ public class MacosUtil {
             Object image = objc.sendProxy("NSImage", "alloc").send("initWithData:", data);
             objc.sendProxy("NSApplication", "sharedApplication").send("setApplicationIconImage:", image);
         }
+    }
+
+    public static void setWindowColorSpaceForOpenGLBecauseGLFWDoesnt(final long glfwWindowHandle) {
+        getNsWindow(glfwWindowHandle).ifPresent(nsWindow -> {
+            Object sRGBColorSpace = nsWindow.getClient().send("NSColorSpace", "sRGBColorSpace");
+            nsWindow.send("setColorSpace:", sRGBColorSpace);
+        });
     }
 }
 

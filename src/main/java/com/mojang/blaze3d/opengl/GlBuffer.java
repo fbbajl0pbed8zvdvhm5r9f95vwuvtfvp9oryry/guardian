@@ -26,7 +26,7 @@ public class GlBuffer extends GpuBuffer {
     protected GlBuffer(
         final @Nullable Supplier<String> label,
         final DirectStateAccess dsa,
-        @GpuBuffer.Usage final int usage,
+        final @GpuBuffer.Usage int usage,
         final long size,
         final int handle,
         final boolean canPersistentMap
@@ -126,10 +126,13 @@ public class GlBuffer extends GpuBuffer {
                     public void run() {
                         if (!this.closed) {
                             this.closed = true;
-                            GlBuffer.this.dsa
-                                .flushMappedBufferRange(
-                                    GlBuffer.this.handle, GlBuffer.this.slice().offset(), GlBuffer.this.slice().length(), GlBuffer.this.usage()
-                                );
+                            if ((GlBuffer.this.mappingFlags & 16) != 0) {
+                                GlBuffer.this.dsa
+                                    .flushMappedBufferRange(
+                                        GlBuffer.this.handle, GlBuffer.this.slice().offset(), GlBuffer.this.slice().length(), GlBuffer.this.usage()
+                                    );
+                            }
+
                             GlBuffer.this.unmap();
                         }
                     }

@@ -227,7 +227,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
 
     @Override
     public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || this.hasBodyItem();
+        return super.requiresCustomPersistence() || this.hasBodyItem() || this.fromBucket();
     }
 
     @Override
@@ -607,6 +607,16 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
 
     private static boolean isSwallowableItem(final ItemStack itemStack) {
         return itemStack.is(ItemTags.SULFUR_CUBE_SWALLOWABLE);
+    }
+
+    @Override
+    public boolean canUseSlot(final EquipmentSlot slot) {
+        return slot != EquipmentSlot.BODY ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby();
+    }
+
+    @Override
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.BODY;
     }
 
     @Override

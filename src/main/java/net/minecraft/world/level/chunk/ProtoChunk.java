@@ -113,7 +113,7 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Override
-    public @Nullable BlockState setBlockState(final BlockPos pos, final BlockState state, @Block.UpdateFlags final int flags) {
+    public @Nullable BlockState setBlockState(final BlockPos pos, final BlockState state, final @Block.UpdateFlags int flags) {
         int x = pos.getX();
         int y = pos.getY();
         int z = pos.getZ();

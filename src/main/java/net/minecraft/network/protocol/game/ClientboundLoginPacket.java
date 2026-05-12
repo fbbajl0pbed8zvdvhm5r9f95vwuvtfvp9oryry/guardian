@@ -22,6 +22,7 @@ public record ClientboundLoginPacket(
     boolean showDeathScreen,
     boolean doLimitedCrafting,
     CommonPlayerSpawnInfo commonPlayerSpawnInfo,
+    boolean onlineMode,
     boolean enforcesSecureChat
 ) implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundLoginPacket> STREAM_CODEC = Packet.codec(
@@ -40,6 +41,7 @@ public record ClientboundLoginPacket(
             input.readBoolean(),
             input.readBoolean(),
             new CommonPlayerSpawnInfo(input),
+            input.readBoolean(),
             input.readBoolean()
         );
     }
@@ -55,6 +57,7 @@ public record ClientboundLoginPacket(
         output.writeBoolean(this.showDeathScreen);
         output.writeBoolean(this.doLimitedCrafting);
         this.commonPlayerSpawnInfo.write(output);
+        output.writeBoolean(this.onlineMode);
         output.writeBoolean(this.enforcesSecureChat);
     }
 

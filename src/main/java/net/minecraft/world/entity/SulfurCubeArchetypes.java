@@ -58,7 +58,7 @@ public class SulfurCubeArchetypes {
             SLOW_BOUNCY,
             ItemTags.SULFUR_CUBE_ARCHETYPE_SLOW_BOUNCY,
             archetype(-0.4F, 0.6F, 0.3F, 0.05F),
-            true,
+            false,
             Optional.empty(),
             Optional.empty(),
             knockBackHitScale(0.33F, 0.16F)

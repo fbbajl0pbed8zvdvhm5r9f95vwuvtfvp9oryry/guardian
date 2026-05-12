@@ -359,6 +359,7 @@ public class ItemIds {
     public static final ResourceKey<Item> MUSIC_DISC_13 = createMusicDisc(JukeboxSongs.THIRTEEN);
     public static final ResourceKey<Item> MUSIC_DISC_CAT = createMusicDisc(JukeboxSongs.CAT);
     public static final ResourceKey<Item> MUSIC_DISC_BLOCKS = createMusicDisc(JukeboxSongs.BLOCKS);
+    public static final ResourceKey<Item> MUSIC_DISC_BOUNCE = createMusicDisc(JukeboxSongs.BOUNCE);
     public static final ResourceKey<Item> MUSIC_DISC_CHIRP = createMusicDisc(JukeboxSongs.CHIRP);
     public static final ResourceKey<Item> MUSIC_DISC_CREATOR = createMusicDisc(JukeboxSongs.CREATOR);
     public static final ResourceKey<Item> MUSIC_DISC_CREATOR_MUSIC_BOX = createMusicDisc(JukeboxSongs.CREATOR_MUSIC_BOX);

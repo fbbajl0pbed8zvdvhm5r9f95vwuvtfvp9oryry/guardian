@@ -8,8 +8,7 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
-import org.lwjgl.opengl.GL30;
-import org.lwjgl.opengl.GL31;
+import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
@@ -51,7 +50,7 @@ public abstract class DirectStateAccess {
         int source, int dest, int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter
     );
 
-    public abstract void flushMappedBufferRange(final int handle, final long offset, final long length, @GpuBuffer.Usage final int usage);
+    public abstract void flushMappedBufferRange(final int handle, final long offset, final long length, final @GpuBuffer.Usage int usage);
 
     public abstract void copyBufferSubData(int source, int target, long sourceOffset, long targetOffset, long length);
 
@@ -64,37 +63,37 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bufferData(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+        public void bufferData(final int buffer, final long size, final @GpuBuffer.Usage int usage) {
             ARBDirectStateAccess.glNamedBufferData(buffer, size, GlConst.bufferUsageToGlEnum(usage));
         }
 
         @Override
-        public void bufferData(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+        public void bufferData(final int buffer, final ByteBuffer data, final @GpuBuffer.Usage int usage) {
             ARBDirectStateAccess.glNamedBufferData(buffer, data, GlConst.bufferUsageToGlEnum(usage));
         }
 
         @Override
-        public void bufferSubData(final int buffer, final long offset, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+        public void bufferSubData(final int buffer, final long offset, final ByteBuffer data, final @GpuBuffer.Usage int usage) {
             ARBDirectStateAccess.glNamedBufferSubData(buffer, offset, data);
         }
 
         @Override
-        public void bufferStorage(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+        public void bufferStorage(final int buffer, final long size, final @GpuBuffer.Usage int usage) {
             ARBDirectStateAccess.glNamedBufferStorage(buffer, size, GlConst.bufferUsageToGlFlag(usage));
         }
 
         @Override
-        public void bufferStorage(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+        public void bufferStorage(final int buffer, final ByteBuffer data, final @GpuBuffer.Usage int usage) {
             ARBDirectStateAccess.glNamedBufferStorage(buffer, data, GlConst.bufferUsageToGlFlag(usage));
         }
 
         @Override
-        public @Nullable ByteBuffer mapBufferRange(final int buffer, final long offset, final long length, final int flags, @GpuBuffer.Usage final int usage) {
+        public @Nullable ByteBuffer mapBufferRange(final int buffer, final long offset, final long length, final int flags, final @GpuBuffer.Usage int usage) {
             return ARBDirectStateAccess.glMapNamedBufferRange(buffer, offset, length, flags);
         }
 
         @Override
-        public void unmapBuffer(final int buffer, final int usage) {
+        public void unmapBuffer(final int buffer, final @GpuBuffer.Usage int usage) {
             ARBDirectStateAccess.glUnmapNamedBuffer(buffer);
         }
 
@@ -105,7 +104,7 @@ public abstract class DirectStateAccess {
 
         @Override
         public void bindFrameBufferTextures(
-            final int fbo, final int[] color, final int[] colorMipLevels, final int depth, final int depthMipLevel, @GpuBuffer.Usage final int bindSlot
+            final int fbo, final int[] color, final int[] colorMipLevels, final int depth, final int depthMipLevel, final int bindSlot
         ) {
             for (int i = 0; i < color.length; i++) {
                 ARBDirectStateAccess.glNamedFramebufferTexture(fbo, 36064 + i, color[i], colorMipLevels[i]);
@@ -136,7 +135,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void flushMappedBufferRange(final int handle, final long offset, final long length, @GpuBuffer.Usage final int usage) {
+        public void flushMappedBufferRange(final int handle, final long offset, final long length, final @GpuBuffer.Usage int usage) {
             ARBDirectStateAccess.glFlushMappedNamedBufferRange(handle, offset, length);
         }
 
@@ -148,7 +147,7 @@ public abstract class DirectStateAccess {
 
     @Environment(EnvType.CLIENT)
     private static class Emulated extends DirectStateAccess {
-        private static int selectBufferBindTarget(@GpuBuffer.Usage final int usage) {
+        private static int selectBufferBindTarget(final @GpuBuffer.Usage int usage) {
             if ((usage & 32) != 0) {
                 return 34962;
             } else if ((usage & 64) != 0) {
@@ -164,7 +163,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bufferData(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+        public void bufferData(final int buffer, final long size, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
             GlStateManager._glBufferData(target, size, GlConst.bufferUsageToGlEnum(usage));
@@ -172,7 +171,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bufferData(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+        public void bufferData(final int buffer, final ByteBuffer data, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
             GlStateManager._glBufferData(target, data, GlConst.bufferUsageToGlEnum(usage));
@@ -180,7 +179,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bufferSubData(final int buffer, final long offset, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+        public void bufferSubData(final int buffer, final long offset, final ByteBuffer data, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
             GlStateManager._glBufferSubData(target, offset, data);
@@ -188,7 +187,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bufferStorage(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+        public void bufferStorage(final int buffer, final long size, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
             ARBBufferStorage.glBufferStorage(target, size, GlConst.bufferUsageToGlFlag(usage));
@@ -196,7 +195,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bufferStorage(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+        public void bufferStorage(final int buffer, final ByteBuffer data, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
             ARBBufferStorage.glBufferStorage(target, data, GlConst.bufferUsageToGlFlag(usage));
@@ -204,7 +203,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public @Nullable ByteBuffer mapBufferRange(final int buffer, final long offset, final long length, final int access, @GpuBuffer.Usage final int usage) {
+        public @Nullable ByteBuffer mapBufferRange(final int buffer, final long offset, final long length, final int access, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
             ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(target, offset, length, access);
@@ -213,7 +212,7 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void unmapBuffer(final int buffer, @GpuBuffer.Usage final int usage) {
+        public void unmapBuffer(final int buffer, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
             GlStateManager._glUnmapBuffer(target);
@@ -221,10 +220,10 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void flushMappedBufferRange(final int buffer, final long offset, final long length, @GpuBuffer.Usage final int usage) {
+        public void flushMappedBufferRange(final int buffer, final long offset, final long length, final @GpuBuffer.Usage int usage) {
             int target = selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, buffer);
-            GL30.glFlushMappedBufferRange(target, offset, length);
+            GL33C.glFlushMappedBufferRange(target, offset, length);
             GlStateManager._glBindBuffer(target, 0);
         }
 
@@ -232,7 +231,7 @@ public abstract class DirectStateAccess {
         public void copyBufferSubData(final int source, final int target, final long sourceOffset, final long targetOffset, final long length) {
             GlStateManager._glBindBuffer(36662, source);
             GlStateManager._glBindBuffer(36663, target);
-            GL31.glCopyBufferSubData(36662, 36663, sourceOffset, targetOffset, length);
+            GL33C.glCopyBufferSubData(36662, 36663, sourceOffset, targetOffset, length);
             GlStateManager._glBindBuffer(36662, 0);
             GlStateManager._glBindBuffer(36663, 0);
         }

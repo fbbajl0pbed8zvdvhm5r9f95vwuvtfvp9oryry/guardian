@@ -8,6 +8,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.logging.LogUtils;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -94,12 +95,11 @@ public class EntitySelectorOptions {
                 boolean inverted = parser.shouldInvertValue();
                 String name = parser.getReader().readString();
                 InvertableSetOptionState state = parser.nameOption();
-                if (!state.canParse(inverted)) {
-                    parser.getReader().setCursor(start);
-                    throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "name");
+                if (!state.canParseElement(inverted)) {
+                    throw rollbackAndThrow(parser, start, ERROR_INAPPLICABLE_OPTION, "name");
                 }
 
-                state.markParsed(inverted);
+                state.markParsedElement(inverted);
                 parser.addPredicate(e -> e.getPlainTextName().equals(name) != inverted);
             }, s -> s.nameOption().canParseAny(), Component.translatable("argument.entity.options.name.description"));
             register("distance", parser -> {
@@ -109,8 +109,7 @@ public class EntitySelectorOptions {
                     parser.setDistance(value);
                     parser.setWorldLimited();
                 } else {
-                    parser.getReader().setCursor(start);
-                    throw ERROR_RANGE_NEGATIVE.createWithContext(parser.getReader());
+                    throw rollbackAndThrow(parser, start, ERROR_RANGE_NEGATIVE);
                 }
             }, s -> s.getDistance() == null, Component.translatable("argument.entity.options.distance.description"));
             register("level", parser -> {
@@ -120,8 +119,7 @@ public class EntitySelectorOptions {
                     parser.setLevel(value);
                     parser.setIncludesEntities(false);
                 } else {
-                    parser.getReader().setCursor(start);
-                    throw ERROR_LEVEL_NEGATIVE.createWithContext(parser.getReader());
+                    throw rollbackAndThrow(parser, start, ERROR_LEVEL_NEGATIVE);
                 }
             }, s -> s.getLevel() == null, Component.translatable("argument.entity.options.level.description"));
             register("x", parser -> {
@@ -164,8 +162,7 @@ public class EntitySelectorOptions {
                 int start = parser.getReader().getCursor();
                 int count = parser.getReader().readInt();
                 if (count < 1) {
-                    parser.getReader().setCursor(start);
-                    throw ERROR_LIMIT_TOO_SMALL.createWithContext(parser.getReader());
+                    throw rollbackAndThrow(parser, start, ERROR_LIMIT_TOO_SMALL);
                 }
 
                 parser.setMaxResults(count);
@@ -181,10 +178,7 @@ public class EntitySelectorOptions {
                     case "furthest" -> EntitySelectorParser.ORDER_FURTHEST;
                     case "random" -> EntitySelectorParser.ORDER_RANDOM;
                     case "arbitrary" -> EntitySelector.ORDER_ARBITRARY;
-                    default -> {
-                        parser.getReader().setCursor(start);
-                        throw ERROR_SORT_UNKNOWN.createWithContext(parser.getReader(), name);
-                    }
+                    default -> throw rollbackAndThrow(parser, start, ERROR_SORT_UNKNOWN, name);
                 });
                 parser.sortedOption().markParsed();
             }, s -> !s.isCurrentEntity() && s.sortedOption().canParse(), Component.translatable("argument.entity.options.sort.description"));
@@ -192,8 +186,8 @@ public class EntitySelectorOptions {
                 InvertableSetOptionState state = parser.gamemodeOption();
                 parser.setSuggestions((b, m) -> {
                     String prefix = b.getRemaining().toLowerCase(Locale.ROOT);
-                    boolean addNormal = state.canParsePositive();
-                    boolean addInverted = state.canParseNegative();
+                    boolean addNormal = state.canParsePositiveElement();
+                    boolean addInverted = state.canParseNegativeElement();
                     if (!prefix.isEmpty()) {
                         if (prefix.charAt(0) == '!') {
                             addNormal = false;
@@ -219,16 +213,14 @@ public class EntitySelectorOptions {
                 });
                 int start = parser.getReader().getCursor();
                 boolean inverted = parser.shouldInvertValue();
-                if (!state.canParse(inverted)) {
-                    parser.getReader().setCursor(start);
-                    throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "gamemode");
+                if (!state.canParseElement(inverted)) {
+                    throw rollbackAndThrow(parser, start, ERROR_INAPPLICABLE_OPTION, "gamemode");
                 }
 
                 String name = parser.getReader().readUnquotedString();
                 GameType expected = GameType.byName(name, null);
                 if (expected == null) {
-                    parser.getReader().setCursor(start);
-                    throw ERROR_GAME_MODE_INVALID.createWithContext(parser.getReader(), name);
+                    throw rollbackAndThrow(parser, start, ERROR_GAME_MODE_INVALID, name);
                 }
 
                 parser.setIncludesEntities(false);
@@ -240,16 +232,15 @@ public class EntitySelectorOptions {
                         return false;
                     }
                 });
-                state.markParsed(inverted);
+                state.markParsedElement(inverted);
             }, s -> s.gamemodeOption().canParseAny(), Component.translatable("argument.entity.options.gamemode.description"));
             register("team", parser -> {
                 InvertableSetOptionState state = parser.teamOption();
                 int start = parser.getReader().getCursor();
                 boolean inverted = parser.shouldInvertValue();
                 String expected = parser.getReader().readUnquotedString();
-                if (!state.canParse(inverted)) {
-                    parser.getReader().setCursor(start);
-                    throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "team");
+                if (!state.canParseElement(inverted)) {
+                    throw rollbackAndThrow(parser, start, ERROR_INAPPLICABLE_OPTION, "team");
                 }
 
                 parser.addPredicate(e -> {
@@ -257,7 +248,7 @@ public class EntitySelectorOptions {
                     String currentName = current == null ? "" : current.getName();
                     return currentName.equals(expected) != inverted;
                 });
-                state.markParsed(inverted);
+                state.markParsedElement(inverted);
             }, s -> s.teamOption().canParseAny(), Component.translatable("argument.entity.options.team.description"));
             register(
                 "type",
@@ -265,16 +256,24 @@ public class EntitySelectorOptions {
                     InvertableSetOptionState state = parser.typeOption();
                     parser.setSuggestions(
                         (b, m) -> {
-                            if (state.canParseNegative()) {
+                            if (state.canParseNegativeElement()) {
                                 SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), b, String.valueOf('!'));
-                                SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.getTags().map(tag -> tag.key().location()), b, "!#");
                             }
 
-                            if (state.canParseNegative()) {
+                            if (state.canParsePositiveElement()) {
                                 SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), b);
-                                SharedSuggestionProvider.suggestResource(
-                                    BuiltInRegistries.ENTITY_TYPE.getTags().map(tag -> tag.key().location()), b, String.valueOf('#')
-                                );
+                            }
+
+                            if (state.canParseAnyTag()) {
+                                List<Identifier> allowedTags = BuiltInRegistries.ENTITY_TYPE
+                                    .getTags()
+                                    .map(tag -> tag.key().location())
+                                    .filter(state::canParseTag)
+                                    .toList();
+                                if (!allowedTags.isEmpty()) {
+                                    SharedSuggestionProvider.suggestResource(allowedTags, b, String.valueOf('#'));
+                                    SharedSuggestionProvider.suggestResource(allowedTags, b, "!#");
+                                }
                             }
 
                             return b.buildFuture();
@@ -282,20 +281,28 @@ public class EntitySelectorOptions {
                     );
                     int start = parser.getReader().getCursor();
                     boolean inverted = parser.shouldInvertValue();
-                    if (!state.canParse(inverted)) {
-                        parser.getReader().setCursor(start);
-                        throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "type");
-                    }
-
                     if (parser.isTag()) {
-                        TagKey<EntityType<?>> id = TagKey.create(Registries.ENTITY_TYPE, Identifier.read(parser.getReader()));
-                        parser.addPredicate(e -> e.is(id) != inverted);
-                    } else {
+                        if (!state.canParseAnyTag()) {
+                            throw rollbackAndThrow(parser, start, ERROR_INAPPLICABLE_OPTION, "type");
+                        }
+
                         Identifier id = Identifier.read(parser.getReader());
-                        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElseThrow(() -> {
-                            parser.getReader().setCursor(start);
-                            return ERROR_ENTITY_TYPE_INVALID.createWithContext(parser.getReader(), id.toString());
-                        });
+                        if (!state.canParseTag(id)) {
+                            throw rollbackAndThrow(parser, start, ERROR_INAPPLICABLE_OPTION, "type");
+                        }
+
+                        TagKey<EntityType<?>> key = TagKey.create(Registries.ENTITY_TYPE, id);
+                        parser.addPredicate(e -> e.is(key) != inverted);
+                        state.markParsedTag(id);
+                    } else {
+                        if (!state.canParseElement(inverted)) {
+                            throw rollbackAndThrow(parser, start, ERROR_INAPPLICABLE_OPTION, "type");
+                        }
+
+                        Identifier id = Identifier.read(parser.getReader());
+                        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE
+                            .getOptional(id)
+                            .orElseThrow(() -> rollbackAndThrow(parser, start, ERROR_ENTITY_TYPE_INVALID, id.toString()));
                         if (Objects.equals(EntityTypes.PLAYER, type) && !inverted) {
                             parser.setIncludesEntities(false);
                         }
@@ -304,9 +311,9 @@ public class EntitySelectorOptions {
                         if (!inverted) {
                             parser.limitToType(type);
                         }
-                    }
 
-                    state.markParsed(inverted);
+                        state.markParsedElement(inverted);
+                    }
                 },
                 s -> s.typeOption().canParseAny(),
                 Component.translatable("argument.entity.options.type.description")
@@ -493,17 +500,28 @@ public class EntitySelectorOptions {
         }
     }
 
+    private static CommandSyntaxException rollbackAndThrow(final EntitySelectorParser parser, final int start, final SimpleCommandExceptionType type) {
+        parser.getReader().setCursor(start);
+        return type.createWithContext(parser.getReader());
+    }
+
+    private static CommandSyntaxException rollbackAndThrow(
+        final EntitySelectorParser parser, final int start, final DynamicCommandExceptionType type, final String argument
+    ) {
+        parser.getReader().setCursor(start);
+        return type.createWithContext(parser.getReader(), argument);
+    }
+
     public static EntitySelectorOptions.Modifier get(final EntitySelectorParser parser, final String key, final int start) throws CommandSyntaxException {
         EntitySelectorOptions.Option option = OPTIONS.get(key);
         if (option != null) {
             if (option.canUse.test(parser)) {
                 return option.modifier;
             } else {
-                throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), key);
+                throw rollbackAndThrow(parser, start, ERROR_INAPPLICABLE_OPTION, key);
             }
         } else {
-            parser.getReader().setCursor(start);
-            throw ERROR_UNKNOWN_OPTION.createWithContext(parser.getReader(), key);
+            throw rollbackAndThrow(parser, start, ERROR_UNKNOWN_OPTION, key);
         }
     }
 

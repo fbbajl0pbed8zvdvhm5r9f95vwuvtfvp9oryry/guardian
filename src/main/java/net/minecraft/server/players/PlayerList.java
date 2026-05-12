@@ -181,6 +181,7 @@ public abstract class PlayerList {
                 !immediateRespawn,
                 doLimitedCrafting,
                 player.createCommonSpawnInfo(level),
+                this.server.usesAuthentication(),
                 this.server.enforceSecureProfile()
             )
         );
@@ -824,6 +825,10 @@ public abstract class PlayerList {
 
     public List<ServerPlayer> getPlayers() {
         return this.players;
+    }
+
+    public Map<UUID, ServerPlayer> getPlayersByUUID() {
+        return this.playersByUUID;
     }
 
     public @Nullable ServerPlayer getPlayer(final UUID uuid) {

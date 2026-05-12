@@ -2,21 +2,28 @@ package net.minecraft.client.telemetry;
 
 import com.mojang.authlib.minecraft.TelemetryEvent;
 import com.mojang.authlib.minecraft.TelemetrySession;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.Map.Entry;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TelemetryEventType {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<String, TelemetryEventType> REGISTRY = new Object2ObjectLinkedOpenHashMap<>();
     public static final Codec<TelemetryEventType> CODEC = Codec.STRING.comapFlatMap(key -> {
         TelemetryEventType type = REGISTRY.get(key);
@@ -83,6 +90,18 @@ public class TelemetryEventType {
         .define(TelemetryProperty.LOAD_TIME_PRE_WINDOW_MS)
         .define(TelemetryProperty.LOAD_TIME_BOOTSTRAP_MS)
         .define(TelemetryProperty.LOAD_TIME_LOADING_OVERLAY_MS)
+        .optIn()
+        .register();
+    public static final TelemetryEventType P2P_CONNECTION = builder("p2p_connection", "P2PConnection")
+        .defineAll(GLOBAL_PROPERTIES)
+        .define(TelemetryProperty.P2P_CONNECTION_SUCCESSFUL)
+        .define(TelemetryProperty.P2P_CONNECTION_FAILURE_STAGE)
+        .define(TelemetryProperty.P2P_CONNECTION_LOCAL_CANDIDATE_TYPE)
+        .define(TelemetryProperty.P2P_CONNECTION_REMOTE_CANDIDATE_TYPE)
+        .define(TelemetryProperty.P2P_CONNECTION_ICE_PATH)
+        .define(TelemetryProperty.P2P_CONNECTION_SIGNALING_TIME_MS)
+        .define(TelemetryProperty.P2P_CONNECTION_ICE_CONNECT_TIME_MS)
+        .define(TelemetryProperty.P2P_CONNECTION_TOTAL_TIME_MS)
         .optIn()
         .register();
     private final String id;
@@ -152,6 +171,30 @@ public class TelemetryEventType {
 
     public static List<TelemetryEventType> values() {
         return List.copyOf(REGISTRY.values());
+    }
+
+    public static boolean selfTest() {
+        boolean hasErrors = false;
+        Set<TelemetryProperty<?>> allProperties = new HashSet<>();
+
+        for (Entry<String, TelemetryEventType> entry : REGISTRY.entrySet()) {
+            TelemetryEventType type = entry.getValue();
+            if (!ComponentUtils.isTranslationResolvable(type.description()) || !ComponentUtils.isTranslationResolvable(type.title())) {
+                LOGGER.warn("Missing translations for telemetry event {}", entry.getKey());
+                hasErrors = true;
+            }
+
+            allProperties.addAll(type.properties);
+        }
+
+        for (TelemetryProperty<?> property : allProperties) {
+            if (!ComponentUtils.isTranslationResolvable(property.title())) {
+                LOGGER.warn("Missing translation for telemetry property {}", property.id());
+                hasErrors = true;
+            }
+        }
+
+        return hasErrors;
     }
 
     @Environment(EnvType.CLIENT)

@@ -4,7 +4,6 @@ import com.mojang.blaze3d.systems.GpuQueryPool;
 import java.util.OptionalLong;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.lwjgl.opengl.GL32C;
 import org.lwjgl.opengl.GL33C;
 
 @Environment(EnvType.CLIENT)
@@ -14,7 +13,7 @@ public class GlQueryPool implements GpuQueryPool {
 
     public GlQueryPool(final int size) {
         this.handles = new int[size];
-        GL32C.glGenQueries(this.handles);
+        GL33C.glGenQueries(this.handles);
     }
 
     @Override
@@ -53,7 +52,7 @@ public class GlQueryPool implements GpuQueryPool {
     public void close() {
         if (!this.closed) {
             this.closed = true;
-            GL32C.glDeleteQueries(this.handles);
+            GL33C.glDeleteQueries(this.handles);
         }
     }
 }

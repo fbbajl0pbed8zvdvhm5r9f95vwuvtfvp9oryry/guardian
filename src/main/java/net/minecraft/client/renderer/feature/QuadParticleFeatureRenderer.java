@@ -85,8 +85,7 @@ public class QuadParticleFeatureRenderer implements FeatureRenderer<QuadParticle
                     depthTextureView,
                     OptionalDouble.empty()
                 )) {
-            renderPass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
-            renderPass.setUniform("Fog", RenderSystem.getShaderFog());
+            RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", Objects.requireNonNull(this.dynamicTransforms));
             renderPass.bindTexture("Sampler2", context.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
             drawLayers(context.stagedVertexBuffer(), group.layers, renderPass, context.textureManager());
@@ -107,7 +106,7 @@ public class QuadParticleFeatureRenderer implements FeatureRenderer<QuadParticle
                 renderPass.setIndexBuffer(executeInfo.indexBuffer(), executeInfo.indexType());
                 AbstractTexture texture = textureManager.getTexture(entry.getKey().textureAtlasLocation());
                 renderPass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-                renderPass.drawIndexed(executeInfo.baseVertex(), executeInfo.firstIndex(), executeInfo.indexCount(), 1);
+                renderPass.drawIndexed(executeInfo.indexCount(), 1, executeInfo.firstIndex(), executeInfo.baseVertex(), 0);
             }
         }
     }

@@ -20,7 +20,7 @@ public class InstantNeighborUpdater implements NeighborUpdater {
         final BlockState neighborState,
         final BlockPos pos,
         final BlockPos neighborPos,
-        @Block.UpdateFlags final int updateFlags,
+        final @Block.UpdateFlags int updateFlags,
         final int updateLimit
     ) {
         NeighborUpdater.executeShapeUpdate(this.level, direction, pos, neighborPos, neighborState, updateFlags, updateLimit - 1);

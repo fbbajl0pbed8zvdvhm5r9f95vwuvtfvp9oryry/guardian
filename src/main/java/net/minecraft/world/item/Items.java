@@ -1716,6 +1716,9 @@ public class Items {
     public static final Item MUSIC_DISC_BLOCKS = registerItem(
         ItemIds.MUSIC_DISC_BLOCKS, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.BLOCKS)
     );
+    public static final Item MUSIC_DISC_BOUNCE = registerItem(
+        ItemIds.MUSIC_DISC_BOUNCE, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.BOUNCE)
+    );
     public static final Item MUSIC_DISC_CHIRP = registerItem(
         ItemIds.MUSIC_DISC_CHIRP, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.CHIRP)
     );

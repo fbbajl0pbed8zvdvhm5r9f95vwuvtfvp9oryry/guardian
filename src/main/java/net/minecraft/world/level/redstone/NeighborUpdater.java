@@ -39,7 +39,7 @@ public interface NeighborUpdater {
         final BlockPos pos,
         final BlockPos neighborPos,
         final BlockState neighborState,
-        @Block.UpdateFlags final int updateFlags,
+        final @Block.UpdateFlags int updateFlags,
         final int updateLimit
     ) {
         BlockState currentState = level.getBlockState(pos);

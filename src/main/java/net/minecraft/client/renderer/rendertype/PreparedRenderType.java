@@ -53,7 +53,7 @@ public record PreparedRenderType(
             }
 
             renderPass.setIndexBuffer(indexBuffer, indexType);
-            renderPass.drawIndexed(baseVertex, firstIndex, indexCount, 1);
+            renderPass.drawIndexed(indexCount, 1, firstIndex, baseVertex, 0);
         }
     }
 

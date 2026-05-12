@@ -21,14 +21,15 @@ import net.minecraft.resources.Identifier;
 @Environment(EnvType.CLIENT)
 public class RenderPipelines {
     private static final Map<Identifier, RenderPipeline> PIPELINES_BY_LOCATION = new HashMap<>();
-    private static final RenderPipeline.Snippet MATRICES_FOG_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet GLOBALS_SNIPPET = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.GLOBALS).buildSnippet();
+    private static final RenderPipeline.Snippet MATRICES_FOG_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withBindGroupLayout(BindGroupLayouts.FOG)
         .buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_FOG_LIGHT_DIR_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.LIGHTING)
         .buildSnippet();
-    private static final RenderPipeline.Snippet GENERIC_BLOCKS_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet GENERIC_BLOCKS_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.FOG)
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
         .withVertexBinding(0, DefaultVertexFormat.BLOCK)
@@ -38,7 +39,6 @@ public class RenderPipelines {
     private static final RenderPipeline.Snippet TERRAIN_SNIPPET = RenderPipeline.builder(GENERIC_BLOCKS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.PROJECTION)
         .withBindGroupLayout(BindGroupLayouts.CHUNK_SECTION)
-        .withBindGroupLayout(BindGroupLayouts.GLOBALS)
         .withVertexShader("core/terrain")
         .withFragmentShader("core/terrain")
         .buildSnippet();
@@ -80,7 +80,7 @@ public class RenderPipelines {
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
-    private static final RenderPipeline.Snippet TEXT_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet TEXT_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
@@ -94,10 +94,9 @@ public class RenderPipelines {
         .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_LIGHTMAP_COLOR)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
-    private static final RenderPipeline.Snippet END_PORTAL_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet END_PORTAL_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withBindGroupLayout(BindGroupLayouts.FOG)
-        .withBindGroupLayout(BindGroupLayouts.GLOBALS)
         .withVertexShader("core/rendertype_end_portal")
         .withFragmentShader("core/rendertype_end_portal")
         .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1)
@@ -114,7 +113,6 @@ public class RenderPipelines {
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
     private static final RenderPipeline.Snippet LINES_SNIPPET = RenderPipeline.builder(MATRICES_FOG_SNIPPET)
-        .withBindGroupLayout(BindGroupLayouts.GLOBALS)
         .withVertexShader("core/rendertype_lines")
         .withFragmentShader("core/rendertype_lines")
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
@@ -123,7 +121,7 @@ public class RenderPipelines {
         .withPrimitiveTopology(PrimitiveTopology.LINES)
         .withDepthStencilState(DepthStencilState.DEFAULT)
         .buildSnippet();
-    private static final RenderPipeline.Snippet DEBUG_FILLED_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet DEBUG_FILLED_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")
@@ -145,7 +143,7 @@ public class RenderPipelines {
         .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
         .withCull(false)
         .buildSnippet();
-    private static final RenderPipeline.Snippet GUI_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet GUI_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withVertexShader("core/gui")
         .withFragmentShader("core/gui")
@@ -153,7 +151,7 @@ public class RenderPipelines {
         .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
-    private static final RenderPipeline.Snippet GUI_TEXTURED_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet GUI_TEXTURED_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withVertexShader("core/position_tex_color")
         .withFragmentShader("core/position_tex_color")
@@ -166,7 +164,7 @@ public class RenderPipelines {
         .withShaderDefine("IS_GUI")
         .withDepthStencilState(Optional.empty())
         .buildSnippet();
-    private static final RenderPipeline.Snippet OUTLINE_SNIPPET = RenderPipeline.builder()
+    private static final RenderPipeline.Snippet OUTLINE_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
         .withVertexShader("core/rendertype_outline")
         .withFragmentShader("core/rendertype_outline")
@@ -174,8 +172,7 @@ public class RenderPipelines {
         .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
         .withPrimitiveTopology(PrimitiveTopology.QUADS)
         .buildSnippet();
-    public static final RenderPipeline.Snippet POST_PROCESSING_SNIPPET = RenderPipeline.builder()
-        .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+    public static final RenderPipeline.Snippet POST_PROCESSING_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
         .buildSnippet();
     public static final RenderPipeline SOLID_BLOCK = register(RenderPipeline.builder(BLOCK_SNIPPET).withLocation("pipeline/solid_block").build());
@@ -409,7 +406,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline WATER_MASK = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/water_mask")
             .withVertexShader("core/rendertype_water_mask")
@@ -421,10 +418,9 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline GLINT = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.FOG)
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withLocation("pipeline/glint")
             .withVertexShader("core/glint")
             .withFragmentShader("core/glint")
@@ -437,7 +433,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline CRUMBLING = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.FOG)
             .withLocation("pipeline/crumbling")
@@ -457,7 +453,7 @@ public class RenderPipelines {
         RenderPipeline.builder(GUI_TEXT_SNIPPET).withLocation("pipeline/gui_text").withVertexShader("core/text").withFragmentShader("core/text").build()
     );
     public static final RenderPipeline TEXT_BACKGROUND = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.FOG)
             .withLocation("pipeline/text_background")
@@ -476,7 +472,6 @@ public class RenderPipelines {
             .withVertexShader("core/text")
             .withFragmentShader("core/text")
             .withShaderDefine("IS_GRAYSCALE")
-            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 1.0F, 10.0F))
             .build()
     );
     public static final RenderPipeline GUI_TEXT_GRAYSCALE = register(
@@ -495,6 +490,15 @@ public class RenderPipelines {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 1.0F, 10.0F))
             .build()
     );
+    public static final RenderPipeline TEXT_GRAYSCALE_POLYGON_OFFSET = register(
+        RenderPipeline.builder(WORLD_TEXT_SNIPPET)
+            .withLocation("pipeline/text_grayscale_polygon_offset")
+            .withVertexShader("core/text")
+            .withFragmentShader("core/text")
+            .withShaderDefine("IS_GRAYSCALE")
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true, 1.0F, 10.0F))
+            .build()
+    );
     public static final RenderPipeline TEXT_SEE_THROUGH = register(
         RenderPipeline.builder(TEXT_SNIPPET)
             .withLocation("pipeline/text_see_through")
@@ -505,7 +509,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline TEXT_BACKGROUND_SEE_THROUGH = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/text_background_see_through")
             .withVertexShader("core/text_background")
@@ -580,9 +584,8 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline DEBUG_POINTS = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
-            .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withLocation("pipeline/debug_points")
             .withVertexShader("core/debug_point")
             .withFragmentShader("core/position_color")
@@ -607,7 +610,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline WORLD_BORDER = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/world_border")
             .withVertexShader("core/rendertype_world_border")
@@ -646,7 +649,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline END_SKY = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/end_sky")
             .withVertexShader("core/position_tex_color")
@@ -658,7 +661,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline SUNRISE_SUNSET = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/sunrise_sunset")
             .withVertexShader("core/position_color")
@@ -669,7 +672,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline STARS = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/stars")
             .withVertexShader("core/stars")
@@ -680,7 +683,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline CELESTIAL = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/celestial")
             .withVertexShader("core/position_tex")
@@ -745,7 +748,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline ENTITY_OUTLINE_BLIT = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withLocation("pipeline/entity_outline_blit")
             .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
@@ -755,7 +758,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline TRACY_BLIT = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withLocation("pipeline/tracy_blit")
             .withVertexShader("core/screenquad")
             .withFragmentShader("core/blit_screen")
@@ -764,7 +767,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline PANORAMA = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
             .withLocation("pipeline/panorama")
             .withVertexShader("core/panorama")
@@ -779,7 +782,7 @@ public class RenderPipelines {
         RenderPipeline.builder(OUTLINE_SNIPPET).withLocation("pipeline/outline_no_cull").withCull(false).build()
     );
     public static final RenderPipeline LIGHTMAP = register(
-        RenderPipeline.builder()
+        RenderPipeline.builder(GLOBALS_SNIPPET)
             .withLocation("pipeline/lightmap")
             .withVertexShader("core/screenquad")
             .withFragmentShader("core/lightmap")
@@ -787,7 +790,7 @@ public class RenderPipelines {
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build()
     );
-    public static final RenderPipeline.Snippet ANIMATE_SPRITE_SNIPPET = RenderPipeline.builder()
+    public static final RenderPipeline.Snippet ANIMATE_SPRITE_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withVertexShader("core/animate_sprite")
         .withBindGroupLayout(BindGroupLayouts.SPRITE_ANIMATION_INFO)
         .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)

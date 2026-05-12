@@ -15,21 +15,21 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class LoadingDotsWidget extends AbstractWidget {
+    private static final int Y_PADDING = 2;
     private final Font font;
 
     public LoadingDotsWidget(final Font font, final Component message) {
-        super(0, 0, font.width(message), 9 * 3, message);
+        super(0, 0, font.width(message), 2 + 9 + 6 + 9 + 2, message);
         this.font = font;
     }
 
     @Override
     protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
         int centerX = this.getX() + this.getWidth() / 2;
-        int centerY = this.getY() + this.getHeight() / 2;
         Component message = this.getMessage();
-        graphics.text(this.font, message, centerX - this.font.width(message) / 2, centerY - 9, -1);
+        graphics.text(this.font, message, centerX - this.font.width(message) / 2, this.getY() + 2, -1);
         String dots = LoadingDotsText.get(Util.getMillis());
-        graphics.text(this.font, dots, centerX - this.font.width(dots) / 2, centerY + 9, -8355712);
+        graphics.text(this.font, dots, centerX - this.font.width(dots) / 2, this.getBottom() - 9 - 2, -8355712);
     }
 
     @Override

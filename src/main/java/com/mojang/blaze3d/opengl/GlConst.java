@@ -125,7 +125,6 @@ public class GlConst {
     public static final int GL_TEXTURE0 = 33984;
     public static final int GL_TEXTURE1 = 33985;
     public static final int GL_TEXTURE2 = 33986;
-    public static final int GL_DEPTH_TEXTURE_MODE = 34891;
     public static final int GL_TEXTURE_COMPARE_MODE = 34892;
     public static final int GL_ARRAY_BUFFER = 34962;
     public static final int GL_ELEMENT_ARRAY_BUFFER = 34963;
@@ -134,7 +133,6 @@ public class GlConst {
     public static final int GL_COPY_WRITE_BUFFER = 36663;
     public static final int GL_PIXEL_UNPACK_BUFFER = 35052;
     public static final int GL_UNIFORM_BUFFER = 35345;
-    public static final int GL_ALPHA_BIAS = 3357;
     public static final int GL_RGB = 6407;
     public static final int GL_RG = 33319;
     public static final int GL_R8 = 33321;
@@ -344,7 +342,7 @@ public class GlConst {
         };
     }
 
-    public static int bufferUsageToGlFlag(@GpuBuffer.Usage final int usage) {
+    public static int bufferUsageToGlFlag(final @GpuBuffer.Usage int usage) {
         int result = 0;
         if ((usage & 1) != 0) {
             result |= 65;
@@ -365,7 +363,7 @@ public class GlConst {
         return result;
     }
 
-    public static int bufferUsageToGlEnum(@GpuBuffer.Usage final int usage) {
+    public static int bufferUsageToGlEnum(final @GpuBuffer.Usage int usage) {
         boolean clientStorage = (usage & 4) != 0;
         if ((usage & 2) != 0) {
             return clientStorage ? 35040 : 35044;

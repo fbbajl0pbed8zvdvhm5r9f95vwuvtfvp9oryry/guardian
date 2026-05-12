@@ -31,8 +31,8 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
+import net.minecraft.client.gui.components.tabs.MenuTabBar;
 import net.minecraft.client.gui.components.tabs.TabManager;
-import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -109,7 +109,7 @@ public class CreateWorldScreen extends Screen {
     private final Runnable onClose;
     private @Nullable Path tempDataPackDir;
     private @Nullable PackRepository tempDataPackRepository;
-    private @Nullable TabNavigationBar tabNavigationBar;
+    private @Nullable MenuTabBar tabNavigationBar;
 
     public static void openFresh(final Minecraft minecraft, final Runnable onClose) {
         openFresh(
@@ -247,7 +247,7 @@ public class CreateWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width)
+        this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width)
             .addTabs(new CreateWorldScreen.GameTab(), new CreateWorldScreen.WorldTab(), new CreateWorldScreen.MoreTab())
             .build();
         this.addRenderableWidget(this.tabNavigationBar);
@@ -270,7 +270,7 @@ public class CreateWorldScreen extends Screen {
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
-            this.tabNavigationBar.updateWidth(this.width);
+            this.tabNavigationBar.arrangeElements(this.width);
             int tabAreaTop = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle tabArea = new ScreenRectangle(0, tabAreaTop, this.width, this.height - this.layout.getFooterHeight() - tabAreaTop);
             this.tabManager.setTabArea(tabArea);

@@ -18,12 +18,12 @@ public abstract class GpuBuffer implements AutoCloseable {
     public static final int USAGE_INDEX = 64;
     public static final int USAGE_UNIFORM = 128;
     public static final int USAGE_UNIFORM_TEXEL_BUFFER = 256;
-    @GpuBuffer.Usage
-    private final int usage;
+    public static final int USAGE_INDIRECT_PARAMETERS = 512;
+    private final @GpuBuffer.Usage int usage;
     private final long size;
     private final GpuBufferSlice defaultSlice;
 
-    public GpuBuffer(@GpuBuffer.Usage final int usage, final long size) {
+    public GpuBuffer(final @GpuBuffer.Usage int usage, final long size) {
         this.size = size;
         this.usage = usage;
         this.defaultSlice = new GpuBufferSlice(this, 0L, size);
@@ -33,8 +33,7 @@ public abstract class GpuBuffer implements AutoCloseable {
         return this.size;
     }
 
-    @GpuBuffer.Usage
-    public int usage() {
+    public @GpuBuffer.Usage int usage() {
         return this.usage;
     }
 
@@ -64,7 +63,7 @@ public abstract class GpuBuffer implements AutoCloseable {
     public abstract GpuBufferSlice.MappedView map(final long offset, final long length, final boolean read, final boolean write);
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     @Environment(EnvType.CLIENT)
     public @interface Usage {
     }

@@ -98,14 +98,10 @@ public class Block extends BlockBehaviour implements ItemLike {
     public static final int UPDATE_SKIP_SHAPE_UPDATE_ON_WIRE = 128;
     public static final int UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS = 256;
     public static final int UPDATE_SKIP_ON_PLACE = 512;
-    @Block.UpdateFlags
-    public static final int UPDATE_NONE = 260;
-    @Block.UpdateFlags
-    public static final int UPDATE_ALL = 3;
-    @Block.UpdateFlags
-    public static final int UPDATE_ALL_IMMEDIATE = 11;
-    @Block.UpdateFlags
-    public static final int UPDATE_SKIP_ALL_SIDEEFFECTS = 816;
+    public static final @Block.UpdateFlags int UPDATE_NONE = 260;
+    public static final @Block.UpdateFlags int UPDATE_ALL = 3;
+    public static final @Block.UpdateFlags int UPDATE_ALL_IMMEDIATE = 11;
+    public static final @Block.UpdateFlags int UPDATE_SKIP_ALL_SIDEEFFECTS = 816;
     public static final float INDESTRUCTIBLE = -1.0F;
     public static final float INSTANT = 0.0F;
     public static final int UPDATE_LIMIT = 512;
@@ -215,7 +211,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public static void updateOrDestroy(
-        final BlockState blockState, final BlockState newState, final LevelAccessor level, final BlockPos blockPos, @Block.UpdateFlags final int updateFlags
+        final BlockState blockState, final BlockState newState, final LevelAccessor level, final BlockPos blockPos, final @Block.UpdateFlags int updateFlags
     ) {
         updateOrDestroy(blockState, newState, level, blockPos, updateFlags, 512);
     }
@@ -225,7 +221,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         final BlockState newState,
         final LevelAccessor level,
         final BlockPos blockPos,
-        @Block.UpdateFlags final int updateFlags,
+        final @Block.UpdateFlags int updateFlags,
         final int updateLimit
     ) {
         if (newState != blockState) {
@@ -637,7 +633,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     public @interface UpdateFlags {
     }
 }

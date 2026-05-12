@@ -7,6 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.LoadingDotsWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
+import net.minecraft.client.gui.layouts.Layout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.network.chat.Component;
@@ -44,6 +45,11 @@ public class LoadingTab implements Tab {
     public void doLayout(final ScreenRectangle screenRectangle) {
         this.layout.arrangeElements();
         FrameLayout.alignInRectangle(this.layout, screenRectangle, 0.5F, 0.5F);
+    }
+
+    @Override
+    public Layout getLayout() {
+        return this.layout;
     }
 }
 

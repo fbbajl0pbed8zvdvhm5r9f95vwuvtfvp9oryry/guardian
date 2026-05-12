@@ -6,7 +6,8 @@ public enum PotentSulfurState implements StringRepresentable {
     DRY("dry"),
     WET("wet"),
     DORMANT("dormant"),
-    ERUPTING("erupting");
+    ERUPTING("erupting"),
+    CONTINUOUS("continuous");
 
     private final String name;
 

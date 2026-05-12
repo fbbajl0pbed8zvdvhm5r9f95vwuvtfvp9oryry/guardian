@@ -299,7 +299,11 @@ public class RenderTypes {
     private static final Function<Identifier, RenderType> TEXT_GRAYSCALE_POLYGON_OFFSET = Util.memoize(
         texture -> RenderType.create(
             "text_grayscale_polygon_offset",
-            RenderSetup.builder(RenderPipelines.TEXT_GRAYSCALE).withTexture("Sampler0", texture).useLightmap().sortOnUpload().createRenderSetup()
+            RenderSetup.builder(RenderPipelines.TEXT_GRAYSCALE_POLYGON_OFFSET)
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .sortOnUpload()
+                .createRenderSetup()
         )
     );
     private static final Function<Identifier, RenderType> TEXT_SEE_THROUGH = Util.memoize(

@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 public interface LevelWriter {
     boolean setBlock(BlockPos pos, BlockState blockState, @Block.UpdateFlags int updateFlags, int updateLimit);
 
-    default boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags) {
+    default boolean setBlock(final BlockPos pos, final BlockState blockState, final @Block.UpdateFlags int updateFlags) {
         return this.setBlock(pos, blockState, updateFlags, 512);
     }
 

@@ -29,12 +29,10 @@ public interface GpuDeviceBackend {
     );
 
     GpuTexture createTexture(
-        @Nullable Supplier<String> label, @GpuTexture.Usage final int usage, GpuFormat format, int width, int height, int depthOrLayers, int mipLevels
+        @Nullable Supplier<String> label, @GpuTexture.Usage int usage, GpuFormat format, int width, int height, int depthOrLayers, int mipLevels
     );
 
-    GpuTexture createTexture(
-        @Nullable String label, @GpuTexture.Usage final int usage, GpuFormat format, int width, int height, int depthOrLayers, int mipLevels
-    );
+    GpuTexture createTexture(@Nullable String label, @GpuTexture.Usage int usage, GpuFormat format, int width, int height, int depthOrLayers, int mipLevels);
 
     GpuTextureView createTextureView(GpuTexture texture);
 

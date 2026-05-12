@@ -42,8 +42,7 @@ public class MouseHandler {
     private double xpos;
     private double ypos;
     private MouseHandler.@Nullable LastClick lastClick;
-    @MouseButtonInfo.MouseButton
-    protected int lastClickButton;
+    protected @MouseButtonInfo.MouseButton int lastClickButton;
     private int fakeRightMouse;
     private @Nullable MouseButtonInfo activeButton = null;
     private boolean ignoreFirstMove = true;
@@ -61,7 +60,7 @@ public class MouseHandler {
         this.scrollWheelHandler = new ScrollWheelHandler();
     }
 
-    private void onButton(final long handle, final MouseButtonInfo rawButtonInfo, @MouseButtonInfo.Action final int action) {
+    private void onButton(final long handle, final MouseButtonInfo rawButtonInfo, final @MouseButtonInfo.Action int action) {
         Window window = this.minecraft.getWindow();
         if (handle == window.handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();

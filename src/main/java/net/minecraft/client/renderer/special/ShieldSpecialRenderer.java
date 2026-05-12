@@ -73,7 +73,7 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         }
 
         if (hasFoil) {
-            submitNodeCollector.order(1)
+            submitNodeCollector.order(patterns.layers().size() + 1)
                 .submitModel(this.model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), lightCoords, overlayCoords, -1, this.sprites.get(base), 0, null);
         }
     }

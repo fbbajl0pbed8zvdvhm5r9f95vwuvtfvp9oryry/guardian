@@ -16,12 +16,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.vulkan.VkDrawIndexedIndirectCommand;
+import org.lwjgl.vulkan.VkDrawIndirectCommand;
 
 @Environment(EnvType.CLIENT)
 public class RenderPass implements AutoCloseable {
     public static final int MAX_VERTEX_BUFFERS = 16;
     private final RenderPassBackend backend;
     private final GpuDeviceBackend device;
+    private final DeviceFeatures deviceFeatures;
     private final Runnable onFinish;
     private final RenderPass.@Nullable RenderArea renderArea;
     private boolean isClosed;
@@ -37,6 +40,7 @@ public class RenderPass implements AutoCloseable {
     ) {
         this.backend = backend;
         this.device = device;
+        this.deviceFeatures = device.getDeviceInfo().features();
         this.colorAttachments = colorAttachments;
         this.onFinish = onFinish;
         this.renderArea = renderArea;
@@ -149,12 +153,44 @@ public class RenderPass implements AutoCloseable {
         this.backend.setIndexBuffer(indexBuffer, indexType);
     }
 
-    public void drawIndexed(final int baseVertex, final int firstIndex, final int indexCount, final int instanceCount) {
+    public void drawIndexed(final int indexCount, final int instanceCount, final int firstIndex, final int vertexOffset, final int firstInstance) {
         if (this.isClosed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.backend.drawIndexed(baseVertex, firstIndex, indexCount, instanceCount);
+        if (firstInstance != 0 && !this.deviceFeatures.nonZeroFirstInstance()) {
+            throw new IllegalArgumentException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
+        }
+
+        this.backend.drawIndexed(indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
+    }
+
+    public void drawIndexedIndirect(final GpuBufferSlice commands, final int drawCount) {
+        if (this.isClosed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (!this.deviceFeatures.drawIndirect()) {
+            throw new IllegalArgumentException("device does not support drawIndirect");
+        }
+
+        if (drawCount > 1 && !this.deviceFeatures.multiDrawIndirect()) {
+            throw new IllegalArgumentException("drawCount must be one when device does not support multiDrawIndirect");
+        }
+
+        if ((commands.buffer().usage() & 512) == 0) {
+            throw new IllegalArgumentException("Indirect commands buffer must have GpuBuffer.USAGE_INDIRECT_PARAMETERS flag");
+        }
+
+        if (commands.length() < (long)drawCount * VkDrawIndexedIndirectCommand.SIZEOF) {
+            throw new IllegalArgumentException("Commands buffer is not large enough to hold requested draw count at the given offset");
+        }
+
+        if (commands.offset() % 4L != 0L) {
+            throw new IllegalArgumentException("Commands offset must be multiple of 4");
+        }
+
+        this.backend.drawIndexedIndirect(commands, drawCount);
     }
 
     public <T> void drawMultipleIndexed(
@@ -171,12 +207,44 @@ public class RenderPass implements AutoCloseable {
         this.backend.drawMultipleIndexed(draws, defaultIndexBuffer, defaultIndexType, dynamicUniforms, uniformArgument);
     }
 
-    public void draw(final int firstVertex, final int vertexCount) {
+    public void draw(final int vertexCount, final int instanceCount, final int firstVertex, final int firstInstance) {
         if (this.isClosed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.backend.draw(firstVertex, vertexCount);
+        if (firstInstance != 0 && !this.deviceFeatures.nonZeroFirstInstance()) {
+            throw new IllegalArgumentException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
+        }
+
+        this.backend.draw(vertexCount, instanceCount, firstVertex, firstInstance);
+    }
+
+    public void drawIndirect(final GpuBufferSlice commands, final int drawCount) {
+        if (this.isClosed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (!this.deviceFeatures.drawIndirect()) {
+            throw new IllegalArgumentException("device does not support drawIndirect");
+        }
+
+        if (drawCount > 1 && !this.deviceFeatures.multiDrawIndirect()) {
+            throw new IllegalArgumentException("drawCount must be one when device does not support multiDrawIndirect");
+        }
+
+        if ((commands.buffer().usage() & 512) == 0) {
+            throw new IllegalArgumentException("Indirect commands buffer must have GpuBuffer.USAGE_INDIRECT_PARAMETERS flag");
+        }
+
+        if (commands.length() < (long)drawCount * VkDrawIndirectCommand.SIZEOF) {
+            throw new IllegalArgumentException("Commands buffer is not large enough to hold requested draw count at the given offset");
+        }
+
+        if (commands.offset() % 4L != 0L) {
+            throw new IllegalArgumentException("Commands offset must be multiple of 4");
+        }
+
+        this.backend.drawIndirect(commands, drawCount);
     }
 
     @Override

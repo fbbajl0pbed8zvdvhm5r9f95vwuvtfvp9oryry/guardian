@@ -51,8 +51,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     protected final Set<Slot> quickCraftSlots = Sets.newHashSet();
     protected boolean isQuickCrafting;
     private int quickCraftingType;
-    @MouseButtonInfo.MouseButton
-    private int quickCraftingButton;
+    private @MouseButtonInfo.MouseButton int quickCraftingButton;
     private boolean skipNextRelease;
     private int quickCraftingRemainder;
     private boolean doubleclick;

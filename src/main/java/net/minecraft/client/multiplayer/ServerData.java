@@ -84,6 +84,10 @@ public class ServerData {
         return this.type == ServerData.Type.LAN;
     }
 
+    public boolean isOnline() {
+        return this.type == ServerData.Type.ONLINE;
+    }
+
     public boolean isRealm() {
         return this.type == ServerData.Type.REALM;
     }
@@ -178,6 +182,7 @@ public class ServerData {
     public enum Type {
         LAN,
         REALM,
+        ONLINE,
         OTHER;
     }
 }

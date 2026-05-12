@@ -26,7 +26,7 @@ public class VulkanGpuBuffer extends GpuBuffer implements Destroyable {
     public VulkanGpuBuffer(
         final VulkanDevice device,
         final @Nullable Supplier<String> label,
-        @GpuBuffer.Usage final int usage,
+        final @GpuBuffer.Usage int usage,
         final long size,
         final boolean forceHostVisibleAllocation
     ) {
@@ -62,7 +62,7 @@ public class VulkanGpuBuffer extends GpuBuffer implements Destroyable {
             LongBuffer bufferPtr = stack.callocLong(1);
             PointerBuffer allocPtr = stack.callocPointer(1);
             int result = Vma.vmaCreateBuffer(device.vma(), bufferCreateInfo, allocCreateInfo, bufferPtr, allocPtr, null);
-            VulkanUtils.crashIfFailure(result, "Failed to allocate VkBuffer");
+            VulkanUtils.crashIfFailure(device, result, "Failed to allocate VkBuffer");
             this.vkBuffer = bufferPtr.get(0);
             this.vmaAllocation = allocPtr.get(0);
             if (label != null) {
@@ -136,7 +136,7 @@ public class VulkanGpuBuffer extends GpuBuffer implements Destroyable {
 
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 PointerBuffer pointer = stack.callocPointer(1);
-                VulkanUtils.crashIfFailure(Vma.vmaMapMemory(this.device.vma(), this.vmaAllocation, pointer), "Failed to map buffer");
+                VulkanUtils.crashIfFailure(this.device, Vma.vmaMapMemory(this.device.vma(), this.vmaAllocation, pointer), "Failed to map buffer");
                 ByteBuffer byteBuffer = MemoryUtil.memByteBuffer(pointer.get(0) + offset, (int)length);
                 return new GpuBufferSlice.MappedView(this.slice(offset, length), byteBuffer, new Runnable() {
                     private boolean closed = false;

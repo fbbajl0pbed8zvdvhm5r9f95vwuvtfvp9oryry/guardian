@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringUtil;
 import org.lwjgl.opengl.EXTDebugLabel;
-import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.opengl.KHRDebug;
 import org.slf4j.Logger;
@@ -61,7 +61,7 @@ public abstract class GlDebugLabel {
 
     @Environment(EnvType.CLIENT)
     private static class Core extends GlDebugLabel {
-        private final int maxLabelLength = GL11.glGetInteger(33512);
+        private final int maxLabelLength = GL33C.glGetInteger(33512);
 
         @Override
         public void applyLabel(final GlBuffer buffer) {

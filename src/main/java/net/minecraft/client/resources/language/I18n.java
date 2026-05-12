@@ -8,27 +8,17 @@ import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
 public class I18n {
-    private static volatile Language language = Language.getInstance();
-
     private I18n() {
     }
 
-    static void setLanguage(final Language locale) {
-        language = locale;
-    }
-
     public static String get(final String id, final Object... args) {
-        String value = language.getOrDefault(id);
+        String value = Language.getInstance().getOrDefault(id);
 
         try {
             return String.format(Locale.ROOT, value, args);
         } catch (IllegalFormatException ignored) {
             return "Format error: " + value;
         }
-    }
-
-    public static boolean exists(final String id) {
-        return language.has(id);
     }
 }
 

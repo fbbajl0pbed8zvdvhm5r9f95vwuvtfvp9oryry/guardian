@@ -211,7 +211,7 @@ public record IntermediaryShaderModule(
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkShaderModuleCreateInfo info = VkShaderModuleCreateInfo.calloc(stack).sType$Default().pCode(this.spirv);
             LongBuffer pointer = stack.callocLong(1);
-            VulkanUtils.crashIfFailure(VK12.vkCreateShaderModule(device.vkDevice(), info, null, pointer), "Can't compile " + this.name);
+            VulkanUtils.crashIfFailure(device, VK12.vkCreateShaderModule(device.vkDevice(), info, null, pointer), "Can't compile " + this.name);
             device.instance().debug().setObjectName(device.vkDevice(), 15, pointer.get(0), () -> this.name);
             return pointer.get(0);
         }

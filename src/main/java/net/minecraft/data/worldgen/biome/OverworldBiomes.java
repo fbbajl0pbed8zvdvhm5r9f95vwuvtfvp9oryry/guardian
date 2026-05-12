@@ -908,8 +908,9 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addSulfurCavesVegetationFeatures(generation);
         BiomeDefaultFeatures.addSulfurSpikeFeatures(generation);
         return baseBiome(0.8F, 0.4F)
+            .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_SULFUR_CAVES))
             .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, -15248324)
-            .specialEffects(new BiomeSpecialEffects.Builder().waterColor(-13320311).build())
+            .specialEffects(new BiomeSpecialEffects.Builder().waterColor(-13320311).grassColorOverride(11249231).build())
             .mobSpawnSettings(mobs.build())
             .generationSettings(generation.build())
             .build();

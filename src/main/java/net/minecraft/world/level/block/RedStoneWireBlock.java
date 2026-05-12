@@ -209,7 +209,7 @@ public class RedStoneWireBlock extends Block {
 
     @Override
     protected void updateIndirectNeighbourShapes(
-        final BlockState state, final LevelAccessor level, final BlockPos pos, @Block.UpdateFlags final int updateFlags, final int updateLimit
+        final BlockState state, final LevelAccessor level, final BlockPos pos, final @Block.UpdateFlags int updateFlags, final int updateLimit
     ) {
         BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 

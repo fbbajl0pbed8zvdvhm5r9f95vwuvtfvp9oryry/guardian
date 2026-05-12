@@ -37,9 +37,8 @@ public class MultiPartModel implements BlockStateModel {
         return this.shared.particleMaterial;
     }
 
-    @BakedQuad.MaterialFlags
     @Override
-    public int materialFlags() {
+    public @BakedQuad.MaterialFlags int materialFlags() {
         return this.shared.materialFlags;
     }
 
@@ -68,8 +67,7 @@ public class MultiPartModel implements BlockStateModel {
     private static final class SharedBakedState {
         private final List<MultiPartModel.Selector<BlockStateModel>> selectors;
         private final Material.Baked particleMaterial;
-        @BakedQuad.MaterialFlags
-        private final int materialFlags;
+        private final @BakedQuad.MaterialFlags int materialFlags;
         private final Map<BitSet, List<BlockStateModel>> subsets = new ConcurrentHashMap<>();
 
         private static BlockStateModel getFirstModel(final List<MultiPartModel.Selector<BlockStateModel>> selectors) {
@@ -80,8 +78,7 @@ public class MultiPartModel implements BlockStateModel {
             }
         }
 
-        @BakedQuad.MaterialFlags
-        private static int computeMaterialFlags(final List<MultiPartModel.Selector<BlockStateModel>> selectors) {
+        private static @BakedQuad.MaterialFlags int computeMaterialFlags(final List<MultiPartModel.Selector<BlockStateModel>> selectors) {
             int flags = 0;
 
             for (MultiPartModel.Selector<BlockStateModel> selector : selectors) {

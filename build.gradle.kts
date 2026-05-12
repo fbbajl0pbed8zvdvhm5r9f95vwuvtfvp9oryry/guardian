@@ -39,7 +39,7 @@ dependencies {
     implementation("com.google.guava:guava:33.5.0-jre")
     implementation("com.ibm.icu:icu4j:77.1")
     implementation("com.microsoft.azure:msal4j:1.23.1")
-    implementation("com.mojang:authlib:7.0.63")
+    implementation("com.mojang:authlib:7.0.72")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.3.10")
     implementation("com.mojang:datafixerupper:10.0.21")
@@ -49,6 +49,7 @@ dependencies {
     implementation("com.mojang:text2speech:1.19.12")
     implementation("commons-codec:commons-codec:1.19.0")
     implementation("commons-io:commons-io:2.20.0")
+    implementation("dev.onvoid.webrtc:webrtc-java:0.14.0")
     implementation("io.netty:netty-buffer:4.2.7.Final")
     implementation("io.netty:netty-codec-base:4.2.7.Final")
     implementation("io.netty:netty-codec-compression:4.2.7.Final")
@@ -90,6 +91,8 @@ dependencies {
         implementation("ca.weblite:java-objc-bridge:1.1")
         implementation("com.mojang:jtracy:1.0.37:natives-macos")
         implementation("com.mojang:jtracy:1.0.37:natives-macos-arm64")
+        implementation("dev.onvoid.webrtc:webrtc-java:0.14.0:macos-aarch64")
+        implementation("dev.onvoid.webrtc:webrtc-java:0.14.0:macos-x86_64")
         implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-aarch_64")
         implementation("io.netty:netty-transport-native-kqueue:4.2.7.Final:osx-x86_64")
         implementation("org.lwjgl:lwjgl-freetype:3.4.1:natives-macos")
@@ -120,6 +123,9 @@ dependencies {
 
     if (os_name == "linux") {
         implementation("com.mojang:jtracy:1.0.37:natives-linux")
+        implementation("dev.onvoid.webrtc:webrtc-java:0.14.0:linux-aarch32")
+        implementation("dev.onvoid.webrtc:webrtc-java:0.14.0:linux-aarch64")
+        implementation("dev.onvoid.webrtc:webrtc-java:0.14.0:linux-x86_64")
         implementation("io.netty:netty-transport-native-epoll:4.2.7.Final:linux-aarch_64")
         implementation("io.netty:netty-transport-native-epoll:4.2.7.Final:linux-x86_64")
         implementation("org.lwjgl:lwjgl-freetype:3.4.1:natives-linux")
@@ -137,6 +143,7 @@ dependencies {
 
     if (os_name == "windows") {
         implementation("com.mojang:jtracy:1.0.37:natives-windows")
+        implementation("dev.onvoid.webrtc:webrtc-java:0.14.0:windows-x86_64")
         implementation("org.lwjgl:lwjgl-freetype:3.4.1:natives-windows")
         implementation("org.lwjgl:lwjgl-freetype:3.4.1:natives-windows-arm64")
         implementation("org.lwjgl:lwjgl-freetype:3.4.1:natives-windows-x86")

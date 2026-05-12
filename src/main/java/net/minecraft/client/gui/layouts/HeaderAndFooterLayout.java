@@ -92,6 +92,13 @@ public class HeaderAndFooterLayout implements Layout {
     }
 
     @Override
+    public void removeChildren() {
+        this.headerFrame.removeChildren();
+        this.contentsFrame.removeChildren();
+        this.footerFrame.removeChildren();
+    }
+
+    @Override
     public void arrangeElements() {
         int headerHeight = this.getHeaderHeight();
         int footerHeight = this.getFooterHeight();

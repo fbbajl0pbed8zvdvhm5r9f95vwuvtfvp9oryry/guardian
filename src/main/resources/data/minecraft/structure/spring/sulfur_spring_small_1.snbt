@@ -357,7 +357,7 @@
         {pos: [3, 9, 6], state: "minecraft:sulfur"},
         {pos: [3, 6, 3], state: "minecraft:water{level:0}"},
         {pos: [4, 6, 3], state: "minecraft:water{level:0}"},
-        {pos: [4, 6, 4], state: "minecraft:sulfur_spike{waterlogged:false,thickness:tip,vertical_direction:up}"},
+        {pos: [4, 6, 4], state: "minecraft:sulfur_spike{waterlogged:true,thickness:tip,vertical_direction:up}"},
         {pos: [0, 7, 3], state: "minecraft:air"},
         {pos: [0, 7, 4], state: "minecraft:air"},
         {pos: [0, 7, 5], state: "minecraft:air"},
@@ -374,7 +374,7 @@
         {pos: [3, 7, 1], state: "minecraft:air"},
         {pos: [3, 7, 3], state: "minecraft:water{level:0}"},
         {pos: [3, 7, 4], state: "minecraft:water{level:0}"},
-        {pos: [3, 7, 5], state: "minecraft:sulfur_spike{waterlogged:false,thickness:tip,vertical_direction:up}"},
+        {pos: [3, 7, 5], state: "minecraft:sulfur_spike{waterlogged:true,thickness:tip,vertical_direction:up}"},
         {pos: [3, 7, 7], state: "minecraft:air"},
         {pos: [3, 7, 8], state: "minecraft:air"},
         {pos: [4, 7, 0], state: "minecraft:air"},
@@ -595,7 +595,8 @@
         "minecraft:magma_block",
         "minecraft:potent_sulfur{potent_sulfur_state:dormant}",
         "minecraft:water{level:0}",
-        "minecraft:sulfur_spike{waterlogged:false,thickness:tip,vertical_direction:up}",
-        "minecraft:air"
+        "minecraft:sulfur_spike{waterlogged:true,thickness:tip,vertical_direction:up}",
+        "minecraft:air",
+        "minecraft:sulfur_spike{waterlogged:false,thickness:tip,vertical_direction:up}"
     ]
 }

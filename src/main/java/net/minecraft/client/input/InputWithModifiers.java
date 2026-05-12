@@ -12,11 +12,9 @@ import net.fabricmc.api.Environment;
 public interface InputWithModifiers {
     int NOT_DIGIT = -1;
 
-    @InputConstants.Value
-    int input();
+    @InputConstants.Value int input();
 
-    @InputWithModifiers.Modifiers
-    int modifiers();
+    @InputWithModifiers.Modifiers int modifiers();
 
     default boolean isSelection() {
         return this.input() == 257 || this.input() == 32 || this.input() == 335;
@@ -88,7 +86,7 @@ public interface InputWithModifiers {
     }
 
     @Retention(RetentionPolicy.CLASS)
-    @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.LOCAL_VARIABLE, ElementType.METHOD, ElementType.TYPE_USE})
+    @Target(ElementType.TYPE_USE)
     @Environment(EnvType.CLIENT)
     @interface Modifiers {
     }

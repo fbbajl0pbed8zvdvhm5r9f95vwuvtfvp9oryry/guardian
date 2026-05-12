@@ -405,7 +405,7 @@ public class LevelExtractor implements ResourceManagerReloadListener {
         this.shouldResetChunkLayerSampler = true;
     }
 
-    public void blockChanged(final BlockPos pos, @Block.UpdateFlags final int updateFlags) {
+    public void blockChanged(final BlockPos pos, final @Block.UpdateFlags int updateFlags) {
         this.setBlockDirty(pos, (updateFlags & 8) != 0);
     }
 
