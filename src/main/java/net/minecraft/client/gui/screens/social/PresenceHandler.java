@@ -48,11 +48,11 @@ public class PresenceHandler {
     private void updatePresence() {
         this.updatePresence = false;
         this.lastPresencePost = Instant.now();
-        PresenceStatus presenceStatus = this.getPresenceStatus();
-        JoinInfoUpdate joinInfo = this.getJoinInfoUpdate(presenceStatus);
+        PresenceStatus publicPresenceStatus = this.getPublicPresenceStatus();
+        JoinInfoUpdate joinInfo = this.getJoinInfoUpdate(publicPresenceStatus);
         CompletableFuture.runAsync(
             () -> {
-                PresenceResponse newPresence = this.friendsService.presence(presenceStatus.name(), joinInfo);
+                PresenceResponse newPresence = this.friendsService.presence(publicPresenceStatus.name(), joinInfo);
                 this.minecraft
                     .execute(
                         () -> {
@@ -179,39 +179,45 @@ public class PresenceHandler {
             );
     }
 
-    private PresenceStatus getPresenceStatus() {
+    private PresenceStatus getPublicPresenceStatus() {
         return switch ((PresenceSharing)this.minecraft.options.sharePresence().get()) {
             case NONE -> PresenceStatus.OFFLINE;
             case LIMITED -> PresenceStatus.ONLINE;
-            case ALL -> {
-                IntegratedServer singleplayerServer = this.minecraft.getSingleplayerServer();
-                if (singleplayerServer != null) {
-                    switch (singleplayerServer.getMultiplayerScope()) {
-                        case OFF:
-                        case LAN:
-                            yield PresenceStatus.PLAYING_OFFLINE;
-                        case ONLINE:
-                            yield PresenceStatus.PLAYING_HOSTED_SERVER;
-                        default:
-                            throw new MatchException(null, null);
-                    }
-                } else {
-                    yield PresenceStatus.ONLINE;
-                }
-            }
+            case ALL -> this.getPresenceStatus();
         };
     }
 
-    private @Nullable JoinInfoUpdate getJoinInfoUpdate(final @Nullable PresenceStatus presenceStatus) {
-        if (presenceStatus == null) {
-            return null;
+    private PresenceStatus getPresenceStatus() {
+        IntegratedServer singleplayerServer = this.minecraft.getSingleplayerServer();
+        if (singleplayerServer != null) {
+            return switch (singleplayerServer.getMultiplayerScope()) {
+                case OFF, LAN -> PresenceStatus.PLAYING_OFFLINE;
+                case ONLINE -> PresenceStatus.PLAYING_HOSTED_SERVER;
+            };
+        } else {
+            return PresenceStatus.ONLINE;
         }
+    }
 
+    private @Nullable JoinInfoUpdate getJoinInfoUpdate(final PresenceStatus publicPresenceStatus) {
         return switch ((PresenceSharing)this.minecraft.options.sharePresence().get()) {
             case NONE -> null;
-            case LIMITED -> new JoinInfoUpdate(null, Set.copyOf(this.invitedPlayersBatch));
+            case LIMITED -> {
+                switch (this.getPresenceStatus()) {
+                    case PLAYING_HOSTED_SERVER:
+                        yield new JoinInfoUpdate(null, Set.copyOf(this.invitedPlayersBatch));
+                    case ONLINE:
+                    case PLAYING_OFFLINE:
+                    case OFFLINE:
+                    case PLAYING_REALMS:
+                    case PLAYING_SERVER:
+                        yield null;
+                    default:
+                        throw new MatchException(null, null);
+                }
+            }
             case ALL -> {
-                switch (presenceStatus) {
+                switch (publicPresenceStatus) {
                     case PLAYING_HOSTED_SERVER:
                         yield new JoinInfoUpdate(null, Set.copyOf(this.invitedPlayersBatch));
                     case ONLINE:

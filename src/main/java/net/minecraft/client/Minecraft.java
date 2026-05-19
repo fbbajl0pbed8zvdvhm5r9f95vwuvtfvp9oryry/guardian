@@ -498,17 +498,22 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.window = windowCandidate;
         this.windowSurface = device.createSurface(this.window.handle());
         this.textInputManager = new TextInputManager(this.window);
-        this.window.setWindowCloseCallback(new Runnable() {
-            private boolean threadStarted;
+        this.window
+            .setWindowCloseCallback(
+                new Runnable() {
+                    private boolean threadStarted;
 
-            @Override
-            public void run() {
-                if (!this.threadStarted) {
-                    this.threadStarted = true;
-                    ClientShutdownWatchdog.startShutdownWatchdog("window close callback", Minecraft.this, gameConfig, Minecraft.this.gameThread.threadId());
+                    @Override
+                    public void run() {
+                        if (!this.threadStarted) {
+                            this.threadStarted = true;
+                            ClientShutdownWatchdog.startShutdownWatchdog(
+                                "window close callback", false, Minecraft.this, gameConfig, Minecraft.this.gameThread.threadId()
+                            );
+                        }
+                    }
                 }
-            }
-        });
+            );
         GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_PRE_WINDOW_MS);
 
         try {
@@ -2222,7 +2227,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     public boolean isFriendOnlyRestricted(final UUID uuid) {
-        return !this.allowChatOnlyWithFriend() ? false : !this.getPlayerSocialManager().isFriendListEnabled() || !this.getPlayerSocialManager().isFriend(uuid);
+        if (!this.allowChatOnlyWithFriend()) {
+            return false;
+        }
+
+        ClientPacketListener conn = this.getConnection();
+        return conn != null && conn.getLocalGameProfile().id().equals(uuid)
+            ? false
+            : !this.getPlayerSocialManager().isFriendListEnabled() || !this.getPlayerSocialManager().isFriend(uuid);
     }
 
     private boolean isLocalOrUnknownPlayer(final UUID uuid) {
@@ -2854,6 +2866,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 Profiler.get().pop();
             }
         }
+    }
+
+    public void showDebugChat(final Component message) {
+        this.gui.hud.getChat().addClientSystemMessage(message);
+        this.getNarrator().saySystemQueued(message);
     }
 }
 

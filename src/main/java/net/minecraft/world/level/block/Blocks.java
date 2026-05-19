@@ -699,7 +699,7 @@ public class Blocks {
             .mapColor(statex -> statex.getValue(BedBlock.PART) == BedPart.FOOT ? color.getMapColor() : MapColor.WOOL)
             .sound(SoundType.WOOD)
             .strength(0.2F)
-            .bounceRestitution(0.66F)
+            .bounceRestitution(0.75F)
             .noOcclusion()
             .ignitedByLava()
             .pushReaction(PushReaction.DESTROY)

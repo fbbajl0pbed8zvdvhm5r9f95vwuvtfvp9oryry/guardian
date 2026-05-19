@@ -7,6 +7,7 @@ import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import java.nio.IntBuffer;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.vulkan.VkDrawIndexedIndirectCommand;
 import org.lwjgl.vulkan.VkDrawIndirectCommand;
 
@@ -25,6 +27,7 @@ public class RenderPass implements AutoCloseable {
     private final RenderPassBackend backend;
     private final GpuDeviceBackend device;
     private final DeviceFeatures deviceFeatures;
+    private final DeviceLimits deviceLimits;
     private final Runnable onFinish;
     private final RenderPass.@Nullable RenderArea renderArea;
     private boolean isClosed;
@@ -41,6 +44,7 @@ public class RenderPass implements AutoCloseable {
         this.backend = backend;
         this.device = device;
         this.deviceFeatures = device.getDeviceInfo().features();
+        this.deviceLimits = device.getDeviceInfo().limits();
         this.colorAttachments = colorAttachments;
         this.onFinish = onFinish;
         this.renderArea = renderArea;
@@ -159,10 +163,58 @@ public class RenderPass implements AutoCloseable {
         }
 
         if (firstInstance != 0 && !this.deviceFeatures.nonZeroFirstInstance()) {
-            throw new IllegalArgumentException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
+            throw new UnsupportedOperationException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
         }
 
         this.backend.drawIndexed(indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
+    }
+
+    public void multiDrawIndexed(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
+        if (this.isClosed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (!this.deviceFeatures.multiDrawDirectInterleaved()) {
+            throw new UnsupportedOperationException("device does not support multiDrawDirectInterleaved");
+        }
+
+        if (firstInstance != 0 && !this.deviceFeatures.nonZeroFirstInstance()) {
+            throw new UnsupportedOperationException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
+        }
+
+        if (drawCount > this.deviceLimits.maxMultiDrawDirectInterleavedDrawCount()) {
+            throw new IllegalArgumentException("May not exceed maxMultiDrawDirectInterleavedDrawCount draws in a single multiDrawDirectInterleaved call");
+        }
+
+        if (drawParameters.remaining() < drawCount * 3) {
+            throw new IllegalArgumentException("Not enough elements in drawParameters for drawCount draws");
+        }
+
+        this.backend.multiDrawIndexed(drawParameters, instanceCount, firstInstance, drawCount);
+    }
+
+    public void multiDrawIndexed(final PointerBuffer firstIndexOffsets, final IntBuffer indexCounts, final IntBuffer vertexOffsets, final int drawCount) {
+        if (this.isClosed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (!this.deviceFeatures.multiDrawDirectSeparate()) {
+            throw new UnsupportedOperationException("device does not support multiDrawDirectSeparate");
+        }
+
+        if (firstIndexOffsets.remaining() < drawCount) {
+            throw new IllegalArgumentException("firstIndexOffsets does not contain enough elements for drawCount draws");
+        }
+
+        if (indexCounts.remaining() < drawCount) {
+            throw new IllegalArgumentException("indexCounts does not contain enough elements for drawCount draws");
+        }
+
+        if (vertexOffsets.remaining() < drawCount) {
+            throw new IllegalArgumentException("vertexOffsets does not contain enough elements for drawCount draws");
+        }
+
+        this.backend.multiDrawIndexed(firstIndexOffsets, indexCounts, vertexOffsets, drawCount);
     }
 
     public void drawIndexedIndirect(final GpuBufferSlice commands, final int drawCount) {
@@ -171,11 +223,11 @@ public class RenderPass implements AutoCloseable {
         }
 
         if (!this.deviceFeatures.drawIndirect()) {
-            throw new IllegalArgumentException("device does not support drawIndirect");
+            throw new UnsupportedOperationException("device does not support drawIndirect");
         }
 
         if (drawCount > 1 && !this.deviceFeatures.multiDrawIndirect()) {
-            throw new IllegalArgumentException("drawCount must be one when device does not support multiDrawIndirect");
+            throw new UnsupportedOperationException("drawCount must be one when device does not support multiDrawIndirect");
         }
 
         if ((commands.buffer().usage() & 512) == 0) {
@@ -213,10 +265,54 @@ public class RenderPass implements AutoCloseable {
         }
 
         if (firstInstance != 0 && !this.deviceFeatures.nonZeroFirstInstance()) {
-            throw new IllegalArgumentException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
+            throw new UnsupportedOperationException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
         }
 
         this.backend.draw(vertexCount, instanceCount, firstVertex, firstInstance);
+    }
+
+    public void multiDraw(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
+        if (this.isClosed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (!this.deviceFeatures.multiDrawDirectInterleaved()) {
+            throw new UnsupportedOperationException("device does not support multiDrawDirectInterleaved");
+        }
+
+        if (firstInstance != 0 && !this.deviceFeatures.nonZeroFirstInstance()) {
+            throw new UnsupportedOperationException("firstInstance must be zero on when device does not support nonZeroFirstInstance");
+        }
+
+        if (drawCount > this.deviceLimits.maxMultiDrawDirectInterleavedDrawCount()) {
+            throw new IllegalArgumentException("May not exceed maxMultiDrawDirectInterleavedDrawCount draws in a single multiDrawDirectInterleaved call");
+        }
+
+        if (drawParameters.remaining() < drawCount * 2) {
+            throw new IllegalArgumentException("Not enough elements in drawParameters for drawCount draws");
+        }
+
+        this.backend.multiDraw(drawParameters, instanceCount, firstInstance, drawCount);
+    }
+
+    public void multiDraw(final IntBuffer firstVertices, final IntBuffer vertexCounts, final int drawCount) {
+        if (this.isClosed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (!this.deviceFeatures.multiDrawDirectSeparate()) {
+            throw new UnsupportedOperationException("device does not support multiDrawDirectSeparate");
+        }
+
+        if (firstVertices.remaining() < drawCount) {
+            throw new IllegalArgumentException("firstVertices does not contain enough elements for drawCount draws");
+        }
+
+        if (vertexCounts.remaining() < drawCount) {
+            throw new IllegalArgumentException("vertexCounts does not contain enough elements for drawCount draws");
+        }
+
+        this.backend.multiDraw(firstVertices, vertexCounts, drawCount);
     }
 
     public void drawIndirect(final GpuBufferSlice commands, final int drawCount) {
@@ -225,11 +321,11 @@ public class RenderPass implements AutoCloseable {
         }
 
         if (!this.deviceFeatures.drawIndirect()) {
-            throw new IllegalArgumentException("device does not support drawIndirect");
+            throw new UnsupportedOperationException("device does not support drawIndirect");
         }
 
         if (drawCount > 1 && !this.deviceFeatures.multiDrawIndirect()) {
-            throw new IllegalArgumentException("drawCount must be one when device does not support multiDrawIndirect");
+            throw new UnsupportedOperationException("drawCount must be one when device does not support multiDrawIndirect");
         }
 
         if ((commands.buffer().usage() & 512) == 0) {

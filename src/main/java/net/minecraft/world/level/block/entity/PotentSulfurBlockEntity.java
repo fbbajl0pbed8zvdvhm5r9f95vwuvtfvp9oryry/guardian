@@ -124,6 +124,7 @@ public class PotentSulfurBlockEntity extends BlockEntity {
                     entityToBeLaunched.addDeltaMovement(new Vec3(0.0, 0.2F, 0.0));
                     entityToBeLaunched.hurtMarked = true;
                     entityToBeLaunched.needsSync = true;
+                    entityToBeLaunched.checkFallDistanceAccumulation();
                 }
             }
         }

@@ -47,6 +47,7 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.FALLING_ANVIL,
                 DamageTypes.FALLING_STALACTITE,
                 DamageTypes.HOT_FLOOR,
+                DamageTypes.SULFUR_CUBE_HOT,
                 DamageTypes.IN_FIRE,
                 DamageTypes.LAVA,
                 DamageTypes.LIGHTNING_BOLT,
@@ -63,6 +64,7 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.ON_FIRE,
                 DamageTypes.LAVA,
                 DamageTypes.HOT_FLOOR,
+                DamageTypes.SULFUR_CUBE_HOT,
                 DamageTypes.UNATTRIBUTED_FIREBALL,
                 DamageTypes.FIREBALL
             );
@@ -98,6 +100,7 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.FALLING_STALACTITE,
                 DamageTypes.FREEZE,
                 DamageTypes.MACE_SMASH,
+                DamageTypes.HOT_FLOOR,
                 DamageTypes.MOB_ATTACK,
                 DamageTypes.MOB_ATTACK_NO_AGGRO,
                 DamageTypes.MOB_PROJECTILE,
@@ -106,6 +109,7 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.SPIT,
                 DamageTypes.STALAGMITE,
                 DamageTypes.STING,
+                DamageTypes.SULFUR_CUBE_HOT,
                 DamageTypes.SWEET_BERRY_BUSH,
                 DamageTypes.THROWN,
                 DamageTypes.TRIDENT,
@@ -127,6 +131,7 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.ON_FIRE,
                 DamageTypes.LAVA,
                 DamageTypes.HOT_FLOOR,
+                DamageTypes.SULFUR_CUBE_HOT,
                 DamageTypes.IN_WALL,
                 DamageTypes.CRAMMING,
                 DamageTypes.DROWN,
@@ -168,12 +173,13 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.WITHER
             );
         this.tag(DamageTypeTags.IS_PLAYER_ATTACK).add(DamageTypes.PLAYER_ATTACK, DamageTypes.SPEAR, DamageTypes.MACE_SMASH);
-        this.tag(DamageTypeTags.BURN_FROM_STEPPING).add(DamageTypes.CAMPFIRE, DamageTypes.HOT_FLOOR);
+        this.tag(DamageTypeTags.BURN_FROM_STEPPING).add(DamageTypes.CAMPFIRE, DamageTypes.HOT_FLOOR, DamageTypes.SULFUR_CUBE_HOT);
         this.tag(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)
             .add(
                 DamageTypes.CACTUS,
                 DamageTypes.FREEZE,
                 DamageTypes.HOT_FLOOR,
+                DamageTypes.SULFUR_CUBE_HOT,
                 DamageTypes.IN_FIRE,
                 DamageTypes.LAVA,
                 DamageTypes.LIGHTNING_BOLT,

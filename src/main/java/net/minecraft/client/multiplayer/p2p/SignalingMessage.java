@@ -1,124 +1,129 @@
 package net.minecraft.client.multiplayer.p2p;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.onvoid.webrtc.RTCIceCandidate;
-import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringRepresentable;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public record SignalingMessage(SignalingMessage.Type type, String sessionId, @Nullable String sdp, SignalingMessage.WebRtc.@Nullable Candidate iceCandidate) {
-    public static final Codec<SignalingMessage> CODEC = RecordCodecBuilder.create(
-        i -> i.group(
-                SignalingMessage.Type.CODEC.fieldOf("type").forGetter(SignalingMessage::type),
-                Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage::sessionId),
-                Codec.STRING.optionalFieldOf("sdp").forGetter(m -> Optional.ofNullable(m.sdp())),
-                SignalingMessage.WebRtc.Candidate.CODEC.optionalFieldOf("iceCandidate").forGetter(m -> Optional.ofNullable(m.iceCandidate()))
-            )
-            .apply(i, (type, sessionId, sdp, iceCandidate) -> new SignalingMessage(type, sessionId, sdp.orElse(null), iceCandidate.orElse(null)))
-    );
+public sealed interface SignalingMessage permits SignalingMessage.FriendJoin, SignalingMessage.WebRtc {
+    Codec<SignalingMessage> CODEC = SignalingMessage.Type.CODEC.dispatch(SignalingMessage::type, SignalingMessage.Type::codec);
 
-    public static SignalingMessage joinRequest(final String sessionId) {
-        return from(new SignalingMessage.FriendJoin.Request(sessionId));
+    static SignalingMessage joinRequest(final String sessionId) {
+        return new SignalingMessage.FriendJoin.Request(sessionId);
     }
 
-    public static SignalingMessage joinAccepted(final String sessionId) {
-        return from(new SignalingMessage.FriendJoin.Accepted(sessionId));
+    static SignalingMessage joinAccepted(final String sessionId) {
+        return new SignalingMessage.FriendJoin.Accepted(sessionId);
     }
 
-    public static SignalingMessage joinRejected(final String sessionId) {
-        return from(new SignalingMessage.FriendJoin.Rejected(sessionId));
+    static SignalingMessage joinRejected(final String sessionId) {
+        return new SignalingMessage.FriendJoin.Rejected(sessionId);
     }
 
-    public static SignalingMessage inviteDeclined() {
-        return from(SignalingMessage.FriendJoin.InviteDeclined.INSTANCE);
+    static SignalingMessage inviteDeclined() {
+        return new SignalingMessage.FriendJoin.InviteDeclined(UUID.randomUUID().toString());
     }
 
-    public static SignalingMessage offer(final String sessionId, final String sdp) {
-        return from(new SignalingMessage.WebRtc.Offer(sessionId, sdp));
+    static SignalingMessage offer(final String sessionId, final String sdp) {
+        return new SignalingMessage.WebRtc.Offer(sessionId, sdp);
     }
 
-    public static SignalingMessage answer(final String sessionId, final String sdp) {
-        return from(new SignalingMessage.WebRtc.Answer(sessionId, sdp));
+    static SignalingMessage answer(final String sessionId, final String sdp) {
+        return new SignalingMessage.WebRtc.Answer(sessionId, sdp);
     }
 
-    public static SignalingMessage iceCandidate(final String sessionId, final RTCIceCandidate candidate) {
-        return from(new SignalingMessage.WebRtc.IceCandidate(sessionId, SignalingMessage.WebRtc.Candidate.from(candidate)));
+    static SignalingMessage iceCandidate(final String sessionId, final RTCIceCandidate candidate) {
+        return new SignalingMessage.WebRtc.IceCandidate(sessionId, candidate.sdp, candidate.sdpMid, candidate.sdpMLineIndex);
     }
 
-    private static SignalingMessage from(final SignalingMessage.Payload payload) {
-        return switch (payload) {
-            case SignalingMessage.FriendJoin.Request m -> new SignalingMessage(SignalingMessage.Type.JOIN_REQUEST, m.sessionId(), null, null);
-            case SignalingMessage.FriendJoin.Accepted m -> new SignalingMessage(SignalingMessage.Type.JOIN_ACCEPTED, m.sessionId(), null, null);
-            case SignalingMessage.FriendJoin.Rejected m -> new SignalingMessage(SignalingMessage.Type.JOIN_REJECTED, m.sessionId(), null, null);
-            case SignalingMessage.FriendJoin.InviteDeclined ignored -> new SignalingMessage(
-                SignalingMessage.Type.INVITE_DECLINED, UUID.randomUUID().toString(), null, null
-            );
-            case SignalingMessage.WebRtc.Offer m -> new SignalingMessage(SignalingMessage.Type.OFFER, m.sessionId(), m.sdp(), null);
-            case SignalingMessage.WebRtc.Answer m -> new SignalingMessage(SignalingMessage.Type.ANSWER, m.sessionId(), m.sdp(), null);
-            case SignalingMessage.WebRtc.IceCandidate m -> new SignalingMessage(SignalingMessage.Type.ICE_CANDIDATE, m.sessionId(), null, m.candidate());
-            default -> throw new MatchException(null, null);
-        };
-    }
-
-    public SignalingMessage.@Nullable Payload decode() {
-        return switch (this.type) {
-            case JOIN_REQUEST -> new SignalingMessage.FriendJoin.Request(this.sessionId);
-            case JOIN_ACCEPTED -> new SignalingMessage.FriendJoin.Accepted(this.sessionId);
-            case JOIN_REJECTED -> new SignalingMessage.FriendJoin.Rejected(this.sessionId);
-            case INVITE_DECLINED -> SignalingMessage.FriendJoin.InviteDeclined.INSTANCE;
-            case OFFER -> this.sdp != null ? new SignalingMessage.WebRtc.Offer(this.sessionId, this.sdp) : null;
-            case ANSWER -> this.sdp != null ? new SignalingMessage.WebRtc.Answer(this.sessionId, this.sdp) : null;
-            case ICE_CANDIDATE -> this.iceCandidate != null
-                ? new SignalingMessage.WebRtc.IceCandidate(this.sessionId, this.iceCandidate)
-                : (this.sdp != null ? new SignalingMessage.WebRtc.IceCandidate(this.sessionId, new SignalingMessage.WebRtc.Candidate(this.sdp, "0", 0)) : null);
-        };
-    }
+    SignalingMessage.Type type();
 
     @Environment(EnvType.CLIENT)
-    public sealed interface FriendJoin
-        extends SignalingMessage.Payload
+    sealed interface FriendJoin
+        extends SignalingMessage
         permits SignalingMessage.FriendJoin.Request,
         SignalingMessage.FriendJoin.Accepted,
         SignalingMessage.FriendJoin.Rejected,
         SignalingMessage.FriendJoin.InviteDeclined {
         @Environment(EnvType.CLIENT)
         record Accepted(String sessionId) implements SignalingMessage.FriendJoin {
+            private static final MapCodec<SignalingMessage.FriendJoin.Accepted> CODEC = RecordCodecBuilder.mapCodec(
+                i -> i.group(Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage.FriendJoin.Accepted::sessionId))
+                    .apply(i, SignalingMessage.FriendJoin.Accepted::new)
+            );
+
+            @Override
+            public SignalingMessage.Type type() {
+                return SignalingMessage.Type.JOIN_ACCEPTED;
+            }
         }
 
         @Environment(EnvType.CLIENT)
-        record InviteDeclined() implements SignalingMessage.FriendJoin {
-            private static final SignalingMessage.FriendJoin.InviteDeclined INSTANCE = new SignalingMessage.FriendJoin.InviteDeclined();
+        record InviteDeclined(String sessionId) implements SignalingMessage.FriendJoin {
+            private static final MapCodec<SignalingMessage.FriendJoin.InviteDeclined> CODEC = RecordCodecBuilder.mapCodec(
+                i -> i.group(Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage.FriendJoin.InviteDeclined::sessionId))
+                    .apply(i, SignalingMessage.FriendJoin.InviteDeclined::new)
+            );
+
+            @Override
+            public SignalingMessage.Type type() {
+                return SignalingMessage.Type.INVITE_DECLINED;
+            }
         }
 
         @Environment(EnvType.CLIENT)
         record Rejected(String sessionId) implements SignalingMessage.FriendJoin {
+            private static final MapCodec<SignalingMessage.FriendJoin.Rejected> CODEC = RecordCodecBuilder.mapCodec(
+                i -> i.group(Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage.FriendJoin.Rejected::sessionId))
+                    .apply(i, SignalingMessage.FriendJoin.Rejected::new)
+            );
+
+            @Override
+            public SignalingMessage.Type type() {
+                return SignalingMessage.Type.JOIN_REJECTED;
+            }
         }
 
         @Environment(EnvType.CLIENT)
         record Request(String sessionId) implements SignalingMessage.FriendJoin {
+            private static final MapCodec<SignalingMessage.FriendJoin.Request> CODEC = RecordCodecBuilder.mapCodec(
+                i -> i.group(Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage.FriendJoin.Request::sessionId))
+                    .apply(i, SignalingMessage.FriendJoin.Request::new)
+            );
+
+            @Override
+            public SignalingMessage.Type type() {
+                return SignalingMessage.Type.JOIN_REQUEST;
+            }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public sealed interface Payload permits SignalingMessage.FriendJoin, SignalingMessage.WebRtc {
-    }
-
-    @Environment(EnvType.CLIENT)
-    private enum Type implements StringRepresentable {
-        JOIN_REQUEST,
-        JOIN_ACCEPTED,
-        JOIN_REJECTED,
-        INVITE_DECLINED,
-        OFFER,
-        ANSWER,
-        ICE_CANDIDATE;
+    enum Type implements StringRepresentable {
+        JOIN_REQUEST(() -> SignalingMessage.FriendJoin.Request.CODEC),
+        JOIN_ACCEPTED(() -> SignalingMessage.FriendJoin.Accepted.CODEC),
+        JOIN_REJECTED(() -> SignalingMessage.FriendJoin.Rejected.CODEC),
+        INVITE_DECLINED(() -> SignalingMessage.FriendJoin.InviteDeclined.CODEC),
+        OFFER(() -> SignalingMessage.WebRtc.Offer.CODEC),
+        ANSWER(() -> SignalingMessage.WebRtc.Answer.CODEC),
+        ICE_CANDIDATE(() -> SignalingMessage.WebRtc.IceCandidate.CODEC);
 
         private static final Codec<SignalingMessage.Type> CODEC = StringRepresentable.fromEnum(SignalingMessage.Type::values);
+        private final Supplier<MapCodec<? extends SignalingMessage>> codec;
+
+        Type(final Supplier<MapCodec<? extends SignalingMessage>> codec) {
+            this.codec = codec;
+        }
+
+        private MapCodec<? extends SignalingMessage> codec() {
+            return this.codec.get();
+        }
 
         @Override
         public String getSerializedName() {
@@ -127,8 +132,8 @@ public record SignalingMessage(SignalingMessage.Type type, String sessionId, @Nu
     }
 
     @Environment(EnvType.CLIENT)
-    public sealed interface WebRtc
-        extends SignalingMessage.Payload
+    sealed interface WebRtc
+        extends SignalingMessage
         permits SignalingMessage.WebRtc.Offer,
         SignalingMessage.WebRtc.Answer,
         SignalingMessage.WebRtc.IceCandidate {
@@ -136,34 +141,56 @@ public record SignalingMessage(SignalingMessage.Type type, String sessionId, @Nu
 
         @Environment(EnvType.CLIENT)
         record Answer(String sessionId, String sdp) implements SignalingMessage.WebRtc {
-        }
-
-        @Environment(EnvType.CLIENT)
-        record Candidate(String candidate, @Nullable String sdpMid, int sdpMLineIndex) {
-            private static final Codec<SignalingMessage.WebRtc.Candidate> CODEC = RecordCodecBuilder.create(
+            private static final MapCodec<SignalingMessage.WebRtc.Answer> CODEC = RecordCodecBuilder.mapCodec(
                 i -> i.group(
-                        Codec.STRING.fieldOf("candidate").forGetter(SignalingMessage.WebRtc.Candidate::candidate),
-                        Codec.STRING.optionalFieldOf("sdpMid").forGetter(c -> Optional.ofNullable(c.sdpMid())),
-                        Codec.INT.fieldOf("sdpMLineIndex").forGetter(SignalingMessage.WebRtc.Candidate::sdpMLineIndex)
+                        Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage.WebRtc.Answer::sessionId),
+                        Codec.STRING.fieldOf("sdp").forGetter(SignalingMessage.WebRtc.Answer::sdp)
                     )
-                    .apply(i, (candidate, sdpMid, sdpMLineIndex) -> new SignalingMessage.WebRtc.Candidate(candidate, sdpMid.orElse(null), sdpMLineIndex))
+                    .apply(i, SignalingMessage.WebRtc.Answer::new)
             );
 
-            private static SignalingMessage.WebRtc.Candidate from(final RTCIceCandidate candidate) {
-                return new SignalingMessage.WebRtc.Candidate(candidate.sdp, candidate.sdpMid, candidate.sdpMLineIndex);
-            }
-
-            public RTCIceCandidate toRtcIceCandidate() {
-                return new RTCIceCandidate(this.sdpMid != null ? this.sdpMid : "0", this.sdpMLineIndex, this.candidate);
+            @Override
+            public SignalingMessage.Type type() {
+                return SignalingMessage.Type.ANSWER;
             }
         }
 
         @Environment(EnvType.CLIENT)
-        record IceCandidate(String sessionId, SignalingMessage.WebRtc.Candidate candidate) implements SignalingMessage.WebRtc {
+        record IceCandidate(String sessionId, String candidate, String sdpMid, int sdpMLineIndex) implements SignalingMessage.WebRtc {
+            private static final MapCodec<SignalingMessage.WebRtc.IceCandidate> CODEC = RecordCodecBuilder.mapCodec(
+                i -> i.group(
+                        Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage.WebRtc.IceCandidate::sessionId),
+                        Codec.STRING.fieldOf("candidate").forGetter(SignalingMessage.WebRtc.IceCandidate::candidate),
+                        Codec.STRING.fieldOf("sdpMid").forGetter(SignalingMessage.WebRtc.IceCandidate::sdpMid),
+                        Codec.INT.fieldOf("sdpMLineIndex").forGetter(SignalingMessage.WebRtc.IceCandidate::sdpMLineIndex)
+                    )
+                    .apply(i, SignalingMessage.WebRtc.IceCandidate::new)
+            );
+
+            public RTCIceCandidate toRtcIceCandidate() {
+                return new RTCIceCandidate(this.sdpMid, this.sdpMLineIndex, this.candidate);
+            }
+
+            @Override
+            public SignalingMessage.Type type() {
+                return SignalingMessage.Type.ICE_CANDIDATE;
+            }
         }
 
         @Environment(EnvType.CLIENT)
         record Offer(String sessionId, String sdp) implements SignalingMessage.WebRtc {
+            private static final MapCodec<SignalingMessage.WebRtc.Offer> CODEC = RecordCodecBuilder.mapCodec(
+                i -> i.group(
+                        Codec.STRING.fieldOf("sessionId").forGetter(SignalingMessage.WebRtc.Offer::sessionId),
+                        Codec.STRING.fieldOf("sdp").forGetter(SignalingMessage.WebRtc.Offer::sdp)
+                    )
+                    .apply(i, SignalingMessage.WebRtc.Offer::new)
+            );
+
+            @Override
+            public SignalingMessage.Type type() {
+                return SignalingMessage.Type.OFFER;
+            }
         }
     }
 }

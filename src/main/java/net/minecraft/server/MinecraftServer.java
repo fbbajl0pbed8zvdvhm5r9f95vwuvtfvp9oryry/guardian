@@ -1418,7 +1418,11 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         return this.isReady;
     }
 
-    public boolean publishServer(final @Nullable GameType gameMode, final boolean allowCommands, final int port) {
+    public boolean publishServer(final MinecraftServer.MultiplayerScope scope, final @Nullable GameType gameMode, final boolean allowCommands, final int port) {
+        return false;
+    }
+
+    public boolean unpublishServer() {
         return false;
     }
 
@@ -2230,6 +2234,28 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public ServerDebugSubscribers debugSubscribers() {
         return this.debugSubscribers;
+    }
+
+    public enum MultiplayerScope {
+        OFF("off"),
+        LAN("lan"),
+        ONLINE("online");
+
+        private final Component translatable;
+        private final Component tooltip;
+
+        MultiplayerScope(final String key) {
+            this.translatable = Component.translatable("menu.multiplayerOptions.network." + key);
+            this.tooltip = Component.translatable("menu.multiplayerOptions.network." + key + ".tooltip");
+        }
+
+        public Component getDisplayName() {
+            return this.translatable;
+        }
+
+        public Component getTooltip() {
+            return this.tooltip;
+        }
     }
 
     private record ReloadableResources(CloseableResourceManager resourceManager, ReloadableServerResources managers) implements AutoCloseable {

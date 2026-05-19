@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.StringUtil;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.EXTDebugLabel;
 import org.lwjgl.opengl.GL33C;
 import org.lwjgl.opengl.GLCapabilities;
@@ -16,7 +17,7 @@ import org.slf4j.Logger;
 public abstract class GlDebugLabel {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public void applyLabel(final GlBuffer buffer) {
+    public void applyLabel(final GlBuffer buffer, final @Nullable Supplier<String> label) {
     }
 
     public void applyLabel(final GlTexture texture) {
@@ -64,10 +65,9 @@ public abstract class GlDebugLabel {
         private final int maxLabelLength = GL33C.glGetInteger(33512);
 
         @Override
-        public void applyLabel(final GlBuffer buffer) {
-            Supplier<String> label = buffer.label;
+        public void applyLabel(final GlBuffer buffer, final @Nullable Supplier<String> label) {
             if (label != null) {
-                KHRDebug.glObjectLabel(33504, buffer.handle, StringUtil.truncateStringIfNecessary(label.get(), this.maxLabelLength, true));
+                KHRDebug.glObjectLabel(33504, buffer.handle(), StringUtil.truncateStringIfNecessary(label.get(), this.maxLabelLength, true));
             }
         }
 
@@ -116,10 +116,9 @@ public abstract class GlDebugLabel {
     @Environment(EnvType.CLIENT)
     private static class Ext extends GlDebugLabel {
         @Override
-        public void applyLabel(final GlBuffer buffer) {
-            Supplier<String> label = buffer.label;
+        public void applyLabel(final GlBuffer buffer, final @Nullable Supplier<String> label) {
             if (label != null) {
-                EXTDebugLabel.glLabelObjectEXT(37201, buffer.handle, StringUtil.truncateStringIfNecessary(label.get(), 256, true));
+                EXTDebugLabel.glLabelObjectEXT(37201, buffer.handle(), StringUtil.truncateStringIfNecessary(label.get(), 256, true));
             }
         }
 

@@ -16,6 +16,7 @@ import com.mojang.blaze3d.vulkan.init.VulkanPNextStruct;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap.Entry;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
 import java.nio.IntBuffer;
 import java.util.Collection;
@@ -41,6 +42,7 @@ import org.lwjgl.vulkan.VkPhysicalDevice;
 import org.lwjgl.vulkan.VkPhysicalDeviceDynamicRenderingFeatures;
 import org.lwjgl.vulkan.VkPhysicalDeviceFeatures;
 import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
+import org.lwjgl.vulkan.VkPhysicalDeviceMultiDrawFeaturesEXT;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties;
 import org.lwjgl.vulkan.VkPhysicalDeviceProperties2;
 import org.lwjgl.vulkan.VkPhysicalDeviceSynchronization2Features;
@@ -60,10 +62,11 @@ public class VulkanBackend implements GpuBackend {
     public static final VulkanPNextStruct VK11_FEATURES_STRUCT = new VulkanPNextStruct(49, VkPhysicalDeviceVulkan11Features.SIZEOF);
     public static final VulkanPNextStruct VK12_FEATURES_STRUCT = new VulkanPNextStruct(51, VkPhysicalDeviceVulkan12Features.SIZEOF);
     public static final VulkanPNextStruct SYNC2_FEATURES_STRUCT = new VulkanPNextStruct(1000314007, VkPhysicalDeviceSynchronization2Features.SIZEOF);
-    public static final VulkanPNextStruct DYNAMIC_RENDERING_FEATURES_STURCT = new VulkanPNextStruct(1000044003, VkPhysicalDeviceDynamicRenderingFeatures.SIZEOF);
-    public static final VulkanPNextStruct VERTEX_ATTRIB_DIVISOR_FEATURES_STURCT = new VulkanPNextStruct(
+    public static final VulkanPNextStruct DYNAMIC_RENDERING_FEATURES_STRUCT = new VulkanPNextStruct(1000044003, VkPhysicalDeviceDynamicRenderingFeatures.SIZEOF);
+    public static final VulkanPNextStruct VERTEX_ATTRIB_DIVISOR_FEATURES_STRUCT = new VulkanPNextStruct(
         1000190002, VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT.SIZEOF
     );
+    public static final VulkanPNextStruct MULTI_DRAW_FEATURES_STRUCT = new VulkanPNextStruct(1000392000, VkPhysicalDeviceMultiDrawFeaturesEXT.SIZEOF);
     public static final Set<VulkanFeature> REQUIRED_DEVICE_FEATURES = Set.of(
         new VulkanFeature(VK10_FEATURES_STRUCT, "multiDrawIndirect", VkPhysicalDeviceFeatures.MULTIDRAWINDIRECT),
         new VulkanFeature(VK10_FEATURES_STRUCT, "fillModeNonSolid", VkPhysicalDeviceFeatures.FILLMODENONSOLID),
@@ -72,12 +75,15 @@ public class VulkanBackend implements GpuBackend {
         new VulkanFeature(VK12_FEATURES_STRUCT, "timelineSemaphore", VkPhysicalDeviceVulkan12Features.TIMELINESEMAPHORE),
         new VulkanFeature(VK12_FEATURES_STRUCT, "hostQueryReset", VkPhysicalDeviceVulkan12Features.HOSTQUERYRESET),
         new VulkanFeature(SYNC2_FEATURES_STRUCT, "synchronization2", VkPhysicalDeviceSynchronization2Features.SYNCHRONIZATION2),
-        new VulkanFeature(DYNAMIC_RENDERING_FEATURES_STURCT, "dynamicRendering", VkPhysicalDeviceDynamicRenderingFeatures.DYNAMICRENDERING),
+        new VulkanFeature(DYNAMIC_RENDERING_FEATURES_STRUCT, "dynamicRendering", VkPhysicalDeviceDynamicRenderingFeatures.DYNAMICRENDERING),
         new VulkanFeature(
-            VERTEX_ATTRIB_DIVISOR_FEATURES_STURCT,
+            VERTEX_ATTRIB_DIVISOR_FEATURES_STRUCT,
             "vertexAttributeInstanceRateDivisor",
             VkPhysicalDeviceVertexAttributeDivisorFeaturesEXT.VERTEXATTRIBUTEINSTANCERATEDIVISOR
         )
+    );
+    private static final VulkanFeature MULTI_DRAW_FEATURE = new VulkanFeature(
+        MULTI_DRAW_FEATURES_STRUCT, "multiDraw", VkPhysicalDeviceMultiDrawFeaturesEXT.MULTIDRAW
     );
 
     @Override
@@ -122,6 +128,7 @@ public class VulkanBackend implements GpuBackend {
             boolean renderdocAttached = "1".equals(System.getenv("ENABLE_VULKAN_RENDERDOC_CAPTURE"));
             instance = new VulkanInstance(debugOptions.logLevel(), debugOptions.useLabels() || renderdocAttached, debugOptions.useValidationLayers());
             physicalDevice = findPhysicalDevice(instance);
+            Set<VulkanFeature> enabledFeatures = new ObjectOpenHashSet<>(REQUIRED_DEVICE_FEATURES);
             if (physicalDevice.hasDeviceExtension("VK_KHR_portability_subset")) {
                 deviceExtensions.add("VK_KHR_portability_subset");
             }
@@ -134,7 +141,12 @@ public class VulkanBackend implements GpuBackend {
                 checkpointExtension = new NvidiaCheckpointExtension();
             }
 
-            device = createDevice(deviceExtensions, physicalDevice);
+            if (physicalDevice.hasDeviceExtension("VK_EXT_multi_draw") && isFeatureSupported(physicalDevice.vkPhysicalDevice(), MULTI_DRAW_FEATURE)) {
+                deviceExtensions.add("VK_EXT_multi_draw");
+                enabledFeatures.add(MULTI_DRAW_FEATURE);
+            }
+
+            device = createDevice(deviceExtensions, physicalDevice, enabledFeatures);
             vma = createVma(device);
         } catch (BackendCreationException e) {
             if (vma != 0L) {
@@ -313,6 +325,15 @@ public class VulkanBackend implements GpuBackend {
         }
     }
 
+    private static boolean isFeatureSupported(final VkPhysicalDevice vkPhysicalDevice, final VulkanFeature feature) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            VkPhysicalDeviceFeatures2 deviceFeatures = VkPhysicalDeviceFeatures2.calloc(stack).sType$Default();
+            feature.struct().findOrCreateStructInPNextChain(deviceFeatures, stack);
+            VK12.vkGetPhysicalDeviceFeatures2(vkPhysicalDevice, deviceFeatures);
+            return feature.get(deviceFeatures);
+        }
+    }
+
     private static void throwForMissingRequrements(final VkPhysicalDevice vkPhysicalDevice) throws BackendCreationException {
         List<String> missingCapabilities = new ReferenceArrayList<>();
         BackendCreationException.Reason mostProminentReason = BackendCreationException.Reason.OTHER;
@@ -361,11 +382,13 @@ public class VulkanBackend implements GpuBackend {
         throw new BackendCreationException("Device missing capabilities", mostProminentReason, missingCapabilities);
     }
 
-    private static VkDevice createDevice(final Collection<String> deviceExtensions, final VulkanPhysicalDevice physicalDevice) throws BackendCreationException {
+    private static VkDevice createDevice(
+        final Collection<String> deviceExtensions, final VulkanPhysicalDevice physicalDevice, final Set<VulkanFeature> vulkanFeatures
+    ) throws BackendCreationException {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkPhysicalDeviceFeatures2 deviceFeatures = VkPhysicalDeviceFeatures2.calloc(stack).sType$Default();
 
-            for (VulkanFeature requiredDeviceFeature : REQUIRED_DEVICE_FEATURES) {
+            for (VulkanFeature requiredDeviceFeature : vulkanFeatures) {
                 requiredDeviceFeature.set(deviceFeatures, true, stack);
             }
 

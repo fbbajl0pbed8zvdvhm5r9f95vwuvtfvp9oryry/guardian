@@ -103,9 +103,12 @@ public class VulkanDevice implements GpuDeviceBackend {
                 (int)limits.minUniformBufferOffsetAlignment(),
                 limits.maxImageDimension2D(),
                 vk11Properties.maxMemoryAllocationSize() < 0L ? Long.MAX_VALUE : vk11Properties.maxMemoryAllocationSize(),
+                physicalDevice.vkPhysicalDeviceMultiDrawPropertiesEXT().maxMultiDrawCount() < 0
+                    ? Integer.MAX_VALUE
+                    : physicalDevice.vkPhysicalDeviceMultiDrawPropertiesEXT().maxMultiDrawCount(),
                 limits.maxColorAttachments()
             ),
-            new DeviceFeatures(true, true, true, true, true),
+            new DeviceFeatures(true, enabledDeviceExtensions.contains("VK_EXT_multi_draw"), false, true, true, true, true),
             Collections.unmodifiableSet(extensionNames),
             new HintsAndWorkarounds(false, false),
             physicalDevice.deviceType()
@@ -232,7 +235,7 @@ public class VulkanDevice implements GpuDeviceBackend {
     }
 
     public VulkanGpuBuffer createBuffer(final @Nullable Supplier<String> label, final @GpuBuffer.Usage int usage, final long size) {
-        return new VulkanGpuBuffer(this, label, usage, size, this.isIntegratedIntelMoltenVK);
+        return new VulkanGpuBuffer.Direct(this, label, usage, size, this.isIntegratedIntelMoltenVK);
     }
 
     @Override

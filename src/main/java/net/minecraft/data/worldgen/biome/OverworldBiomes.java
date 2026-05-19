@@ -905,8 +905,7 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addPlainGrass(generation);
         BiomeDefaultFeatures.addDefaultOres(generation);
         BiomeDefaultFeatures.addDefaultSoftDisks(generation);
-        BiomeDefaultFeatures.addSulfurCavesVegetationFeatures(generation);
-        BiomeDefaultFeatures.addSulfurSpikeFeatures(generation);
+        BiomeDefaultFeatures.addSulfurCavesFeatures(generation);
         return baseBiome(0.8F, 0.4F)
             .setAttribute(EnvironmentAttributes.BACKGROUND_MUSIC, new BackgroundMusic(SoundEvents.MUSIC_BIOME_SULFUR_CAVES))
             .setAttribute(EnvironmentAttributes.WATER_FOG_COLOR, -15248324)

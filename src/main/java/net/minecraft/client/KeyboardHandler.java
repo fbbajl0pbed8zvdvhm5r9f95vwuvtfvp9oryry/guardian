@@ -142,11 +142,6 @@ public class KeyboardHandler {
         this.debugFeedback(prefix + (isEnabled ? "enabled" : "disabled"));
     }
 
-    private void showDebugChat(final Component message) {
-        this.minecraft.gui.hud.getChat().addClientSystemMessage(message);
-        this.minecraft.getNarrator().saySystemQueued(message);
-    }
-
     private static Component decorateDebugComponent(final ChatFormatting formatting, final Component component) {
         return Component.empty()
             .append(Component.translatable("debug.prefix").withStyle(formatting, ChatFormatting.BOLD))
@@ -155,11 +150,11 @@ public class KeyboardHandler {
     }
 
     private void debugWarningComponent(final Component component) {
-        this.showDebugChat(decorateDebugComponent(ChatFormatting.RED, component));
+        this.minecraft.showDebugChat(decorateDebugComponent(ChatFormatting.RED, component));
     }
 
     private void debugFeedbackComponent(final Component component) {
-        this.showDebugChat(decorateDebugComponent(ChatFormatting.YELLOW, component));
+        this.minecraft.showDebugChat(decorateDebugComponent(ChatFormatting.YELLOW, component));
     }
 
     private void debugFeedbackTranslated(final String pattern, final Object... args) {
@@ -322,7 +317,7 @@ public class KeyboardHandler {
 
         if (options.keyDebugDumpVersion.matches(event)) {
             this.debugFeedbackTranslated("debug.version.header");
-            VersionCommand.dumpVersion(this::showDebugChat);
+            VersionCommand.dumpVersion(this.minecraft::showDebugChat);
             debugAction = true;
         }
 
@@ -476,16 +471,7 @@ public class KeyboardHandler {
                 }
 
                 if (options.keyScreenshot.matches(event)) {
-                    if (event.hasControlDownWithQuirk() && SharedConstants.DEBUG_PANORAMA_SCREENSHOT) {
-                        this.showDebugChat(this.minecraft.grabPanoramixScreenshot(this.minecraft.gameDirectory));
-                    } else {
-                        Screenshot.grab(
-                            this.minecraft.gameDirectory,
-                            this.minecraft.gameRenderer.mainRenderTarget(),
-                            message -> this.minecraft.execute(() -> this.showDebugChat(message))
-                        );
-                    }
-
+                    Screenshot.grab(this.minecraft, event.hasControlDownWithQuirk());
                     return;
                 }
 
