@@ -73,9 +73,11 @@ public class GlHeuristics {
             capabilities.GL_ARB_clip_control,
             "OpenGL",
             1.0F,
-            new DeviceLimits(maxSupportedAnisotropy, GL33C.glGetInteger(35380), getMaxSupportedTextureSize(), Long.MAX_VALUE, GL33C.glGetInteger(34852)),
+            new DeviceLimits(maxSupportedAnisotropy, GL33C.glGetInteger(35380), getMaxSupportedTextureSize(), Long.MAX_VALUE, 0, GL33C.glGetInteger(34852)),
             new DeviceFeatures(
                 enabledExtensions.contains("GL_ARB_shader_draw_parameters"),
+                false,
+                true,
                 enabledExtensions.contains("GL_ARB_multi_draw_indirect"),
                 enabledExtensions.contains("GL_ARB_draw_indirect"),
                 enabledExtensions.contains("GL_ARB_base_instance"),

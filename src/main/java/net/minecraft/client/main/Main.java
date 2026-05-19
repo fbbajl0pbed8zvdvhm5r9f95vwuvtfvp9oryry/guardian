@@ -293,7 +293,7 @@ public class Main {
             return;
         }
 
-        ClientShutdownWatchdog.startShutdownWatchdog("post-main", null, gameConfig, Thread.currentThread().threadId());
+        ClientShutdownWatchdog.startShutdownWatchdog("post-main", true, null, gameConfig, Thread.currentThread().threadId());
     }
 
     @SuppressForbidden(reason = "Logging not available yet")

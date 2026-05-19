@@ -272,6 +272,7 @@ public abstract class Entity
     private EntityInLevelCallback levelCallback = EntityInLevelCallback.NULL;
     private final VecDeltaCodec packetPositionCodec = new VecDeltaCodec();
     public boolean needsSync;
+    public boolean syncPosition;
     public @Nullable PortalProcessor portalProcess;
     private int portalCooldown;
     private boolean invulnerable;
@@ -831,6 +832,7 @@ public abstract class Entity
 
         if (bounced) {
             this.gameEvent(GameEvent.BOUNCE);
+            this.syncPosition = true;
         }
 
         this.setDeltaMovement(movementAfterBounce);

@@ -117,6 +117,11 @@ public class ServerEntity {
             this.sendDirtyEntityData();
         }
 
+        if (this.entity.syncPosition) {
+            this.tickCount = this.tickCount / this.updateInterval * this.updateInterval + this.updateInterval;
+            this.entity.syncPosition = false;
+        }
+
         if (this.tickCount % this.updateInterval == 0 || this.entity.needsSync || this.entity.getEntityData().isDirty()) {
             byte yRotn = Mth.packDegrees(this.entity.getYRot());
             byte xRotn = Mth.packDegrees(this.entity.getXRot());

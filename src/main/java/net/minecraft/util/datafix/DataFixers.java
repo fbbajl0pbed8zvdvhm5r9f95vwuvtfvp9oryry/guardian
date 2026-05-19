@@ -208,6 +208,7 @@ import net.minecraft.util.datafix.fixes.OptionsAccessibilityOnboardFix;
 import net.minecraft.util.datafix.fixes.OptionsAddTextBackgroundFix;
 import net.minecraft.util.datafix.fixes.OptionsAmbientOcclusionFix;
 import net.minecraft.util.datafix.fixes.OptionsFancyGraphicsToGraphicsModeFix;
+import net.minecraft.util.datafix.fixes.OptionsForceDefaultGraphicsApiFix;
 import net.minecraft.util.datafix.fixes.OptionsForceVBOFix;
 import net.minecraft.util.datafix.fixes.OptionsGraphicsModeSplitFix;
 import net.minecraft.util.datafix.fixes.OptionsKeyLwjgl3Fix;
@@ -1638,6 +1639,8 @@ public class DataFixers {
         fixerUpper.addFixer(new RemoveBlockEntityTagFix(v4885, Set.of("minecraft:bed")));
         Schema v4888 = fixerUpper.addSchema(4888, SAME_NAMESPACED);
         fixerUpper.addFixer(new RenameNameplateToNameTagFix(v4888));
+        Schema v4892 = fixerUpper.addSchema(4892, SAME_NAMESPACED);
+        fixerUpper.addFixer(new OptionsForceDefaultGraphicsApiFix(v4892));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

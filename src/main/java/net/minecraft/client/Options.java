@@ -133,6 +133,7 @@ public class Options {
     );
     private PreferredGraphicsApi preferredGraphicsBackendFromStartup = PreferredGraphicsApi.DEFAULT;
     private static final Component GRAPHICS_API_TOOLTIP = Component.translatable("options.graphicsApi.tooltip");
+    private static final Component GRAPHICS_API_TOOLTIP_VULKAN = Component.translatable("options.graphicsApi.tooltip.vulkan");
     private final OptionInstance<PreferredGraphicsApi> preferredGraphicsBackend = new OptionInstance<>(
         "options.graphicsApi",
         value -> {
@@ -143,6 +144,11 @@ public class Options {
             }
 
             tooltipLines.add(GRAPHICS_API_TOOLTIP);
+            if (value == PreferredGraphicsApi.VULKAN) {
+                tooltipLines.add(CommonComponents.EMPTY);
+                tooltipLines.add(GRAPHICS_API_TOOLTIP_VULKAN);
+            }
+
             return Tooltip.create(CommonComponents.joinLines(tooltipLines));
         },
         (caption, value) -> ((PreferredGraphicsApi)value).caption(),
@@ -523,7 +529,7 @@ public class Options {
     private final OptionInstance<Boolean> discreteMouseScroll = OptionInstance.createBoolean("options.discrete_mouse_scroll", false);
     private static final Component REALMS_NOTIFICATIONS_TOOLTIP = Component.translatable("options.realmsNotifications.tooltip");
     private final OptionInstance<Boolean> realmsNotifications = OptionInstance.createBoolean(
-        "options.realmsNotifications", OptionInstance.cachedConstantTooltip(REALMS_NOTIFICATIONS_TOOLTIP), true
+        "options.realmsNotifications.button", OptionInstance.cachedConstantTooltip(REALMS_NOTIFICATIONS_TOOLTIP), true
     );
     private static final Component ALLOW_SERVER_LISTING_TOOLTIP = Component.translatable("options.allowServerListing.tooltip");
     private final OptionInstance<Boolean> allowServerListing = OptionInstance.createBoolean(

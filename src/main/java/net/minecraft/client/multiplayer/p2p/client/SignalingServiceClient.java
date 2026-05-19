@@ -169,11 +169,13 @@ public final class SignalingServiceClient {
                 if (err != null) {
                     Throwable cause = err instanceof CompletionException && err.getCause() != null ? err.getCause() : err;
                     if (!this.isSameHttpClientSession(client)) {
-                        LOGGER.debug("Stale signaling connect attempt failed: {}", cause.toString());
+                        LOGGER.debug("Stale signaling connect attempt failed", cause);
                     } else {
-                        LOGGER.warn("Signaling websocket connect failed: {}", cause.toString());
+                        LOGGER.warn("Signaling WebSocket connect failed", cause);
                         this.cachedSignalingUri = null;
-                        this.teardown("websocket connect failed: " + cause.getMessage());
+                        if (this.teardown("websocket connect failed: " + cause.getMessage())) {
+                            this.fireListeners(SignalingServiceClient.ConnectionListener::onSignalingConnectFailed);
+                        }
                     }
                 }
             }, this.executor);
@@ -251,6 +253,7 @@ public final class SignalingServiceClient {
                 .thenComposeAsync(webSocket -> {
                     if (this.isSameHttpClientSession(client)) {
                         this.schedulePing(rpc);
+                        this.fireListeners(SignalingServiceClient.ConnectionListener::onSignalingConnected);
                         return CompletableFuture.completedFuture(rpc);
                     } else {
                         webSocket.abort();
@@ -264,7 +267,7 @@ public final class SignalingServiceClient {
             try {
                 rpc.sendNotification("System_Ping_v1_0");
             } catch (RuntimeException e) {
-                LOGGER.warn("Signaling ping failed", e);
+                LOGGER.debug("Signaling ping failed", e);
             }
         }, PING_INTERVAL.toMillis(), PING_INTERVAL.toMillis(), TimeUnit.MILLISECONDS);
     }
@@ -321,9 +324,9 @@ public final class SignalingServiceClient {
                 rpc.sendResponse(id, new JsonObject());
             }
 
-            SignalingServiceClient.ClientWebRtcMessage msg;
+            SignalingServiceClient.SignalingServiceMessage msg;
             try {
-                msg = SignalingServiceClient.ClientWebRtcMessage.CODEC.parse(JsonOps.INSTANCE, first).getOrThrow(IllegalStateException::new);
+                msg = SignalingServiceClient.SignalingServiceMessage.CODEC.parse(JsonOps.INSTANCE, first).getOrThrow(IllegalStateException::new);
             } catch (RuntimeException e) {
                 LOGGER.warn("Malformed ReceiveMessage envelope: {}", e.getMessage());
                 return;
@@ -339,9 +342,8 @@ public final class SignalingServiceClient {
 
             SignalingException serviceError = SignalingErrorMapper.fromServiceEnvelope(inner);
             if (serviceError != null) {
-                LOGGER.debug("Signaling service reported error: {}", serviceError.getMessage());
-                UUID errorPmid = serviceError.peerPmid() != null ? serviceError.peerPmid() : UUID.fromString(msg.from());
-                this.fireListeners(l -> l.onSignalingError(errorPmid, serviceError));
+                LOGGER.debug("Signaling service reported error from {}: {}", msg.from(), serviceError.getMessage());
+                this.fireListeners(l -> l.onSignalingError(serviceError.peerPmid(), serviceError));
             } else {
                 SignalingMessage parsed;
                 try {
@@ -351,26 +353,38 @@ public final class SignalingServiceClient {
                     return;
                 }
 
-                UUID fromPmid = UUID.fromString(msg.from());
-                switch (parsed.decode()) {
-                    case null:
-                        LOGGER.debug("Ignoring malformed signaling message of type {}", parsed.type());
-                        break;
-                    case SignalingMessage.FriendJoin friendJoin:
-                        this.dispatchFriendJoinMessage(fromPmid, friendJoin);
-                        break;
-                    case SignalingMessage.WebRtc webRtc:
-                        this.dispatchWebRtcMessage(fromPmid, webRtc);
-                        break;
-                    default:
-                        throw new MatchException(null, null);
+                UUID fromPmid = parsePmid(msg.from());
+                if (fromPmid != null) {
+                    switch (parsed) {
+                        case SignalingMessage.FriendJoin friendJoin:
+                            this.dispatchFriendJoinMessage(fromPmid, friendJoin);
+                            break;
+                        case SignalingMessage.WebRtc webRtc:
+                            this.dispatchWebRtcMessage(fromPmid, webRtc);
+                            break;
+                        default:
+                            throw new MatchException(null, null);
+                    }
                 }
             }
         } else {
-            LOGGER.warn("Malformed ReceiveMessage params: {}", params);
+            LOGGER.warn(
+                "Malformed ReceiveMessage params (type={}, size={})",
+                params == null ? "null" : params.getClass().getSimpleName(),
+                params == null ? 0 : params.toString().length()
+            );
             if (id != null) {
                 rpc.sendError(id, JsonRPCErrors.INVALID_PARAMS, "Expected [object] params");
             }
+        }
+    }
+
+    private static @Nullable UUID parsePmid(final String raw) {
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException e) {
+            LOGGER.warn("Dropping peer signaling message with non-PMID sender: {}", raw);
+            return null;
         }
     }
 
@@ -380,7 +394,7 @@ public final class SignalingServiceClient {
             try {
                 handler.handle(fromPmid, message);
             } catch (RuntimeException e) {
-                LOGGER.error("Failed to dispatch FriendJoin", e);
+                LOGGER.error("Failed to dispatch FriendJoin message", e);
             }
         }
     }
@@ -391,7 +405,7 @@ public final class SignalingServiceClient {
             try {
                 handler.handle(fromPmid, message);
             } catch (RuntimeException e) {
-                LOGGER.error("Failed to dispatch WebRtc", e);
+                LOGGER.error("Failed to dispatch WebRTC signaling message", e);
             }
         }
     }
@@ -423,23 +437,17 @@ public final class SignalingServiceClient {
     }
 
     @net.fabricmc.api.Environment(EnvType.CLIENT)
-    private record ClientWebRtcMessage(String from, String message, @Nullable UUID id) {
-        private static final Codec<SignalingServiceClient.ClientWebRtcMessage> CODEC = RecordCodecBuilder.create(
-            i -> i.group(
-                    Codec.STRING.fieldOf("From").forGetter(SignalingServiceClient.ClientWebRtcMessage::from),
-                    Codec.STRING.fieldOf("Message").forGetter(SignalingServiceClient.ClientWebRtcMessage::message),
-                    UUIDUtil.STRING_CODEC.optionalFieldOf("Id").forGetter(c -> Optional.ofNullable(c.id()))
-                )
-                .apply(i, (from, msg, id) -> new SignalingServiceClient.ClientWebRtcMessage(from, msg, id.orElse(null)))
-        );
-    }
-
-    @net.fabricmc.api.Environment(EnvType.CLIENT)
     public interface ConnectionListener {
         default void onSignalingError(final @Nullable UUID peerPmid, final SignalingException cause) {
         }
 
+        default void onSignalingConnected() {
+        }
+
         default void onSignalingDisconnected() {
+        }
+
+        default void onSignalingConnectFailed() {
         }
     }
 
@@ -484,6 +492,18 @@ public final class SignalingServiceClient {
     }
 
     @net.fabricmc.api.Environment(EnvType.CLIENT)
+    private record SignalingServiceMessage(String from, String message, @Nullable UUID id) {
+        private static final Codec<SignalingServiceClient.SignalingServiceMessage> CODEC = RecordCodecBuilder.create(
+            i -> i.group(
+                    Codec.STRING.fieldOf("From").forGetter(SignalingServiceClient.SignalingServiceMessage::from),
+                    Codec.STRING.fieldOf("Message").forGetter(SignalingServiceClient.SignalingServiceMessage::message),
+                    UUIDUtil.STRING_CODEC.optionalFieldOf("Id").forGetter(c -> Optional.ofNullable(c.id()))
+                )
+                .apply(i, (from, msg, id) -> new SignalingServiceClient.SignalingServiceMessage(from, msg, id.orElse(null)))
+        );
+    }
+
+    @net.fabricmc.api.Environment(EnvType.CLIENT)
     private record TurnAuthResult(long expirationInSeconds, List<SignalingServiceClient.TurnAuthServer> turnAuthServers) {
         private static final Codec<SignalingServiceClient.TurnAuthResult> CODEC = RecordCodecBuilder.create(
             i -> i.group(
@@ -520,6 +540,11 @@ public final class SignalingServiceClient {
                 )
                 .apply(i, SignalingServiceClient.TurnAuthServer::new)
         );
+
+        @Override
+        public String toString() {
+            return "TurnAuthServer[username=" + this.username + ", password=<hidden>, urls=" + this.urls + "]";
+        }
     }
 
     @FunctionalInterface

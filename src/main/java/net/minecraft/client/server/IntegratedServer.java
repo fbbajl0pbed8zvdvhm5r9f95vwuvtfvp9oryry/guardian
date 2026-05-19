@@ -18,7 +18,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -67,7 +66,7 @@ public class IntegratedServer extends MinecraftServer {
     private int previousSimulationDistance = 0;
     private volatile List<SimpleGizmoCollector.GizmoInstance> latestTicksGizmos = new ArrayList<>();
     private final SimpleGizmoCollector gizmoCollector = new SimpleGizmoCollector();
-    private IntegratedServer.MultiplayerScope multiplayerScope = IntegratedServer.MultiplayerScope.OFF;
+    private MinecraftServer.MultiplayerScope multiplayerScope = MinecraftServer.MultiplayerScope.OFF;
 
     public IntegratedServer(
         final Thread serverThread,
@@ -228,20 +227,31 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean publishServer(final @Nullable GameType gameMode, final boolean allowCommands, final int port) {
-        try {
-            this.minecraft.prepareForMultiplayer();
-            this.minecraft.getConnection().prepareKeyPair();
-            this.getConnection().startTcpServerListener(null, port);
-            LOGGER.info("Started serving on {}", port);
-            this.publishedPort = port;
-            this.lanPinger = new LanServerPinger(this.getMotd(), port + "");
-            this.lanPinger.start();
-            this.publishedGameType = gameMode;
-            this.setCommandsAllowedForAllPlayers(allowCommands);
-            this.minecraft.p2pManager.onHostScopeChanged(this.multiplayerScope);
-            return true;
-        } catch (IOException var5) {
+    public boolean publishServer(final MinecraftServer.MultiplayerScope scope, final @Nullable GameType gameMode, final boolean allowCommands, final int port) {
+        if (scope != MinecraftServer.MultiplayerScope.OFF && !this.isPublished()) {
+            try {
+                this.minecraft.prepareForMultiplayer();
+                this.minecraft.getConnection().prepareKeyPair();
+                switch (scope) {
+                    case LAN:
+                        this.getConnection().startTcpServerListener(null, port);
+                        LOGGER.info("Published LAN server on port {}", port);
+                        this.publishedPort = port;
+                        this.lanPinger = new LanServerPinger(this.getMotd(), Integer.toString(port));
+                        this.lanPinger.start();
+                        break;
+                    case ONLINE:
+                        LOGGER.info("Published online server");
+                }
+
+                this.publishedGameType = gameMode;
+                this.setCommandsAllowedForAllPlayers(allowCommands);
+                this.setMultiplayerScope(scope);
+                return true;
+            } catch (IOException var6) {
+                return false;
+            }
+        } else {
             return false;
         }
     }
@@ -262,18 +272,33 @@ public class IntegratedServer extends MinecraftServer {
         }
     }
 
+    private void teardownPublishedState() {
+        this.stopLanPinger();
+        this.publishedPort = -1;
+        this.publishedGameType = null;
+        this.setMultiplayerScope(MinecraftServer.MultiplayerScope.OFF);
+    }
+
+    private void stopLanPinger() {
+        if (this.lanPinger != null) {
+            this.lanPinger.interrupt();
+            this.lanPinger = null;
+        }
+    }
+
+    @Override
     public boolean unpublishServer() {
         if (!this.isPublished()) {
             return false;
         }
 
-        LOGGER.info("Unpublishing integrated server (was on port {})", this.publishedPort);
-        this.getConnection().stopTcpServerListener();
-        if (this.lanPinger != null) {
-            this.lanPinger.interrupt();
-            this.lanPinger = null;
+        if (this.multiplayerScope == MinecraftServer.MultiplayerScope.LAN) {
+            LOGGER.info("Unpublishing integrated server (was on port {})", this.publishedPort);
+        } else {
+            LOGGER.info("Unpublishing integrated server (was online)");
         }
 
+        this.getConnection().stopTcpServerListener();
         Component reason = Component.translatable("multiplayer.disconnect.server_shutdown");
 
         for (ServerPlayer player : Lists.newArrayList(this.getPlayerList().getPlayers())) {
@@ -283,30 +308,20 @@ public class IntegratedServer extends MinecraftServer {
         }
 
         this.getPlayerList().setAllowCommandsForAllPlayers(false);
-        this.publishedPort = -1;
-        this.publishedGameType = null;
-        IntegratedServer.MultiplayerScope previousScope = this.multiplayerScope;
-        this.multiplayerScope = IntegratedServer.MultiplayerScope.OFF;
-        this.minecraft.p2pManager.onHostServerStopping();
-        if (previousScope != IntegratedServer.MultiplayerScope.OFF) {
-            this.minecraft.p2pManager.onHostScopeChanged(IntegratedServer.MultiplayerScope.OFF);
-        }
-
+        this.teardownPublishedState();
         return true;
     }
 
     @Override
     public void stopServer() {
-        this.minecraft.p2pManager.onHostServerStopping();
+        this.teardownPublishedState();
         super.stopServer();
-        if (this.lanPinger != null) {
-            this.lanPinger.interrupt();
-            this.lanPinger = null;
-        }
     }
 
     public void onPlayerListChanged() {
-        this.minecraft.p2pManager.notifyJoinStateChanged();
+        if (this.multiplayerScope == MinecraftServer.MultiplayerScope.ONLINE) {
+            this.minecraft.p2pManager.notifyJoinStateChanged();
+        }
     }
 
     @Override
@@ -319,15 +334,12 @@ public class IntegratedServer extends MinecraftServer {
             }
         });
         super.halt(wait);
-        if (this.lanPinger != null) {
-            this.lanPinger.interrupt();
-            this.lanPinger = null;
-        }
+        this.stopLanPinger();
     }
 
     @Override
     public boolean isPublished() {
-        return this.publishedPort > -1;
+        return this.multiplayerScope != MinecraftServer.MultiplayerScope.OFF;
     }
 
     @Override
@@ -426,12 +438,14 @@ public class IntegratedServer extends MinecraftServer {
         return this.latestTicksGizmos;
     }
 
-    public void setMultiplayerScope(final IntegratedServer.MultiplayerScope multiplayerScope) {
-        this.multiplayerScope = multiplayerScope;
-        this.minecraft.p2pManager.onHostScopeChanged(multiplayerScope);
+    private void setMultiplayerScope(final MinecraftServer.MultiplayerScope multiplayerScope) {
+        if (this.multiplayerScope != multiplayerScope) {
+            this.multiplayerScope = multiplayerScope;
+            this.minecraft.p2pManager.onHostScopeChanged(multiplayerScope);
+        }
     }
 
-    public IntegratedServer.MultiplayerScope getMultiplayerScope() {
+    public MinecraftServer.MultiplayerScope getMultiplayerScope() {
         return this.multiplayerScope;
     }
 
@@ -441,30 +455,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     public boolean isPublishedOnline() {
-        return this.isRunning() && this.isPublished() && this.multiplayerScope == IntegratedServer.MultiplayerScope.ONLINE;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum MultiplayerScope {
-        OFF("off"),
-        LAN("lan"),
-        ONLINE("online");
-
-        private final Component translatable;
-        private final Tooltip tooltip;
-
-        MultiplayerScope(final String key) {
-            this.translatable = Component.translatable("menu.multiplayerOptions.network." + key);
-            this.tooltip = Tooltip.create(Component.translatable("menu.multiplayerOptions.network." + key + ".tooltip"));
-        }
-
-        public Component getDisplayName() {
-            return this.translatable;
-        }
-
-        public Tooltip getTooltip() {
-            return this.tooltip;
-        }
+        return this.isRunning() && this.multiplayerScope == MinecraftServer.MultiplayerScope.ONLINE;
     }
 }
 

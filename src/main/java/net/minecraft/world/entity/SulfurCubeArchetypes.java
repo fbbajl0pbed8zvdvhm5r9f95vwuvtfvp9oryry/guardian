@@ -150,7 +150,7 @@ public class SulfurCubeArchetypes {
             archetype(1.0F, 0.5F, 0.3F, 0.1F),
             true,
             Optional.empty(),
-            Optional.of(contactDamage(context, DamageTypes.HOT_FLOOR, ConstantFloat.of(1.0F), false)),
+            Optional.of(contactDamage(context, DamageTypes.SULFUR_CUBE_HOT, ConstantFloat.of(1.0F), false)),
             knockBackHitScale(0.33F, 0.06F)
         );
     }

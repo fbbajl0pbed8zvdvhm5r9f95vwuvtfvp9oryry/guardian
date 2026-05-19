@@ -6,11 +6,13 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import java.nio.IntBuffer;
 import java.util.Collection;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.PointerBuffer;
 
 @Environment(EnvType.CLIENT)
 public interface RenderPassBackend {
@@ -36,6 +38,10 @@ public interface RenderPassBackend {
 
     void drawIndexed(final int indexCount, final int instanceCount, final int firstIndex, final int vertexOffset, final int firstInstance);
 
+    void multiDrawIndexed(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount);
+
+    void multiDrawIndexed(final PointerBuffer firstIndexOffsets, final IntBuffer indexCounts, final IntBuffer vertexOffsets, final int drawCount);
+
     void drawIndexedIndirect(final GpuBufferSlice commands, final int drawCount);
 
     <T> void drawMultipleIndexed(
@@ -47,6 +53,10 @@ public interface RenderPassBackend {
     );
 
     void draw(final int vertexCount, final int instanceCount, final int firstVertex, final int firstInstance);
+
+    void multiDraw(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount);
+
+    void multiDraw(final IntBuffer firstVertices, final IntBuffer vertexCounts, final int drawCount);
 
     void drawIndirect(final GpuBufferSlice commands, final int drawCount);
 

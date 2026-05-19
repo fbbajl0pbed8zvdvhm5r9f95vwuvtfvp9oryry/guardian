@@ -5,7 +5,13 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public record DeviceFeatures(
-    boolean shaderDrawParameters, boolean multiDrawIndirect, boolean drawIndirect, boolean nonZeroFirstInstance, boolean persistentMapping
+    boolean shaderDrawParameters,
+    boolean multiDrawDirectInterleaved,
+    boolean multiDrawDirectSeparate,
+    boolean multiDrawIndirect,
+    boolean drawIndirect,
+    boolean nonZeroFirstInstance,
+    boolean persistentMapping
 ) {
 }
 

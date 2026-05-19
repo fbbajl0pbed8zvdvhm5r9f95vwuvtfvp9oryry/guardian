@@ -10,6 +10,7 @@ import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import java.nio.IntBuffer;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.PointerBuffer;
 
 @Environment(EnvType.CLIENT)
 class GlRenderPass implements RenderPassBackend {
@@ -152,6 +154,16 @@ class GlRenderPass implements RenderPassBackend {
     }
 
     @Override
+    public void multiDrawIndexed(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
+        throw new UnsupportedOperationException("OpenGL does not support the multiDrawDirectInterleaved device feature");
+    }
+
+    @Override
+    public void multiDrawIndexed(final PointerBuffer firstIndexOffsets, final IntBuffer indexCounts, final IntBuffer vertexOffsets, final int drawCount) {
+        this.encoder.executeDraws(this, this.indexType, firstIndexOffsets, indexCounts, vertexOffsets, drawCount);
+    }
+
+    @Override
     public void drawIndexedIndirect(final GpuBufferSlice commands, final int drawCount) {
         this.encoder.executeDrawIndirect(this, this.indexType, (GlBuffer)commands.buffer(), commands.offset(), drawCount);
     }
@@ -170,6 +182,16 @@ class GlRenderPass implements RenderPassBackend {
     @Override
     public void draw(final int vertexCount, final int instanceCount, final int firstVertex, final int firstInstance) {
         this.encoder.executeDraw(this, firstVertex, 0, vertexCount, null, instanceCount, firstInstance);
+    }
+
+    @Override
+    public void multiDraw(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
+        throw new UnsupportedOperationException("OpenGL does not support the multiDrawDirectInterleaved device feature");
+    }
+
+    @Override
+    public void multiDraw(final IntBuffer firstVertices, final IntBuffer vertexCounts, final int drawCount) {
+        this.encoder.executeDraws(this, null, null, vertexCounts, firstVertices, drawCount);
     }
 
     @Override

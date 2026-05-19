@@ -11,7 +11,9 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.ChannelPipeline;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.http.HttpObjectAggregator;
 import io.netty.handler.codec.http.HttpServerCodec;
@@ -39,20 +41,22 @@ public class ManagementServer {
     private final HostAndPort hostAndPort;
     private final AuthenticationHandler authenticationHandler;
     private @Nullable Channel serverChannel;
-    private final NioEventLoopGroup nioEventLoopGroup;
+    private final EventLoopGroup eventLoopGroup;
     private @Nullable ScheduledFuture<?> heartbeat;
     private final Set<Connection> connections = Sets.newIdentityHashSet();
 
     public ManagementServer(final HostAndPort hostAndPort, final AuthenticationHandler authenticationHandler) {
         this.hostAndPort = hostAndPort;
         this.authenticationHandler = authenticationHandler;
-        this.nioEventLoopGroup = new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Management server IO #%d").setDaemon(true).build());
+        this.eventLoopGroup = new MultiThreadIoEventLoopGroup(
+            0, new ThreadFactoryBuilder().setNameFormat("Management server IO #%d").setDaemon(true).build(), NioIoHandler.newFactory()
+        );
     }
 
-    public ManagementServer(final HostAndPort hostAndPort, final AuthenticationHandler authenticationHandler, final NioEventLoopGroup nioEventLoopGroup) {
+    public ManagementServer(final HostAndPort hostAndPort, final AuthenticationHandler authenticationHandler, final EventLoopGroup eventLoopGroup) {
         this.hostAndPort = hostAndPort;
         this.authenticationHandler = authenticationHandler;
-        this.nioEventLoopGroup = nioEventLoopGroup;
+        this.eventLoopGroup = eventLoopGroup;
     }
 
     public boolean scheduleHeartbeat(final NotificationManager notificationManager, final long period) {
@@ -62,7 +66,7 @@ public class ManagementServer {
         }
 
         if (period > 0L) {
-            this.heartbeat = this.nioEventLoopGroup.scheduleAtFixedRate(notificationManager::statusHeartbeat, period, period, TimeUnit.SECONDS);
+            this.heartbeat = this.eventLoopGroup.scheduleAtFixedRate(notificationManager::statusHeartbeat, period, period, TimeUnit.SECONDS);
         }
 
         return true;
@@ -122,7 +126,7 @@ public class ManagementServer {
                     }
                 }
             )
-            .group(this.nioEventLoopGroup)
+            .group(this.eventLoopGroup)
             .localAddress(this.hostAndPort.getHost(), this.hostAndPort.getPort())
             .bind();
         this.serverChannel = channel.channel();
@@ -138,7 +142,7 @@ public class ManagementServer {
 
         this.connections.clear();
         if (closeNioEventLoopGroup) {
-            this.nioEventLoopGroup.shutdownGracefully().sync();
+            this.eventLoopGroup.shutdownGracefully().sync();
         }
     }
 

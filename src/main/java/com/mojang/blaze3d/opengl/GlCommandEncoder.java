@@ -16,10 +16,12 @@ import com.mojang.blaze3d.systems.RenderPassBackend;
 import com.mojang.blaze3d.systems.RenderPassDescriptor;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
+import com.mojang.blaze3d.systems.TransientMemory;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -31,16 +33,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.PointerBuffer;
 import org.lwjgl.opengl.ARBBaseInstance;
 import org.lwjgl.opengl.ARBDrawIndirect;
 import org.lwjgl.opengl.ARBMultiDrawIndirect;
 import org.lwjgl.opengl.GL33C;
+import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-class GlCommandEncoder implements CommandEncoderBackend {
+class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final GlDevice device;
+    private final GlTransientMemory transientMemory;
     private final int readFbo;
     private final int drawFbo;
     private @Nullable RenderPipeline lastPipeline;
@@ -50,12 +55,26 @@ class GlCommandEncoder implements CommandEncoderBackend {
 
     protected GlCommandEncoder(final GlDevice device) {
         this.device = device;
+        this.transientMemory = device.getDeviceInfo().features().persistentMapping()
+            ? new GlTransientMemory.PersistentMapping(device)
+            : new GlTransientMemory.Fallback(device);
         this.readFbo = device.directStateAccess().createFrameBufferObject();
         this.drawFbo = device.directStateAccess().createFrameBufferObject();
     }
 
     @Override
+    public void close() {
+        this.transientMemory.close();
+    }
+
+    @Override
     public void submit() {
+        this.transientMemory.rotate();
+    }
+
+    @Override
+    public TransientMemory transientMemory() {
+        return this.transientMemory;
     }
 
     @Override
@@ -203,7 +222,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
     public void writeToBuffer(final GpuBufferSlice slice, final ByteBuffer data) {
         GlBuffer buffer = (GlBuffer)slice.buffer();
         buffer.checkCanBeUsed();
-        this.device.directStateAccess().bufferSubData(buffer.handle, slice.offset(), data, buffer.usage());
+        this.device.directStateAccess().bufferSubData(buffer.handle(), slice.offset(), data, buffer.usage());
     }
 
     @Override
@@ -212,7 +231,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         GlBuffer targetBuffer = (GlBuffer)target.buffer();
         sourceBuffer.checkCanBeUsed();
         targetBuffer.checkCanBeUsed();
-        this.device.directStateAccess().copyBufferSubData(sourceBuffer.handle, targetBuffer.handle, source.offset(), target.offset(), source.length());
+        this.device.directStateAccess().copyBufferSubData(sourceBuffer.handle(), targetBuffer.handle(), source.offset(), target.offset(), source.length());
     }
 
     @Override
@@ -292,7 +311,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         ((GlBuffer)destination).checkCanBeUsed();
         GlStateManager.clearGlErrors();
         this.device.directStateAccess().bindFrameBufferTextures(this.readFbo, ((GlTexture)source).glId(), 0, mipLevel, 36008);
-        GlStateManager._glBindBuffer(35051, ((GlBuffer)destination).handle);
+        GlStateManager._glBindBuffer(35051, ((GlBuffer)destination).handle());
         GlStateManager._pixelStore(3330, width);
         GlStateManager._readPixels(x, y, width, height, GlConst.toGlExternalId(source.getFormat()), GlConst.toGlType(source.getFormat()), offset);
         RenderSystem.queueFencedTask(callback);
@@ -405,7 +424,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
                             int patt2$temp = var9x;
                             if (true) {
                                 int blockBinding = patt2$temp;
-                                GL33C.glBindBufferRange(35345, blockBinding, ((GlBuffer)buffer.buffer()).handle, buffer.offset(), buffer.length());
+                                GL33C.glBindBufferRange(35345, blockBinding, ((GlBuffer)buffer.buffer()).handle(), buffer.offset(), buffer.length());
                             }
                         }
                     });
@@ -475,6 +494,44 @@ class GlCommandEncoder implements CommandEncoderBackend {
         }
     }
 
+    public void executeDraws(
+        final GlRenderPass renderPass,
+        final @Nullable IndexType indexType,
+        final @Nullable PointerBuffer firstIndexOffsets,
+        final IntBuffer indexCounts,
+        final IntBuffer vertexOffsets,
+        final int drawCount
+    ) {
+        if (this.trySetup(renderPass, Collections.emptyList())) {
+            this.validateDraw(renderPass, indexType);
+            this.lastVertexArray = this.device
+                .vertexArrayCache()
+                .bindVertexArray(
+                    renderPass.pipeline.info().getVertexFormatBindings(), renderPass.vertexBuffers, renderPass.vertexBufferDirty ? null : this.lastVertexArray
+                );
+            renderPass.vertexBufferDirty = false;
+            if (indexType == null) {
+                GL33C.nglMultiDrawArrays(
+                    GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()),
+                    MemoryUtil.memAddress(vertexOffsets),
+                    MemoryUtil.memAddress(indexCounts),
+                    drawCount
+                );
+            } else {
+                assert firstIndexOffsets != null;
+
+                GL33C.nglMultiDrawElementsBaseVertex(
+                    GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()),
+                    MemoryUtil.memAddress(indexCounts),
+                    GlConst.toGl(indexType),
+                    MemoryUtil.memAddress(firstIndexOffsets),
+                    drawCount,
+                    MemoryUtil.memAddress(vertexOffsets)
+                );
+            }
+        }
+    }
+
     protected void executeDrawIndirect(
         final GlRenderPass renderPass, final @Nullable IndexType indexType, final GlBuffer commands, final long offset, final int drawCount
     ) {
@@ -486,7 +543,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
                     renderPass.pipeline.info().getVertexFormatBindings(), renderPass.vertexBuffers, renderPass.vertexBufferDirty ? null : this.lastVertexArray
                 );
             renderPass.vertexBufferDirty = false;
-            GlStateManager._glBindBuffer(36671, commands.handle);
+            GlStateManager._glBindBuffer(36671, commands.handle());
             if (indexType == null) {
                 if (drawCount > 1) {
                     ARBMultiDrawIndirect.glMultiDrawArraysIndirect(GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()), offset, drawCount, 0);
@@ -494,7 +551,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
                     ARBDrawIndirect.glDrawArraysIndirect(GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()), offset);
                 }
             } else {
-                GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle);
+                GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle());
                 if (drawCount > 1) {
                     ARBMultiDrawIndirect.glMultiDrawElementsIndirect(
                         GlConst.toGl(renderPass.pipeline.info().getPrimitiveTopology()), GlConst.toGl(indexType), offset, drawCount, 0
@@ -517,7 +574,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         final int firstInstance
     ) {
         if (indexType != null) {
-            GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle);
+            GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle());
             if (firstInstance > 0) {
                 ARBBaseInstance.glDrawElementsInstancedBaseVertexBaseInstance(
                     GlConst.toGl(pipeline.info().getPrimitiveTopology()),
@@ -905,7 +962,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 368: aload 14
         // 36a: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
         // 36d: checkcast com/mojang/blaze3d/opengl/GlBuffer
-        // 370: getfield com/mojang/blaze3d/opengl/GlBuffer.handle I
+        // 370: invokevirtual com/mojang/blaze3d/opengl/GlBuffer.handle ()I
         // 373: aload 14
         // 375: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.offset ()J
         // 378: aload 14
@@ -979,7 +1036,7 @@ class GlCommandEncoder implements CommandEncoderBackend {
         // 414: aload 19
         // 416: invokevirtual com/mojang/blaze3d/buffers/GpuBufferSlice.buffer ()Lcom/mojang/blaze3d/buffers/GpuBuffer;
         // 419: checkcast com/mojang/blaze3d/opengl/GlBuffer
-        // 41c: getfield com/mojang/blaze3d/opengl/GlBuffer.handle I
+        // 41c: invokevirtual com/mojang/blaze3d/opengl/GlBuffer.handle ()I
         // 41f: invokestatic org/lwjgl/opengl/GL33C.glTexBuffer (III)V
         // 422: goto 4f6
         // 425: aload 10
