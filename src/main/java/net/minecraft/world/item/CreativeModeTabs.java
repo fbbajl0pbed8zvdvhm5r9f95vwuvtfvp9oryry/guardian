@@ -884,12 +884,12 @@ public class CreativeModeTabs {
                         functionalBlocks.accept(Items.BARREL);
                         functionalBlocks.accept(Items.ENDER_CHEST);
                         functionalBlocks.accept(Items.SHULKER_BOX);
-                        Items.DYED_SHULKER_BOX.forEach(functionalBlocks::accept);
+                        registerColoredItems(functionalBlocks, gameplayColorOrder, Items.DYED_SHULKER_BOX);
                         functionalBlocks.accept(Items.RESPAWN_ANCHOR);
-                        Items.BED.forEach(functionalBlocks::accept);
+                        registerColoredItems(functionalBlocks, gameplayColorOrder, Items.BED);
                         functionalBlocks.accept(Items.CANDLE);
-                        Items.DYED_CANDLE.forEach(functionalBlocks::accept);
-                        Items.BANNER.forEach(functionalBlocks::accept);
+                        registerColoredItems(functionalBlocks, gameplayColorOrder, Items.DYED_CANDLE);
+                        registerColoredItems(functionalBlocks, gameplayColorOrder, Items.BANNER);
                         functionalBlocks.accept(Raid.getOminousBannerInstance(parameters.holders().lookupOrThrow(Registries.BANNER_PATTERN)));
                         functionalBlocks.accept(Items.SKELETON_SKULL);
                         functionalBlocks.accept(Items.WITHER_SKELETON_SKULL);

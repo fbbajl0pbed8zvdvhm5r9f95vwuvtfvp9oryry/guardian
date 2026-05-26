@@ -96,6 +96,17 @@ public class VulkanBackend implements GpuBackend {
         GLFW.glfwWindowHint(139265, 0);
     }
 
+    public static @Nullable BackendCreationException checkBackendAvailable() {
+        try (
+            VulkanInstance instance = new VulkanInstance(0, false, false);
+            VulkanPhysicalDevice physicalDevice = findPhysicalDevice(instance);
+        ) {
+            return null;
+        } catch (BackendCreationException e) {
+            return e;
+        }
+    }
+
     @Override
     public void handleWindowCreationErrors(final GLFWErrorCapture.@Nullable Error error) throws BackendCreationException {
         if (error != null) {

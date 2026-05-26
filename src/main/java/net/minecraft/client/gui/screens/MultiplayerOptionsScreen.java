@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens;
 
-import java.util.Arrays;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -71,13 +70,7 @@ public class MultiplayerOptionsScreen extends Screen {
             content.addChild(new StringWidget(NETWORK_HEADER, this.font));
             content.addChild(
                 CycleButton.builder(MinecraftServer.MultiplayerScope::getDisplayName, singleplayerServer.getMultiplayerScope())
-                    .withValues(
-                        this.minecraft.getPlayerSocialManager().isFriendListEnabled()
-                            ? MinecraftServer.MultiplayerScope.values()
-                            : Arrays.stream(MinecraftServer.MultiplayerScope.values())
-                                .filter(scope -> scope != MinecraftServer.MultiplayerScope.ONLINE)
-                                .toArray(MinecraftServer.MultiplayerScope[]::new)
-                    )
+                    .withValues(MinecraftServer.MultiplayerScope.values())
                     .withTooltip(scope -> Tooltip.create(scope.getTooltip()))
                     .create(Component.translatable("menu.multiplayerOptions.network"), (var1x, value) -> {
                         this.wantedMultiplayerScope = value;
@@ -190,7 +183,6 @@ public class MultiplayerOptionsScreen extends Screen {
     private void changeMultiplayerScope(final IntegratedServer singleplayerServer) {
         if (singleplayerServer.unpublishServer()) {
             this.sendPublishMessage(Component.translatable("menu.multiplayerOptions.publish.stopped"));
-            this.minecraft.getPlayerSocialManager().getPresenceHandler().clearInvites();
         }
 
         if (this.wantedMultiplayerScope != MinecraftServer.MultiplayerScope.OFF) {

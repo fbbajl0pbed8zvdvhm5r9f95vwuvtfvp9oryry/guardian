@@ -20,7 +20,6 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSocialManager {
@@ -66,15 +65,6 @@ public class PlayerSocialManager {
 
     public List<PlayerSocialManager.PlayerData> getFriends() {
         return remap(this.remoteFriendListUpdateHandler.getLatestFriendData().friends());
-    }
-
-    public boolean isFriendsPmid(final @Nullable UUID pmid) {
-        if (pmid == null) {
-            return false;
-        }
-
-        UUID profileId = this.getPresenceHandler().getProfileIdFromPmid(pmid);
-        return this.getFriends().stream().anyMatch(friend -> friend.id().equals(profileId));
     }
 
     public List<PlayerSocialManager.PlayerData> getIncomingRequests() {

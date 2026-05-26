@@ -24,6 +24,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
+import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.PlayerSocialManager;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
@@ -121,10 +122,13 @@ public class PauseScreen extends Screen {
         PlayerSocialManager playerSocialManager = this.minecraft.getPlayerSocialManager();
         if (playerSocialManager.isFriendListEnabled()) {
             playerSocialManager.addFriendListUpdateListener(this.friendListUpdateListener);
-            this.friends = CommonButtons.friends(20, var1x -> this.minecraft.gui.setScreen(new FriendsOverlayScreen(this)));
-            iconButtonRow.addChild(this.friends);
         }
 
+        this.friends = CommonButtons.friends(
+            20,
+            var1x -> OnlineOptionsScreen.confirmFriendsListEnabled(this.minecraft, () -> this.minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this)
+        );
+        iconButtonRow.addChild(this.friends);
         SpriteIconButton playerReportingButton = SpriteIconButton.builder(
                 PLAYER_REPORTING, var1x -> this.minecraft.gui.setScreen(new SocialInteractionsScreen(this)), true
             )

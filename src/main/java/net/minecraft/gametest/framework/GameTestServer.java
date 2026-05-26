@@ -373,6 +373,16 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
+    public int getCommandSpamThresholdSeconds() {
+        return 0;
+    }
+
+    @Override
+    public int getChatSpamThresholdSeconds() {
+        return 0;
+    }
+
+    @Override
     public boolean useNativeTransport() {
         return false;
     }

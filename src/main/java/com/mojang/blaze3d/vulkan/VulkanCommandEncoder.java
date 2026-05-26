@@ -634,26 +634,30 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         }
 
         if (submitIndex == this.currentSubmitIndex) {
-            throw new IllegalStateException("Cannot wait on a fence for the current submit");
-        }
+            if (timeoutMs == 0L) {
+                return false;
+            } else {
+                throw new IllegalStateException("Cannot wait on a fence for the current submit");
+            }
+        } else {
+            boolean var9;
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                VkSemaphoreWaitInfo waitInfo = VkSemaphoreWaitInfo.calloc(stack).sType$Default();
+                waitInfo.pSemaphores(stack.longs(this.submitSemaphore));
+                waitInfo.pValues(stack.longs(submitIndex));
+                waitInfo.semaphoreCount(1);
+                int result = VK12.vkWaitSemaphores(this.device.vkDevice(), waitInfo, timeoutMs * 1000000L);
+                VulkanUtils.crashIfFailure(this.device, result, "Failed to wait for semaphore");
+                boolean completed = result == 0;
+                if (completed) {
+                    this.completedSubmitIndex = submitIndex;
+                }
 
-        boolean var9;
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkSemaphoreWaitInfo waitInfo = VkSemaphoreWaitInfo.calloc(stack).sType$Default();
-            waitInfo.pSemaphores(stack.longs(this.submitSemaphore));
-            waitInfo.pValues(stack.longs(submitIndex));
-            waitInfo.semaphoreCount(1);
-            int result = VK12.vkWaitSemaphores(this.device.vkDevice(), waitInfo, timeoutMs * 1000000L);
-            VulkanUtils.crashIfFailure(this.device, result, "Failed to wait for semaphore");
-            boolean completed = result == 0;
-            if (completed) {
-                this.completedSubmitIndex = submitIndex;
+                var9 = completed;
             }
 
-            var9 = completed;
+            return var9;
         }
-
-        return var9;
     }
 
     @Override

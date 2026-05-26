@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.PotentSulfurState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
@@ -77,20 +78,25 @@ public class PotentSulfurBlock extends BaseEntityBlock {
         }
 
         BlockState belowState = level.getBlockState(pos.below());
-        if (belowState.is(BlockTags.CAUSES_CONTINUOUS_GEYSER_ERUPTIONS)) {
+        if (belowState.is(BlockTags.CAUSES_CONTINUOUS_GEYSER_ERUPTIONS) && isSourceIfFluid(belowState)) {
             return state.setValue(STATE, PotentSulfurState.CONTINUOUS);
         }
 
-        if (!belowState.is(BlockTags.CAUSES_PERIODIC_GEYSER_ERUPTIONS)) {
+        if (belowState.is(BlockTags.CAUSES_PERIODIC_GEYSER_ERUPTIONS) && isSourceIfFluid(belowState)) {
+            boolean isGeyser = state.getValue(STATE) == PotentSulfurState.ERUPTING || state.getValue(STATE) == PotentSulfurState.DORMANT;
+            if (!isGeyser && level.getBlockEntity(pos) instanceof PotentSulfurBlockEntity potentSulfurEntity) {
+                potentSulfurEntity.resetCountdown();
+            }
+
+            return state.getValue(STATE) == PotentSulfurState.ERUPTING ? state : state.setValue(STATE, PotentSulfurState.DORMANT);
+        } else {
             return state.setValue(STATE, PotentSulfurState.WET);
         }
+    }
 
-        boolean isGeyser = state.getValue(STATE) == PotentSulfurState.ERUPTING || state.getValue(STATE) == PotentSulfurState.DORMANT;
-        if (!isGeyser && level.getBlockEntity(pos) instanceof PotentSulfurBlockEntity potentSulfurEntity) {
-            potentSulfurEntity.resetCountdown();
-        }
-
-        return state.getValue(STATE) == PotentSulfurState.ERUPTING ? state : state.setValue(STATE, PotentSulfurState.DORMANT);
+    private static boolean isSourceIfFluid(final BlockState belowState) {
+        FluidState fluidState = belowState.getFluidState();
+        return fluidState.isEmpty() || fluidState.isSource();
     }
 
     @Override

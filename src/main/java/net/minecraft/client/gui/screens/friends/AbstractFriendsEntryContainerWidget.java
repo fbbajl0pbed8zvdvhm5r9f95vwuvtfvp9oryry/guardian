@@ -18,7 +18,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.social.PlayerSocialManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.component.ResolvableProfile;
 
 @Environment(EnvType.CLIENT)
 abstract class AbstractFriendsEntryContainerWidget extends AbstractContainerWidget {
@@ -26,7 +26,7 @@ abstract class AbstractFriendsEntryContainerWidget extends AbstractContainerWidg
     static final int BUTTON_SIZE = 20;
     static final int FACE_SIZE = 24;
     static final int PADDING = 4;
-    private static final int WINDOW_MARGIN = 8;
+    private static final int BACKGROUND_MARGIN = 4;
     protected final Minecraft minecraft;
     protected final FriendsOverlayScreen screen;
     protected final PlayerFaceWidget playerFaceWidget;
@@ -42,10 +42,9 @@ abstract class AbstractFriendsEntryContainerWidget extends AbstractContainerWidg
         final int y,
         final int width,
         final int height,
-        final PlayerSocialManager.PlayerData playerData,
-        final PlayerSkin playerSkin
+        final PlayerSocialManager.PlayerData playerData
     ) {
-        this(minecraft, screen, x, y, width, height, playerData, playerSkin, false);
+        this(minecraft, screen, x, y, width, height, playerData, false);
     }
 
     public AbstractFriendsEntryContainerWidget(
@@ -56,14 +55,13 @@ abstract class AbstractFriendsEntryContainerWidget extends AbstractContainerWidg
         final int width,
         final int height,
         final PlayerSocialManager.PlayerData playerData,
-        final PlayerSkin playerSkin,
         final boolean showingStatus
     ) {
         super(x, y, width, height, Component.empty());
         this.minecraft = minecraft;
         this.screen = screen;
         this.playerName = playerData.name();
-        this.playerFaceWidget = new PlayerFaceWidget(24, playerSkin);
+        this.playerFaceWidget = new PlayerFaceWidget(24, ResolvableProfile.createUnresolved(playerData.id()));
         this.nameWidget = new StringWidget(Component.literal(this.playerName), minecraft.font);
         this.addChild(this.playerFaceWidget);
         this.addChild(this.nameWidget);
@@ -113,10 +111,10 @@ abstract class AbstractFriendsEntryContainerWidget extends AbstractContainerWidg
     @Override
     protected void extractWidgetRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
         if (this.minecraft.options.highContrast().get()) {
-            graphics.fill(this.getX() + 4, this.getY(), this.getX() + this.getWidth() + 4, this.getY() + this.getHeight(), -16777216);
+            graphics.fill(this.getX() - 4, this.getY(), this.getX() + this.getWidth() + 4, this.getY() + this.getHeight(), -16777216);
         }
 
-        this.playerFaceWidget.setPosition(this.getX() + 8, this.getY() + (this.getHeight() - this.playerFaceWidget.getHeight()) / 2);
+        this.playerFaceWidget.setPosition(this.getX(), this.getY() + (this.getHeight() - this.playerFaceWidget.getHeight()) / 2);
         this.playerFaceWidget.extractRenderState(graphics, mouseX, mouseY, a);
         int nameY = this.getY() + this.getHeight() / (this.showingStatus ? 3 : 2) - this.nameWidget.getHeight() / 2;
         this.nameWidget.setPosition(this.playerFaceWidget.getRight() + 4, nameY);

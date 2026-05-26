@@ -509,8 +509,7 @@ public abstract class AbstractContainerMenu {
         } else if (containerInput == ContainerInput.CLONE && player.hasInfiniteMaterials() && this.getCarried().isEmpty() && slotIndex >= 0) {
             Slot slotx = this.slots.get(slotIndex);
             if (slotx.hasItem()) {
-                ItemStack item = slotx.getItem();
-                this.setCarried(item.copyWithCount(item.getMaxStackSize()));
+                this.setCarried(slotx.safeClone(player));
             }
         } else if (containerInput == ContainerInput.THROW && this.getCarried().isEmpty() && slotIndex >= 0) {
             Slot slotx = this.slots.get(slotIndex);

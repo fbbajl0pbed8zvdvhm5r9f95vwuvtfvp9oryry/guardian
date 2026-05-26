@@ -183,7 +183,7 @@ public abstract class Entity
     public static final String TAG_GLOWING = "Glowing";
     public static final String TAG_INVULNERABLE = "Invulnerable";
     public static final String TAG_CUSTOM_NAME = "CustomName";
-    private static final AtomicInteger ENTITY_COUNTER = new AtomicInteger();
+    public static final int INVALID_ENTITY_ID = 0;
     public static final int CONTENTS_SLOT_INDEX = 0;
     public static final int BOARDING_COOLDOWN = 60;
     public static final int TOTAL_AIR_SUPPLY = 300;
@@ -207,7 +207,7 @@ public abstract class Entity
     private static double viewScale = 1.0;
     private final EntityType<?> type;
     private boolean requiresPrecisePosition;
-    private int id = ENTITY_COUNTER.incrementAndGet();
+    private int id = 0;
     public boolean blocksBuilding;
     private ImmutableList<Entity> passengers = ImmutableList.of();
     protected int boardingCooldown;
@@ -304,6 +304,7 @@ public abstract class Entity
     public Entity(final EntityType<?> type, final Level level) {
         this.type = type;
         this.level = level;
+        this.id = level.getNextEntityId();
         this.dimensions = type.getDimensions();
         this.position = Vec3.ZERO;
         this.blockPosition = BlockPos.ZERO;
@@ -378,7 +379,11 @@ public abstract class Entity
 
     @Override
     public int getId() {
-        return this.id;
+        if (this.id == 0) {
+            throw new IllegalStateException("Tried to access entity ID before ID assignment");
+        } else {
+            return this.id;
+        }
     }
 
     public void setId(final int id) {
@@ -414,12 +419,12 @@ public abstract class Entity
 
     @Override
     public boolean equals(final Object obj) {
-        return obj instanceof Entity entity ? entity.id == this.id : false;
+        return obj instanceof Entity entity ? entity.getId() == this.getId() : false;
     }
 
     @Override
     public int hashCode() {
-        return this.id;
+        return this.getId();
     }
 
     public void remove(final Entity.RemovalReason reason) {

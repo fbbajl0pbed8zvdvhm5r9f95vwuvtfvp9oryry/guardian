@@ -11,6 +11,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -83,14 +84,14 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
     public static final int PICKUP_TIMER_DURATION = 100;
     public static final double PUSH_DISTANCE_THRESHOLD = 1.3F;
     private int pickupTimer = 0;
+    private int pushSoundCooldown = 0;
     private boolean floatsInLiquids = false;
     private static final double MAX_PLAYER_PUSH_SPEED = 0.5;
     private static final float PLAYER_PUSH_SPEED_SCALE_MULTIPLIER = 0.3F;
     private static final float VERTICAL_PUSH_MULTIPLIER = 0.3F;
-    private static final float DAMAGE_MULTIPLIER_SCALE = 0.6F;
-    private static final float PUSH_SOUND_THRESHOLD = 0.5F;
     private Optional<SulfurCubeArchetype.ExplosionData> explosionData = Optional.empty();
     private SulfurCubeArchetype.KnockbackModifiers knockbackModifier = SulfurCubeArchetype.DEFAULT_KNOCKBACK_MODIFIERS;
+    private SulfurCubeArchetype.SoundSettings soundSettings = SulfurCubeArchetype.DEFAULT_SOUND_SETTINGS;
     private int fuse = -1;
     private List<SulfurCubeArchetype.ContactDamage> contactDamages = new ArrayList<>();
     private static final EntityDataAccessor<Integer> MAX_FUSE = SynchedEntityData.defineId(SulfurCube.class, EntityDataSerializers.INT);
@@ -351,6 +352,10 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
         if (this.pickupTimer > 0) {
             this.pickupTimer--;
         }
+
+        if (this.pushSoundCooldown > 0) {
+            this.pushSoundCooldown--;
+        }
     }
 
     @Override
@@ -378,6 +383,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
             this.explosionData = Optional.empty();
             this.contactDamages.clear();
             this.knockbackModifier = SulfurCubeArchetype.DEFAULT_KNOCKBACK_MODIFIERS;
+            this.soundSettings = SulfurCubeArchetype.DEFAULT_SOUND_SETTINGS;
 
             for (SulfurCubeArchetype archetype : this.matchingArchetypes(current)) {
                 if (archetype.buoyant()) {
@@ -393,6 +399,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
                 }
 
                 this.knockbackModifier = archetype.knockbackModifiers();
+                this.soundSettings = archetype.soundSettings();
 
                 for (SulfurCubeArchetype.AttributeEntry modx : archetype.attributeModifiers()) {
                     AttributeInstance attr = this.getAttribute(modx.attribute());
@@ -429,6 +436,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
                 int age = this.getAge();
                 this.usePlayerItem(player, hand, heldItem);
                 this.ageUp(getSpeedUpSecondsWhenFeeding(-age), true);
+                this.playEatingSound();
                 return InteractionResult.SUCCESS;
             } else {
                 return super.mobInteract(player, hand);
@@ -509,6 +517,10 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
         }
     }
 
+    protected void playEatingSound() {
+        this.makeSound(SoundEvents.SULFUR_CUBE_SMALL_EAT);
+    }
+
     @Override
     public boolean canBePickedUpWithBucket(final ItemStack itemStack) {
         return itemStack.getItem() == Items.BUCKET;
@@ -551,14 +563,6 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
     @Override
     protected SoundEvent getJumpSound() {
         return this.isTiny() ? SoundEvents.SULFUR_CUBE_SMALL_JUMP : SoundEvents.SULFUR_CUBE_JUMP;
-    }
-
-    private SoundEvent getHitSound() {
-        return SoundEvents.SULFUR_CUBE_HIT;
-    }
-
-    private SoundEvent getPushSound() {
-        return SoundEvents.SULFUR_CUBE_PUSH;
     }
 
     private SoundEvent getAbsorbSound() {
@@ -735,8 +739,10 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
                 playerSpeed = Mth.clamp(playerSpeed, 0.0, 0.5);
                 Vec3 pushVelocity = new Vec3(pushDirection.x, this.onGround() ? knockback * 0.3F : 0.0, pushDirection.z).scale(playerSpeed);
                 this.needsSync = true;
-                if (pushVelocity.lengthSqr() > 0.25) {
-                    this.playSound(this.getPushSound());
+                float push_sound_threshold = this.soundSettings.pushSoundImpulseThreshold();
+                if (pushVelocity.lengthSqr() > push_sound_threshold * push_sound_threshold && this.pushSoundCooldown <= 0) {
+                    this.pushSoundCooldown = (int)(this.soundSettings.pushSoundCooldown() * 20.0F);
+                    this.playSound(this.soundSettings.pushSound().value());
                 }
 
                 this.addDeltaMovement(pushVelocity);
@@ -802,6 +808,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
             float verticalPositionAngleScale = 0.8F;
             float horizontalPower = this.knockbackModifier.horizontalPower();
             float verticalPower = this.knockbackModifier.verticalPower();
+            Holder<SoundEvent> hitSound = this.soundSettings.hitSound();
             Vec2 originalAngle = new Vec2((float)xd, (float)zd);
             Vec2 newAngle = this.applyHorizontalHitAngleScale(
                 1.6F, originalAngle, source.getEntity().getEyePosition(), source.getEntity().getLookAngle().normalize(), this.getBoundingBox().getCenter()
@@ -830,9 +837,11 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
             this.needsSync = true;
             Vec3 deltaMovement = this.getDeltaMovement();
             horizontalPower *= 0.4F;
+            horizontalPower = Mth.clamp(horizontalPower, -128.0F, 128.0F);
+            verticalPower = Mth.clamp(verticalPower, -128.0F, 128.0F);
             Vec3 horizontalKnockback = new Vec3(xd, 0.0, zd).normalize().scale(horizontalPower);
             this.setDeltaMovement(deltaMovement.x - horizontalKnockback.x, deltaMovement.y + verticalPower * 1.2, deltaMovement.z - horizontalKnockback.z);
-            this.playSound(this.getHitSound());
+            this.playSound(hitSound.value());
         } else {
             super.knockback(power, xd, zd, source, damage);
         }

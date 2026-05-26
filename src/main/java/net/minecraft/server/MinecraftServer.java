@@ -1352,6 +1352,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public abstract int getRateLimitPacketsPerSecond();
 
+    public abstract int getCommandSpamThresholdSeconds();
+
+    public abstract int getChatSpamThresholdSeconds();
+
     public boolean usesAuthentication() {
         return this.onlineMode;
     }
@@ -2249,8 +2253,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public enum MultiplayerScope {
         OFF("off"),
-        LAN("lan"),
-        ONLINE("online");
+        LAN("lan");
 
         private final Component translatable;
         private final Component tooltip;

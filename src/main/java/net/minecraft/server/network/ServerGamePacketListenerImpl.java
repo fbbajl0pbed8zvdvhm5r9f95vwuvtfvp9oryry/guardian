@@ -240,8 +240,9 @@ public class ServerGamePacketListenerImpl
     public final PlayerChunkSender chunkSender;
     private int tickCount;
     private int ackBlockChangesUpTo = -1;
-    private final TickThrottler chatSpamThrottler = new TickThrottler(20, 200);
     private final TickThrottler dropSpamThrottler = new TickThrottler(20, 1480);
+    private final TickThrottler chatSpamThrottler;
+    private final TickThrottler commandSpamThrottler;
     private double firstGoodX;
     private double firstGoodY;
     private double firstGoodZ;
@@ -277,6 +278,8 @@ public class ServerGamePacketListenerImpl
 
     public ServerGamePacketListenerImpl(final MinecraftServer server, final Connection connection, final ServerPlayer player, final CommonListenerCookie cookie) {
         super(server, connection, cookie);
+        this.commandSpamThrottler = new TickThrottler(20, 20 * server.getCommandSpamThresholdSeconds());
+        this.chatSpamThrottler = new TickThrottler(20, 20 * server.getChatSpamThresholdSeconds());
         this.restartClientLoadTimerAfterRespawn();
         this.chunkSender = new PlayerChunkSender(connection.isMemoryConnection());
         this.player = player;
@@ -296,6 +299,7 @@ public class ServerGamePacketListenerImpl
         if (this.server.isPaused() || !this.tickPlayer()) {
             this.keepConnectionAlive();
             this.chatSpamThrottler.tick();
+            this.commandSpamThrottler.tick();
             this.dropSpamThrottler.tick();
             if (this.player.getLastActionTime() > 0L
                 && this.server.playerIdleTimeout() > 0
@@ -783,7 +787,10 @@ public class ServerGamePacketListenerImpl
                 return;
             }
 
-            menu.updateEffects(packet.primary(), packet.secondary());
+            if (!menu.updateEffects(packet.primary(), packet.secondary())) {
+                this.disconnect(Component.translatable("multiplayer.disconnect.generic"));
+                LOGGER.warn("Player {} tried to set invalid beacon effects", this.player);
+            }
         }
     }
 
@@ -1521,7 +1528,7 @@ public class ServerGamePacketListenerImpl
     public void handleChatCommand(final ServerboundChatCommandPacket packet) {
         this.tryHandleChat(packet.command(), true, () -> {
             this.performUnsignedChatCommand(packet.command());
-            this.detectRateSpam();
+            this.detectCommandRateSpam();
         });
     }
 
@@ -1543,7 +1550,7 @@ public class ServerGamePacketListenerImpl
         if (!unpackedLastSeen.isEmpty()) {
             this.tryHandleChat(packet.command(), true, () -> {
                 this.performSignedChatCommand(packet, unpackedLastSeen.get());
-                this.detectRateSpam();
+                this.detectCommandRateSpam();
             });
         }
     }
@@ -1669,16 +1676,24 @@ public class ServerGamePacketListenerImpl
 
     private void broadcastChatMessage(final PlayerChatMessage message) {
         this.server.getPlayerList().broadcastChatMessage(message, this.player, ChatType.bind(ChatType.CHAT, this.player));
-        this.detectRateSpam();
+        this.detectChatRateSpam();
     }
 
-    private void detectRateSpam() {
-        this.chatSpamThrottler.increment();
-        if (!this.chatSpamThrottler.isUnderThreshold()
+    private void detectRateSpam(final TickThrottler throttler) {
+        throttler.increment();
+        if (!throttler.isUnderThreshold()
             && !this.server.getPlayerList().isOp(this.player.nameAndId())
             && !this.server.isSingleplayerOwner(this.player.nameAndId())) {
             this.disconnect(Component.translatable("disconnect.spam"));
         }
+    }
+
+    private void detectCommandRateSpam() {
+        this.detectRateSpam(this.commandSpamThrottler);
+    }
+
+    private void detectChatRateSpam() {
+        this.detectRateSpam(this.chatSpamThrottler);
     }
 
     @Override
@@ -1933,7 +1948,7 @@ public class ServerGamePacketListenerImpl
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
         this.player.resetLastActionTime();
         if (this.player.containerMenu.containerId == packet.containerId()) {
-            if (this.player.isSpectator()) {
+            if (this.player.isSpectator() || this.player.isDeadOrDying()) {
                 this.player.containerMenu.sendAllDataToRemote();
             } else if (!this.player.containerMenu.stillValid(this.player)) {
                 LOGGER.debug("Player {} interacted with invalid menu {}", this.player, this.player.containerMenu);

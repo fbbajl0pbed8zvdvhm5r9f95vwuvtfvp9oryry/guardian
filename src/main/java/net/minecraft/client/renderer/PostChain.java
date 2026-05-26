@@ -13,6 +13,7 @@ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.lang.runtime.SwitchBootstraps;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -100,9 +101,13 @@ public class PostChain implements AutoCloseable {
 
         pipelineBuilder.withBindGroupLayout(bindGroupLayoutBuilder.build());
         RenderPipeline pipeline = pipelineBuilder.build();
+        if (!RenderSystem.getDevice().precompilePipeline(pipeline).isValid()) {
+            throw new ShaderManager.CompilationException("Failed to compile post processing pipeline " + pipeline.getLocation());
+        }
+
         List<PostPass.Input> inputs = new ArrayList<>();
 
-        label110:
+        label114:
         for (PostChainConfig.Input input : config.inputs()) {
             Objects.requireNonNull(input);
             PostChainConfig.Input var9 = input;
@@ -167,7 +172,7 @@ public class PostChain implements AutoCloseable {
                                     boolean bilinear = var41;
                                     AbstractTexture var42 = textureManager.getTexture(location.withPath(path -> "textures/effect/" + path + ".png"));
                                     inputs.add(new PostPass.TextureInput(samplerName, var42, width, height, bilinear));
-                                    continue label110;
+                                    continue label114;
                                 }
                             }
                         }
@@ -219,7 +224,7 @@ public class PostChain implements AutoCloseable {
                             if (true) {
                                 boolean bilinear = var45;
                                 inputs.add(new PostPass.TargetInput(samplerName, targetId, useDepthBuffer, bilinear));
-                                continue label110;
+                                continue label114;
                             }
                         }
 

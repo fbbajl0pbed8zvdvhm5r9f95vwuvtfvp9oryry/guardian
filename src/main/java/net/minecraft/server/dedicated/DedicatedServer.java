@@ -392,6 +392,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             output.write(String.format(Locale.ROOT, "generate-structures=%s%n", serverProperties.worldOptions.generateStructures()));
             output.write(String.format(Locale.ROOT, "use-native=%s%n", serverProperties.useNativeTransport));
             output.write(String.format(Locale.ROOT, "rate-limit=%d%n", serverProperties.rateLimitPacketsPerSecond));
+            output.write(String.format(Locale.ROOT, "command-spam-threshold-seconds=%d%n", serverProperties.commandSpamThresholdSeconds));
+            output.write(String.format(Locale.ROOT, "chat-spam-threshold-seconds=%d%n", serverProperties.chatSpamThresholdSeconds));
         }
     }
 
@@ -447,6 +449,16 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public int getRateLimitPacketsPerSecond() {
         return this.getProperties().rateLimitPacketsPerSecond;
+    }
+
+    @Override
+    public int getCommandSpamThresholdSeconds() {
+        return this.getProperties().commandSpamThresholdSeconds;
+    }
+
+    @Override
+    public int getChatSpamThresholdSeconds() {
+        return this.getProperties().chatSpamThresholdSeconds;
     }
 
     @Override

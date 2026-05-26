@@ -22,8 +22,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.FriendToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
-import net.minecraft.world.entity.player.PlayerSkin;
-import net.minecraft.world.item.component.ResolvableProfile;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -198,11 +196,8 @@ public final class RemoteFriendListUpdateHandler {
         return this.minecraft.level != null && !this.minecraft.options.inGameNotification().get();
     }
 
-    private void emitToastWithSkin(final UUID playerId, final String playerName, final RemoteFriendListUpdateHandler.SkinToastEmitter emitter) {
-        this.minecraft.execute(() -> {
-            PlayerSkin skin = this.minecraft.playerSkinRenderCache().getOrDefault(ResolvableProfile.createUnresolved(playerId)).playerSkin();
-            emitter.emit(this.minecraft, playerName, skin);
-        });
+    private void emitToastWithSkin(final UUID playerId, final String playerName, final FriendToast.SkinToastEmitter emitter) {
+        this.minecraft.execute(() -> emitter.emit(this.minecraft, playerName, playerId));
     }
 
     public CompletableFuture<Void> forceUpdate() {
@@ -249,12 +244,6 @@ public final class RemoteFriendListUpdateHandler {
     public synchronized void close() {
         this.stop();
         this.scheduler.shutdownNow();
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    private interface SkinToastEmitter {
-        void emit(Minecraft minecraft, String playerName, PlayerSkin skin);
     }
 
     @Environment(EnvType.CLIENT)

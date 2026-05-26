@@ -19,8 +19,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.Targeting;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -43,12 +45,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class Vex extends Monster implements TraceableEntity {
+public class Vex extends Monster implements TraceableEntity, OwnableEntity {
     public static final float FLAP_DEGREES_PER_TICK = 45.836624F;
     public static final int TICKS_PER_FLAP = Mth.ceil((float) (Math.PI * 5.0 / 4.0));
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Vex.class, EntityDataSerializers.BYTE);
     private static final int FLAG_IS_CHARGING = 1;
-    private @Nullable EntityReference<Mob> owner;
+    private @Nullable EntityReference<LivingEntity> owner;
     private @Nullable BlockPos boundOrigin;
     private boolean hasLimitedLife;
     private int limitedLifeTicks;
@@ -131,8 +133,14 @@ public class Vex extends Monster implements TraceableEntity {
         EntityReference.store(this.owner, output, "owner");
     }
 
-    public @Nullable Mob getOwner() {
-        return EntityReference.get(this.owner, this.level(), Mob.class);
+    @Override
+    public @Nullable LivingEntity getOwner() {
+        return OwnableEntity.super.getOwner();
+    }
+
+    @Override
+    public @Nullable EntityReference<LivingEntity> getOwnerReference() {
+        return this.owner;
     }
 
     public @Nullable BlockPos getBoundOrigin() {
@@ -283,14 +291,12 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public boolean canUse() {
-            Mob owner = Vex.this.getOwner();
-            return owner != null && owner.getTarget() != null && this.canAttack(owner.getTarget(), this.copyOwnerTargeting);
+            return Vex.this.getOwner() instanceof Targeting owner && owner.getTarget() != null && this.canAttack(owner.getTarget(), this.copyOwnerTargeting);
         }
 
         @Override
         public void start() {
-            Mob owner = Vex.this.getOwner();
-            Vex.this.setTarget(owner != null ? owner.getTarget() : null);
+            Vex.this.setTarget(Vex.this.getOwner() instanceof Targeting owner ? owner.getTarget() : null);
             super.start();
         }
     }

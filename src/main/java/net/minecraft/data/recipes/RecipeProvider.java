@@ -82,6 +82,7 @@ public abstract class RecipeProvider {
         .put(BlockFamily.Variant.WALL, (context, result, base) -> context.wallBuilder(RecipeCategory.DECORATIONS, result, Ingredient.of(base)))
         .put(BlockFamily.Variant.BRICKS, (context, result, base) -> context.bricksBuilder(RecipeCategory.BUILDING_BLOCKS, result, Ingredient.of(base)))
         .put(BlockFamily.Variant.TILES, (context, result, base) -> context.tilesBuilder(RecipeCategory.BUILDING_BLOCKS, result, Ingredient.of(base)))
+        .put(BlockFamily.Variant.PILLAR, (context, result, base) -> context.pillarBuilder(RecipeCategory.BUILDING_BLOCKS, result, Ingredient.of(base)))
         .build();
     private static final Map<BlockFamily.Variant, RecipeProvider.FamilyStonecutterRecipeProvider> STONECUTTER_RECIPE_BUILDERS = ImmutableMap.<BlockFamily.Variant, RecipeProvider.FamilyStonecutterRecipeProvider>builder()
         .put(BlockFamily.Variant.SLAB, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 2))
@@ -92,6 +93,7 @@ public abstract class RecipeProvider {
         .put(BlockFamily.Variant.POLISHED, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
         .put(BlockFamily.Variant.CUT, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
         .put(BlockFamily.Variant.TILES, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
+        .put(BlockFamily.Variant.PILLAR, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
         .put(BlockFamily.Variant.COBBLED, (context, result, base) -> context.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, result, base, 1))
         .build();
 
@@ -471,6 +473,10 @@ public abstract class RecipeProvider {
         return this.shaped(category, result, 4).define('#', base).pattern("##").pattern("##");
     }
 
+    private RecipeBuilder pillarBuilder(final RecipeCategory category, final ItemLike result, final Ingredient base) {
+        return this.shaped(category, result, 2).define('#', base).pattern("#").pattern("#");
+    }
+
     protected void polished(final RecipeCategory category, final ItemLike result, final ItemLike base) {
         this.polishedBuilder(category, result, Ingredient.of(base)).unlockedBy(getHasName(base), this.has(base)).save(this.output);
     }
@@ -720,16 +726,15 @@ public abstract class RecipeProvider {
         family.getVariants().forEach((variant, result) -> {
             if (result.requiredFeatures().isSubsetOf(flagSet)) {
                 if (family.shouldGenerateCraftingRecipe()) {
-                    ItemLike base = this.getBaseBlockForCrafting(family, variant);
-                    this.generateCraftingRecipe(family, variant, result, base);
-                    if (variant == BlockFamily.Variant.CRACKED) {
-                        this.smeltingResultFromBase(result, base);
-                    }
+                    this.generateCraftingRecipe(family, variant, result, this.getBaseBlockForCrafting(family, variant));
+                }
+
+                if (family.shouldGenerateSmeltingRecipe()) {
+                    this.generateSmeltingRecipe(variant, result, this.getBaseBlockForCrafting(family, variant));
                 }
 
                 if (family.shouldGenerateStonecutterRecipe()) {
-                    Block base = family.getBaseBlock();
-                    this.generateStonecutterRecipe(family, variant, base);
+                    this.generateStonecutterRecipe(family, variant, family.getBaseBlock());
                 }
             }
         });
@@ -739,10 +744,19 @@ public abstract class RecipeProvider {
         RecipeProvider.FamilyCraftingRecipeProvider recipeFunction = SHAPE_BUILDERS.get(variant);
         if (recipeFunction != null) {
             RecipeBuilder builder = recipeFunction.create(this, result, base);
-            family.getRecipeGroupPrefix()
-                .ifPresent(prefix -> builder.group(prefix + (variant == BlockFamily.Variant.CUT ? "" : "_" + variant.getRecipeGroup())));
-            builder.unlockedBy(family.getRecipeUnlockedBy().orElseGet(() -> getHasName(base)), this.has(base));
+            family.getRecipeGroupPrefix().ifPresent(prefix -> builder.group(variant.getPrefixedRecipeGroup(prefix)));
+            builder.unlockedBy(this.getCraftingCriterionName(family, variant, base), this.has(base));
             builder.save(this.output);
+        }
+    }
+
+    private void generateSmeltingRecipe(final BlockFamily.Variant variant, final Block result, final ItemLike base) {
+        if (variant == BlockFamily.Variant.CRACKED) {
+            this.smeltingResultFromBase(result, base);
+        }
+
+        if (variant == BlockFamily.Variant.COBBLED) {
+            this.smeltingResultFromBase(base, result);
         }
     }
 
@@ -756,6 +770,7 @@ public abstract class RecipeProvider {
             || variant == BlockFamily.Variant.CUT
             || variant == BlockFamily.Variant.BRICKS
             || variant == BlockFamily.Variant.TILES
+            || variant == BlockFamily.Variant.PILLAR
             || variant == BlockFamily.Variant.COBBLED) {
             BlockFamily childVariantFamily = BlockFamilies.getFamily(family.get(variant));
             if (childVariantFamily != null) {
@@ -775,6 +790,12 @@ public abstract class RecipeProvider {
         } else {
             return family.getBaseBlock();
         }
+    }
+
+    private String getCraftingCriterionName(final BlockFamily family, final BlockFamily.Variant variant, final ItemLike base) {
+        return base != family.getBaseBlock()
+            ? "has_" + variant.getBaseVariantForCrafting().getRecipeGroup()
+            : family.getRecipeUnlockedBy().orElseGet(() -> getHasName(base));
     }
 
     private static Criterion<EnterBlockTrigger.TriggerInstance> insideOf(final Block block) {

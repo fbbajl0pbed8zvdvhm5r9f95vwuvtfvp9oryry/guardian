@@ -99,6 +99,8 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     public final long maxTickTime = this.get("max-tick-time", (long)TimeUnit.MINUTES.toMillis(1L));
     public final int maxChainedNeighborUpdates = this.get("max-chained-neighbor-updates", 1000000);
     public final int rateLimitPacketsPerSecond = this.get("rate-limit", 0);
+    public final int commandSpamThresholdSeconds = this.get("command-spam-threshold-seconds", 10);
+    public final int chatSpamThresholdSeconds = this.get("chat-spam-threshold-seconds", 10);
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> viewDistance = this.getMutable("view-distance", 10);
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> simulationDistance = this.getMutable("simulation-distance", 10);
     public final Settings<DedicatedServerProperties>.MutableValue<Integer> maxPlayers = this.getMutable("max-players", 20);

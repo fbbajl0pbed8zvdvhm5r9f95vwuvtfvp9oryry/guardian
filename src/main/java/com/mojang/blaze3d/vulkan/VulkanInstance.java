@@ -25,7 +25,7 @@ import org.lwjgl.vulkan.VkExtensionProperties.Buffer;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class VulkanInstance {
+public class VulkanInstance implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String APPLICATION_NAME = "Minecraft Java Edition";
     private static final int APPLICATION_VERSION = SharedConstants.getCurrentVersion().dataVersion().version();
@@ -163,6 +163,7 @@ public class VulkanInstance {
         return var11;
     }
 
+    @Override
     public void close() {
         this.debug.destroy(this.vkInstance);
         VK12.vkDestroyInstance(this.vkInstance, null);

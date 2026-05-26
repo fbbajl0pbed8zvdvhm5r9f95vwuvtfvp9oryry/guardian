@@ -24,15 +24,16 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
     private static final long BLOCK_SIZE = 524288L;
     private static final long MAX_CPU_ALIGNMENT = 16L;
     private static final long MAX_GPU_ALIGNMENT = Long.highestOneBit(Long.MAX_VALUE);
+    final GlCommandEncoder encoder;
     protected final DirectStateAccess dsa;
     protected final BufferStorage bufferStorage;
     protected final GlDebugLabel debugLabels;
     private final TransientBlockAllocator<Long> cpuBlockAllocator = new TransientBlockAllocator<>(
         524288L, 16L, TransientBlockAllocator.Allocator.create(MemoryUtil::nmemAlloc, MemoryUtil::nmemFree)
     );
-    private long submitIndex = 0L;
 
-    GlTransientMemory(final GlDevice device) {
+    GlTransientMemory(final GlDevice device, final GlCommandEncoder encoder) {
+        this.encoder = encoder;
         this.dsa = device.directStateAccess();
         this.bufferStorage = device.getBufferStorage();
         this.debugLabels = device.debugLabels();
@@ -52,11 +53,6 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
 
     public void rotate() {
         this.cpuBlockAllocator.rotate().run();
-        this.submitIndex++;
-    }
-
-    protected long submitIndex() {
-        return this.submitIndex;
     }
 
     @Environment(EnvType.CLIENT)
@@ -65,8 +61,8 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
             524288L, GlTransientMemory.MAX_GPU_ALIGNMENT, TransientBlockAllocator.Allocator.create(this::allocateGlBlock, this::freeGlBlock)
         );
 
-        Fallback(final GlDevice device) {
-            super(device);
+        Fallback(final GlDevice device, final GlCommandEncoder encoder) {
+            super(device, encoder);
         }
 
         @Override
@@ -217,14 +213,13 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
 
     @Environment(EnvType.CLIENT)
     static class PersistentMapping extends GlTransientMemory {
-        private static final int MAX_FRAMES_IN_FLIGHT = 2;
         private final TransientBlockAllocator<GlTransientMemory.PersistentMapping.GlAllocation> stagingBlockAllocator;
         private final TransientBlockAllocator<GlTransientMemory.PersistentMapping.GlAllocation> gpuBlockAllocator;
         private final TransientBlockAllocator<GlTransientMemory.PersistentMapping.GlAllocation> gpuMappedBlockAllocator;
         private final GlTransientMemory.PersistentMapping.@Nullable Rotation[] rotations = new GlTransientMemory.PersistentMapping.Rotation[2];
 
-        PersistentMapping(final GlDevice device) {
-            super(device);
+        PersistentMapping(final GlDevice device, final GlCommandEncoder encoder) {
+            super(device, encoder);
             this.stagingBlockAllocator = new TransientBlockAllocator<>(
                 524288L,
                 GlTransientMemory.MAX_GPU_ALIGNMENT,
@@ -255,13 +250,13 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
 
         @Override
         public void rotate() {
-            GlTransientMemory.PersistentMapping.Rotation previousRotation = this.rotations[(int)(this.submitIndex() % 2L)];
+            GlTransientMemory.PersistentMapping.Rotation previousRotation = this.rotations[this.encoder.currentSubmitSlot()];
             if (previousRotation != null) {
                 previousRotation.run();
             }
 
-            this.rotations[(int)(this.submitIndex() % 2L)] = new GlTransientMemory.PersistentMapping.Rotation(
-                new GlFence(), this.stagingBlockAllocator.rotate(), this.gpuBlockAllocator.rotate(), this.gpuMappedBlockAllocator.rotate()
+            this.rotations[this.encoder.currentSubmitSlot()] = new GlTransientMemory.PersistentMapping.Rotation(
+                this.stagingBlockAllocator.rotate(), this.gpuBlockAllocator.rotate(), this.gpuMappedBlockAllocator.rotate()
             );
             super.rotate();
         }
@@ -443,10 +438,9 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
         }
 
         @Environment(EnvType.CLIENT)
-        private record Rotation(GlFence fence, Runnable staging, Runnable gpu, Runnable gpuMapped) implements Runnable {
+        private record Rotation(Runnable staging, Runnable gpu, Runnable gpuMapped) implements Runnable {
             @Override
             public void run() {
-                this.fence.awaitCompletion(Long.MAX_VALUE);
                 this.staging.run();
                 this.gpu.run();
                 this.gpuMapped.run();
@@ -463,7 +457,7 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
             Objects.requireNonNull(GlTransientMemory.this);
             super(usage, size, handle, true);
             this.closed = false;
-            this.bufferSubmitIndex = GlTransientMemory.this.submitIndex;
+            this.bufferSubmitIndex = GlTransientMemory.this.encoder.currentSubmitIndex();
         }
 
         @Override
@@ -472,7 +466,7 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
                 return true;
             }
 
-            this.closed = this.bufferSubmitIndex < GlTransientMemory.this.submitIndex;
+            this.closed = this.bufferSubmitIndex < GlTransientMemory.this.encoder.currentSubmitIndex();
             return this.closed;
         }
 

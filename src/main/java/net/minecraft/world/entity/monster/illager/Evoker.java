@@ -83,11 +83,20 @@ public class Evoker extends SpellcasterIllager {
     protected boolean considersEntityAsAlly(final Entity other) {
         if (other == this) {
             return true;
-        } else if (super.considersEntityAsAlly(other)) {
-            return true;
-        } else {
-            return other instanceof Vex vex && vex.getOwner() != null ? this.considersEntityAsAlly(vex.getOwner()) : false;
         }
+
+        if (super.considersEntityAsAlly(other)) {
+            return true;
+        }
+
+        if (other instanceof Vex vex) {
+            LivingEntity rootOwner = vex.getRootOwner();
+            if (rootOwner != null && (rootOwner == this || super.considersEntityAsAlly(rootOwner))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override

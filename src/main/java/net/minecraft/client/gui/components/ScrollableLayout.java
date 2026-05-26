@@ -25,7 +25,7 @@ public class ScrollableLayout implements Layout {
     private final Layout content;
     private final ScrollableLayout.Container container;
     private final ScrollableLayout.ReserveStrategy reserveStrategy;
-    private final int scrollbarSpacing;
+    private int scrollbarSpacing = 4;
     private int minWidth;
     private int minHeight;
     private int maxHeight;
@@ -38,8 +38,11 @@ public class ScrollableLayout implements Layout {
         this.content = content;
         this.maxHeight = maxHeight;
         this.reserveStrategy = reserveStrategy;
-        this.scrollbarSpacing = 4;
         this.container = new ScrollableLayout.Container(minecraft, 0, maxHeight, AbstractScrollArea.defaultSettings(10));
+    }
+
+    public void setScrollbarSpacing(final int scrollbarSpacing) {
+        this.scrollbarSpacing = scrollbarSpacing;
     }
 
     public void setMinWidth(final int minWidth) {
