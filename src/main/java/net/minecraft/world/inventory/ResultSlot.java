@@ -47,6 +47,13 @@ public class ResultSlot extends Slot {
     }
 
     @Override
+    public ItemStack safeClone(final Player player) {
+        ItemStack result = super.safeClone(player);
+        result.getItem().onCraftedBy(result, player);
+        return result;
+    }
+
+    @Override
     protected void checkTakeAchievements(final ItemStack carried) {
         if (this.removeCount > 0) {
             carried.onCraftedBy(this.player, this.removeCount);

@@ -12,6 +12,7 @@ public class BlockFamily {
     private final Map<BlockFamily.Variant, Block> variants = Maps.newHashMap();
     private boolean generateModel = true;
     private boolean generateCraftingRecipe = true;
+    private boolean generateSmeltingRecipe = true;
     private boolean generateStonecutterRecipe = false;
     private @Nullable String recipeGroupPrefix;
     private @Nullable String recipeUnlockedBy;
@@ -38,6 +39,10 @@ public class BlockFamily {
 
     public boolean shouldGenerateCraftingRecipe() {
         return this.generateCraftingRecipe;
+    }
+
+    public boolean shouldGenerateSmeltingRecipe() {
+        return this.generateSmeltingRecipe;
     }
 
     public boolean shouldGenerateStonecutterRecipe() {
@@ -85,6 +90,11 @@ public class BlockFamily {
 
         public BlockFamily.Builder tiles(final Block tiles) {
             this.family.variants.put(BlockFamily.Variant.TILES, tiles);
+            return this;
+        }
+
+        public BlockFamily.Builder pillar(final Block pillar) {
+            this.family.variants.put(BlockFamily.Variant.PILLAR, pillar);
             return this;
         }
 
@@ -196,6 +206,11 @@ public class BlockFamily {
             return this;
         }
 
+        public BlockFamily.Builder dontGenerateSmeltingRecipe() {
+            this.family.generateSmeltingRecipe = false;
+            return this;
+        }
+
         public BlockFamily.Builder generateStonecutterRecipe() {
             this.family.generateStonecutterRecipe = true;
             return this;
@@ -221,7 +236,12 @@ public class BlockFamily {
             }
         },
         CRACKED("cracked"),
-        CUT("cut"),
+        CUT("cut") {
+            @Override
+            public String getPrefixedRecipeGroup(final String prefix) {
+                return prefix;
+            }
+        },
         DOOR("door"),
         CUSTOM_FENCE("fence"),
         FENCE("fence"),
@@ -254,7 +274,8 @@ public class BlockFamily {
         WALL_HANGING_SIGN("wall_hanging_sign"),
         BRICKS("bricks"),
         COBBLED("cobbled"),
-        TILES("tiles");
+        TILES("tiles"),
+        PILLAR("pillar");
 
         private final String recipeGroup;
 
@@ -264,6 +285,10 @@ public class BlockFamily {
 
         public String getRecipeGroup() {
             return this.recipeGroup;
+        }
+
+        public String getPrefixedRecipeGroup(final String prefix) {
+            return prefix + "_" + this.getRecipeGroup();
         }
 
         public BlockFamily.@Nullable Variant getBaseVariantForCrafting() {

@@ -54,9 +54,9 @@ public class ClientTelemetryManager implements AutoCloseable {
     }
 
     public WorldSessionTelemetryManager createWorldSessionManager(
-        final boolean newWorld, final @Nullable Duration worldLoadDuration, final @Nullable String minigameName
+        final boolean newWorld, final @Nullable Duration worldLoadDuration, final @Nullable String minigameName, final UUID sessionId
     ) {
-        return new WorldSessionTelemetryManager(this.createEventSender(), newWorld, worldLoadDuration, minigameName);
+        return new WorldSessionTelemetryManager(this.createEventSender(), newWorld, worldLoadDuration, minigameName, sessionId);
     }
 
     public TelemetryEventSender getOutsideSessionSender() {

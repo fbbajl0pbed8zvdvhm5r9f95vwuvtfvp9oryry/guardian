@@ -42,7 +42,8 @@ public class TelemetryEventType {
         TelemetryProperty.OPT_IN
     );
     private static final List<TelemetryProperty<?>> WORLD_SESSION_PROPERTIES = Stream.concat(
-            GLOBAL_PROPERTIES.stream(), Stream.of(TelemetryProperty.WORLD_SESSION_ID, TelemetryProperty.SERVER_MODDED, TelemetryProperty.SERVER_TYPE)
+            GLOBAL_PROPERTIES.stream(),
+            Stream.of(TelemetryProperty.WORLD_SESSION_ID, TelemetryProperty.SERVER_MODDED, TelemetryProperty.SERVER_TYPE, TelemetryProperty.SERVER_SESSION_ID)
         )
         .toList();
     public static final TelemetryEventType GRAPHICS_CAPABILITIES = builder("graphics_capabilities", "GraphicsCapabilities")
@@ -90,18 +91,6 @@ public class TelemetryEventType {
         .define(TelemetryProperty.LOAD_TIME_PRE_WINDOW_MS)
         .define(TelemetryProperty.LOAD_TIME_BOOTSTRAP_MS)
         .define(TelemetryProperty.LOAD_TIME_LOADING_OVERLAY_MS)
-        .optIn()
-        .register();
-    public static final TelemetryEventType P2P_CONNECTION = builder("p2p_connection", "P2PConnection")
-        .defineAll(GLOBAL_PROPERTIES)
-        .define(TelemetryProperty.P2P_CONNECTION_SUCCESSFUL)
-        .define(TelemetryProperty.P2P_CONNECTION_FAILURE_STAGE)
-        .define(TelemetryProperty.P2P_CONNECTION_LOCAL_CANDIDATE_TYPE)
-        .define(TelemetryProperty.P2P_CONNECTION_REMOTE_CANDIDATE_TYPE)
-        .define(TelemetryProperty.P2P_CONNECTION_ICE_PATH)
-        .define(TelemetryProperty.P2P_CONNECTION_SIGNALING_TIME_MS)
-        .define(TelemetryProperty.P2P_CONNECTION_ICE_CONNECT_TIME_MS)
-        .define(TelemetryProperty.P2P_CONNECTION_TOTAL_TIME_MS)
         .optIn()
         .register();
     private final String id;

@@ -48,8 +48,12 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final int MAX_SUBMITS_IN_FLIGHT = 2;
+    private static final long NO_FENCE = 0L;
     private final GlDevice device;
     private final GlTransientMemory transientMemory;
+    private final long[] fences = new long[2];
+    private long currentSubmitIndex = 2L;
     private final int readFbo;
     private final int drawFbo;
     private @Nullable RenderPipeline lastPipeline;
@@ -60,8 +64,8 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
     protected GlCommandEncoder(final GlDevice device) {
         this.device = device;
         this.transientMemory = device.getDeviceInfo().features().persistentMapping()
-            ? new GlTransientMemory.PersistentMapping(device)
-            : new GlTransientMemory.Fallback(device);
+            ? new GlTransientMemory.PersistentMapping(device, this)
+            : new GlTransientMemory.Fallback(device, this);
         this.readFbo = device.directStateAccess().createFrameBufferObject();
         this.drawFbo = device.directStateAccess().createFrameBufferObject();
     }
@@ -71,9 +75,56 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
         this.transientMemory.close();
     }
 
+    public long currentSubmitIndex() {
+        return this.currentSubmitIndex;
+    }
+
+    public int currentSubmitSlot() {
+        return (int)(this.currentSubmitIndex % 2L);
+    }
+
     @Override
     public void submit() {
+        this.fences[this.currentSubmitSlot()] = GL33C.glFenceSync(37143, 0);
+        this.currentSubmitIndex++;
+        if (!this.awaitSubmit(this.currentSubmitIndex - 2L, Long.MAX_VALUE)) {
+            throw new IllegalStateException("Failed to wait for frame completion");
+        }
+
         this.transientMemory.rotate();
+    }
+
+    public boolean awaitSubmit(long index, long timeoutMs) {
+        if (this.currentSubmitIndex > index + 2L) {
+            return true;
+        }
+
+        if (index == this.currentSubmitIndex) {
+            if (timeoutMs == 0L) {
+                return false;
+            } else {
+                throw new IllegalStateException("Cannot wait on a fence for the current submit");
+            }
+        } else {
+            int submitSlot = (int)(index % 2L);
+            long fence = this.fences[submitSlot];
+            if (fence == 0L) {
+                return true;
+            }
+
+            int result = GlStateManager._glClientWaitSync(fence, 1, timeoutMs);
+            if (result == 37147) {
+                return false;
+            }
+
+            if (result == 37149) {
+                throw new IllegalStateException("Failed to complete GPU fence: " + GlStateManager._getError());
+            }
+
+            GL33C.glDeleteSync(this.fences[submitSlot]);
+            this.fences[submitSlot] = 0L;
+            return true;
+        }
     }
 
     @Override
@@ -373,7 +424,7 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
 
     @Override
     public GpuFence createFence() {
-        return new GlFence();
+        return new GlFence(this);
     }
 
     protected <T> void executeDrawMultiple(

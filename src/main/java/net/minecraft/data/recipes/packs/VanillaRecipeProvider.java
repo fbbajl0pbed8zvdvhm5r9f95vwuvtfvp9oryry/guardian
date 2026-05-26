@@ -2298,11 +2298,6 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_wet_sponge", this.has(Blocks.WET_SPONGE))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.COBBLESTONE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.STONE, 0.1F, 200
-            )
-            .unlockedBy("has_cobblestone", this.has(Blocks.COBBLESTONE))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
                 Ingredient.of(Blocks.STONE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_STONE, 0.1F, 200
             )
             .unlockedBy("has_stone", this.has(Blocks.STONE))
@@ -2321,11 +2316,6 @@ public class VanillaRecipeProvider extends RecipeProvider {
                 Ingredient.of(Blocks.QUARTZ_BLOCK), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_QUARTZ, 0.1F, 200
             )
             .unlockedBy("has_quartz_block", this.has(Blocks.QUARTZ_BLOCK))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.STONE_BRICKS), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.CRACKED_STONE_BRICKS, 0.1F, 200
-            )
-            .unlockedBy("has_stone_bricks", this.has(Blocks.STONE_BRICKS))
             .save(this.output);
         DyeColor.VALUES
             .forEach(
@@ -2349,11 +2339,6 @@ public class VanillaRecipeProvider extends RecipeProvider {
                 Ingredient.of(Blocks.BASALT), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.SMOOTH_BASALT, 0.1F, 200
             )
             .unlockedBy("has_basalt", this.has(Blocks.BASALT))
-            .save(this.output);
-        SimpleCookingRecipeBuilder.smelting(
-                Ingredient.of(Blocks.COBBLED_DEEPSLATE), RecipeCategory.BUILDING_BLOCKS, CookingBookCategory.BLOCKS, Items.DEEPSLATE, 0.1F, 200
-            )
-            .unlockedBy("has_cobbled_deepslate", this.has(Blocks.COBBLED_DEEPSLATE))
             .save(this.output);
         SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.LEAVES), RecipeCategory.MISC, CookingBookCategory.BLOCKS, Items.LEAF_LITTER, 0.1F, 200)
             .unlockedBy("has_leaves", this.has(ItemTags.LEAVES))
@@ -2486,8 +2471,6 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output, getBlastingRecipeName(Items.NETHERITE_SCRAP));
         this.cookRecipes("smoking", SmokingRecipe::new, 100);
         this.cookRecipes("campfire_cooking", CampfireCookingRecipe::new, 600);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.QUARTZ_PILLAR, Blocks.QUARTZ_BLOCK);
-        this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.PURPUR_PILLAR, Blocks.PURPUR_BLOCK);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.POLISHED_BASALT, Blocks.BASALT);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.SMOOTH_STONE_SLAB, Blocks.SMOOTH_STONE, 2);
         WeatheringCopperCollection.zipApply(

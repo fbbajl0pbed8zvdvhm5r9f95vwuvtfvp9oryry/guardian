@@ -78,6 +78,13 @@ public class CartographyTableMenu extends AbstractContainerMenu {
                 });
                 super.onTake(player, carried);
             }
+
+            @Override
+            public ItemStack safeClone(final Player player) {
+                ItemStack result = super.safeClone(player);
+                result.getItem().onCraftedBy(result, player);
+                return result;
+            }
         });
         this.addStandardInventorySlots(inventory, 8, 84);
     }

@@ -10,6 +10,8 @@ import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.valueproviders.FloatProvider;
 import net.minecraft.util.valueproviders.FloatProviders;
@@ -24,7 +26,8 @@ public record SulfurCubeArchetype(
     boolean buoyant,
     Optional<SulfurCubeArchetype.ExplosionData> explosion,
     Optional<SulfurCubeArchetype.ContactDamage> contactDamage,
-    SulfurCubeArchetype.KnockbackModifiers knockbackModifiers
+    SulfurCubeArchetype.KnockbackModifiers knockbackModifiers,
+    SulfurCubeArchetype.SoundSettings soundSettings
 ) {
     public static final Codec<SulfurCubeArchetype> DIRECT_CODEC = RecordCodecBuilder.create(
         i -> i.group(
@@ -33,11 +36,15 @@ public record SulfurCubeArchetype(
                 Codec.BOOL.optionalFieldOf("buoyant", false).forGetter(SulfurCubeArchetype::buoyant),
                 SulfurCubeArchetype.ExplosionData.CODEC.optionalFieldOf("explosion").forGetter(SulfurCubeArchetype::explosion),
                 SulfurCubeArchetype.ContactDamage.CODEC.optionalFieldOf("contact_damage").forGetter(SulfurCubeArchetype::contactDamage),
-                SulfurCubeArchetype.KnockbackModifiers.CODEC.fieldOf("knockback_modifiers").forGetter(SulfurCubeArchetype::knockbackModifiers)
+                SulfurCubeArchetype.KnockbackModifiers.CODEC.fieldOf("knockback_modifiers").forGetter(SulfurCubeArchetype::knockbackModifiers),
+                SulfurCubeArchetype.SoundSettings.CODEC.fieldOf("sound_settings").forGetter(SulfurCubeArchetype::soundSettings)
             )
             .apply(i, SulfurCubeArchetype::new)
     );
     public static SulfurCubeArchetype.KnockbackModifiers DEFAULT_KNOCKBACK_MODIFIERS = new SulfurCubeArchetype.KnockbackModifiers(0.33F, 0.06F);
+    public static SulfurCubeArchetype.SoundSettings DEFAULT_SOUND_SETTINGS = new SulfurCubeArchetype.SoundSettings(
+        SoundEvents.SULFUR_CUBE_REGULAR_HIT, SoundEvents.SULFUR_CUBE_REGULAR_PUSH, 0.2F, 0.5F
+    );
 
     public record AttributeEntry(Holder<Attribute> attribute, AttributeModifier modifier) {
         public static final Codec<SulfurCubeArchetype.AttributeEntry> CODEC = RecordCodecBuilder.create(
@@ -104,6 +111,18 @@ public record SulfurCubeArchetype(
                     Codec.FLOAT.fieldOf("vertical_power").forGetter(SulfurCubeArchetype.KnockbackModifiers::verticalPower)
                 )
                 .apply(i, SulfurCubeArchetype.KnockbackModifiers::new)
+        );
+    }
+
+    public record SoundSettings(Holder<SoundEvent> hitSound, Holder<SoundEvent> pushSound, float pushSoundImpulseThreshold, float pushSoundCooldown) {
+        public static final Codec<SulfurCubeArchetype.SoundSettings> CODEC = RecordCodecBuilder.create(
+            i -> i.group(
+                    SoundEvent.CODEC.fieldOf("hit_sound").forGetter(SulfurCubeArchetype.SoundSettings::hitSound),
+                    SoundEvent.CODEC.fieldOf("push_sound").forGetter(SulfurCubeArchetype.SoundSettings::pushSound),
+                    Codec.FLOAT.fieldOf("push_sound_impulse_threshold").forGetter(SulfurCubeArchetype.SoundSettings::pushSoundImpulseThreshold),
+                    Codec.FLOAT.fieldOf("push_sound_cooldown").forGetter(SulfurCubeArchetype.SoundSettings::pushSoundCooldown)
+                )
+                .apply(i, SulfurCubeArchetype.SoundSettings::new)
         );
     }
 }

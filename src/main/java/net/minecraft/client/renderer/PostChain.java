@@ -13,6 +13,7 @@ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
 import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -98,6 +99,10 @@ public class PostChain implements AutoCloseable {
 
         pipelineBuilder.withBindGroupLayout(bindGroupLayoutBuilder.build());
         RenderPipeline pipeline = pipelineBuilder.build();
+        if (!RenderSystem.getDevice().precompilePipeline(pipeline).isValid()) {
+            throw new ShaderManager.CompilationException("Failed to compile post processing pipeline " + pipeline.getLocation());
+        }
+
         List<PostPass.Input> inputs = new ArrayList<>();
 
         for (PostChainConfig.Input input : config.inputs()) {

@@ -53,6 +53,7 @@ public class AccessibilityOnboardingScreen extends Screen {
         this.onClose = onClose;
         this.logoRenderer = new LogoRenderer(true);
         this.narratorAvailable = Minecraft.getInstance().getNarrator().isActive();
+        this.minecraft.gameRenderer.panorama().holdSpin();
     }
 
     @Override
@@ -169,11 +170,6 @@ public class AccessibilityOnboardingScreen extends Screen {
         }
 
         this.logoRenderer.extractRenderState(graphics, this.width, 1.0F);
-    }
-
-    @Override
-    protected boolean panoramaShouldSpin() {
-        return false;
     }
 
     private void handleInitialNarrationDelay() {

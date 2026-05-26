@@ -74,7 +74,6 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
-import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPresets;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelDataAndDimensions;
@@ -141,18 +140,18 @@ public class CreateWorldScreen extends Screen {
             new InitialWorldCreationOptions(
                 WorldCreationUiState.SelectedGameMode.CREATIVE,
                 new GameRuleMap.Builder().set(GameRules.ADVANCE_TIME, false).set(GameRules.ADVANCE_WEATHER, false).set(GameRules.SPAWN_MOBS, false).build(),
-                FlatLevelGeneratorPresets.REDSTONE_READY
+                null
             )
         );
         Function<WorldLoader.DataLoadContext, WorldGenSettings> worldGenSettings = context -> new WorldGenSettings(
-            WorldOptions.testWorldWithRandomSeed(), WorldPresets.createFlatWorldDimensions(context.datapackWorldgen())
+            WorldOptions.testWorldWithRandomSeed(), WorldPresets.createTestWorldDimensions(context.datapackWorldgen())
         );
         openCreateWorldScreen(
             minecraft,
             onClose,
             worldGenSettings,
             worldCreationContext,
-            WorldPresets.FLAT,
+            WorldPresets.FLAT_ALL_DIMENSIONS,
             (createWorldScreen, finalLayers, worldDataAndGenSettings, gameRules, tempDataPackDir) -> createWorldScreen.createNewWorld(
                 finalLayers, worldDataAndGenSettings, gameRules
             )

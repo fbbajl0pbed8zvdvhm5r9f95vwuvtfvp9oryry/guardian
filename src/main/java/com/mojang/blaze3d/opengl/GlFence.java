@@ -6,30 +6,28 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class GlFence implements GpuFence {
-    private long handle = GlStateManager._glFenceSync(37143, 0);
+    private final GlCommandEncoder encoder;
+    private final long submitIndex;
+    private boolean closedOrCompleted;
+
+    GlFence(final GlCommandEncoder encoder) {
+        this.encoder = encoder;
+        this.submitIndex = encoder.currentSubmitIndex();
+    }
 
     @Override
     public void close() {
-        if (this.handle != 0L) {
-            GlStateManager._glDeleteSync(this.handle);
-            this.handle = 0L;
-        }
+        this.closedOrCompleted = true;
     }
 
     @Override
     public boolean awaitCompletion(final long timeoutMs) {
-        if (this.handle == 0L) {
+        if (this.closedOrCompleted) {
             return true;
-        } else {
-            int result = GlStateManager._glClientWaitSync(this.handle, 0, timeoutMs);
-            if (result == 37147) {
-                return false;
-            } else if (result == 37149) {
-                throw new IllegalStateException("Failed to complete GPU fence: " + GlStateManager._getError());
-            } else {
-                return true;
-            }
         }
+
+        this.closedOrCompleted = this.encoder.awaitSubmit(this.submitIndex, timeoutMs);
+        return this.closedOrCompleted;
     }
 }
 

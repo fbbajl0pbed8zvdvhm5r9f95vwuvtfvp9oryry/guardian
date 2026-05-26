@@ -94,6 +94,7 @@ public class LevelStorageSource {
     private static final PathMatcher NO_SYMLINKS_ALLOWED = path -> false;
     public static final String ALLOWED_SYMLINKS_CONFIG_NAME = "allowed_symlinks.txt";
     private static final int DISK_SPACE_WARNING_THRESHOLD = 67108864;
+    private static final Component LOAD_FOLDER_ACCESS_MESSAGE = Component.translatable("selectWorld.load_folder_access");
     private final Path baseDir;
     private final Path backupDir;
     private final DataFixer fixerUpper;
@@ -208,8 +209,14 @@ public class LevelStorageSource {
     }
 
     public LevelStorageSource.LevelCandidates findLevelCandidates() throws LevelStorageException {
-        if (!Files.isDirectory(this.baseDir)) {
-            throw new LevelStorageException(Component.translatable("selectWorld.load_folder_access"));
+        if (!Files.exists(this.baseDir)) {
+            try {
+                Files.createDirectory(this.baseDir);
+            } catch (IOException e) {
+                throw new LevelStorageException(LOAD_FOLDER_ACCESS_MESSAGE, e);
+            }
+        } else if (!Files.isDirectory(this.baseDir)) {
+            throw new LevelStorageException(LOAD_FOLDER_ACCESS_MESSAGE);
         }
 
         try (Stream<Path> paths = Files.list(this.baseDir)) {
@@ -219,7 +226,7 @@ public class LevelStorageSource {
                 .toList();
             return new LevelStorageSource.LevelCandidates(candidates);
         } catch (IOException e) {
-            throw new LevelStorageException(Component.translatable("selectWorld.load_folder_access"));
+            throw new LevelStorageException(LOAD_FOLDER_ACCESS_MESSAGE);
         }
     }
 

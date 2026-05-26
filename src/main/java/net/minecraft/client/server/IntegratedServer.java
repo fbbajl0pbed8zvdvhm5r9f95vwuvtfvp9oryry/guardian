@@ -204,6 +204,16 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
+    public int getCommandSpamThresholdSeconds() {
+        return 0;
+    }
+
+    @Override
+    public int getChatSpamThresholdSeconds() {
+        return 0;
+    }
+
+    @Override
     public boolean useNativeTransport() {
         return this.minecraft.options.useNativeTransport();
     }
@@ -232,18 +242,11 @@ public class IntegratedServer extends MinecraftServer {
             try {
                 this.minecraft.prepareForMultiplayer();
                 this.minecraft.getConnection().prepareKeyPair();
-                switch (scope) {
-                    case LAN:
-                        this.getConnection().startTcpServerListener(null, port);
-                        LOGGER.info("Published LAN server on port {}", port);
-                        this.publishedPort = port;
-                        this.lanPinger = new LanServerPinger(this.getMotd(), Integer.toString(port));
-                        this.lanPinger.start();
-                        break;
-                    case ONLINE:
-                        LOGGER.info("Published online server");
-                }
-
+                this.getConnection().startTcpServerListener(null, port);
+                LOGGER.info("Published LAN server on port {}", port);
+                this.publishedPort = port;
+                this.lanPinger = new LanServerPinger(this.getMotd(), Integer.toString(port));
+                this.lanPinger.start();
                 this.publishedGameType = gameMode;
                 this.setCommandsAllowedForAllPlayers(allowCommands);
                 this.setMultiplayerScope(scope);
@@ -294,8 +297,6 @@ public class IntegratedServer extends MinecraftServer {
 
         if (this.multiplayerScope == MinecraftServer.MultiplayerScope.LAN) {
             LOGGER.info("Unpublishing integrated server (was on port {})", this.publishedPort);
-        } else {
-            LOGGER.info("Unpublishing integrated server (was online)");
         }
 
         this.getConnection().stopTcpServerListener();
@@ -316,12 +317,6 @@ public class IntegratedServer extends MinecraftServer {
     public void stopServer() {
         this.teardownPublishedState();
         super.stopServer();
-    }
-
-    public void onPlayerListChanged() {
-        if (this.multiplayerScope == MinecraftServer.MultiplayerScope.ONLINE) {
-            this.minecraft.p2pManager.notifyJoinStateChanged();
-        }
     }
 
     @Override
@@ -441,21 +436,11 @@ public class IntegratedServer extends MinecraftServer {
     private void setMultiplayerScope(final MinecraftServer.MultiplayerScope multiplayerScope) {
         if (this.multiplayerScope != multiplayerScope) {
             this.multiplayerScope = multiplayerScope;
-            this.minecraft.p2pManager.onHostScopeChanged(multiplayerScope);
         }
     }
 
     public MinecraftServer.MultiplayerScope getMultiplayerScope() {
         return this.multiplayerScope;
-    }
-
-    @Override
-    public boolean enforceSecureProfile() {
-        return this.isPublishedOnline();
-    }
-
-    public boolean isPublishedOnline() {
-        return this.isRunning() && this.multiplayerScope == MinecraftServer.MultiplayerScope.ONLINE;
     }
 }
 

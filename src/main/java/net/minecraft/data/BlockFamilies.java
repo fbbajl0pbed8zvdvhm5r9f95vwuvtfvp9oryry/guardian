@@ -439,6 +439,7 @@ public class BlockFamilies {
     public static final BlockFamily PURPUR = familyBuilder(Blocks.PURPUR_BLOCK)
         .stairs(Blocks.PURPUR_STAIRS)
         .slab(Blocks.PURPUR_SLAB)
+        .pillar(Blocks.PURPUR_PILLAR)
         .dontGenerateCraftingRecipe()
         .generateStonecutterRecipe()
         .getFamily();
@@ -447,6 +448,7 @@ public class BlockFamilies {
         .slab(Blocks.QUARTZ_SLAB)
         .chiseled(Blocks.CHISELED_QUARTZ_BLOCK)
         .bricks(Blocks.QUARTZ_BRICKS)
+        .pillar(Blocks.QUARTZ_PILLAR)
         .dontGenerateCraftingRecipe()
         .generateStonecutterRecipe()
         .getFamily();

@@ -628,22 +628,26 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         }
 
         if (submitIndex == this.currentSubmitIndex) {
-            throw new IllegalStateException("Cannot wait on a fence for the current submit");
-        }
-
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            VkSemaphoreWaitInfo waitInfo = VkSemaphoreWaitInfo.calloc(stack).sType$Default();
-            waitInfo.pSemaphores(stack.longs(this.submitSemaphore));
-            waitInfo.pValues(stack.longs(submitIndex));
-            waitInfo.semaphoreCount(1);
-            int result = VK12.vkWaitSemaphores(this.device.vkDevice(), waitInfo, timeoutMs * 1000000L);
-            VulkanUtils.crashIfFailure(this.device, result, "Failed to wait for semaphore");
-            boolean completed = result == 0;
-            if (completed) {
-                this.completedSubmitIndex = submitIndex;
+            if (timeoutMs == 0L) {
+                return false;
+            } else {
+                throw new IllegalStateException("Cannot wait on a fence for the current submit");
             }
+        } else {
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                VkSemaphoreWaitInfo waitInfo = VkSemaphoreWaitInfo.calloc(stack).sType$Default();
+                waitInfo.pSemaphores(stack.longs(this.submitSemaphore));
+                waitInfo.pValues(stack.longs(submitIndex));
+                waitInfo.semaphoreCount(1);
+                int result = VK12.vkWaitSemaphores(this.device.vkDevice(), waitInfo, timeoutMs * 1000000L);
+                VulkanUtils.crashIfFailure(this.device, result, "Failed to wait for semaphore");
+                boolean completed = result == 0;
+                if (completed) {
+                    this.completedSubmitIndex = submitIndex;
+                }
 
-            return completed;
+                return completed;
+            }
         }
     }
 

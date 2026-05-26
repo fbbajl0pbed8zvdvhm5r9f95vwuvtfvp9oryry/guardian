@@ -34,6 +34,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.SurfaceException;
 import com.mojang.blaze3d.systems.TimerQuery;
 import com.mojang.blaze3d.textures.GpuTextureView;
+import com.mojang.blaze3d.vulkan.VulkanBackend;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.jtracy.DiscontinuousFrame;
 import com.mojang.jtracy.TracyClient;
@@ -114,7 +115,6 @@ import net.minecraft.client.multiplayer.chat.ChatAbilities;
 import net.minecraft.client.multiplayer.chat.ChatRestriction;
 import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
-import net.minecraft.client.multiplayer.p2p.P2PManager;
 import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.player.LocalPlayer;
@@ -206,6 +206,7 @@ import net.minecraft.util.FileUtil;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.MemoryReserve;
 import net.minecraft.util.ModCheck;
+import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.Unit;
 import net.minecraft.util.Util;
@@ -275,7 +276,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final MapRenderer mapRenderer;
     public final ParticleEngine particleEngine;
     private final User user;
-    public final P2PManager p2pManager;
     public final Font font;
     public final Font fontFilterFishy;
     public final GameRenderer gameRenderer;
@@ -365,10 +365,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private boolean surfaceIsInvalid = true;
     private @Nullable BackendCreationException backendCreationException;
 
-    public void setPendingConnection(final Connection connection) {
-        this.pendingConnection = connection;
-    }
-
     public Minecraft(final GameConfig gameConfig) {
         super("Client", true);
         instance = this;
@@ -393,7 +389,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             : new YggdrasilAuthenticationService(this.proxy);
         this.services = Services.create(authenticationService, this.gameDirectory);
         this.user = gameConfig.user.user;
-        this.p2pManager = new P2PManager(this, this.user);
         this.profileFuture = this.offlineDeveloperMode
             ? CompletableFuture.completedFuture(null)
             : CompletableFuture.supplyAsync(() -> this.services.sessionService().fetchProfile(this.user.getProfileId(), true), Util.nonCriticalIoPool());
@@ -493,6 +488,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             String errorMsg = errorMsgBuilder.toString();
             MessageBox.error(errorMsg);
             throw new Window.WindowInitFailed(errorMsg);
+        }
+
+        if (this.backendCreationException == null && preferredGraphicsBackend == PreferredGraphicsApi.DEFAULT) {
+            this.backendCreationException = VulkanBackend.checkBackendAvailable();
         }
 
         this.window = windowCandidate;
@@ -785,10 +784,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             ServerData server = this.getCurrentServer();
             if (this.singleplayerServer != null && !this.singleplayerServer.isPublished()) {
                 builder.append(I18n.get("title.singleplayer"));
-            } else if (this.singleplayerServer != null && this.singleplayerServer.isPublishedOnline()) {
-                builder.append(I18n.get("title.multiplayer.online"));
-            } else if (server != null && server.isOnline()) {
-                builder.append(I18n.get("title.multiplayer.online"));
             } else if (server != null && server.isRealm()) {
                 builder.append(I18n.get("title.multiplayer.realms"));
             } else if (this.singleplayerServer == null && (server == null || !server.isLan())) {
@@ -1115,7 +1110,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
             this.narrator.destroy();
             FreeTypeUtil.destroy();
-            this.p2pManager.shutdown();
             Util.shutdownExecutors();
             this.windowSurface.close();
             RenderSystem.shutdownRenderer();
@@ -1184,9 +1178,18 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.mouseHandler.handleAccumulatedMovement();
         }
 
-        profiler.popPush("frame");
-        this.renderFrame(advanceGameTime);
-        profiler.pop();
+        try {
+            profiler.popPush("frame");
+            this.renderFrame(advanceGameTime);
+        } catch (Exception e) {
+            CrashReport report = CrashReport.forThrowable(e, "Render Frame");
+            CrashReportCategory manualCrashDetails = report.addCategory("Render Frame Details");
+            NativeModuleLister.addCrashSection(manualCrashDetails);
+            throw new ReportedException(report);
+        } finally {
+            profiler.pop();
+        }
+
         this.window.setErrorSection("Post render");
         boolean previouslyPaused = this.pause;
         this.pause = this.hasSingleplayerServer() && this.gui.isPausing() && !this.singleplayerServer.isPublished();
@@ -2035,7 +2038,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     public void disconnectFromWorld(final Component message) {
         boolean localServer = this.isLocalServer();
         ServerData currentServer = this.getCurrentServer();
-        this.getPlayerSocialManager().getPresenceHandler().clearInvites();
         if (this.level != null) {
             this.level.disconnect(message);
         }
