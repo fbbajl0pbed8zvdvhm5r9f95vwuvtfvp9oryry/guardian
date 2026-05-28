@@ -18,7 +18,7 @@ import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class RealmsDataFetcher {
-    public final DataFetcher dataFetcher = new DataFetcher(Util.ioPool(), TimeUnit.MILLISECONDS, Util.timeSource);
+    public final DataFetcher dataFetcher = new DataFetcher(Util.ioPool(), TimeUnit.MILLISECONDS, Util.timeSource());
     private final List<DataFetcher.Task<?>> tasks;
     public final DataFetcher.Task<List<RealmsNotification>> notificationsTask;
     public final DataFetcher.Task<RealmsDataFetcher.ServerListData> serverListUpdateTask;

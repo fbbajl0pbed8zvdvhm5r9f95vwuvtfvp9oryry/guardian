@@ -254,6 +254,7 @@ public final class Window implements AutoCloseable {
         RenderSystem.assertOnRenderThread();
         this.screenManager.shutdown();
         Callbacks.glfwFreeCallbacks(this.handle);
+        GLFW.glfwSetErrorCallback(null);
         this.defaultErrorCallback.close();
         GLFW.glfwDestroyWindow(this.handle);
     }

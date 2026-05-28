@@ -97,6 +97,14 @@ public class VulkanBackend implements GpuBackend {
     }
 
     public static @Nullable BackendCreationException checkBackendAvailable() {
+        if (!NativeLibrariesBootstrap.isVulkanLoaderAvailable()) {
+            return new BackendCreationException("Vulkan loader library is missing", BackendCreationException.Reason.VULKAN_LOADER_MISSING);
+        }
+
+        if (!GLFWVulkan.glfwVulkanSupported()) {
+            return new BackendCreationException("Vulkan is not supported", BackendCreationException.Reason.GLFW_ERROR);
+        }
+
         try (
             VulkanInstance instance = new VulkanInstance(0, false, false);
             VulkanPhysicalDevice physicalDevice = findPhysicalDevice(instance);

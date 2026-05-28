@@ -1943,7 +1943,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 return;
             }
 
-            modules.sort(Comparator.comparing(modulex -> modulex.name()));
+            modules.sort(Comparator.comparing(NativeModuleLister.NativeModuleInfo::name, String.CASE_INSENSITIVE_ORDER));
 
             for (NativeModuleLister.NativeModuleInfo module : modules) {
                 output.write(module.toString());
@@ -1955,8 +1955,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private ProfilerFiller createProfiler() {
         if (this.willStartRecordingMetrics) {
             this.metricsRecorder = ActiveMetricsRecorder.createStarted(
-                new ServerMetricsSamplersProvider(Util.timeSource, this.isDedicatedServer()),
-                Util.timeSource,
+                new ServerMetricsSamplersProvider(Util.timeSource(), this.isDedicatedServer()),
+                Util.timeSource(),
                 Util.ioPool(),
                 new MetricsPersister("server"),
                 this.onMetricsRecordingStopped,

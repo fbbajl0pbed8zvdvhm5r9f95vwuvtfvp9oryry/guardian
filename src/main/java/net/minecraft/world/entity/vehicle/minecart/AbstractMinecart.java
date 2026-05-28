@@ -132,7 +132,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
         T entity = (T)type.create(level, reason);
         if (entity != null) {
             entity.setInitialPos(x, y, z);
-            EntityType.createDefaultStackConfig(level, itemStack, player).accept(entity);
+            EntityType.createDefaultStackConfig(level, itemStack, player).apply(entity);
             if (entity.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
                 BlockPos currentPos = entity.getCurrentBlockPosOrRailBelow();
                 BlockState currentState = level.getBlockState(currentPos);

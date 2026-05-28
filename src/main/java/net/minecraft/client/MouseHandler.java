@@ -219,8 +219,8 @@ public class MouseHandler {
                         }
                     } else {
                         Inventory inventory = this.minecraft.player.getInventory();
-                        inventory.setSelectedSlot(
-                            ScrollWheelHandler.getNextScrollWheelSelection(wheel, inventory.getSelectedSlot(), Inventory.getSelectionSize())
+                        inventory.setSelectedSlotDeferred(
+                            ScrollWheelHandler.getNextScrollWheelSelection(wheel, inventory.getSelectedSlotDeferred(), Inventory.getSelectionSize())
                         );
                     }
                 }

@@ -117,7 +117,6 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     private int updateMerchantTimer;
     private boolean increaseProfessionLevelOnUpdate;
     private @Nullable Player lastTradedPlayer;
-    private boolean chasing;
     private int foodLevel = 0;
     private final GossipContainer gossips = new GossipContainer();
     private long lastGossipTime;
@@ -182,21 +181,12 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
         (villager, poiType) -> poiType.is(PoiTypes.MEETING)
     );
 
-    public Villager(final EntityType<? extends Villager> type, final Level level) {
-        this(type, level, VillagerType.PLAINS);
-    }
-
-    public Villager(final EntityType<? extends Villager> entityType, final Level level, final ResourceKey<VillagerType> type) {
-        this(entityType, level, level.registryAccess().getOrThrow(type));
-    }
-
-    public Villager(final EntityType<? extends Villager> entityType, final Level level, final Holder<VillagerType> type) {
+    public Villager(final EntityType<? extends Villager> entityType, final Level level) {
         super(entityType, level);
         this.getNavigation().setCanOpenDoors(true);
         this.getNavigation().setCanFloat(true);
         this.getNavigation().setRequiredPathLength(48.0F);
         this.setCanPickUpLoot(true);
-        this.setVillagerData(this.getVillagerData().withType(type).withProfession(level.registryAccess(), VillagerProfession.NONE));
     }
 
     @Override
@@ -485,7 +475,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
 
     public static VillagerData createDefaultVillagerData() {
         return new VillagerData(
-            BuiltInRegistries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS), BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1
+            BuiltInRegistries.VILLAGER_TYPE.getOrThrow(VillagerData.DEFAULT_TYPE), BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE), 1
         );
     }
 
@@ -493,7 +483,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
     protected void addAdditionalSaveData(final ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        output.putBoolean("VillagerDataFinalized", this.entityData.get(DATA_VILLAGER_DATA_FINALIZED));
+        output.putBoolean("VillagerDataFinalized", this.getVillagerDataFinalized());
         output.putByte("FoodLevel", (byte)this.foodLevel);
         output.store("Gossips", GossipContainer.CODEC, this.gossips);
         output.putInt("Xp", this.villagerXp);
@@ -510,7 +500,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
         super.readAdditionalSaveData(input);
         Optional<VillagerData> villagerDataOptional = input.read("VillagerData", VillagerData.CODEC);
         if (input.getBooleanOr("VillagerDataFinalized", false) || villagerDataOptional.isPresent()) {
-            this.entityData.set(DATA_VILLAGER_DATA_FINALIZED, true);
+            this.setVillagerDataFinalized(true);
             VillagerData villagerData = villagerDataOptional.orElseGet(Villager::createDefaultVillagerData);
             this.entityData.set(DATA_VILLAGER_DATA, villagerData);
         }
@@ -567,10 +557,12 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
         this.entityData.set(DATA_VILLAGER_DATA, data);
     }
 
+    @Override
     public boolean getVillagerDataFinalized() {
         return this.entityData.get(DATA_VILLAGER_DATA_FINALIZED);
     }
 
+    @Override
     public void setVillagerDataFinalized(final boolean villagerDataFinalized) {
         this.entityData.set(DATA_VILLAGER_DATA_FINALIZED, villagerDataFinalized);
     }
@@ -742,11 +734,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
             this.setVillagerData(this.getVillagerData().withProfession(level.registryAccess(), VillagerProfession.NONE));
         }
 
-        if (!this.entityData.get(DATA_VILLAGER_DATA_FINALIZED)) {
-            this.setVillagerData(this.getVillagerData().withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(this.blockPosition()))));
-            this.entityData.set(DATA_VILLAGER_DATA_FINALIZED, true);
-        }
-
+        this.finalizeVillagerType(level, this.blockPosition());
         if (spawnReason == EntitySpawnReason.STRUCTURE) {
             this.assignProfessionWhenSpawned = true;
         }
@@ -765,7 +753,10 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
             type = ((Villager)partner).getVillagerData().type();
         }
 
-        return new Villager(EntityTypes.VILLAGER, level, type);
+        Villager baby = new Villager(EntityTypes.VILLAGER, level);
+        baby.setVillagerData(baby.getVillagerData().withType(type).withProfession(level.registryAccess(), VillagerProfession.NONE));
+        baby.setVillagerDataFinalized(true);
+        return baby;
     }
 
     @Override
@@ -941,6 +932,7 @@ public class Villager extends AbstractVillager implements VillagerDataHolder, Re
         if (type == DataComponents.VILLAGER_VARIANT) {
             Holder<VillagerType> variant = castComponentValue(DataComponents.VILLAGER_VARIANT, value);
             this.setVillagerData(this.getVillagerData().withType(variant));
+            this.setVillagerDataFinalized(true);
             return true;
         } else {
             return super.applyImplicitComponent(type, value);

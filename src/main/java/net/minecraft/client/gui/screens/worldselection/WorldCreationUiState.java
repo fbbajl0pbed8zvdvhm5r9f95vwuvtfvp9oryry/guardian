@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.worldselection;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelStorageException;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -92,6 +94,14 @@ public class WorldCreationUiState {
     }
 
     private String findResultFolder(final String name) {
+        if (!Files.exists(this.savesFolder)) {
+            try {
+                Files.createDirectory(this.savesFolder);
+            } catch (IOException e) {
+                throw new LevelStorageException(Component.literal("Could not create save folder"), e);
+            }
+        }
+
         String trimmedName = name.trim();
 
         try {
@@ -100,7 +110,7 @@ public class WorldCreationUiState {
             try {
                 return FileUtil.findAvailableName(this.savesFolder, "World", "");
             } catch (IOException e) {
-                throw new RuntimeException("Could not create save folder", e);
+                throw new LevelStorageException(Component.literal("Could not create world folder"), e);
             }
         }
     }

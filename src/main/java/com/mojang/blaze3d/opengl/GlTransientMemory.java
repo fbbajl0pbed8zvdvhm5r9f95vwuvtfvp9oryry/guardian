@@ -76,9 +76,9 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
         }
 
         private GlTransientMemory.Fallback.GlAllocation allocateGlBlock(final long size) {
-            GlBuffer buffer = this.bufferStorage.createBuffer(this.dsa, 32, size);
+            GlBuffer buffer = this.bufferStorage.createBuffer(this.dsa, 40, size);
             this.debugLabels.applyLabel(buffer, () -> "OpenGL Transient Buffer");
-            long hostPtr = MemoryUtil.nmemAlignedAlloc(size, 4096L);
+            long hostPtr = MemoryUtil.nmemAlloc(size);
             return new GlTransientMemory.Fallback.GlAllocation(buffer, hostPtr);
         }
 
@@ -149,7 +149,7 @@ public abstract class GlTransientMemory implements TransientMemory, AutoCloseabl
             GpuBufferSlice bufferSlice = this.allocateGpu(totalSize, alignment, usage);
             int target = GlUtil.selectBufferBindTarget(usage);
             GlStateManager._glBindBuffer(target, ((GlBuffer)bufferSlice.buffer()).handle());
-            long offset = 0L;
+            long offset = bufferSlice.offset();
 
             for (int i = 0; i < data.size(); i++) {
                 ByteBuffer buffer = data.get(i);

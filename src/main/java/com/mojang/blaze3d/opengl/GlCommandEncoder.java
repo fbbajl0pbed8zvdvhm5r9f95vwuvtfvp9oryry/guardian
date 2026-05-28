@@ -90,7 +90,7 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
         this.transientMemory.rotate();
     }
 
-    public boolean awaitSubmit(long index, long timeoutMs) {
+    public boolean awaitSubmit(final long index, final long timeoutMs) {
         if (this.currentSubmitIndex > index + 2L) {
             return true;
         }
@@ -569,6 +569,8 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
                     drawCount
                 );
             } else {
+                GlStateManager._glBindBuffer(34963, ((GlBuffer)renderPass.indexBuffer).handle());
+
                 assert firstIndexOffsets != null;
 
                 GL33C.nglMultiDrawElementsBaseVertex(
