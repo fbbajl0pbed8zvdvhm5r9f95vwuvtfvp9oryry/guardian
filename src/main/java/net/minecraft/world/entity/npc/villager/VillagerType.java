@@ -77,7 +77,7 @@ public final class VillagerType {
     }
 
     public static ResourceKey<VillagerType> byBiome(final Holder<Biome> biome) {
-        return biome.unwrapKey().map(BY_BIOME::get).orElse(PLAINS);
+        return biome.unwrapKey().map(BY_BIOME::get).orElse(VillagerData.DEFAULT_TYPE);
     }
 }
 

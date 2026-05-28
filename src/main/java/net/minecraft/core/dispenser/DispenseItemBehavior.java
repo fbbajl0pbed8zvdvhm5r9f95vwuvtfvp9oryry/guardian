@@ -3,7 +3,6 @@ package net.minecraft.core.dispenser;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -18,6 +17,7 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.PostSpawnProcessor;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.equine.AbstractChestedHorse;
@@ -78,7 +78,7 @@ public interface DispenseItemBehavior {
                     Direction direction = source.state().getValue(DispenserBlock.FACING);
                     BlockPos pos = source.pos().relative(direction);
                     ServerLevel serverLevel = source.level();
-                    Consumer<ArmorStand> postSpawnConfig = EntityType.appendDefaultStackConfig(
+                    PostSpawnProcessor<ArmorStand> postSpawnConfig = EntityType.appendDefaultStackConfig(
                         armorStandx -> armorStandx.setYRot(direction.toYRot()), serverLevel, dispensed, null
                     );
                     ArmorStand armorStand = EntityTypes.ARMOR_STAND.spawn(serverLevel, postSpawnConfig, pos, EntitySpawnReason.DISPENSER, false, false);

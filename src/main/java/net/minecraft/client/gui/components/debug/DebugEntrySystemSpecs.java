@@ -39,9 +39,13 @@ public class DebugEntrySystemSpecs implements DebugScreenEntry {
                     deviceInfo.vendorName()
                 ),
                 String.format(Locale.ROOT, "%s%s", deviceInfo.name(), this.typeName(deviceInfo.type())),
-                String.format(Locale.ROOT, "%s %s", deviceInfo.backendName(), deviceInfo.driverInfo())
+                String.format(Locale.ROOT, "%s %s", deviceInfo.backendName(), this.firstLine(deviceInfo.driverInfo()))
             )
         );
+    }
+
+    private String firstLine(final String value) {
+        return value.lines().findFirst().orElse(value);
     }
 
     private String typeName(final DeviceType type) {

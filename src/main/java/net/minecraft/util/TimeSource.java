@@ -7,6 +7,10 @@ import java.util.function.LongSupplier;
 public interface TimeSource {
     long get(TimeUnit timeUnit);
 
+    static TimeSource.NanoTimeSource constant(final long value) {
+        return () -> value;
+    }
+
     interface NanoTimeSource extends LongSupplier, TimeSource {
         @Override
         default long get(final TimeUnit timeUnit) {

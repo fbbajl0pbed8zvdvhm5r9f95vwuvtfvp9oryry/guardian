@@ -1029,7 +1029,7 @@ public class EntityTypes {
             .notInPeaceful()
     );
     public static final EntityType<Villager> VILLAGER = register(
-        EntityTypeIds.VILLAGER, EntityType.Builder.<Villager>of(Villager::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10)
+        EntityTypeIds.VILLAGER, EntityType.Builder.of(Villager::new, MobCategory.MISC).sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10)
     );
     public static final EntityType<Vindicator> VINDICATOR = register(
         EntityTypeIds.VINDICATOR,

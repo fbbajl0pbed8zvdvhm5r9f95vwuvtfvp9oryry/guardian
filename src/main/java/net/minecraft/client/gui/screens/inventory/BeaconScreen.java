@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -206,6 +207,9 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             if (!this.isSelected()) {
                 if (this.isPrimary) {
                     BeaconScreen.this.primary = this.effect;
+                    if (!Objects.equals(BeaconScreen.this.secondary, this.effect)) {
+                        BeaconScreen.this.secondary = null;
+                    }
                 } else {
                     BeaconScreen.this.secondary = this.effect;
                 }

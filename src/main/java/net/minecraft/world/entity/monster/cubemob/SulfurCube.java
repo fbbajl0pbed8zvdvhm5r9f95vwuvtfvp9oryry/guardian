@@ -463,7 +463,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
                         this.gameEvent(GameEvent.ENTITY_INTERACT);
                     }
 
-                    return itWorked ? InteractionResult.SUCCESS : InteractionResult.PASS;
+                    return itWorked ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS;
                 } else {
                     return Bucketable.bucketMobPickup(player, hand, this).orElse(super.mobInteract(player, hand));
                 }
@@ -501,7 +501,10 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
             }
         }
 
-        this.setItemSlotAndDropWhenKilled(EquipmentSlot.BODY, heldItem.copyWithCount(1));
+        if (!this.level().isClientSide()) {
+            this.setItemSlotAndDropWhenKilled(EquipmentSlot.BODY, heldItem.copyWithCount(1));
+        }
+
         this.playSound(this.getAbsorbSound());
         return true;
     }

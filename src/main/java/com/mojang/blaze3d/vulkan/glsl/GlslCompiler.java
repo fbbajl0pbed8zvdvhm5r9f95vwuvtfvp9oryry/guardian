@@ -36,7 +36,10 @@ public class GlslCompiler implements AutoCloseable {
     public IntermediaryShaderModule createIntermediary(final String filename, String source, final ShaderType type) throws ShaderCompileException {
         source = GlslPreprocessor.injectDefines(source, this.globalDefines);
         int shaderType = type == ShaderType.FRAGMENT ? 1 : 0;
-        long result = Shaderc.shaderc_compile_into_spv(this.shaderCompiler, source, shaderType, filename, "main", this.shaderOptions);
+        ByteBuffer sourceBuffer = MemoryUtil.memUTF8(source, false);
+        ByteBuffer filenameBuffer = MemoryUtil.memUTF8(filename);
+        ByteBuffer entrypointBuffer = MemoryUtil.memUTF8("main");
+        long result = Shaderc.shaderc_compile_into_spv(this.shaderCompiler, sourceBuffer, shaderType, filenameBuffer, entrypointBuffer, this.shaderOptions);
 
         try {
             int status = Shaderc.shaderc_result_get_compilation_status(result);
@@ -50,6 +53,9 @@ public class GlslCompiler implements AutoCloseable {
             return IntermediaryShaderModule.createFromSpirv(filename, copy);
         } finally {
             Shaderc.shaderc_result_release(result);
+            MemoryUtil.memFree(entrypointBuffer);
+            MemoryUtil.memFree(filenameBuffer);
+            MemoryUtil.memFree(sourceBuffer);
         }
     }
 

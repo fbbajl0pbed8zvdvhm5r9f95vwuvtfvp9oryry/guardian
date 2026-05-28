@@ -53,6 +53,7 @@ public class Inventory implements Container, Nameable {
     );
     private static final Component DEFAULT_NAME = Component.translatable("container.inventory");
     private final NonNullList<ItemStack> items = NonNullList.withSize(36, ItemStack.EMPTY);
+    private int deferredSelection;
     private int selected;
     public final Player player;
     private final EntityEquipment equipment;
@@ -67,12 +68,29 @@ public class Inventory implements Container, Nameable {
         return this.selected;
     }
 
+    public int getSelectedSlotDeferred() {
+        return this.deferredSelection;
+    }
+
     public void setSelectedSlot(final int selected) {
         if (!isHotbarSlot(selected)) {
             throw new IllegalArgumentException("Invalid selected slot");
         }
 
         this.selected = selected;
+        this.deferredSelection = selected;
+    }
+
+    public void setSelectedSlotDeferred(final int selected) {
+        if (!isHotbarSlot(selected)) {
+            throw new IllegalArgumentException("Invalid selected slot");
+        }
+
+        this.deferredSelection = selected;
+    }
+
+    public void applySelectedSlot() {
+        this.selected = this.deferredSelection;
     }
 
     public ItemStack getSelectedItem() {

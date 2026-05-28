@@ -430,7 +430,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             LOGGER.warn("Detected unexpected shutdown during last game startup: resetting fullscreen mode");
         }
 
-        Util.timeSource = RenderSystem.initBackendSystem();
+        Util.setTimeSource(RenderSystem.initBackendSystem());
         StringBuilder errorMsgBuilder = new StringBuilder("No supported graphics backend was found.");
         Window windowCandidate = null;
         GpuDevice device = null;
@@ -461,7 +461,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                         ),
                         this::loadCriticalShaders
                     );
-                GLFW.glfwShowWindow(windowCandidate.handle());
                 DeviceInfo deviceInfo = device.getDeviceInfo();
                 int maxSize = deviceInfo.limits().maxTextureSizeForFormat(GpuFormat.RGBA8_UNORM);
                 GLFW.glfwSetWindowSizeLimits(windowCandidate.handle(), -1, -1, maxSize, maxSize);
@@ -663,6 +662,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.window.updateRawMouseInput(this.options.rawMouseInput().get());
         this.window.setAllowCursorChanges(this.options.allowCursorChanges().get());
         this.window.setDefaultErrorCallback();
+        GLFW.glfwShowWindow(windowCandidate.handle());
         this.resizeGui();
         this.loadCriticalShaders();
         this.telemetryManager = new ClientTelemetryManager(this, this.userApiService, this.user);
@@ -693,7 +693,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }), false));
         this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.logPath());
         this.framerateLimitTracker = new FramerateLimitTracker(this.options, this);
-        this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource, () -> this.fpsPieRenderTicks, this.framerateLimitTracker::isHeavilyThrottled);
+        this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource(), () -> this.fpsPieRenderTicks, this.framerateLimitTracker::isHeavilyThrottled);
         if (TracyClient.isAvailable() && gameConfig.game.captureTracyImages) {
             this.tracyFrameCapture = new TracyFrameCapture();
         } else {
@@ -1083,13 +1083,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 this.gui.screen().removed();
             }
         } finally {
-            Util.timeSource = System::nanoTime;
             this.close();
         }
     }
 
     @Override
     public void close() {
+        Util.shutdownTimeSource();
+
         try {
             this.remoteFriendListUpdateHandler.close();
             this.timerQuery.close();
@@ -1117,7 +1118,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             LOGGER.error("Shutdown failure!", t);
             throw t;
         } finally {
-            Util.timeSource = System::nanoTime;
             this.window.close();
             GLFW.glfwTerminate();
         }
@@ -1483,8 +1483,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         this.metricsRecorder = ActiveMetricsRecorder.createStarted(
-            new ClientMetricsSamplersProvider(Util.timeSource, this.levelRenderer, this.levelExtractor),
-            Util.timeSource,
+            new ClientMetricsSamplersProvider(Util.timeSource(), this.levelRenderer, this.levelExtractor),
+            Util.timeSource(),
             Util.ioPool(),
             new MetricsPersister("client"),
             results -> {
@@ -1765,6 +1765,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         if (this.level != null) {
             if (!this.pause) {
+                if (this.player != null) {
+                    this.player.getInventory().applySelectedSlot();
+                }
+
                 profiler.popPush("gameRenderer");
                 this.gameRenderer.tick();
                 profiler.popPush("entities");
@@ -1862,7 +1866,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 if (this.player.isSpectator()) {
                     this.gui.hud.getSpectatorGui().onHotbarSelected(i);
                 } else if (!this.player.hasInfiniteMaterials() || this.gui.screen() != null || !loadPressed && !savePressed) {
-                    this.player.getInventory().setSelectedSlot(i);
+                    this.player.getInventory().setSelectedSlotDeferred(i);
                 } else {
                     CreativeModeInventoryScreen.handleHotbarLoadOrSave(this, i, loadPressed, savePressed);
                 }

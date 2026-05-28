@@ -155,7 +155,7 @@ public class TripWireBlock extends Block {
         final boolean isPrecise
     ) {
         if (!level.isClientSide()) {
-            if (!state.getValue(POWERED)) {
+            if (!state.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
                 this.checkPressed(level, pos, List.of(entity));
             }
         }
@@ -195,6 +195,8 @@ public class TripWireBlock extends Block {
 
         if (shouldBePressed) {
             level.scheduleTick(new BlockPos(pos), this, 10);
+        } else if (wasPressed) {
+            level.scheduleTick(new BlockPos(pos), this, 0);
         }
     }
 

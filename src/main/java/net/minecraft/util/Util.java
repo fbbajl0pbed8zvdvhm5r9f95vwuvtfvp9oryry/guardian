@@ -110,7 +110,8 @@ public class Util {
     public static final int LINEAR_LOOKUP_THRESHOLD = 8;
     private static final Set<String> ALLOWED_UNTRUSTED_LINK_PROTOCOLS = Set.of("http", "https");
     public static final long NANOS_PER_MILLI = 1000000L;
-    public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
+    private static TimeSource.NanoTimeSource timeSource = System::nanoTime;
+    private static final TimeSource.NanoTimeSource INDIRECT_TIME_SOURCE = () -> timeSource.getAsLong();
     public static final Ticker TICKER = new Ticker() {
         @Override
         public long read() {
@@ -160,6 +161,19 @@ public class Util {
 
     public static String makeDescriptionId(final String prefix, final @Nullable Identifier location) {
         return location == null ? prefix + ".unregistered_sadface" : prefix + "." + location.getNamespace() + "." + location.getPath().replace('/', '.');
+    }
+
+    public static TimeSource.NanoTimeSource timeSource() {
+        return INDIRECT_TIME_SOURCE;
+    }
+
+    public static void setTimeSource(final TimeSource.NanoTimeSource timeSource) {
+        Util.timeSource = timeSource;
+    }
+
+    public static void shutdownTimeSource() {
+        long currentTime = timeSource.getAsLong();
+        timeSource = TimeSource.constant(currentTime);
     }
 
     public static long getMillis() {
