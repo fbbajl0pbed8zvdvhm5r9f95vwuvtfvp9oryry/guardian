@@ -776,6 +776,7 @@ public class LevelRenderer implements AutoCloseable {
 
     @Override
     public void close() {
+        this.resetLevelRenderData();
         this.entityOutlineTarget.destroyBuffers();
         if (this.skyRenderer != null) {
             this.skyRenderer.close();

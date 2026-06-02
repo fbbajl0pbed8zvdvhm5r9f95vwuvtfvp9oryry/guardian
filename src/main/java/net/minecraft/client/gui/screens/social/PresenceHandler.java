@@ -44,7 +44,7 @@ public class PresenceHandler {
                     friendsOverlayScreen.refreshLists();
                 }
             });
-        }, Util.backgroundExecutor());
+        }, Util.nonCriticalIoPool());
     }
 
     private boolean shouldRefreshPresence() {

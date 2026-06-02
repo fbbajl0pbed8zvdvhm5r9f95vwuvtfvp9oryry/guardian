@@ -122,7 +122,7 @@ public class VulkanTransientMemory implements TransientMemory, Destroyable {
         this.cpuBlockAllocator.rotate().run();
         this.encoder.queueForDestroy(this.stagingBlockAllocator.rotate()::run);
         if (this.useDeviceMemoryForMappedGpuStaging) {
-            this.encoder.queueForDestroy(this.stagingBlockAllocator.rotate()::run);
+            this.encoder.queueForDestroy(this.gpuBlockAllocator.rotate()::run);
         } else {
             this.gpuBlockAllocator.rotate().run();
         }

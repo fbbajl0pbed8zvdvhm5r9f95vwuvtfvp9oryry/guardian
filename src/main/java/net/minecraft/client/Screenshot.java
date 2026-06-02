@@ -86,7 +86,7 @@ public class Screenshot {
 
         if (width % downscaleFactor == 0 && height % downscaleFactor == 0) {
             GpuBuffer buffer = RenderSystem.getDevice()
-                .createBuffer(() -> "Screenshot buffer", 9, (long)width * height * sourceTexture.getFormat().pixelSize());
+                .createBuffer(() -> "Screenshot buffer", 9, (long)width * height * sourceTexture.getFormat().blockSize());
             RenderSystem.getDevice()
                 .createCommandEncoder()
                 .copyTextureToBuffer(
@@ -102,7 +102,7 @@ public class Screenshot {
                             for (int y = 0; y < outputHeight; y++) {
                                 for (int x = 0; x < outputWidth; x++) {
                                     if (downscaleFactor == 1) {
-                                        int argb = read.data().getInt((x + y * width) * sourceTexture.getFormat().pixelSize());
+                                        int argb = read.data().getInt((x + y * width) * sourceTexture.getFormat().blockSize());
                                         image.setPixelABGR(x, height - y - 1, argb | 0xFF000000);
                                     } else {
                                         int red = 0;
@@ -113,7 +113,7 @@ public class Screenshot {
                                             for (int j = 0; j < downscaleFactor; j++) {
                                                 int argb = read.data()
                                                     .getInt(
-                                                        (x * downscaleFactor + i + (y * downscaleFactor + j) * width) * sourceTexture.getFormat().pixelSize()
+                                                        (x * downscaleFactor + i + (y * downscaleFactor + j) * width) * sourceTexture.getFormat().blockSize()
                                                     );
                                                 red += ARGB.red(argb);
                                                 green += ARGB.green(argb);

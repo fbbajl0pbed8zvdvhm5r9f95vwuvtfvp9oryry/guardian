@@ -14,7 +14,7 @@ public record DeviceLimits(
     int maxColorAttachments
 ) {
     public int maxTextureSizeForFormat(final GpuFormat format) {
-        return Integer.highestOneBit(Math.min(this.maxTextureSize, (int)Math.sqrt((double)this.maxMemoryAllocationSize / format.pixelSize())));
+        return Integer.highestOneBit(Math.min(this.maxTextureSize, (int)Math.sqrt((double)this.maxMemoryAllocationSize / format.blockSize())));
     }
 }
 

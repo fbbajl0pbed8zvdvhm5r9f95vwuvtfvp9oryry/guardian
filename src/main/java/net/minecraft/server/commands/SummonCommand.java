@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
@@ -87,7 +88,7 @@ public class SummonCommand {
         CompoundTag entityTag = nbt.copy();
         entityTag.putString("id", type.key().identifier().toString());
         ServerLevel level = source.getLevel();
-        Entity entity = EntityType.loadEntityRecursive(entityTag, level, EntitySpawnReason.COMMAND, e -> {
+        Entity entity = EntityType.loadEntityRecursive(entityTag, level, new EntitySpawnRequest(EntitySpawnReason.COMMAND, false), e -> {
             e.snapTo(pos.x, pos.y, pos.z, e.getYRot(), e.getXRot());
             return e;
         });

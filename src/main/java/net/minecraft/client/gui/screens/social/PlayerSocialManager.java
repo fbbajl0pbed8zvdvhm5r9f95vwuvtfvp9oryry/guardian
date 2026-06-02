@@ -97,7 +97,7 @@ public class PlayerSocialManager {
 
     public void startOnlineMode() {
         this.onlineMode = true;
-        this.pendingBlockListRefresh = this.pendingBlockListRefresh.thenRunAsync(this.service::refreshBlockList, Util.ioPool());
+        this.pendingBlockListRefresh = this.pendingBlockListRefresh.thenRunAsync(this.service::refreshBlockList, Util.nonCriticalIoPool());
     }
 
     public void stopOnlineMode() {

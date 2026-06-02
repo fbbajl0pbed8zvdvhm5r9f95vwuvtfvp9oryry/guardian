@@ -24,10 +24,15 @@ import org.lwjgl.vulkan.VkShaderModuleCreateInfo;
 
 @Environment(EnvType.CLIENT)
 public record IntermediaryShaderModule(
-    String name, ByteBuffer spirv, List<SpvUniformBuffer> uniformBuffers, List<SpvSampler> samplers, List<SpvVariable> outputs, List<SpvVariable> inputs
+    String name,
+    @Nullable ByteBuffer spirv,
+    List<SpvUniformBuffer> uniformBuffers,
+    List<SpvSampler> samplers,
+    List<SpvVariable> outputs,
+    List<SpvVariable> inputs
 ) implements AutoCloseable {
     public static final IntermediaryShaderModule INVALID = new IntermediaryShaderModule(
-        "invalid", ByteBuffer.allocate(1), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>()
+        "invalid", null, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>()
     );
 
     public static IntermediaryShaderModule createFromSpirv(final String filename, final ByteBuffer spirv) throws ShaderCompileException {
@@ -119,6 +124,10 @@ public record IntermediaryShaderModule(
     }
 
     public void rebind(final List<String> inputVariables, final List<VulkanBindGroupLayout.Entry> entries) throws ShaderCompileException {
+        if (this.spirv == null) {
+            throw new IllegalStateException("Attempt to use invalid shader");
+        }
+
         IntBuffer spvAsIntBuffer = this.spirv.asIntBuffer();
         Set<String> remainingInputs = new HashSet<>();
         Set<String> remainingSamplers = new HashSet<>();
@@ -208,6 +217,10 @@ public record IntermediaryShaderModule(
     }
 
     public long createVulkanShaderModule(final VulkanDevice device) {
+        if (this.spirv == null) {
+            throw new IllegalStateException("Attempt to use invalid shader");
+        }
+
         long var5;
         try (MemoryStack stack = MemoryStack.stackPush()) {
             VkShaderModuleCreateInfo info = VkShaderModuleCreateInfo.calloc(stack).sType$Default().pCode(this.spirv);

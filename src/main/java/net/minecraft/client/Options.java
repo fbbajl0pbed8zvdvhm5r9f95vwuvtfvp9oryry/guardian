@@ -588,22 +588,17 @@ public class Options {
         }
     });
     private boolean exclusiveFullscreenFromStartup;
-    private static final Component TOOLTIP_EXCLUSIVE_FULLSCREEN_WARNING = Component.translatable("options.exclusiveFullscreen.warningTooltip");
+    private static final Component TOOLTIP_EXCLUSIVE_FULLSCREEN_ON = Component.translatable("options.exclusiveFullscreen.on.tooltip");
+    private static final Component TOOLTIP_EXCLUSIVE_FULLSCREEN_OFF = Component.translatable("options.exclusiveFullscreen.off.tooltip");
     private final OptionInstance<Boolean> exclusiveFullscreen = OptionInstance.createBoolean("options.exclusiveFullscreen", value -> {
         List<Component> tooltipLines = new ArrayList<>();
         if (value != this.exclusiveFullscreenFromStartup) {
             tooltipLines.add(TOOLTIP_NEEDS_RESTART);
+            tooltipLines.add(CommonComponents.EMPTY);
         }
 
-        if (value) {
-            if (!tooltipLines.isEmpty()) {
-                tooltipLines.add(CommonComponents.EMPTY);
-            }
-
-            tooltipLines.add(TOOLTIP_EXCLUSIVE_FULLSCREEN_WARNING);
-        }
-
-        return !tooltipLines.isEmpty() ? Tooltip.create(CommonComponents.joinLines(tooltipLines)) : null;
+        tooltipLines.add(value ? TOOLTIP_EXCLUSIVE_FULLSCREEN_ON : TOOLTIP_EXCLUSIVE_FULLSCREEN_OFF);
+        return Tooltip.create(CommonComponents.joinLines(tooltipLines));
     }, false);
     private final OptionInstance<Boolean> bobView = OptionInstance.createBoolean("options.viewBobbing", true);
     private static final Component KEY_TOGGLE = Component.translatable("options.key.toggle");

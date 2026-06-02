@@ -3020,6 +3020,10 @@ public abstract class Entity
         return this.invulnerable;
     }
 
+    public boolean isInvulnerableToPiercingWeapon() {
+        return this.isInvulnerable();
+    }
+
     public void setInvulnerable(final boolean invulnerable) {
         this.invulnerable = invulnerable;
     }

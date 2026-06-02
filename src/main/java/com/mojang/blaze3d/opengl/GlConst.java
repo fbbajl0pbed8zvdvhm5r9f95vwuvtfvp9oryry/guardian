@@ -7,7 +7,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.platform.BlendFactor;
 import com.mojang.blaze3d.platform.BlendOp;
 import com.mojang.blaze3d.platform.CompareOp;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.PolygonMode;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.AddressMode;
@@ -206,15 +205,6 @@ public class GlConst {
         return switch (indexType) {
             case SHORT -> 5123;
             case INT -> 5125;
-        };
-    }
-
-    public static int toGl(final NativeImage.Format format) {
-        return switch (format) {
-            case RGBA -> 6408;
-            case RGB -> 6407;
-            case LUMINANCE_ALPHA -> 33319;
-            case LUMINANCE -> 6403;
         };
     }
 

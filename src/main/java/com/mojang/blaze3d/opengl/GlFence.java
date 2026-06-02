@@ -21,12 +21,12 @@ public class GlFence implements GpuFence {
     }
 
     @Override
-    public boolean awaitCompletion(final long timeoutMs) {
+    public boolean awaitCompletion(final long timeoutNS) {
         if (this.closedOrCompleted) {
             return true;
         }
 
-        this.closedOrCompleted = this.encoder.awaitSubmit(this.submitIndex, timeoutMs);
+        this.closedOrCompleted = this.encoder.awaitSubmit(this.submitIndex, timeoutNS);
         return this.closedOrCompleted;
     }
 }
