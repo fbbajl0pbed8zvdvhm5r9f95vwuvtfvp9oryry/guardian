@@ -579,7 +579,7 @@ public class Hud {
             graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 HOTBAR_SELECTION_SPRITE,
-                screenCenter - 91 - 1 + player.getInventory().getSelectedSlotDeferred() * 20,
+                screenCenter - 91 - 1 + player.getInventory().getSelectedSlot() * 20,
                 graphics.guiHeight() - 22 - 1,
                 24,
                 23

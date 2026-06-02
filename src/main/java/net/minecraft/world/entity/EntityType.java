@@ -300,12 +300,16 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     }
 
     public @Nullable T create(final Level level, final EntitySpawnReason reason) {
-        return !this.canSpawn(level) ? null : this.factory.create(this, level);
+        return this.create(level, new EntitySpawnRequest(reason, false));
     }
 
-    public static Optional<Entity> create(final ValueInput input, final Level level, final EntitySpawnReason reason) {
+    public @Nullable T create(final Level level, final EntitySpawnRequest request) {
+        return !request.ignoreChecks() && !this.canSpawn(level) ? null : this.factory.create(this, level);
+    }
+
+    public static Optional<Entity> create(final ValueInput input, final Level level, final EntitySpawnRequest request) {
         return Util.ifElse(
-            by(input).map(type -> type.create(level, reason)),
+            by(input).map(type -> type.create(level, request)),
             entity -> entity.load(input),
             () -> LOGGER.warn("Skipping Entity with id {}", input.getStringOr("id", "[invalid]"))
         );
@@ -341,9 +345,11 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         return input.read("id", CODEC);
     }
 
-    public static @Nullable Entity loadEntityRecursive(final CompoundTag tag, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad) {
+    public static @Nullable Entity loadEntityRecursive(
+        final CompoundTag tag, final Level level, final EntitySpawnRequest request, final EntityProcessor postLoad
+    ) {
         try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
-            return loadEntityRecursive(TagValueInput.create(reporter, level.registryAccess(), tag), level, reason, postLoad);
+            return loadEntityRecursive(TagValueInput.create(reporter, level.registryAccess(), tag), level, request, postLoad);
         }
     }
 
@@ -358,9 +364,15 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     public static @Nullable Entity loadEntityRecursive(
         final ValueInput input, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad
     ) {
-        return loadStaticEntity(input, level, reason)
+        return loadEntityRecursive(input, level, new EntitySpawnRequest(reason, false), postLoad);
+    }
+
+    public static @Nullable Entity loadEntityRecursive(
+        final ValueInput input, final Level level, final EntitySpawnRequest request, final EntityProcessor postLoad
+    ) {
+        return loadStaticEntity(input, level, request)
             .map(postLoad::process)
-            .map(entity -> loadPassengersRecursive(entity, input, level, reason, postLoad))
+            .map(entity -> loadPassengersRecursive(entity, input, level, request, postLoad))
             .orElse(null);
     }
 
@@ -369,15 +381,15 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     ) {
         return loadStaticEntity(type, input, level, reason)
             .map(postLoad::process)
-            .map(entity -> loadPassengersRecursive(entity, input, level, reason, postLoad))
+            .map(entity -> loadPassengersRecursive(entity, input, level, new EntitySpawnRequest(reason, false), postLoad))
             .orElse(null);
     }
 
     private static Entity loadPassengersRecursive(
-        final Entity entity, final ValueInput input, final Level level, final EntitySpawnReason reason, final EntityProcessor postLoad
+        final Entity entity, final ValueInput input, final Level level, final EntitySpawnRequest request, final EntityProcessor postLoad
     ) {
         for (ValueInput passengerTag : input.childrenListOrEmpty("Passengers")) {
-            Entity passenger = loadEntityRecursive(passengerTag, level, reason, postLoad);
+            Entity passenger = loadEntityRecursive(passengerTag, level, request, postLoad);
             if (passenger != null) {
                 passenger.startRiding(entity, true, false);
             }
@@ -393,9 +405,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         }));
     }
 
-    private static Optional<Entity> loadStaticEntity(final ValueInput input, final Level level, final EntitySpawnReason reason) {
+    private static Optional<Entity> loadStaticEntity(final ValueInput input, final Level level, final EntitySpawnRequest request) {
         try {
-            return create(input, level, reason);
+            return create(input, level, request);
         } catch (RuntimeException e) {
             LOGGER.warn("Exception loading entity: ", e);
             return Optional.empty();

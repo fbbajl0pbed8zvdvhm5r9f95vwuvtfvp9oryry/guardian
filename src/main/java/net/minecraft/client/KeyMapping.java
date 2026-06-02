@@ -38,6 +38,21 @@ public class KeyMapping implements Comparable<KeyMapping> {
         forAllKeyMappings(key, keyMapping -> keyMapping.setDown(state));
     }
 
+    public static boolean hasBindingOutsideCategory(final InputConstants.Key key, final KeyMapping.Category category) {
+        List<KeyMapping> keyMappings = MAP.get(key);
+        if (keyMappings == null) {
+            return false;
+        }
+
+        for (KeyMapping keyMapping : keyMappings) {
+            if (keyMapping.category != category) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static void forAllKeyMappings(final InputConstants.Key key, final Consumer<KeyMapping> operation) {
         List<KeyMapping> keyMappings = MAP.get(key);
         if (keyMappings != null && !keyMappings.isEmpty()) {

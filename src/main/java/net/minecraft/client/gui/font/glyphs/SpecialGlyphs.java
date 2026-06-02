@@ -48,39 +48,32 @@ public enum SpecialGlyphs implements GlyphInfo {
     }
 
     public @Nullable BakedSheetGlyph bake(final GlyphStitcher stitcher) {
-        return stitcher.stitch(
-            this,
-            new GlyphBitmap() {
-                @Override
-                public int getPixelWidth() {
-                    return SpecialGlyphs.this.image.getWidth();
-                }
-
-                @Override
-                public int getPixelHeight() {
-                    return SpecialGlyphs.this.image.getHeight();
-                }
-
-                @Override
-                public float getOversample() {
-                    return 1.0F;
-                }
-
-                @Override
-                public void upload(final int x, final int y, final GpuTexture texture) {
-                    RenderSystem.getDevice()
-                        .createCommandEncoder()
-                        .writeToTexture(
-                            texture, SpecialGlyphs.this.image, 0, 0, x, y, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0
-                        );
-                }
-
-                @Override
-                public boolean isColored() {
-                    return true;
-                }
+        return stitcher.stitch(this, new GlyphBitmap() {
+            @Override
+            public int getPixelWidth() {
+                return SpecialGlyphs.this.image.getWidth();
             }
-        );
+
+            @Override
+            public int getPixelHeight() {
+                return SpecialGlyphs.this.image.getHeight();
+            }
+
+            @Override
+            public float getOversample() {
+                return 1.0F;
+            }
+
+            @Override
+            public void upload(final int x, final int y, final GpuTexture texture) {
+                RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, SpecialGlyphs.this.image, 0, 0, x, y);
+            }
+
+            @Override
+            public boolean isColored() {
+                return true;
+            }
+        });
     }
 
     @FunctionalInterface

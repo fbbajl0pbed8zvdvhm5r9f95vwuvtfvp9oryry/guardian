@@ -5,77 +5,85 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum GpuFormat {
-    R8_UNORM(1, 1),
-    R8_SNORM(1, 1),
-    RG8_UNORM(2, 1),
-    RG8_SNORM(2, 1),
-    RGB8_UNORM(3, 1),
-    RGB8_SNORM(3, 1),
-    RGBA8_UNORM(4, 1),
-    RGBA8_SNORM(4, 1),
-    R16_UNORM(2, 2),
-    R16_SNORM(2, 2),
-    RG16_UNORM(4, 2),
-    RG16_SNORM(4, 2),
-    RGB16_UNORM(6, 2),
-    RGB16_SNORM(6, 2),
-    RGBA16_UNORM(8, 2),
-    RGBA16_SNORM(8, 2),
-    R8_UINT(1, 1),
-    R8_SINT(1, 1),
-    RG8_UINT(2, 1),
-    RG8_SINT(2, 1),
-    RGB8_UINT(3, 1),
-    RGB8_SINT(3, 1),
-    RGBA8_UINT(4, 1),
-    RGBA8_SINT(4, 1),
-    R16_UINT(2, 2),
-    R16_SINT(2, 2),
-    RG16_UINT(4, 2),
-    RG16_SINT(4, 2),
-    RGB16_UINT(6, 2),
-    RGB16_SINT(6, 2),
-    RGBA16_UINT(8, 2),
-    RGBA16_SINT(8, 2),
-    R32_UINT(4, 4),
-    R32_SINT(4, 4),
-    RG32_UINT(8, 4),
-    RG32_SINT(8, 4),
-    RGB32_UINT(12, 4),
-    RGB32_SINT(12, 4),
-    RGBA32_UINT(16, 4),
-    RGBA32_SINT(16, 4),
-    R16_FLOAT(2, 2),
-    RG16_FLOAT(4, 2),
-    RGB16_FLOAT(6, 2),
-    RGBA16_FLOAT(8, 2),
-    R32_FLOAT(4, 4),
-    RG32_FLOAT(8, 4),
-    RGB32_FLOAT(12, 4),
-    RGBA32_FLOAT(16, 4),
-    RGB10A2_UNORM(4, 1),
-    RGB10A2_UINT(4, 1),
-    RG11B10_FLOAT(4, 1),
-    D32_FLOAT(4, 4),
-    D32_FLOAT_S8_UINT(8, 1),
-    D24_UNORM_S8_UINT(4, 1),
-    D16_UNORM(2, 2),
-    S8_UINT(1, 1);
+    R8_UNORM(GpuFormat.ComponentType.UNORM_8, 1),
+    R8_SNORM(GpuFormat.ComponentType.SNORM_8, 1),
+    RG8_UNORM(GpuFormat.ComponentType.UNORM_8, 2),
+    RG8_SNORM(GpuFormat.ComponentType.SNORM_8, 2),
+    RGB8_UNORM(GpuFormat.ComponentType.UNORM_8, 3),
+    RGB8_SNORM(GpuFormat.ComponentType.SNORM_8, 3),
+    RGBA8_UNORM(GpuFormat.ComponentType.UNORM_8, 4),
+    RGBA8_SNORM(GpuFormat.ComponentType.SNORM_8, 4),
+    R16_UNORM(GpuFormat.ComponentType.UNORM_16, 1),
+    R16_SNORM(GpuFormat.ComponentType.SNORM_16, 1),
+    RG16_UNORM(GpuFormat.ComponentType.UNORM_16, 2),
+    RG16_SNORM(GpuFormat.ComponentType.SNORM_16, 2),
+    RGB16_UNORM(GpuFormat.ComponentType.UNORM_16, 3),
+    RGB16_SNORM(GpuFormat.ComponentType.SNORM_16, 3),
+    RGBA16_UNORM(GpuFormat.ComponentType.UNORM_16, 4),
+    RGBA16_SNORM(GpuFormat.ComponentType.SNORM_16, 4),
+    R8_UINT(GpuFormat.ComponentType.UINT_8, 1),
+    R8_SINT(GpuFormat.ComponentType.SINT_8, 1),
+    RG8_UINT(GpuFormat.ComponentType.UINT_8, 2),
+    RG8_SINT(GpuFormat.ComponentType.SINT_8, 2),
+    RGB8_UINT(GpuFormat.ComponentType.UINT_8, 3),
+    RGB8_SINT(GpuFormat.ComponentType.SINT_8, 3),
+    RGBA8_UINT(GpuFormat.ComponentType.UINT_8, 4),
+    RGBA8_SINT(GpuFormat.ComponentType.SINT_8, 4),
+    R16_UINT(GpuFormat.ComponentType.UINT_16, 1),
+    R16_SINT(GpuFormat.ComponentType.SINT_16, 1),
+    RG16_UINT(GpuFormat.ComponentType.UINT_16, 2),
+    RG16_SINT(GpuFormat.ComponentType.SINT_16, 2),
+    RGB16_UINT(GpuFormat.ComponentType.UINT_16, 3),
+    RGB16_SINT(GpuFormat.ComponentType.SINT_16, 3),
+    RGBA16_UINT(GpuFormat.ComponentType.UINT_16, 4),
+    RGBA16_SINT(GpuFormat.ComponentType.SINT_16, 4),
+    R32_UINT(GpuFormat.ComponentType.UINT_32, 1),
+    R32_SINT(GpuFormat.ComponentType.SINT_32, 1),
+    RG32_UINT(GpuFormat.ComponentType.UINT_32, 2),
+    RG32_SINT(GpuFormat.ComponentType.SINT_32, 2),
+    RGB32_UINT(GpuFormat.ComponentType.UINT_32, 3),
+    RGB32_SINT(GpuFormat.ComponentType.SINT_32, 3),
+    RGBA32_UINT(GpuFormat.ComponentType.UINT_32, 4),
+    RGBA32_SINT(GpuFormat.ComponentType.SINT_32, 4),
+    R16_FLOAT(GpuFormat.ComponentType.FLOAT_16, 1),
+    RG16_FLOAT(GpuFormat.ComponentType.FLOAT_16, 2),
+    RGB16_FLOAT(GpuFormat.ComponentType.FLOAT_16, 3),
+    RGBA16_FLOAT(GpuFormat.ComponentType.FLOAT_16, 4),
+    R32_FLOAT(GpuFormat.ComponentType.FLOAT_32, 1),
+    RG32_FLOAT(GpuFormat.ComponentType.FLOAT_32, 2),
+    RGB32_FLOAT(GpuFormat.ComponentType.FLOAT_32, 3),
+    RGBA32_FLOAT(GpuFormat.ComponentType.FLOAT_32, 4),
+    RGB10A2_UNORM(GpuFormat.ComponentType.OPAQUE_32, 1),
+    RGB10A2_UINT(GpuFormat.ComponentType.OPAQUE_32, 1),
+    RG11B10_FLOAT(GpuFormat.ComponentType.OPAQUE_32, 1),
+    D32_FLOAT(GpuFormat.ComponentType.OPAQUE_32, 1),
+    D32_FLOAT_S8_UINT(GpuFormat.ComponentType.OPAQUE_64, 1),
+    D24_UNORM_S8_UINT(GpuFormat.ComponentType.OPAQUE_32, 1),
+    D16_UNORM(GpuFormat.ComponentType.OPAQUE_16, 1),
+    S8_UINT(GpuFormat.ComponentType.OPAQUE_8, 1);
 
-    private final int pixelSize;
-    private final int byteAlignment;
+    private final GpuFormat.ComponentType componentType;
+    private final int componentCount;
 
-    GpuFormat(final int pixelSize, final int byteAlignment) {
-        this.pixelSize = pixelSize;
-        this.byteAlignment = byteAlignment;
+    GpuFormat(final GpuFormat.ComponentType componentType, final int componentCount) {
+        this.componentType = componentType;
+        this.componentCount = componentCount;
     }
 
-    public int pixelSize() {
-        return this.pixelSize;
+    public int blockSize() {
+        return this.componentType.byteSize() * this.componentCount;
     }
 
     public int byteAlignment() {
-        return this.byteAlignment;
+        return this.componentType.byteSize();
+    }
+
+    public GpuFormat.ComponentType componentType() {
+        return this.componentType;
+    }
+
+    public int componentCount() {
+        return this.componentCount;
     }
 
     public boolean hasColorAspect() {
@@ -88,6 +96,36 @@ public enum GpuFormat {
 
     public boolean hasStencilAspect() {
         return this == S8_UINT || this == D32_FLOAT_S8_UINT || this == D24_UNORM_S8_UINT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum ComponentType {
+        UNORM_8(1),
+        SNORM_8(1),
+        UINT_8(1),
+        SINT_8(1),
+        UNORM_16(2),
+        SNORM_16(2),
+        UINT_16(2),
+        SINT_16(2),
+        FLOAT_16(2),
+        UINT_32(4),
+        SINT_32(4),
+        FLOAT_32(4),
+        OPAQUE_8(1),
+        OPAQUE_16(2),
+        OPAQUE_32(4),
+        OPAQUE_64(8);
+
+        private final int byteSize;
+
+        ComponentType(final int byteSize) {
+            this.byteSize = byteSize;
+        }
+
+        public int byteSize() {
+            return this.byteSize;
+        }
     }
 }
 

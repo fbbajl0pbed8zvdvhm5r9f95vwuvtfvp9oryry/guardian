@@ -61,7 +61,7 @@ public class RealmsAvailability {
                                 : new RealmsAvailability.Result(e);
                         }
                     },
-                    Util.ioPool()
+                    Util.nonCriticalIoPool()
                 );
         }
     }

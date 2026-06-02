@@ -43,7 +43,7 @@ public class SulfurCubeArchetypes {
             true,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.06F),
+            knockBackHitScale(0.4125F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_REGULAR_HIT, SoundEvents.SULFUR_CUBE_REGULAR_PUSH, 0.2F, 0.5F)
         );
         register(
@@ -54,7 +54,7 @@ public class SulfurCubeArchetypes {
             true,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.07F),
+            knockBackHitScale(0.4125F, 0.105F),
             soundSettings(SoundEvents.SULFUR_CUBE_BOUNCY_HIT, SoundEvents.SULFUR_CUBE_BOUNCY_PUSH, 0.3F, 0.7F)
         );
         register(
@@ -65,7 +65,7 @@ public class SulfurCubeArchetypes {
             false,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.16F),
+            knockBackHitScale(0.4125F, 0.24F),
             soundSettings(SoundEvents.SULFUR_CUBE_SLOW_BOUNCY_HIT, SoundEvents.SULFUR_CUBE_SLOW_BOUNCY_PUSH, 0.05F, 0.5F)
         );
         register(
@@ -76,7 +76,7 @@ public class SulfurCubeArchetypes {
             false,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.07F),
+            knockBackHitScale(0.4125F, 0.105F),
             soundSettings(SoundEvents.SULFUR_CUBE_SLOW_FLAT_HIT, SoundEvents.SULFUR_CUBE_SLOW_FLAT_PUSH, 0.03F, 0.9F)
         );
         register(
@@ -87,7 +87,7 @@ public class SulfurCubeArchetypes {
             false,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.73F, 0.06F),
+            knockBackHitScale(0.9125F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_FAST_FLAT_HIT, SoundEvents.SULFUR_CUBE_FAST_FLAT_PUSH, 0.03F, 0.9F)
         );
         register(
@@ -98,7 +98,7 @@ public class SulfurCubeArchetypes {
             true,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.12F),
+            knockBackHitScale(0.4125F, 0.18F),
             soundSettings(SoundEvents.SULFUR_CUBE_LIGHT_HIT, SoundEvents.SULFUR_CUBE_LIGHT_PUSH, 0.2F, 0.7F)
         );
         register(
@@ -109,7 +109,7 @@ public class SulfurCubeArchetypes {
             false,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.53F, 0.06F),
+            knockBackHitScale(0.6625F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_FAST_SLIDING_HIT, SoundEvents.SULFUR_CUBE_FAST_SLIDING_PUSH, 0.05F, 1.0F)
         );
         register(
@@ -120,7 +120,7 @@ public class SulfurCubeArchetypes {
             false,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.06F),
+            knockBackHitScale(0.4125F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_SLOW_SLIDING_HIT, SoundEvents.SULFUR_CUBE_SLOW_SLIDING_PUSH, 0.02F, 1.0F)
         );
         register(
@@ -131,7 +131,7 @@ public class SulfurCubeArchetypes {
             false,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.06F),
+            knockBackHitScale(0.4125F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_STICKY_HIT, SoundEvents.SULFUR_CUBE_STICKY_PUSH, 0.05F, 0.5F)
         );
         register(
@@ -142,7 +142,7 @@ public class SulfurCubeArchetypes {
             false,
             Optional.empty(),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.06F),
+            knockBackHitScale(0.4125F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_HIGH_RESISTANCE_HIT, SoundEvents.SULFUR_CUBE_HIGH_RESISTANCE_PUSH, 0.03F, 0.7F)
         );
         register(
@@ -153,7 +153,7 @@ public class SulfurCubeArchetypes {
             true,
             Optional.of(new SulfurCubeArchetype.ExplosionData(3, false, 120)),
             Optional.empty(),
-            knockBackHitScale(0.33F, 0.06F),
+            knockBackHitScale(0.4125F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_EXPLOSIVE_HIT, SoundEvents.SULFUR_CUBE_EXPLOSIVE_PUSH, 0.1F, 0.7F)
         );
         register(
@@ -164,7 +164,7 @@ public class SulfurCubeArchetypes {
             true,
             Optional.empty(),
             Optional.of(contactDamage(context, DamageTypes.SULFUR_CUBE_HOT, ConstantFloat.of(1.0F), false)),
-            knockBackHitScale(0.33F, 0.06F),
+            knockBackHitScale(0.4125F, 0.09F),
             soundSettings(SoundEvents.SULFUR_CUBE_HOT_HIT, SoundEvents.SULFUR_CUBE_HOT_PUSH, 0.2F, 0.7F)
         );
     }

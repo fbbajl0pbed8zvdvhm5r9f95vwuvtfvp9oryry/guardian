@@ -156,11 +156,15 @@ public class PotentSulfurBlock extends BaseEntityBlock {
                     ? PotentSulfurBlockEntity.CLIENT_NOXIOUS_GAS_TICKER
                     : PotentSulfurBlockEntity.SERVER_WAITING_COUNTDOWN_TICKER.andThen(PotentSulfurBlockEntity.SERVER_NAUSEA_EFFECT_TICKER);
                 case ERUPTING -> client
-                    ? (BlockEntityTicker)PotentSulfurBlockEntity.CLIENT_GEYSER_PLUME_TICKER.apply(SoundEvents.GEYSER_ERUPTION_ACTIVE)
-                    : PotentSulfurBlockEntity.SERVER_LAUNCH_ENTITY_TICKER.andThen(PotentSulfurBlockEntity.SERVER_WAITING_COUNTDOWN_TICKER);
+                    ? PotentSulfurBlockEntity.CLIENT_GEYSER_PLUME_TICKER
+                        .apply(SoundEvents.GEYSER_ERUPTION_ACTIVE)
+                        .andThen(PotentSulfurBlockEntity.LAUNCH_ENTITY_TICKER)
+                    : PotentSulfurBlockEntity.LAUNCH_ENTITY_TICKER.andThen(PotentSulfurBlockEntity.SERVER_WAITING_COUNTDOWN_TICKER);
                 case CONTINUOUS -> client
-                    ? (BlockEntityTicker)PotentSulfurBlockEntity.CLIENT_GEYSER_PLUME_TICKER.apply(SoundEvents.GEYSER_CONTINUOUS_ACTIVE)
-                    : PotentSulfurBlockEntity.SERVER_LAUNCH_ENTITY_TICKER;
+                    ? PotentSulfurBlockEntity.CLIENT_GEYSER_PLUME_TICKER
+                        .apply(SoundEvents.GEYSER_CONTINUOUS_ACTIVE)
+                        .andThen(PotentSulfurBlockEntity.LAUNCH_ENTITY_TICKER)
+                    : PotentSulfurBlockEntity.LAUNCH_ENTITY_TICKER;
             }
         );
     }

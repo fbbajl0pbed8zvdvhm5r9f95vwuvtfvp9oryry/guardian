@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.systems;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
@@ -96,66 +97,107 @@ public class CommandEncoder {
             );
         }
 
-        for (int i = 0; i < colorAttachmentCount; i++) {
-            RenderPassDescriptor.Attachment<Optional<Vector4fc>> colorAttachment = descriptor.colorAttachments.get(i);
-            if (colorAttachment != null) {
-                GpuTextureView colorTexture = colorAttachment.textureView();
-                if (colorTexture.isClosed()) {
-                    throw new IllegalStateException("Color texture " + i + " is closed");
+        int totalAttachments = colorAttachmentCount + (descriptor.depthAttachment != null ? 1 : 0);
+        if (totalAttachments == 0) {
+            throw new IllegalArgumentException("At least one attachment (depth or color) must be specified");
+        }
+
+        int attachmentWidth;
+        int attachmentHeight;
+        if (colorAttachmentCount != 0) {
+            RenderPassDescriptor.Attachment<Optional<Vector4fc>> firstAttachment = descriptor.colorAttachments.getFirst();
+            assert firstAttachment != null;
+            attachmentWidth = firstAttachment.textureView().getWidth(0);
+            attachmentHeight = firstAttachment.textureView().getHeight(0);
+        } else {
+            attachmentWidth = descriptor.depthAttachment.textureView().getWidth(0);
+            attachmentHeight = descriptor.depthAttachment.textureView().getHeight(0);
+        }
+
+        if (descriptor.renderArea == null) {
+            throw new IllegalArgumentException("RenderPassDescriptor.renderArea must be provided");
+        }
+
+        if (descriptor.renderArea.x() >= 0
+            && descriptor.renderArea.y() >= 0
+            && descriptor.renderArea.x() + descriptor.renderArea.width() <= attachmentWidth
+            && descriptor.renderArea.y() + descriptor.renderArea.height() <= attachmentHeight) {
+            for (int i = 0; i < colorAttachmentCount; i++) {
+                RenderPassDescriptor.Attachment<Optional<Vector4fc>> colorAttachment = descriptor.colorAttachments.get(i);
+                if (colorAttachment != null) {
+                    GpuTextureView colorTexture = colorAttachment.textureView();
+                    if (colorTexture.isClosed()) {
+                        throw new IllegalStateException("Color texture " + i + " is closed");
+                    }
+
+                    if ((colorTexture.texture().usage() & 8) == 0) {
+                        throw new IllegalStateException("Color texture " + i + " must have USAGE_RENDER_ATTACHMENT");
+                    }
+
+                    if (colorTexture.texture().getDepthOrLayers() > 1) {
+                        throw new UnsupportedOperationException(
+                            "Color texture " + i + ": Textures with multiple depths or layers are not yet supported as an attachment"
+                        );
+                    }
+
+                    if (colorTexture.getWidth(0) != attachmentWidth || colorTexture.getHeight(0) != attachmentHeight) {
+                        throw new IllegalArgumentException(
+                            "Color texture "
+                                + i
+                                + ": size does not match expected attachment size. Is "
+                                + colorTexture.getWidth(0)
+                                + "x"
+                                + colorTexture.getHeight(0)
+                                + " expected "
+                                + attachmentWidth
+                                + "x"
+                                + attachmentHeight
+                        );
+                    }
+                }
+            }
+
+            if (descriptor.depthAttachment != null) {
+                GpuTextureView depthTexture = descriptor.depthAttachment.textureView();
+                if (depthTexture.isClosed()) {
+                    throw new IllegalStateException("Depth texture is closed");
                 }
 
-                if ((colorTexture.texture().usage() & 8) == 0) {
-                    throw new IllegalStateException("Color texture " + i + " must have USAGE_RENDER_ATTACHMENT");
+                if ((depthTexture.texture().usage() & 8) == 0) {
+                    throw new IllegalStateException("Depth texture must have USAGE_RENDER_ATTACHMENT");
                 }
 
-                if (colorTexture.texture().getDepthOrLayers() > 1) {
-                    throw new UnsupportedOperationException(
-                        "Color texture " + i + ": Textures with multiple depths or layers are not yet supported as an attachment"
-                    );
+                if (depthTexture.texture().getDepthOrLayers() > 1) {
+                    throw new UnsupportedOperationException("Depth texture: Textures with multiple depths or layers are not yet supported as an attachment");
                 }
 
-                if (descriptor.renderArea != null
-                    && (
-                        descriptor.renderArea.x() < 0
-                            || descriptor.renderArea.y() < 0
-                            || descriptor.renderArea.x() + descriptor.renderArea.width() > colorTexture.getWidth(0)
-                            || descriptor.renderArea.y() + descriptor.renderArea.height() > colorTexture.getHeight(0)
-                    )) {
+                if (depthTexture.getWidth(0) != attachmentWidth || depthTexture.getHeight(0) != attachmentHeight) {
                     throw new IllegalArgumentException(
-                        "RenderPass render area "
-                            + descriptor.renderArea
-                            + " is out of bounds for color texture of "
-                            + colorTexture.getWidth(0)
+                        "Depth texture: size does not match expected attachment size. Is "
+                            + depthTexture.getWidth(0)
                             + "x"
-                            + colorTexture.getHeight(0)
+                            + depthTexture.getHeight(0)
+                            + " expected "
+                            + attachmentWidth
+                            + "x"
+                            + attachmentHeight
                     );
                 }
             }
-        }
 
-        if (descriptor.depthAttachment != null) {
-            GpuTextureView depthTexture = descriptor.depthAttachment.textureView();
-            if (depthTexture.isClosed()) {
-                throw new IllegalStateException("Depth texture is closed");
+            this.isInRenderPass = true;
+            if (this.profiler != null) {
+                this.profiler.pushZone(this, descriptor.label().get());
             }
 
-            if ((depthTexture.texture().usage() & 8) == 0) {
-                throw new IllegalStateException("Depth texture must have USAGE_RENDER_ATTACHMENT");
-            }
-
-            if (depthTexture.texture().getDepthOrLayers() > 1) {
-                throw new UnsupportedOperationException("Depth texture: Textures with multiple depths or layers are not yet supported as an attachment");
-            }
+            return new RenderPass(
+                this.backend.createRenderPass(descriptor), this.device, descriptor.colorAttachments, this::submitRenderPass, descriptor.renderArea
+            );
+        } else {
+            throw new IllegalArgumentException(
+                "RenderPass render area " + descriptor.renderArea + " is out of bounds for texture of " + attachmentWidth + "x" + attachmentHeight
+            );
         }
-
-        this.isInRenderPass = true;
-        if (this.profiler != null) {
-            this.profiler.pushZone(this, descriptor.label().get());
-        }
-
-        return new RenderPass(
-            this.backend.createRenderPass(descriptor), this.device, descriptor.colorAttachments, this::submitRenderPass, descriptor.renderArea
-        );
     }
 
     protected void submitRenderPass() {
@@ -313,67 +355,43 @@ public class CommandEncoder {
     public void writeToTexture(final GpuTexture destination, final NativeImage source) {
         int width = destination.getWidth(0);
         int height = destination.getHeight(0);
-        if (source.getWidth() != width || source.getHeight() != height) {
+        if (source.getWidth() == width && source.getHeight() == height) {
+            this.writeToTexture(destination, source, 0, 0, 0, 0);
+        } else {
             throw new IllegalArgumentException(
                 "Cannot replace texture of size " + width + "x" + height + " with image of size " + source.getWidth() + "x" + source.getHeight()
             );
         }
-
-        if (destination.isClosed()) {
-            throw new IllegalStateException("Destination texture is closed");
-        }
-
-        if ((destination.usage() & 1) == 0) {
-            throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
-        }
-
-        this.writeToTexture(destination, source, 0, 0, 0, 0, width, height, 0, 0);
     }
 
     public void writeToTexture(
-        final GpuTexture destination,
-        final NativeImage source,
-        final int mipLevel,
-        final int depthOrLayer,
-        final int destX,
-        final int destY,
-        final int width,
-        final int height,
-        final int sourceX,
-        final int sourceY
+        final GpuTexture destination, final NativeImage source, final int mipLevel, final int depthOrLayer, final int destX, final int destY
     ) {
         if (this.isInRenderPass) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
+        if (destination.getFormat().componentType() != GpuFormat.ComponentType.UNORM_8) {
+            throw new IllegalArgumentException("Destination texture for NativeImage writes must have component type of UNORM_8");
+        }
+
+        if (destination.getFormat().componentCount() != source.format().components()) {
+            throw new IllegalArgumentException(
+                "Destination(" + destination.getFormat() + ") texture for NativeImage(" + source.format() + ") write must have channel count matching source"
+            );
+        }
+
         if (mipLevel >= 0 && mipLevel < destination.getMipLevels()) {
-            if (sourceX + width > source.getWidth() || sourceY + height > source.getHeight()) {
+            if (destX + source.getWidth() > destination.getWidth(mipLevel) || destY + source.getHeight() > destination.getHeight(mipLevel)) {
                 throw new IllegalArgumentException(
-                    "Copy source ("
+                    "Dest texture ("
                         + source.getWidth()
                         + "x"
                         + source.getHeight()
-                        + ") is not large enough to read a rectangle of "
-                        + width
-                        + "x"
-                        + height
-                        + " from "
-                        + sourceX
-                        + "x"
-                        + sourceY
-                );
-            }
-
-            if (destX + width > destination.getWidth(mipLevel) || destY + height > destination.getHeight(mipLevel)) {
-                throw new IllegalArgumentException(
-                    "Dest texture ("
-                        + width
-                        + "x"
-                        + height
                         + ") is not large enough to write a rectangle of "
-                        + width
+                        + source.getWidth()
                         + "x"
-                        + height
+                        + source.getHeight()
                         + " at "
                         + destX
                         + "x"
@@ -396,7 +414,7 @@ public class CommandEncoder {
                 throw new UnsupportedOperationException("Depth or layer is out of range, must be >= 0 and < " + destination.getDepthOrLayers());
             }
 
-            this.backend.writeToTexture(destination, source, mipLevel, depthOrLayer, destX, destY, width, height, sourceX, sourceY);
+            this.writeToTexture(destination, source.getPixelBytes(), mipLevel, depthOrLayer, destX, destY, source.getWidth(), source.getHeight());
         } else {
             throw new IllegalArgumentException("Invalid mipLevel " + mipLevel + ", must be >= 0 and < " + destination.getMipLevels());
         }
@@ -405,7 +423,6 @@ public class CommandEncoder {
     public void writeToTexture(
         final GpuTexture destination,
         final ByteBuffer source,
-        final NativeImage.Format format,
         final int mipLevel,
         final int depthOrLayer,
         final int destX,
@@ -418,7 +435,7 @@ public class CommandEncoder {
         }
 
         if (mipLevel >= 0 && mipLevel < destination.getMipLevels()) {
-            if (width * height * format.components() > source.remaining()) {
+            if (width * height * destination.getFormat().blockSize() > source.remaining()) {
                 throw new IllegalArgumentException(
                     "Copy would overrun the source buffer (remaining length of "
                         + source.remaining()
@@ -427,7 +444,7 @@ public class CommandEncoder {
                         + "x"
                         + height
                         + " of format "
-                        + format
+                        + destination.getFormat()
                         + ")"
                 );
             }
@@ -461,7 +478,103 @@ public class CommandEncoder {
                 throw new UnsupportedOperationException("Depth or layer is out of range, must be >= 0 and < " + destination.getDepthOrLayers());
             }
 
-            this.backend.writeToTexture(destination, source, format, mipLevel, depthOrLayer, destX, destY, width, height);
+            this.backend.writeToTexture(destination, source, mipLevel, depthOrLayer, destX, destY, width, height);
+        } else {
+            throw new IllegalArgumentException("Invalid mipLevel, must be >= 0 and < " + destination.getMipLevels());
+        }
+    }
+
+    public void copyBufferToTexture(
+        final GpuBufferSlice source,
+        final int sourceX,
+        final int sourceY,
+        final int sourceWidth,
+        final int sourceHeight,
+        final GpuTexture destination,
+        final int destinationX,
+        final int destinationY,
+        final int copyWidth,
+        final int copyHeight,
+        final int mipLevel,
+        final int arrayLayer
+    ) {
+        if (this.isInRenderPass) {
+            throw new IllegalStateException("Close the existing render pass before performing additional commands");
+        }
+
+        if (mipLevel >= 0 && mipLevel < destination.getMipLevels()) {
+            if (sourceX + copyWidth > sourceWidth || sourceY + copyHeight > sourceHeight) {
+                throw new IllegalArgumentException(
+                    "Copy source ("
+                        + sourceWidth
+                        + "x"
+                        + sourceHeight
+                        + ") is not large enough to read a rectangle of "
+                        + copyWidth
+                        + "x"
+                        + copyHeight
+                        + " from "
+                        + sourceX
+                        + "x"
+                        + sourceY
+                );
+            }
+
+            if ((long)sourceWidth * copyHeight * destination.getFormat().blockSize() > source.length()) {
+                throw new IllegalArgumentException(
+                    "Copy would overrun the source buffer (remaining length of "
+                        + source.length()
+                        + ", but copy is "
+                        + copyWidth
+                        + "x"
+                        + copyHeight
+                        + " of format "
+                        + destination.getFormat()
+                        + ")"
+                );
+            }
+
+            if (destinationX + copyWidth > destination.getWidth(mipLevel) || destinationY + copyHeight > destination.getHeight(mipLevel)) {
+                throw new IllegalArgumentException(
+                    "Dest texture ("
+                        + destination.getWidth(mipLevel)
+                        + "x"
+                        + destination.getHeight(mipLevel)
+                        + ") is not large enough to write a rectangle of "
+                        + copyWidth
+                        + "x"
+                        + copyHeight
+                        + " at "
+                        + destinationX
+                        + "x"
+                        + destinationY
+                );
+            }
+
+            if (source.buffer().isClosed()) {
+                throw new IllegalStateException("Source buffer is closed");
+            }
+
+            if ((source.buffer().usage() & 16) == 0) {
+                throw new IllegalStateException("Source buffer must have USAGE_COPY_SRC to be a source for a read");
+            }
+
+            if (destination.isClosed()) {
+                throw new IllegalStateException("Destination texture is closed");
+            }
+
+            if ((destination.usage() & 1) == 0) {
+                throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
+            }
+
+            if (arrayLayer >= destination.getDepthOrLayers()) {
+                throw new UnsupportedOperationException("Depth or layer is out of range, must be >= 0 and < " + destination.getDepthOrLayers());
+            }
+
+            this.backend
+                .copyBufferToTexture(
+                    source, sourceX, sourceY, sourceWidth, sourceHeight, destination, destinationX, destinationY, copyWidth, copyHeight, mipLevel, arrayLayer
+                );
         } else {
             throw new IllegalArgumentException("Invalid mipLevel, must be >= 0 and < " + destination.getMipLevels());
         }
@@ -491,7 +604,7 @@ public class CommandEncoder {
         }
 
         if (mipLevel >= 0 && mipLevel < source.getMipLevels()) {
-            if ((long)width * height * source.getFormat().pixelSize() + offset > destination.size()) {
+            if ((long)width * height * source.getFormat().blockSize() + offset > destination.size()) {
                 throw new IllegalArgumentException(
                     "Buffer of size "
                         + destination.size()
@@ -500,7 +613,7 @@ public class CommandEncoder {
                         + "x"
                         + height
                         + " pixels ("
-                        + source.getFormat().pixelSize()
+                        + source.getFormat().blockSize()
                         + " bytes each) starting from offset "
                         + offset
                 );

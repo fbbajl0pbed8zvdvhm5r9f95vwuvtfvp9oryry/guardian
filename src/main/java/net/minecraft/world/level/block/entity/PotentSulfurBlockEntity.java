@@ -111,7 +111,7 @@ public class PotentSulfurBlockEntity extends BlockEntity {
         }
     };
     public static final long GEYSER_SALT = -904011478L;
-    public static BlockEntityTicker<PotentSulfurBlockEntity> SERVER_LAUNCH_ENTITY_TICKER = (level, pos, state, entity) -> {
+    public static BlockEntityTicker<PotentSulfurBlockEntity> LAUNCH_ENTITY_TICKER = (level, pos, state, entity) -> {
         BlockPos sourceBlock = findNoxiousGasSourceBlock(level, pos);
         if (sourceBlock != null) {
             int waterBlocks = sourceBlock.getY() - pos.getY() - 1;
@@ -120,11 +120,12 @@ public class PotentSulfurBlockEntity extends BlockEntity {
 
             for (Entity entityToBeLaunched : level.getEntitiesOfClass(Entity.class, aabb, EFFECT_PREDICATE)) {
                 Vec3 entityVelocity = entityToBeLaunched.getDeltaMovement();
-                if (!(entityToBeLaunched instanceof Player player && player.getAbilities().flying) && entityVelocity.y < 0.3F + waterBlocks * 0.1) {
+                entityToBeLaunched.checkFallDistanceAccumulation();
+                if (entityToBeLaunched.isLocalInstanceAuthoritative()
+                    && !(entityToBeLaunched instanceof Player player && player.getAbilities().flying)
+                    && !entityToBeLaunched.isPassenger()
+                    && entityVelocity.y < 0.3F + waterBlocks * 0.1) {
                     entityToBeLaunched.addDeltaMovement(new Vec3(0.0, 0.2F, 0.0));
-                    entityToBeLaunched.hurtMarked = true;
-                    entityToBeLaunched.needsSync = true;
-                    entityToBeLaunched.checkFallDistanceAccumulation();
                 }
             }
         }

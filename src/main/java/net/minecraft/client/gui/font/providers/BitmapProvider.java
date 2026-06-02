@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.font.providers;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.font.GlyphBitmap;
 import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
@@ -17,6 +19,7 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -26,22 +29,23 @@ import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BitmapProvider implements GlyphProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final NativeImage image;
+    private final BitmapProvider.ImageDataHolder imageData;
     private final CodepointMap<BitmapProvider.Glyph> glyphs;
 
-    private BitmapProvider(final NativeImage image, final CodepointMap<BitmapProvider.Glyph> glyphs) {
-        this.image = image;
+    private BitmapProvider(final BitmapProvider.ImageDataHolder imageData, final CodepointMap<BitmapProvider.Glyph> glyphs) {
+        this.imageData = imageData;
         this.glyphs = glyphs;
     }
 
     @Override
     public void close() {
-        this.image.close();
+        this.imageData.close();
     }
 
     @Override
@@ -140,6 +144,7 @@ public class BitmapProvider implements GlyphProvider {
                 int glyphHeight = h / this.codepointGrid.length;
                 float pixelScale = (float)this.height / glyphHeight;
                 CodepointMap<BitmapProvider.Glyph> charMap = new CodepointMap<>(BitmapProvider.Glyph[]::new, BitmapProvider.Glyph[][]::new);
+                BitmapProvider.ImageDataHolder imageDataHolder = new BitmapProvider.ImageDataHolder(texture, image);
 
                 for (int slotY = 0; slotY < this.codepointGrid.length; slotY++) {
                     int linePos = 0;
@@ -152,7 +157,7 @@ public class BitmapProvider implements GlyphProvider {
                                 c,
                                 new BitmapProvider.Glyph(
                                     pixelScale,
-                                    image,
+                                    imageDataHolder,
                                     slotX * glyphWidth,
                                     slotY * glyphHeight,
                                     glyphWidth,
@@ -168,7 +173,7 @@ public class BitmapProvider implements GlyphProvider {
                     }
                 }
 
-                return new BitmapProvider(image, charMap);
+                return new BitmapProvider(imageDataHolder, charMap);
             }
         }
 
@@ -190,7 +195,8 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    private record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements UnbakedGlyph {
+    private record Glyph(float scale, BitmapProvider.ImageDataHolder imageData, int offsetX, int offsetY, int width, int height, int advance, int ascent)
+        implements UnbakedGlyph {
         @Override
         public GlyphInfo info() {
             return GlyphInfo.simple(this.advance);
@@ -225,15 +231,61 @@ public class BitmapProvider implements GlyphProvider {
                     public void upload(final int x, final int y, final GpuTexture texture) {
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(texture, Glyph.this.image, 0, 0, x, y, Glyph.this.width, Glyph.this.height, Glyph.this.offsetX, Glyph.this.offsetY);
+                            .copyBufferToTexture(
+                                Glyph.this.imageData.gpuData().slice(),
+                                Glyph.this.offsetX,
+                                Glyph.this.offsetY,
+                                Glyph.this.imageData.image.getWidth(),
+                                Glyph.this.imageData.image.getHeight(),
+                                texture,
+                                x,
+                                y,
+                                Glyph.this.width,
+                                Glyph.this.height,
+                                0,
+                                0
+                            );
                     }
 
                     @Override
                     public boolean isColored() {
-                        return Glyph.this.image.format().components() > 1;
+                        return Glyph.this.imageData.image.format().components() > 1;
                     }
                 }
             );
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class ImageDataHolder implements AutoCloseable {
+        private final Identifier identifier;
+        private final NativeImage image;
+        private @Nullable GpuBuffer gpuBuffer = null;
+
+        private ImageDataHolder(final Identifier identifier, final NativeImage image) {
+            this.identifier = identifier;
+            this.image = image;
+        }
+
+        private GpuBuffer gpuData() {
+            if (this.gpuBuffer == null) {
+                ByteBuffer imageBytes = this.image.getPixelBytes();
+                this.gpuBuffer = RenderSystem.getDevice().createBuffer(() -> this.identifier + " staging buffer", 22, imageBytes.remaining());
+
+                try (GpuBufferSlice.MappedView mappedView = this.gpuBuffer.map(false, true)) {
+                    MemoryUtil.memCopy(imageBytes, mappedView.data());
+                }
+            }
+
+            return this.gpuBuffer;
+        }
+
+        @Override
+        public void close() {
+            this.image.close();
+            if (this.gpuBuffer != null) {
+                this.gpuBuffer.close();
+            }
         }
     }
 }

@@ -3,7 +3,6 @@ package com.mojang.blaze3d.vulkan;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.CommandEncoderBackend;
 import com.mojang.blaze3d.systems.GpuQueryPool;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -23,7 +22,6 @@ import net.fabricmc.api.Environment;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.vulkan.KHRDynamicRendering;
 import org.lwjgl.vulkan.KHRSynchronization2;
 import org.lwjgl.vulkan.VK12;
@@ -204,7 +202,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         this.submissionBuilder.close();
         this.submissionBuilder = this.device.graphicsQueue().beginSubmit();
         this.currentSubmitIndex++;
-        if (!this.awaitSubmitCompletion(this.currentSubmitIndex - 2L, 5000L)) {
+        if (!this.awaitSubmitCompletion(this.currentSubmitIndex - 2L, 5000000000L)) {
             List<CheckpointExtension.QueueCheckpoints> checkpoints = this.device.checkpointExtension().retrieveCheckpoints(false);
             throw new IllegalStateException("5s timeout reached when waiting for VK semaphore: " + VulkanUtils.formatCheckpoints(checkpoints));
         }
@@ -251,14 +249,9 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             }
 
             VkRect2D vkRenderArea = VkRect2D.calloc(stack);
-            if (descriptor.renderArea != null) {
-                vkRenderArea.extent().set(descriptor.renderArea.width(), descriptor.renderArea.height());
-                vkRenderArea.offset().set(descriptor.renderArea.x(), descriptor.renderArea.y());
-            } else {
-                vkRenderArea.extent().set(width, height);
-                vkRenderArea.offset().set(0, 0);
-            }
-
+            assert descriptor.renderArea != null;
+            vkRenderArea.extent().set(descriptor.renderArea.width(), descriptor.renderArea.height());
+            vkRenderArea.offset().set(descriptor.renderArea.x(), descriptor.renderArea.y());
             org.lwjgl.vulkan.VkRenderingAttachmentInfo.Buffer colorAttachmentInfo = VkRenderingAttachmentInfo.calloc(colorAttachments.size(), stack);
 
             for (int i = 0; i < colorAttachments.size(); i++) {
@@ -466,41 +459,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
     @Override
     public void writeToTexture(
         final GpuTexture destination,
-        final NativeImage source,
-        final int mipLevel,
-        final int depthOrLayer,
-        final int destX,
-        final int destY,
-        final int width,
-        final int height,
-        final int sourceX,
-        final int sourceY
-    ) {
-        int stagingBufferSize = source.getWidth() * source.getHeight() * destination.getFormat().pixelSize();
-        int texelSize = destination.getFormat().pixelSize();
-        int skipTexels = sourceX + sourceY * source.getWidth();
-        long skipBytes = (long)skipTexels * texelSize;
-        GpuBufferSlice stagingBuffer = this.transientMemory.uploadStaging(MemoryUtil.memByteBuffer(source.getPointer(), stagingBufferSize), 1L, 16);
-        this.writeToTexture(
-            (VulkanGpuTexture)destination,
-            (VulkanGpuBuffer)stagingBuffer.buffer(),
-            skipBytes + stagingBuffer.offset(),
-            mipLevel,
-            depthOrLayer,
-            destX,
-            destY,
-            width,
-            height,
-            source.getWidth(),
-            source.getHeight()
-        );
-    }
-
-    @Override
-    public void writeToTexture(
-        final GpuTexture destination,
         final ByteBuffer source,
-        final NativeImage.Format format,
         final int mipLevel,
         final int depthOrLayer,
         final int destX,
@@ -509,39 +468,12 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         final int height
     ) {
         GpuBufferSlice stagingBuffer = this.transientMemory.uploadStaging(source, 1L, 16);
-        this.writeToTexture(
-            (VulkanGpuTexture)destination,
-            (VulkanGpuBuffer)stagingBuffer.buffer(),
-            stagingBuffer.offset(),
-            mipLevel,
-            depthOrLayer,
-            destX,
-            destY,
-            width,
-            height,
-            width,
-            height
-        );
-    }
 
-    private void writeToTexture(
-        final VulkanGpuTexture destination,
-        final VulkanGpuBuffer stagingBuffer,
-        final long bufferOffset,
-        final int mipLevel,
-        final int depthOrLayer,
-        final int destX,
-        final int destY,
-        final int width,
-        final int height,
-        final int srcWidth,
-        final int srcHeight
-    ) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             org.lwjgl.vulkan.VkBufferImageCopy.Buffer region = VkBufferImageCopy.calloc(1, stack);
-            region.bufferOffset(bufferOffset);
-            region.bufferRowLength(srcWidth);
-            region.bufferImageHeight(srcHeight);
+            region.bufferOffset(stagingBuffer.offset());
+            region.bufferRowLength(width);
+            region.bufferImageHeight(height);
             VkImageSubresourceLayers imageSubresource = region.imageSubresource();
             imageSubresource.aspectMask(1);
             imageSubresource.mipLevel(mipLevel);
@@ -549,7 +481,47 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             imageSubresource.layerCount(1);
             region.imageOffset().set(destX, destY, 0);
             region.imageExtent().set(width, height, 1);
-            VK12.vkCmdCopyBufferToImage(this.commandBuffer(), stagingBuffer.vkBuffer(), destination.vkImage(), 1, region);
+            VK12.vkCmdCopyBufferToImage(
+                this.commandBuffer(), ((VulkanGpuBuffer)stagingBuffer.buffer()).vkBuffer(), ((VulkanGpuTexture)destination).vkImage(), 1, region
+            );
+            this.memoryBarrier(stack);
+        }
+    }
+
+    @Override
+    public void copyBufferToTexture(
+        final GpuBufferSlice source,
+        final int sourceX,
+        final int sourceY,
+        final int sourceWidth,
+        final int sourceHeight,
+        final GpuTexture destination,
+        final int destinationX,
+        final int destinationY,
+        final int copyWidth,
+        final int copyHeight,
+        final int mipLevel,
+        final int arrayLayer
+    ) {
+        int texelSize = destination.getFormat().blockSize();
+        long skipTexels = sourceX + (long)sourceY * sourceWidth;
+        long skipBytes = skipTexels * texelSize;
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            org.lwjgl.vulkan.VkBufferImageCopy.Buffer region = VkBufferImageCopy.calloc(1, stack);
+            region.bufferOffset(source.offset() + skipBytes);
+            region.bufferRowLength(sourceWidth);
+            region.bufferImageHeight(sourceHeight);
+            VkImageSubresourceLayers imageSubresource = region.imageSubresource();
+            imageSubresource.aspectMask(1);
+            imageSubresource.mipLevel(mipLevel);
+            imageSubresource.baseArrayLayer(arrayLayer);
+            imageSubresource.layerCount(1);
+            region.imageOffset().set(destinationX, destinationY, 0);
+            region.imageExtent().set(copyWidth, copyHeight, 1);
+            VK12.vkCmdCopyBufferToImage(
+                this.commandBuffer(), ((VulkanGpuBuffer)source.buffer()).vkBuffer(), ((VulkanGpuTexture)destination).vkImage(), 1, region
+            );
             this.memoryBarrier(stack);
         }
     }
@@ -622,13 +594,13 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
         }
     }
 
-    private boolean awaitSubmitCompletion(final long submitIndex, final long timeoutMs) {
+    private boolean awaitSubmitCompletion(final long submitIndex, final long timeoutNS) {
         if (this.completedSubmitIndex >= submitIndex) {
             return true;
         }
 
         if (submitIndex == this.currentSubmitIndex) {
-            if (timeoutMs == 0L) {
+            if (timeoutNS == 0L) {
                 return false;
             } else {
                 throw new IllegalStateException("Cannot wait on a fence for the current submit");
@@ -639,7 +611,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
                 waitInfo.pSemaphores(stack.longs(this.submitSemaphore));
                 waitInfo.pValues(stack.longs(submitIndex));
                 waitInfo.semaphoreCount(1);
-                int result = VK12.vkWaitSemaphores(this.device.vkDevice(), waitInfo, timeoutMs * 1000000L);
+                int result = VK12.vkWaitSemaphores(this.device.vkDevice(), waitInfo, timeoutNS);
                 VulkanUtils.crashIfFailure(this.device, result, "Failed to wait for semaphore");
                 boolean completed = result == 0;
                 if (completed) {

@@ -162,53 +162,48 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
         @Override
         public BakedGlyph bake(final UnbakedGlyph.Stitcher stitcher) {
-            return stitcher.stitch(
-                this.info,
-                new GlyphBitmap() {
-                    @Override
-                    public int getPixelWidth() {
-                        return Glyph.this.width;
-                    }
+            return stitcher.stitch(this.info, new GlyphBitmap() {
+                @Override
+                public int getPixelWidth() {
+                    return Glyph.this.width;
+                }
 
-                    @Override
-                    public int getPixelHeight() {
-                        return Glyph.this.height;
-                    }
+                @Override
+                public int getPixelHeight() {
+                    return Glyph.this.height;
+                }
 
-                    @Override
-                    public float getOversample() {
-                        return TrueTypeGlyphProvider.this.oversample;
-                    }
+                @Override
+                public float getOversample() {
+                    return TrueTypeGlyphProvider.this.oversample;
+                }
 
-                    @Override
-                    public float getBearingLeft() {
-                        return Glyph.this.bearingX;
-                    }
+                @Override
+                public float getBearingLeft() {
+                    return Glyph.this.bearingX;
+                }
 
-                    @Override
-                    public float getBearingTop() {
-                        return Glyph.this.bearingY;
-                    }
+                @Override
+                public float getBearingTop() {
+                    return Glyph.this.bearingY;
+                }
 
-                    @Override
-                    public void upload(final int x, final int y, final GpuTexture texture) {
-                        FT_Face face = TrueTypeGlyphProvider.this.validateFontOpen();
+                @Override
+                public void upload(final int x, final int y, final GpuTexture texture) {
+                    FT_Face face = TrueTypeGlyphProvider.this.validateFontOpen();
 
-                        try (NativeImage image = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false)) {
-                            if (image.copyFromFont(face, Glyph.this.index)) {
-                                RenderSystem.getDevice()
-                                    .createCommandEncoder()
-                                    .writeToTexture(texture, image, 0, 0, x, y, Glyph.this.width, Glyph.this.height, 0, 0);
-                            }
+                    try (NativeImage image = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false)) {
+                        if (image.copyFromFont(face, Glyph.this.index)) {
+                            RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, image, 0, 0, x, y);
                         }
                     }
-
-                    @Override
-                    public boolean isColored() {
-                        return false;
-                    }
                 }
-            );
+
+                @Override
+                public boolean isColored() {
+                    return false;
+                }
+            });
         }
     }
 

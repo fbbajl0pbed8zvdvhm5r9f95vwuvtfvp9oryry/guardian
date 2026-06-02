@@ -222,6 +222,9 @@ public class FeatureRenderDispatcher implements AutoCloseable {
                 this.executePhase(collection.nameTags, context);
                 this.executePhase(collection.texts, context);
                 this.executePhase(collection.translucentCustomGeometry, context);
+            }
+
+            for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
                 this.executePhase(collection.shapeOutlines, context);
                 this.executePhase(collection.gizmos, context);
             }

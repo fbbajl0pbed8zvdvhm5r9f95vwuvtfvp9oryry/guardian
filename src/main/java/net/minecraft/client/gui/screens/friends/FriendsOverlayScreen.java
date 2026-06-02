@@ -106,6 +106,7 @@ public class FriendsOverlayScreen extends Screen {
         this.tabManager.setCurrentTab(this.friendsTab, false, false);
         this.layout.visitWidgets(x$0 -> this.addRenderableWidget(x$0));
         this.repositionElements();
+        this.refreshLists();
     }
 
     public int getOverlayWidth() {
@@ -124,7 +125,6 @@ public class FriendsOverlayScreen extends Screen {
         FrameLayout.alignInRectangle(this.layout, this.getRectangle(), 0.5F, 0.5F);
         this.tabNavigationBar.setPosition(this.layout.getX(), this.layout.getY() - 20 - 7);
         this.tabNavigationBar.arrangeElements(this.width);
-        this.refreshLists();
     }
 
     @Override
@@ -186,7 +186,7 @@ public class FriendsOverlayScreen extends Screen {
     public boolean keyPressed(final KeyEvent event) {
         if (!this.minecraft.options.keyFriends.matches(event)
             || this.getFocused() instanceof AddFriendWidget addFriendWidget && addFriendWidget.getEditBox().isFocused()) {
-            return super.keyPressed(event);
+            return this.tabNavigationBar != null && this.tabNavigationBar.keyPressed(event) ? true : super.keyPressed(event);
         }
 
         this.onClose();

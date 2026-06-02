@@ -65,7 +65,7 @@ public class VulkanRenderPass implements RenderPassBackend {
         final VulkanCommandEncoder encoder,
         final VkCommandBuffer commandBuffer,
         final CheckpointExtension.CheckpointStorage checkpointStorage,
-        final RenderPass.@Nullable RenderArea renderArea,
+        final RenderPass.RenderArea renderArea,
         final int outputWidth,
         final int outputHeight,
         final boolean hasDepth,
@@ -90,9 +90,7 @@ public class VulkanRenderPass implements RenderPassBackend {
             viewport.minDepth(0.0F);
             viewport.maxDepth(1.0F);
             VK12.vkCmdSetViewport(this.commandBuffer(), 0, viewport);
-            if (renderArea != null) {
-                setScissor(stack, this.commandBuffer(), renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
-            }
+            setScissor(stack, this.commandBuffer(), renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
         }
     }
 
@@ -250,7 +248,7 @@ public class VulkanRenderPass implements RenderPassBackend {
             this.setIndexBuffer(
                 draw.indexBuffer() == null ? defaultIndexBuffer : draw.indexBuffer(), draw.indexType() == null ? defaultIndexType : draw.indexType()
             );
-            this.setVertexBuffer(0, draw.vertexBuffer().slice());
+            this.setVertexBuffer(draw.slot(), draw.vertexBuffer().slice());
             this.drawIndexed(draw.indexCount(), 1, draw.firstIndex(), draw.baseVertex(), 0);
         }
     }

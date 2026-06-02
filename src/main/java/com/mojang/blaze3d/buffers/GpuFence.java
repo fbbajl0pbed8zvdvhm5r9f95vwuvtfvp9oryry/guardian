@@ -8,6 +8,6 @@ public interface GpuFence extends AutoCloseable {
     @Override
     void close();
 
-    boolean awaitCompletion(final long timeoutMs);
+    boolean awaitCompletion(final long timeoutNS);
 }
 

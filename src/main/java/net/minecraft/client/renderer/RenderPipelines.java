@@ -21,6 +21,8 @@ import net.minecraft.resources.Identifier;
 @Environment(EnvType.CLIENT)
 public class RenderPipelines {
     private static final Map<Identifier, RenderPipeline> PIPELINES_BY_LOCATION = new HashMap<>();
+    private static final float ALPHA_CUTOUT_THRESHOLD_DEFAULT = 0.1F;
+    private static final float ALPHA_CUTOUT_THRESHOLD_CUTOUT_TERRAIN = 0.5F;
     private static final RenderPipeline.Snippet GLOBALS_SNIPPET = RenderPipeline.builder().withBindGroupLayout(BindGroupLayouts.GLOBALS).buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_FOG_SNIPPET = RenderPipeline.builder(GLOBALS_SNIPPET)
         .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
@@ -190,13 +192,13 @@ public class RenderPipelines {
         RenderPipeline.builder(TERRAIN_SNIPPET)
             .withLocation("pipeline/translucent_terrain")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
-            .withShaderDefine("ALPHA_CUTOUT", 0.01F)
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .build()
     );
     public static final RenderPipeline TRANSLUCENT_BLOCK = register(
         RenderPipeline.builder(BLOCK_SNIPPET)
             .withLocation("pipeline/translucent_block")
-            .withShaderDefine("ALPHA_CUTOUT", 0.01F)
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
@@ -443,7 +445,7 @@ public class RenderPipelines {
             .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.DST_COLOR, BlendFactor.SRC_COLOR, BlendFactor.ONE, BlendFactor.ZERO)))
             .withVertexBinding(0, DefaultVertexFormat.BLOCK)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
-            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 1.0F, 10.0F))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false, 0.0F, 10.0F))
             .build()
     );
     public static final RenderPipeline TEXT = register(

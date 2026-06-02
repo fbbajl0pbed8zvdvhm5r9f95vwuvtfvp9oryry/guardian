@@ -33,6 +33,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -87,6 +88,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
     private boolean floatsInLiquids = false;
     private static final double MAX_PLAYER_PUSH_SPEED = 0.5;
     private static final float PLAYER_PUSH_SPEED_SCALE_MULTIPLIER = 0.3F;
+    private static final float VEHICLE_PUSH_SPEED_SCALE_MULTIPLIER = 0.16F;
     private static final float VERTICAL_PUSH_MULTIPLIER = 0.3F;
     private Optional<SulfurCubeArchetype.ExplosionData> explosionData = Optional.empty();
     private SulfurCubeArchetype.KnockbackModifiers knockbackModifier = SulfurCubeArchetype.DEFAULT_KNOCKBACK_MODIFIERS;
@@ -296,6 +298,9 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
                 this.dead = true;
                 if (this.level() instanceof ServerLevel level) {
                     if (level.getGameRules().get(GameRules.TNT_EXPLODES)) {
+                        Level.ExplosionInteraction explosionInteraction = level.getGameRules().get(GameRules.MOB_GRIEFING)
+                            ? Level.ExplosionInteraction.TNT
+                            : Level.ExplosionInteraction.NONE;
                         level.explode(
                             this,
                             Explosion.getDefaultDamageSource(this.level(), this),
@@ -305,7 +310,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
                             this.getZ(),
                             this.explosionData.get().power(),
                             this.explosionData.get().causesFire(),
-                            Level.ExplosionInteraction.MOB
+                            explosionInteraction
                         );
                     }
 
@@ -502,7 +507,13 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
         }
 
         if (!this.level().isClientSide()) {
+            ItemStack swallowedItem = this.getItemBySlot(EquipmentSlot.BODY);
             this.setItemSlotAndDropWhenKilled(EquipmentSlot.BODY, heldItem.copyWithCount(1));
+            if (!swallowedItem.isEmpty()) {
+                Map<EquipmentSlot, ItemStack> lastEquipmentItems = Util.makeEnumMap(EquipmentSlot.class, slot -> ItemStack.EMPTY);
+                lastEquipmentItems.put(EquipmentSlot.BODY, swallowedItem);
+                this.collectEquipmentChanges(lastEquipmentItems);
+            }
         }
 
         this.playSound(this.getAbsorbSound());
@@ -729,15 +740,17 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
 
     private void playerPush(final Player player) {
         if (this.hasBodyItem()) {
-            Vec3 cubeToPlayer = this.position().subtract(player.position());
-            double playerFeetPosition = player.getY();
+            Entity pusher = player.isPassenger() ? player.getRootVehicle() : player;
+            Vec3 cubeToPusher = this.position().subtract(pusher.position());
+            double pusherFeetPosition = pusher.getY();
             double sulfurCubeBottomPosition = this.getY();
             double sulfurCubeTopPosition = sulfurCubeBottomPosition + this.getBbHeight();
-            double playerTopPosition = playerFeetPosition + player.getBbHeight();
-            if (cubeToPlayer.horizontalDistance() < 1.3F && playerFeetPosition <= sulfurCubeTopPosition && playerTopPosition > sulfurCubeBottomPosition) {
+            double pusherTopPosition = pusherFeetPosition + pusher.getBbHeight();
+            if (cubeToPusher.horizontalDistance() < 1.3F && pusherFeetPosition <= sulfurCubeTopPosition && pusherTopPosition > sulfurCubeBottomPosition) {
                 double knockback = Math.max(0.0, 1.0 - this.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                Vec3 pushDirection = cubeToPlayer.horizontal().normalize().scale(knockback);
-                double playerSpeed = player.getKnownSpeed().length() * 2.0 * 0.3F;
+                Vec3 pushDirection = cubeToPusher.horizontal().normalize().scale(knockback);
+                float pushSpeedScale = player.isPassenger() ? 0.16F : 0.3F;
+                double playerSpeed = player.getKnownSpeed().length() * 2.0 * pushSpeedScale;
                 playerSpeed = Mth.clamp(playerSpeed, 0.0, 0.5);
                 Vec3 pushVelocity = new Vec3(pushDirection.x, this.onGround() ? knockback * 0.3F : 0.0, pushDirection.z).scale(playerSpeed);
                 this.needsSync = true;
@@ -793,13 +806,23 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
         final float verticalPositionAngleScale,
         final float horizontalPower,
         final float verticalPower,
+        final float originalHorizontalPower,
+        final float originalVerticalPower,
         final Vec3 attackerFeetPosition,
         final Vec3 targetFeetPosition
     ) {
         Vec3 attackerFeetToTargetFeet = targetFeetPosition.subtract(attackerFeetPosition);
         float verticalPositionAngle = (float)Math.atan2(-attackerFeetToTargetFeet.y, attackerFeetToTargetFeet.horizontalDistance());
         Vec2 powerBeforeRotation = new Vec2(horizontalPower, verticalPower);
-        return powerBeforeRotation.rotate(-verticalPositionAngle * verticalPositionAngleScale);
+        Vec2 rotatedPower = powerBeforeRotation.rotate(-verticalPositionAngle * verticalPositionAngleScale);
+        float horizontalRatio = originalHorizontalPower > 0.0F ? Mth.abs(rotatedPower.x) / originalHorizontalPower : 0.0F;
+        float verticalRatio = originalVerticalPower > 0.0F ? Mth.abs(rotatedPower.y) / originalVerticalPower : 0.0F;
+        float maxRatio = Math.max(horizontalRatio, verticalRatio);
+        if (maxRatio > 1.0F) {
+            rotatedPower = rotatedPower.scale(1.0F / maxRatio);
+        }
+
+        return rotatedPower;
     }
 
     @Override
@@ -810,6 +833,8 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
             float verticalPositionAngleScale = 0.8F;
             float horizontalPower = this.knockbackModifier.horizontalPower();
             float verticalPower = this.knockbackModifier.verticalPower();
+            float originalHorizontalPower = horizontalPower;
+            float originalVerticalPower = verticalPower;
             Holder<SoundEvent> hitSound = this.soundSettings.hitSound();
             Vec2 originalAngle = new Vec2((float)xd, (float)zd);
             Vec2 newAngle = this.applyHorizontalHitAngleScale(
@@ -826,7 +851,9 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
             );
             horizontalPower = newPower.x;
             verticalPower = newPower.y;
-            newPower = this.applyVerticalPositionAnglePowerRotation(0.8F, horizontalPower, verticalPower, source.getEntity().position(), this.position());
+            newPower = this.applyVerticalPositionAnglePowerRotation(
+                0.8F, horizontalPower, verticalPower, originalHorizontalPower, originalVerticalPower, source.getEntity().position(), this.position()
+            );
             horizontalPower = newPower.x;
             verticalPower = newPower.y;
             xd = newAngle.x;
@@ -888,6 +915,11 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
     @Override
     protected void setcubeMobHealth(final int actualSize) {
         this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(4 * actualSize);
+    }
+
+    @Override
+    public boolean isInvulnerableToPiercingWeapon() {
+        return this.isInvulnerable() && !this.isPrimed();
     }
 
     private class SulfurCubeLookControl extends LookControl {

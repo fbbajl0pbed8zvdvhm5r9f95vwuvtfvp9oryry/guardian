@@ -573,13 +573,15 @@ public class KeyboardHandler {
                     }
                 }
 
-                if (handlesGameInput || key == options.keyDebugModifier.key) {
-                    if (didDebugAction) {
+                if (handlesGameInput) {
+                    if (didDebugAction && !KeyMapping.hasBindingOutsideCategory(key, KeyMapping.Category.DEBUG)) {
                         KeyMapping.set(key, false);
                     } else {
                         KeyMapping.set(key, true);
                         KeyMapping.click(key);
                     }
+                } else if (key == options.keyDebugModifier.key) {
+                    options.keyDebugModifier.setDown(!didDebugAction);
                 }
             }
         }
