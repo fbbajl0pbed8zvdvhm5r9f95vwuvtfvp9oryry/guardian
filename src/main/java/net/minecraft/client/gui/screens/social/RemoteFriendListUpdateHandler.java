@@ -5,6 +5,7 @@ import com.mojang.authlib.yggdrasil.FriendsService.ResultCode;
 import com.mojang.authlib.yggdrasil.response.FriendData;
 import com.mojang.authlib.yggdrasil.response.FriendDto;
 import com.mojang.logging.LogUtils;
+import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -29,7 +30,7 @@ import org.slf4j.Logger;
 public final class RemoteFriendListUpdateHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final long FOREGROUND_INTERVAL_NANOS = TimeUnit.MINUTES.toNanos(1L);
-    private static final long BACKGROUND_INTERVAL_NANOS = TimeUnit.MINUTES.toNanos(5L);
+    private static final long BACKGROUND_INTERVAL_MULTIPLIER = 5L;
     private static final long POLL_INTERVAL_SECONDS = 1L;
     private final FriendsService friendsService;
     private final Minecraft minecraft;
@@ -81,8 +82,9 @@ public final class RemoteFriendListUpdateHandler {
     }
 
     private long getUpdateIntervalNanos() {
+        long foregroundNanos = this.friendsService.getFriendsPollInterval().map(Duration::toNanos).orElse(FOREGROUND_INTERVAL_NANOS);
         Screen screen = this.minecraft.gui.screen();
-        return screen instanceof FriendsOverlayScreen ? FOREGROUND_INTERVAL_NANOS : BACKGROUND_INTERVAL_NANOS;
+        return screen instanceof FriendsOverlayScreen ? foregroundNanos : foregroundNanos * 5L;
     }
 
     void runUpdateFriendDataInternal() {
@@ -128,6 +130,7 @@ public final class RemoteFriendListUpdateHandler {
             case CONNECTION_ISSUE -> RemoteFriendListUpdateHandler.State.CONNECTION_ISSUE;
             case UPGRADE_NEEDED -> RemoteFriendListUpdateHandler.State.UPGRADE_NEEDED;
             case UNKNOWN_PROFILE -> RemoteFriendListUpdateHandler.State.USER_MAY_LACK_ACTIVE_PROFILE;
+            case UNAUTHORIZED -> RemoteFriendListUpdateHandler.State.UNAUTHORIZED;
             case GENERIC_ERROR, ERROR -> RemoteFriendListUpdateHandler.State.GENERIC_ERROR;
             case SUCCESS -> RemoteFriendListUpdateHandler.State.SUCCESS;
         };
@@ -252,6 +255,7 @@ public final class RemoteFriendListUpdateHandler {
         UPGRADE_NEEDED,
         CONNECTION_ISSUE,
         USER_MAY_LACK_ACTIVE_PROFILE,
+        UNAUTHORIZED,
         TEMPORARY_UNAVAILABLE,
         GENERIC_ERROR,
         SUCCESS;

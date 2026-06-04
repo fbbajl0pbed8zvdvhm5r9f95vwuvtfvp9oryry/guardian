@@ -232,6 +232,11 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
+    public void setAllowCommands(final boolean allowCommands) {
+        this.settings = this.settings.withAllowCommands(allowCommands);
+    }
+
+    @Override
     public boolean isInitialized() {
         return this.initialized;
     }

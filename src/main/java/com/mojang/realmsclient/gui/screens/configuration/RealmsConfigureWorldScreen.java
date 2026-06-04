@@ -13,6 +13,7 @@ import com.mojang.realmsclient.dto.RegionDataDto;
 import com.mojang.realmsclient.dto.RegionSelectionPreference;
 import com.mojang.realmsclient.dto.RegionSelectionPreferenceDto;
 import com.mojang.realmsclient.dto.ServiceQuality;
+import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
@@ -53,6 +54,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private final RealmsMainScreen lastScreen;
     private @Nullable RealmsServer serverData;
     private @Nullable PreferredRegionsDto regions;
+    private @Nullable Subscription subscription;
     private final Map<RealmsRegion, ServiceQuality> regionServiceQuality = new LinkedHashMap<>();
     private final long serverId;
     private boolean stateChanged;
@@ -87,6 +89,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             this.fetchRegionData();
         }
 
+        if (this.subscription == null) {
+            this.fetchSubscription(this.serverId);
+        }
+
         Component loadingTitle = Component.translatable("mco.configure.world.loading");
         this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width)
             .addTabs(
@@ -111,7 +117,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         });
         this.tabNavigationBar.selectTab(0, false);
         this.repositionElements();
-        if (this.serverData != null && this.regions != null) {
+        if (this.serverData != null && this.regions != null && this.subscription != null) {
             this.onRealmsDataFetched();
         }
     }
@@ -218,8 +224,22 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             }, this.minecraft);
     }
 
+    public void fetchSubscription(final long realmId) {
+        RealmsUtil.<Subscription>supplyAsync(client -> client.subscriptionFor(realmId), e -> {
+            LOGGER.error("Couldn't get subscription", e);
+            this.minecraft.execute(() -> {
+                if (this.minecraft.gui.screen() instanceof RealmsConfigureWorldScreen) {
+                    this.minecraft.gui.setScreen(this.createErrorScreen(e));
+                }
+            });
+        }).thenAcceptAsync(subscription -> {
+            this.subscription = subscription;
+            this.onRealmsDataFetched();
+        }, this.minecraft);
+    }
+
     private void onRealmsDataFetched() {
-        if (this.serverData != null && this.regions != null) {
+        if (this.serverData != null && this.regions != null && this.subscription != null) {
             this.regionServiceQuality.clear();
 
             for (RegionDataDto region : this.regions.regionData()) {
@@ -242,7 +262,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                     .addTabs(
                         new RealmsWorldsTab(this, Objects.requireNonNull(this.minecraft), this.serverData),
                         new RealmsPlayersTab(this, this.minecraft, this.serverData),
-                        new RealmsSubscriptionTab(this, this.minecraft, this.serverData),
+                        new RealmsSubscriptionTab(this, this.minecraft, this.serverData, this.subscription),
                         new RealmsSettingsTab(this, this.minecraft, this.serverData, this.regionServiceQuality)
                     )
                     .build()

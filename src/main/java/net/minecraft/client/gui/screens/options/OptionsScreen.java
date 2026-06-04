@@ -21,12 +21,9 @@ import net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.PackRepository;
-import net.minecraft.server.permissions.Permissions;
-import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public class OptionsScreen extends Screen implements HasGamemasterPermissionReaction, HasDifficultyReaction {
+public class OptionsScreen extends Screen implements HasGamemasterPermissionReaction {
     private static final Component TITLE = Component.translatable("options.title");
     private static final Component SKIN_CUSTOMIZATION = Component.translatable("options.skinCustomisation");
     private static final Component SOUNDS = Component.translatable("options.sounds");
@@ -44,7 +41,6 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
     private final Screen lastScreen;
     private final Options options;
     private final boolean inWorld;
-    private @Nullable DifficultyButtons difficultyButtons;
 
     public OptionsScreen(final Screen lastScreen, final Options options, final boolean inWorld) {
         super(TITLE);
@@ -60,7 +56,13 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
         LinearLayout subHeader = header.addChild(LinearLayout.horizontal()).spacing(8);
         subHeader.addChild(this.options.fov().createButton(this.minecraft.options));
         if (this.inWorld) {
-            subHeader.addChild(this.createWorldOptionsButtonOrDifficultyButton(Objects.requireNonNull(this.minecraft.level)));
+            subHeader.addChild(
+                Button.builder(
+                        Component.translatable("options.worldOptions.button"),
+                        var1x -> this.minecraft.gui.setScreen(new WorldOptionsScreen(this, Objects.requireNonNull(this.minecraft.level)))
+                    )
+                    .build()
+            );
         } else {
             subHeader.addChild(this.createOnlineButton());
         }
@@ -124,24 +126,6 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
             .build();
     }
 
-    private LayoutElement createWorldOptionsButtonOrDifficultyButton(final Level level) {
-        if (!this.canShowWorldOptions()) {
-            this.difficultyButtons = DifficultyButtons.create(this.minecraft, level, this);
-            return this.difficultyButtons.layout();
-        } else {
-            return Button.builder(
-                    Component.translatable("options.worldOptions.button"), var2 -> this.minecraft.gui.setScreen(new WorldOptionsScreen(this, level))
-                )
-                .build();
-        }
-    }
-
-    private boolean canShowWorldOptions() {
-        return this.minecraft.player == null
-            ? false
-            : this.minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) || this.minecraft.player.chatAbilities().hasAnyRestrictions();
-    }
-
     @Override
     public void removed() {
         this.options.save();
@@ -154,20 +138,6 @@ public class OptionsScreen extends Screen implements HasGamemasterPermissionReac
     @Override
     public void onGamemasterPermissionChanged(final boolean hasGamemasterPermission) {
         this.minecraft.gui.setScreen(new OptionsScreen(this.lastScreen, this.minecraft.options, true));
-    }
-
-    @Override
-    public void added() {
-        if (this.difficultyButtons != null) {
-            this.difficultyButtons.refresh(this.minecraft);
-        }
-    }
-
-    @Override
-    public void onDifficultyChanged() {
-        if (this.difficultyButtons != null) {
-            this.difficultyButtons.refresh(this.minecraft);
-        }
     }
 }
 

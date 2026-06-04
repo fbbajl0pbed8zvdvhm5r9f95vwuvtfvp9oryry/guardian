@@ -58,6 +58,10 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
+    public void setAllowCommands(final boolean allowCommands) {
+    }
+
+    @Override
     public boolean isInitialized() {
         return this.wrapped.isInitialized();
     }

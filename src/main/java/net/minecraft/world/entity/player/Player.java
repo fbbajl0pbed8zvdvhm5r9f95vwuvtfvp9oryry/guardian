@@ -985,7 +985,7 @@ public abstract class Player extends Avatar implements ContainerUser {
                     boolean wasHurt = entity.hurtOrSimulate(damageSource, totalDamage);
                     if (wasHurt) {
                         this.causeExtraKnockback(
-                            entity, this.getKnockback(entity, damageSource) + (knockbackAttack ? 0.5F : 0.0F), oldMovement, damageSource, totalDamage
+                            entity, this.getKnockback(entity, damageSource) + (knockbackAttack ? 0.5F : 0.0F), oldMovement, damageSource, totalDamage, true
                         );
                         if (sweepAttack) {
                             this.doSweepAttack(entity, baseDamage, damageSource, attackStrengthScale);
@@ -1120,7 +1120,12 @@ public abstract class Player extends Avatar implements ContainerUser {
 
     @Override
     public void causeExtraKnockback(
-        final Entity entity, final float knockbackAmount, final Vec3 oldMovement, final DamageSource damageSource, final float damage
+        final Entity entity,
+        final float knockbackAmount,
+        final Vec3 oldMovement,
+        final DamageSource damageSource,
+        final float damage,
+        final boolean comesFromEffect
     ) {
         if (knockbackAmount > 0.0F) {
             if (entity instanceof LivingEntity livingTarget) {
@@ -1129,7 +1134,8 @@ public abstract class Player extends Avatar implements ContainerUser {
                     Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)),
                     -Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)),
                     damageSource,
-                    damage
+                    damage,
+                    comesFromEffect
                 );
             } else {
                 entity.push(
@@ -1232,7 +1238,8 @@ public abstract class Player extends Avatar implements ContainerUser {
         Vec3 oldMovement = target.getDeltaMovement();
         boolean wasHurt = dealsDamage && target.hurtOrSimulate(damageSource, totalDamage);
         if (dealsKnockback) {
-            this.causeExtraKnockback(target, 0.4F + this.getKnockback(target, damageSource), oldMovement, damageSource, totalDamage);
+            this.causeExtraKnockback(target, 0.4F, oldMovement, damageSource, totalDamage, false);
+            this.causeExtraKnockback(target, this.getKnockback(target, damageSource), oldMovement, damageSource, totalDamage, true);
         }
 
         boolean dismounted = false;

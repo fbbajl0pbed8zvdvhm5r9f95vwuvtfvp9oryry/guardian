@@ -39,7 +39,7 @@ dependencies {
     implementation("com.google.guava:guava:33.6.0-jre")
     implementation("com.ibm.icu:icu4j:78.3")
     implementation("com.microsoft.azure:msal4j:1.24.1")
-    implementation("com.mojang:authlib:8.0.73")
+    implementation("com.mojang:authlib:9.0.75")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.3.10")
     implementation("com.mojang:datafixerupper:10.0.21")

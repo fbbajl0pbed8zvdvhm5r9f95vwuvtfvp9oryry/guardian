@@ -37,6 +37,7 @@ public class EntityHitboxDebugRenderer implements DebugRenderer.SimpleDebugRende
             for (Entity entity : this.minecraft.level.entitiesForRendering()) {
                 if (!entity.isInvisible()
                     && frustum.isVisible(entity.getBoundingBox())
+                    && this.minecraft.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ)
                     && (entity != this.minecraft.getCameraEntity() || this.minecraft.options.getCameraType() != CameraType.FIRST_PERSON)) {
                     float entityPartialTicks = this.minecraft
                         .getDeltaTracker()

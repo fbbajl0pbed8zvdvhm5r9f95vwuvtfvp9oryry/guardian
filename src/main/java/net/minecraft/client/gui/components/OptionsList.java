@@ -31,6 +31,10 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
         this.addEntry(OptionsList.Entry.big(this.minecraft.options, option, this.screen));
     }
 
+    public void addBig(final AbstractWidget widget) {
+        this.addEntry(OptionsList.Entry.big(widget, this.screen));
+    }
+
     public void addSmall(final OptionInstance<?>... options) {
         for (int i = 0; i < options.length; i += 2) {
             OptionInstance<?> secondOption = i < options.length - 1 ? options[i + 1] : null;
@@ -120,6 +124,11 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
 
         public static OptionsList.Entry big(final Options options, final OptionInstance<?> optionInstance, final Screen screen) {
             return new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(optionInstance.createButton(options, 0, 0, 310), optionInstance)), screen);
+        }
+
+        public static OptionsList.Entry big(final AbstractWidget widget, final Screen screen) {
+            widget.setWidth(310);
+            return new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(widget, null)), screen);
         }
 
         public static OptionsList.Entry small(final AbstractWidget leftWidget, final @Nullable AbstractWidget rightWidget, final Screen screen) {

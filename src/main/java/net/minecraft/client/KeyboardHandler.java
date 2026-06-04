@@ -21,11 +21,8 @@ import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.debug.DebugOptionsScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
-import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
-import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -457,131 +454,112 @@ public class KeyboardHandler {
                 }
             }
 
-            if (action == 1 && !(screen instanceof KeyBindsScreen keyBindsScreen && keyBindsScreen.lastKeySelection > Util.getMillis() - 20L)) {
-                if (options.keyFullscreen.matches(event)) {
-                    window.toggleFullScreen();
-                    boolean fullscreen = window.isFullscreen();
-                    options.fullscreen().set(fullscreen);
-                    options.save();
-                    if (this.minecraft.gui.screen() instanceof VideoSettingsScreen videoSettingsScreen) {
-                        videoSettingsScreen.updateFullscreenButton(fullscreen);
-                    }
-
-                    return;
-                }
-
-                if (options.keyScreenshot.matches(event)) {
-                    Screenshot.grab(this.minecraft, event.hasControlDownWithQuirk());
-                    return;
-                }
-
-                if (options.keyFriends.matches(event)
-                    && (screen == null || screen instanceof TitleScreen || screen instanceof PauseScreen)
-                    && this.minecraft.getPlayerSocialManager().isFriendListEnabled()) {
-                    this.minecraft.gui.setScreen(new FriendsOverlayScreen(screen));
-                }
-            }
-
-            if (action != 0) {
-                boolean hasNoEditboxFocused = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
-                if (hasNoEditboxFocused) {
-                    if (event.hasControlDownWithQuirk() && event.key() == 66 && this.minecraft.getNarrator().isActive() && options.narratorHotkey().get()) {
-                        boolean wasDisabled = options.narrator().get() == NarratorStatus.OFF;
-                        options.narrator().set(NarratorStatus.byId(options.narrator().get().getId() + 1));
-                        options.save();
-                        if (screen != null) {
-                            screen.updateNarratorStatus(wasDisabled);
-                        }
-                    }
-
-                    LocalPlayer var22 = this.minecraft.player;
-                }
-            }
-
-            if (screen != null) {
-                try {
-                    if (action != 1 && action != 2) {
-                        if (action == 0 && screen.keyReleased(event)) {
-                            if (options.keyDebugModifier.matches(event)) {
-                                this.usedDebugKeyAsModifier = false;
+            if (action != 1
+                || screen instanceof KeyBindsScreen keyBindsScreen && keyBindsScreen.lastKeySelection > Util.getMillis() - 20L
+                || !this.minecraft.handleGlobalKeyPress(InputConstants.getKey(event), event.hasControlDownWithQuirk())) {
+                if (action != 0) {
+                    boolean hasNoEditboxFocused = screen == null
+                        || !(screen.getFocused() instanceof EditBox)
+                        || !((EditBox)screen.getFocused()).canConsumeInput();
+                    if (hasNoEditboxFocused) {
+                        if (event.hasControlDownWithQuirk() && event.key() == 66 && this.minecraft.getNarrator().isActive() && options.narratorHotkey().get()) {
+                            boolean wasDisabled = options.narrator().get() == NarratorStatus.OFF;
+                            options.narrator().set(NarratorStatus.byId(options.narrator().get().getId() + 1));
+                            options.save();
+                            if (screen != null) {
+                                screen.updateNarratorStatus(wasDisabled);
                             }
-
-                            return;
                         }
+
+                        LocalPlayer var21 = this.minecraft.player;
+                    }
+                }
+
+                if (screen != null) {
+                    try {
+                        if (action != 1 && action != 2) {
+                            if (action == 0 && screen.keyReleased(event)) {
+                                if (options.keyDebugModifier.matches(event)) {
+                                    this.usedDebugKeyAsModifier = false;
+                                }
+
+                                return;
+                            }
+                        } else {
+                            screen.afterKeyboardAction();
+                            if (screen.keyPressed(event)) {
+                                if (this.minecraft.gui.screen() == null) {
+                                    InputConstants.Key key = InputConstants.getKey(event);
+                                    KeyMapping.set(key, false);
+                                }
+
+                                return;
+                            }
+                        }
+                    } catch (Throwable t) {
+                        CrashReport report = CrashReport.forThrowable(t, "keyPressed event handler");
+                        screen.fillCrashDetails(report);
+                        CrashReportCategory keyDetails = report.addCategory("Key");
+                        keyDetails.setDetail("Key", event.key());
+                        keyDetails.setDetail("Scancode", event.scancode());
+                        keyDetails.setDetail("Mods", event.modifiers());
+                        throw new ReportedException(report);
+                    }
+                }
+
+                InputConstants.Key key = InputConstants.getKey(event);
+                boolean handlesGameInput = this.minecraft.gui.screen() == null;
+                boolean handlesGlobalInput = handlesGameInput
+                    || this.minecraft.gui.screen() instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu()
+                    || this.minecraft.gui.screen() instanceof GameModeSwitcherScreen;
+                if (modifierAndOverlayIsSame && options.keyDebugModifier.matches(event) && action == 0) {
+                    if (this.usedDebugKeyAsModifier) {
+                        this.usedDebugKeyAsModifier = false;
                     } else {
-                        screen.afterKeyboardAction();
-                        if (screen.keyPressed(event)) {
-                            if (this.minecraft.gui.screen() == null) {
-                                InputConstants.Key key = InputConstants.getKey(event);
-                                KeyMapping.set(key, false);
-                            }
-
-                            return;
-                        }
+                        this.minecraft.debugEntries.toggleDebugOverlay();
                     }
-                } catch (Throwable t) {
-                    CrashReport report = CrashReport.forThrowable(t, "keyPressed event handler");
-                    screen.fillCrashDetails(report);
-                    CrashReportCategory keyDetails = report.addCategory("Key");
-                    keyDetails.setDetail("Key", event.key());
-                    keyDetails.setDetail("Scancode", event.scancode());
-                    keyDetails.setDetail("Mods", event.modifiers());
-                    throw new ReportedException(report);
-                }
-            }
-
-            InputConstants.Key key = InputConstants.getKey(event);
-            boolean handlesGameInput = this.minecraft.gui.screen() == null;
-            boolean handlesGlobalInput = handlesGameInput
-                || this.minecraft.gui.screen() instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu()
-                || this.minecraft.gui.screen() instanceof GameModeSwitcherScreen;
-            if (modifierAndOverlayIsSame && options.keyDebugModifier.matches(event) && action == 0) {
-                if (this.usedDebugKeyAsModifier) {
-                    this.usedDebugKeyAsModifier = false;
-                } else {
+                } else if (!modifierAndOverlayIsSame && options.keyDebugOverlay.matches(event) && action == 1) {
                     this.minecraft.debugEntries.toggleDebugOverlay();
                 }
-            } else if (!modifierAndOverlayIsSame && options.keyDebugOverlay.matches(event) && action == 1) {
-                this.minecraft.debugEntries.toggleDebugOverlay();
-            }
 
-            if (action == 0) {
-                KeyMapping.set(key, false);
-            } else {
-                boolean didDebugAction = false;
-                if (handlesGlobalInput && event.isEscape()) {
-                    this.minecraft.pauseGame(debugModifierDown);
-                    didDebugAction = debugModifierDown;
-                } else if (debugModifierDown) {
-                    didDebugAction = this.handleDebugKeys(event);
-                    if (didDebugAction && screen instanceof DebugOptionsScreen debugOptionsScreen) {
-                        DebugOptionsScreen.OptionList optionList = debugOptionsScreen.getOptionList();
-                        if (optionList != null) {
-                            optionList.children().forEach(DebugOptionsScreen.AbstractOptionEntry::refreshEntry);
+                if (action == 0) {
+                    KeyMapping.set(key, false);
+                } else {
+                    boolean didDebugAction = false;
+                    if (handlesGlobalInput && event.isEscape()) {
+                        this.minecraft.pauseGame(debugModifierDown);
+                        didDebugAction = debugModifierDown;
+                    } else if (debugModifierDown) {
+                        didDebugAction = this.handleDebugKeys(event);
+                        if (didDebugAction && screen instanceof DebugOptionsScreen debugOptionsScreen) {
+                            DebugOptionsScreen.OptionList optionList = debugOptionsScreen.getOptionList();
+                            if (optionList != null) {
+                                optionList.children().forEach(DebugOptionsScreen.AbstractOptionEntry::refreshEntry);
+                            }
                         }
                     }
-                }
 
-                if (modifierAndOverlayIsSame) {
-                    this.usedDebugKeyAsModifier |= didDebugAction;
-                }
-
-                if (this.minecraft.getDebugOverlay().showProfilerChart() && !debugModifierDown) {
-                    int digit = event.getDigit();
-                    if (digit != -1) {
-                        this.minecraft.getDebugOverlay().getProfilerPieChart().profilerPieChartKeyPress(digit);
+                    if (modifierAndOverlayIsSame) {
+                        this.usedDebugKeyAsModifier |= didDebugAction;
                     }
-                }
 
-                if (handlesGameInput) {
-                    if (didDebugAction && !KeyMapping.hasBindingOutsideCategory(key, KeyMapping.Category.DEBUG)) {
-                        KeyMapping.set(key, false);
-                    } else {
-                        KeyMapping.set(key, true);
-                        KeyMapping.click(key);
+                    if (this.minecraft.getDebugOverlay().showProfilerChart() && !debugModifierDown) {
+                        int digit = event.getDigit();
+                        if (digit != -1) {
+                            this.minecraft.getDebugOverlay().getProfilerPieChart().profilerPieChartKeyPress(digit);
+                        }
                     }
-                } else if (key == options.keyDebugModifier.key) {
-                    options.keyDebugModifier.setDown(!didDebugAction);
+
+                    if (handlesGameInput) {
+                        if (didDebugAction) {
+                            KeyMapping.set(key, false);
+                        } else {
+                            KeyMapping.set(key, true);
+                            KeyMapping.click(key);
+                        }
+                    } else if (key == options.keyDebugModifier.key) {
+                        options.keyDebugModifier.setDown(!didDebugAction);
+                    }
                 }
             }
         }
