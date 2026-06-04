@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
@@ -101,7 +102,9 @@ public class ParticleEngine {
         Particle particle;
         if (!this.particlesToAdd.isEmpty()) {
             while ((particle = this.particlesToAdd.poll()) != null) {
-                this.particles.computeIfAbsent(particle.getGroup(), this::createParticleGroup).add(particle);
+                if (!this.particles.computeIfAbsent(particle.getGroup(), this::createParticleGroup).add(particle)) {
+                    particle.getParticleLimit().ifPresent(options -> this.updateCount(options, -1));
+                }
             }
         }
     }
@@ -136,7 +139,19 @@ public class ParticleEngine {
     }
 
     public String countParticles() {
-        return String.valueOf(this.particles.values().stream().mapToInt(ParticleGroup::size).sum());
+        StringBuilder builder = new StringBuilder();
+        int total = 0;
+
+        for (Entry<ParticleRenderType, ParticleGroup<?>> group : this.particles.entrySet()) {
+            builder.append(group.getKey().shorthand()).append(" ");
+            int size = group.getValue().size();
+            builder.append(size).append(" ");
+            total += size;
+        }
+
+        builder.append("T ");
+        builder.append(total);
+        return builder.toString();
     }
 
     private boolean hasSpaceInParticleLimit(final ParticleLimit limit) {
@@ -148,6 +163,10 @@ public class ParticleEngine {
         this.particlesToAdd.clear();
         this.trackingEmitters.clear();
         this.trackedParticleCounts.clear();
+    }
+
+    public RandomSource getRandom() {
+        return this.random;
     }
 }
 

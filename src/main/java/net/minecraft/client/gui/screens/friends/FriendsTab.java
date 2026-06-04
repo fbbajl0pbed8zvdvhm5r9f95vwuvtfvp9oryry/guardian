@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.screens.friends;
 
+import com.mojang.authlib.yggdrasil.response.PresenceResponse;
+import com.mojang.authlib.yggdrasil.response.PresenceStatusDto;
 import java.net.URI;
 import java.util.List;
 import java.util.function.Consumer;
@@ -131,6 +133,23 @@ class FriendsTab extends AbstractFriendsTab {
         this.friendScrollableContent.removeChildren();
         friendEntries.forEach(this.friendScrollableContent::addChild);
         this.friendScrollableContent.addChild(this.createManageAccountFooter());
+    }
+
+    void applyPresenceUpdate(final PresenceResponse latestPresence) {
+        this.friendScrollableContent.visitWidgets(widget -> {
+            if (widget instanceof FriendEntry entry) {
+                PresenceStatusDto newPresenceStatus = null;
+
+                for (PresenceStatusDto presenceStatus : latestPresence.presence()) {
+                    if (presenceStatus.profileId().equals(entry.playerId())) {
+                        newPresenceStatus = presenceStatus;
+                        break;
+                    }
+                }
+
+                entry.applyPresence(newPresenceStatus);
+            }
+        });
     }
 
     private FrameLayout createManageAccountFooter() {

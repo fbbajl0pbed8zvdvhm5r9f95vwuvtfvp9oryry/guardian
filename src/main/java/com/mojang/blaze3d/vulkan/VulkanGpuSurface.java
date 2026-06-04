@@ -342,16 +342,18 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             KHRSynchronization2.vkCmdPipelineBarrier2KHR(blitCommandBuffer, depinfo);
         }
 
-        try (MemoryStack var20 = stack.push()) {
+        try (MemoryStack var22 = stack.push()) {
+            int copyWidth = Math.min(this.swapchainWidth, textureView.getWidth(0));
+            int copyHeight = Math.min(this.swapchainHeight, textureView.getHeight(0));
             org.lwjgl.vulkan.VkOffset3D.Buffer srcOffsets = VkOffset3D.calloc(2, stack);
             srcOffsets.x(0).y(0).z(0);
             srcOffsets.position(1);
-            srcOffsets.x(textureView.getWidth(0)).y(textureView.getHeight(0)).z(1);
+            srcOffsets.x(copyWidth).y(copyHeight).z(1);
             srcOffsets.position(0);
             org.lwjgl.vulkan.VkOffset3D.Buffer dstOffsets = VkOffset3D.calloc(2, stack);
-            dstOffsets.x(0).y(this.swapchainHeight).z(0);
+            dstOffsets.x(0).y(copyHeight).z(0);
             dstOffsets.position(1);
-            dstOffsets.x(this.swapchainWidth).y(0).z(1);
+            dstOffsets.x(copyWidth).y(0).z(1);
             dstOffsets.position(0);
             VkImageSubresourceLayers srcSubresource = VkImageSubresourceLayers.calloc(stack);
             srcSubresource.aspectMask(1);
@@ -371,7 +373,7 @@ public class VulkanGpuSurface implements GpuSurfaceBackend {
             VK12.vkCmdBlitImage(blitCommandBuffer, ((VulkanGpuTexture)textureView.texture()).vkImage(), 1, swapchainImage, 7, blitRegion, 0);
         }
 
-        try (MemoryStack var21 = stack.push()) {
+        try (MemoryStack var23 = stack.push()) {
             org.lwjgl.vulkan.VkImageMemoryBarrier2.Buffer imageBarrier = VkImageMemoryBarrier2.calloc(1, stack).sType$Default();
             imageBarrier.srcStageMask(4096L);
             imageBarrier.srcAccessMask(4096L);

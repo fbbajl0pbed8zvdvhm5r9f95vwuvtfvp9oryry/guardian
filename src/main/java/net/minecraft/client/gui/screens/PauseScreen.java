@@ -126,7 +126,8 @@ public class PauseScreen extends Screen {
 
         this.friends = CommonButtons.friends(
             20,
-            var1x -> OnlineOptionsScreen.confirmFriendsListEnabled(this.minecraft, () -> this.minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this)
+            var1x -> OnlineOptionsScreen.confirmFriendsListEnabled(this.minecraft, () -> this.minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this),
+            !this.minecraft.isDemo()
         );
         iconButtonRow.addChild(this.friends);
         SpriteIconButton playerReportingButton = SpriteIconButton.builder(
@@ -205,7 +206,7 @@ public class PauseScreen extends Screen {
     private void addCustomDialogButtons(final Minecraft minecraft, final Holder<Dialog> dialog, final GridLayout.RowHelper helper) {
         helper.addChild(
             Button.builder(dialog.value().common().computeExternalTitle(), button -> minecraft.player.connection.showDialog(dialog, this))
-                .width(98)
+                .width(204)
                 .tooltip(CUSTOM_OPTIONS_TOOLTIP)
                 .build()
         );

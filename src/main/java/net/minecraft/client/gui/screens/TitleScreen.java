@@ -120,14 +120,14 @@ public class TitleScreen extends Screen {
             topPos = this.createNormalMenuOptions(topPos, 24);
         }
 
-        boolean friendsListEnabled = this.minecraft.getPlayerSocialManager().isFriendListEnabled();
         int numberOfButtons = 3;
         int currentButton = 0;
         topPos += 24;
         this.friends = this.addRenderableWidget(
             CommonButtons.friends(
                 20,
-                var1x -> OnlineOptionsScreen.confirmFriendsListEnabled(this.minecraft, () -> this.minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this)
+                var1x -> OnlineOptionsScreen.confirmFriendsListEnabled(this.minecraft, () -> this.minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this),
+                !this.minecraft.isDemo()
             )
         );
         this.friends.setPosition(this.getHorizontalPosition(++currentButton, 3, 20), topPos);

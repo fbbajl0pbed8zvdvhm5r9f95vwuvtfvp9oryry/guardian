@@ -107,7 +107,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             initialValue = -1;
         } else {
             Optional<VideoMode> preferredFullscreenVideoMode = window.getPreferredFullscreenVideoMode();
-            initialValue = preferredFullscreenVideoMode.map(monitor::getVideoModeIndex).orElse(-1);
+            initialValue = preferredFullscreenVideoMode.map(monitor::indexOfMode).orElse(-1);
         }
 
         OptionInstance<Integer> fullscreenOption = new OptionInstance<>(
@@ -122,7 +122,7 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                     return Options.genericValueLabel(caption, Component.translatable("options.fullscreen.current"));
                 }
 
-                VideoMode mode = monitor.getMode(value);
+                VideoMode mode = monitor.mode(value);
                 return Options.genericValueLabel(
                     caption,
                     Component.translatable(
@@ -134,11 +134,11 @@ public class VideoSettingsScreen extends OptionsSubScreen {
                     )
                 );
             },
-            new OptionInstance.IntRange(-1, monitor != null ? monitor.getModeCount() - 1 : -1),
+            new OptionInstance.IntRange(-1, monitor != null ? monitor.modeCount() - 1 : -1),
             initialValue,
             value -> {
                 if (monitor != null) {
-                    window.setPreferredFullscreenVideoMode(value == -1 ? Optional.empty() : Optional.of(monitor.getMode(value)));
+                    window.setPreferredFullscreenVideoMode(value == -1 ? Optional.empty() : Optional.of(monitor.mode(value)));
                 }
             }
         );

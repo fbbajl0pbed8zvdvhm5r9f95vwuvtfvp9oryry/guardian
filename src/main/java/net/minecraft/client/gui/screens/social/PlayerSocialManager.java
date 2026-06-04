@@ -27,6 +27,7 @@ public class PlayerSocialManager {
     private static final Component FRIEND_ACTION_RATE_LIMITED_MESSAGE = Component.translatable("gui.friends.error.rateLimited.message");
     private static final Component FRIEND_ACTION_FORBIDDEN_MESSAGE = Component.translatable("gui.friends.error.forbidden.message");
     private static final Component FRIEND_ACTION_UNKNOWN_PROFILE = Component.translatable("gui.friends.error.user_may_lack_active_profile");
+    private static final Component FRIEND_ACTION_UNAUTHORIZED = Component.translatable("gui.friends.error.unauthorized");
     private static final Component FRIEND_ACTION_UNAVAILABLE_MESSAGE = Component.translatable("gui.friends.error.unavailable.message");
     private final Minecraft minecraft;
     private final Set<UUID> hiddenPlayers = Sets.newHashSet();
@@ -180,29 +181,19 @@ public class PlayerSocialManager {
     }
 
     private void showFailureToast(final ResultCode resultCode) {
-        Component title;
-        switch (resultCode) {
-            case TOO_MANY_REQUESTS:
-                title = FRIEND_ACTION_RATE_LIMITED_MESSAGE;
-                break;
-            case UNKNOWN_PROFILE:
-                title = FRIEND_ACTION_UNKNOWN_PROFILE;
-                break;
-            case FORBIDDEN:
-                title = FRIEND_ACTION_FORBIDDEN_MESSAGE;
-                break;
-            case SERVICE_NOT_AVAILABLE:
-                title = FRIEND_ACTION_UNAVAILABLE_MESSAGE;
-                break;
-            case ERROR:
-                title = FRIEND_ACTION_FAILED_MESSAGE;
-                break;
-            default:
-                return;
+        Component title = switch (resultCode) {
+            case TOO_MANY_REQUESTS -> FRIEND_ACTION_RATE_LIMITED_MESSAGE;
+            case UNKNOWN_PROFILE -> FRIEND_ACTION_UNKNOWN_PROFILE;
+            case UNAUTHORIZED -> FRIEND_ACTION_UNAUTHORIZED;
+            case FORBIDDEN -> FRIEND_ACTION_FORBIDDEN_MESSAGE;
+            case SERVICE_NOT_AVAILABLE -> FRIEND_ACTION_UNAVAILABLE_MESSAGE;
+            case ERROR -> FRIEND_ACTION_FAILED_MESSAGE;
+            case SUCCESS, UPGRADE_NEEDED, CONNECTION_ISSUE, TEMPORARY_UNAVAILABLE, GENERIC_ERROR -> null;
+        };
+        if (title != null) {
+            this.minecraft
+                .execute(() -> SystemToast.addOrUpdate(this.minecraft.gui.toastManager(), SystemToast.SystemToastId.FRIEND_SYSTEM_NOTIFICATION, title, null));
         }
-
-        this.minecraft
-            .execute(() -> SystemToast.addOrUpdate(this.minecraft.gui.toastManager(), SystemToast.SystemToastId.FRIEND_SYSTEM_NOTIFICATION, title, null));
     }
 
     public boolean isFriendListEnabled() {

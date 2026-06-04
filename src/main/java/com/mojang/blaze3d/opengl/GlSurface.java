@@ -16,6 +16,8 @@ import org.lwjgl.glfw.GLFW;
 public class GlSurface implements GpuSurfaceBackend {
     private static final Set<GpuSurface.PresentMode> SUPPORTED_PRESENT_MODES = EnumSet.of(GpuSurface.PresentMode.FIFO, GpuSurface.PresentMode.IMMEDIATE);
     private final long windowHandle;
+    private int swapchainWidth;
+    private int swapchainHeight;
 
     public GlSurface(final long windowHandle) {
         this.windowHandle = windowHandle;
@@ -24,6 +26,8 @@ public class GlSurface implements GpuSurfaceBackend {
     @Override
     public void configure(final GpuSurface.Configuration config) throws SurfaceException {
         GLFW.glfwSwapInterval(config.presentMode() == GpuSurface.PresentMode.FIFO ? 1 : 0);
+        this.swapchainWidth = config.width();
+        this.swapchainHeight = config.height();
     }
 
     @Override
@@ -37,7 +41,7 @@ public class GlSurface implements GpuSurfaceBackend {
 
     @Override
     public void blitFromTexture(final CommandEncoderBackend commandEncoder, final GpuTextureView textureView) {
-        ((GlCommandEncoder)commandEncoder).presentTexture(textureView);
+        ((GlCommandEncoder)commandEncoder).presentTexture(textureView, this.swapchainWidth, this.swapchainHeight);
     }
 
     @Override
