@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.screens.options.WorldOptionsScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
@@ -118,7 +119,7 @@ public class MultiplayerOptionsScreen extends Screen {
             otherPlayerSettings.defaultCellSetting().alignHorizontallyCenter();
             this.gameMode = singleplayerServer.getGameTypeForOtherPlayers();
             this.initialGameMode = this.gameMode;
-            otherPlayerSettings.addChild(
+            CycleButton<GameType> gameModeButton = otherPlayerSettings.addChild(
                 CycleButton.builder(GameType::getShortDisplayName, this.gameMode)
                     .withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE)
                     .create(GAME_MODE_LABEL, (var1x, value) -> {
@@ -128,10 +129,19 @@ public class MultiplayerOptionsScreen extends Screen {
             );
             this.commands = singleplayerServer.commandsAllowedForOtherPlayers();
             this.initialCommands = this.commands;
-            otherPlayerSettings.addChild(CycleButton.onOffBuilder(this.commands).create(ALLOW_COMMANDS_LABEL, (var1x, value) -> {
-                this.commands = value;
-                this.updateApplyChangesActiveState();
-            }));
+            CycleButton<Boolean> allowCommandsButton = otherPlayerSettings.addChild(
+                CycleButton.onOffBuilder(this.commands).create(ALLOW_COMMANDS_LABEL, (var1x, value) -> {
+                    this.commands = value;
+                    this.updateApplyChangesActiveState();
+                })
+            );
+            if (singleplayerServer.isHardcore()) {
+                gameModeButton.active = false;
+                gameModeButton.setTooltip(WorldOptionsScreen.GAME_MODE_DISABLED_HARDCORE_TOOLTIP);
+                allowCommandsButton.active = false;
+                allowCommandsButton.setTooltip(WorldOptionsScreen.ALLOW_COMMANDS_DISABLED_TOOLTIP);
+            }
+
             LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
             footer.addChild(this.applyChanges);
             footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, var1x -> this.onClose()).build());

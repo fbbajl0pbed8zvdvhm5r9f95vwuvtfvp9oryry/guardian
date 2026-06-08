@@ -208,7 +208,8 @@ public class PauseScreen extends Screen {
             Button.builder(dialog.value().common().computeExternalTitle(), button -> minecraft.player.connection.showDialog(dialog, this))
                 .width(204)
                 .tooltip(CUSTOM_OPTIONS_TOOLTIP)
-                .build()
+                .build(),
+            2
         );
     }
 

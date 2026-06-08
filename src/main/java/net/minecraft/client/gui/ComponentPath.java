@@ -30,11 +30,18 @@ public interface ComponentPath {
 
     void applyFocus(boolean focused);
 
+    GuiEventListener leafComponent();
+
     @Environment(EnvType.CLIENT)
     record Leaf(GuiEventListener component) implements ComponentPath {
         @Override
         public void applyFocus(final boolean focused) {
             this.component.setFocused(focused);
+        }
+
+        @Override
+        public GuiEventListener leafComponent() {
+            return this.component;
         }
     }
 
@@ -49,6 +56,11 @@ public interface ComponentPath {
             }
 
             this.childPath.applyFocus(focused);
+        }
+
+        @Override
+        public GuiEventListener leafComponent() {
+            return this.childPath.leafComponent();
         }
     }
 }
