@@ -14,7 +14,7 @@ public record ServerboundDebugSubscriptionRequestPacket(Set<DebugSubscription<?>
     private static final StreamCodec<RegistryFriendlyByteBuf, Set<DebugSubscription<?>>> SET_STREAM_CODEC = ByteBufCodecs.registry(
             Registries.DEBUG_SUBSCRIPTION
         )
-        .apply(ByteBufCodecs.collection(ReferenceOpenHashSet::new));
+        .apply(ByteBufCodecs.collection(ReferenceOpenHashSet::new, 32));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundDebugSubscriptionRequestPacket> STREAM_CODEC = SET_STREAM_CODEC.map(
         ServerboundDebugSubscriptionRequestPacket::new, ServerboundDebugSubscriptionRequestPacket::subscriptions
     );

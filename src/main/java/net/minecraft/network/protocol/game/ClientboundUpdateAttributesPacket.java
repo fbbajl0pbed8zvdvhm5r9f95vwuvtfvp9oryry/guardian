@@ -20,7 +20,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundUpdateAttributesPacket> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT,
         ClientboundUpdateAttributesPacket::getEntityId,
-        ClientboundUpdateAttributesPacket.AttributeSnapshot.STREAM_CODEC.apply(ByteBufCodecs.list()),
+        ClientboundUpdateAttributesPacket.AttributeSnapshot.STREAM_CODEC.apply(ByteBufCodecs.list(128)),
         ClientboundUpdateAttributesPacket::getValues,
         ClientboundUpdateAttributesPacket::new
     );

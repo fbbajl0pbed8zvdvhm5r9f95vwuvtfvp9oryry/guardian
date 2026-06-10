@@ -410,6 +410,7 @@ import net.minecraft.util.filefix.fixes.GeneratedStructuresRenameFileFix;
 import net.minecraft.util.filefix.fixes.LegacyStructureFileFix;
 import net.minecraft.util.filefix.fixes.LevelDatToSavedDataFileFix;
 import net.minecraft.util.filefix.fixes.PlayerStorageFileFix;
+import net.minecraft.util.filefix.fixes.ReenableSpectatorsGenerateChunksInHardcoreWorldsFileFix;
 import net.minecraft.util.filefix.fixes.RemoveObsoleteFilesFileFix;
 import net.minecraft.util.filefix.fixes.ResourcePackLocationFileFix;
 
@@ -1641,6 +1642,8 @@ public class DataFixers {
         fixerUpper.addFixer(new RenameNameplateToNameTagFix(v4888));
         Schema v4892 = fixerUpper.addSchema(4892, SAME_NAMESPACED);
         fixerUpper.addFixer(new OptionsForceDefaultGraphicsApiFix(v4892));
+        Schema v4899 = fileFixerUpper.addSchema(fixerUpper, 4899, SAME_NAMESPACED);
+        fileFixerUpper.addFixer(new ReenableSpectatorsGenerateChunksInHardcoreWorldsFileFix(v4899));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {
