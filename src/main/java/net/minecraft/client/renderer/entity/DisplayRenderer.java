@@ -207,6 +207,7 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
 
     @Environment(EnvType.CLIENT)
     public static class TextDisplayRenderer extends DisplayRenderer<Display.TextDisplay, Display.TextDisplay.TextRenderState, TextDisplayEntityRenderState> {
+        private static final float TEXT_BACKGROUND_OFFSET = -0.01F;
         private final Font font;
 
         protected TextDisplayRenderer(final EntityRendererProvider.Context context) {
@@ -273,10 +274,10 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             if (backgroundColor != 0) {
                 submitNodeCollector.submitCustomGeometry(
                     poseStack, seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground(), (lambdaPose, buffer) -> {
-                        buffer.addVertex(lambdaPose, -1.0F, -1.0F, 0.0F).setColor(backgroundColor).setLight(lightCoords);
-                        buffer.addVertex(lambdaPose, -1.0F, height, 0.0F).setColor(backgroundColor).setLight(lightCoords);
-                        buffer.addVertex(lambdaPose, width, height, 0.0F).setColor(backgroundColor).setLight(lightCoords);
-                        buffer.addVertex(lambdaPose, width, -1.0F, 0.0F).setColor(backgroundColor).setLight(lightCoords);
+                        buffer.addVertex(lambdaPose, -1.0F, -1.0F, -0.01F).setColor(backgroundColor).setLight(lightCoords);
+                        buffer.addVertex(lambdaPose, -1.0F, height, -0.01F).setColor(backgroundColor).setLight(lightCoords);
+                        buffer.addVertex(lambdaPose, width, height, -0.01F).setColor(backgroundColor).setLight(lightCoords);
+                        buffer.addVertex(lambdaPose, width, -1.0F, -0.01F).setColor(backgroundColor).setLight(lightCoords);
                     }
                 );
             }

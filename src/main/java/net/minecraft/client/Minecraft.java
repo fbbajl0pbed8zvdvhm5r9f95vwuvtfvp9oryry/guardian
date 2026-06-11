@@ -2274,7 +2274,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         }
 
-        if (!(current instanceof TitleScreen) && !(current instanceof PauseScreen)) {
+        if (current != null && !(current instanceof TitleScreen) && !(current instanceof PauseScreen)) {
             return false;
         }
 
