@@ -924,6 +924,11 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
         return this.isInvulnerable() && !this.isPrimed();
     }
 
+    @Override
+    public boolean canBePickedFromInside() {
+        return !this.hasBodyItem();
+    }
+
     private class SulfurCubeLookControl extends LookControl {
         private SulfurCubeLookControl() {
             super(SulfurCube.this);

@@ -2019,6 +2019,10 @@ public abstract class Entity
         return false;
     }
 
+    public boolean canBePickedFromInside() {
+        return true;
+    }
+
     public boolean isPushable() {
         return false;
     }
