@@ -11,9 +11,9 @@ import org.jspecify.annotations.Nullable;
 @SuppressForbidden(reason = "System.out needed before bootstrap")
 public class SharedConstants {
     @Deprecated
-    public static final boolean SNAPSHOT = true;
+    public static final boolean SNAPSHOT = false;
     @Deprecated
-    public static final int WORLD_VERSION = 4902;
+    public static final int WORLD_VERSION = 4903;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
@@ -204,7 +204,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742146;
+        return 776;
     }
 
     public static boolean debugVoidTerrain(final ChunkPos pos) {
