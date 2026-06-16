@@ -13,14 +13,20 @@
 - [mojmap](https://zh.minecraft.wiki/w/%E6%B7%B7%E6%B7%86%E6%98%A0%E5%B0%84%E8%A1%A8)，来自 Mojang 的官方反混淆表
 - [parchment](https://parchmentmc.org/)，在 mojmap 的基础上提供了额外的参数命名及注释
 - [yarn](https://github.com/FabricMC/yarn)，一个自由的 Minecraft 反混淆表，任何人都可以免费使用
+- [legacy-yarn](https://github.com/Legacy-Fabric/yarn)，适用于旧版本 Minecraft 的 yarn 实现
+- [feather-gen1](https://github.com/OrnitheMC/feather/tree/gen1)，适用于旧版本 Minecraft 的反混淆表
+- [feather-gen2](https://github.com/OrnitheMC/feather/tree/gen2)，适用于旧版本 Minecraft 的反混淆表
 
 ## 分支
 
-| 分支                     | 反混淆表               | 起始版本   | 覆盖范围   | 使用场景                          |
-|------------------------|--------------------|--------|--------|-------------------------------|
-| `mojmap/vineflower`    | mojmap             | 1.14.4 | 所有版本   | 看看快照改了啥；查看代码实现的变更历史           |
-| `parchment/vineflower` | mojmap + parchment | 1.16.5 | 大部分正式版 | 阅读代码，比 mojmap 多了变量命名等         |
-| `yarn/vineflower`      | yarn               | 1.14   | 所有版本   | 阅读代码；Mod 制作参照；无需顾虑 mojmap 的拘束 |
+| 分支                        | 反混淆表               | 版本范围             | 覆盖范围     | 使用场景                          |
+|---------------------------|--------------------|------------------|----------|-------------------------------|
+| `mojmap/vineflower`       | mojmap             | 1.14.4 ~ 最新版本    | 快照 + 正式版 | 看看快照改了啥；查看代码实现的变更历史           |
+| `parchment/vineflower`    | mojmap + parchment | 1.16.5 ~ 1.21.11 | 大部分正式版   | 阅读代码，比 mojmap 多了变量命名等         |
+| `yarn/vineflower`         | yarn               | 1.14 ~ 1.21.11   | 快照 + 正式版 | 阅读代码；Mod 制作参照；无需顾虑 mojmap 的拘束 |
+| `legacy-yarn/vineflower`  | legacy-yarn        | 1.3.1 ~ 1.13.2   | 快照 + 正式版 | 阅读/挖掘旧版本的 MC 的代码              |
+| `feather-gen1/vineflower` | feather-gen1       | 1.3.1 ~ 1.14.4   | 快照 + 正式版 | 阅读/挖掘旧版本的 MC 的代码              |
+| `feather-gen2/vineflower` | feather-gen2       | 1.3.1 ~ 1.14.4   | 快照 + 正式版 | 阅读/挖掘旧版本的 MC 的代码              |
 
 在每个快照发布时，`mojmap/vineflower` 分支会自动更新并推送新快照的代码
 

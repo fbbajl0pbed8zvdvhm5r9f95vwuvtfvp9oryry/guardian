@@ -10,21 +10,27 @@ Generated using a modified version of [monument](https://github.com/Fallen-Breat
 
 This repository provides the source code decompiled using various deobfuscation mappings, including:
 
-- [mojmap](https://minecraft.wiki/w/Obfuscation_map), the official mapping from Mojang, published since 1.14.4
+- [mojmap](https://minecraft.wiki/w/Obfuscation_map), the official mapping from Mojang
 - [parchment](https://parchmentmc.org/), providing additional parameter names and javadocs on mojmap
-- [yarn](https://github.com/FabricMC/yarn), a libre Minecraft mappings which is free to use for everyone
+- [yarn](https://github.com/FabricMC/yarn), a libre Minecraft mapping which is free to use for everyone
+- [legacy-yarn](https://github.com/Legacy-Fabric/yarn), a yarn implementation for legacy Minecraft versions
+- [feather-gen1](https://github.com/OrnitheMC/feather/tree/gen1), Minecraft mappings for legacy versions
+- [feather-gen2](https://github.com/OrnitheMC/feather/tree/gen2), Minecraft mappings for legacy versions
 
 ## Branches
 
-| Branch                    | Mapping            | Since  | Coverage      | Use cases                                                           |
-|---------------------------|--------------------|--------|---------------|---------------------------------------------------------------------|
-| `mojmap/vineflower`       | mojmap             | 1.14.4 | All versions  | See what's new in snapshots; Reveal implementation history changes  |
-| `parchment/vineflower`    | mojmap + parchment | 1.16.5 | Most releases | Code digging with mojmap mapping, with additional javadocs and more |
-| `yarn/vineflower`         | yarn               | 1.14   | All versions  | Code digging with yarn mapping; Modding references; Liberty yes     |
+| Branch                    | Mapping            | Version Range    | Coverage             | Use cases                                                          |
+|---------------------------|--------------------|------------------|----------------------|--------------------------------------------------------------------|
+| `mojmap/vineflower`       | mojmap             | 1.14.4 ~ Latest  | Snapshots + Releases | See what's new in snapshots; Reveal implementation history changes |
+| `parchment/vineflower`    | mojmap + parchment | 1.16.5 ~ 1.21.11 | Most releases        | Code reading, with more parameter names than mojmap                |
+| `yarn/vineflower`         | yarn               | 1.14 ~ 1.21.11   | Snapshots + Releases | Code reading; Modding references; Free from mojmap restrictions    |
+| `legacy-yarn/vineflower`  | legacy-yarn        | 1.3.1 ~ 1.13.2   | Snapshots + Releases | Code digging for older MC versions                                 |
+| `feather-gen1/vineflower` | feather-gen1       | 1.3.1 ~ 1.14.4   | Snapshots + Releases | Code digging for older MC versions                                 |
+| `feather-gen2/vineflower` | feather-gen2       | 1.3.1 ~ 1.14.4   | Snapshots + Releases | Code digging for older MC versions                                 |
 
-The `mojmap/vineflower` branch will be automatically updated on each snapshot releases
+The `mojmap/vineflower` branch will be automatically updated and pushed with new snapshot code on each snapshot release
 
-Except for the `mojmap/vineflower` branch, the other branches are manually updated some time after a Minecraft release is published
+Except for the `mojmap/vineflower` branch, the other branches are manually updated some time after a release is published
 
 ## ATTENTION
 
