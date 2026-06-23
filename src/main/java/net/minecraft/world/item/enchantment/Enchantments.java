@@ -15,6 +15,7 @@ import net.minecraft.advancements.predicates.entity.EntityPredicate;
 import net.minecraft.advancements.predicates.entity.EntityTypePredicate;
 import net.minecraft.advancements.predicates.entity.MovementPredicate;
 import net.minecraft.advancements.predicates.entity.PlayerPredicate;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Vec3i;
@@ -408,7 +409,7 @@ public class Enchantments {
                         new Vec3i(0, -1, 0),
                         Optional.of(
                             BlockPredicate.allOf(
-                                BlockPredicate.matchesTag(new Vec3i(0, 1, 0), BlockTags.AIR),
+                                BlockPredicate.matchesTag(Direction.UP, BlockTags.AIR),
                                 BlockPredicate.matchesBlocks(Blocks.WATER),
                                 BlockPredicate.matchesFluids(Fluids.WATER),
                                 BlockPredicate.unobstructed()

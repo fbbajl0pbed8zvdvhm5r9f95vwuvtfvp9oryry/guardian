@@ -35,6 +35,8 @@ public class DatapackStructureReport implements DataProvider {
         Registries.ITEM_MODIFIER,
         STABLE_DYNAMIC_REGISTRY,
         Registries.PREDICATE,
+        STABLE_DYNAMIC_REGISTRY,
+        Registries.SLOT_SOURCE,
         STABLE_DYNAMIC_REGISTRY
     );
     private static final Map<String, DatapackStructureReport.CustomPackEntry> NON_REGISTRY_ENTRIES = Map.of(

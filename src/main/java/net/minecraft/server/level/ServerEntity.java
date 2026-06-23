@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
@@ -150,11 +151,28 @@ public class ServerEntity {
                 long ya = this.positionCodec.encodeY(currentPosition);
                 long za = this.positionCodec.encodeZ(currentPosition);
                 boolean deltaTooBig = xa < -32768L || xa > 32767L || ya < -32768L || ya > 32767L || za < -32768L || za > 32767L;
-                if (this.entity.getRequiresPrecisePosition()
+                boolean sendPrecisePosition = this.entity.getRequiresPrecisePosition()
                     || deltaTooBig
                     || this.teleportDelay > 400
                     || this.wasRiding
-                    || this.wasOnGround != this.entity.onGround()) {
+                    || this.wasOnGround != this.entity.onGround();
+                if (!sendPrecisePosition && pos && this.entity instanceof ItemEntity) {
+                    if (!this.entity.verticalCollision
+                        || (xa == 0L || VecDeltaCodec.encodingPrecisionLoss(currentPosition.x) == 0.0)
+                            && (za == 0L || VecDeltaCodec.encodingPrecisionLoss(currentPosition.z) == 0.0)) {
+                        if (this.entity.horizontalCollision
+                            && (
+                                xa != 0L && VecDeltaCodec.encodingPrecisionLoss(currentPosition.z) != 0.0
+                                    || za != 0L && VecDeltaCodec.encodingPrecisionLoss(currentPosition.x) != 0.0
+                            )) {
+                            sendPrecisePosition = true;
+                        }
+                    } else {
+                        sendPrecisePosition = true;
+                    }
+                }
+
+                if (sendPrecisePosition) {
                     this.wasOnGround = this.entity.onGround();
                     this.teleportDelay = 0;
                     packet = ClientboundEntityPositionSyncPacket.of(this.entity);
@@ -222,8 +240,8 @@ public class ServerEntity {
         }
 
         this.tickCount++;
-        if (this.entity.hurtMarked) {
-            this.entity.hurtMarked = false;
+        if (this.entity.syncVelocity) {
+            this.entity.syncVelocity = false;
             this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityMotionPacket(this.entity));
         }
     }

@@ -21,8 +21,8 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.DragonPhaseInstance;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.level.dimension.end.EnderDragonFight;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -219,7 +219,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         DragonPhaseInstance phase = entity.getPhaseManager().getCurrentPhase();
         state.isLandingOrTakingOff = phase == EnderDragonPhase.LANDING || phase == EnderDragonPhase.TAKEOFF;
         state.isSitting = phase.isSitting();
-        BlockPos egg = entity.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(entity.getFightOrigin()));
+        BlockPos egg = entity.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EnderDragonFight.getPodiumLocation(entity.getFightOrigin()));
         state.distanceToEgg = egg.distToCenterSqr(entity.position());
         state.partialTicks = entity.isDeadOrDying() ? 0.0F : partialTicks;
         state.flightHistory.copyFrom(entity.flightHistory);

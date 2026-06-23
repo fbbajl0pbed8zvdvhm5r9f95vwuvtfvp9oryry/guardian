@@ -20,6 +20,7 @@ import java.util.function.Predicate;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.EndFeatures;
@@ -56,9 +57,8 @@ import net.minecraft.world.level.block.state.predicate.BlockPredicate;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.level.levelgen.feature.EndSpikeFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
@@ -76,6 +76,7 @@ public class EnderDragonFight extends SavedData {
     private static final int GATEWAY_DISTANCE = 96;
     public static final int DRAGON_SPAWN_Y = 128;
     private static final Component EVENT_DISPLAY_NAME = Component.translatable("entity.minecraft.ender_dragon");
+    private static final BlockPos END_PODIUM_LOCATION = BlockPos.ZERO;
     private Predicate<Entity> validPlayer;
     private ServerBossEvent dragonEvent;
     private ServerLevel level;
@@ -144,6 +145,10 @@ public class EnderDragonFight extends SavedData {
         this.exitPortalLocation = exitPortalLocation.orElse(null);
         this.gateways = new ObjectArrayList<>(gateways);
         this.respawnCrystals = respawnCrystals;
+    }
+
+    public static BlockPos getPodiumLocation(final BlockPos offset) {
+        return END_PODIUM_LOCATION.offset(offset);
     }
 
     public void init(final ServerLevel level, final long seed, final BlockPos origin) {
@@ -328,7 +333,7 @@ public class EnderDragonFight extends SavedData {
             }
         }
 
-        BlockPos endPodiumLocation = EndPodiumFeature.getLocation(this.origin);
+        BlockPos endPodiumLocation = getPodiumLocation(this.origin);
         int maxY = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, endPodiumLocation).getY();
 
         for (int y = maxY; y >= this.level.getMinY(); y--) {
@@ -405,8 +410,7 @@ public class EnderDragonFight extends SavedData {
             if (!this.hasPreviouslyKilledDragon) {
                 this.level
                     .setBlockAndUpdate(
-                        this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.getLocation(this.origin)),
-                        Blocks.DRAGON_EGG.defaultBlockState()
+                        this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, getPodiumLocation(this.origin)), Blocks.DRAGON_EGG.defaultBlockState()
                     );
             }
 
@@ -437,15 +441,14 @@ public class EnderDragonFight extends SavedData {
         this.level.levelEvent(3000, pos, 0);
         this.level
             .registryAccess()
-            .lookup(Registries.CONFIGURED_FEATURE)
+            .lookup(Registries.FEATURE)
             .flatMap(registry -> registry.get(EndFeatures.END_GATEWAY_DELAYED))
             .ifPresent(endGateway -> endGateway.value().place(this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), pos));
     }
 
     private void spawnExitPortal(final boolean activated) {
-        EndPodiumFeature feature = new EndPodiumFeature(activated);
         if (this.exitPortalLocation == null) {
-            this.exitPortalLocation = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.origin)).below();
+            this.exitPortalLocation = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, getPodiumLocation(this.origin)).below();
 
             while (this.level.getBlockState(this.exitPortalLocation).is(Blocks.BEDROCK) && this.exitPortalLocation.getY() > 63) {
                 this.exitPortalLocation = this.exitPortalLocation.below();
@@ -455,7 +458,8 @@ public class EnderDragonFight extends SavedData {
             this.setDirty();
         }
 
-        if (feature.place(FeatureConfiguration.NONE, this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), this.exitPortalLocation)) {
+        Holder.Reference<Feature> feature = this.level.registryAccess().getOrThrow(activated ? EndFeatures.END_PODIUM_ACTIVE : EndFeatures.END_PODIUM_INACTIVE);
+        if (feature.value().place(this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), this.exitPortalLocation)) {
             int chunkRadius = Mth.positiveCeilDiv(4, 16);
             this.level.getChunkSource().chunkMap.waitForLightBeforeSending(ChunkPos.containing(this.exitPortalLocation), chunkRadius);
         }

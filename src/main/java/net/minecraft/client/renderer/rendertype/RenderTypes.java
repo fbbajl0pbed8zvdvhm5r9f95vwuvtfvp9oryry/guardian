@@ -45,6 +45,32 @@ public class RenderTypes {
             return RenderType.create("armor_cutout_no_cull", state);
         }
     );
+    private static final Function<Identifier, RenderType> ARMOR_TRIM = Util.memoize(
+        texture -> {
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ARMOR_CUTOUT_NO_CULL)
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .useOverlay()
+                .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+                .affectsCrumbling()
+                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .createRenderSetup();
+            return RenderType.create("armor_trim", state);
+        }
+    );
+    private static final Function<Identifier, RenderType> ARMOR_TRIM_DECAL = Util.memoize(
+        texture -> {
+            RenderSetup state = RenderSetup.builder(RenderPipelines.ARMOR_DECAL_CUTOUT_NO_CULL)
+                .withTexture("Sampler0", texture)
+                .useLightmap()
+                .useOverlay()
+                .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+                .affectsCrumbling()
+                .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                .createRenderSetup();
+            return RenderType.create("armor_trim_decal", state);
+        }
+    );
     private static final Function<Identifier, RenderType> ARMOR_TRANSLUCENT = Util.memoize(
         texture -> {
             RenderSetup state = RenderSetup.builder(RenderPipelines.ARMOR_TRANSLUCENT)
@@ -329,6 +355,7 @@ public class RenderTypes {
         RenderSetup.builder(RenderPipelines.END_PORTAL)
             .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
             .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
+            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
             .createRenderSetup()
     );
     private static final RenderType END_GATEWAY = RenderType.create(
@@ -336,6 +363,7 @@ public class RenderTypes {
         RenderSetup.builder(RenderPipelines.END_GATEWAY)
             .withTexture("Sampler0", AbstractEndPortalRenderer.END_SKY_LOCATION)
             .withTexture("Sampler1", AbstractEndPortalRenderer.END_PORTAL_LOCATION)
+            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
             .createRenderSetup()
     );
     public static final RenderType LINES = RenderType.create(
@@ -416,16 +444,8 @@ public class RenderTypes {
         return ARMOR_CUTOUT_NO_CULL.apply(texture);
     }
 
-    public static RenderType createArmorDecalCutoutNoCull(final Identifier texture) {
-        RenderSetup state = RenderSetup.builder(RenderPipelines.ARMOR_DECAL_CUTOUT_NO_CULL)
-            .withTexture("Sampler0", texture)
-            .useLightmap()
-            .useOverlay()
-            .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-            .affectsCrumbling()
-            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
-            .createRenderSetup();
-        return RenderType.create("armor_decal_cutout_no_cull", state);
+    public static RenderType armorTrim(final Identifier texture, final boolean decal) {
+        return (decal ? ARMOR_TRIM_DECAL : ARMOR_TRIM).apply(texture);
     }
 
     public static RenderType armorTranslucent(final Identifier texture) {

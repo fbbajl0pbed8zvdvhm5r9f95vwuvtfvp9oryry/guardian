@@ -10,6 +10,8 @@ public final class ItemTags {
     public static final TagKey<Item> STONE_BRICKS = BlockItemTags.STONE_BRICKS.item();
     public static final TagKey<Item> WOODEN_BUTTONS = BlockItemTags.WOODEN_BUTTONS.item();
     public static final TagKey<Item> WOOL_CARPETS = BlockItemTags.WOOL_CARPETS.item();
+    public static final TagKey<Item> WOOL_STAIRS = BlockItemTags.WOOL_STAIRS.item();
+    public static final TagKey<Item> WOOL_SLABS = BlockItemTags.WOOL_SLABS.item();
     public static final TagKey<Item> WOODEN_DOORS = BlockItemTags.WOODEN_DOORS.item();
     public static final TagKey<Item> WOODEN_STAIRS = BlockItemTags.WOODEN_STAIRS.item();
     public static final TagKey<Item> WOODEN_SLABS = BlockItemTags.WOODEN_SLABS.item();
@@ -26,6 +28,7 @@ public final class ItemTags {
     public static final TagKey<Item> ACACIA_LOGS = BlockItemTags.ACACIA_LOGS.item();
     public static final TagKey<Item> SPRUCE_LOGS = BlockItemTags.SPRUCE_LOGS.item();
     public static final TagKey<Item> MANGROVE_LOGS = BlockItemTags.MANGROVE_LOGS.item();
+    public static final TagKey<Item> POPLAR_LOGS = BlockItemTags.POPLAR_LOGS.item();
     public static final TagKey<Item> JUNGLE_LOGS = BlockItemTags.JUNGLE_LOGS.item();
     public static final TagKey<Item> CHERRY_LOGS = BlockItemTags.CHERRY_LOGS.item();
     public static final TagKey<Item> CRIMSON_STEMS = BlockItemTags.CRIMSON_STEMS.item();
@@ -62,6 +65,7 @@ public final class ItemTags {
     public static final TagKey<Item> COMPLETES_FIND_TREE_TUTORIAL = BlockItemTags.COMPLETES_FIND_TREE_TUTORIAL.item();
     public static final TagKey<Item> SHULKER_BOXES = BlockItemTags.SHULKER_BOXES.item();
     public static final TagKey<Item> COPPER = BlockItemTags.COPPER.item();
+    public static final TagKey<Item> SKULLS = BlockItemTags.SKULLS.item();
     public static final TagKey<Item> SIGNS = BlockItemTags.SIGNS.item();
     public static final TagKey<Item> HANGING_SIGNS = BlockItemTags.HANGING_SIGNS.item();
     public static final TagKey<Item> BEE_FOOD = BlockItemTags.BEE_FOOD.item();
@@ -124,6 +128,7 @@ public final class ItemTags {
     public static final TagKey<Item> NAUTILUS_FOOD = bind("nautilus_food");
     public static final TagKey<Item> NAUTILUS_TAMING_ITEMS = bind("nautilus_taming_items");
     public static final TagKey<Item> SULFUR_CUBE_FOOD = bind("sulfur_cube_food");
+    public static final TagKey<Item> MUSHROOMS = bind("mushrooms");
     public static final TagKey<Item> NON_FLAMMABLE_WOOD = bind("non_flammable_wood");
     public static final TagKey<Item> BOATS = bind("boats");
     public static final TagKey<Item> CHEST_BOATS = bind("chest_boats");
@@ -160,7 +165,6 @@ public final class ItemTags {
     public static final TagKey<Item> LEG_ARMOR = bind("leg_armor");
     public static final TagKey<Item> CHEST_ARMOR = bind("chest_armor");
     public static final TagKey<Item> HEAD_ARMOR = bind("head_armor");
-    public static final TagKey<Item> SKULLS = bind("skulls");
     public static final TagKey<Item> TRIMMABLE_ARMOR = bind("trimmable_armor");
     public static final TagKey<Item> TRIM_MATERIALS = bind("trim_materials");
     public static final TagKey<Item> DECORATED_POT_SHERDS = bind("decorated_pot_sherds");

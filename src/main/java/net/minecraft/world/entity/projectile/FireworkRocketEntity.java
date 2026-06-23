@@ -207,7 +207,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
     @Override
     protected void onHitBlock(final BlockHitResult hitResult) {
-        BlockPos pos = new BlockPos(hitResult.getBlockPos());
+        BlockPos pos = hitResult.getBlockPos().immutable();
         this.level().getBlockState(pos).entityInside(this.level(), pos, this, InsideBlockEffectApplier.NOOP, true);
         if (this.level() instanceof ServerLevel level && this.hasExplosion()) {
             this.explode(level);

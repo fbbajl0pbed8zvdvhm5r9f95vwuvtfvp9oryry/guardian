@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
 
@@ -19,16 +20,24 @@ public class GameTestBatchFactory {
     );
 
     public static List<GameTestBatch> divideIntoBatches(
-        final Collection<Holder.Reference<GameTestInstance>> allTests, final GameTestBatchFactory.TestDecorator decorator, final ServerLevel level
+        final Collection<Holder.Reference<GameTestInstance>> allTests, final GameTestBatchFactory.TestDecorator decorator, final MinecraftServer server
     ) {
-        Map<Holder<TestEnvironmentDefinition<?>>, List<GameTestInfo>> testsPerBatch = allTests.stream()
-            .flatMap(test -> decorator.decorate((Holder.Reference<GameTestInstance>)test, level))
-            .collect(Collectors.groupingBy(info -> info.getTest().batch()));
-        return testsPerBatch.entrySet().stream().flatMap(e -> {
-            Holder<TestEnvironmentDefinition<?>> batchKey = e.getKey();
-            List<GameTestInfo> testsInBatch = e.getValue();
-            return Streams.mapWithIndex(Lists.partition(testsInBatch, 50).stream(), (tests, index) -> toGameTestBatch(tests, batchKey, (int)index));
-        }).toList();
+        Map<Holder<TestEnvironmentDefinition<?>>, List<Holder.Reference<GameTestInstance>>> testsPerBatch = allTests.stream()
+            .collect(Collectors.groupingBy(instance -> instance.value().batch()));
+        return testsPerBatch.entrySet()
+            .stream()
+            .flatMap(
+                e -> {
+                    Holder<TestEnvironmentDefinition<?>> batchKey = e.getKey();
+                    ServerLevel level = server.getLevel(TestFinder.Builder.levelForDimension(batchKey.value()));
+                    List<GameTestInfo> testsInBatch = e.getValue()
+                        .stream()
+                        .flatMap(test -> decorator.decorate((Holder.Reference<GameTestInstance>)test, level))
+                        .toList();
+                    return Streams.mapWithIndex(Lists.partition(testsInBatch, 50).stream(), (tests, index) -> toGameTestBatch(tests, batchKey, (int)index));
+                }
+            )
+            .toList();
     }
 
     public static GameTestRunner.GameTestBatcher fromGameTestInfo() {

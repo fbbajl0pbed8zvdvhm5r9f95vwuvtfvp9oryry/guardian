@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.CompositeDirection;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Direction8;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.data.worldgen.NoiseData;
@@ -320,9 +320,9 @@ public class Blender {
     public static void addAroundOldChunksCarvingMaskFilter(final WorldGenLevel region, final ProtoChunk chunk) {
         if (!SharedConstants.DEBUG_DISABLE_BLENDING) {
             ChunkPos chunkPos = chunk.getPos();
-            Builder<Direction8, BlendingData> builder = ImmutableMap.builder();
+            Builder<CompositeDirection.Direction8, BlendingData> builder = ImmutableMap.builder();
 
-            for (Direction8 direction8 : Direction8.values()) {
+            for (CompositeDirection.Direction8 direction8 : CompositeDirection.Direction8.values()) {
                 int testChunkX = chunkPos.x() + direction8.getStepX();
                 int testChunkZ = chunkPos.z() + direction8.getStepZ();
                 BlendingData blendingData = region.getChunk(testChunkX, testChunkZ).getBlendingData();
@@ -331,7 +331,7 @@ public class Blender {
                 }
             }
 
-            ImmutableMap<Direction8, BlendingData> oldSidesBlendingData = builder.build();
+            ImmutableMap<CompositeDirection.Direction8, BlendingData> oldSidesBlendingData = builder.build();
             if (chunk.isOldNoiseGeneration() || !oldSidesBlendingData.isEmpty()) {
                 Blender.DistanceGetter distanceGetter = makeOldChunkDistanceGetter(chunk.getBlendingData(), oldSidesBlendingData);
                 CarvingMask.Mask filter = (x, y, z) -> {
@@ -346,7 +346,7 @@ public class Blender {
     }
 
     public static Blender.DistanceGetter makeOldChunkDistanceGetter(
-        final @Nullable BlendingData centerBlendingData, final Map<Direction8, BlendingData> oldSidesBlendingData
+        final @Nullable BlendingData centerBlendingData, final Map<CompositeDirection.Direction8, BlendingData> oldSidesBlendingData
     ) {
         List<Blender.DistanceGetter> distanceGetters = Lists.newArrayList();
         if (centerBlendingData != null) {
@@ -368,7 +368,9 @@ public class Blender {
         };
     }
 
-    private static Blender.DistanceGetter makeOffsetOldChunkDistanceGetter(final @Nullable Direction8 offset, final BlendingData blendingData) {
+    private static Blender.DistanceGetter makeOffsetOldChunkDistanceGetter(
+        final CompositeDirection.@Nullable Direction8 offset, final BlendingData blendingData
+    ) {
         double offsetX = 0.0;
         double offsetZ = 0.0;
         if (offset != null) {

@@ -101,7 +101,7 @@ public class CakeBlock extends Block {
         int bites = state.getValue(BITES);
         level.gameEvent(player, GameEvent.EAT, pos);
         if (bites < 6) {
-            level.setBlock(pos, state.setValue(BITES, bites + 1), 3);
+            level.setBlockAndUpdate(pos, state.setValue(BITES, bites + 1));
         } else {
             level.removeBlock(pos, false);
             level.gameEvent(player, GameEvent.BLOCK_DESTROY, pos);

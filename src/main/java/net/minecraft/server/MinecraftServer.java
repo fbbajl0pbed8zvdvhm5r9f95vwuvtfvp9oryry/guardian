@@ -203,7 +203,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private static final int MAX_STATUS_PLAYER_SAMPLE = 12;
     public static final int SPAWN_POSITION_SEARCH_RADIUS = 5;
     private static final int SERVER_ACTIVITY_MONITOR_SECONDS_BETWEEN_NOTIFICATIONS = 30;
-    private static final Map<String, String> LEGACY_WORLD_NAMES_FOR_REALMS_LOG = Map.of("overworld", "world", "the_nether", "DIM-1", "the_end", "DIM1");
     private static final int AUTOSAVE_INTERVAL = 6000;
     private static final int MIMINUM_AUTOSAVE_TICKS = 100;
     private static final int MAX_TICK_LATENCY = 3;
@@ -492,7 +491,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             levelData.setSpawn(LevelData.RespawnData.of(level.dimension(), BlockPos.ZERO.above(80), 0.0F, 0.0F));
         } else {
             ServerChunkCache chunkSource = level.getChunkSource();
-            ChunkPos spawnChunk = ChunkPos.containing(chunkSource.randomState().sampler().findSpawnPosition());
+            ChunkPos spawnChunk = chunkSource.getGenerator().getOrigin(chunkSource.randomState());
             levelLoadListener.start(LevelLoadListener.Stage.PREPARE_GLOBAL_SPAWN, 0);
             levelLoadListener.updateFocus(level.dimension(), spawnChunk);
             int height = chunkSource.getGenerator().getSpawnHeight(level);
@@ -528,7 +527,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
             if (spawnBonusChest) {
                 level.registryAccess()
-                    .lookup(Registries.CONFIGURED_FEATURE)
+                    .lookup(Registries.FEATURE)
                     .flatMap(registry -> registry.get(MiscOverworldFeatures.BONUS_CHEST))
                     .ifPresent(feature -> feature.value().place(level, chunkSource.getGenerator(), level.getRandom(), levelData.getRespawnData().pos()));
             }
@@ -608,15 +607,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.savedDataStorage.saveAndJoin();
         } else {
             this.savedDataStorage.scheduleSave();
-        }
-
-        if (flush) {
-            for (ServerLevel level : this.getAllLevels()) {
-                String storageName = level.getChunkSource().chunkMap.getStorageName();
-                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", LEGACY_WORLD_NAMES_FOR_REALMS_LOG.getOrDefault(storageName, storageName));
-            }
-
-            LOGGER.info("ThreadedAnvilChunkStorage: All dimensions are saved");
         }
 
         return result;
@@ -1522,7 +1512,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 () -> packsToEnable.stream()
                     .map(this.packRepository::getPack)
                     .filter(Objects::nonNull)
-                    .map(Pack::open)
+                    .flatMap(Pack::open)
                     .collect(ImmutableList.toImmutableList()),
                 this
             )

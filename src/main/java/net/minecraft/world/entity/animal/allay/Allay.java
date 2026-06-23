@@ -584,7 +584,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
             final float receivingDistance
         ) {
             if (event.is(GameEvent.NOTE_BLOCK_PLAY)) {
-                AllayAi.hearNoteblock(Allay.this, new BlockPos(pos));
+                AllayAi.hearNoteblock(Allay.this, pos.immutable());
             }
         }
 

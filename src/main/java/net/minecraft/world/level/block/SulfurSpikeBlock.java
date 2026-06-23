@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SulfurSpikeBlock extends SpeleothemBlock {
-    private static int MAX_GROWING_LENGTH = 2;
+    private static final int MAX_GROWING_LENGTH = 2;
     public static final MapCodec<SulfurSpikeBlock> CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(BlockState.CODEC.fieldOf("block_to_grow_on").forGetter(b -> b.blockToGrowOn), propertiesCodec()).apply(i, SulfurSpikeBlock::new)
     );
@@ -27,7 +27,7 @@ public class SulfurSpikeBlock extends SpeleothemBlock {
 
     @Override
     protected int getMaxGrowthLength() {
-        return MAX_GROWING_LENGTH;
+        return 2;
     }
 }
 

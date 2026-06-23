@@ -131,7 +131,7 @@ public class PoweredRailBlock extends BaseRailBlock {
             || this.findPoweredRailSignal(level, pos, state, true, 0)
             || this.findPoweredRailSignal(level, pos, state, false, 0);
         if (shouldPower != isPowered) {
-            level.setBlock(pos, state.setValue(POWERED, shouldPower), 3);
+            level.setBlockAndUpdate(pos, state.setValue(POWERED, shouldPower));
             level.updateNeighborsAt(pos.below(), this);
             if (state.getValue(SHAPE).isSlope()) {
                 level.updateNeighborsAt(pos.above(), this);

@@ -112,7 +112,7 @@ public class IglooPieces {
             final String markerId, final BlockPos position, final ServerLevelAccessor level, final RandomSource random, final BoundingBox chunkBB
         ) {
             if ("chest".equals(markerId)) {
-                level.setBlock(position, Blocks.AIR.defaultBlockState(), 3);
+                level.setBlockAndUpdate(position, Blocks.AIR.defaultBlockState());
                 if (level.getBlockEntity(position.below()) instanceof ChestBlockEntity chestBlockEntity) {
                     chestBlockEntity.setLootTable(BuiltInLootTables.IGLOO_CHEST, random.nextLong());
                 }
@@ -142,7 +142,7 @@ public class IglooPieces {
                 BlockPos trapDoorPos = this.templatePosition.offset(StructureTemplate.calculateRelativePosition(settings, new BlockPos(3, 0, 5)));
                 BlockState belowState = level.getBlockState(trapDoorPos.below());
                 if (!belowState.isAir() && !belowState.is(Blocks.LADDER)) {
-                    level.setBlock(trapDoorPos, Blocks.SNOW_BLOCK.defaultBlockState(), 3);
+                    level.setBlockAndUpdate(trapDoorPos, Blocks.SNOW_BLOCK.defaultBlockState());
                 }
             }
 

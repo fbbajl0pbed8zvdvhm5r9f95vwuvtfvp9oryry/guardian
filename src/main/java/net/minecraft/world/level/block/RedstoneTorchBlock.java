@@ -75,14 +75,14 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
 
         if (state.getValue(LIT)) {
             if (neighborSignal) {
-                level.setBlock(pos, state.setValue(LIT, false), 3);
+                level.setBlockAndUpdate(pos, state.setValue(LIT, false));
                 if (isToggledTooFrequently(level, pos, true)) {
                     level.levelEvent(1502, pos, 0);
                     level.scheduleTick(pos, level.getBlockState(pos).getBlock(), 160);
                 }
             }
         } else if (!neighborSignal && !isToggledTooFrequently(level, pos, false)) {
-            level.setBlock(pos, state.setValue(LIT, true), 3);
+            level.setBlockAndUpdate(pos, state.setValue(LIT, true));
         }
     }
 

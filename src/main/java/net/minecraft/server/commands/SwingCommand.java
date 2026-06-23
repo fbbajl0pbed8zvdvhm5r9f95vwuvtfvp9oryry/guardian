@@ -17,6 +17,11 @@ public class SwingCommand {
     private static final SimpleCommandExceptionType ERROR_NO_LIVING_ENTITY = new SimpleCommandExceptionType(
         Component.translatable("commands.swing.failed.notliving")
     );
+    private static final CommandResponseTracker.Messages<LivingEntity> RESPONSE_SWING = CommandResponseTracker.messages(
+        ERROR_NO_LIVING_ENTITY,
+        (entity, var1) -> Component.translatable("commands.swing.success.single", entity.getDisplayName()),
+        (entityCount, var1) -> Component.translatable("commands.swing.success.multiple", entityCount)
+    );
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -38,27 +43,16 @@ public class SwingCommand {
     }
 
     private static int swing(final CommandSourceStack source, final Collection<? extends Entity> targets, final InteractionHand hand) throws CommandSyntaxException {
-        int livingEntitiesCount = 0;
+        CommandResponseTracker<LivingEntity> tracker = CommandResponseTracker.create();
 
         for (Entity entity : targets) {
             if (entity instanceof LivingEntity livingEntity) {
                 livingEntity.swing(hand, true);
-                livingEntitiesCount++;
+                tracker.track(livingEntity);
             }
         }
 
-        if (livingEntitiesCount == 0) {
-            throw ERROR_NO_LIVING_ENTITY.create();
-        }
-
-        if (livingEntitiesCount == 1) {
-            source.sendSuccess(() -> Component.translatable("commands.swing.success.single", targets.iterator().next().getDisplayName()), true);
-        } else {
-            int count = livingEntitiesCount;
-            source.sendSuccess(() -> Component.translatable("commands.swing.success.multiple", count), true);
-        }
-
-        return livingEntitiesCount;
+        return tracker.sendFeedback(source, true, RESPONSE_SWING);
     }
 }
 

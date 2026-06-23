@@ -35,7 +35,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.UvMapping;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
@@ -167,14 +167,14 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         final int lightCoords,
         final int overlayCoords,
         final int tintedColor,
-        final @Nullable TextureAtlasSprite sprite,
+        final @Nullable UvMapping uvMapping,
         final int outlineColor,
         final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
         PoseStack.Pose pose = poseStack.last().copy();
         if (!renderType.isOutline()) {
             ModelFeatureRenderer.Submit<S> submit = new ModelFeatureRenderer.Submit<>(
-                renderType, pose, model, state, lightCoords, overlayCoords, tintedColor, sprite, null
+                renderType, pose, model, state, lightCoords, overlayCoords, tintedColor, uvMapping, null
             );
             if (renderType == RenderTypes.waterMask()) {
                 this.waterMask.submit(submit);
@@ -191,7 +191,7 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
                 this.outline
                     .submit(
                         new ModelFeatureRenderer.Submit<>(
-                            outlineRenderType, pose, model, state, 15728880, OverlayTexture.NO_OVERLAY, outlineColor, sprite, null
+                            outlineRenderType, pose, model, state, 15728880, OverlayTexture.NO_OVERLAY, outlineColor, uvMapping, null
                         )
                     );
             }

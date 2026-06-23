@@ -15,7 +15,6 @@ import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -125,11 +124,6 @@ public class BedBlock extends HorizontalDirectionalBlock {
 
         villagers.get(0).stopSleeping();
         return true;
-    }
-
-    @Override
-    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
-        super.fallOn(level, state, pos, entity, fallDistance * 0.5);
     }
 
     @Override

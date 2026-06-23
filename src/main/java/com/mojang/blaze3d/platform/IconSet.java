@@ -6,7 +6,7 @@ import java.io.InputStream;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -21,7 +21,7 @@ public enum IconSet {
         this.path = path;
     }
 
-    public List<IoSupplier<InputStream>> getStandardIcons(final PackResources resources) throws IOException {
+    public List<IoSupplier<InputStream>> getStandardIcons(final PackMetadataResources resources) throws IOException {
         return List.of(
             this.getFile(resources, "icon_16x16.png"),
             this.getFile(resources, "icon_32x32.png"),
@@ -31,11 +31,11 @@ public enum IconSet {
         );
     }
 
-    public IoSupplier<InputStream> getMacIcon(final PackResources resources) throws IOException {
+    public IoSupplier<InputStream> getMacIcon(final PackMetadataResources resources) throws IOException {
         return this.getFile(resources, "minecraft.icns");
     }
 
-    private IoSupplier<InputStream> getFile(final PackResources resources, final String fileName) throws IOException {
+    private IoSupplier<InputStream> getFile(final PackMetadataResources resources, final String fileName) throws IOException {
         String[] fullPath = ArrayUtils.add(this.path, fileName);
         IoSupplier<InputStream> resource = resources.getRootResource(fullPath);
         if (resource == null) {

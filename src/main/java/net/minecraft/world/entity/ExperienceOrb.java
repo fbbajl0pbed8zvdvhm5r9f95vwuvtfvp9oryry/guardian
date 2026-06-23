@@ -388,5 +388,10 @@ public class ExperienceOrb extends Entity {
     public InterpolationHandler getInterpolation() {
         return this.interpolation;
     }
+
+    @Override
+    public boolean canSimulateMovement() {
+        return true;
+    }
 }
 

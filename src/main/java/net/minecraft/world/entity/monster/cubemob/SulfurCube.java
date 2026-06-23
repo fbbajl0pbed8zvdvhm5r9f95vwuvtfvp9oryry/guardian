@@ -94,7 +94,7 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
     private SulfurCubeArchetype.KnockbackModifiers knockbackModifier = SulfurCubeArchetype.DEFAULT_KNOCKBACK_MODIFIERS;
     private SulfurCubeArchetype.SoundSettings soundSettings = SulfurCubeArchetype.DEFAULT_SOUND_SETTINGS;
     private int fuse = -1;
-    private List<SulfurCubeArchetype.ContactDamage> contactDamages = new ArrayList<>();
+    private final List<SulfurCubeArchetype.ContactDamage> contactDamages = new ArrayList<>();
     private static final EntityDataAccessor<Integer> MAX_FUSE = SynchedEntityData.defineId(SulfurCube.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(SulfurCube.class, EntityDataSerializers.BOOLEAN);
     private static final boolean DEFAULT_FROM_BUCKET = false;
@@ -524,9 +524,8 @@ public class SulfurCube extends AbstractCubeMob implements Bucketable, Shearable
     private void applyContactDamage(final Entity entity) {
         if (this.level() instanceof ServerLevel serverLevel) {
             for (SulfurCubeArchetype.ContactDamage damage : this.contactDamages) {
-                entity.hurtServer(
-                    serverLevel, new DamageSource(damage.damageType(), damage.attributeToSource() ? this : null), damage.amount().sample(this.getRandom())
-                );
+                Entity damageSource = !damage.attributeToSource() && !(entity instanceof Player) ? null : this;
+                entity.hurtServer(serverLevel, new DamageSource(damage.damageType(), damageSource), damage.amount().sample(this.getRandom()));
             }
         }
     }

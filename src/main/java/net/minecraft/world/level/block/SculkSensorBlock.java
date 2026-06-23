@@ -84,7 +84,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
         if (getPhase(state) != SculkSensorPhase.ACTIVE) {
             if (getPhase(state) == SculkSensorPhase.COOLDOWN) {
-                level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.INACTIVE), 3);
+                level.setBlockAndUpdate(pos, state.setValue(PHASE, SculkSensorPhase.INACTIVE));
                 if (!state.getValue(WATERLOGGED)) {
                     level.playSound(null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.2F + 0.8F);
                 }
@@ -193,7 +193,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     public static void deactivate(final Level level, final BlockPos pos, final BlockState state) {
-        level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0), 3);
+        level.setBlockAndUpdate(pos, state.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0));
         level.scheduleTick(pos, state.getBlock(), 10);
         updateNeighbours(level, pos, state);
     }
@@ -211,7 +211,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         final int calculatedPower,
         final int vibrationFrequency
     ) {
-        level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.ACTIVE).setValue(POWER, calculatedPower), 3);
+        level.setBlockAndUpdate(pos, state.setValue(PHASE, SculkSensorPhase.ACTIVE).setValue(POWER, calculatedPower));
         level.scheduleTick(pos, state.getBlock(), this.getActiveTicks());
         updateNeighbours(level, pos, state);
         tryResonateVibration(sourceEntity, level, pos, vibrationFrequency);

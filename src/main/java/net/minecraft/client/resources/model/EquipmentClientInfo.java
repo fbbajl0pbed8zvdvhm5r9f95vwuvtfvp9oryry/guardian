@@ -17,13 +17,18 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 
 @Environment(EnvType.CLIENT)
-public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<EquipmentClientInfo.Layer>> layers) {
+public record EquipmentClientInfo(
+    Map<EquipmentClientInfo.LayerType, List<EquipmentClientInfo.Layer>> layers, Map<Identifier, Identifier> trimPaletteReplacements
+) {
     private static final Codec<List<EquipmentClientInfo.Layer>> LAYER_LIST_CODEC = ExtraCodecs.nonEmptyList(EquipmentClientInfo.Layer.CODEC.listOf());
     public static final Codec<EquipmentClientInfo> CODEC = RecordCodecBuilder.create(
         i -> i.group(
                 ExtraCodecs.nonEmptyMap(Codec.unboundedMap(EquipmentClientInfo.LayerType.CODEC, LAYER_LIST_CODEC))
                     .fieldOf("layers")
-                    .forGetter(EquipmentClientInfo::layers)
+                    .forGetter(EquipmentClientInfo::layers),
+                Codec.unboundedMap(Identifier.CODEC, Identifier.CODEC)
+                    .optionalFieldOf("trim_palette_replacements", Map.of())
+                    .forGetter(EquipmentClientInfo::trimPaletteReplacements)
             )
             .apply(i, EquipmentClientInfo::new)
     );
@@ -39,6 +44,7 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final Map<EquipmentClientInfo.LayerType, List<EquipmentClientInfo.Layer>> layersByType = new EnumMap<>(EquipmentClientInfo.LayerType.class);
+        private final ImmutableMap.Builder<Identifier, Identifier> trimPaletteReplacements = ImmutableMap.builder();
 
         private Builder() {
         }
@@ -64,9 +70,15 @@ public record EquipmentClientInfo(Map<EquipmentClientInfo.LayerType, List<Equipm
             return this;
         }
 
+        public EquipmentClientInfo.Builder replaceTrimPalette(final Identifier fromPaletteId, final Identifier toPaletteId) {
+            this.trimPaletteReplacements.put(fromPaletteId, toPaletteId);
+            return this;
+        }
+
         public EquipmentClientInfo build() {
             return new EquipmentClientInfo(
-                this.layersByType.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> List.copyOf(entry.getValue())))
+                this.layersByType.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> List.copyOf(entry.getValue()))),
+                this.trimPaletteReplacements.build()
             );
         }
     }

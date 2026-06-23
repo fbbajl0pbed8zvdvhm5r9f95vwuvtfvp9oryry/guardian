@@ -217,7 +217,7 @@ public class CampfireBlock extends BaseEntityBlock implements SimpleWaterloggedB
                 dowse(null, level, pos, state);
             }
 
-            level.setBlock(pos, state.setValue(WATERLOGGED, true).setValue(LIT, false), 3);
+            level.setBlockAndUpdate(pos, state.setValue(WATERLOGGED, true).setValue(LIT, false));
             level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
             return true;
         } else {

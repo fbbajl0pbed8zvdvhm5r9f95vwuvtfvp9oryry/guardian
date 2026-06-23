@@ -41,7 +41,7 @@ public class LilyPadBlock extends VegetationBlock {
     ) {
         super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
         if (level instanceof ServerLevel && entity instanceof AbstractBoat) {
-            level.destroyBlock(new BlockPos(pos), true, entity);
+            level.destroyBlock(pos.immutable(), true, entity);
         }
     }
 

@@ -20,6 +20,7 @@ public interface SlotSources {
         Registry.register(registry, "limit_slots", LimitSlotSource.MAP_CODEC);
         Registry.register(registry, "slot_range", RangeSlotSource.MAP_CODEC);
         Registry.register(registry, "contents", ContentsSlotSource.MAP_CODEC);
+        Registry.register(registry, "reference", SlotSourceReference.MAP_CODEC);
         return Registry.register(registry, "empty", EmptySlotSource.MAP_CODEC);
     }
 

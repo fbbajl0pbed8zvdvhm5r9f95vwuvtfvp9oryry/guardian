@@ -689,8 +689,8 @@ public abstract class RecipeProvider {
         );
         this.shapeless(RecipeCategory.FOOD, stew)
             .requires(Items.BOWL)
-            .requires(Items.BROWN_MUSHROOM)
-            .requires(Items.RED_MUSHROOM)
+            .requires(ItemTags.MUSHROOMS)
+            .requires(ItemTags.MUSHROOMS)
             .requires(item)
             .group("suspicious_stew")
             .unlockedBy(getHasName(item), this.has(item))

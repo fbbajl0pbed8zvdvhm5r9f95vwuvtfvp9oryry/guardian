@@ -10,6 +10,9 @@ import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 
 public class TestFinder implements TestInstanceFinder, TestPosFinder {
     private static final TestInstanceFinder NO_FUNCTIONS = Stream::empty;
@@ -76,10 +79,45 @@ public class TestFinder implements TestInstanceFinder, TestPosFinder {
             };
         }
 
+        public static ResourceKey<Level> levelForDimension(final TestEnvironmentDefinition<?> definition) {
+            return switch (definition) {
+                case TestEnvironmentDefinition.Dimension dimension -> {
+                    switch (dimension.type()) {
+                        case OVERWORLD:
+                            yield Level.OVERWORLD;
+                        case NETHER:
+                            yield Level.NETHER;
+                        case END:
+                            yield Level.END;
+                        default:
+                            throw new MatchException(null, null);
+                    }
+                }
+                case TestEnvironmentDefinition.AllOf allOf -> (ResourceKey)allOf.definitions()
+                    .stream()
+                    .map(h -> levelForDimension(h.value()))
+                    .filter(key -> key != Level.OVERWORLD)
+                    .findFirst()
+                    .orElse(Level.OVERWORLD);
+                default -> Level.OVERWORLD;
+            };
+        }
+
+        private static CommandSourceStack resolveTargetSource(final CommandSourceStack source, final List<Holder.Reference<GameTestInstance>> tests) {
+            ResourceKey<Level> requestedLevel = tests.stream()
+                .map(test -> levelForDimension(test.value().batch().value()))
+                .findFirst()
+                .orElse(source.getLevel().dimension());
+            ServerLevel targetLevel = source.getServer().getLevel(requestedLevel);
+            return targetLevel != null ? source.withLevel(targetLevel) : source;
+        }
+
         private TestFinder build(final CommandSourceStack source, final TestInstanceFinder testInstanceFinder, final TestPosFinder testPosFinder) {
+            List<Holder.Reference<GameTestInstance>> selectedTests = testInstanceFinder.findTests().toList();
+            CommandSourceStack targetSource = resolveTargetSource(source, selectedTests);
             return new TestFinder(
-                source,
-                this.testFinderWrapper.apply(testInstanceFinder::findTests)::get,
+                targetSource,
+                this.testFinderWrapper.apply(selectedTests::stream)::get,
                 this.structureBlockPosFinderWrapper.apply(testPosFinder::findTestPos)::get
             );
         }

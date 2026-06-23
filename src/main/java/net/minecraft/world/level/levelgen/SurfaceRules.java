@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +19,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -33,12 +34,29 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.jspecify.annotations.Nullable;
 
 public class SurfaceRules {
-    public static final SurfaceRules.ConditionSource ON_FLOOR = stoneDepthCheck(0, false, CaveSurface.FLOOR);
-    public static final SurfaceRules.ConditionSource UNDER_FLOOR = stoneDepthCheck(0, true, CaveSurface.FLOOR);
-    public static final SurfaceRules.ConditionSource DEEP_UNDER_FLOOR = stoneDepthCheck(0, true, 6, CaveSurface.FLOOR);
-    public static final SurfaceRules.ConditionSource VERY_DEEP_UNDER_FLOOR = stoneDepthCheck(0, true, 30, CaveSurface.FLOOR);
-    public static final SurfaceRules.ConditionSource ON_CEILING = stoneDepthCheck(0, false, CaveSurface.CEILING);
-    public static final SurfaceRules.ConditionSource UNDER_CEILING = stoneDepthCheck(0, true, CaveSurface.CEILING);
+    public static SurfaceRules.RuleSource registerAndWrap(
+        final BootstrapContext<SurfaceRules.RuleSource> context, final ResourceKey<SurfaceRules.RuleSource> key, final SurfaceRules.RuleSource rule
+    ) {
+        return new SurfaceRules.HolderRuleSource(context.register(key, rule));
+    }
+
+    public static SurfaceRules.ConditionSource registerAndWrap(
+        final BootstrapContext<SurfaceRules.ConditionSource> context,
+        final ResourceKey<SurfaceRules.ConditionSource> key,
+        final SurfaceRules.ConditionSource condition
+    ) {
+        return new SurfaceRules.HolderConditionSource(context.register(key, condition));
+    }
+
+    public static SurfaceRules.RuleSource getRule(final HolderGetter<SurfaceRules.RuleSource> rules, final ResourceKey<SurfaceRules.RuleSource> key) {
+        return new SurfaceRules.HolderRuleSource(rules.getOrThrow(key));
+    }
+
+    public static SurfaceRules.ConditionSource getCondition(
+        final HolderGetter<SurfaceRules.ConditionSource> conditions, final ResourceKey<SurfaceRules.ConditionSource> key
+    ) {
+        return new SurfaceRules.HolderConditionSource(conditions.getOrThrow(key));
+    }
 
     public static SurfaceRules.ConditionSource stoneDepthCheck(final int offset, final boolean addSurfaceDepth1, final CaveSurface surfaceType) {
         return new SurfaceRules.StoneDepthCheck(offset, addSurfaceDepth1, 0, surfaceType);
@@ -125,7 +143,7 @@ public class SurfaceRules {
         if (rules.length == 0) {
             throw new IllegalArgumentException("Need at least 1 rule for a sequence");
         } else {
-            return new SurfaceRules.SequenceRuleSource(Arrays.asList(rules));
+            return new SurfaceRules.SequenceRuleSource(List.of(rules));
         }
     }
 
@@ -257,9 +275,21 @@ public class SurfaceRules {
     }
 
     public interface ConditionSource extends Function<SurfaceRules.Context, SurfaceRules.Condition> {
-        Codec<SurfaceRules.ConditionSource> CODEC = BuiltInRegistries.MATERIAL_CONDITION
+        Codec<SurfaceRules.ConditionSource> DIRECT_CODEC = BuiltInRegistries.MATERIAL_CONDITION_TYPE
             .byNameCodec()
             .dispatch(SurfaceRules.ConditionSource::codec, Function.identity());
+        Codec<SurfaceRules.ConditionSource> CODEC = RegistryFileCodec.create(Registries.MATERIAL_CONDITION, DIRECT_CODEC).xmap(holder -> {
+            return switch (holder) {
+                case Holder.Direct<SurfaceRules.ConditionSource> direct -> (SurfaceRules.ConditionSource)direct.value();
+                case Holder.Reference<SurfaceRules.ConditionSource> reference -> new SurfaceRules.HolderConditionSource(reference);
+                default -> throw new MatchException(null, null);
+            };
+        }, value -> {
+            return switch (value) {
+                case SurfaceRules.HolderConditionSource(Holder<SurfaceRules.ConditionSource> holder) -> holder;
+                default -> Holder.direct(value);
+            };
+        });
 
         static MapCodec<? extends SurfaceRules.ConditionSource> bootstrap(final Registry<MapCodec<? extends SurfaceRules.ConditionSource>> registry) {
             SurfaceRules.register(registry, "biome", SurfaceRules.BiomeConditionSource.CODEC);
@@ -521,6 +551,28 @@ public class SurfaceRules {
         }
     }
 
+    private record HolderConditionSource(Holder<SurfaceRules.ConditionSource> holder) implements SurfaceRules.ConditionSource {
+        public SurfaceRules.Condition apply(final SurfaceRules.Context context) {
+            return this.holder.value().apply(context);
+        }
+
+        @Override
+        public MapCodec<SurfaceRules.HolderConditionSource> codec() {
+            throw new UnsupportedOperationException("HolderConditionSource cannot be serialized");
+        }
+    }
+
+    private record HolderRuleSource(Holder<SurfaceRules.RuleSource> holder) implements SurfaceRules.RuleSource {
+        public SurfaceRules.SurfaceRule apply(final SurfaceRules.Context context) {
+            return this.holder.value().apply(context);
+        }
+
+        @Override
+        public MapCodec<SurfaceRules.HolderRuleSource> codec() {
+            throw new UnsupportedOperationException("HolderRuleSource cannot be serialized");
+        }
+    }
+
     private enum Hole implements SurfaceRules.ConditionSource {
         INSTANCE;
 
@@ -644,7 +696,22 @@ public class SurfaceRules {
     }
 
     public interface RuleSource extends Function<SurfaceRules.Context, SurfaceRules.SurfaceRule> {
-        Codec<SurfaceRules.RuleSource> CODEC = BuiltInRegistries.MATERIAL_RULE.byNameCodec().dispatch(SurfaceRules.RuleSource::codec, Function.identity());
+        Codec<SurfaceRules.RuleSource> DIRECT_CODEC = BuiltInRegistries.MATERIAL_RULE_TYPE
+            .byNameCodec()
+            .dispatch(SurfaceRules.RuleSource::codec, Function.identity());
+        Codec<Holder<SurfaceRules.RuleSource>> HOLDER_CODEC = RegistryFileCodec.create(Registries.MATERIAL_RULE, DIRECT_CODEC);
+        Codec<SurfaceRules.RuleSource> CODEC = HOLDER_CODEC.xmap(holder -> {
+            return switch (holder) {
+                case Holder.Direct<SurfaceRules.RuleSource> direct -> (SurfaceRules.RuleSource)direct.value();
+                case Holder.Reference<SurfaceRules.RuleSource> reference -> new SurfaceRules.HolderRuleSource(reference);
+                default -> throw new MatchException(null, null);
+            };
+        }, value -> {
+            return switch (value) {
+                case SurfaceRules.HolderRuleSource(Holder<SurfaceRules.RuleSource> holder) -> holder;
+                default -> Holder.direct(value);
+            };
+        });
 
         static MapCodec<? extends SurfaceRules.RuleSource> bootstrap(final Registry<MapCodec<? extends SurfaceRules.RuleSource>> registry) {
             SurfaceRules.register(registry, "bandlands", SurfaceRules.Bandlands.CODEC);
@@ -683,7 +750,7 @@ public class SurfaceRules {
 
         public SurfaceRules.SurfaceRule apply(final SurfaceRules.Context context) {
             if (this.sequence.size() == 1) {
-                return this.sequence.get(0).apply(context);
+                return this.sequence.getFirst().apply(context);
             }
 
             Builder<SurfaceRules.SurfaceRule> builder = ImmutableList.builder();

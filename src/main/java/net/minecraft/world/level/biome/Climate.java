@@ -84,7 +84,7 @@ public class Climate {
 
     public static Climate.Sampler empty() {
         DensityFunction zero = DensityFunctions.zero();
-        return new Climate.Sampler(zero, zero, zero, zero, zero, zero, List.of());
+        return new Climate.Sampler(zero, zero, zero, zero, zero, zero);
     }
 
     public static BlockPos findSpawnPosition(final List<Climate.ParameterPoint> targetClimates, final Climate.Sampler sampler) {
@@ -485,8 +485,7 @@ public class Climate {
         DensityFunction continentalness,
         DensityFunction erosion,
         DensityFunction depth,
-        DensityFunction weirdness,
-        List<Climate.ParameterPoint> spawnTarget
+        DensityFunction weirdness
     ) {
         public Climate.TargetPoint sample(final int quartX, final int quartY, final int quartZ) {
             int blockX = QuartPos.toBlock(quartX);
@@ -501,10 +500,6 @@ public class Climate {
                 (float)this.depth.compute(context),
                 (float)this.weirdness.compute(context)
             );
-        }
-
-        public BlockPos findSpawnPosition() {
-            return this.spawnTarget.isEmpty() ? BlockPos.ZERO : Climate.findSpawnPosition(this.spawnTarget, this);
         }
     }
 

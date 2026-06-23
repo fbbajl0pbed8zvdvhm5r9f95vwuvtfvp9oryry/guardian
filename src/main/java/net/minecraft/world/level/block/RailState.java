@@ -202,7 +202,7 @@ public class RailState {
         }
 
         this.state = this.state.setValue(this.block.getShapeProperty(), shape);
-        this.level.setBlock(this.pos, this.state, 3);
+        this.level.setBlockAndUpdate(this.pos, this.state);
     }
 
     private boolean hasNeighborRail(final BlockPos railPos) {
@@ -330,7 +330,7 @@ public class RailState {
         this.updateConnections(shape);
         this.state = this.state.setValue(this.block.getShapeProperty(), shape);
         if (first || this.level.getBlockState(this.pos) != this.state) {
-            this.level.setBlock(this.pos, this.state, 3);
+            this.level.setBlockAndUpdate(this.pos, this.state);
 
             for (int i = 0; i < this.connections.size(); i++) {
                 RailState neighbor = this.getRail(this.connections.get(i));

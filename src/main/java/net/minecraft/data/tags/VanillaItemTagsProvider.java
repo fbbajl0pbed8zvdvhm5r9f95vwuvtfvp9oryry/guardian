@@ -43,7 +43,8 @@ public class VanillaItemTagsProvider extends TagsProvider<Item> {
                 ItemIds.PALE_OAK_BOAT,
                 ItemIds.MANGROVE_BOAT,
                 ItemIds.BAMBOO_RAFT,
-                ItemIds.CHERRY_BOAT
+                ItemIds.CHERRY_BOAT,
+                ItemIds.POPLAR_BOAT
             )
             .addTag(ItemTags.CHEST_BOATS);
         this.tag(ItemTags.BUNDLES).add(ItemIds.BUNDLE).addAll(ItemIds.DYED_BUNDLE);
@@ -58,7 +59,8 @@ public class VanillaItemTagsProvider extends TagsProvider<Item> {
                 ItemIds.PALE_OAK_CHEST_BOAT,
                 ItemIds.MANGROVE_CHEST_BOAT,
                 ItemIds.BAMBOO_CHEST_RAFT,
-                ItemIds.CHERRY_CHEST_BOAT
+                ItemIds.CHERRY_CHEST_BOAT,
+                ItemIds.POPLAR_CHEST_BOAT
             );
         this.tag(ItemTags.EGGS).add(ItemIds.EGG, ItemIds.BLUE_EGG, ItemIds.BROWN_EGG);
         this.tag(ItemTags.FISHES).add(ItemIds.COD, ItemIds.COOKED_COD, ItemIds.SALMON, ItemIds.COOKED_SALMON, ItemIds.PUFFERFISH, ItemIds.TROPICAL_FISH);
@@ -315,16 +317,6 @@ public class VanillaItemTagsProvider extends TagsProvider<Item> {
                 ItemIds.NETHERITE_HELMET,
                 ItemIds.TURTLE_HELMET
             );
-        this.tag(ItemTags.SKULLS)
-            .add(
-                BlockItemIds.PLAYER_HEAD,
-                BlockItemIds.CREEPER_HEAD,
-                BlockItemIds.ZOMBIE_HEAD,
-                BlockItemIds.SKELETON_SKULL,
-                BlockItemIds.WITHER_SKELETON_SKULL,
-                BlockItemIds.DRAGON_HEAD,
-                BlockItemIds.PIGLIN_HEAD
-            );
         this.tag(ItemTags.TRIMMABLE_ARMOR).addTag(ItemTags.FOOT_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.HEAD_ARMOR);
         this.tag(ItemTags.TRIM_MATERIALS)
             .add(
@@ -507,6 +499,7 @@ public class VanillaItemTagsProvider extends TagsProvider<Item> {
         this.tag(ItemTags.GAZE_DISGUISE_EQUIPMENT).add(new BlockItemId[]{BlockItemIds.CARVED_PUMPKIN});
         this.tag(ItemTags.SHEARABLE_FROM_COPPER_GOLEM).add(new BlockItemId[]{BlockItemIds.POPPY});
         this.tag(ItemTags.METAL_NUGGETS).add(ItemIds.COPPER_NUGGET, ItemIds.IRON_NUGGET, ItemIds.GOLD_NUGGET);
+        this.tag(ItemTags.MUSHROOMS).add(BlockItemIds.BROWN_MUSHROOM, BlockItemIds.RED_MUSHROOM, BlockItemIds.SHELF_MUSHROOM);
         this.tag(ItemTags.SULFUR_CUBE_ARCHETYPE_BOUNCY)
             .addTag(ItemTags.PLANKS)
             .add(new BlockItemId[]{BlockItemIds.BAMBOO_MOSAIC})

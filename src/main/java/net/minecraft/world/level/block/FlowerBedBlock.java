@@ -1,6 +1,8 @@
 package net.minecraft.world.level.block;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,9 +23,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FlowerBedBlock extends VegetationBlock implements BonemealableBlock, SegmentableBlock {
-    public static final MapCodec<FlowerBedBlock> CODEC = simpleCodec(FlowerBedBlock::new);
+    public static final MapCodec<FlowerBedBlock> CODEC = RecordCodecBuilder.mapCodec(
+        i -> i.group(propertiesCodec(), Codec.intRange(0, 16).fieldOf("shape_height").forGetter(b -> b.shapeHeight)).apply(i, FlowerBedBlock::new)
+    );
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty AMOUNT = BlockStateProperties.FLOWER_AMOUNT;
+    private final int shapeHeight;
     private final Function<BlockState, VoxelShape> shapes;
 
     @Override
@@ -31,8 +36,9 @@ public class FlowerBedBlock extends VegetationBlock implements BonemealableBlock
         return CODEC;
     }
 
-    protected FlowerBedBlock(final BlockBehaviour.Properties properties) {
+    protected FlowerBedBlock(final BlockBehaviour.Properties properties, final int shapeHeight) {
         super(properties);
+        this.shapeHeight = shapeHeight;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(AMOUNT, 1));
         this.shapes = this.makeShapes();
     }
@@ -63,7 +69,7 @@ public class FlowerBedBlock extends VegetationBlock implements BonemealableBlock
 
     @Override
     public double getShapeHeight() {
-        return 3.0;
+        return this.shapeHeight;
     }
 
     @Override

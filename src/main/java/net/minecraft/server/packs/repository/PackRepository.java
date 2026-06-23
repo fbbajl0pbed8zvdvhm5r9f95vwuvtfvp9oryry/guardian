@@ -124,7 +124,7 @@ public class PackRepository {
     }
 
     public List<PackResources> openAllSelected() {
-        return this.selected.stream().map(Pack::open).collect(ImmutableList.toImmutableList());
+        return this.selected.stream().flatMap(Pack::open).collect(ImmutableList.toImmutableList());
     }
 }
 

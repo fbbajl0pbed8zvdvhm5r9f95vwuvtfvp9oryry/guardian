@@ -159,7 +159,7 @@ public class PitcherCropBlock extends DoublePlantBlock implements BonemealableBl
             BlockState newLowerState = lowerState.setValue(AGE, updatedAge);
             level.setBlock(lowerPos, newLowerState, 2);
             if (isDouble(updatedAge)) {
-                level.setBlock(lowerPos.above(), newLowerState.setValue(HALF, DoubleBlockHalf.UPPER), 3);
+                level.setBlockAndUpdate(lowerPos.above(), newLowerState.setValue(HALF, DoubleBlockHalf.UPPER));
             }
         }
     }

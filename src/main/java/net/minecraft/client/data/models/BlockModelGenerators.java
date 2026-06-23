@@ -234,6 +234,7 @@ public class BlockModelGenerators {
         .build();
     private static final Map<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>> SHAPE_CONSUMERS = ImmutableMap.<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>>builder()
         .put(BlockFamily.Variant.BUTTON, BlockModelGenerators.BlockFamilyProvider::button)
+        .put(BlockFamily.Variant.CARPET, BlockModelGenerators.BlockFamilyProvider::carpet)
         .put(BlockFamily.Variant.DOOR, BlockModelGenerators.BlockFamilyProvider::door)
         .put(BlockFamily.Variant.CHISELED, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
         .put(BlockFamily.Variant.CRACKED, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
@@ -353,21 +354,22 @@ public class BlockModelGenerators {
     }
 
     private Identifier createFlatItemModel(final Item item) {
-        return ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(item), this.modelOutput);
+        return this.createFlatItemModel(item, TextureMapping.getItemTexture(item));
     }
 
     private Identifier createFlatItemModelWithBlockTexture(final Item item, final Block block) {
-        return ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(block), this.modelOutput);
+        return this.createFlatItemModel(item, TextureMapping.getBlockTexture(block));
     }
 
     private Identifier createFlatItemModelWithBlockTexture(final Item item, final Block block, final String suffix) {
-        return ModelTemplates.FLAT_ITEM
-            .create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(TextureMapping.getBlockTexture(block, suffix)), this.modelOutput);
+        return this.createFlatItemModel(item, TextureMapping.getBlockTexture(block, suffix));
     }
 
-    private Identifier createFlatItemModelWithBlockTextureAndOverlay(final Item item, final Block block, final String overlaySuffix) {
-        Material base = TextureMapping.getBlockTexture(block);
-        Material overlay = TextureMapping.getBlockTexture(block, overlaySuffix);
+    private Identifier createFlatItemModel(final Item item, final Material material) {
+        return ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(material), this.modelOutput);
+    }
+
+    private Identifier createTwoLayeredItemModel(final Item item, final Material base, final Material overlay) {
         return ModelTemplates.TWO_LAYERED_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layered(base, overlay), this.modelOutput);
     }
 
@@ -386,14 +388,6 @@ public class BlockModelGenerators {
         Item blockItem = block.asItem();
         if (blockItem != Items.AIR) {
             this.registerSimpleItemModel(blockItem, this.createFlatItemModelWithBlockTexture(blockItem, block, suffix));
-        }
-    }
-
-    private void registerTwoLayerFlatItemModel(final Block block, final String overlaySuffix) {
-        Item blockItem = block.asItem();
-        if (blockItem != Items.AIR) {
-            Identifier model = this.createFlatItemModelWithBlockTextureAndOverlay(blockItem, block, overlaySuffix);
-            this.registerSimpleItemModel(blockItem, model);
         }
     }
 
@@ -418,7 +412,15 @@ public class BlockModelGenerators {
     }
 
     private void createRotatedVariantBlock(final Block block) {
-        Variant normal = plainModel(TexturedModel.CUBE.create(block, this.modelOutput));
+        this.createRotatedVariantBlock(block, TexturedModel.CUBE);
+    }
+
+    private void createRotatedVariantBlock(final Block block, final TexturedModel.Provider modelProvider) {
+        this.createRotatedVariantBlock(block, modelProvider.create(block, this.modelOutput));
+    }
+
+    private void createRotatedVariantBlock(final Block block, final Identifier model) {
+        Variant normal = plainModel(model);
         this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(normal)));
     }
 
@@ -999,7 +1001,7 @@ public class BlockModelGenerators {
     }
 
     private void createCrossBlockWithDefaultItem(final Block block, final BlockModelGenerators.PlantType plantType) {
-        this.registerSimpleItemModel(block.asItem(), plantType.createItemModel(this, block));
+        this.registerSimpleItemModel(block.asItem(), plantType.createItemModelUsingBlockTexture(this, block));
         this.createCrossBlock(block, plantType);
     }
 
@@ -1032,7 +1034,7 @@ public class BlockModelGenerators {
     }
 
     private void createPlantWithDefaultItem(final Block standAlone, final Block potted, final BlockModelGenerators.PlantType plantType) {
-        this.registerSimpleItemModel(standAlone.asItem(), plantType.createItemModel(this, standAlone));
+        this.registerSimpleItemModel(standAlone.asItem(), plantType.createItemModelUsingBlockTexture(this, standAlone));
         this.createPlant(standAlone, potted, plantType);
     }
 
@@ -1333,8 +1335,7 @@ public class BlockModelGenerators {
 
     private void createColoredBlockWithRandomRotations(final TexturedModel.Provider modelProvider, final List<Block> blocks) {
         for (Block block : blocks) {
-            Variant model = plainModel(modelProvider.create(block, this.modelOutput));
-            this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(model)));
+            this.createRotatedVariantBlock(block, modelProvider);
         }
     }
 
@@ -1419,9 +1420,9 @@ public class BlockModelGenerators {
 
     private void createBarrel() {
         Material openTop = TextureMapping.getBlockTexture(Blocks.BARREL, "_top_open");
-        MultiVariant closedModel = plainVariant(TexturedModel.CUBE_TOP_BOTTOM.create(Blocks.BARREL, this.modelOutput));
+        MultiVariant closedModel = plainVariant(TexturedModel.CUBE_BOTTOM_TOP.create(Blocks.BARREL, this.modelOutput));
         MultiVariant openModel = plainVariant(
-            TexturedModel.CUBE_TOP_BOTTOM
+            TexturedModel.CUBE_BOTTOM_TOP
                 .get(Blocks.BARREL)
                 .updateTextures(t -> t.put(TextureSlot.TOP, openTop))
                 .createWithSuffix(Blocks.BARREL, "_open", this.modelOutput)
@@ -2206,19 +2207,19 @@ public class BlockModelGenerators {
         this.itemModelOutput.copy(block.asItem(), waxedBlock.asItem());
     }
 
-    private void createFarmland() {
+    private void createFarmland(final Block farmland, final Material baseTexture, final Material bottomTexture, final ModelTemplate template) {
         TextureMapping dryTextures = new TextureMapping()
-            .put(TextureSlot.DIRT, TextureMapping.getBlockTexture(Blocks.DIRT))
-            .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.FARMLAND));
+            .put(TextureSlot.SIDE, baseTexture)
+            .put(TextureSlot.BOTTOM, bottomTexture)
+            .put(TextureSlot.TOP, TextureMapping.getBlockTexture(farmland));
         TextureMapping moistTextures = new TextureMapping()
-            .put(TextureSlot.DIRT, TextureMapping.getBlockTexture(Blocks.DIRT))
-            .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.FARMLAND, "_moist"));
-        MultiVariant dryModel = plainVariant(ModelTemplates.FARMLAND.create(Blocks.FARMLAND, dryTextures, this.modelOutput));
-        MultiVariant moistModel = plainVariant(
-            ModelTemplates.FARMLAND.create(ModelLocationUtils.getModelLocation(Blocks.FARMLAND, "_moist"), moistTextures, this.modelOutput)
-        );
+            .put(TextureSlot.SIDE, baseTexture)
+            .put(TextureSlot.BOTTOM, bottomTexture)
+            .put(TextureSlot.TOP, TextureMapping.getBlockTexture(farmland, "_moist"));
+        MultiVariant dryModel = plainVariant(template.create(farmland, dryTextures, this.modelOutput));
+        MultiVariant moistModel = plainVariant(template.create(ModelLocationUtils.getModelLocation(farmland, "_moist"), moistTextures, this.modelOutput));
         this.blockStateOutput
-            .accept(MultiVariantGenerator.dispatch(Blocks.FARMLAND).with(createEmptyOrFullDispatch(BlockStateProperties.MOISTURE, 7, moistModel, dryModel)));
+            .accept(MultiVariantGenerator.dispatch(farmland).with(createEmptyOrFullDispatch(BlockStateProperties.MOISTURE, 7, moistModel, dryModel)));
     }
 
     private MultiVariant createFloorFireModels(final Block block) {
@@ -2365,7 +2366,7 @@ public class BlockModelGenerators {
         this.registerSimpleTintedItemModel(Blocks.GRASS_BLOCK, plainGrassModel, new GrassColorSource());
         MultiVariant myceliumModel = createRotatedVariants(
             plainModel(
-                TexturedModel.CUBE_TOP_BOTTOM
+                TexturedModel.CUBE_BOTTOM_TOP
                     .get(Blocks.MYCELIUM)
                     .updateTextures(m -> m.put(TextureSlot.BOTTOM, bottomTexture))
                     .create(Blocks.MYCELIUM, this.modelOutput)
@@ -2374,7 +2375,7 @@ public class BlockModelGenerators {
         this.createGrassLikeBlock(Blocks.MYCELIUM, myceliumModel, snowyGrass);
         MultiVariant podzolModel = createRotatedVariants(
             plainModel(
-                TexturedModel.CUBE_TOP_BOTTOM
+                TexturedModel.CUBE_BOTTOM_TOP
                     .get(Blocks.PODZOL)
                     .updateTextures(m -> m.put(TextureSlot.BOTTOM, bottomTexture))
                     .create(Blocks.PODZOL, this.modelOutput)
@@ -2403,9 +2404,19 @@ public class BlockModelGenerators {
             );
     }
 
-    private void createDirtPath() {
-        Variant model = plainModel(ModelLocationUtils.getModelLocation(Blocks.DIRT_PATH));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.DIRT_PATH, createRotatedVariants(model)));
+    private void createShelfMushroom() {
+        Identifier shelfMushroom = ModelLocationUtils.getModelLocation(Blocks.SHELF_MUSHROOM, "_stage1");
+        this.registerSimpleItemModel(Blocks.SHELF_MUSHROOM, shelfMushroom);
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.dispatch(Blocks.SHELF_MUSHROOM)
+                    .with(
+                        PropertyDispatch.initial(BlockStateProperties.AGE_1)
+                            .select(0, plainVariant(ModelLocationUtils.getModelLocation(Blocks.SHELF_MUSHROOM, "_stage0")))
+                            .select(1, plainVariant(ModelLocationUtils.getModelLocation(Blocks.SHELF_MUSHROOM, "_stage1")))
+                    )
+                    .with(ROTATION_HORIZONTAL_FACING)
+            );
     }
 
     private void createWeightedPressurePlate(final Block block, final Block appearance) {
@@ -2567,8 +2578,7 @@ public class BlockModelGenerators {
     private void createLilyPad() {
         Identifier itemModel = this.createFlatItemModelWithBlockTexture(Items.LILY_PAD, Blocks.LILY_PAD);
         this.registerSimpleTintedItemModel(Blocks.LILY_PAD, itemModel, ItemModelUtils.constantTint(-9321636));
-        Variant blockModel = plainModel(ModelLocationUtils.getModelLocation(Blocks.LILY_PAD));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.LILY_PAD, createRotatedVariants(blockModel)));
+        this.createRotatedVariantBlock(Blocks.LILY_PAD, ModelLocationUtils.getModelLocation(Blocks.LILY_PAD));
     }
 
     private void createFrogspawnBlock() {
@@ -3762,7 +3772,7 @@ public class BlockModelGenerators {
         this.createTrivialCube(Blocks.SPONGE);
         this.createTrivialBlock(Blocks.SEAGRASS, TexturedModel.SEAGRASS);
         this.registerSimpleFlatItemModel(Items.SEAGRASS);
-        this.createTrivialBlock(Blocks.TNT, TexturedModel.CUBE_TOP_BOTTOM);
+        this.createTrivialBlock(Blocks.TNT, TexturedModel.CUBE_BOTTOM_TOP);
         this.createTrivialBlock(Blocks.TARGET, TexturedModel.COLUMN);
         this.createTrivialCube(Blocks.WARPED_WART_BLOCK);
         this.createTrivialCube(Blocks.WET_SPONGE);
@@ -3797,6 +3807,7 @@ public class BlockModelGenerators {
         this.createShelf(Blocks.DARK_OAK_SHELF, Blocks.STRIPPED_DARK_OAK_LOG);
         this.createShelf(Blocks.JUNGLE_SHELF, Blocks.STRIPPED_JUNGLE_LOG);
         this.createShelf(Blocks.MANGROVE_SHELF, Blocks.STRIPPED_MANGROVE_LOG);
+        this.createShelf(Blocks.POPLAR_SHELF, Blocks.STRIPPED_POPLAR_LOG);
         this.createShelf(Blocks.OAK_SHELF, Blocks.STRIPPED_OAK_LOG);
         this.createShelf(Blocks.PALE_OAK_SHELF, Blocks.STRIPPED_PALE_OAK_LOG);
         this.createShelf(Blocks.SPRUCE_SHELF, Blocks.STRIPPED_SPRUCE_LOG);
@@ -3815,13 +3826,18 @@ public class BlockModelGenerators {
         this.createDaylightDetector();
         this.createEndPortalFrame();
         this.createRotatableColumn(Blocks.END_ROD);
-        this.createFarmland();
+        this.createFarmland(
+            Blocks.FARMLAND, TextureMapping.getBlockTexture(Blocks.DIRT), TextureMapping.getBlockTexture(Blocks.DIRT), ModelTemplates.CUBE_BOTTOM_TOP_INDENTED
+        );
         this.createFire();
         this.createSoulFire();
         this.createFrostedIce();
         this.createGrassBlocks();
         this.createCocoa();
-        this.createDirtPath();
+        this.createShelfMushroom();
+        this.createRotatedVariantBlock(
+            Blocks.DIRT_PATH, TexturedModel.CUBE_BOTTOM_TOP_INDENTED.updateTexture(m -> m.put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(Blocks.DIRT)))
+        );
         this.createGrindstone();
         this.createHopper();
         this.createBarsAndItem(Blocks.IRON_BARS);
@@ -3895,7 +3911,7 @@ public class BlockModelGenerators {
         this.createBrushableBlock(Blocks.SUSPICIOUS_GRAVEL);
         this.createRotatedVariantBlock(Blocks.RED_SAND);
         this.createRotatedMirroredVariantBlock(Blocks.BEDROCK);
-        this.createTrivialBlock(Blocks.REINFORCED_DEEPSLATE, TexturedModel.CUBE_TOP_BOTTOM);
+        this.createTrivialBlock(Blocks.REINFORCED_DEEPSLATE, TexturedModel.CUBE_BOTTOM_TOP);
         this.createRotatedPillarWithHorizontalVariant(Blocks.HAY_BLOCK, TexturedModel.COLUMN, TexturedModel.COLUMN_HORIZONTAL);
         this.createRotatedPillarWithHorizontalVariant(Blocks.OCHRE_FROGLIGHT, TexturedModel.COLUMN, TexturedModel.COLUMN_HORIZONTAL);
         this.createRotatedPillarWithHorizontalVariant(Blocks.VERDANT_FROGLIGHT, TexturedModel.COLUMN, TexturedModel.COLUMN_HORIZONTAL);
@@ -3937,7 +3953,6 @@ public class BlockModelGenerators {
         this.createGlassBlocks(Blocks.GLASS, Blocks.GLASS_PANE);
         ColorCollection.zipApply(Blocks.STAINED_GLASS, Blocks.STAINED_GLASS_PANE, this::createGlassBlocks);
         this.createColoredBlockWithStateRotations(TexturedModel.GLAZED_TERRACOTTA, Blocks.GLAZED_TERRACOTTA.asList());
-        ColorCollection.zipApply(Blocks.WOOL, Blocks.CARPET, this::createFullAndCarpetBlocks);
         this.createTrivialCube(Blocks.MUD);
         this.createTrivialCube(Blocks.PACKED_MUD);
         this.createPlant(Blocks.FERN, Blocks.POTTED_FERN, BlockModelGenerators.PlantType.TINTED);
@@ -3971,6 +3986,7 @@ public class BlockModelGenerators {
         this.createItemWithGrassTint(Blocks.SHORT_GRASS);
         this.createCrossBlockWithDefaultItem(Blocks.SHORT_DRY_GRASS, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createCrossBlockWithDefaultItem(Blocks.TALL_DRY_GRASS, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createCrossBlockWithDefaultItem(Blocks.RED_SHRUB, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createCrossBlock(Blocks.BUSH, BlockModelGenerators.PlantType.TINTED);
         this.createItemWithGrassTint(Blocks.BUSH);
         this.createCrossBlock(Blocks.SUGAR_CANE, BlockModelGenerators.PlantType.TINTED);
@@ -4079,6 +4095,12 @@ public class BlockModelGenerators {
         this.woodProvider(Blocks.STRIPPED_PALE_OAK_LOG).logWithHorizontal(Blocks.STRIPPED_PALE_OAK_LOG).wood(Blocks.STRIPPED_PALE_OAK_WOOD);
         this.createPlantWithDefaultItem(Blocks.PALE_OAK_SAPLING, Blocks.POTTED_PALE_OAK_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
         this.createTrivialBlock(Blocks.PALE_OAK_LEAVES, TexturedModel.LEAVES);
+        this.woodProvider(Blocks.POPLAR_LOG).logWithHorizontal(Blocks.POPLAR_LOG).wood(Blocks.POPLAR_WOOD);
+        this.woodProvider(Blocks.STRIPPED_POPLAR_LOG).logWithHorizontal(Blocks.STRIPPED_POPLAR_LOG).wood(Blocks.STRIPPED_POPLAR_WOOD);
+        this.createPlantWithDefaultItem(Blocks.POPLAR_SAPLING, Blocks.POTTED_POPLAR_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createTrivialCube(Blocks.RED_POPLAR_LEAVES);
+        this.createTrivialCube(Blocks.ORANGE_POPLAR_LEAVES);
+        this.createTrivialCube(Blocks.YELLOW_POPLAR_LEAVES);
         this.woodProvider(Blocks.JUNGLE_LOG).logWithHorizontal(Blocks.JUNGLE_LOG).wood(Blocks.JUNGLE_WOOD);
         this.woodProvider(Blocks.STRIPPED_JUNGLE_LOG).logWithHorizontal(Blocks.STRIPPED_JUNGLE_LOG).wood(Blocks.STRIPPED_JUNGLE_WOOD);
         this.createPlantWithDefaultItem(Blocks.JUNGLE_SAPLING, Blocks.POTTED_JUNGLE_SAPLING, BlockModelGenerators.PlantType.NOT_TINTED);
@@ -4241,6 +4263,14 @@ public class BlockModelGenerators {
             BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createButton(block, normal, pressed));
             Identifier inventory = ModelTemplates.BUTTON_INVENTORY.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.registerSimpleItemModel(block, inventory);
+            return this;
+        }
+
+        public BlockModelGenerators.BlockFamilyProvider carpet(final Block block) {
+            TextureMapping carpetMapping = new TextureMapping().put(TextureSlot.WOOL, this.mapping.get(TextureSlot.ALL));
+            Identifier model = ModelTemplates.CARPET.create(block, carpetMapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, BlockModelGenerators.plainVariant(model)));
+            BlockModelGenerators.this.registerSimpleItemModel(block, model);
             return this;
         }
 
@@ -4533,11 +4563,24 @@ public class BlockModelGenerators {
             return this.flowerPotTemplate;
         }
 
-        public Identifier createItemModel(final BlockModelGenerators generator, final Block block) {
-            Item blockItem = block.asItem();
+        public Identifier createItemModelUsingBlockTexture(final BlockModelGenerators generator, final Block block) {
+            return this.createItemModelUsingBlockTexture(generator, block, "");
+        }
+
+        public Identifier createItemModelUsingBlockTexture(final BlockModelGenerators generator, final Block block, final String suffix) {
+            Material material = TextureMapping.getBlockTexture(block, suffix);
             return this.isEmissive
-                ? generator.createFlatItemModelWithBlockTextureAndOverlay(blockItem, block, "_emissive")
-                : generator.createFlatItemModelWithBlockTexture(blockItem, block);
+                ? generator.createTwoLayeredItemModel(block.asItem(), material, material.withSuffix("_emissive"))
+                : generator.createFlatItemModel(block.asItem(), material);
+        }
+
+        public Identifier createItemModelUsingItemTexture(final BlockModelGenerators generator, final Block block) {
+            return this.createItemModelUsingItemTexture(generator, block, "");
+        }
+
+        public Identifier createItemModelUsingItemTexture(final BlockModelGenerators generator, final Block block, final String suffix) {
+            Material material = TextureMapping.getItemTexture(block.asItem(), suffix);
+            return generator.createFlatItemModel(block.asItem(), material);
         }
 
         public TextureMapping getTextureMapping(final Block block) {

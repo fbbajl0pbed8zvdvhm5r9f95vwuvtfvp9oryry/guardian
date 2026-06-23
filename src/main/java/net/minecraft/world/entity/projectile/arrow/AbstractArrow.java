@@ -507,14 +507,16 @@ public abstract class AbstractArrow extends Projectile {
             }
         } else {
             entity.setRemainingFireTicks(remainingFireTicks);
-            this.deflect(ProjectileDeflection.REVERSE, entity, this.owner, false);
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
-            if (this.level() instanceof ServerLevel level && this.getDeltaMovement().lengthSqr() < 1.0E-7) {
-                if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
-                    this.spawnAtLocation(level, this.getPickupItem(), 0.1F);
-                }
+            if (this.level() instanceof ServerLevel level) {
+                this.deflect(ProjectileDeflection.REVERSE, entity, this.owner, false);
+                this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
+                if (this.getDeltaMovement().lengthSqr() < 1.0E-7) {
+                    if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
+                        this.spawnAtLocation(level, this.getPickupItem(), 0.1F);
+                    }
 
-                this.discard();
+                    this.discard();
+                }
             }
         }
     }

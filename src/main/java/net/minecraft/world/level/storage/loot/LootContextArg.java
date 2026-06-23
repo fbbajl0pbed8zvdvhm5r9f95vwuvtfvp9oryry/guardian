@@ -24,6 +24,10 @@ public interface LootContextArg<R> {
         return (LootContextArg<U>)original;
     }
 
+    static <R> LootContextArg<R> of(final ContextKey<? extends R> contextParam) {
+        return () -> contextParam;
+    }
+
     static <R> Codec<LootContextArg<R>> createArgCodec(final UnaryOperator<LootContextArg.ArgCodecBuilder<R>> consumer) {
         return consumer.apply(new LootContextArg.ArgCodecBuilder<>()).build();
     }
@@ -64,6 +68,11 @@ public interface LootContextArg<R> {
 
         public LootContextArg.ArgCodecBuilder<R> anyItemStack(final Function<? super ContextKey<? extends ItemInstance>, ? extends LootContextArg<R>> function) {
             return this.anyOf(LootContext.ItemStackTarget.values(), target -> function.apply(target.contextParam()));
+        }
+
+        public LootContextArg.ArgCodecBuilder<R> or(final String name, final LootContextArg<R> arg) {
+            this.sources.put(name, arg);
+            return this;
         }
 
         private Codec<LootContextArg<R>> build() {

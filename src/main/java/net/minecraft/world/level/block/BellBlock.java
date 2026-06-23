@@ -78,7 +78,7 @@ public class BellBlock extends BaseEntityBlock {
                 this.attemptToRing(level, pos, null);
             }
 
-            level.setBlock(pos, state.setValue(POWERED, signal), 3);
+            level.setBlockAndUpdate(pos, state.setValue(POWERED, signal));
         }
     }
 

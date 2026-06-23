@@ -30,7 +30,6 @@ import org.slf4j.Logger;
 public class AtlasManager implements AutoCloseable, PreparableReloadListener, SpriteGetter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final List<AtlasManager.AtlasConfig> KNOWN_ATLASES = List.of(
-        new AtlasManager.AtlasConfig(Sheets.ARMOR_TRIMS_SHEET, AtlasIds.ARMOR_TRIMS, false),
         new AtlasManager.AtlasConfig(Sheets.BANNER_SHEET, AtlasIds.BANNER_PATTERNS, false),
         new AtlasManager.AtlasConfig(TextureAtlas.LOCATION_BLOCKS, AtlasIds.BLOCKS, true),
         new AtlasManager.AtlasConfig(TextureAtlas.LOCATION_ITEMS, AtlasIds.ITEMS, false),

@@ -3,12 +3,21 @@ package com.mojang.blaze3d.vulkan;
 import com.mojang.blaze3d.GpuDeviceLossException;
 import com.mojang.blaze3d.systems.BackendCreationException;
 import com.mojang.blaze3d.vulkan.checkpoints.CheckpointExtension;
+import com.mojang.blaze3d.vulkan.init.VulkanFeature;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import java.nio.IntBuffer;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.joml.Vector4fc;
+import org.lwjgl.system.MemoryStack;
+import org.lwjgl.vulkan.VK12;
 import org.lwjgl.vulkan.VkClearColorValue;
+import org.lwjgl.vulkan.VkExtensionProperties;
+import org.lwjgl.vulkan.VkPhysicalDevice;
+import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
+import org.lwjgl.vulkan.VkExtensionProperties.Buffer;
 
 @Environment(EnvType.CLIENT)
 public class VulkanUtils {
@@ -246,6 +255,48 @@ public class VulkanUtils {
         vkClearColor.float32(2, argb.z());
         vkClearColor.float32(3, argb.w());
         return vkClearColor;
+    }
+
+    public static Set<String> enumerateExtensions(final VkPhysicalDevice vkPhysicalDevice) throws BackendCreationException {
+        Set<String> extensions = new ObjectOpenHashSet<>();
+
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer extensionCount = stack.callocInt(1);
+            throwIfFailure(
+                VK12.vkEnumerateDeviceExtensionProperties(vkPhysicalDevice, (String)null, extensionCount, null),
+                "Failed to get number of device extension properties",
+                BackendCreationException.Reason.VULKAN_NO_DEVICE
+            );
+
+            try (Buffer vkDeviceExtensions = VkExtensionProperties.calloc(extensionCount.get(0))) {
+                throwIfFailure(
+                    VK12.vkEnumerateDeviceExtensionProperties(vkPhysicalDevice, (String)null, extensionCount, vkDeviceExtensions),
+                    "Failed to get extension properties",
+                    BackendCreationException.Reason.VULKAN_NO_DEVICE
+                );
+                vkDeviceExtensions.limit(extensionCount.get(0));
+
+                for (int i = 0; i < vkDeviceExtensions.limit(); i++) {
+                    vkDeviceExtensions.position(i);
+                    extensions.add(vkDeviceExtensions.extensionNameString());
+                }
+            }
+        }
+
+        return extensions;
+    }
+
+    public static VkPhysicalDeviceFeatures2 enumerateFeatures(
+        final VkPhysicalDevice vkPhysicalDevice, final Set<VulkanFeature> features, final MemoryStack stack
+    ) {
+        VkPhysicalDeviceFeatures2 deviceFeatures = VkPhysicalDeviceFeatures2.calloc(stack).sType$Default();
+
+        for (VulkanFeature requiredDeviceFeature : features) {
+            requiredDeviceFeature.struct().findOrCreateStructInPNextChain(deviceFeatures, stack);
+        }
+
+        VK12.vkGetPhysicalDeviceFeatures2(vkPhysicalDevice, deviceFeatures);
+        return deviceFeatures;
     }
 
     @Environment(EnvType.CLIENT)

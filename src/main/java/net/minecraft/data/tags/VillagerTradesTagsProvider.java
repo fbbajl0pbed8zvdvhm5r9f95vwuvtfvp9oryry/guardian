@@ -348,6 +348,7 @@ public class VillagerTradesTagsProvider extends TagsProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_CHERRY_SAPLING,
                 VillagerTrades.WANDERING_TRADER_EMERALD_PALE_OAK_SAPLING,
                 VillagerTrades.WANDERING_TRADER_EMERALD_MANGROVE_PROPAGULE,
+                VillagerTrades.WANDERING_TRADER_EMERALD_POPLAR_SAPLING,
                 VillagerTrades.WANDERING_TRADER_EMERALD_BRAIN_CORAL_BLOCK,
                 VillagerTrades.WANDERING_TRADER_EMERALD_BUBBLE_CORAL_BLOCK,
                 VillagerTrades.WANDERING_TRADER_EMERALD_FIRE_CORAL_BLOCK,
@@ -370,7 +371,8 @@ public class VillagerTradesTagsProvider extends TagsProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_DRY_TALL_GRASS,
                 VillagerTrades.WANDERING_TRADER_EMERALD_FIREFLY_BUSH,
                 VillagerTrades.WANDERING_TRADER_EMERALD_GOLDEN_DANDELION,
-                VillagerTrades.WANDERING_TRADER_EMERALD_NAME_TAG
+                VillagerTrades.WANDERING_TRADER_EMERALD_NAME_TAG,
+                VillagerTrades.WANDERING_TRADER_EMERALD_SHELF_MUSHROOM
             );
     }
 }

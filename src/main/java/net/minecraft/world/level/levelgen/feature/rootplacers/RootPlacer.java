@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public abstract class RootPlacer {
@@ -49,7 +48,7 @@ public abstract class RootPlacer {
         final RandomSource random,
         final BlockPos origin,
         final BlockPos trunkOrigin,
-        final TreeConfiguration config
+        final TreeFeature tree
     );
 
     protected boolean canPlaceRoot(final LevelSimulatedReader level, final BlockPos pos) {
@@ -57,11 +56,7 @@ public abstract class RootPlacer {
     }
 
     protected void placeRoot(
-        final WorldGenLevel level,
-        final BiConsumer<BlockPos, BlockState> rootSetter,
-        final RandomSource random,
-        final BlockPos pos,
-        final TreeConfiguration config
+        final WorldGenLevel level, final BiConsumer<BlockPos, BlockState> rootSetter, final RandomSource random, final BlockPos pos, final TreeFeature tree
     ) {
         if (this.canPlaceRoot(level, pos)) {
             rootSetter.accept(pos, this.getPotentiallyWaterloggedState(level, pos, this.rootProvider.getState(level, random, pos)));

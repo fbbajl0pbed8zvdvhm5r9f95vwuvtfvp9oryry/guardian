@@ -16,7 +16,6 @@ import net.minecraft.advancements.predicates.ItemPredicate;
 import net.minecraft.advancements.predicates.LocationPredicate;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.advancements.predicates.StatePropertiesPredicate;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -637,7 +636,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                                         .of(blocks, block)
                                         .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER))
                                 ),
-                            new BlockPos(0, 1, 0)
+                            Direction.UP
                         )
                     )
             )
@@ -656,7 +655,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                                         .of(blocks, block)
                                         .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER))
                                 ),
-                            new BlockPos(0, -1, 0)
+                            Direction.DOWN
                         )
                     )
             );

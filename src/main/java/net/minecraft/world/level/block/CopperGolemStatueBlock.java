@@ -118,7 +118,7 @@ public class CopperGolemStatueBlock extends BaseEntityBlock implements SimpleWat
 
     protected void updatePose(final Level level, final BlockState state, final BlockPos pos, final Player player) {
         level.playSound(null, pos, SoundEvents.COPPER_GOLEM_BECOME_STATUE, SoundSource.BLOCKS);
-        level.setBlock(pos, state.setValue(POSE, state.getValue(POSE).getNextPose()), 3);
+        level.setBlockAndUpdate(pos, state.setValue(POSE, state.getValue(POSE).getNextPose()));
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
     }
 

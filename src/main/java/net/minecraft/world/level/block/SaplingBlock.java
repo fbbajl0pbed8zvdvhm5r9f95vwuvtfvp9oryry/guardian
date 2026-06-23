@@ -22,6 +22,8 @@ public class SaplingBlock extends VegetationBlock implements BonemealableBlock {
         i -> i.group(TreeGrower.CODEC.fieldOf("tree").forGetter(b -> b.treeGrower), propertiesCodec()).apply(i, SaplingBlock::new)
     );
     public static final IntegerProperty STAGE = BlockStateProperties.STAGE;
+    public static final int BRIGHTNESS_FOR_SAPLING_GROWTH = 9;
+    public static final int TICK_CHANCE_FOR_SAPLING_GROWTH = 7;
     private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 12.0);
     protected final TreeGrower treeGrower;
 
@@ -59,6 +61,10 @@ public class SaplingBlock extends VegetationBlock implements BonemealableBlock {
     @Override
     public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
         if (level instanceof ServerLevel serverLevel) {
+            if (!this.treeGrower.canGrow(serverLevel, pos, state)) {
+                return false;
+            }
+
             int heightOffset = this.treeGrower.getMinimumHeight(serverLevel).orElse(0);
             return level.isInsideBuildHeight(pos.above(heightOffset));
         } else {

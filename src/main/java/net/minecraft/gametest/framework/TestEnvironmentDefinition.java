@@ -41,6 +41,7 @@ public interface TestEnvironmentDefinition<SavedDataType> {
         Registry.register(registry, "all_of", TestEnvironmentDefinition.AllOf.CODEC);
         Registry.register(registry, "clock_time", TestEnvironmentDefinition.ClockTime.CODEC);
         Registry.register(registry, "difficulty", TestEnvironmentDefinition.SetDifficulty.CODEC);
+        Registry.register(registry, "dimension", TestEnvironmentDefinition.Dimension.CODEC);
         Registry.register(registry, "function", TestEnvironmentDefinition.Functions.CODEC);
         Registry.register(registry, "game_rules", TestEnvironmentDefinition.SetGameRules.CODEC);
         Registry.register(registry, "timeline_attributes", TestEnvironmentDefinition.Timelines.CODEC);
@@ -126,6 +127,45 @@ public interface TestEnvironmentDefinition<SavedDataType> {
         @Override
         public MapCodec<TestEnvironmentDefinition.ClockTime> codec() {
             return CODEC;
+        }
+    }
+
+    record Dimension(TestEnvironmentDefinition.Dimension.Type type) implements TestEnvironmentDefinition<TestEnvironmentDefinition.Dimension.Type> {
+        public static final MapCodec<TestEnvironmentDefinition.Dimension> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(TestEnvironmentDefinition.Dimension.Type.CODEC.fieldOf("dimension").forGetter(TestEnvironmentDefinition.Dimension::type))
+                .apply(instance, TestEnvironmentDefinition.Dimension::new)
+        );
+
+        public TestEnvironmentDefinition.Dimension.Type setup(final ServerLevel level) {
+            return this.type;
+        }
+
+        public void teardown(final ServerLevel level, final TestEnvironmentDefinition.Dimension.Type savedData) {
+        }
+
+        @Override
+        public MapCodec<TestEnvironmentDefinition.Dimension> codec() {
+            return CODEC;
+        }
+
+        public enum Type implements StringRepresentable {
+            OVERWORLD("overworld"),
+            NETHER("nether"),
+            END("end");
+
+            public static final Codec<TestEnvironmentDefinition.Dimension.Type> CODEC = StringRepresentable.fromEnum(
+                TestEnvironmentDefinition.Dimension.Type::values
+            );
+            private final String id;
+
+            Type(final String id) {
+                this.id = id;
+            }
+
+            @Override
+            public String getSerializedName() {
+                return this.id;
+            }
         }
     }
 

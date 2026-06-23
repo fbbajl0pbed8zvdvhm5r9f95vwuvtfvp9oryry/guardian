@@ -59,6 +59,7 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.TestBlock;
 import net.minecraft.world.level.block.WeatheringCopperCollection;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.minecraft.world.level.block.entity.PotDecorations;
 import net.minecraft.world.level.block.state.properties.TestBlockMode;
 import net.minecraft.world.level.material.Fluids;
@@ -137,6 +138,7 @@ public class Items {
     public static final Item DARK_OAK_PLANKS = registerBlock(BlockItemIds.DARK_OAK_PLANKS, Blocks.DARK_OAK_PLANKS);
     public static final Item PALE_OAK_PLANKS = registerBlock(BlockItemIds.PALE_OAK_PLANKS, Blocks.PALE_OAK_PLANKS);
     public static final Item MANGROVE_PLANKS = registerBlock(BlockItemIds.MANGROVE_PLANKS, Blocks.MANGROVE_PLANKS);
+    public static final Item POPLAR_PLANKS = registerBlock(BlockItemIds.POPLAR_PLANKS, Blocks.POPLAR_PLANKS);
     public static final Item BAMBOO_PLANKS = registerBlock(BlockItemIds.BAMBOO_PLANKS, Blocks.BAMBOO_PLANKS);
     public static final Item CRIMSON_PLANKS = registerBlock(BlockItemIds.CRIMSON_PLANKS, Blocks.CRIMSON_PLANKS);
     public static final Item WARPED_PLANKS = registerBlock(BlockItemIds.WARPED_PLANKS, Blocks.WARPED_PLANKS);
@@ -150,6 +152,7 @@ public class Items {
     public static final Item DARK_OAK_SAPLING = registerBlock(BlockItemIds.DARK_OAK_SAPLING, Blocks.DARK_OAK_SAPLING);
     public static final Item PALE_OAK_SAPLING = registerBlock(BlockItemIds.PALE_OAK_SAPLING, Blocks.PALE_OAK_SAPLING);
     public static final Item MANGROVE_PROPAGULE = registerBlock(BlockItemIds.MANGROVE_PROPAGULE, Blocks.MANGROVE_PROPAGULE);
+    public static final Item POPLAR_SAPLING = registerBlock(BlockItemIds.POPLAR_SAPLING, Blocks.POPLAR_SAPLING);
     public static final Item BEDROCK = registerBlock(BlockItemIds.BEDROCK, Blocks.BEDROCK);
     public static final Item SAND = registerBlock(BlockItemIds.SAND, Blocks.SAND);
     public static final Item SUSPICIOUS_SAND = registerBlock(BlockItemIds.SUSPICIOUS_SAND, Blocks.SUSPICIOUS_SAND);
@@ -210,6 +213,7 @@ public class Items {
     public static final Item PALE_OAK_LOG = registerBlock(BlockItemIds.PALE_OAK_LOG, Blocks.PALE_OAK_LOG);
     public static final Item DARK_OAK_LOG = registerBlock(BlockItemIds.DARK_OAK_LOG, Blocks.DARK_OAK_LOG);
     public static final Item MANGROVE_LOG = registerBlock(BlockItemIds.MANGROVE_LOG, Blocks.MANGROVE_LOG);
+    public static final Item POPLAR_LOG = registerBlock(BlockItemIds.POPLAR_LOG, Blocks.POPLAR_LOG);
     public static final Item MANGROVE_ROOTS = registerBlock(BlockItemIds.MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS);
     public static final Item MUDDY_MANGROVE_ROOTS = registerBlock(BlockItemIds.MUDDY_MANGROVE_ROOTS, Blocks.MUDDY_MANGROVE_ROOTS);
     public static final Item CRIMSON_STEM = registerBlock(BlockItemIds.CRIMSON_STEM, Blocks.CRIMSON_STEM);
@@ -224,6 +228,7 @@ public class Items {
     public static final Item STRIPPED_DARK_OAK_LOG = registerBlock(BlockItemIds.STRIPPED_DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG);
     public static final Item STRIPPED_PALE_OAK_LOG = registerBlock(BlockItemIds.STRIPPED_PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_LOG);
     public static final Item STRIPPED_MANGROVE_LOG = registerBlock(BlockItemIds.STRIPPED_MANGROVE_LOG, Blocks.STRIPPED_MANGROVE_LOG);
+    public static final Item STRIPPED_POPLAR_LOG = registerBlock(BlockItemIds.STRIPPED_POPLAR_LOG, Blocks.STRIPPED_POPLAR_LOG);
     public static final Item STRIPPED_CRIMSON_STEM = registerBlock(BlockItemIds.STRIPPED_CRIMSON_STEM, Blocks.STRIPPED_CRIMSON_STEM);
     public static final Item STRIPPED_WARPED_STEM = registerBlock(BlockItemIds.STRIPPED_WARPED_STEM, Blocks.STRIPPED_WARPED_STEM);
     public static final Item STRIPPED_OAK_WOOD = registerBlock(BlockItemIds.STRIPPED_OAK_WOOD, Blocks.STRIPPED_OAK_WOOD);
@@ -235,6 +240,7 @@ public class Items {
     public static final Item STRIPPED_DARK_OAK_WOOD = registerBlock(BlockItemIds.STRIPPED_DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_WOOD);
     public static final Item STRIPPED_PALE_OAK_WOOD = registerBlock(BlockItemIds.STRIPPED_PALE_OAK_WOOD, Blocks.STRIPPED_PALE_OAK_WOOD);
     public static final Item STRIPPED_MANGROVE_WOOD = registerBlock(BlockItemIds.STRIPPED_MANGROVE_WOOD, Blocks.STRIPPED_MANGROVE_WOOD);
+    public static final Item STRIPPED_POPLAR_WOOD = registerBlock(BlockItemIds.STRIPPED_POPLAR_WOOD, Blocks.STRIPPED_POPLAR_WOOD);
     public static final Item STRIPPED_CRIMSON_HYPHAE = registerBlock(BlockItemIds.STRIPPED_CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_HYPHAE);
     public static final Item STRIPPED_WARPED_HYPHAE = registerBlock(BlockItemIds.STRIPPED_WARPED_HYPHAE, Blocks.STRIPPED_WARPED_HYPHAE);
     public static final Item STRIPPED_BAMBOO_BLOCK = registerBlock(BlockItemIds.STRIPPED_BAMBOO_BLOCK, Blocks.STRIPPED_BAMBOO_BLOCK);
@@ -247,6 +253,7 @@ public class Items {
     public static final Item PALE_OAK_WOOD = registerBlock(BlockItemIds.PALE_OAK_WOOD, Blocks.PALE_OAK_WOOD);
     public static final Item DARK_OAK_WOOD = registerBlock(BlockItemIds.DARK_OAK_WOOD, Blocks.DARK_OAK_WOOD);
     public static final Item MANGROVE_WOOD = registerBlock(BlockItemIds.MANGROVE_WOOD, Blocks.MANGROVE_WOOD);
+    public static final Item POPLAR_WOOD = registerBlock(BlockItemIds.POPLAR_WOOD, Blocks.POPLAR_WOOD);
     public static final Item CRIMSON_HYPHAE = registerBlock(BlockItemIds.CRIMSON_HYPHAE, Blocks.CRIMSON_HYPHAE);
     public static final Item WARPED_HYPHAE = registerBlock(BlockItemIds.WARPED_HYPHAE, Blocks.WARPED_HYPHAE);
     public static final Item OAK_LEAVES = registerBlock(BlockItemIds.OAK_LEAVES, Blocks.OAK_LEAVES);
@@ -258,6 +265,9 @@ public class Items {
     public static final Item DARK_OAK_LEAVES = registerBlock(BlockItemIds.DARK_OAK_LEAVES, Blocks.DARK_OAK_LEAVES);
     public static final Item PALE_OAK_LEAVES = registerBlock(BlockItemIds.PALE_OAK_LEAVES, Blocks.PALE_OAK_LEAVES);
     public static final Item MANGROVE_LEAVES = registerBlock(BlockItemIds.MANGROVE_LEAVES, Blocks.MANGROVE_LEAVES);
+    public static final Item RED_POPLAR_LEAVES = registerBlock(BlockItemIds.RED_POPLAR_LEAVES, Blocks.RED_POPLAR_LEAVES);
+    public static final Item ORANGE_POPLAR_LEAVES = registerBlock(BlockItemIds.ORANGE_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES);
+    public static final Item YELLOW_POPLAR_LEAVES = registerBlock(BlockItemIds.YELLOW_POPLAR_LEAVES, Blocks.YELLOW_POPLAR_LEAVES);
     public static final Item AZALEA_LEAVES = registerBlock(BlockItemIds.AZALEA_LEAVES, Blocks.AZALEA_LEAVES);
     public static final Item FLOWERING_AZALEA_LEAVES = registerBlock(BlockItemIds.FLOWERING_AZALEA_LEAVES, Blocks.FLOWERING_AZALEA_LEAVES);
     public static final Item SPONGE = registerBlock(BlockItemIds.SPONGE, Blocks.SPONGE);
@@ -272,6 +282,7 @@ public class Items {
     public static final Item SHORT_GRASS = registerBlock(BlockItemIds.SHORT_GRASS, Blocks.SHORT_GRASS);
     public static final Item FERN = registerBlock(BlockItemIds.FERN, Blocks.FERN);
     public static final Item BUSH = registerBlock(BlockItemIds.BUSH, Blocks.BUSH);
+    public static final Item RED_SHRUB = registerBlock(BlockItemIds.RED_SHRUB, Blocks.RED_SHRUB);
     public static final Item AZALEA = registerBlock(BlockItemIds.AZALEA, Blocks.AZALEA);
     public static final Item FLOWERING_AZALEA = registerBlock(BlockItemIds.FLOWERING_AZALEA, Blocks.FLOWERING_AZALEA);
     public static final Item DEAD_BUSH = registerBlock(BlockItemIds.DEAD_BUSH, Blocks.DEAD_BUSH);
@@ -282,6 +293,12 @@ public class Items {
     public static final Item SEA_PICKLE = registerBlock(BlockItemIds.SEA_PICKLE, Blocks.SEA_PICKLE);
     public static final ColorCollection<Item> WOOL = ColorCollection.registerBlockItems(
         BlockItemIds.WOOL, Blocks.WOOL, (id, block, var2) -> registerBlock(id, block)
+    );
+    public static final ColorCollection<Item> WOOL_STAIRS = ColorCollection.registerBlockItems(
+        BlockItemIds.WOOL_STAIRS, Blocks.WOOL_STAIRS, (id, block, var2) -> registerBlock(id, block)
+    );
+    public static final ColorCollection<Item> WOOL_SLAB = ColorCollection.registerBlockItems(
+        BlockItemIds.WOOL_SLAB, Blocks.WOOL_SLAB, (id, block, var2) -> registerBlock(id, block)
     );
     public static final Item DANDELION = registerBlock(BlockItemIds.DANDELION, Blocks.DANDELION);
     public static final Item GOLDEN_DANDELION = registerBlock(BlockItemIds.GOLDEN_DANDELION, Blocks.GOLDEN_DANDELION);
@@ -304,6 +321,7 @@ public class Items {
     public static final Item SPORE_BLOSSOM = registerBlock(BlockItemIds.SPORE_BLOSSOM, Blocks.SPORE_BLOSSOM);
     public static final Item BROWN_MUSHROOM = registerBlock(BlockItemIds.BROWN_MUSHROOM, Blocks.BROWN_MUSHROOM);
     public static final Item RED_MUSHROOM = registerBlock(BlockItemIds.RED_MUSHROOM, Blocks.RED_MUSHROOM);
+    public static final Item SHELF_MUSHROOM = registerBlock(BlockItemIds.SHELF_MUSHROOM, Blocks.SHELF_MUSHROOM);
     public static final Item CRIMSON_FUNGUS = registerBlock(BlockItemIds.CRIMSON_FUNGUS, Blocks.CRIMSON_FUNGUS);
     public static final Item WARPED_FUNGUS = registerBlock(BlockItemIds.WARPED_FUNGUS, Blocks.WARPED_FUNGUS);
     public static final Item CRIMSON_ROOTS = registerBlock(BlockItemIds.CRIMSON_ROOTS, Blocks.CRIMSON_ROOTS);
@@ -334,6 +352,7 @@ public class Items {
     public static final Item DARK_OAK_SLAB = registerBlock(BlockItemIds.DARK_OAK_SLAB, Blocks.DARK_OAK_SLAB);
     public static final Item PALE_OAK_SLAB = registerBlock(BlockItemIds.PALE_OAK_SLAB, Blocks.PALE_OAK_SLAB);
     public static final Item MANGROVE_SLAB = registerBlock(BlockItemIds.MANGROVE_SLAB, Blocks.MANGROVE_SLAB);
+    public static final Item POPLAR_SLAB = registerBlock(BlockItemIds.POPLAR_SLAB, Blocks.POPLAR_SLAB);
     public static final Item BAMBOO_SLAB = registerBlock(BlockItemIds.BAMBOO_SLAB, Blocks.BAMBOO_SLAB);
     public static final Item BAMBOO_MOSAIC_SLAB = registerBlock(BlockItemIds.BAMBOO_MOSAIC_SLAB, Blocks.BAMBOO_MOSAIC_SLAB);
     public static final Item CRIMSON_SLAB = registerBlock(BlockItemIds.CRIMSON_SLAB, Blocks.CRIMSON_SLAB);
@@ -383,6 +402,9 @@ public class Items {
     );
     public static final Item MANGROVE_SHELF = registerBlock(
         BlockItemIds.MANGROVE_SHELF, Blocks.MANGROVE_SHELF, p -> p.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+    );
+    public static final Item POPLAR_SHELF = registerBlock(
+        BlockItemIds.POPLAR_SHELF, Blocks.POPLAR_SHELF, p -> p.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
     );
     public static final Item OAK_SHELF = registerBlock(
         BlockItemIds.OAK_SHELF, Blocks.OAK_SHELF, p -> p.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
@@ -442,6 +464,7 @@ public class Items {
     public static final Item DARK_OAK_FENCE = registerBlock(BlockItemIds.DARK_OAK_FENCE, Blocks.DARK_OAK_FENCE);
     public static final Item PALE_OAK_FENCE = registerBlock(BlockItemIds.PALE_OAK_FENCE, Blocks.PALE_OAK_FENCE);
     public static final Item MANGROVE_FENCE = registerBlock(BlockItemIds.MANGROVE_FENCE, Blocks.MANGROVE_FENCE);
+    public static final Item POPLAR_FENCE = registerBlock(BlockItemIds.POPLAR_FENCE, Blocks.POPLAR_FENCE);
     public static final Item BAMBOO_FENCE = registerBlock(BlockItemIds.BAMBOO_FENCE, Blocks.BAMBOO_FENCE);
     public static final Item CRIMSON_FENCE = registerBlock(BlockItemIds.CRIMSON_FENCE, Blocks.CRIMSON_FENCE);
     public static final Item WARPED_FENCE = registerBlock(BlockItemIds.WARPED_FENCE, Blocks.WARPED_FENCE);
@@ -541,6 +564,7 @@ public class Items {
     public static final Item DARK_OAK_STAIRS = registerBlock(BlockItemIds.DARK_OAK_STAIRS, Blocks.DARK_OAK_STAIRS);
     public static final Item PALE_OAK_STAIRS = registerBlock(BlockItemIds.PALE_OAK_STAIRS, Blocks.PALE_OAK_STAIRS);
     public static final Item MANGROVE_STAIRS = registerBlock(BlockItemIds.MANGROVE_STAIRS, Blocks.MANGROVE_STAIRS);
+    public static final Item POPLAR_STAIRS = registerBlock(BlockItemIds.POPLAR_STAIRS, Blocks.POPLAR_STAIRS);
     public static final Item BAMBOO_STAIRS = registerBlock(BlockItemIds.BAMBOO_STAIRS, Blocks.BAMBOO_STAIRS);
     public static final Item BAMBOO_MOSAIC_STAIRS = registerBlock(BlockItemIds.BAMBOO_MOSAIC_STAIRS, Blocks.BAMBOO_MOSAIC_STAIRS);
     public static final Item CRIMSON_STAIRS = registerBlock(BlockItemIds.CRIMSON_STAIRS, Blocks.CRIMSON_STAIRS);
@@ -798,6 +822,7 @@ public class Items {
     public static final Item DARK_OAK_BUTTON = registerBlock(BlockItemIds.DARK_OAK_BUTTON, Blocks.DARK_OAK_BUTTON);
     public static final Item PALE_OAK_BUTTON = registerBlock(BlockItemIds.PALE_OAK_BUTTON, Blocks.PALE_OAK_BUTTON);
     public static final Item MANGROVE_BUTTON = registerBlock(BlockItemIds.MANGROVE_BUTTON, Blocks.MANGROVE_BUTTON);
+    public static final Item POPLAR_BUTTON = registerBlock(BlockItemIds.POPLAR_BUTTON, Blocks.POPLAR_BUTTON);
     public static final Item BAMBOO_BUTTON = registerBlock(BlockItemIds.BAMBOO_BUTTON, Blocks.BAMBOO_BUTTON);
     public static final Item CRIMSON_BUTTON = registerBlock(BlockItemIds.CRIMSON_BUTTON, Blocks.CRIMSON_BUTTON);
     public static final Item WARPED_BUTTON = registerBlock(BlockItemIds.WARPED_BUTTON, Blocks.WARPED_BUTTON);
@@ -816,6 +841,7 @@ public class Items {
     public static final Item DARK_OAK_PRESSURE_PLATE = registerBlock(BlockItemIds.DARK_OAK_PRESSURE_PLATE, Blocks.DARK_OAK_PRESSURE_PLATE);
     public static final Item PALE_OAK_PRESSURE_PLATE = registerBlock(BlockItemIds.PALE_OAK_PRESSURE_PLATE, Blocks.PALE_OAK_PRESSURE_PLATE);
     public static final Item MANGROVE_PRESSURE_PLATE = registerBlock(BlockItemIds.MANGROVE_PRESSURE_PLATE, Blocks.MANGROVE_PRESSURE_PLATE);
+    public static final Item POPLAR_PRESSURE_PLATE = registerBlock(BlockItemIds.POPLAR_PRESSURE_PLATE, Blocks.POPLAR_PRESSURE_PLATE);
     public static final Item BAMBOO_PRESSURE_PLATE = registerBlock(BlockItemIds.BAMBOO_PRESSURE_PLATE, Blocks.BAMBOO_PRESSURE_PLATE);
     public static final Item CRIMSON_PRESSURE_PLATE = registerBlock(BlockItemIds.CRIMSON_PRESSURE_PLATE, Blocks.CRIMSON_PRESSURE_PLATE);
     public static final Item WARPED_PRESSURE_PLATE = registerBlock(BlockItemIds.WARPED_PRESSURE_PLATE, Blocks.WARPED_PRESSURE_PLATE);
@@ -829,6 +855,7 @@ public class Items {
     public static final Item DARK_OAK_DOOR = registerBlock(BlockItemIds.DARK_OAK_DOOR, Blocks.DARK_OAK_DOOR, DoubleHighBlockItem::new);
     public static final Item PALE_OAK_DOOR = registerBlock(BlockItemIds.PALE_OAK_DOOR, Blocks.PALE_OAK_DOOR, DoubleHighBlockItem::new);
     public static final Item MANGROVE_DOOR = registerBlock(BlockItemIds.MANGROVE_DOOR, Blocks.MANGROVE_DOOR, DoubleHighBlockItem::new);
+    public static final Item POPLAR_DOOR = registerBlock(BlockItemIds.POPLAR_DOOR, Blocks.POPLAR_DOOR, DoubleHighBlockItem::new);
     public static final Item BAMBOO_DOOR = registerBlock(BlockItemIds.BAMBOO_DOOR, Blocks.BAMBOO_DOOR, DoubleHighBlockItem::new);
     public static final Item CRIMSON_DOOR = registerBlock(BlockItemIds.CRIMSON_DOOR, Blocks.CRIMSON_DOOR, DoubleHighBlockItem::new);
     public static final Item WARPED_DOOR = registerBlock(BlockItemIds.WARPED_DOOR, Blocks.WARPED_DOOR, DoubleHighBlockItem::new);
@@ -845,6 +872,7 @@ public class Items {
     public static final Item DARK_OAK_TRAPDOOR = registerBlock(BlockItemIds.DARK_OAK_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR);
     public static final Item PALE_OAK_TRAPDOOR = registerBlock(BlockItemIds.PALE_OAK_TRAPDOOR, Blocks.PALE_OAK_TRAPDOOR);
     public static final Item MANGROVE_TRAPDOOR = registerBlock(BlockItemIds.MANGROVE_TRAPDOOR, Blocks.MANGROVE_TRAPDOOR);
+    public static final Item POPLAR_TRAPDOOR = registerBlock(BlockItemIds.POPLAR_TRAPDOOR, Blocks.POPLAR_TRAPDOOR);
     public static final Item BAMBOO_TRAPDOOR = registerBlock(BlockItemIds.BAMBOO_TRAPDOOR, Blocks.BAMBOO_TRAPDOOR);
     public static final Item CRIMSON_TRAPDOOR = registerBlock(BlockItemIds.CRIMSON_TRAPDOOR, Blocks.CRIMSON_TRAPDOOR);
     public static final Item WARPED_TRAPDOOR = registerBlock(BlockItemIds.WARPED_TRAPDOOR, Blocks.WARPED_TRAPDOOR);
@@ -860,6 +888,7 @@ public class Items {
     public static final Item DARK_OAK_FENCE_GATE = registerBlock(BlockItemIds.DARK_OAK_FENCE_GATE, Blocks.DARK_OAK_FENCE_GATE);
     public static final Item PALE_OAK_FENCE_GATE = registerBlock(BlockItemIds.PALE_OAK_FENCE_GATE, Blocks.PALE_OAK_FENCE_GATE);
     public static final Item MANGROVE_FENCE_GATE = registerBlock(BlockItemIds.MANGROVE_FENCE_GATE, Blocks.MANGROVE_FENCE_GATE);
+    public static final Item POPLAR_FENCE_GATE = registerBlock(BlockItemIds.POPLAR_FENCE_GATE, Blocks.POPLAR_FENCE_GATE);
     public static final Item BAMBOO_FENCE_GATE = registerBlock(BlockItemIds.BAMBOO_FENCE_GATE, Blocks.BAMBOO_FENCE_GATE);
     public static final Item CRIMSON_FENCE_GATE = registerBlock(BlockItemIds.CRIMSON_FENCE_GATE, Blocks.CRIMSON_FENCE_GATE);
     public static final Item WARPED_FENCE_GATE = registerBlock(BlockItemIds.WARPED_FENCE_GATE, Blocks.WARPED_FENCE_GATE);
@@ -948,6 +977,10 @@ public class Items {
     );
     public static final Item MANGROVE_CHEST_BOAT = registerItem(
         ItemIds.MANGROVE_CHEST_BOAT, p -> new BoatItem(EntityTypes.MANGROVE_CHEST_BOAT, p), new Item.Properties().stacksTo(1)
+    );
+    public static final Item POPLAR_BOAT = registerItem(ItemIds.POPLAR_BOAT, p -> new BoatItem(EntityTypes.POPLAR_BOAT, p), new Item.Properties().stacksTo(1));
+    public static final Item POPLAR_CHEST_BOAT = registerItem(
+        ItemIds.POPLAR_CHEST_BOAT, p -> new BoatItem(EntityTypes.POPLAR_CHEST_BOAT, p), new Item.Properties().stacksTo(1)
     );
     public static final Item BAMBOO_RAFT = registerItem(ItemIds.BAMBOO_RAFT, p -> new BoatItem(EntityTypes.BAMBOO_RAFT, p), new Item.Properties().stacksTo(1));
     public static final Item BAMBOO_CHEST_RAFT = registerItem(
@@ -1156,6 +1189,9 @@ public class Items {
     public static final Item MANGROVE_SIGN = registerBlock(
         BlockItemIds.MANGROVE_SIGN, Blocks.MANGROVE_SIGN, (b, p) -> new SignItem(b, Blocks.MANGROVE_WALL_SIGN, p), new Item.Properties().stacksTo(16)
     );
+    public static final Item POPLAR_SIGN = registerBlock(
+        BlockItemIds.POPLAR_SIGN, Blocks.POPLAR_SIGN, (b, p) -> new SignItem(b, Blocks.POPLAR_WALL_SIGN, p), new Item.Properties().stacksTo(16)
+    );
     public static final Item BAMBOO_SIGN = registerBlock(
         BlockItemIds.BAMBOO_SIGN, Blocks.BAMBOO_SIGN, (b, p) -> new SignItem(b, Blocks.BAMBOO_WALL_SIGN, p), new Item.Properties().stacksTo(16)
     );
@@ -1217,6 +1253,12 @@ public class Items {
         BlockItemIds.MANGROVE_HANGING_SIGN,
         Blocks.MANGROVE_HANGING_SIGN,
         (b, p) -> new HangingSignItem(b, Blocks.MANGROVE_WALL_HANGING_SIGN, p),
+        new Item.Properties().stacksTo(16)
+    );
+    public static final Item POPLAR_HANGING_SIGN = registerBlock(
+        BlockItemIds.POPLAR_HANGING_SIGN,
+        Blocks.POPLAR_HANGING_SIGN,
+        (b, p) -> new HangingSignItem(b, Blocks.POPLAR_WALL_HANGING_SIGN, p),
         new Item.Properties().stacksTo(16)
     );
     public static final Item BAMBOO_HANGING_SIGN = registerBlock(
@@ -1335,7 +1377,7 @@ public class Items {
     public static final Item SUGAR = registerItem(ItemIds.SUGAR);
     public static final Item CAKE = registerBlock(BlockItemIds.CAKE, Blocks.CAKE, new Item.Properties().stacksTo(1));
     public static final ColorCollection<Item> BED = ColorCollection.registerBlockItems(
-        BlockItemIds.BED, Blocks.BED, (id, block, var2) -> registerBlock(id, block, BedItem::new, new Item.Properties().stacksTo(1))
+        BlockItemIds.BED, Blocks.BED, (id, block, var2) -> registerBlock(id, block, new Item.Properties().stacksTo(1))
     );
     public static final Item COOKIE = registerItem(ItemIds.COOKIE, new Item.Properties().food(Foods.COOKIE));
     public static final Item CRAFTER = registerBlock(
@@ -2024,29 +2066,75 @@ public class Items {
     public static final Item BOLT_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem(
         ItemIds.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, SmithingTemplateItem::createArmorTrimTemplate, new Item.Properties().rarity(Rarity.UNCOMMON)
     );
-    public static final Item ANGLER_POTTERY_SHERD = registerItem(ItemIds.ANGLER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item ARCHER_POTTERY_SHERD = registerItem(ItemIds.ARCHER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item ARMS_UP_POTTERY_SHERD = registerItem(ItemIds.ARMS_UP_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item BLADE_POTTERY_SHERD = registerItem(ItemIds.BLADE_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item BREWER_POTTERY_SHERD = registerItem(ItemIds.BREWER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item BURN_POTTERY_SHERD = registerItem(ItemIds.BURN_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item DANGER_POTTERY_SHERD = registerItem(ItemIds.DANGER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item EXPLORER_POTTERY_SHERD = registerItem(ItemIds.EXPLORER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item FLOW_POTTERY_SHERD = registerItem(ItemIds.FLOW_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item FRIEND_POTTERY_SHERD = registerItem(ItemIds.FRIEND_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item GUSTER_POTTERY_SHERD = registerItem(ItemIds.GUSTER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item HEART_POTTERY_SHERD = registerItem(ItemIds.HEART_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item HEARTBREAK_POTTERY_SHERD = registerItem(ItemIds.HEARTBREAK_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item HOWL_POTTERY_SHERD = registerItem(ItemIds.HOWL_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item MINER_POTTERY_SHERD = registerItem(ItemIds.MINER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item MOURNER_POTTERY_SHERD = registerItem(ItemIds.MOURNER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item PLENTY_POTTERY_SHERD = registerItem(ItemIds.PLENTY_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item PRIZE_POTTERY_SHERD = registerItem(ItemIds.PRIZE_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item SCRAPE_POTTERY_SHERD = registerItem(ItemIds.SCRAPE_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item SHEAF_POTTERY_SHERD = registerItem(ItemIds.SHEAF_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item SHELTER_POTTERY_SHERD = registerItem(ItemIds.SHELTER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item SKULL_POTTERY_SHERD = registerItem(ItemIds.SKULL_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final Item SNORT_POTTERY_SHERD = registerItem(ItemIds.SNORT_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item ANGLER_POTTERY_SHERD = registerItem(
+        ItemIds.ANGLER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.ANGLER)
+    );
+    public static final Item ARCHER_POTTERY_SHERD = registerItem(
+        ItemIds.ARCHER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.ARCHER)
+    );
+    public static final Item ARMS_UP_POTTERY_SHERD = registerItem(
+        ItemIds.ARMS_UP_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.ARMS_UP)
+    );
+    public static final Item BLADE_POTTERY_SHERD = registerItem(
+        ItemIds.BLADE_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.BLADE)
+    );
+    public static final Item BREWER_POTTERY_SHERD = registerItem(
+        ItemIds.BREWER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.BREWER)
+    );
+    public static final Item BURN_POTTERY_SHERD = registerItem(
+        ItemIds.BURN_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.BURN)
+    );
+    public static final Item DANGER_POTTERY_SHERD = registerItem(
+        ItemIds.DANGER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.DANGER)
+    );
+    public static final Item EXPLORER_POTTERY_SHERD = registerItem(
+        ItemIds.EXPLORER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.EXPLORER)
+    );
+    public static final Item FLOW_POTTERY_SHERD = registerItem(
+        ItemIds.FLOW_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.FLOW)
+    );
+    public static final Item FRIEND_POTTERY_SHERD = registerItem(
+        ItemIds.FRIEND_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.FRIEND)
+    );
+    public static final Item GUSTER_POTTERY_SHERD = registerItem(
+        ItemIds.GUSTER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.GUSTER)
+    );
+    public static final Item HEART_POTTERY_SHERD = registerItem(
+        ItemIds.HEART_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.HEART)
+    );
+    public static final Item HEARTBREAK_POTTERY_SHERD = registerItem(
+        ItemIds.HEARTBREAK_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.HEARTBREAK)
+    );
+    public static final Item HOWL_POTTERY_SHERD = registerItem(
+        ItemIds.HOWL_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.HOWL)
+    );
+    public static final Item MINER_POTTERY_SHERD = registerItem(
+        ItemIds.MINER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.MINER)
+    );
+    public static final Item MOURNER_POTTERY_SHERD = registerItem(
+        ItemIds.MOURNER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.MOURNER)
+    );
+    public static final Item PLENTY_POTTERY_SHERD = registerItem(
+        ItemIds.PLENTY_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.PLENTY)
+    );
+    public static final Item PRIZE_POTTERY_SHERD = registerItem(
+        ItemIds.PRIZE_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.PRIZE)
+    );
+    public static final Item SCRAPE_POTTERY_SHERD = registerItem(
+        ItemIds.SCRAPE_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.SCRAPE)
+    );
+    public static final Item SHEAF_POTTERY_SHERD = registerItem(
+        ItemIds.SHEAF_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.SHEAF)
+    );
+    public static final Item SHELTER_POTTERY_SHERD = registerItem(
+        ItemIds.SHELTER_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.SHELTER)
+    );
+    public static final Item SKULL_POTTERY_SHERD = registerItem(
+        ItemIds.SKULL_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.SKULL)
+    );
+    public static final Item SNORT_POTTERY_SHERD = registerItem(
+        ItemIds.SNORT_POTTERY_SHERD, new Item.Properties().rarity(Rarity.UNCOMMON).potPattern(DecoratedPotPatterns.SNORT)
+    );
     public static final WeatheringCopperCollection<Item> COPPER_GRATE = WeatheringCopperCollection.registerItems(
         BlockItemIds.COPPER_GRATE, Blocks.COPPER_GRATE, Items::registerBlock
     );

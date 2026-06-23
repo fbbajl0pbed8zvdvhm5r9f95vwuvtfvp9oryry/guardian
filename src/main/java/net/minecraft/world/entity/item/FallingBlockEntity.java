@@ -97,7 +97,7 @@ public class FallingBlockEntity extends Entity {
             pos.getZ() + 0.5,
             state.hasProperty(BlockStateProperties.WATERLOGGED) ? state.setValue(BlockStateProperties.WATERLOGGED, false) : state
         );
-        level.setBlock(pos, state.getFluidState().createLegacyBlock(), 3);
+        level.setBlockAndUpdate(pos, state.getFluidState().createLegacyBlock());
         level.addFreshEntity(entity);
         return entity;
     }
@@ -196,7 +196,7 @@ public class FallingBlockEntity extends Entity {
                                     this.blockState = this.blockState.setValue(BlockStateProperties.WATERLOGGED, true);
                                 }
 
-                                if (this.level().setBlock(pos, this.blockState, 3)) {
+                                if (this.level().setBlockAndUpdate(pos, this.blockState)) {
                                     serverLevel.getChunkSource()
                                         .chunkMap
                                         .sendToTrackingPlayers(this, new ClientboundBlockUpdatePacket(pos, this.level().getBlockState(pos)));
@@ -245,6 +245,7 @@ public class FallingBlockEntity extends Entity {
             }
 
             this.setDeltaMovement(this.getDeltaMovement().scale(this.getAirDrag()));
+            this.setRequiresPrecisePosition(this.horizontalCollision || this.verticalCollision);
         }
     }
 
@@ -367,6 +368,11 @@ public class FallingBlockEntity extends Entity {
         Entity newEntity = super.teleport(transition);
         this.forceTickAfterTeleportToDuplicate = newEntity != null && fromOrToEnd;
         return newEntity;
+    }
+
+    @Override
+    public boolean canSimulateMovement() {
+        return true;
     }
 }
 

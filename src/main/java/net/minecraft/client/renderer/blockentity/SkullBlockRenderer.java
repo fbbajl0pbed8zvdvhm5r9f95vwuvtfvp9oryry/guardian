@@ -146,6 +146,10 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity,
         return RenderTypes.entityTranslucent(texture);
     }
 
+    public static RenderType getPlayerSkinRenderTypeCutout(final Identifier texture) {
+        return RenderTypes.entityCutout(texture);
+    }
+
     private static Transformation createWallTransformation(final Direction wallDirection) {
         float offset = 0.25F;
         return new Transformation(

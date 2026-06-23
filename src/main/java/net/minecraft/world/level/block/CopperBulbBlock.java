@@ -55,7 +55,7 @@ public class CopperBulbBlock extends Block {
                 level.playSound(null, pos, newState.getValue(LIT) ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS);
             }
 
-            level.setBlock(pos, newState.setValue(POWERED, signal), 3);
+            level.setBlockAndUpdate(pos, newState.setValue(POWERED, signal));
         }
     }
 

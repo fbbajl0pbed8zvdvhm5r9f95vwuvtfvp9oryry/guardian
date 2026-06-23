@@ -69,7 +69,7 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
             .defaultBlockState()
             .setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))
             .setValue(FACING, facing);
-        return level.setBlock(pos, newState, 3);
+        return level.setBlockAndUpdate(pos, newState);
     }
 
     @Override

@@ -43,7 +43,7 @@ public class SculkCatalystBlock extends BaseEntityBlock {
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
         if (state.getValue(PULSE)) {
-            level.setBlock(pos, state.setValue(PULSE, false), 3);
+            level.setBlockAndUpdate(pos, state.setValue(PULSE, false));
         }
     }
 

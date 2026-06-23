@@ -59,7 +59,14 @@ public class SpawnEggItem extends Item {
 
                     return InteractionResult.FAIL;
                 } else {
-                    spawnerHolder.setEntityId(type, level.getRandom());
+                    Player player = context.getPlayer();
+                    TypedEntityData<EntityType<?>> entityData = itemStack.get(DataComponents.ENTITY_DATA);
+                    if (player != null && entityData != null && level.getServer().getPlayerList().isOp(player.nameAndId())) {
+                        spawnerHolder.setEntityData(entityData, level.getRandom());
+                    } else {
+                        spawnerHolder.setEntityId(type, level.getRandom());
+                    }
+
                     level.sendBlockUpdated(pos, blockState, blockState, 3);
                     level.gameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, pos);
                     itemStack.shrink(1);

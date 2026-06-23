@@ -264,8 +264,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
             server.getPlayerList().getViewDistance(),
             server.getPlayerList().getSimulationDistance(),
             syncWrites,
-            this.entityManager::updateChunkStatus,
-            () -> server.overworld().getDataStorage()
+            this.entityManager::updateChunkStatus
         );
         this.chunkSource.getGeneratorState().ensureStructuresGenerated();
         this.portalForcer = new PortalForcer(this);

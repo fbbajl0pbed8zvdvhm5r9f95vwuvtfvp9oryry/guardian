@@ -1,8 +1,10 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -28,7 +30,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class FarmlandBlock extends Block {
-    public static final MapCodec<FarmlandBlock> CODEC = simpleCodec(FarmlandBlock::new);
+    public static final MapCodec<FarmlandBlock> CODEC = RecordCodecBuilder.mapCodec(
+        i -> i.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("turns_into").forGetter(t -> t.baseBlock), propertiesCodec()).apply(i, FarmlandBlock::new)
+    );
+    private final Block baseBlock;
     public static final IntegerProperty MOISTURE = BlockStateProperties.MOISTURE;
     private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 15.0);
     public static final int MAX_MOISTURE = 7;
@@ -38,9 +43,10 @@ public class FarmlandBlock extends Block {
         return CODEC;
     }
 
-    protected FarmlandBlock(final BlockBehaviour.Properties properties) {
+    protected FarmlandBlock(final Block baseBlock, final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(MOISTURE, 0));
+        this.baseBlock = baseBlock;
     }
 
     @Override
@@ -70,7 +76,7 @@ public class FarmlandBlock extends Block {
     @Override
     public BlockState getStateForPlacement(final BlockPlaceContext context) {
         return !this.defaultBlockState().canSurvive(context.getLevel(), context.getClickedPos())
-            ? Blocks.DIRT.defaultBlockState()
+            ? this.baseBlock.defaultBlockState()
             : super.getStateForPlacement(context);
     }
 
@@ -87,7 +93,7 @@ public class FarmlandBlock extends Block {
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
         if (!state.canSurvive(level, pos)) {
-            turnToDirt(null, state, level, pos);
+            this.turnToBaseBlock(null, state, level, pos);
         }
     }
 
@@ -98,7 +104,7 @@ public class FarmlandBlock extends Block {
             if (moisture > 0) {
                 level.setBlock(pos, state.setValue(MOISTURE, moisture - 1), 2);
             } else if (!shouldMaintainFarmland(level, pos)) {
-                turnToDirt(null, state, level, pos);
+                this.turnToBaseBlock(null, state, level, pos);
             }
         } else if (moisture < 7) {
             level.setBlock(pos, state.setValue(MOISTURE, 7), 2);
@@ -107,19 +113,25 @@ public class FarmlandBlock extends Block {
 
     @Override
     public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
-        if (level instanceof ServerLevel serverLevel
-            && level.getRandom().nextFloat() < fallDistance - 0.5
-            && entity instanceof LivingEntity
-            && (entity instanceof Player || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING))
-            && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(entity, state, level, pos);
+        if (level instanceof ServerLevel serverLevel && level.getRandom().nextFloat() < fallDistance - 0.5 && entity instanceof LivingEntity) {
+            if (entity instanceof Player player) {
+                if (level.getServer().isUnderSpawnProtection(serverLevel, pos, player)) {
+                    return;
+                }
+            } else if (!serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
+                return;
+            }
+
+            if (entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
+                this.turnToBaseBlock(entity, state, level, pos);
+            }
         }
 
         super.fallOn(level, state, pos, entity, fallDistance);
     }
 
-    public static void turnToDirt(final @Nullable Entity sourceEntity, final BlockState state, final Level level, final BlockPos pos) {
-        BlockState newState = pushEntitiesUp(state, Blocks.DIRT.defaultBlockState(), level, pos);
+    public void turnToBaseBlock(final @Nullable Entity sourceEntity, final BlockState state, final Level level, final BlockPos pos) {
+        BlockState newState = pushEntitiesUp(state, this.baseBlock.defaultBlockState(), level, pos);
         level.setBlockAndUpdate(pos, newState);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
     }

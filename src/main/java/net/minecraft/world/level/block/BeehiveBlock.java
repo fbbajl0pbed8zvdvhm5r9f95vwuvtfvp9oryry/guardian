@@ -220,7 +220,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     public void resetHoneyLevel(final Level level, final BlockState state, final BlockPos pos) {
-        level.setBlock(pos, state.setValue(HONEY_LEVEL, 0), 3);
+        level.setBlockAndUpdate(pos, state.setValue(HONEY_LEVEL, 0));
     }
 
     @Override

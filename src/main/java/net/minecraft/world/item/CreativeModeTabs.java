@@ -169,6 +169,19 @@ public class CreativeModeTabs {
                     buildingBlocks.accept(Items.MANGROVE_TRAPDOOR);
                     buildingBlocks.accept(Items.MANGROVE_PRESSURE_PLATE);
                     buildingBlocks.accept(Items.MANGROVE_BUTTON);
+                    buildingBlocks.accept(Items.POPLAR_LOG);
+                    buildingBlocks.accept(Items.POPLAR_WOOD);
+                    buildingBlocks.accept(Items.STRIPPED_POPLAR_LOG);
+                    buildingBlocks.accept(Items.STRIPPED_POPLAR_WOOD);
+                    buildingBlocks.accept(Items.POPLAR_PLANKS);
+                    buildingBlocks.accept(Items.POPLAR_STAIRS);
+                    buildingBlocks.accept(Items.POPLAR_SLAB);
+                    buildingBlocks.accept(Items.POPLAR_FENCE);
+                    buildingBlocks.accept(Items.POPLAR_FENCE_GATE);
+                    buildingBlocks.accept(Items.POPLAR_DOOR);
+                    buildingBlocks.accept(Items.POPLAR_TRAPDOOR);
+                    buildingBlocks.accept(Items.POPLAR_PRESSURE_PLATE);
+                    buildingBlocks.accept(Items.POPLAR_BUTTON);
                     buildingBlocks.accept(Items.CHERRY_LOG);
                     buildingBlocks.accept(Items.CHERRY_WOOD);
                     buildingBlocks.accept(Items.STRIPPED_CHERRY_LOG);
@@ -483,6 +496,8 @@ public class CreativeModeTabs {
                 .icon(() -> new ItemStack(Blocks.WOOL.cyan()))
                 .displayItems((parameters, coloredBlocks) -> {
                     registerColoredItems(coloredBlocks, gameplayColorOrder, Items.WOOL);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.WOOL_STAIRS);
+                    registerColoredItems(coloredBlocks, gameplayColorOrder, Items.WOOL_SLAB);
                     registerColoredItems(coloredBlocks, gameplayColorOrder, Items.CARPET);
                     coloredBlocks.accept(Items.TERRACOTTA);
                     registerColoredItems(coloredBlocks, gameplayColorOrder, Items.DYED_TERRACOTTA);
@@ -600,6 +615,7 @@ public class CreativeModeTabs {
                     naturalBlocks.accept(Items.MANGROVE_LOG);
                     naturalBlocks.accept(Items.MANGROVE_ROOTS);
                     naturalBlocks.accept(Items.MUDDY_MANGROVE_ROOTS);
+                    naturalBlocks.accept(Items.POPLAR_LOG);
                     naturalBlocks.accept(Items.CHERRY_LOG);
                     naturalBlocks.accept(Items.PALE_OAK_LOG);
                     naturalBlocks.accept(Items.MUSHROOM_STEM);
@@ -612,6 +628,9 @@ public class CreativeModeTabs {
                     naturalBlocks.accept(Items.ACACIA_LEAVES);
                     naturalBlocks.accept(Items.DARK_OAK_LEAVES);
                     naturalBlocks.accept(Items.MANGROVE_LEAVES);
+                    naturalBlocks.accept(Items.RED_POPLAR_LEAVES);
+                    naturalBlocks.accept(Items.ORANGE_POPLAR_LEAVES);
+                    naturalBlocks.accept(Items.YELLOW_POPLAR_LEAVES);
                     naturalBlocks.accept(Items.CHERRY_LEAVES);
                     naturalBlocks.accept(Items.PALE_OAK_LEAVES);
                     naturalBlocks.accept(Items.AZALEA_LEAVES);
@@ -628,18 +647,21 @@ public class CreativeModeTabs {
                     naturalBlocks.accept(Items.ACACIA_SAPLING);
                     naturalBlocks.accept(Items.DARK_OAK_SAPLING);
                     naturalBlocks.accept(Items.MANGROVE_PROPAGULE);
+                    naturalBlocks.accept(Items.POPLAR_SAPLING);
                     naturalBlocks.accept(Items.CHERRY_SAPLING);
                     naturalBlocks.accept(Items.PALE_OAK_SAPLING);
                     naturalBlocks.accept(Items.AZALEA);
                     naturalBlocks.accept(Items.FLOWERING_AZALEA);
                     naturalBlocks.accept(Items.BROWN_MUSHROOM);
                     naturalBlocks.accept(Items.RED_MUSHROOM);
+                    naturalBlocks.accept(Items.SHELF_MUSHROOM);
                     naturalBlocks.accept(Items.CRIMSON_FUNGUS);
                     naturalBlocks.accept(Items.WARPED_FUNGUS);
                     naturalBlocks.accept(Items.SHORT_GRASS);
                     naturalBlocks.accept(Items.FERN);
                     naturalBlocks.accept(Items.DRY_SHORT_GRASS);
                     naturalBlocks.accept(Items.BUSH);
+                    naturalBlocks.accept(Items.RED_SHRUB);
                     naturalBlocks.accept(Items.DEAD_BUSH);
                     naturalBlocks.accept(Items.DANDELION);
                     naturalBlocks.accept(Items.POPPY);
@@ -850,6 +872,7 @@ public class CreativeModeTabs {
                         functionalBlocks.accept(Items.MANGROVE_SHELF);
                         functionalBlocks.accept(Items.CHERRY_SHELF);
                         functionalBlocks.accept(Items.PALE_OAK_SHELF);
+                        functionalBlocks.accept(Items.POPLAR_SHELF);
                         functionalBlocks.accept(Items.BAMBOO_SHELF);
                         functionalBlocks.accept(Items.CRIMSON_SHELF);
                         functionalBlocks.accept(Items.WARPED_SHELF);
@@ -869,6 +892,8 @@ public class CreativeModeTabs {
                         functionalBlocks.accept(Items.DARK_OAK_HANGING_SIGN);
                         functionalBlocks.accept(Items.MANGROVE_SIGN);
                         functionalBlocks.accept(Items.MANGROVE_HANGING_SIGN);
+                        functionalBlocks.accept(Items.POPLAR_SIGN);
+                        functionalBlocks.accept(Items.POPLAR_HANGING_SIGN);
                         functionalBlocks.accept(Items.CHERRY_SIGN);
                         functionalBlocks.accept(Items.CHERRY_HANGING_SIGN);
                         functionalBlocks.accept(Items.PALE_OAK_SIGN);
@@ -1114,6 +1139,8 @@ public class CreativeModeTabs {
                         toolsAndUtilities.accept(Items.CHERRY_CHEST_BOAT);
                         toolsAndUtilities.accept(Items.PALE_OAK_BOAT);
                         toolsAndUtilities.accept(Items.PALE_OAK_CHEST_BOAT);
+                        toolsAndUtilities.accept(Items.POPLAR_BOAT);
+                        toolsAndUtilities.accept(Items.POPLAR_CHEST_BOAT);
                         toolsAndUtilities.accept(Items.BAMBOO_RAFT);
                         toolsAndUtilities.accept(Items.BAMBOO_CHEST_RAFT);
                         toolsAndUtilities.accept(Items.RAIL);

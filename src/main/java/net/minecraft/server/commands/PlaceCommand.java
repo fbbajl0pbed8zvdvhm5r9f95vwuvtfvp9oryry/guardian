@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -66,7 +66,7 @@ public class PlaceCommand {
                 .then(
                     Commands.literal("feature")
                         .then(
-                            Commands.argument("feature", ResourceKeyArgument.key(Registries.CONFIGURED_FEATURE))
+                            Commands.argument("feature", ResourceKeyArgument.key(Registries.FEATURE))
                                 .executes(
                                     c -> placeFeature(
                                         c.getSource(), ResourceKeyArgument.getConfiguredFeature(c, "feature"), BlockPos.containing(c.getSource().getPosition())
@@ -248,9 +248,9 @@ public class PlaceCommand {
         );
     }
 
-    public static int placeFeature(final CommandSourceStack source, final Holder.Reference<ConfiguredFeature<?, ?>> featureHolder, final BlockPos pos) throws CommandSyntaxException {
+    public static int placeFeature(final CommandSourceStack source, final Holder.Reference<Feature> featureHolder, final BlockPos pos) throws CommandSyntaxException {
         ServerLevel level = source.getLevel();
-        ConfiguredFeature<?, ?> feature = featureHolder.value();
+        Feature feature = featureHolder.value();
         ChunkPos chunkPos = ChunkPos.containing(pos);
         checkLoaded(level, new ChunkPos(chunkPos.x() - 1, chunkPos.z() - 1), new ChunkPos(chunkPos.x() + 1, chunkPos.z() + 1));
         if (!feature.place(level, level.getChunkSource().getGenerator(), level.getRandom(), pos)) {

@@ -448,5 +448,10 @@ public class ItemEntity extends Entity implements TraceableEntity {
     public @Nullable SlotAccess getSlot(final int slot) {
         return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
+
+    @Override
+    public boolean canSimulateMovement() {
+        return true;
+    }
 }
 

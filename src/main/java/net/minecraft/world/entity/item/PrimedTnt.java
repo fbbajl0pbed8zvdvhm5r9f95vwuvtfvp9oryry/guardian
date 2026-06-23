@@ -119,6 +119,8 @@ public class PrimedTnt extends Entity implements TraceableEntity {
                 this.level().addParticle(ParticleTypes.SMOKE, this.getX(), this.getY() + 0.5, this.getZ(), 0.0, 0.0, 0.0);
             }
         }
+
+        this.setRequiresPrecisePosition(this.horizontalCollision || this.verticalCollision);
     }
 
     private void explode() {
@@ -206,6 +208,11 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     @Override
     public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
+    }
+
+    @Override
+    public boolean canSimulateMovement() {
+        return true;
     }
 }
 

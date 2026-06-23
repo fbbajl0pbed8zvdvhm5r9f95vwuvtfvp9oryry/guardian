@@ -17,7 +17,6 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
@@ -85,8 +84,7 @@ public class ServerChunkCache extends ChunkSource {
         final int viewDistance,
         final int simulationDistance,
         final boolean syncWrites,
-        final ChunkStatusUpdateListener chunkStatusListener,
-        final Supplier<SavedDataStorage> overworldDataStorage
+        final ChunkStatusUpdateListener chunkStatusListener
     ) {
         this.level = level;
         this.mainThreadProcessor = new ServerChunkCache.MainThreadExecutor(level);
@@ -111,7 +109,6 @@ public class ServerChunkCache extends ChunkSource {
             this,
             generator,
             chunkStatusListener,
-            overworldDataStorage,
             this.ticketStorage,
             viewDistance,
             syncWrites

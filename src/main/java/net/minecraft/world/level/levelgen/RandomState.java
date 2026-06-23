@@ -104,8 +104,7 @@ public final class RandomState {
             this.router.continents().mapAll(noiseFlattener),
             this.router.erosion().mapAll(noiseFlattener),
             this.router.depth().mapAll(noiseFlattener),
-            this.router.ridges().mapAll(noiseFlattener),
-            settings.spawnTarget()
+            this.router.ridges().mapAll(noiseFlattener)
         );
     }
 

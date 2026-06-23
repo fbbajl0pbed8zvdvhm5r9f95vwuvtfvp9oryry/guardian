@@ -70,7 +70,7 @@ public class SmallDripleafBlock extends DoublePlantBlock implements SimpleWaterl
             BlockState blockState = DoublePlantBlock.copyWaterloggedFrom(
                 level, abovePos, this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER).setValue(FACING, state.getValue(FACING))
             );
-            level.setBlock(abovePos, blockState, 3);
+            level.setBlockAndUpdate(abovePos, blockState);
         }
     }
 

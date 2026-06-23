@@ -33,6 +33,8 @@ public class AxeItem extends Item {
         .put(Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG)
         .put(Blocks.PALE_OAK_WOOD, Blocks.STRIPPED_PALE_OAK_WOOD)
         .put(Blocks.PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_LOG)
+        .put(Blocks.POPLAR_WOOD, Blocks.STRIPPED_POPLAR_WOOD)
+        .put(Blocks.POPLAR_LOG, Blocks.STRIPPED_POPLAR_LOG)
         .put(Blocks.ACACIA_WOOD, Blocks.STRIPPED_ACACIA_WOOD)
         .put(Blocks.ACACIA_LOG, Blocks.STRIPPED_ACACIA_LOG)
         .put(Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_WOOD)

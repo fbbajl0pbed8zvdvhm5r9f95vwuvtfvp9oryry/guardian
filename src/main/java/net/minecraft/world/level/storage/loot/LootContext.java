@@ -14,6 +14,7 @@ import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.slot.SlotSource;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -80,12 +81,16 @@ public class LootContext {
         return new LootContext.VisitedEntry<>(LootDataType.TABLE, table);
     }
 
-    public static LootContext.VisitedEntry<LootItemCondition> createVisitedEntry(final LootItemCondition table) {
-        return new LootContext.VisitedEntry<>(LootDataType.PREDICATE, table);
+    public static LootContext.VisitedEntry<LootItemCondition> createVisitedEntry(final LootItemCondition predicate) {
+        return new LootContext.VisitedEntry<>(LootDataType.PREDICATE, predicate);
     }
 
-    public static LootContext.VisitedEntry<LootItemFunction> createVisitedEntry(final LootItemFunction table) {
-        return new LootContext.VisitedEntry<>(LootDataType.MODIFIER, table);
+    public static LootContext.VisitedEntry<LootItemFunction> createVisitedEntry(final LootItemFunction modifier) {
+        return new LootContext.VisitedEntry<>(LootDataType.MODIFIER, modifier);
+    }
+
+    public static LootContext.VisitedEntry<SlotSource> createVisitedEntry(final SlotSource slotSource) {
+        return new LootContext.VisitedEntry<>(LootDataType.SLOT_SOURCE, slotSource);
     }
 
     public enum BlockEntityTarget implements StringRepresentable, LootContextArg.SimpleGetter<BlockEntity> {

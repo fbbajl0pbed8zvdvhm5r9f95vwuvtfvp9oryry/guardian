@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.mojang.blaze3d.vulkan.VulkanFeatureSets;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.color.item.ItemTintSources;
@@ -30,6 +31,7 @@ public class ClientBootstrap {
             DialogScreens.bootstrap();
             InputControlHandlers.bootstrap();
             DialogBodyHandlers.bootstrap();
+            VulkanFeatureSets.bootstrap();
         }
     }
 }

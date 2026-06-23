@@ -17,6 +17,16 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 public class RecipeCommand {
     private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.give.failed"));
     private static final SimpleCommandExceptionType ERROR_TAKE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.take.failed"));
+    private static final CommandResponseTracker.Messages<ServerPlayer> RESPONSE_GIVE = CommandResponseTracker.messages(
+        ERROR_GIVE_FAILED,
+        (player, totalValue) -> Component.translatable("commands.recipe.give.success.single", totalValue, player.getDisplayName()),
+        (playerCount, totalValue) -> Component.translatable("commands.recipe.give.success.multiple", totalValue, playerCount)
+    );
+    private static final CommandResponseTracker.Messages<ServerPlayer> RESPONSE_TAKE = CommandResponseTracker.messages(
+        ERROR_TAKE_FAILED::create,
+        (player, totalValue) -> Component.translatable("commands.recipe.take.success.single", totalValue, player.getDisplayName()),
+        (playerCount, totalValue) -> Component.translatable("commands.recipe.take.success.multiple", totalValue, playerCount)
+    );
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -78,47 +88,23 @@ public class RecipeCommand {
     }
 
     private static int giveRecipes(final CommandSourceStack source, final Collection<ServerPlayer> players, final Collection<RecipeHolder<?>> recipes) throws CommandSyntaxException {
-        int success = 0;
+        CommandResponseTracker<ServerPlayer> response = CommandResponseTracker.create();
 
         for (ServerPlayer player : players) {
-            success += player.awardRecipes(recipes);
+            response.track(player, player.awardRecipes(recipes));
         }
 
-        if (success == 0) {
-            throw ERROR_GIVE_FAILED.create();
-        }
-
-        if (players.size() == 1) {
-            source.sendSuccess(
-                () -> Component.translatable("commands.recipe.give.success.single", recipes.size(), players.iterator().next().getDisplayName()), true
-            );
-        } else {
-            source.sendSuccess(() -> Component.translatable("commands.recipe.give.success.multiple", recipes.size(), players.size()), true);
-        }
-
-        return success;
+        return response.sendFeedback(source, true, RESPONSE_GIVE);
     }
 
     private static int takeRecipes(final CommandSourceStack source, final Collection<ServerPlayer> players, final Collection<RecipeHolder<?>> recipes) throws CommandSyntaxException {
-        int success = 0;
+        CommandResponseTracker<ServerPlayer> response = CommandResponseTracker.create();
 
         for (ServerPlayer player : players) {
-            success += player.resetRecipes(recipes);
+            response.track(player, player.resetRecipes(recipes));
         }
 
-        if (success == 0) {
-            throw ERROR_TAKE_FAILED.create();
-        }
-
-        if (players.size() == 1) {
-            source.sendSuccess(
-                () -> Component.translatable("commands.recipe.take.success.single", recipes.size(), players.iterator().next().getDisplayName()), true
-            );
-        } else {
-            source.sendSuccess(() -> Component.translatable("commands.recipe.take.success.multiple", recipes.size(), players.size()), true);
-        }
-
-        return success;
+        return response.sendFeedback(source, true, RESPONSE_TAKE);
     }
 }
 

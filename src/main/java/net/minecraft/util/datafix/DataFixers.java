@@ -227,6 +227,8 @@ import net.minecraft.util.datafix.fixes.PlayerRespawnDataFix;
 import net.minecraft.util.datafix.fixes.PlayerUUIDFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRemoveFix;
 import net.minecraft.util.datafix.fixes.PoiTypeRenameFix;
+import net.minecraft.util.datafix.fixes.PotDecorationsBlockEntityUnflatteningFix;
+import net.minecraft.util.datafix.fixes.PotDecorationsComponentUnflatteningFix;
 import net.minecraft.util.datafix.fixes.PrimedTntBlockStateFixer;
 import net.minecraft.util.datafix.fixes.ProjectileStoredWeaponFix;
 import net.minecraft.util.datafix.fixes.RaidRenamesDataFix;
@@ -395,6 +397,9 @@ import net.minecraft.util.datafix.schemas.V4656;
 import net.minecraft.util.datafix.schemas.V4771;
 import net.minecraft.util.datafix.schemas.V4881;
 import net.minecraft.util.datafix.schemas.V4885;
+import net.minecraft.util.datafix.schemas.V4996;
+import net.minecraft.util.datafix.schemas.V4996_1;
+import net.minecraft.util.datafix.schemas.V4997;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -419,7 +424,7 @@ public class DataFixers {
     private static final BiFunction<Integer, Schema, Schema> SAME_NAMESPACED = NamespacedSchema::new;
     private static final Result DATA_FIXER;
     private static final FileFixerUpper FILE_FIXER;
-    public static final int BLENDING_VERSION = 4882;
+    public static final int BLENDING_VERSION = 4997;
 
     private DataFixers() {
     }
@@ -1634,8 +1639,6 @@ public class DataFixers {
         Schema v4881 = fixerUpper.addSchema(4881, V4881::new);
         fixerUpper.addFixer(new AddNewChoices(v4881, "Added Sulfur Cube", References.ENTITY));
         fixerUpper.addFixer(new AddNewChoices(v4881, "Added Potent Sulfur", References.BLOCK_ENTITY));
-        Schema blendingSchema = fixerUpper.addSchema(4882, SAME_NAMESPACED);
-        fixerUpper.addFixer(new BlendingDataFix(blendingSchema));
         Schema v4885 = fixerUpper.addSchema(4885, V4885::new);
         fixerUpper.addFixer(new RemoveBlockEntityTagFix(v4885, Set.of("minecraft:bed")));
         Schema v4888 = fixerUpper.addSchema(4888, SAME_NAMESPACED);
@@ -1644,6 +1647,14 @@ public class DataFixers {
         fixerUpper.addFixer(new OptionsForceDefaultGraphicsApiFix(v4892));
         Schema v4899 = fileFixerUpper.addSchema(fixerUpper, 4899, SAME_NAMESPACED);
         fileFixerUpper.addFixer(new ReenableSpectatorsGenerateChunksInHardcoreWorldsFileFix(v4899));
+        Schema v4996 = fixerUpper.addSchema(4996, V4996::new);
+        fixerUpper.addFixer(new PotDecorationsComponentUnflatteningFix(v4996));
+        Schema v4996_1 = fixerUpper.addSchema(4996, 1, V4996_1::new);
+        fixerUpper.addFixer(new PotDecorationsBlockEntityUnflatteningFix(v4996_1));
+        Schema blendingSchema = fixerUpper.addSchema(4997, SAME_NAMESPACED);
+        fixerUpper.addFixer(new BlendingDataFix(blendingSchema));
+        Schema v4997 = fixerUpper.addSchema(4997, V4997::new);
+        fixerUpper.addFixer(new AddNewChoices(v4997, "Added Poplar Boat and Poplar Chest Boat", References.ENTITY));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(final Map<String, String> map) {

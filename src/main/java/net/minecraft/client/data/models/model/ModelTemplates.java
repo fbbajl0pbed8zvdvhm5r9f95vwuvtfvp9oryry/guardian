@@ -26,6 +26,9 @@ public class ModelTemplates {
     public static final ModelTemplate CUBE_COLUMN_MIRRORED = create("cube_column_mirrored", "_mirrored", TextureSlot.END, TextureSlot.SIDE);
     public static final ModelTemplate CUBE_TOP = create("cube_top", TextureSlot.TOP, TextureSlot.SIDE);
     public static final ModelTemplate CUBE_BOTTOM_TOP = create("cube_bottom_top", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
+    public static final ModelTemplate CUBE_BOTTOM_TOP_INDENTED = create(
+        "template_cube_bottom_top_indented", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE
+    );
     public static final ModelTemplate CUBE_BOTTOM_TOP_INNER_FACES = create("cube_bottom_top_inner_faces", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
     public static final ModelTemplate CUBE_ORIENTABLE = create("orientable", TextureSlot.TOP, TextureSlot.FRONT, TextureSlot.SIDE);
     public static final ModelTemplate CUBE_ORIENTABLE_TOP_BOTTOM = create(
@@ -160,7 +163,6 @@ public class ModelTemplates {
         .toArray(ModelTemplate[]::new);
     public static final ModelTemplate ATTACHED_STEM = create("stem_fruit", TextureSlot.STEM, TextureSlot.UPPER_STEM);
     public static final ModelTemplate CROP = create("crop", TextureSlot.CROP);
-    public static final ModelTemplate FARMLAND = create("template_farmland", TextureSlot.DIRT, TextureSlot.TOP);
     public static final ModelTemplate FIRE_FLOOR = create("template_fire_floor", TextureSlot.FIRE);
     public static final ModelTemplate FIRE_SIDE = create("template_fire_side", TextureSlot.FIRE);
     public static final ModelTemplate FIRE_SIDE_ALT = create("template_fire_side_alt", TextureSlot.FIRE);

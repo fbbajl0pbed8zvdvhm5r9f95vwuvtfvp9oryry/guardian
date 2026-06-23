@@ -285,7 +285,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
 
     private void turnToStatue(final ServerLevel level) {
         BlockPos pos = this.blockPosition();
-        level.setBlock(
+        level.setBlockAndUpdate(
             pos,
             Blocks.COPPER_GOLEM_STATUE
                 .weathering()
@@ -294,8 +294,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                 .setValue(
                     CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.values()[this.random.nextInt(0, CopperGolemStatueBlock.Pose.values().length)]
                 )
-                .setValue(CopperGolemStatueBlock.FACING, Direction.fromYRot(this.getYRot())),
-            3
+                .setValue(CopperGolemStatueBlock.FACING, Direction.fromYRot(this.getYRot()))
         );
         if (level.getBlockEntity(pos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
             copperGolemStatueBlockEntity.createStatue(this);

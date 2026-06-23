@@ -22,6 +22,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -94,6 +95,7 @@ public abstract class BlockBehaviour implements FeatureElement {
     protected final float speedFactor;
     protected final float jumpFactor;
     protected final float bounceRestitution;
+    protected final float fallDistanceReduction;
     protected final boolean dynamicShape;
     protected final FeatureFlagSet requiredFeatures;
     protected final BlockBehaviour.Properties properties;
@@ -111,6 +113,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         this.speedFactor = properties.speedFactor;
         this.jumpFactor = properties.jumpFactor;
         this.bounceRestitution = properties.bounceRestitution;
+        this.fallDistanceReduction = properties.fallDistanceReduction;
         this.dynamicShape = properties.dynamicShape;
         this.requiredFeatures = properties.requiredFeatures;
         this.properties = properties;
@@ -193,7 +196,7 @@ public abstract class BlockBehaviour implements FeatureElement {
                 state.getDrops(params).forEach(stack -> onHit.accept(stack, pos));
             }
 
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             block.wasExploded(level, pos, explosion);
         }
     }
@@ -488,24 +491,26 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         private boolean calculateSolid() {
             if (this.owner.properties.forceSolidOn) {
-                return true;
+                return SolidDebugger.logAndGet(this.typeHolder(), SolidDebugger.Reason.FORCE_SOLID_ON);
+            } else if (this.owner.properties.forceSolidOff) {
+                return SolidDebugger.logAndGet(this.typeHolder(), SolidDebugger.Reason.FORCE_SOLID_OFF);
+            } else if (this.cache == null) {
+                return SolidDebugger.logAndGet(this.typeHolder(), SolidDebugger.Reason.NULL_CACHE);
+            } else {
+                VoxelShape shape = this.cache.collisionShape;
+                if (shape.isEmpty()) {
+                    return SolidDebugger.logAndGet(this.typeHolder(), SolidDebugger.Reason.EMPTY_COLLISION_SHAPE);
+                } else {
+                    AABB bounds = shape.bounds();
+                    if (bounds.getSize() >= 0.7291666666666666) {
+                        return SolidDebugger.logAndGet(this.typeHolder(), SolidDebugger.Reason.LARGE_ENOUGH_COLLISION_SHAPE);
+                    } else {
+                        return bounds.getYsize() >= 1.0
+                            ? SolidDebugger.logAndGet(this.typeHolder(), SolidDebugger.Reason.HIGH_ENOUGH_COLLISION_SHAPE)
+                            : SolidDebugger.logAndGet(this.typeHolder(), SolidDebugger.Reason.FALLTHROUGH);
+                    }
+                }
             }
-
-            if (this.owner.properties.forceSolidOff) {
-                return false;
-            }
-
-            if (this.cache == null) {
-                return false;
-            }
-
-            VoxelShape shape = this.cache.collisionShape;
-            if (shape.isEmpty()) {
-                return false;
-            }
-
-            AABB bounds = shape.bounds();
-            return bounds.getSize() >= 0.7291666666666666 ? true : bounds.getYsize() >= 1.0;
         }
 
         public void initCache() {
@@ -541,12 +546,6 @@ public abstract class BlockBehaviour implements FeatureElement {
         @Override
         public Holder<Block> typeHolder() {
             return this.getBlock().builtInRegistryHolder();
-        }
-
-        @Deprecated
-        public boolean blocksMotion() {
-            Block block = this.getBlock();
-            return block != Blocks.COBWEB && block != Blocks.BAMBOO_SAPLING && this.isSolid();
         }
 
         @Deprecated
@@ -1015,13 +1014,15 @@ public abstract class BlockBehaviour implements FeatureElement {
             )
             && state.getLightEmission() < 14;
         private BlockBehaviour.StatePredicate isRedstoneConductor = BlockBehaviour.BlockStateBase::isCollisionShapeFullBlock;
-        private BlockBehaviour.StatePredicate isSuffocating = (state, level, pos) -> state.blocksMotion() && state.isCollisionShapeFullBlock(level, pos);
+        private BlockBehaviour.StatePredicate isSuffocating = (state, level, pos) -> state.is(BlockTags.CAUSES_SUFFOCATION)
+            && state.isCollisionShapeFullBlock(level, pos);
         private BlockBehaviour.StatePredicate isViewBlocking = this.isSuffocating;
         private BlockBehaviour.PostProcess postProcess = (state, level, pos) -> null;
         private Predicate<BlockState> emissiveRendering = var0 -> false;
         private boolean dynamicShape;
         private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         private BlockBehaviour.@Nullable OffsetFunction offsetFunction;
+        private float fallDistanceReduction;
 
         private Properties() {
         }
@@ -1119,6 +1120,11 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public BlockBehaviour.Properties bounceRestitution(final float bounceRestitution) {
             this.bounceRestitution = bounceRestitution;
+            return this;
+        }
+
+        public BlockBehaviour.Properties fallDistanceReduction(final float fallDistanceReduction) {
+            this.fallDistanceReduction = fallDistanceReduction;
             return this;
         }
 

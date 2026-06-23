@@ -7,15 +7,13 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.client.resources.palette.PalettedTextureManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -32,12 +30,12 @@ public class EquipmentLayerRenderer {
     private static final int NO_LAYER_COLOR = 0;
     private final EquipmentAssetManager equipmentAssets;
     private final Function<EquipmentLayerRenderer.LayerTextureKey, Identifier> layerTextureLookup;
-    private final Function<EquipmentLayerRenderer.TrimSpriteKey, TextureAtlasSprite> trimSpriteLookup;
+    private final Function<EquipmentLayerRenderer.TrimTextureKey, PalettedTextureManager.Handle> trimTextureLookup;
 
-    public EquipmentLayerRenderer(final EquipmentAssetManager equipmentAssets, final TextureAtlas armorTrimAtlas) {
+    public EquipmentLayerRenderer(final EquipmentAssetManager equipmentAssets, final PalettedTextureManager palettedTextures) {
         this.equipmentAssets = equipmentAssets;
         this.layerTextureLookup = Util.memoize(key -> key.layer.getTextureLocation(key.layerType));
-        this.trimSpriteLookup = Util.memoize(key -> armorTrimAtlas.getSprite(key.spriteId()));
+        this.trimTextureLookup = Util.memoize(key -> palettedTextures.getOrPrepare(key.baseTexture(), key.paletteId()));
     }
 
     public <S> void renderLayers(
@@ -67,7 +65,8 @@ public class EquipmentLayerRenderer {
         final int outlineColor,
         final int order
     ) {
-        List<EquipmentClientInfo.Layer> layers = this.equipmentAssets.get(equipmentAssetId).getLayers(layerType);
+        EquipmentClientInfo equipmentInfo = this.equipmentAssets.get(equipmentAssetId);
+        List<EquipmentClientInfo.Layer> layers = equipmentInfo.getLayers(layerType);
         if (!layers.isEmpty()) {
             int dyeColor = DyedItemColor.getOrDefault(itemStack, 0);
             boolean renderFoil = itemStack.hasFoil();
@@ -114,10 +113,11 @@ public class EquipmentLayerRenderer {
 
             ArmorTrim trim = itemStack.get(DataComponents.TRIM);
             if (trim != null && layerType != EquipmentClientInfo.LayerType.HUMANOID_BABY) {
-                TextureAtlasSprite sprite = this.trimSpriteLookup.apply(new EquipmentLayerRenderer.TrimSpriteKey(trim, layerType, equipmentAssetId));
-                RenderType renderType = Sheets.armorTrimsSheet(trim.pattern().value().decal());
+                PalettedTextureManager.Handle textureHandle = this.trimTextureLookup
+                    .apply(new EquipmentLayerRenderer.TrimTextureKey(trim, layerType, equipmentInfo));
+                RenderType renderType = RenderTypes.armorTrim(textureHandle.textureLocation(), trim.pattern().value().decal());
                 submitNodeCollector.order(nextOrder++)
-                    .submitModel(model, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, outlineColor, null);
+                    .submitModel(model, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, -1, textureHandle, outlineColor, null);
             }
         }
     }
@@ -137,9 +137,14 @@ public class EquipmentLayerRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    private record TrimSpriteKey(ArmorTrim trim, EquipmentClientInfo.LayerType layerType, ResourceKey<EquipmentAsset> equipmentAssetId) {
-        public Identifier spriteId() {
-            return this.trim.layerAssetId(this.layerType.trimAssetPrefix(), this.equipmentAssetId);
+    private record TrimTextureKey(ArmorTrim trim, EquipmentClientInfo.LayerType layerType, EquipmentClientInfo equipmentInfo) {
+        public Identifier baseTexture() {
+            return this.trim.pattern().value().assetId().withPath(path -> this.layerType.trimAssetPrefix() + "/" + path);
+        }
+
+        public Identifier paletteId() {
+            Identifier paletteId = this.trim.material().value().paletteId();
+            return this.equipmentInfo.trimPaletteReplacements().getOrDefault(paletteId, paletteId);
         }
     }
 }

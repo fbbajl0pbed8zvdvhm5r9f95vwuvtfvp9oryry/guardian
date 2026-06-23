@@ -13,10 +13,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -190,8 +193,14 @@ public abstract class SpeleothemBlock extends Block implements SimpleWaterlogged
             if (level instanceof ServerLevel serverLevel
                 && projectile.mayInteract(serverLevel, blockPos)
                 && projectile.mayBreak(serverLevel)
-                && projectile instanceof ThrownTrident
+                && projectile instanceof ThrownTrident trident
                 && projectile.getDeltaMovement().length() > 0.6) {
+                if (projectile.getOwner() instanceof Player player
+                    && player.gameMode() == GameType.ADVENTURE
+                    && !trident.getWeaponItem().canBreakBlockInAdventureMode(new BlockInWorld(level, blockPos, false))) {
+                    return;
+                }
+
                 level.destroyBlock(blockPos, true);
             }
         }
@@ -393,7 +402,7 @@ public abstract class SpeleothemBlock extends Block implements SimpleWaterlogged
             .setValue(TIP_DIRECTION, direction)
             .setValue(THICKNESS, thickness)
             .setValue(WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
-        level.setBlock(pos, state, 3);
+        level.setBlockAndUpdate(pos, state);
     }
 
     private void createMergedTips(final BlockState tipState, final LevelAccessor level, final BlockPos tipPos) {

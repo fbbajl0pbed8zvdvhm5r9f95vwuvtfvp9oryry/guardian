@@ -847,6 +847,15 @@ public class SoundType {
     public static final SoundType CINNABAR = new SoundType(
         1.0F, 1.0F, SoundEvents.CINNABAR_BREAK, SoundEvents.CINNABAR_STEP, SoundEvents.CINNABAR_PLACE, SoundEvents.CINNABAR_HIT, SoundEvents.CINNABAR_FALL
     );
+    public static final SoundType SHELF_MUSHROOM = new SoundType(
+        1.0F,
+        1.0F,
+        SoundEvents.SHELF_MUSHROOM_BREAK,
+        SoundEvents.SHELF_MUSHROOM_STEP,
+        SoundEvents.SHELF_MUSHROOM_PLACE,
+        SoundEvents.EMPTY,
+        SoundEvents.SHELF_MUSHROOM_FALL
+    );
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;

@@ -65,7 +65,7 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
 
         target = Mth.clamp(target, 0, 15);
         if (state.getValue(POWER) != target) {
-            level.setBlock(pos, state.setValue(POWER, target), 3);
+            level.setBlockAndUpdate(pos, state.setValue(POWER, target));
         }
     }
 

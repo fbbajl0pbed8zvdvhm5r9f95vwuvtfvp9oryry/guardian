@@ -74,7 +74,7 @@ public class RedStoneOreBlock extends Block {
     private static void interact(final BlockState state, final Level level, final BlockPos pos) {
         spawnParticles(level, pos);
         if (!state.getValue(LIT)) {
-            level.setBlock(pos, state.setValue(LIT, true), 3);
+            level.setBlockAndUpdate(pos, state.setValue(LIT, true));
         }
     }
 
@@ -86,7 +86,7 @@ public class RedStoneOreBlock extends Block {
     @Override
     protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
         if (state.getValue(LIT)) {
-            level.setBlock(pos, state.setValue(LIT, false), 3);
+            level.setBlockAndUpdate(pos, state.setValue(LIT, false));
         }
     }
 

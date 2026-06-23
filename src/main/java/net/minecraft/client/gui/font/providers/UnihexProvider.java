@@ -302,7 +302,7 @@ public class UnihexProvider implements GlyphProvider {
             return new GlyphInfo() {
                 @Override
                 public float getAdvance() {
-                    return Glyph.this.width() / 2.0F + 1.0F;
+                    return Glyph.this.width() / 2 + 1;
                 }
 
                 @Override

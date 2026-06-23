@@ -56,7 +56,6 @@ import net.minecraft.advancements.triggers.TargetBlockTrigger;
 import net.minecraft.advancements.triggers.TradeTrigger;
 import net.minecraft.advancements.triggers.UsedTotemTrigger;
 import net.minecraft.advancements.triggers.UsingItemTrigger;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -82,6 +81,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.biome.Biome;
@@ -704,7 +704,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .parent(respectingTheRemnants)
             .display(
                 DecoratedPotBlockEntity.createDecoratedPotTemplate(
-                    new PotDecorations(Optional.empty(), Optional.of(Items.HEART_POTTERY_SHERD), Optional.empty(), Optional.of(Items.EXPLORER_POTTERY_SHERD))
+                    new PotDecorations(
+                        Optional.empty(),
+                        Optional.of(new ItemStackTemplate(Items.HEART_POTTERY_SHERD)),
+                        Optional.empty(),
+                        Optional.of(new ItemStackTemplate(Items.EXPLORER_POTTERY_SHERD))
+                    )
                 ),
                 Component.translatable("advancements.adventure.craft_decorated_pot_using_only_sherds.title"),
                 Component.translatable("advancements.adventure.craft_decorated_pot_using_only_sherds.description"),
@@ -1076,9 +1081,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     StatePropertiesPredicate.Builder comparatorProperties = StatePropertiesPredicate.Builder.properties()
                         .hasProperty(ComparatorBlock.FACING, direction);
                     BlockPredicate.Builder comparatorTest = BlockPredicate.Builder.block().of(blocks, Blocks.COMPARATOR).setProperties(comparatorProperties);
-                    return LocationCheck.checkLocation(
-                        LocationPredicate.Builder.location().setBlock(comparatorTest), new BlockPos(direction.getOpposite().getUnitVec3i())
-                    );
+                    return LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(comparatorTest), direction.getOpposite());
                 }
             )
             .toArray(LootItemCondition.Builder[]::new);
@@ -1098,7 +1101,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LootItemBlockStatePropertyCondition.Builder comparatorTest = new LootItemBlockStatePropertyCondition.Builder(Blocks.COMPARATOR)
                         .setProperties(comparatorProperties);
                     LootItemCondition.Builder blockTest = LocationCheck.checkLocation(
-                        LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(blocks, block)), new BlockPos(direction.getUnitVec3i())
+                        LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(blocks, block)), direction
                     );
                     return AllOfCondition.allOf(comparatorTest, blockTest);
                 }
@@ -1123,10 +1126,10 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LootItemCondition.Builder creakingHeartBlockTest = LocationCheck.checkLocation(
                         LocationPredicate.Builder.location()
                             .setBlock(BlockPredicate.Builder.block().of(blocks, Blocks.CREAKING_HEART).setProperties(creakingHeartProperties)),
-                        new BlockPos(blockOffset)
+                        blockOffset
                     );
                     LootItemCondition.Builder existingPaleOakLogTest = LocationCheck.checkLocation(
-                        LocationPredicate.Builder.location().setBlock(placedPaleOakLogBlock), new BlockPos(blockOffset.multiply(2))
+                        LocationPredicate.Builder.location().setBlock(placedPaleOakLogBlock), blockOffset.multiply(2)
                     );
                     return AllOfCondition.allOf(placedPaleOakLogTest, creakingHeartBlockTest, existingPaleOakLogTest);
                 }

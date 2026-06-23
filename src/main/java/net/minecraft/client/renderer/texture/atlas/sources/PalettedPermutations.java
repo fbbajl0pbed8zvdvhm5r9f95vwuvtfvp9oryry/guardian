@@ -6,16 +6,12 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.ints.Int2IntMap;
-import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
-import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,10 +19,11 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
+import net.minecraft.client.resources.palette.Palette;
+import net.minecraft.client.resources.palette.PaletteMapping;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -51,12 +48,12 @@ public record PalettedPermutations(List<Identifier> textures, Identifier palette
 
     @Override
     public void run(final ResourceManager resourceManager, final SpriteSource.Output output) {
-        Supplier<int[]> paletteKeySupplier = Suppliers.memoize(() -> loadPaletteEntryFromImage(resourceManager, this.paletteKey));
-        Map<String, Supplier<IntUnaryOperator>> palettes = new HashMap<>();
+        Supplier<Palette> paletteKeySupplier = Suppliers.memoize(() -> loadPaletteEntryFromImage(resourceManager, this.paletteKey));
+        Map<String, Supplier<PaletteMapping>> palettes = new HashMap<>();
         this.permutations
             .forEach(
                 (suffix, palette) -> palettes.put(
-                    suffix, Suppliers.memoize(() -> createPaletteMapping(paletteKeySupplier.get(), loadPaletteEntryFromImage(resourceManager, palette)))
+                    suffix, Suppliers.memoize(() -> PaletteMapping.create(paletteKeySupplier.get(), loadPaletteEntryFromImage(resourceManager, palette)))
                 )
             );
 
@@ -68,7 +65,7 @@ public record PalettedPermutations(List<Identifier> textures, Identifier palette
             } else {
                 LazyLoadedImage baseImage = new LazyLoadedImage(textureId, resource.get(), palettes.size());
 
-                for (Entry<String, Supplier<IntUnaryOperator>> entry : palettes.entrySet()) {
+                for (Entry<String, Supplier<PaletteMapping>> entry : palettes.entrySet()) {
                     Identifier permutationLocation = textureLocation.withSuffix(this.separator + entry.getKey());
                     output.add(permutationLocation, new PalettedPermutations.PalettedSpriteSupplier(baseImage, entry.getValue(), permutationLocation));
                 }
@@ -76,48 +73,17 @@ public record PalettedPermutations(List<Identifier> textures, Identifier palette
         }
     }
 
-    private static IntUnaryOperator createPaletteMapping(final int[] keys, final int[] values) {
-        if (values.length != keys.length) {
-            LOGGER.warn("Palette mapping has different sizes: {} and {}", keys.length, values.length);
-            throw new IllegalArgumentException();
-        }
-
-        Int2IntMap palette = new Int2IntOpenHashMap(values.length);
-
-        for (int i = 0; i < keys.length; i++) {
-            int key = keys[i];
-            if (ARGB.alpha(key) != 0) {
-                palette.put(ARGB.transparent(key), values[i]);
-            }
-        }
-
-        return pixel -> {
-            int pixelAlpha = ARGB.alpha(pixel);
-            if (pixelAlpha == 0) {
-                return pixel;
-            }
-
-            int pixelRGB = ARGB.transparent(pixel);
-            int value = palette.getOrDefault(pixelRGB, ARGB.opaque(pixelRGB));
-            int valueAlpha = ARGB.alpha(value);
-            return ARGB.color(pixelAlpha * valueAlpha / 255, value);
-        };
-    }
-
-    private static int[] loadPaletteEntryFromImage(final ResourceManager resourceManager, final Identifier location) {
-        Optional<Resource> resource = resourceManager.getResource(TEXTURE_ID_CONVERTER.idToFile(location));
+    private static Palette loadPaletteEntryFromImage(final ResourceManager resourceManager, final Identifier paletteId) {
+        Optional<Resource> resource = resourceManager.getResource(Palette.ID_CONVERTER.idToFile(paletteId));
         if (resource.isEmpty()) {
-            LOGGER.error("Failed to load palette image {}", location);
+            LOGGER.error("Failed to load palette image {}", paletteId);
             throw new IllegalArgumentException();
         }
 
-        try (
-            InputStream is = resource.get().open();
-            NativeImage image = NativeImage.read(is);
-        ) {
-            return image.getPixels();
+        try {
+            return Palette.load(resource.get());
         } catch (Exception exception) {
-            LOGGER.error("Couldn't load texture {}", location, exception);
+            LOGGER.error("Couldn't load texture {}", paletteId, exception);
             throw new IllegalArgumentException();
         }
     }
@@ -128,7 +94,7 @@ public record PalettedPermutations(List<Identifier> textures, Identifier palette
     }
 
     @Environment(EnvType.CLIENT)
-    private record PalettedSpriteSupplier(LazyLoadedImage baseImage, Supplier<IntUnaryOperator> palette, Identifier permutationLocation)
+    private record PalettedSpriteSupplier(LazyLoadedImage baseImage, Supplier<PaletteMapping> palette, Identifier permutationLocation)
         implements SpriteSource.DiscardableLoader {
         @Override
         public @Nullable SpriteContents get(final SpriteResourceLoader loader) {

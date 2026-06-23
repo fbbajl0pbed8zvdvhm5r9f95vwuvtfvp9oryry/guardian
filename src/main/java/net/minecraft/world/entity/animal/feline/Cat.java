@@ -556,7 +556,7 @@ public class Cat extends TamableAnimal {
                 if (ownerPosState.is(BlockTags.BEDS)) {
                     this.goalPos = ownerPosState.getOptionalValue(BedBlock.FACING)
                         .map(bedDir -> ownerPos.relative(bedDir.getOpposite()))
-                        .orElseGet(() -> new BlockPos(ownerPos));
+                        .orElseGet(ownerPos::immutable);
                     return !this.spaceIsOccupied();
                 }
             }

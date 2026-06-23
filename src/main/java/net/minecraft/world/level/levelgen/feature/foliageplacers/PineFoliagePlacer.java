@@ -6,7 +6,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.IntProviders;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.TreeFeature;
 
 public class PineFoliagePlacer extends FoliagePlacer {
     public static final MapCodec<PineFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(
@@ -29,7 +29,7 @@ public class PineFoliagePlacer extends FoliagePlacer {
         final WorldGenLevel level,
         final FoliagePlacer.FoliageSetter foliageSetter,
         final RandomSource random,
-        final TreeConfiguration config,
+        final TreeFeature tree,
         final int treeHeight,
         final FoliagePlacer.FoliageAttachment foliageAttachment,
         final int foliageHeight,
@@ -39,7 +39,7 @@ public class PineFoliagePlacer extends FoliagePlacer {
         int currentRadius = 0;
 
         for (int yo = offset; yo >= offset - foliageHeight; yo--) {
-            this.placeLeavesRow(level, foliageSetter, random, config, foliageAttachment.pos(), currentRadius, yo, foliageAttachment.doubleTrunk());
+            this.placeLeavesRow(level, foliageSetter, random, tree, foliageAttachment.pos(), currentRadius, yo, foliageAttachment.doubleTrunk());
             if (currentRadius >= 1 && yo == offset - foliageHeight + 1) {
                 currentRadius--;
             } else if (currentRadius < leafRadius + foliageAttachment.radiusOffset()) {
@@ -54,7 +54,7 @@ public class PineFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    public int foliageHeight(final RandomSource random, final int treeHeight, final TreeConfiguration config) {
+    public int foliageHeight(final RandomSource random, final int treeHeight, final TreeFeature tree) {
         return this.height.sample(random);
     }
 

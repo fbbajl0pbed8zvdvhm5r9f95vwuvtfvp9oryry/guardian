@@ -33,6 +33,7 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -92,13 +93,19 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     private void doCreateBiomes(final Blender blender, final RandomState randomState, final StructureManager structureManager, final ChunkAccess protoChunk) {
         NoiseChunk noiseChunk = protoChunk.getOrCreateNoiseChunk(chunk -> this.createNoiseChunk(chunk, structureManager, blender, randomState));
         BiomeResolver biomeResolver = BelowZeroRetrogen.getBiomeResolver(blender.getBiomeResolver(this.biomeSource), protoChunk);
-        protoChunk.fillBiomesFromNoise(biomeResolver, noiseChunk.cachedClimateSampler(randomState.router(), this.settings.value().spawnTarget()));
+        protoChunk.fillBiomesFromNoise(biomeResolver, noiseChunk.cachedClimateSampler(randomState.router()));
     }
 
     private NoiseChunk createNoiseChunk(final ChunkAccess chunk, final StructureManager structureManager, final Blender blender, final RandomState randomState) {
         return NoiseChunk.forChunk(
             chunk, randomState, Beardifier.forStructuresInChunk(structureManager, chunk.getPos()), this.settings.value(), this.globalFluidPicker.get(), blender
         );
+    }
+
+    @Override
+    public ChunkPos getOrigin(final RandomState randomState) {
+        List<Climate.ParameterPoint> spawnTarget = this.settings.value().spawnTarget();
+        return spawnTarget.isEmpty() ? super.getOrigin(randomState) : ChunkPos.containing(Climate.findSpawnPosition(spawnTarget, randomState.sampler()));
     }
 
     @Override
@@ -297,7 +304,9 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         NoiseChunk noiseChunk = protoChunk.getOrCreateNoiseChunk(chunk -> this.createNoiseChunk(chunk, structureManager, blender, randomState));
         NoiseGeneratorSettings settings = this.settings.value();
         randomState.surfaceSystem()
-            .buildSurface(randomState, biomeManager, settings.useLegacyRandomSource(), context, protoChunk, noiseChunk, settings.surfaceRule(), possibleBiomes);
+            .buildSurface(
+                randomState, biomeManager, settings.useLegacyRandomSource(), context, protoChunk, noiseChunk, settings.materialRule().value(), possibleBiomes
+            );
     }
 
     @Override
@@ -319,7 +328,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(c -> this.createNoiseChunk(c, structureManager, Blender.of(region), randomState));
             Aquifer aquifer = noiseChunk.aquifer();
             CarvingContext context = new CarvingContext(
-                this, region.registryAccess(), chunk.getHeightAccessorForGeneration(), noiseChunk, randomState, this.settings.value().surfaceRule()
+                this, region.registryAccess(), chunk.getHeightAccessorForGeneration(), noiseChunk, randomState, this.settings.value().materialRule().value()
             );
             CarvingMask mask = ((ProtoChunk)chunk).getOrCreateCarvingMask();
 

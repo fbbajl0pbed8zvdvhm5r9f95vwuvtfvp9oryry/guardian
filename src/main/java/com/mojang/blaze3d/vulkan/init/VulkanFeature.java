@@ -8,14 +8,17 @@ import org.lwjgl.vulkan.VkPhysicalDeviceFeatures2;
 
 @Environment(EnvType.CLIENT)
 public record VulkanFeature(VulkanPNextStruct struct, String name, long offset) {
-    public VulkanFeature(final VulkanPNextStruct struct, final String name, final long offset) {
-        this.name = name;
-        this.struct = struct;
-        if (struct.sType() == 1000059000) {
-            this.offset = offset + VkPhysicalDeviceFeatures2.FEATURES;
-        } else {
-            this.offset = offset;
+    public VulkanFeature(final VulkanPNextStruct struct, final String name) {
+        String structClassName = struct.pNextStructClass().getSimpleName();
+        if (!structClassName.contains("Features")) {
+            throw new IllegalArgumentException(
+                "Struct name \""
+                    + structClassName
+                    + "\" does not contain \"Features\". All Vulkan features structs are expected to have \"Features\" in the name."
+            );
         }
+
+        this(struct, name, struct.fieldOffset(name));
     }
 
     public boolean get(final VkPhysicalDeviceFeatures2 features2) {
@@ -24,7 +27,15 @@ public record VulkanFeature(VulkanPNextStruct struct, String name, long offset) 
 
     public boolean get(final long pNextChain) {
         long structAddr = this.struct.findStructInPNextChain(pNextChain);
-        return structAddr == 0L ? false : MemoryUtil.memGetInt(structAddr + this.offset) != 0;
+        return structAddr == 0L ? false : this.getVkBool32(structAddr);
+    }
+
+    private boolean getVkBool32(final long pointer) {
+        return MemoryUtil.memGetInt(pointer + this.offset) != 0;
+    }
+
+    private void putVkBool32(final boolean value, final long structAddr) {
+        MemoryUtil.memPutInt(structAddr + this.offset, value ? 1 : 0);
     }
 
     public boolean set(final VkPhysicalDeviceFeatures2 features2, final boolean value) {
@@ -37,7 +48,7 @@ public record VulkanFeature(VulkanPNextStruct struct, String name, long offset) 
             return false;
         }
 
-        MemoryUtil.memPutInt(structAddr + this.offset, value ? 1 : 0);
+        this.putVkBool32(value, structAddr);
         return true;
     }
 
@@ -47,7 +58,12 @@ public record VulkanFeature(VulkanPNextStruct struct, String name, long offset) 
 
     public void set(final long pNextChain, final boolean value, final MemoryStack stack) {
         long structAddr = this.struct.findOrCreateStructInPNextChain(pNextChain, stack);
-        MemoryUtil.memPutInt(structAddr + this.offset, value ? 1 : 0);
+        this.putVkBool32(value, structAddr);
+    }
+
+    @Override
+    public String toString() {
+        return this.struct + "." + this.name;
     }
 }
 

@@ -131,28 +131,6 @@ public class ServerConnectionListener {
         return newChannel.channel().localAddress();
     }
 
-    public void acceptChannel(final Channel channel, final UUID profileId) {
-        channel.pipeline()
-            .addLast(
-                new ChannelInitializer<Channel>() {
-                    @Override
-                    protected void initChannel(final Channel ch) {
-                        int rateLimitPacketsPerSecond = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
-                        Connection connection = rateLimitPacketsPerSecond > 0
-                            ? new RateKickingConnection(rateLimitPacketsPerSecond)
-                            : new Connection(PacketFlow.SERVERBOUND);
-                        ChannelPipeline pipeline = ch.pipeline().addLast("timeout", new ReadTimeoutHandler(30));
-                        Connection.configureSerialization(pipeline, PacketFlow.SERVERBOUND, false, null);
-                        connection.configurePacketHandler(pipeline);
-                        connection.setListenerForServerboundHandshake(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
-                        connection.setIntendedProfileId(profileId);
-                        ServerConnectionListener.this.connections.add(connection);
-                    }
-                }
-            );
-        EventLoopGroupHolder.local().eventLoopGroup().register(channel).syncUninterruptibly();
-    }
-
     public void stop() {
         this.running = false;
 

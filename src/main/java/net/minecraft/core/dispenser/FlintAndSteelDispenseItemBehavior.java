@@ -33,7 +33,7 @@ public class FlintAndSteelDispenseItemBehavior extends OptionalDispenseItemBehav
                 level.setBlockAndUpdate(targetPos, target.setValue(BlockStateProperties.LIT, true));
                 level.gameEvent(null, GameEvent.BLOCK_CHANGE, targetPos);
             } else if (target.getBlock() instanceof TntBlock) {
-                if (TntBlock.prime(level, targetPos)) {
+                if (TntBlock.prime(level, targetPos, null, dispensed)) {
                     level.removeBlock(targetPos, false);
                 } else {
                     this.setSuccess(false);

@@ -7,7 +7,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.data.worldgen.SurfaceRuleData;
+import net.minecraft.data.worldgen.material.EndMaterialRules;
+import net.minecraft.data.worldgen.material.NetherMaterialRules;
+import net.minecraft.data.worldgen.material.OverworldMaterialRules;
+import net.minecraft.data.worldgen.material.VanillaMaterialRules;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
@@ -21,7 +24,7 @@ public record NoiseGeneratorSettings(
     BlockState defaultBlock,
     BlockState defaultFluid,
     NoiseRouter noiseRouter,
-    SurfaceRules.RuleSource surfaceRule,
+    Holder<SurfaceRules.RuleSource> materialRule,
     List<Climate.ParameterPoint> spawnTarget,
     int seaLevel,
     @Deprecated boolean disableMobGeneration,
@@ -35,7 +38,7 @@ public record NoiseGeneratorSettings(
                 BlockState.CODEC.fieldOf("default_block").forGetter(NoiseGeneratorSettings::defaultBlock),
                 BlockState.CODEC.fieldOf("default_fluid").forGetter(NoiseGeneratorSettings::defaultFluid),
                 NoiseRouter.CODEC.fieldOf("noise_router").forGetter(NoiseGeneratorSettings::noiseRouter),
-                SurfaceRules.RuleSource.CODEC.fieldOf("surface_rule").forGetter(NoiseGeneratorSettings::surfaceRule),
+                SurfaceRules.RuleSource.HOLDER_CODEC.fieldOf("material_rule").forGetter(NoiseGeneratorSettings::materialRule),
                 Climate.ParameterPoint.CODEC.listOf().fieldOf("spawn_target").forGetter(NoiseGeneratorSettings::spawnTarget),
                 Codec.INT.fieldOf("sea_level").forGetter(NoiseGeneratorSettings::seaLevel),
                 Codec.BOOL.fieldOf("disable_mob_generation").forGetter(NoiseGeneratorSettings::disableMobGeneration),
@@ -90,7 +93,7 @@ public record NoiseGeneratorSettings(
             Blocks.END_STONE.defaultBlockState(),
             Blocks.AIR.defaultBlockState(),
             NoiseRouterData.end(context.lookup(Registries.DENSITY_FUNCTION)),
-            SurfaceRuleData.end(),
+            context.lookup(Registries.MATERIAL_RULE).getOrThrow(EndMaterialRules.END),
             List.of(),
             0,
             true,
@@ -106,7 +109,7 @@ public record NoiseGeneratorSettings(
             Blocks.NETHERRACK.defaultBlockState(),
             Blocks.LAVA.defaultBlockState(),
             NoiseRouterData.nether(context.lookup(Registries.DENSITY_FUNCTION), context.lookup(Registries.NOISE)),
-            SurfaceRuleData.nether(context.lookup(Registries.BIOME)),
+            context.lookup(Registries.MATERIAL_RULE).getOrThrow(NetherMaterialRules.NETHER),
             List.of(),
             32,
             false,
@@ -122,7 +125,7 @@ public record NoiseGeneratorSettings(
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
             NoiseRouterData.overworld(context.lookup(Registries.DENSITY_FUNCTION), context.lookup(Registries.NOISE), largeBiomes, isAmplified),
-            SurfaceRuleData.overworld(context.lookup(Registries.BIOME)),
+            context.lookup(Registries.MATERIAL_RULE).getOrThrow(OverworldMaterialRules.OVERWORLD),
             new OverworldBiomeBuilder().spawnTarget(),
             63,
             false,
@@ -138,7 +141,7 @@ public record NoiseGeneratorSettings(
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
             NoiseRouterData.caves(context.lookup(Registries.DENSITY_FUNCTION)),
-            SurfaceRuleData.overworldLike(context.lookup(Registries.BIOME), false, true, true),
+            context.lookup(Registries.MATERIAL_RULE).getOrThrow(OverworldMaterialRules.OVERWORLD_CAVES),
             List.of(),
             32,
             false,
@@ -154,7 +157,7 @@ public record NoiseGeneratorSettings(
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
             NoiseRouterData.floatingIslands(context.lookup(Registries.DENSITY_FUNCTION), context.lookup(Registries.NOISE)),
-            SurfaceRuleData.overworldLike(context.lookup(Registries.BIOME), false, false, false),
+            context.lookup(Registries.MATERIAL_RULE).getOrThrow(OverworldMaterialRules.OVERWORLD_FLOATING_ISLANDS),
             List.of(),
             -64,
             false,
@@ -170,7 +173,7 @@ public record NoiseGeneratorSettings(
             Blocks.STONE.defaultBlockState(),
             Blocks.AIR.defaultBlockState(),
             NoiseRouterData.none(),
-            SurfaceRuleData.air(),
+            Holder.direct(VanillaMaterialRules.air()),
             List.of(),
             63,
             true,

@@ -44,7 +44,7 @@ public class RepeaterBlock extends DiodeBlock {
             return InteractionResult.PASS;
         }
 
-        level.setBlock(pos, state.cycle(DELAY), 3);
+        level.setBlockAndUpdate(pos, state.cycle(DELAY));
         return InteractionResult.SUCCESS;
     }
 

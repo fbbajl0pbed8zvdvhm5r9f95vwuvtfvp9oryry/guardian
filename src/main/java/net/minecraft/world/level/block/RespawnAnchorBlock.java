@@ -180,7 +180,7 @@ public class RespawnAnchorBlock extends Block {
 
     public static void charge(final @Nullable Entity sourceEntity, final Level level, final BlockPos pos, final BlockState state) {
         BlockState newState = state.setValue(CHARGE, state.getValue(CHARGE) + 1);
-        level.setBlock(pos, newState, 3);
+        level.setBlockAndUpdate(pos, newState);
         level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
         level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F);
     }

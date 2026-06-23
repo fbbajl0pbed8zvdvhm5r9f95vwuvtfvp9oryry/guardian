@@ -42,7 +42,7 @@ public class FlatLevelSource extends ChunkGenerator {
             .structureOverrides()
             .map(HolderSet::stream)
             .orElseGet(() -> structureSets.listElements().map(e -> (Holder<StructureSet>)e));
-        return ChunkGeneratorStructureState.createForFlat(randomState, levelSeed, this.biomeSource, structures);
+        return ChunkGeneratorStructureState.createForFlat(randomState, levelSeed, this.getOrigin(randomState), this.biomeSource, structures);
     }
 
     @Override

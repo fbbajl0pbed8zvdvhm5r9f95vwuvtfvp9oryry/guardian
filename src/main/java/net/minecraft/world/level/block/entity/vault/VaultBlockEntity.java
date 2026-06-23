@@ -297,7 +297,7 @@ public class VaultBlockEntity extends BlockEntity {
         ) {
             VaultState currentVaultState = currentBlockState.getValue(VaultBlock.STATE);
             VaultState newVaultState = newBlockState.getValue(VaultBlock.STATE);
-            serverLevel.setBlock(pos, newBlockState, 3);
+            serverLevel.setBlockAndUpdate(pos, newBlockState);
             currentVaultState.onTransition(serverLevel, pos, newVaultState, config, sharedData, newBlockState.getValue(VaultBlock.OMINOUS));
         }
 

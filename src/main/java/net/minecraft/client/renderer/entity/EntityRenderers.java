@@ -194,6 +194,8 @@ public class EntityRenderers {
         );
         register(EntityTypes.PILLAGER, PillagerRenderer::new);
         register(EntityTypes.POLAR_BEAR, PolarBearRenderer::new);
+        register(EntityTypes.POPLAR_BOAT, context -> new BoatRenderer(context, ModelLayers.POPLAR_BOAT));
+        register(EntityTypes.POPLAR_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.POPLAR_CHEST_BOAT));
         register(EntityTypes.PUFFERFISH, PufferfishRenderer::new);
         register(EntityTypes.RABBIT, RabbitRenderer::new);
         register(EntityTypes.RAVAGER, RavagerRenderer::new);

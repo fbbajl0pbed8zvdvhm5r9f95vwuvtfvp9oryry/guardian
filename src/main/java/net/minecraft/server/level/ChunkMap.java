@@ -43,7 +43,6 @@ import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -102,7 +101,6 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
@@ -141,7 +139,6 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
     private final ChunkTaskDispatcher lightTaskDispatcher;
     private final ChunkStatusUpdateListener chunkStatusListener;
     private final ChunkMap.DistanceManager distanceManager;
-    private final String storageName;
     private final PlayerMap playerMap = new PlayerMap();
     private final Int2ObjectMap<ChunkMap.TrackedEntity> entityMap = new Int2ObjectOpenHashMap<>();
     private final Long2ByteMap chunkTypeCache = new Long2ByteOpenHashMap();
@@ -162,7 +159,6 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
         final LightChunkGetter chunkGetter,
         final ChunkGenerator generator,
         final ChunkStatusUpdateListener chunkStatusListener,
-        final Supplier<SavedDataStorage> overworldDataStorage,
         final TicketStorage ticketStorage,
         final int serverViewDistance,
         final boolean syncWrites
@@ -175,7 +171,6 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
             DataFixTypes.CHUNK
         );
         Path storageFolder = levelStorage.getDimensionPath(level.dimension());
-        this.storageName = storageFolder.getFileName().toString();
         this.level = level;
         RegistryAccess registryAccess = level.registryAccess();
         long levelSeed = level.getSeed();
@@ -582,10 +577,7 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
         Throwable cause = unwrapped instanceof ReportedException e ? e.getCause() : unwrapped;
         boolean alwaysThrow = cause instanceof Error;
         boolean ioException = cause instanceof IOException || cause instanceof NbtException;
-        if (!alwaysThrow) {
-            if (!ioException) {
-            }
-
+        if (!alwaysThrow && ioException) {
             this.level.getServer().reportChunkLoadFailure(cause, this.storageInfo(), pos);
             return this.createEmptyChunk(pos);
         } else {
@@ -1273,10 +1265,6 @@ public class ChunkMap extends SimpleRegionStorage implements ChunkHolder.PlayerP
 
     protected PoiManager getPoiManager() {
         return this.poiManager;
-    }
-
-    public String getStorageName() {
-        return this.storageName;
     }
 
     void onFullChunkStatusChange(final ChunkPos pos, final FullChunkStatus status) {

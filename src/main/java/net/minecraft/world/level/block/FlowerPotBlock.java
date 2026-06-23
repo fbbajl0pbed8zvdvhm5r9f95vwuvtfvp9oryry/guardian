@@ -75,7 +75,7 @@ public class FlowerPotBlock extends Block {
             return InteractionResult.CONSUME;
         }
 
-        level.setBlock(pos, newContents, 3);
+        level.setBlockAndUpdate(pos, newContents);
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         player.awardStat(Stats.POT_FLOWER);
         itemStack.consume(1, player);
@@ -95,7 +95,7 @@ public class FlowerPotBlock extends Block {
             player.drop(plant, false);
         }
 
-        level.setBlock(pos, Blocks.FLOWER_POT.defaultBlockState(), 3);
+        level.setBlockAndUpdate(pos, Blocks.FLOWER_POT.defaultBlockState());
         level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         return InteractionResult.SUCCESS;
     }
@@ -145,7 +145,7 @@ public class FlowerPotBlock extends Block {
             boolean isOpen = this.potted == Blocks.OPEN_EYEBLOSSOM;
             boolean shouldBeOpen = level.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, pos).toBoolean(isOpen);
             if (isOpen != shouldBeOpen) {
-                level.setBlock(pos, this.opposite(state), 3);
+                level.setBlockAndUpdate(pos, this.opposite(state));
                 EyeblossomBlock.Type newType = EyeblossomBlock.Type.fromBoolean(isOpen).transform();
                 newType.spawnTransformParticle(level, pos, random);
                 level.playSound(null, pos, newType.longSwitchSound(), SoundSource.BLOCKS, 1.0F, 1.0F);

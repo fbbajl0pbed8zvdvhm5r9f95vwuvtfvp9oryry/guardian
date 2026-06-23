@@ -72,6 +72,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     private final float spawnDimensionsScale;
     private final FeatureFlagSet requiredFeatures;
     private final boolean allowedInPeaceful;
+    private final boolean trackDeltas;
 
     public static Identifier getKey(final EntityType<?> type) {
         return BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -92,7 +93,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         final String descriptionId,
         final Optional<ResourceKey<LootTable>> lootTable,
         final FeatureFlagSet requiredFeatures,
-        final boolean allowedInPeaceful
+        final boolean allowedInPeaceful,
+        final boolean trackDeltas
     ) {
         this.factory = factory;
         this.category = category;
@@ -109,6 +111,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         this.lootTable = lootTable;
         this.requiredFeatures = requiredFeatures;
         this.allowedInPeaceful = allowedInPeaceful;
+        this.trackDeltas = trackDeltas;
     }
 
     public @Nullable T spawn(
@@ -432,16 +435,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
     }
 
     public boolean trackDeltas() {
-        return this != EntityTypes.PLAYER
-            && this != EntityTypes.LLAMA_SPIT
-            && this != EntityTypes.WITHER
-            && this != EntityTypes.BAT
-            && this != EntityTypes.ITEM_FRAME
-            && this != EntityTypes.GLOW_ITEM_FRAME
-            && this != EntityTypes.LEASH_KNOT
-            && this != EntityTypes.PAINTING
-            && this != EntityTypes.END_CRYSTAL
-            && this != EntityTypes.EVOKER_FANGS;
+        return this.trackDeltas;
     }
 
     public @Nullable T tryCast(final Entity entity) {
@@ -485,6 +479,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
         );
         private final DependantName<EntityType<?>, String> descriptionId = id -> Util.makeDescriptionId("entity", id.identifier());
         private boolean allowedInPeaceful = true;
+        private boolean trackDeltas = true;
 
         private Builder(final EntityType.EntityFactory<T> factory, final MobCategory category) {
             this.factory = factory;
@@ -603,6 +598,11 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
             return this;
         }
 
+        public EntityType.Builder<T> dontTrackDeltas() {
+            this.trackDeltas = false;
+            return this;
+        }
+
         public EntityType<T> build(final ResourceKey<EntityType<?>> name) {
             if (this.serialize) {
                 Util.fetchChoiceType(References.ENTITY_TREE, name.identifier().toString());
@@ -623,7 +623,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T>, 
                 this.descriptionId.get(name),
                 this.lootTable.get(name),
                 this.requiredFeatures,
-                this.allowedInPeaceful
+                this.allowedInPeaceful,
+                this.trackDeltas
             );
         }
     }

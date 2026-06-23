@@ -20,6 +20,7 @@ public final class BlockTags {
     public static final TagKey<Block> WOODEN_PRESSURE_PLATES = BlockItemTags.WOODEN_PRESSURE_PLATES.block();
     public static final TagKey<Block> WOODEN_SHELVES = BlockItemTags.WOODEN_SHELVES.block();
     public static final TagKey<Block> DOORS = BlockItemTags.DOORS.block();
+    public static final TagKey<Block> SAPLINGS = BlockItemTags.SAPLINGS.block();
     public static final TagKey<Block> BAMBOO_BLOCKS = BlockItemTags.BAMBOO_BLOCKS.block();
     public static final TagKey<Block> PALE_OAK_LOGS = BlockItemTags.PALE_OAK_LOGS.block();
     public static final TagKey<Block> JUNGLE_LOGS = BlockItemTags.JUNGLE_LOGS.block();
@@ -44,6 +45,7 @@ public final class BlockTags {
     public static final TagKey<Block> GOLD_ORES = BlockItemTags.GOLD_ORES.block();
     public static final TagKey<Block> IRON_ORES = BlockItemTags.IRON_ORES.block();
     public static final TagKey<Block> COPPER_ORES = BlockItemTags.COPPER_ORES.block();
+    public static final TagKey<Block> ORES = BlockItemTags.ORES.block();
     public static final TagKey<Block> DIRT = BlockItemTags.DIRT.block();
     public static final TagKey<Block> MUD = BlockItemTags.MUD.block();
     public static final TagKey<Block> MOSS_BLOCKS = BlockItemTags.MOSS_BLOCKS.block();
@@ -61,6 +63,7 @@ public final class BlockTags {
     public static final TagKey<Block> COPPER_GOLEM_STATUES = BlockItemTags.COPPER_GOLEM_STATUES.block();
     public static final TagKey<Block> LANTERNS = BlockItemTags.LANTERNS.block();
     public static final TagKey<Block> BARS = BlockItemTags.BARS.block();
+    public static final TagKey<Block> SKULLS = BlockItemTags.SKULLS.block();
     public static final TagKey<Block> CEILING_HANGING_SIGNS = BlockItemTags.HANGING_SIGNS.block();
     public static final TagKey<Block> STANDING_SIGNS = BlockItemTags.SIGNS.block();
     public static final TagKey<Block> BEE_ATTRACTIVE = BlockItemTags.BEE_FOOD.block();
@@ -244,6 +247,7 @@ public final class BlockTags {
     public static final TagKey<Block> TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS = create("triggers_ambient_desert_sand_block_sounds");
     public static final TagKey<Block> TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS = create("triggers_ambient_desert_dry_vegetation_block_sounds");
     public static final TagKey<Block> TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS = create("triggers_ambient_dried_ghast_block_sounds");
+    public static final TagKey<Block> REQUIRED_FOR_POPLAR_LEAF_AMBIENCE = create("required_for_poplar_leaf_ambience");
     public static final TagKey<Block> SPELEOTHEMS = create("speleothems");
     public static final TagKey<Block> FOX_IMMUNE_TO = create("fox_immune_to");
     public static final TagKey<Block> POLAR_BEAR_IMMUNE_TO = create("polar_bear_immune_to");
@@ -252,6 +256,17 @@ public final class BlockTags {
     public static final TagKey<Block> WITHER_IMMUNE_TO = create("wither_immune_to");
     public static final TagKey<Block> WITHER_SKELETON_IMMUNE_TO = create("wither_skeleton_immune_to");
     public static final TagKey<Block> DEFAULT_IMMUNE_TO = create("default_immune_to");
+    public static final TagKey<Block> BLOCKS_MOTION = create("blocks_motion");
+    public static final TagKey<Block> BLOCKS_MOTION_NO_LEAVES = create("blocks_motion_no_leaves");
+    public static final TagKey<Block> ENTITIES_CAN_TELEPORT_TO = create("entities_can_teleport_to");
+    public static final TagKey<Block> BLOCKS_DOLPHIN_JUMP = create("blocks_dolphin_jump");
+    public static final TagKey<Block> ICE_MELTS_WHEN_DESTROYED_ABOVE = create("ice_melts_when_destroyed_above");
+    public static final TagKey<Block> CAUSES_SUFFOCATION = create("causes_suffocation");
+    public static final TagKey<Block> BLOCKS_MOTION_IN_HEIGHTMAP = create("blocks_motion_in_heightmap");
+    public static final TagKey<Block> BLOCKS_MOTION_IN_HEIGHTMAP_NO_LEAVES = create("blocks_motion_in_heightmap_no_leaves");
+    public static final TagKey<Block> BLOCKS_LAVA_FIRE_SPREAD = create("blocks_lava_fire_spread");
+    public static final TagKey<Block> BLOCKS_FLUID_FLOW = create("blocks_fluid_flow");
+    public static final TagKey<Block> WASHED_AWAY_BY_FLUIDS = create("washed_away_by_fluids");
     public static final TagKey<Block> AIR = create("air");
 
     private BlockTags() {

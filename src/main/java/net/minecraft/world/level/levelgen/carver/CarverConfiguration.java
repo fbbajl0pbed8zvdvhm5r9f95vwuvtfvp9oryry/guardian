@@ -10,10 +10,9 @@ import net.minecraft.util.valueproviders.FloatProvider;
 import net.minecraft.util.valueproviders.FloatProviders;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
-import net.minecraft.world.level.levelgen.feature.configurations.ProbabilityFeatureConfiguration;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 
-public class CarverConfiguration extends ProbabilityFeatureConfiguration {
+public class CarverConfiguration {
     public static final MapCodec<CarverConfiguration> CODEC = RecordCodecBuilder.mapCodec(
         i -> i.group(
                 Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(c -> c.probability),
@@ -25,6 +24,7 @@ public class CarverConfiguration extends ProbabilityFeatureConfiguration {
             )
             .apply(i, CarverConfiguration::new)
     );
+    public final float probability;
     public final HeightProvider y;
     public final FloatProvider yScale;
     public final VerticalAnchor lavaLevel;
@@ -39,7 +39,7 @@ public class CarverConfiguration extends ProbabilityFeatureConfiguration {
         final CarverDebugSettings debugSettings,
         final HolderSet<Block> replaceable
     ) {
-        super(probability);
+        this.probability = probability;
         this.y = y;
         this.yScale = yScale;
         this.lavaLevel = lavaLevel;

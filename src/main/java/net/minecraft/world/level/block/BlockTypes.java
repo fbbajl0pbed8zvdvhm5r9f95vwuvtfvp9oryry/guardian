@@ -82,7 +82,7 @@ public class BlockTypes {
         Registry.register(registry, "dry_vegetation", DryVegetationBlock.CODEC);
         Registry.register(registry, "decorated_pot", DecoratedPotBlock.CODEC);
         Registry.register(registry, "detector_rail", DetectorRailBlock.CODEC);
-        Registry.register(registry, "dirt_path", DirtPathBlock.CODEC);
+        Registry.register(registry, "path", PathBlock.CODEC);
         Registry.register(registry, "dispenser", DispenserBlock.CODEC);
         Registry.register(registry, "door", DoorBlock.CODEC);
         Registry.register(registry, "double_plant", DoublePlantBlock.CODEC);
@@ -134,6 +134,7 @@ public class BlockTypes {
         Registry.register(registry, "lantern", LanternBlock.CODEC);
         Registry.register(registry, "lava_cauldron", LavaCauldronBlock.CODEC);
         Registry.register(registry, "layered_cauldron", LayeredCauldronBlock.CODEC);
+        Registry.register(registry, "leaves", LeavesBlock.CODEC);
         Registry.register(registry, "leaf_litter", LeafLitterBlock.CODEC);
         Registry.register(registry, "lectern", LecternBlock.CODEC);
         Registry.register(registry, "lever", LeverBlock.CODEC);
@@ -195,6 +196,7 @@ public class BlockTypes {
         Registry.register(registry, "seagrass", SeagrassBlock.CODEC);
         Registry.register(registry, "sea_pickle", SeaPickleBlock.CODEC);
         Registry.register(registry, "shelf", ShelfBlock.CODEC);
+        Registry.register(registry, "shelf_mushroom", ShelfMushroomBlock.CODEC);
         Registry.register(registry, "short_dry_grass", ShortDryGrassBlock.CODEC);
         Registry.register(registry, "shulker_box", ShulkerBoxBlock.CODEC);
         Registry.register(registry, "skull", SkullBlock.CODEC);

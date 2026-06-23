@@ -6,5 +6,9 @@ public enum MoverType {
     PISTON,
     SHULKER_BOX,
     SHULKER;
+
+    public boolean isServerAndClientSimulated() {
+        return this != SELF;
+    }
 }
 

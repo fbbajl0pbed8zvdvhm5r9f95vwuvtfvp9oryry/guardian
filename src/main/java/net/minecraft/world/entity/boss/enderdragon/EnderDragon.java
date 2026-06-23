@@ -41,7 +41,6 @@ import net.minecraft.world.level.dimension.end.EnderDragonFight;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
 import net.minecraft.world.level.pathfinder.BinaryHeap;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -279,7 +278,7 @@ public class EnderDragon extends Mob implements Enemy {
                 this.tickPart(this.body, ss1 * 0.5F, 0.0, -cc1 * 0.5F);
                 this.tickPart(this.wing1, cc1 * 4.5F, 2.0, ss1 * 4.5F);
                 this.tickPart(this.wing2, cc1 * -4.5F, 2.0, ss1 * -4.5F);
-                if (this.level() instanceof ServerLevel serverLevel && this.hurtTime == 0) {
+                if (this.level() instanceof ServerLevel serverLevel && !this.wasHurtRecently()) {
                     this.knockBack(
                         serverLevel,
                         serverLevel.getEntities(
@@ -503,9 +502,9 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
-    public void knockback(final double power, final double xd, final double zd, final DamageSource source, final float damage) {
+    public void knockback(final double power, final double xd, final double zd, final DamageSource source, final float damage, final boolean comesFromEffect) {
         if (!this.phaseManager.getCurrentPhase().isSitting()) {
-            super.knockback(power, xd, zd, source, damage);
+            super.knockback(power, xd, zd, source, damage, comesFromEffect);
         }
     }
 
@@ -798,7 +797,7 @@ public class EnderDragon extends Mob implements Enemy {
         EnderDragonPhase<? extends DragonPhaseInstance> phase = phaseInstance.getPhase();
         Vec3 result;
         if (phase == EnderDragonPhase.LANDING || phase == EnderDragonPhase.TAKEOFF) {
-            BlockPos egg = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.fightOrigin));
+            BlockPos egg = this.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EnderDragonFight.getPodiumLocation(this.fightOrigin));
             float dist = Math.max((float)Math.sqrt(egg.distToCenterSqr(this.position())) / 4.0F, 1.0F);
             float yOffset = 6.0F / dist;
             float xRotOld = this.getXRot();
@@ -884,6 +883,11 @@ public class EnderDragon extends Mob implements Enemy {
     @Override
     protected float sanitizeScale(final float scale) {
         return 1.0F;
+    }
+
+    @Override
+    public boolean canSimulateMovement() {
+        return super.canSimulateMovement() || this.isDeadOrDying();
     }
 }
 

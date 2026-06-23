@@ -35,6 +35,15 @@ public class EnchantCommand {
         (level, max) -> Component.translatableEscape("commands.enchant.failed.level", level, max)
     );
     private static final SimpleCommandExceptionType ERROR_NOTHING_HAPPENED = new SimpleCommandExceptionType(Component.translatable("commands.enchant.failed"));
+    private static final CommandResponseTracker.MessagesWithArgs<Entity, Holder<Enchantment>, Integer> RESPONSE_ENCHANT = CommandResponseTracker.messages(
+        ERROR_NOTHING_HAPPENED,
+        (entity, var1, enchantment, level) -> Component.translatable(
+            "commands.enchant.success.single", Enchantment.getFullname(enchantment, level), entity.getDisplayName()
+        ),
+        (entityCount, var1, enchantment, level) -> Component.translatable(
+            "commands.enchant.success.multiple", Enchantment.getFullname(enchantment, level), entityCount
+        )
+    );
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
         dispatcher.register(
@@ -71,7 +80,7 @@ public class EnchantCommand {
             throw ERROR_LEVEL_TOO_HIGH.create(level, enchantment.getMaxLevel());
         }
 
-        int success = 0;
+        CommandResponseTracker<Entity> tracker = CommandResponseTracker.create();
 
         for (Entity entity : targets) {
             if (entity instanceof LivingEntity target) {
@@ -80,36 +89,19 @@ public class EnchantCommand {
                     if (enchantment.canEnchant(item)
                         && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantmentsForCrafting(item).keySet(), enchantmentHolder)) {
                         item.enchant(enchantmentHolder, level);
-                        success++;
+                        tracker.track(entity);
                     } else if (targets.size() == 1) {
                         throw ERROR_INCOMPATIBLE.create(item.getHoverName().getString());
                     }
                 } else if (targets.size() == 1) {
-                    throw ERROR_NO_ITEM.create(target.getName().getString());
+                    throw ERROR_NO_ITEM.create(target.getDisplayName().getString());
                 }
             } else if (targets.size() == 1) {
-                throw ERROR_NOT_LIVING_ENTITY.create(entity.getName().getString());
+                throw ERROR_NOT_LIVING_ENTITY.create(entity.getDisplayName().getString());
             }
         }
 
-        if (success == 0) {
-            throw ERROR_NOTHING_HAPPENED.create();
-        }
-
-        if (targets.size() == 1) {
-            source.sendSuccess(
-                () -> Component.translatable(
-                    "commands.enchant.success.single", Enchantment.getFullname(enchantmentHolder, level), targets.iterator().next().getDisplayName()
-                ),
-                true
-            );
-        } else {
-            source.sendSuccess(
-                () -> Component.translatable("commands.enchant.success.multiple", Enchantment.getFullname(enchantmentHolder, level), targets.size()), true
-            );
-        }
-
-        return success;
+        return tracker.sendFeedback(source, true, RESPONSE_ENCHANT, enchantmentHolder, level);
     }
 }
 

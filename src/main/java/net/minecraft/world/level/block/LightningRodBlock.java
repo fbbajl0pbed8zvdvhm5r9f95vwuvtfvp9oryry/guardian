@@ -82,7 +82,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     }
 
     public void onLightningStrike(final BlockState state, final Level level, final BlockPos pos) {
-        level.setBlock(pos, state.setValue(POWERED, true), 3);
+        level.setBlockAndUpdate(pos, state.setValue(POWERED, true));
         this.updateNeighbours(state, level, pos);
         level.scheduleTick(pos, this, 8);
         level.levelEvent(3002, pos, state.getValue(FACING).getAxis().ordinal());
@@ -95,7 +95,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
 
     @Override
     protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
-        level.setBlock(pos, state.setValue(POWERED, false), 3);
+        level.setBlockAndUpdate(pos, state.setValue(POWERED, false));
         this.updateNeighbours(state, level, pos);
     }
 
