@@ -9,8 +9,7 @@ import net.minecraft.world.level.block.ChorusFlowerBlock;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public record ChorusPlantFeature() implements Feature {
-    public static final ChorusPlantFeature INSTANCE = new ChorusPlantFeature();
-    public static final MapCodec<ChorusPlantFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<ChorusPlantFeature> CODEC = MapCodec.unit(ChorusPlantFeature::new);
 
     @Override
     public MapCodec<ChorusPlantFeature> codec() {

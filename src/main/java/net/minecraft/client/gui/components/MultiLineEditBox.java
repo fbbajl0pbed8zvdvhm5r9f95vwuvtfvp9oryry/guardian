@@ -118,6 +118,11 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     @Override
+    public boolean capturesInput() {
+        return this.visible && this.isFocused();
+    }
+
+    @Override
     public boolean preeditUpdated(final @Nullable PreeditEvent event) {
         this.preeditOverlay = event != null ? new IMEPreeditOverlay(event, this.font, 9 + 1) : null;
         return true;

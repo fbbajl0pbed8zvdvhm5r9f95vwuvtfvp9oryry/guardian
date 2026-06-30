@@ -2,6 +2,7 @@ package com.mojang.blaze3d.systems;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -14,46 +15,24 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class RenderPassDescriptor {
     private final Supplier<String> label;
-    public List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colorAttachments = new ArrayList<>();
-    public RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment;
-    public RenderPass.@Nullable RenderArea renderArea;
+    private final List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colorAttachments;
+    private final RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment;
+    private final RenderPass.RenderArea renderArea;
 
-    public static RenderPassDescriptor create(final Supplier<String> label) {
-        return new RenderPassDescriptor(label);
-    }
-
-    private RenderPassDescriptor(final Supplier<String> label) {
+    private RenderPassDescriptor(
+        final Supplier<String> label,
+        final List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colorAttachments,
+        final RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment,
+        final RenderPass.RenderArea renderArea
+    ) {
         this.label = label;
-    }
-
-    public RenderPassDescriptor withColorAttachment(final GpuTextureView textureView) {
-        this.colorAttachments.add(new RenderPassDescriptor.Attachment<>(textureView, Optional.empty()));
-        return this;
-    }
-
-    public RenderPassDescriptor withColorAttachment(final GpuTextureView textureView, final Optional<Vector4fc> clearValue) {
-        this.colorAttachments.add(new RenderPassDescriptor.Attachment<>(textureView, clearValue));
-        return this;
-    }
-
-    public RenderPassDescriptor withUnusedColorAttachment() {
-        this.colorAttachments.add(null);
-        return this;
-    }
-
-    public RenderPassDescriptor withDepthAttachment(final GpuTextureView textureView) {
-        this.depthAttachment = new RenderPassDescriptor.Attachment<>(textureView, OptionalDouble.empty());
-        return this;
-    }
-
-    public RenderPassDescriptor withDepthAttachment(final GpuTextureView textureView, final OptionalDouble clearValue) {
-        this.depthAttachment = new RenderPassDescriptor.Attachment<>(textureView, clearValue);
-        return this;
-    }
-
-    public RenderPassDescriptor withRenderArea(final RenderPass.RenderArea renderArea) {
+        this.colorAttachments = Collections.unmodifiableList(new ArrayList<>(colorAttachments));
+        this.depthAttachment = depthAttachment;
         this.renderArea = renderArea;
-        return this;
+    }
+
+    public static RenderPassDescriptor.Builder builder(final Supplier<String> label) {
+        return new RenderPassDescriptor.Builder(label);
     }
 
     public Supplier<String> label() {
@@ -68,8 +47,81 @@ public class RenderPassDescriptor {
         return this.depthAttachment;
     }
 
+    public RenderPass.RenderArea renderArea() {
+        return this.renderArea;
+    }
+
     @Environment(EnvType.CLIENT)
     public record Attachment<T>(GpuTextureView textureView, T clearValue) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Builder {
+        private final Supplier<String> label;
+        private final List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colorAttachments = new ArrayList<>();
+        private RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment;
+        private RenderPass.@Nullable RenderArea renderArea;
+
+        private Builder(final Supplier<String> label) {
+            this.label = label;
+        }
+
+        public RenderPassDescriptor.Builder withColorAttachment(final GpuTextureView textureView) {
+            this.colorAttachments.add(new RenderPassDescriptor.Attachment<>(textureView, Optional.empty()));
+            return this;
+        }
+
+        public RenderPassDescriptor.Builder withColorAttachment(final GpuTextureView textureView, final Optional<Vector4fc> clearValue) {
+            this.colorAttachments.add(new RenderPassDescriptor.Attachment<>(textureView, clearValue));
+            return this;
+        }
+
+        public RenderPassDescriptor.Builder withUnusedColorAttachment() {
+            this.colorAttachments.add(null);
+            return this;
+        }
+
+        public RenderPassDescriptor.Builder withDepthAttachment(final GpuTextureView textureView) {
+            this.depthAttachment = new RenderPassDescriptor.Attachment<>(textureView, OptionalDouble.empty());
+            return this;
+        }
+
+        public RenderPassDescriptor.Builder withDepthAttachment(final GpuTextureView textureView, final OptionalDouble clearValue) {
+            this.depthAttachment = new RenderPassDescriptor.Attachment<>(textureView, clearValue);
+            return this;
+        }
+
+        public RenderPassDescriptor.Builder withRenderArea(final RenderPass.RenderArea renderArea) {
+            this.renderArea = renderArea;
+            return this;
+        }
+
+        public RenderPassDescriptor build() {
+            RenderPass.RenderArea renderArea = this.renderArea != null ? this.renderArea : defaultRenderArea(this.colorAttachments, this.depthAttachment);
+            return new RenderPassDescriptor(this.label, this.colorAttachments, this.depthAttachment, renderArea);
+        }
+
+        private static RenderPass.RenderArea defaultRenderArea(
+            final List<RenderPassDescriptor.@Nullable Attachment<Optional<Vector4fc>>> colorAttachments,
+            final RenderPassDescriptor.@Nullable Attachment<OptionalDouble> depthAttachment
+        ) {
+            int width = 0;
+            int height = 0;
+            if (!colorAttachments.isEmpty()) {
+                for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> colorAttachment : colorAttachments) {
+                    if (colorAttachment != null) {
+                        GpuTextureView textureView = colorAttachment.textureView();
+                        width = textureView.getWidth(0);
+                        height = textureView.getHeight(0);
+                    }
+                }
+            } else if (depthAttachment != null) {
+                width = depthAttachment.textureView().getWidth(0);
+                height = depthAttachment.textureView().getHeight(0);
+            }
+
+            return new RenderPass.RenderArea(0, 0, width, height);
+        }
     }
 }
 

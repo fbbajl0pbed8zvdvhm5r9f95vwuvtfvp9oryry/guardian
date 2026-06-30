@@ -10,7 +10,9 @@ import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ColumnPos;
+import net.minecraft.util.Interval;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -148,7 +150,13 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
             int chunkX = SectionPos.blockToSectionCoord(chunkMinBlockX);
             int chunkZ = SectionPos.blockToSectionCoord(chunkMinBlockZ);
             this.aquifer = Aquifer.create(
-                this, new ChunkPos(chunkX, chunkZ), wrappedRouter, randomState.aquiferRandom(), noiseSettings.minY(), noiseSettings.height(), globalFluidPicker
+                this,
+                new ChunkPos(chunkX, chunkZ),
+                wrappedRouter,
+                randomState.getOrCreateRandomFactory(Identifier.withDefaultNamespace("aquifer")),
+                noiseSettings.minY(),
+                noiseSettings.height(),
+                globalFluidPicker
             );
         }
 
@@ -160,7 +168,14 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         this.fullNoiseDensity = fullNoiseValue;
         builder.add(context -> this.aquifer.computeSubstance(context, fullNoiseValue.compute(context)));
         if (settings.oreVeinsEnabled()) {
-            builder.add(OreVeinifier.create(wrappedRouter.veinToggle(), wrappedRouter.veinRidged(), wrappedRouter.veinGap(), randomState.oreRandom()));
+            builder.add(
+                OreVeinifier.create(
+                    wrappedRouter.veinToggle(),
+                    wrappedRouter.veinRidged(),
+                    wrappedRouter.veinGap(),
+                    randomState.getOrCreateRandomFactory(Identifier.withDefaultNamespace("ore"))
+                )
+            );
         }
 
         this.blockStateRule = new MaterialRuleList(builder.toArray(new NoiseChunk.BlockStateFiller[0]));
@@ -427,16 +442,6 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         }
 
         @Override
-        public double minValue() {
-            return 0.0;
-        }
-
-        @Override
-        public double maxValue() {
-            return 1.0;
-        }
-
-        @Override
         public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return DensityFunctions.BlendAlpha.CODEC;
         }
@@ -465,13 +470,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         }
 
         @Override
-        public double minValue() {
-            return Double.NEGATIVE_INFINITY;
-        }
-
-        @Override
-        public double maxValue() {
-            return Double.POSITIVE_INFINITY;
+        public Interval range() {
+            return Interval.INFINITE;
         }
 
         @Override
@@ -504,16 +504,6 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         @Override
         public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
             contextProvider.fillAllDirectly(output, this);
-        }
-
-        @Override
-        public double minValue() {
-            return Double.NEGATIVE_INFINITY;
-        }
-
-        @Override
-        public double maxValue() {
-            return Double.POSITIVE_INFINITY;
         }
 
         @Override
@@ -721,13 +711,8 @@ public class NoiseChunk implements DensityFunction.FunctionContext, DensityFunct
         DensityFunction wrapped();
 
         @Override
-        default double minValue() {
-            return this.wrapped().minValue();
-        }
-
-        @Override
-        default double maxValue() {
-            return this.wrapped().maxValue();
+        default Interval range() {
+            return this.wrapped().range();
         }
     }
 

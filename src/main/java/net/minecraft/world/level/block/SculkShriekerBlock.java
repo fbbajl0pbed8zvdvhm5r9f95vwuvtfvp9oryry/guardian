@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -32,17 +31,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
-    public static final MapCodec<SculkShriekerBlock> CODEC = simpleCodec(SculkShriekerBlock::new);
     public static final BooleanProperty SHRIEKING = BlockStateProperties.SHRIEKING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty CAN_SUMMON = BlockStateProperties.CAN_SUMMON;
     private static final VoxelShape SHAPE_COLLISION = Block.column(16.0, 0.0, 8.0);
     public static final double TOP_Y = SHAPE_COLLISION.max(Direction.Axis.Y);
-
-    @Override
-    public MapCodec<SculkShriekerBlock> codec() {
-        return CODEC;
-    }
 
     public SculkShriekerBlock(final BlockBehaviour.Properties properties) {
         super(properties);

@@ -25,7 +25,7 @@ import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class NetherBiomes {
@@ -37,7 +37,7 @@ public class NetherBiomes {
             .specialEffects(new BiomeSpecialEffects.Builder().waterColor(4159204).build());
     }
 
-    public static Biome netherWastes(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
+    public static Biome netherWastes(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<WorldCarver> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 50, new MobSpawnSettings.SpawnerData(EntityTypes.GHAST, 4, 4))
             .addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityTypes.ZOMBIFIED_PIGLIN, 4, 4))
@@ -76,7 +76,7 @@ public class NetherBiomes {
             .build();
     }
 
-    public static Biome soulSandValley(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
+    public static Biome soulSandValley(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<WorldCarver> carvers) {
         double unitCharge = 0.7;
         double energyBudget = 0.15;
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
@@ -120,7 +120,7 @@ public class NetherBiomes {
             .build();
     }
 
-    public static Biome basaltDeltas(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
+    public static Biome basaltDeltas(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<WorldCarver> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 40, new MobSpawnSettings.SpawnerData(EntityTypes.GHAST, 1, 1))
             .addSpawn(MobCategory.MONSTER, 100, new MobSpawnSettings.SpawnerData(EntityTypes.MAGMA_CUBE, 2, 5))
@@ -162,7 +162,7 @@ public class NetherBiomes {
             .build();
     }
 
-    public static Biome crimsonForest(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
+    public static Biome crimsonForest(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<WorldCarver> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 1, new MobSpawnSettings.SpawnerData(EntityTypes.ZOMBIFIED_PIGLIN, 2, 4))
             .addSpawn(MobCategory.MONSTER, 9, new MobSpawnSettings.SpawnerData(EntityTypes.HOGLIN, 3, 4))
@@ -200,7 +200,7 @@ public class NetherBiomes {
             .build();
     }
 
-    public static Biome warpedForest(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> carvers) {
+    public static Biome warpedForest(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<WorldCarver> carvers) {
         MobSpawnSettings mobSpawnSettings = new MobSpawnSettings.Builder()
             .addSpawn(MobCategory.MONSTER, 1, new MobSpawnSettings.SpawnerData(EntityTypes.ENDERMAN, 4, 4))
             .addSpawn(MobCategory.CREATURE, 60, new MobSpawnSettings.SpawnerData(EntityTypes.STRIDER, 1, 2))

@@ -32,13 +32,20 @@ public class ThrownTridentRenderer extends EntityRenderer<ThrownTrident, ThrownT
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
-        submitNodeCollector.order(0)
-            .submitModel(this.model, Unit.INSTANCE, poseStack, TRIDENT_LOCATION, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
         if (state.isFoil) {
-            submitNodeCollector.order(1)
-                .submitModel(
-                    this.model, Unit.INSTANCE, poseStack, RenderTypes.entityGlint(), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
-                );
+            submitNodeCollector.submitModel(
+                this.model,
+                Unit.INSTANCE,
+                poseStack,
+                RenderTypes.entitySolidGlint(TRIDENT_LOCATION),
+                state.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                state.outlineColor
+            );
+        } else {
+            submitNodeCollector.submitModel(
+                this.model, Unit.INSTANCE, poseStack, TRIDENT_LOCATION, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor
+            );
         }
 
         poseStack.popPose();

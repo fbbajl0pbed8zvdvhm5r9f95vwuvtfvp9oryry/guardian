@@ -68,7 +68,7 @@ import net.minecraft.world.timeline.Timelines;
 public class VanillaRegistries {
     private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
         .add(Registries.DIMENSION_TYPE, DimensionTypes::bootstrap)
-        .add(Registries.CONFIGURED_CARVER, Carvers::bootstrap)
+        .add(Registries.CARVER, Carvers::bootstrap)
         .add(Registries.FEATURE, FeatureUtils::bootstrap)
         .add(Registries.PLACED_FEATURE, PlacementUtils::bootstrap)
         .add(Registries.STRUCTURE, Structures::bootstrap)

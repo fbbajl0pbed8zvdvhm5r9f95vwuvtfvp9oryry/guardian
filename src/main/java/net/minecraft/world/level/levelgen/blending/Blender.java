@@ -317,32 +317,35 @@ public class Blender {
         }
     }
 
-    public static void addAroundOldChunksCarvingMaskFilter(final WorldGenLevel region, final ProtoChunk chunk) {
-        if (!SharedConstants.DEBUG_DISABLE_BLENDING) {
-            ChunkPos chunkPos = chunk.getPos();
-            Builder<CompositeDirection.Direction8, BlendingData> builder = ImmutableMap.builder();
+    public static CarvingMask.@Nullable Filter createAroundOldChunksCarvingMaskFilter(final WorldGenLevel region, final ProtoChunk chunk) {
+        if (SharedConstants.DEBUG_DISABLE_BLENDING) {
+            return null;
+        }
 
-            for (CompositeDirection.Direction8 direction8 : CompositeDirection.Direction8.values()) {
-                int testChunkX = chunkPos.x() + direction8.getStepX();
-                int testChunkZ = chunkPos.z() + direction8.getStepZ();
-                BlendingData blendingData = region.getChunk(testChunkX, testChunkZ).getBlendingData();
-                if (blendingData != null) {
-                    builder.put(direction8, blendingData);
-                }
-            }
+        ChunkPos chunkPos = chunk.getPos();
+        Builder<CompositeDirection.Direction8, BlendingData> builder = ImmutableMap.builder();
 
-            ImmutableMap<CompositeDirection.Direction8, BlendingData> oldSidesBlendingData = builder.build();
-            if (chunk.isOldNoiseGeneration() || !oldSidesBlendingData.isEmpty()) {
-                Blender.DistanceGetter distanceGetter = makeOldChunkDistanceGetter(chunk.getBlendingData(), oldSidesBlendingData);
-                CarvingMask.Mask filter = (x, y, z) -> {
-                    double shiftedX = x + 0.5 + SHIFT_NOISE.getValue(x, y, z) * 4.0;
-                    double shiftedY = y + 0.5 + SHIFT_NOISE.getValue(y, z, x) * 4.0;
-                    double shiftedZ = z + 0.5 + SHIFT_NOISE.getValue(z, x, y) * 4.0;
-                    return distanceGetter.getDistance(shiftedX, shiftedY, shiftedZ) < 4.0;
-                };
-                chunk.getOrCreateCarvingMask().setAdditionalMask(filter);
+        for (CompositeDirection.Direction8 direction8 : CompositeDirection.Direction8.values()) {
+            int testChunkX = chunkPos.x() + direction8.getStepX();
+            int testChunkZ = chunkPos.z() + direction8.getStepZ();
+            BlendingData blendingData = region.getChunk(testChunkX, testChunkZ).getBlendingData();
+            if (blendingData != null) {
+                builder.put(direction8, blendingData);
             }
         }
+
+        ImmutableMap<CompositeDirection.Direction8, BlendingData> oldSidesBlendingData = builder.build();
+        if (!chunk.isOldNoiseGeneration() && oldSidesBlendingData.isEmpty()) {
+            return null;
+        }
+
+        Blender.DistanceGetter distanceGetter = makeOldChunkDistanceGetter(chunk.getBlendingData(), oldSidesBlendingData);
+        return (x, y, z) -> {
+            double shiftedX = x + 0.5 + SHIFT_NOISE.getValue(x, y, z) * 4.0;
+            double shiftedY = y + 0.5 + SHIFT_NOISE.getValue(y, z, x) * 4.0;
+            double shiftedZ = z + 0.5 + SHIFT_NOISE.getValue(z, x, y) * 4.0;
+            return distanceGetter.getDistance(shiftedX, shiftedY, shiftedZ) < 4.0;
+        };
     }
 
     public static Blender.DistanceGetter makeOldChunkDistanceGetter(

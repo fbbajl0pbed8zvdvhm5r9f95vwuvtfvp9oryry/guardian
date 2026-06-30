@@ -20,6 +20,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.BoundedFloatFunction;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Interval;
 import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -243,7 +244,7 @@ public final class DensityFunctions {
     }
 
     public static DensityFunction map(final DensityFunction function, final DensityFunctions.Mapped.Type type) {
-        return DensityFunctions.Mapped.create(type, function);
+        return new DensityFunctions.Mapped(type, function);
     }
 
     private static DensityFunction mapFromUnitTo(final DensityFunction function, final double min, final double max) {
@@ -279,8 +280,17 @@ public final class DensityFunctions {
     }
 
     private record Ap2(
-        DensityFunctions.TwoArgumentSimpleFunction.Type type, DensityFunction argument1, DensityFunction argument2, double minValue, double maxValue
+        DensityFunctions.TwoArgumentSimpleFunction.Type type, DensityFunction argument1, DensityFunction argument2, double minValue2, double maxValue2
     ) implements DensityFunctions.TwoArgumentSimpleFunction {
+        public Ap2(final DensityFunctions.TwoArgumentSimpleFunction.Type type, final DensityFunction argument1, final DensityFunction argument2) {
+            Interval range2 = argument2.range();
+            this(type, argument1, argument2, range2.min(), range2.max());
+            if ((type == DensityFunctions.TwoArgumentSimpleFunction.Type.MIN || type == DensityFunctions.TwoArgumentSimpleFunction.Type.MAX)
+                && !argument1.range().intersects(range2)) {
+                LOGGER.warn("Creating a {} function between two non-overlapping inputs: {} and {}", type, argument1, argument2);
+            }
+        }
+
         @Override
         public double compute(final DensityFunction.FunctionContext context) {
             double v1 = this.argument1.compute(context);
@@ -288,8 +298,8 @@ public final class DensityFunctions {
             return switch (this.type) {
                 case ADD -> v1 + this.argument2.compute(context);
                 case MUL -> v1 == 0.0 ? 0.0 : v1 * this.argument2.compute(context);
-                case MIN -> v1 < this.argument2.minValue() ? v1 : Math.min(v1, this.argument2.compute(context));
-                case MAX -> v1 > this.argument2.maxValue() ? v1 : Math.max(v1, this.argument2.compute(context));
+                case MIN -> v1 < this.minValue2 ? v1 : Math.min(v1, this.argument2.compute(context));
+                case MAX -> v1 > this.maxValue2 ? v1 : Math.max(v1, this.argument2.compute(context));
             };
         }
 
@@ -312,19 +322,15 @@ public final class DensityFunctions {
                     }
                     break;
                 case MIN:
-                    double min = this.argument2.minValue();
-
                     for (int i = 0; i < output.length; i++) {
                         double v = output[i];
-                        output[i] = v < min ? v : Math.min(v, this.argument2.compute(contextProvider.forIndex(i)));
+                        output[i] = v < this.minValue2 ? v : Math.min(v, this.argument2.compute(contextProvider.forIndex(i)));
                     }
                     break;
                 case MAX:
-                    double max = this.argument2.maxValue();
-
                     for (int i = 0; i < output.length; i++) {
                         double v = output[i];
-                        output[i] = v > max ? v : Math.max(v, this.argument2.compute(contextProvider.forIndex(i)));
+                        output[i] = v > this.maxValue2 ? v : Math.max(v, this.argument2.compute(contextProvider.forIndex(i)));
                     }
             }
         }
@@ -332,6 +338,19 @@ public final class DensityFunctions {
         @Override
         public DensityFunction mapChildren(final DensityFunction.Visitor visitor) {
             return DensityFunctions.TwoArgumentSimpleFunction.create(this.type, visitor.apply(this.argument1), visitor.apply(this.argument2));
+        }
+
+        @Override
+        public Interval range() {
+            Interval range1 = this.argument1.range();
+            Interval range2 = this.argument2.range();
+
+            return switch (this.type) {
+                case ADD -> Interval.add(range1, range2);
+                case MUL -> Interval.mul(range1, range2);
+                case MIN -> Interval.min(range1, range2);
+                case MAX -> Interval.max(range1, range2);
+            };
         }
     }
 
@@ -347,20 +366,15 @@ public final class DensityFunctions {
         public void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
             Arrays.fill(output, 0.0);
         }
-
-        @Override
-        public double minValue() {
-            return 0.0;
-        }
-
-        @Override
-        public double maxValue() {
-            return 0.0;
-        }
     }
 
     public interface BeardifierOrMarker extends DensityFunction.SimpleFunction {
         KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(DensityFunctions.BeardifierMarker.INSTANCE));
+
+        @Override
+        default Interval range() {
+            return Beardifier.RANGE;
+        }
 
         @Override
         default KeyDispatchDataCodec<? extends DensityFunction> codec() {
@@ -384,13 +398,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return 1.0;
-        }
-
-        @Override
-        public double maxValue() {
-            return 1.0;
+        public Interval range() {
+            return Interval.of(0.0, 1.0);
         }
 
         @Override
@@ -415,13 +424,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return 0.0;
-        }
-
-        @Override
-        public double maxValue() {
-            return 0.0;
+        public Interval range() {
+            return Interval.INFINITE;
         }
 
         @Override
@@ -430,30 +434,42 @@ public final class DensityFunctions {
         }
     }
 
-    protected record Clamp(DensityFunction input, double minValue, double maxValue) implements DensityFunctions.PureTransformer {
-        private static final MapCodec<DensityFunctions.Clamp> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            i -> i.group(
-                    DensityFunction.CODEC.fieldOf("input").forGetter(DensityFunctions.Clamp::input),
-                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min").forGetter(DensityFunctions.Clamp::minValue),
-                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max").forGetter(DensityFunctions.Clamp::maxValue)
-                )
-                .apply(i, DensityFunctions.Clamp::new)
-        );
+    protected record Clamp(DensityFunction input, double min, double max) implements DensityFunctions.PureTransformer {
+        private static final MapCodec<DensityFunctions.Clamp> DATA_CODEC = RecordCodecBuilder.<DensityFunctions.Clamp>mapCodec(
+                i -> i.group(
+                        DensityFunction.CODEC.fieldOf("input").forGetter(DensityFunctions.Clamp::input),
+                        DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min").forGetter(DensityFunctions.Clamp::min),
+                        DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max").forGetter(DensityFunctions.Clamp::max)
+                    )
+                    .apply(i, DensityFunctions.Clamp::new)
+            )
+            .validate(DensityFunctions.Clamp::validate);
         public static final KeyDispatchDataCodec<DensityFunctions.Clamp> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+
+        private static DataResult<DensityFunctions.Clamp> validate(final DensityFunctions.Clamp clamp) {
+            return clamp.max < clamp.min
+                ? DataResult.error(() -> "min (" + clamp.min + ") must be less than or equal to max (" + clamp.max + ")")
+                : DataResult.success(clamp);
+        }
 
         @Override
         public double transform(final double input) {
-            return Mth.clamp(input, this.minValue, this.maxValue);
+            return Mth.clamp(input, this.min, this.max);
         }
 
         @Override
         public DensityFunction mapChildren(final DensityFunction.Visitor visitor) {
-            return new DensityFunctions.Clamp(visitor.apply(this.input), this.minValue, this.maxValue);
+            return new DensityFunctions.Clamp(visitor.apply(this.input), this.min, this.max);
         }
 
         @Override
         public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
+        }
+
+        @Override
+        public Interval range() {
+            return Interval.clamp(this.input.range(), this.min, this.max);
         }
     }
 
@@ -474,13 +490,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return this.value;
-        }
-
-        @Override
-        public double maxValue() {
-            return this.value;
+        public Interval range() {
+            return Interval.ofExact(this.value);
         }
 
         @Override
@@ -534,13 +545,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return -0.84375;
-        }
-
-        @Override
-        public double maxValue() {
-            return 0.5625;
+        public Interval range() {
+            return Interval.of(-0.84375, 0.5625);
         }
 
         @Override
@@ -590,13 +596,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return this.lowerBound;
-        }
-
-        @Override
-        public double maxValue() {
-            return Math.max(this.lowerBound, this.upperBound.maxValue());
+        public Interval range() {
+            return Interval.of(this.lowerBound, Math.max(this.lowerBound, this.upperBound.range().max()));
         }
 
         @Override
@@ -623,13 +624,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return this.function.isBound() ? this.function.value().minValue() : Double.NEGATIVE_INFINITY;
-        }
-
-        @Override
-        public double maxValue() {
-            return this.function.isBound() ? this.function.value().maxValue() : Double.POSITIVE_INFINITY;
+        public Interval range() {
+            return this.function.isBound() ? this.function.value().range() : Interval.INFINITE;
         }
 
         @Override
@@ -698,25 +694,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            double minValue = Double.MAX_VALUE;
-
-            for (DensityFunction function : this.functions) {
-                minValue = Math.min(function.minValue(), minValue);
-            }
-
-            return minValue;
-        }
-
-        @Override
-        public double maxValue() {
-            double maxValue = -Double.MAX_VALUE;
-
-            for (DensityFunction function : this.functions) {
-                maxValue = Math.max(function.maxValue(), maxValue);
-            }
-
-            return maxValue;
+        public Interval range() {
+            return Interval.encapsulating(Lists.transform(this.functions, DensityFunction::range));
         }
 
         @Override
@@ -725,24 +704,7 @@ public final class DensityFunctions {
         }
     }
 
-    protected record Mapped(DensityFunctions.Mapped.Type type, DensityFunction input, double minValue, double maxValue)
-        implements DensityFunctions.PureTransformer {
-        public static DensityFunctions.Mapped create(final DensityFunctions.Mapped.Type type, final DensityFunction input) {
-            double minValue = input.minValue();
-            double maxValue = input.maxValue();
-            double minImage = transform(type, minValue);
-            double maxImage = transform(type, maxValue);
-            if (type == DensityFunctions.Mapped.Type.INVERT) {
-                return minValue < 0.0 && maxValue > 0.0
-                    ? new DensityFunctions.Mapped(type, input, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY)
-                    : new DensityFunctions.Mapped(type, input, maxImage, minImage);
-            } else {
-                return type != DensityFunctions.Mapped.Type.ABS && type != DensityFunctions.Mapped.Type.SQUARE
-                    ? new DensityFunctions.Mapped(type, input, minImage, maxImage)
-                    : new DensityFunctions.Mapped(type, input, Math.max(0.0, minValue), Math.max(minImage, maxImage));
-            }
-        }
-
+    protected record Mapped(DensityFunctions.Mapped.Type type, DensityFunction input) implements DensityFunctions.PureTransformer {
         private static double transform(final DensityFunctions.Mapped.Type type, final double input) {
             return switch (type) {
                 case ABS -> Math.abs(input);
@@ -764,12 +726,24 @@ public final class DensityFunctions {
         }
 
         public DensityFunctions.Mapped mapChildren(final DensityFunction.Visitor visitor) {
-            return create(this.type, visitor.apply(this.input));
+            return new DensityFunctions.Mapped(this.type, visitor.apply(this.input));
         }
 
         @Override
         public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return this.type.codec;
+        }
+
+        @Override
+        public Interval range() {
+            Interval input = this.input.range();
+
+            return switch (this.type) {
+                case ABS -> Interval.abs(input);
+                case SQUARE -> Interval.square(input);
+                case CUBE, HALF_NEGATIVE, QUARTER_NEGATIVE, SQUEEZE -> Interval.mapMonotonic(input, value -> transform(this.type, value));
+                case INVERT -> Interval.inverse(input);
+            };
         }
 
         public enum Type implements StringRepresentable {
@@ -783,7 +757,7 @@ public final class DensityFunctions {
 
             private final String name;
             private final KeyDispatchDataCodec<DensityFunctions.Mapped> codec = DensityFunctions.singleFunctionArgumentCodec(
-                input -> DensityFunctions.Mapped.create(this, input), DensityFunctions.Mapped::input
+                input -> new DensityFunctions.Mapped(this, input), DensityFunctions.Mapped::input
             );
 
             Type(final String name) {
@@ -809,13 +783,11 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return this.type == DensityFunctions.Marker.Type.BlendDensity ? Double.NEGATIVE_INFINITY : this.wrapped.minValue();
-        }
-
-        @Override
-        public double maxValue() {
-            return this.type == DensityFunctions.Marker.Type.BlendDensity ? Double.POSITIVE_INFINITY : this.wrapped.maxValue();
+        public Interval range() {
+            return switch (this.type) {
+                case Interpolated, FlatCache, Cache2D, CacheOnce, CacheAllInCell -> this.wrapped.range();
+                case BlendDensity -> Interval.INFINITE;
+            };
         }
 
         public enum Type implements StringRepresentable {
@@ -858,7 +830,7 @@ public final class DensityFunctions {
         }
     }
 
-    private record MulOrAdd(DensityFunctions.MulOrAdd.Type specificType, DensityFunction input, double minValue, double maxValue, double argument)
+    private record MulOrAdd(DensityFunctions.MulOrAdd.Type specificType, DensityFunction input, double argument)
         implements DensityFunctions.TwoArgumentSimpleFunction,
         DensityFunctions.PureTransformer {
         @Override
@@ -888,23 +860,15 @@ public final class DensityFunctions {
 
         @Override
         public DensityFunction mapChildren(final DensityFunction.Visitor visitor) {
-            DensityFunction function = visitor.apply(this.input);
-            double min = function.minValue();
-            double max = function.maxValue();
-            double minValue;
-            double maxValue;
-            if (this.specificType == DensityFunctions.MulOrAdd.Type.ADD) {
-                minValue = min + this.argument;
-                maxValue = max + this.argument;
-            } else if (this.argument >= 0.0) {
-                minValue = min * this.argument;
-                maxValue = max * this.argument;
-            } else {
-                minValue = max * this.argument;
-                maxValue = min * this.argument;
-            }
+            return new DensityFunctions.MulOrAdd(this.specificType, visitor.apply(this.input), this.argument);
+        }
 
-            return new DensityFunctions.MulOrAdd(this.specificType, function, minValue, maxValue, this.argument);
+        @Override
+        public Interval range() {
+            return switch (this.specificType) {
+                case MUL -> Interval.mul(this.input.range(), Interval.ofExact(this.argument));
+                case ADD -> Interval.add(this.input.range(), Interval.ofExact(this.argument));
+            };
         }
 
         public enum Type {
@@ -940,13 +904,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return -this.maxValue();
-        }
-
-        @Override
-        public double maxValue() {
-            return this.noise.maxValue();
+        public Interval range() {
+            return Interval.ofSymmetric(this.noise.maxValue());
         }
 
         @Override
@@ -1017,13 +976,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return Math.min(this.whenInRange.minValue(), this.whenOutOfRange.minValue());
-        }
-
-        @Override
-        public double maxValue() {
-            return Math.max(this.whenInRange.maxValue(), this.whenOutOfRange.maxValue());
+        public Interval range() {
+            return Interval.encapsulating(this.whenInRange.range(), this.whenOutOfRange.range());
         }
 
         @Override
@@ -1099,13 +1053,8 @@ public final class DensityFunctions {
         DensityFunction.NoiseHolder offsetNoise();
 
         @Override
-        default double minValue() {
-            return -this.maxValue();
-        }
-
-        @Override
-        default double maxValue() {
-            return this.offsetNoise().maxValue() * 4.0;
+        default Interval range() {
+            return Interval.ofSymmetric(this.offsetNoise().maxValue() * 4.0);
         }
 
         default double compute(final double localX, final double localY, final double localZ) {
@@ -1155,13 +1104,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return -this.maxValue();
-        }
-
-        @Override
-        public double maxValue() {
-            return this.noise.maxValue();
+        public Interval range() {
+            return Interval.ofSymmetric(this.noise.maxValue());
         }
 
         @Override
@@ -1189,13 +1133,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return this.spline.minValue();
-        }
-
-        @Override
-        public double maxValue() {
-            return this.spline.maxValue();
+        public Interval range() {
+            return this.spline.range();
         }
 
         @Override
@@ -1241,13 +1180,8 @@ public final class DensityFunctions {
             }
 
             @Override
-            public float minValue() {
-                return (float)this.function.minValue();
-            }
-
-            @Override
-            public float maxValue() {
-                return (float)this.function.maxValue();
+            public Interval range() {
+                return this.function.range();
             }
 
             public DensityFunctions.Spline.Coordinate mapChildren(final DensityFunction.Visitor visitor) {
@@ -1285,37 +1219,11 @@ public final class DensityFunctions {
         static DensityFunctions.TwoArgumentSimpleFunction create(
             final DensityFunctions.TwoArgumentSimpleFunction.Type type, final DensityFunction argument1, final DensityFunction argument2
         ) {
-            double min1 = argument1.minValue();
-            double min2 = argument2.minValue();
-            double max1 = argument1.maxValue();
-            double max2 = argument2.maxValue();
-            if (type == DensityFunctions.TwoArgumentSimpleFunction.Type.MIN || type == DensityFunctions.TwoArgumentSimpleFunction.Type.MAX) {
-                boolean firstAlwaysBiggerThanSecond = min1 >= max2;
-                boolean secondAlwaysBiggerThanFirst = min2 >= max1;
-                if (firstAlwaysBiggerThanSecond || secondAlwaysBiggerThanFirst) {
-                    LOGGER.warn("Creating a {} function between two non-overlapping inputs: {} and {}", type, argument1, argument2);
-                }
-            }
-            double minValue = switch (type) {
-                case ADD -> min1 + min2;
-                case MUL -> min1 > 0.0 && min2 > 0.0 ? min1 * min2 : (max1 < 0.0 && max2 < 0.0 ? max1 * max2 : Math.min(min1 * max2, max1 * min2));
-                case MIN -> Math.min(min1, min2);
-                case MAX -> Math.max(min1, min2);
-            };
-
-            double maxValue = switch (type) {
-                case ADD -> max1 + max2;
-                case MUL -> min1 > 0.0 && min2 > 0.0 ? max1 * max2 : (max1 < 0.0 && max2 < 0.0 ? min1 * min2 : Math.max(min1 * min2, max1 * max2));
-                case MIN -> Math.min(max1, max2);
-                case MAX -> Math.max(max1, max2);
-            };
             if (type == DensityFunctions.TwoArgumentSimpleFunction.Type.MUL || type == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD) {
                 if (argument1 instanceof DensityFunctions.Constant constant) {
                     return new DensityFunctions.MulOrAdd(
                         type == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD ? DensityFunctions.MulOrAdd.Type.ADD : DensityFunctions.MulOrAdd.Type.MUL,
                         argument2,
-                        minValue,
-                        maxValue,
                         constant.value
                     );
                 }
@@ -1324,14 +1232,12 @@ public final class DensityFunctions {
                     return new DensityFunctions.MulOrAdd(
                         type == DensityFunctions.TwoArgumentSimpleFunction.Type.ADD ? DensityFunctions.MulOrAdd.Type.ADD : DensityFunctions.MulOrAdd.Type.MUL,
                         argument1,
-                        minValue,
-                        maxValue,
                         constant.value
                     );
                 }
             }
 
-            return new DensityFunctions.Ap2(type, argument1, argument2, minValue, maxValue);
+            return new DensityFunctions.Ap2(type, argument1, argument2);
         }
 
         DensityFunctions.TwoArgumentSimpleFunction.Type type();
@@ -1387,13 +1293,8 @@ public final class DensityFunctions {
         }
 
         @Override
-        public double minValue() {
-            return Math.min(this.fromValue, this.toValue);
-        }
-
-        @Override
-        public double maxValue() {
-            return Math.max(this.fromValue, this.toValue);
+        public Interval range() {
+            return Interval.encapsulating(this.fromValue, this.toValue);
         }
 
         @Override

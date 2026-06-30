@@ -64,6 +64,8 @@ public final class BlockTags {
     public static final TagKey<Block> LANTERNS = BlockItemTags.LANTERNS.block();
     public static final TagKey<Block> BARS = BlockItemTags.BARS.block();
     public static final TagKey<Block> SKULLS = BlockItemTags.SKULLS.block();
+    public static final TagKey<Block> WOOL_SLABS = BlockItemTags.WOOL_SLABS.block();
+    public static final TagKey<Block> WOOL_STAIRS = BlockItemTags.WOOL_STAIRS.block();
     public static final TagKey<Block> CEILING_HANGING_SIGNS = BlockItemTags.HANGING_SIGNS.block();
     public static final TagKey<Block> STANDING_SIGNS = BlockItemTags.SIGNS.block();
     public static final TagKey<Block> BEE_ATTRACTIVE = BlockItemTags.BEE_FOOD.block();
@@ -122,11 +124,10 @@ public final class BlockTags {
     public static final TagKey<Block> STONE_ORE_REPLACEABLES = create("stone_ore_replaceables");
     public static final TagKey<Block> DEEPSLATE_ORE_REPLACEABLES = create("deepslate_ore_replaceables");
     public static final TagKey<Block> BASE_STONE_NETHER = create("base_stone_nether");
-    public static final TagKey<Block> OVERWORLD_CARVER_REPLACEABLES = create("overworld_carver_replaceables");
-    public static final TagKey<Block> NETHER_CARVER_REPLACEABLES = create("nether_carver_replaceables");
     public static final TagKey<Block> BENEATH_TREE_PODZOL_REPLACEABLE = create("beneath_tree_podzol_replaceable");
     public static final TagKey<Block> BENEATH_BAMBOO_PODZOL_REPLACEABLE = create("beneath_bamboo_podzol_replaceable");
     public static final TagKey<Block> CANNOT_REPLACE_BELOW_TREE_TRUNK = create("cannot_replace_below_tree_trunk");
+    public static final TagKey<Block> CANNOT_PLACE_BASALT_PILLAR_ON = create("cannot_place_basalt_pillar_on");
     public static final TagKey<Block> CANDLE_CAKES = create("candle_cakes");
     public static final TagKey<Block> CAULDRONS = create("cauldrons");
     public static final TagKey<Block> CRYSTAL_SOUND_BLOCKS = create("crystal_sound_blocks");
@@ -155,6 +156,8 @@ public final class BlockTags {
     public static final TagKey<Block> SHEARS_EXTREME_BREAKING_SPEED = create("shears_extreme_breaking_speed");
     public static final TagKey<Block> SHEARS_MAJOR_BREAKING_SPEED = create("shears_major_breaking_speed");
     public static final TagKey<Block> SHEARS_MINOR_BREAKING_SPEED = create("shears_minor_breaking_speed");
+    public static final TagKey<Block> TURNS_INTO_DIRT_PATH = create("turns_into_dirt_path");
+    public static final TagKey<Block> TURNS_INTO_FARMLAND = create("turns_into_farmland");
     public static final TagKey<Block> NEEDS_DIAMOND_TOOL = create("needs_diamond_tool");
     public static final TagKey<Block> NEEDS_IRON_TOOL = create("needs_iron_tool");
     public static final TagKey<Block> NEEDS_STONE_TOOL = create("needs_stone_tool");

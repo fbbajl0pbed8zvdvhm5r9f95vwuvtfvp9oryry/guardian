@@ -90,6 +90,11 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
+    public boolean isInputCaptured() {
+        return super.isInputCaptured() || this.recipeBookComponent.capturesInput();
+    }
+
+    @Override
     public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
         if (this.recipeBookComponent.mouseClicked(event, doubleClick)) {
             this.setFocused(this.recipeBookComponent);

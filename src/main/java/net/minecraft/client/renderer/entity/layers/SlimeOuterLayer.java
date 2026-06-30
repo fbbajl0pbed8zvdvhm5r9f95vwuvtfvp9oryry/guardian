@@ -36,7 +36,7 @@ public class SlimeOuterLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
             if (appearsGlowingWithInvisibility) {
                 submitNodeCollector.order(1)
                     .submitModel(
-                        this.model, state, poseStack, RenderTypes.outline(SlimeRenderer.SLIME_LOCATION), lightCoords, overlayCoords, state.outlineColor, null
+                        this.model, state, poseStack, RenderTypes.outline(SlimeRenderer.SLIME_LOCATION), lightCoords, overlayCoords, state.outlineColor
                     );
             } else {
                 submitNodeCollector.order(1)
@@ -47,8 +47,7 @@ public class SlimeOuterLayer extends RenderLayer<SlimeRenderState, SlimeModel> {
                         RenderTypes.entityTranslucent(SlimeRenderer.SLIME_LOCATION),
                         lightCoords,
                         overlayCoords,
-                        state.outlineColor,
-                        null
+                        state.outlineColor
                     );
             }
         }

@@ -10,8 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public record BlueIceFeature() implements Feature {
-    public static final BlueIceFeature INSTANCE = new BlueIceFeature();
-    public static final MapCodec<BlueIceFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<BlueIceFeature> CODEC = MapCodec.unit(BlueIceFeature::new);
 
     @Override
     public MapCodec<BlueIceFeature> codec() {

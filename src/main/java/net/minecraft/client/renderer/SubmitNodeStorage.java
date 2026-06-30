@@ -31,9 +31,25 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class SubmitNodeStorage implements SubmitNodeCollector {
     private final Int2ObjectAVLTreeMap<SubmitNodeCollection> submitsPerOrder = new Int2ObjectAVLTreeMap<>();
+    private boolean useImprovedTransparency;
+
+    public void setUseImprovedTransparency(final boolean useImprovedTransparency) {
+        if (this.useImprovedTransparency != useImprovedTransparency) {
+            for (SubmitNodeCollection collection : this.submitsPerOrder.values()) {
+                for (FeatureRenderPhase<?> phase : collection.allPhases()) {
+                    if (!phase.isEmpty()) {
+                        throw new IllegalStateException("Storage is not empty. Improved transparency is likely toggled in a wrong place.");
+                    }
+                }
+            }
+
+            this.submitsPerOrder.clear();
+            this.useImprovedTransparency = useImprovedTransparency;
+        }
+    }
 
     public SubmitNodeCollection order(final int order) {
-        return this.submitsPerOrder.computeIfAbsent(order, var0 -> new SubmitNodeCollection());
+        return this.submitsPerOrder.computeIfAbsent(order, var1 -> new SubmitNodeCollection(this.useImprovedTransparency));
     }
 
     @Override
@@ -90,10 +106,23 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
         final int overlayCoords,
         final int tintedColor,
         final @Nullable UvMapping uvMapping,
-        final int outlineColor,
-        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final int outlineColor
     ) {
-        this.order(0).submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, uvMapping, outlineColor, crumblingOverlay);
+        this.order(0).submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, uvMapping, outlineColor);
+    }
+
+    @Override
+    public <S> void submitCrumblingOverlay(
+        final Model<? super S> model,
+        final S state,
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final int lightCoords,
+        final int overlayCoords,
+        final int tintedColor,
+        final ModelFeatureRenderer.CrumblingOverlay crumblingOverlay
+    ) {
+        this.order(0).submitCrumblingOverlay(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, crumblingOverlay);
     }
 
     @Override
@@ -115,8 +144,8 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     @Override
-    public void submitBreakingBlockModel(final PoseStack poseStack, final List<BlockStateModelPart> parts, final int progress) {
-        this.order(0).submitBreakingBlockModel(poseStack, parts, progress);
+    public void submitBreakingBlockModel(final PoseStack poseStack, final List<BlockStateModelPart> parts, final int progress, final boolean isBlockTranslucent) {
+        this.order(0).submitBreakingBlockModel(poseStack, parts, progress, isBlockTranslucent);
     }
 
     @Override

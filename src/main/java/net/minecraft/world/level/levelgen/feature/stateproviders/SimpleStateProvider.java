@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.feature.stateproviders;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SimpleStateProvider extends BlockStateProvider {
@@ -20,7 +20,7 @@ public class SimpleStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(final WorldGenLevel level, final RandomSource random, final BlockPos pos) {
+    public BlockState getState(final LevelAccessor level, final RandomSource random, final BlockPos pos) {
         return this.state;
     }
 }

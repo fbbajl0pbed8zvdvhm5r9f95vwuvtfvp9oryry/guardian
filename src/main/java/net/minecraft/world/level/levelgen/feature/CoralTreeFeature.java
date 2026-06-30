@@ -9,8 +9,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 
 public record CoralTreeFeature() implements CoralFeature {
-    public static final CoralTreeFeature INSTANCE = new CoralTreeFeature();
-    public static final MapCodec<CoralTreeFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<CoralTreeFeature> CODEC = MapCodec.unit(CoralTreeFeature::new);
 
     @Override
     public MapCodec<CoralTreeFeature> codec() {

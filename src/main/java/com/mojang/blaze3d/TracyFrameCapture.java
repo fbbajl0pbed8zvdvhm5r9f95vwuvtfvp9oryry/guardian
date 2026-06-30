@@ -84,7 +84,7 @@ public class TracyFrameCapture implements AutoCloseable {
                     .createCommandEncoder()
                     .createRenderPass(() -> "Tracy blit", this.frameBufferView, Optional.empty())) {
                 RenderSystem.bindDefaultUniforms(renderPass);
-                renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.TRACY_BLIT));
                 renderPass.bindTexture("InSampler", captureTarget.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
                 renderPass.draw(3, 1, 0, 0);
             }

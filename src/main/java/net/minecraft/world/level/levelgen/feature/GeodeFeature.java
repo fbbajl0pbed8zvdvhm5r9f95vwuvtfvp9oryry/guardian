@@ -132,44 +132,49 @@ public record GeodeFeature(
         )) {
             double noiseOffset = noise.getValue(pointInside.getX(), pointInside.getY(), pointInside.getZ()) * this.noiseMultiplier;
             double distSumShell = 0.0;
-            double distSumCrack = 0.0;
 
             for (Pair<BlockPos, Integer> point : points) {
                 distSumShell += Mth.invSqrt(pointInside.distSqr(point.getFirst()) + point.getSecond().intValue()) + noiseOffset;
             }
 
-            for (BlockPos point : crackPoints) {
-                distSumCrack += Mth.invSqrt(pointInside.distSqr(point) + this.crackSettings.crackPointOffset) + noiseOffset;
-            }
-
             if (!(distSumShell < outerCrust)) {
-                if (shouldGenerateCrack && distSumCrack >= crackSize && distSumShell < innerAir) {
-                    this.safeSetBlock(level, pointInside, Blocks.AIR.defaultBlockState(), canReplace);
-
-                    for (Direction direction : DIRECTIONS) {
-                        BlockPos adjacentPos = pointInside.relative(direction);
-                        FluidState adjacentFluidState = level.getFluidState(adjacentPos);
-                        if (!adjacentFluidState.isEmpty()) {
-                            level.scheduleTick(adjacentPos, adjacentFluidState.getType(), 0);
-                        }
-                    }
-                } else if (distSumShell >= innerAir) {
+                if (distSumShell >= innerAir) {
                     this.safeSetBlock(level, pointInside, this.blockSettings.fillingProvider().getState(level, random, pointInside), canReplace);
-                } else if (distSumShell >= innermostBlockLayer) {
-                    boolean useAlternateLayer = random.nextFloat() < this.useAlternateLayer0Chance;
-                    if (useAlternateLayer) {
-                        this.safeSetBlock(level, pointInside, this.blockSettings.alternateInnerLayerProvider().getState(level, random, pointInside), canReplace);
-                    } else {
-                        this.safeSetBlock(level, pointInside, this.blockSettings.innerLayerProvider().getState(level, random, pointInside), canReplace);
+                } else {
+                    double distSumCrack = 0.0;
+
+                    for (BlockPos point : crackPoints) {
+                        distSumCrack += Mth.invSqrt(pointInside.distSqr(point) + this.crackSettings.crackPointOffset) + noiseOffset;
                     }
 
-                    if ((!this.placementsRequireLayer0Alternate || useAlternateLayer) && random.nextFloat() < this.usePotentialPlacementsChance) {
-                        potentialCrystalPlacements.add(pointInside.immutable());
+                    if (shouldGenerateCrack && distSumCrack >= crackSize) {
+                        this.safeSetBlock(level, pointInside, Blocks.AIR.defaultBlockState(), canReplace);
+
+                        for (Direction direction : DIRECTIONS) {
+                            BlockPos adjacentPos = pointInside.relative(direction);
+                            FluidState adjacentFluidState = level.getFluidState(adjacentPos);
+                            if (!adjacentFluidState.isEmpty()) {
+                                level.scheduleTick(adjacentPos, adjacentFluidState.getType(), 0);
+                            }
+                        }
+                    } else if (distSumShell >= innermostBlockLayer) {
+                        boolean useAlternateLayer = random.nextFloat() < this.useAlternateLayer0Chance;
+                        if (useAlternateLayer) {
+                            this.safeSetBlock(
+                                level, pointInside, this.blockSettings.alternateInnerLayerProvider().getState(level, random, pointInside), canReplace
+                            );
+                        } else {
+                            this.safeSetBlock(level, pointInside, this.blockSettings.innerLayerProvider().getState(level, random, pointInside), canReplace);
+                        }
+
+                        if ((!this.placementsRequireLayer0Alternate || useAlternateLayer) && random.nextFloat() < this.usePotentialPlacementsChance) {
+                            potentialCrystalPlacements.add(pointInside.immutable());
+                        }
+                    } else if (distSumShell >= innerCrust) {
+                        this.safeSetBlock(level, pointInside, this.blockSettings.middleLayerProvider().getState(level, random, pointInside), canReplace);
+                    } else if (distSumShell >= outerCrust) {
+                        this.safeSetBlock(level, pointInside, this.blockSettings.outerLayerProvider().getState(level, random, pointInside), canReplace);
                     }
-                } else if (distSumShell >= innerCrust) {
-                    this.safeSetBlock(level, pointInside, this.blockSettings.middleLayerProvider().getState(level, random, pointInside), canReplace);
-                } else if (distSumShell >= outerCrust) {
-                    this.safeSetBlock(level, pointInside, this.blockSettings.outerLayerProvider().getState(level, random, pointInside), canReplace);
                 }
             }
         }

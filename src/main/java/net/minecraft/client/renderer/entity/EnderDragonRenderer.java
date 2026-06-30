@@ -60,13 +60,13 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         if (state.deathTime > 0.0F) {
             int color = ARGB.white(1.0F - state.deathTime / 200.0F);
             submitNodeCollector.submitModel(
-                this.model, state, poseStack, DYING_RENDER_TYPE, state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null
+                this.model, state, poseStack, DYING_RENDER_TYPE, state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor
             );
         } else {
-            submitNodeCollector.submitModel(this.model, state, poseStack, DRAGON_TEXTURE_LOCATION, state.lightCoords, overlayCoords, state.outlineColor, null);
+            submitNodeCollector.submitModel(this.model, state, poseStack, DRAGON_TEXTURE_LOCATION, state.lightCoords, overlayCoords, state.outlineColor);
         }
 
-        submitNodeCollector.submitModel(this.model, state, poseStack, EYES, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+        submitNodeCollector.submitModel(this.model, state, poseStack, EYES, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         if (state.deathTime > 0.0F) {
             float deathTime = state.deathTime / 200.0F;
             poseStack.pushPose();

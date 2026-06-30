@@ -43,8 +43,7 @@ public class WolfCollarLayer extends RenderLayer<WolfRenderState, WolfModel> {
                     OverlayTexture.NO_OVERLAY,
                     color,
                     null,
-                    state.outlineColor,
-                    null
+                    state.outlineColor
                 );
         }
     }

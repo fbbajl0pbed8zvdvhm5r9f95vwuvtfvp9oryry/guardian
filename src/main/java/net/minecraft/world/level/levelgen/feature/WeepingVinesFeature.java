@@ -14,8 +14,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public record WeepingVinesFeature() implements Feature {
     private static final Direction[] DIRECTIONS = Direction.values();
-    public static final WeepingVinesFeature INSTANCE = new WeepingVinesFeature();
-    public static final MapCodec<WeepingVinesFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<WeepingVinesFeature> CODEC = MapCodec.unit(WeepingVinesFeature::new);
 
     @Override
     public MapCodec<WeepingVinesFeature> codec() {

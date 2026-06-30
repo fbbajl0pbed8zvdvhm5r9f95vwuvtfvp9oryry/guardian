@@ -17,8 +17,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public record BonusChestFeature() implements Feature {
-    public static final BonusChestFeature INSTANCE = new BonusChestFeature();
-    public static final MapCodec<BonusChestFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<BonusChestFeature> CODEC = MapCodec.unit(BonusChestFeature::new);
 
     @Override
     public MapCodec<BonusChestFeature> codec() {

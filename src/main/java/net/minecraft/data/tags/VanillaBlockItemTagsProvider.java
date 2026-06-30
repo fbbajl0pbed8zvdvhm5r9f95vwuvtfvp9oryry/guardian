@@ -195,7 +195,8 @@ public class VanillaBlockItemTagsProvider extends BlockItemTagsProvider {
                 BlockItemIds.AZALEA,
                 BlockItemIds.FLOWERING_AZALEA,
                 BlockItemIds.MANGROVE_PROPAGULE,
-                BlockItemIds.CHERRY_SAPLING
+                BlockItemIds.CHERRY_SAPLING,
+                BlockItemIds.POPLAR_SAPLING
             );
         this.tag(BlockItemTags.BAMBOO_BLOCKS).add(BlockItemIds.BAMBOO_BLOCK, BlockItemIds.STRIPPED_BAMBOO_BLOCK);
         this.tag(BlockItemTags.OAK_LOGS).add(BlockItemIds.OAK_LOG, BlockItemIds.OAK_WOOD, BlockItemIds.STRIPPED_OAK_LOG, BlockItemIds.STRIPPED_OAK_WOOD);

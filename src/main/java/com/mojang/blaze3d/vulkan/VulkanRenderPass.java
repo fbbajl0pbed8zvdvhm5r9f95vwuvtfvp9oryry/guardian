@@ -4,7 +4,7 @@ import com.mojang.blaze3d.IndexType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.systems.GpuQueryPool;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -115,14 +115,14 @@ public class VulkanRenderPass implements RenderPassBackend {
     }
 
     @Override
-    public void setPipeline(final RenderPipeline pipeline) {
-        this.pipeline = this.device.getOrCompilePipeline(pipeline);
-        if (!this.pipeline.isValid()) {
-            throw new IllegalStateException("Pipeline is not valid (may contain invalid shaders?)");
+    public void setPipeline(final CompiledRenderPipeline pipeline) {
+        if (pipeline instanceof VulkanRenderPipeline vulkanRenderPipeline) {
+            this.pipeline = vulkanRenderPipeline;
+            this.anyDescriptorDirty = true;
+            VK12.vkCmdBindPipeline(this.commandBuffer(), 0, this.hasDepth ? this.pipeline.withDepthPipeline() : this.pipeline.withoutDepthPipeline());
+        } else {
+            throw new IllegalArgumentException("Pipeline must be instance of VulkanRenderPipeline");
         }
-
-        this.anyDescriptorDirty = true;
-        VK12.vkCmdBindPipeline(this.commandBuffer(), 0, this.hasDepth ? this.pipeline.withDepthPipeline() : this.pipeline.withoutDepthPipeline());
     }
 
     @Override
@@ -174,10 +174,12 @@ public class VulkanRenderPass implements RenderPassBackend {
 
     @Override
     public void setVertexBuffer(final int slot, final @Nullable GpuBufferSlice vertexBuffer) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            long buffer = vertexBuffer != null ? ((VulkanGpuBuffer)vertexBuffer.buffer()).vkBuffer() : 0L;
-            long offset = vertexBuffer != null ? vertexBuffer.offset() : 0L;
-            VK12.vkCmdBindVertexBuffers(this.commandBuffer(), slot, stack.longs(buffer), stack.longs(offset));
+        if (vertexBuffer != null) {
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                long buffer = ((VulkanGpuBuffer)vertexBuffer.buffer()).vkBuffer();
+                long offset = vertexBuffer.offset();
+                VK12.vkCmdBindVertexBuffers(this.commandBuffer(), slot, stack.longs(buffer), stack.longs(offset));
+            }
         }
     }
 
@@ -192,24 +194,24 @@ public class VulkanRenderPass implements RenderPassBackend {
 
     @Override
     public void drawIndexed(final int indexCount, final int instanceCount, final int firstIndex, final int vertexOffset, final int firstInstance) {
-        if (this.pipeline != null && this.pipeline.isValid()) {
-            this.pushDescriptors();
-            VK12.vkCmdDrawIndexed(this.commandBuffer(), indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
-        } else {
+        if (this.pipeline == null) {
             throw new IllegalStateException("Pipeline is missing or not valid");
         }
+
+        this.pushDescriptors();
+        VK12.vkCmdDrawIndexed(this.commandBuffer(), indexCount, instanceCount, firstIndex, vertexOffset, firstInstance);
     }
 
     @Override
     public void multiDrawIndexed(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
-        if (this.pipeline != null && this.pipeline.isValid()) {
-            this.pushDescriptors();
-            EXTMultiDraw.nvkCmdDrawMultiIndexedEXT(
-                this.commandBuffer(), drawCount, MemoryUtil.memAddress(drawParameters), instanceCount, firstInstance, VkMultiDrawIndexedInfoEXT.SIZEOF, 0L
-            );
-        } else {
+        if (this.pipeline == null) {
             throw new IllegalStateException("Pipeline is missing or not valid");
         }
+
+        this.pushDescriptors();
+        EXTMultiDraw.nvkCmdDrawMultiIndexedEXT(
+            this.commandBuffer(), drawCount, MemoryUtil.memAddress(drawParameters), instanceCount, firstInstance, VkMultiDrawIndexedInfoEXT.SIZEOF, 0L
+        );
     }
 
     @Override
@@ -219,14 +221,14 @@ public class VulkanRenderPass implements RenderPassBackend {
 
     @Override
     public void drawIndexedIndirect(final GpuBufferSlice commands, final int drawCount) {
-        if (this.pipeline != null && this.pipeline.isValid()) {
-            this.pushDescriptors();
-            VK12.vkCmdDrawIndexedIndirect(
-                this.commandBuffer(), ((VulkanGpuBuffer)commands.buffer()).vkBuffer(), commands.offset(), drawCount, VkDrawIndexedIndirectCommand.SIZEOF
-            );
-        } else {
+        if (this.pipeline == null) {
             throw new IllegalStateException("Pipeline is missing or not valid");
         }
+
+        this.pushDescriptors();
+        VK12.vkCmdDrawIndexedIndirect(
+            this.commandBuffer(), ((VulkanGpuBuffer)commands.buffer()).vkBuffer(), commands.offset(), drawCount, VkDrawIndexedIndirectCommand.SIZEOF
+        );
     }
 
     @Override
@@ -255,7 +257,7 @@ public class VulkanRenderPass implements RenderPassBackend {
 
     @Override
     public void draw(final int vertexCount, final int instanceCount, final int firstVertex, final int firstInstance) {
-        if (this.pipeline != null && this.pipeline.isValid()) {
+        if (this.pipeline != null) {
             this.pushDescriptors();
             VK12.vkCmdDraw(this.commandBuffer(), vertexCount, instanceCount, firstVertex, firstInstance);
         }
@@ -263,14 +265,14 @@ public class VulkanRenderPass implements RenderPassBackend {
 
     @Override
     public void multiDraw(final IntBuffer drawParameters, final int instanceCount, final int firstInstance, final int drawCount) {
-        if (this.pipeline != null && this.pipeline.isValid()) {
-            this.pushDescriptors();
-            EXTMultiDraw.nvkCmdDrawMultiEXT(
-                this.commandBuffer(), drawCount, MemoryUtil.memAddress(drawParameters), instanceCount, firstInstance, VkMultiDrawInfoEXT.SIZEOF
-            );
-        } else {
+        if (this.pipeline == null) {
             throw new IllegalStateException("Pipeline is missing or not valid");
         }
+
+        this.pushDescriptors();
+        EXTMultiDraw.nvkCmdDrawMultiEXT(
+            this.commandBuffer(), drawCount, MemoryUtil.memAddress(drawParameters), instanceCount, firstInstance, VkMultiDrawInfoEXT.SIZEOF
+        );
     }
 
     @Override
@@ -280,14 +282,14 @@ public class VulkanRenderPass implements RenderPassBackend {
 
     @Override
     public void drawIndirect(final GpuBufferSlice commands, final int drawCount) {
-        if (this.pipeline != null && this.pipeline.isValid()) {
-            this.pushDescriptors();
-            VK12.vkCmdDrawIndirect(
-                this.commandBuffer(), ((VulkanGpuBuffer)commands.buffer()).vkBuffer(), commands.offset(), drawCount, VkDrawIndirectCommand.SIZEOF
-            );
-        } else {
+        if (this.pipeline == null) {
             throw new IllegalStateException("Pipeline is missing or not valid");
         }
+
+        this.pushDescriptors();
+        VK12.vkCmdDrawIndirect(
+            this.commandBuffer(), ((VulkanGpuBuffer)commands.buffer()).vkBuffer(), commands.offset(), drawCount, VkDrawIndirectCommand.SIZEOF
+        );
     }
 
     private void pushDescriptors() {

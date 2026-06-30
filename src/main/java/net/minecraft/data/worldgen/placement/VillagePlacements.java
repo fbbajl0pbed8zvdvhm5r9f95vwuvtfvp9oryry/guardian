@@ -14,8 +14,8 @@ import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 
 public class VillagePlacements {
     public static final ResourceKey<PlacedFeature> PILE_HAY_VILLAGE = PlacementUtils.createKey("pile_hay");
@@ -61,7 +61,7 @@ public class VillagePlacements {
             PATCH_CACTUS_VILLAGE,
             cactus,
             CountPlacement.of(10),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.wouldSurvive(Blocks.CACTUS)))
         );
         PlacementUtils.register(
@@ -69,7 +69,7 @@ public class VillagePlacements {
             FLOWER_PLAIN_VILLAGE,
             flowerPlain,
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -77,7 +77,7 @@ public class VillagePlacements {
             PATCH_TAIGA_GRASS_VILLAGE,
             taigaGrass,
             CountPlacement.of(32),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -85,7 +85,7 @@ public class VillagePlacements {
             PATCH_BERRY_BUSH_VILLAGE,
             berryBush,
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(
                 BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.GRASS_BLOCK))
             )

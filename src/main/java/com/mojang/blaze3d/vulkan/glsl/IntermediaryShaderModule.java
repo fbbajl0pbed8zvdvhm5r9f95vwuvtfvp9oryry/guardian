@@ -31,10 +31,6 @@ public record IntermediaryShaderModule(
     List<SpvVariable> outputs,
     List<SpvVariable> inputs
 ) implements AutoCloseable {
-    public static final IntermediaryShaderModule INVALID = new IntermediaryShaderModule(
-        "invalid", null, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>()
-    );
-
     public static IntermediaryShaderModule createFromSpirv(final String filename, final ByteBuffer spirv) throws ShaderCompileException {
         List<SpvUniformBuffer> uniformBuffers = new ArrayList<>();
         List<SpvSampler> samplers = new ArrayList<>();

@@ -52,7 +52,7 @@ public abstract class StuckInBodyLayer<M extends PlayerModel, S> extends RenderL
         float xRot = (float)(Math.atan2(directionY, directionXZ) * 180.0F / (float)Math.PI);
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(xRot));
-        submitNodeCollector.submitModel(this.model, this.modelState, poseStack, this.texture, lightCoords, OverlayTexture.NO_OVERLAY, outlineColor, null);
+        submitNodeCollector.submitModel(this.model, this.modelState, poseStack, this.texture, lightCoords, OverlayTexture.NO_OVERLAY, outlineColor);
     }
 
     public void submit(

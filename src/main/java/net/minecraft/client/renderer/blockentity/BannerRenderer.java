@@ -171,9 +171,17 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         final int outlineColor
     ) {
         SpriteId sprite = Sheets.BANNER_BASE;
-        submitNodeCollector.submitModel(model, Unit.INSTANCE, poseStack, lightCoords, overlayCoords, -1, sprite, sprites, outlineColor, breakProgress);
-        submitNodeCollector.submitModel(flagModel, phase, poseStack, lightCoords, overlayCoords, -1, sprite, sprites, outlineColor, breakProgress);
-        submitPatterns(sprites, poseStack, submitNodeCollector, lightCoords, overlayCoords, flagModel, phase, true, baseColor, patterns, breakProgress);
+        submitNodeCollector.submitModel(model, Unit.INSTANCE, poseStack, lightCoords, overlayCoords, -1, sprite, sprites, outlineColor);
+        submitNodeCollector.submitModel(flagModel, phase, poseStack, lightCoords, overlayCoords, -1, sprite, sprites, outlineColor);
+        if (breakProgress != null) {
+            int overlayOrder = patterns.layers().size() + 2;
+            submitNodeCollector.order(overlayOrder)
+                .submitCrumblingOverlay(model, Unit.INSTANCE, poseStack, sprite.renderType(model.renderType()), lightCoords, overlayCoords, -1, breakProgress);
+            submitNodeCollector.order(overlayOrder)
+                .submitCrumblingOverlay(flagModel, phase, poseStack, sprite.renderType(flagModel.renderType()), lightCoords, overlayCoords, -1, breakProgress);
+        }
+
+        submitPatterns(sprites, poseStack, submitNodeCollector, lightCoords, overlayCoords, flagModel, phase, true, baseColor, patterns);
     }
 
     public static <S> void submitPatterns(
@@ -186,28 +194,24 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         final S state,
         final boolean banner,
         final DyeColor baseColor,
-        final BannerPatternLayers patterns,
-        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
+        final BannerPatternLayers patterns
     ) {
         submitPatternLayer(
             sprites,
             poseStack,
-            submitNodeCollector,
+            submitNodeCollector.order(1),
             lightCoords,
             overlayCoords,
             model,
             state,
             banner ? Sheets.BANNER_PATTERN_BASE : Sheets.SHIELD_PATTERN_BASE,
-            baseColor,
-            breakProgress
+            baseColor
         );
 
         for (int maskIndex = 0; maskIndex < 16 && maskIndex < patterns.layers().size(); maskIndex++) {
             BannerPatternLayers.Layer layer = patterns.layers().get(maskIndex);
             SpriteId sprite = banner ? Sheets.getBannerSprite(layer.pattern()) : Sheets.getShieldSprite(layer.pattern());
-            submitPatternLayer(
-                sprites, poseStack, submitNodeCollector.order(maskIndex + 1), lightCoords, overlayCoords, model, state, sprite, layer.color(), null
-            );
+            submitPatternLayer(sprites, poseStack, submitNodeCollector.order(maskIndex + 2), lightCoords, overlayCoords, model, state, sprite, layer.color());
         }
     }
 
@@ -220,21 +224,11 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity, Ba
         final Model<S> model,
         final S state,
         final SpriteId sprite,
-        final DyeColor color,
-        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
+        final DyeColor color
     ) {
         int diffuseColor = color.getTextureDiffuseColor();
         submitNodeCollector.submitModel(
-            model,
-            state,
-            poseStack,
-            sprite.renderType(RenderTypes::bannerPattern),
-            lightCoords,
-            overlayCoords,
-            diffuseColor,
-            sprites.get(sprite),
-            0,
-            breakProgress
+            model, state, poseStack, sprite.renderType(RenderTypes::bannerPattern), lightCoords, overlayCoords, diffuseColor, sprites.get(sprite), 0
         );
     }
 

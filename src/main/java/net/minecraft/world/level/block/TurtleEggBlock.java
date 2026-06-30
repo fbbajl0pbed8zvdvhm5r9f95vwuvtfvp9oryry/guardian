@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -33,7 +32,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class TurtleEggBlock extends Block {
-    public static final MapCodec<TurtleEggBlock> CODEC = simpleCodec(TurtleEggBlock::new);
     public static final IntegerProperty HATCH = BlockStateProperties.HATCH;
     public static final IntegerProperty EGGS = BlockStateProperties.EGGS;
     public static final int MAX_HATCH_LEVEL = 2;
@@ -41,11 +39,6 @@ public class TurtleEggBlock extends Block {
     public static final int MAX_EGGS = 4;
     private static final VoxelShape SHAPE_SINGLE = Block.box(3.0, 0.0, 3.0, 12.0, 7.0, 12.0);
     private static final VoxelShape SHAPE_MULTIPLE = Block.column(14.0, 0.0, 7.0);
-
-    @Override
-    public MapCodec<TurtleEggBlock> codec() {
-        return CODEC;
-    }
 
     public TurtleEggBlock(final BlockBehaviour.Properties properties) {
         super(properties);

@@ -27,7 +27,7 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
         poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
         submitNodeCollector.submitModel(
-            this.model, state, poseStack, this.getTextureLocation(state), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
+            this.model, state, poseStack, this.getTextureLocation(state), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor
         );
         poseStack.popPose();
         super.submit(state, poseStack, submitNodeCollector, camera);

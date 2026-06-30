@@ -34,7 +34,7 @@ public class Deadmau5EarsLayer extends RenderLayer<AvatarRenderState, PlayerMode
         if (state.showExtraEars && !state.isInvisible) {
             int overlayCoords = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
             submitNodeCollector.submitModel(
-                this.model, state, poseStack, RenderTypes.entitySolid(state.skin.body().texturePath()), lightCoords, overlayCoords, state.outlineColor, null
+                this.model, state, poseStack, RenderTypes.entitySolid(state.skin.body().texturePath()), lightCoords, overlayCoords, state.outlineColor
             );
         }
     }

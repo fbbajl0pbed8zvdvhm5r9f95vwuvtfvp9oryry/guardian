@@ -2,7 +2,7 @@ package net.minecraft.gametest.framework;
 
 import com.google.common.base.Stopwatch;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.yggdrasil.ServicesKeySet;
+import com.mojang.authlib.services.ServicesKeySet;
 import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;

@@ -679,6 +679,7 @@ public class VanillaItemTagsProvider extends TagsProvider<Item> {
             );
         this.tag(ItemTags.CAT_COLLAR_DYES).addTag(ItemTags.DYES);
         this.tag(ItemTags.WOLF_COLLAR_DYES).addTag(ItemTags.DYES);
+        this.tag(ItemTags.DOWSES_CAMPFIRES).addTag(ItemTags.SHOVELS);
     }
 
     private static ColorCollection<ResourceKey<Item>> toIds(final ColorCollection<BlockItemId> ids) {

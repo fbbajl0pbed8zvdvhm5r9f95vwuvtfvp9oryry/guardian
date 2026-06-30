@@ -28,11 +28,8 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntIntPair;
 import java.nio.ByteBuffer;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -51,9 +48,6 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class VulkanDevice implements GpuDeviceBackend {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final ShaderSource defaultShaderSource;
-    private final Map<RenderPipeline, VulkanRenderPipeline> pipelineCache = new IdentityHashMap<>();
-    private final Map<VulkanDevice.ShaderCompilationKey, IntermediaryShaderModule> shaderCache = new HashMap<>();
     private final VulkanInstance instance;
     private final VkDevice vkDevice;
     private final long vma;
@@ -67,7 +61,6 @@ public class VulkanDevice implements GpuDeviceBackend {
     private final CheckpointExtension checkpointExtension;
 
     public VulkanDevice(
-        final ShaderSource defaultShaderSource,
         final VulkanInstance instance,
         final VulkanPhysicalDevice physicalDevice,
         final FeatureSet enabledFeatureSet,
@@ -75,7 +68,6 @@ public class VulkanDevice implements GpuDeviceBackend {
         final long vma,
         final CheckpointExtension checkpointExtension
     ) {
-        this.defaultShaderSource = defaultShaderSource;
         this.instance = instance;
         this.vkDevice = vkDevice;
         this.vma = vma;
@@ -142,7 +134,6 @@ public class VulkanDevice implements GpuDeviceBackend {
     public void close() {
         this.checkpointExtension.close();
         this.commandEncoder.destroy();
-        this.clearPipelineCache();
         Vma.vmaDestroyAllocator(this.vma);
         VK12.vkDestroyDevice(this.vkDevice, null);
         this.instance.close();
@@ -256,55 +247,40 @@ public class VulkanDevice implements GpuDeviceBackend {
         return this.instance.debug().enabled();
     }
 
-    @Override
-    public CompiledRenderPipeline precompilePipeline(final RenderPipeline pipeline, final @Nullable ShaderSource customShaderSource) {
-        ShaderSource shaderSource = customShaderSource == null ? this.defaultShaderSource : customShaderSource;
-        return this.pipelineCache.computeIfAbsent(pipeline, ignored -> this.compilePipeline(pipeline, shaderSource));
-    }
-
-    protected VulkanRenderPipeline getOrCompilePipeline(final RenderPipeline pipeline) {
-        return this.pipelineCache.computeIfAbsent(pipeline, ignored -> this.compilePipeline(pipeline, this.defaultShaderSource));
-    }
-
-    protected IntermediaryShaderModule getOrCompileShader(
+    protected @Nullable IntermediaryShaderModule compileShader(
         final Identifier id, final ShaderType type, final ShaderDefines defines, final ShaderSource shaderSource
     ) {
-        VulkanDevice.ShaderCompilationKey key = new VulkanDevice.ShaderCompilationKey(id, type, defines);
-        return this.shaderCache.computeIfAbsent(key, ignored -> this.compileShader(key, shaderSource));
-    }
-
-    private IntermediaryShaderModule compileShader(final VulkanDevice.ShaderCompilationKey key, final ShaderSource shaderSource) {
-        String source = shaderSource.get(key.id, key.type);
+        String source = shaderSource.get(id, type);
         if (source == null) {
-            LOGGER.error("Couldn't find source for {} shader ({})", key.type, key.id);
-            return IntermediaryShaderModule.INVALID;
+            LOGGER.error("Couldn't find source for {} shader ({})", type, id);
+            return null;
         }
 
-        String sourceWithDefines = GlslPreprocessor.injectDefines(source, key.defines);
+        String sourceWithDefines = GlslPreprocessor.injectDefines(source, defines);
 
         try {
-            return this.glslCompiler.createIntermediary(key.id.toDebugFileName(), sourceWithDefines, key.type);
+            return this.glslCompiler.createIntermediary(id.toDebugFileName(), sourceWithDefines, type);
         } catch (ShaderCompileException e) {
-            LOGGER.error("Couldn't compile {} shader {}: {}", key.type, key.id, e.getMessage());
-            return IntermediaryShaderModule.INVALID;
+            LOGGER.error("Couldn't compile {} shader {}: {}", type, id, e.getMessage());
+            return null;
         }
     }
 
-    private VulkanRenderPipeline compilePipeline(final RenderPipeline pipeline, final ShaderSource shaderSource) {
-        IntermediaryShaderModule vertexShader = this.getOrCompileShader(
-            pipeline.getVertexShader(), ShaderType.VERTEX, pipeline.getShaderDefines(), shaderSource
-        );
-        IntermediaryShaderModule fragmentShader = this.getOrCompileShader(
-            pipeline.getFragmentShader(), ShaderType.FRAGMENT, pipeline.getShaderDefines(), shaderSource
-        );
-        if (vertexShader == IntermediaryShaderModule.INVALID) {
+    @Override
+    public @Nullable CompiledRenderPipeline compilePipeline(final RenderPipeline pipeline, final ShaderSource shaderSource) {
+        IntermediaryShaderModule vertexShader = this.compileShader(pipeline.getVertexShader(), ShaderType.VERTEX, pipeline.getShaderDefines(), shaderSource);
+        if (vertexShader == null) {
             LOGGER.error("Couldn't compile pipeline {}: vertex shader {} was invalid", pipeline.getLocation(), pipeline.getVertexShader());
-            return new VulkanRenderPipeline(pipeline, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L);
+            return null;
         }
 
-        if (fragmentShader == IntermediaryShaderModule.INVALID) {
+        IntermediaryShaderModule fragmentShader = this.compileShader(
+            pipeline.getFragmentShader(), ShaderType.FRAGMENT, pipeline.getShaderDefines(), shaderSource
+        );
+        if (fragmentShader == null) {
             LOGGER.error("Couldn't compile pipeline {}: fragment shader {} was invalid", pipeline.getLocation(), pipeline.getFragmentShader());
-            return new VulkanRenderPipeline(pipeline, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L);
+            vertexShader.close();
+            return null;
         }
 
         try {
@@ -312,17 +288,10 @@ public class VulkanDevice implements GpuDeviceBackend {
             return VulkanRenderPipeline.compile(this, modules.layout(), pipeline, modules.vertex(), modules.fragment());
         } catch (ShaderCompileException e) {
             LOGGER.error("Couldn't compile pipeline {}: {}", pipeline.getLocation(), e.getMessage());
-            return new VulkanRenderPipeline(pipeline, this, 0L, 0L, 0L, VulkanBindGroupLayout.INVALID_LAYOUT, 0L, 0L);
+            vertexShader.close();
+            fragmentShader.close();
+            return null;
         }
-    }
-
-    @Override
-    public void clearPipelineCache() {
-        this.graphicsQueue.waitIdle();
-        this.pipelineCache.values().forEach(VulkanRenderPipeline::destroy);
-        this.pipelineCache.clear();
-        this.shaderCache.values().forEach(IntermediaryShaderModule::close);
-        this.shaderCache.clear();
     }
 
     @Override
@@ -337,15 +306,6 @@ public class VulkanDevice implements GpuDeviceBackend {
 
     public CheckpointExtension checkpointExtension() {
         return this.checkpointExtension;
-    }
-
-    @Environment(EnvType.CLIENT)
-    private record ShaderCompilationKey(Identifier id, ShaderType type, ShaderDefines defines) {
-        @Override
-        public String toString() {
-            String string = this.id + " (" + this.type + ")";
-            return !this.defines.isEmpty() ? string + " with " + this.defines : string;
-        }
     }
 }
 

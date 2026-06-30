@@ -14,9 +14,9 @@ public class ScreenNarrationCollector {
         Comparator.<ScreenNarrationCollector.EntryKey, NarratedElementType>comparing(e -> e.type).thenComparing(e -> e.depth)
     );
 
-    public void update(final Consumer<NarrationElementOutput> updater) {
+    public void update(final Consumer<NarrationElementOutput> updater, final NarrationTrigger narrationTrigger) {
         this.generation++;
-        updater.accept(new ScreenNarrationCollector.Output(0));
+        updater.accept(new ScreenNarrationCollector.Output(0, narrationTrigger));
     }
 
     public String collectNarrationText(final boolean force) {
@@ -68,9 +68,11 @@ public class ScreenNarrationCollector {
     @Environment(EnvType.CLIENT)
     private class Output implements NarrationElementOutput {
         private final int depth;
+        private final NarrationTrigger narrationTrigger;
 
-        private Output(final int depth) {
+        private Output(final int depth, final NarrationTrigger narrationTrigger) {
             this.depth = depth;
+            this.narrationTrigger = narrationTrigger;
         }
 
         @Override
@@ -82,7 +84,12 @@ public class ScreenNarrationCollector {
 
         @Override
         public NarrationElementOutput nest() {
-            return ScreenNarrationCollector.this.new Output(this.depth + 1);
+            return ScreenNarrationCollector.this.new Output(this.depth + 1, this.narrationTrigger);
+        }
+
+        @Override
+        public NarrationTrigger narrationTrigger() {
+            return this.narrationTrigger;
         }
     }
 }

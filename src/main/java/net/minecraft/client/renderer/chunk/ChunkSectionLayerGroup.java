@@ -1,10 +1,8 @@
 package net.minecraft.client.renderer.chunk;
 
-import com.mojang.blaze3d.pipeline.RenderTarget;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 public enum ChunkSectionLayerGroup {
@@ -25,16 +23,6 @@ public enum ChunkSectionLayerGroup {
 
     public ChunkSectionLayer[] layers() {
         return this.layers;
-    }
-
-    public RenderTarget outputTarget() {
-        Minecraft minecraft = Minecraft.getInstance();
-
-        RenderTarget renderTarget = switch (this) {
-            case TRANSLUCENT -> minecraft.levelRenderer.translucentTarget();
-            default -> minecraft.gameRenderer.mainRenderTarget();
-        };
-        return renderTarget != null ? renderTarget : minecraft.gameRenderer.mainRenderTarget();
     }
 }
 

@@ -83,6 +83,8 @@ public class FuelValues {
             .add(ItemTags.WOODEN_DOORS, baseUnit)
             .add(ItemTags.BOATS, baseUnit * 6)
             .add(ItemTags.WOOL, baseUnit / 2)
+            .add(ItemTags.WOOL_STAIRS, baseUnit / 2)
+            .add(ItemTags.WOOL_SLABS, baseUnit / 4)
             .add(ItemTags.WOODEN_BUTTONS, baseUnit / 2)
             .add(Items.STICK, baseUnit / 2)
             .add(ItemTags.SAPLINGS, baseUnit / 2)

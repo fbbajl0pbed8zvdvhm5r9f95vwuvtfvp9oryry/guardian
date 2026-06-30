@@ -15,8 +15,8 @@ import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.FixedPlacement;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 
 public class EndPlacements {
@@ -42,7 +42,7 @@ public class EndPlacements {
             RarityFilter.onAverageOnceEvery(700),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
-            RandomOffsetPlacement.vertical(UniformInt.of(3, 9)),
+            OffsetPlacement.vertical(UniformInt.of(3, 9)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(

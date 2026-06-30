@@ -15,6 +15,7 @@ import java.util.Map.Entry;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
@@ -23,31 +24,36 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public final class RenderSetup {
     final RenderPipeline pipeline;
+    final @Nullable OitPipelineSet oitPipelineSet;
+    final @Nullable RenderPipeline opaquePartsPipeline;
     final Map<String, RenderSetup.TextureBinding> textures;
     final TextureTransform textureTransform;
-    final OutputTarget outputTarget;
     final RenderSetup.OutlineProperty outlineProperty;
     final boolean useLightmap;
     final boolean useOverlay;
     final boolean affectsCrumbling;
     final boolean sortOnUpload;
     final LayeringTransform layeringTransform;
+    final boolean forceSolidModelPhase;
 
     private RenderSetup(
         final RenderPipeline pipeline,
+        final @Nullable OitPipelineSet oitPipelineSet,
+        final @Nullable RenderPipeline opaquePartsPipeline,
         final Map<String, RenderSetup.TextureBinding> textures,
         final boolean useLightmap,
         final boolean useOverlay,
         final LayeringTransform layeringTransform,
-        final OutputTarget outputTarget,
         final TextureTransform textureTransform,
         final RenderSetup.OutlineProperty outlineProperty,
         final boolean affectsCrumbling,
-        final boolean sortOnUpload
+        final boolean sortOnUpload,
+        final boolean forceSolidModelPhase
     ) {
         this.pipeline = pipeline;
+        this.oitPipelineSet = oitPipelineSet;
+        this.opaquePartsPipeline = opaquePartsPipeline;
         this.textures = textures;
-        this.outputTarget = outputTarget;
         this.textureTransform = textureTransform;
         this.useLightmap = useLightmap;
         this.useOverlay = useOverlay;
@@ -55,6 +61,7 @@ public final class RenderSetup {
         this.layeringTransform = layeringTransform;
         this.affectsCrumbling = affectsCrumbling;
         this.sortOnUpload = sortOnUpload;
+        this.forceSolidModelPhase = forceSolidModelPhase;
     }
 
     @Override
@@ -126,15 +133,19 @@ public final class RenderSetup {
     @Environment(EnvType.CLIENT)
     public static class RenderSetupBuilder {
         private final RenderPipeline pipeline;
+        private @Nullable OitPipelineSet oitPipelineSet;
+        private @Nullable RenderPipeline opaquePartsPipeline;
         private boolean useLightmap = false;
         private boolean useOverlay = false;
         private LayeringTransform layeringTransform = LayeringTransform.NO_LAYERING;
         private OutputTarget outputTarget = OutputTarget.MAIN_TARGET;
+        private @Nullable OutputTarget oitOutputTarget;
         private TextureTransform textureTransform = TextureTransform.DEFAULT_TEXTURING;
         private boolean affectsCrumbling = false;
         private boolean sortOnUpload = false;
         private RenderSetup.OutlineProperty outlineProperty = RenderSetup.OutlineProperty.NONE;
         private final Map<String, RenderSetup.TextureBinding> textures = new HashMap<>();
+        private boolean forceSolidModelPhase;
 
         private RenderSetupBuilder(final RenderPipeline pipeline) {
             this.pipeline = pipeline;
@@ -175,11 +186,6 @@ public final class RenderSetup {
             return this;
         }
 
-        public RenderSetup.RenderSetupBuilder setOutputTarget(final OutputTarget outputTarget) {
-            this.outputTarget = outputTarget;
-            return this;
-        }
-
         public RenderSetup.RenderSetupBuilder setTextureTransform(final TextureTransform textureTransform) {
             this.textureTransform = textureTransform;
             return this;
@@ -190,18 +196,35 @@ public final class RenderSetup {
             return this;
         }
 
+        public RenderSetup.RenderSetupBuilder setOitPipelines(final OitPipelineSet oitPipelineSet) {
+            this.oitPipelineSet = oitPipelineSet;
+            return this;
+        }
+
+        public RenderSetup.RenderSetupBuilder setOpaquePartsPipeline(final RenderPipeline opaquePartsPipeline) {
+            this.opaquePartsPipeline = opaquePartsPipeline;
+            return this;
+        }
+
+        public RenderSetup.RenderSetupBuilder withForcedSolidModelPhase() {
+            this.forceSolidModelPhase = true;
+            return this;
+        }
+
         public RenderSetup createRenderSetup() {
             return new RenderSetup(
                 this.pipeline,
+                this.oitPipelineSet,
+                this.opaquePartsPipeline,
                 this.textures,
                 this.useLightmap,
                 this.useOverlay,
                 this.layeringTransform,
-                this.outputTarget,
                 this.textureTransform,
                 this.outlineProperty,
                 this.affectsCrumbling,
-                this.sortOnUpload
+                this.sortOnUpload,
+                this.forceSolidModelPhase
             );
         }
     }

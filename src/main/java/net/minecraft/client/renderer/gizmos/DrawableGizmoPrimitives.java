@@ -58,6 +58,10 @@ public class DrawableGizmoPrimitives implements GizmoPrimitives {
         }
     }
 
+    public boolean isEmpty() {
+        return this.isEmpty;
+    }
+
     @Environment(EnvType.CLIENT)
     public record Group(
         boolean opaque,

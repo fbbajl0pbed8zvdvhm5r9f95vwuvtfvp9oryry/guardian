@@ -41,8 +41,8 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedStateP
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.material.Fluids;
 
 public class MiscOverworldFeatures {
@@ -90,7 +90,7 @@ public class MiscOverworldFeatures {
         );
         context.register(ICEBERG_PACKED, new IcebergFeature(Blocks.PACKED_ICE.defaultBlockState()));
         context.register(ICEBERG_BLUE, new IcebergFeature(Blocks.BLUE_ICE.defaultBlockState()));
-        context.register(BLUE_ICE, BlueIceFeature.INSTANCE);
+        context.register(BLUE_ICE, new BlueIceFeature());
         context.register(
             LAKE_LAVA,
             new LakeFeature(
@@ -128,12 +128,12 @@ public class MiscOverworldFeatures {
         BiFunction<Integer, Integer, Holder<PlacedFeature>> tuffCover = (count, spread) -> PlacementUtils.inlinePlaced(
             new SimpleBlockFeature(BlockStateProvider.simple(Blocks.TUFF)),
             CountPlacement.of(count),
-            RandomOffsetPlacement.ofTriangle(spread, 3),
+            OffsetPlacement.ofTriangle(spread, 3),
             EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), 4),
             BlockPredicateFilter.forPredicate(BlockPredicate.solid())
         );
         Function<WeightedList<TemplateFeature.TemplateEntry>, Holder<PlacedFeature>> sulfurSprings = entries -> PlacementUtils.inlinePlaced(
-            new TemplateFeature(entries), RandomOffsetPlacement.vertical(ConstantInt.of(-7))
+            new TemplateFeature(entries), OffsetPlacement.vertical(ConstantInt.of(-7))
         );
         context.register(
             SULFUR_SPRING,
@@ -227,7 +227,7 @@ public class MiscOverworldFeatures {
                 2
             )
         );
-        context.register(FREEZE_TOP_LAYER, SnowAndFreezeFeature.INSTANCE);
+        context.register(FREEZE_TOP_LAYER, new SnowAndFreezeFeature());
         context.register(
             DISK_GRASS,
             new DiskFeature(
@@ -247,9 +247,9 @@ public class MiscOverworldFeatures {
                 2
             )
         );
-        context.register(BONUS_CHEST, BonusChestFeature.INSTANCE);
-        context.register(VOID_START_PLATFORM, VoidStartPlatformFeature.INSTANCE);
-        context.register(DESERT_WELL, DesertWellFeature.INSTANCE);
+        context.register(BONUS_CHEST, new BonusChestFeature());
+        context.register(VOID_START_PLATFORM, new VoidStartPlatformFeature());
+        context.register(DESERT_WELL, new DesertWellFeature());
         context.register(
             SPRING_LAVA_OVERWORLD,
             new SpringFeature(

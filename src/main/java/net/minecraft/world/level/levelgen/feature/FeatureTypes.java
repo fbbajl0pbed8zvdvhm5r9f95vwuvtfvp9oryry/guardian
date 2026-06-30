@@ -6,8 +6,6 @@ import net.minecraft.core.Registry;
 public interface FeatureTypes {
     static MapCodec<? extends Feature> bootstrap(final Registry<MapCodec<? extends Feature>> registry) {
         Registry.register(registry, "bamboo", BambooFeature.CODEC);
-        Registry.register(registry, "basalt_columns", BasaltColumnsFeature.CODEC);
-        Registry.register(registry, "basalt_pillar", BasaltPillarFeature.CODEC);
         Registry.register(registry, "block_blob", BlockBlobFeature.CODEC);
         Registry.register(registry, "block_column", BlockColumnFeature.CODEC);
         Registry.register(registry, "block_pile", BlockPileFeature.CODEC);
@@ -30,7 +28,6 @@ public interface FeatureTypes {
         Registry.register(registry, "fossil", FossilFeature.CODEC);
         Registry.register(registry, "freeze_top_layer", SnowAndFreezeFeature.CODEC);
         Registry.register(registry, "geode", GeodeFeature.CODEC);
-        Registry.register(registry, "glowstone_blob", GlowstoneFeature.CODEC);
         Registry.register(registry, "huge_brown_mushroom", HugeBrownMushroomFeature.CODEC);
         Registry.register(registry, "huge_fungus", HugeFungusFeature.CODEC);
         Registry.register(registry, "huge_red_mushroom", HugeRedMushroomFeature.CODEC);
@@ -44,7 +41,10 @@ public interface FeatureTypes {
         Registry.register(registry, "netherrack_replace_blobs", ReplaceBlobsFeature.CODEC);
         Registry.register(registry, "no_op", NoOpFeature.CODEC);
         Registry.register(registry, "ore", OreFeature.CODEC);
+        Registry.register(registry, "overlay", OverlayFeature.CODEC);
+        Registry.register(registry, "projected_random_patchy_square", ProjectedRandomPatchySquare.CODEC);
         Registry.register(registry, "random_boolean_selector", RandomBooleanSelectorFeature.CODEC);
+        Registry.register(registry, "random_neighbor_spread", RandomNeighborSpreadFeature.CODEC);
         Registry.register(registry, "random_selector", RandomSelectorFeature.CODEC);
         Registry.register(registry, "replace_single_block", ReplaceBlockFeature.CODEC);
         Registry.register(registry, "root_system", RootSystemFeature.CODEC);
@@ -55,10 +55,12 @@ public interface FeatureTypes {
         Registry.register(registry, "sequence", SequenceFeature.CODEC);
         Registry.register(registry, "simple_block", SimpleBlockFeature.CODEC);
         Registry.register(registry, "simple_random_selector", SimpleRandomSelectorFeature.CODEC);
+        Registry.register(registry, "single_block_pillar", SingleBlockPillarFeature.CODEC);
         Registry.register(registry, "speleothem", SpeleothemFeature.CODEC);
         Registry.register(registry, "speleothem_cluster", SpeleothemClusterFeature.CODEC);
         Registry.register(registry, "spike", SpikeFeature.CODEC);
         Registry.register(registry, "spring_feature", SpringFeature.CODEC);
+        Registry.register(registry, "stepped_column_cluster", SteppedColumnClusterFeature.CODEC);
         Registry.register(registry, "template", TemplateFeature.CODEC);
         Registry.register(registry, "tree", TreeFeature.CODEC);
         Registry.register(registry, "twisting_vines", TwistingVinesFeature.CODEC);

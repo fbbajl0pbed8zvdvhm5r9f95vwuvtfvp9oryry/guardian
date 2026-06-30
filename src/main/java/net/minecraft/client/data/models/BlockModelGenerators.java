@@ -2405,7 +2405,7 @@ public class BlockModelGenerators {
     }
 
     private void createShelfMushroom() {
-        Identifier shelfMushroom = ModelLocationUtils.getModelLocation(Blocks.SHELF_MUSHROOM, "_stage1");
+        Identifier shelfMushroom = ModelLocationUtils.getModelLocation(Blocks.SHELF_MUSHROOM, "_stage0");
         this.registerSimpleItemModel(Blocks.SHELF_MUSHROOM, shelfMushroom);
         this.blockStateOutput
             .accept(

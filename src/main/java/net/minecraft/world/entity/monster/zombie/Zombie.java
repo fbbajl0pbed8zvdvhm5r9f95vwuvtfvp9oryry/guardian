@@ -95,6 +95,7 @@ public class Zombie extends Monster {
     private static final boolean DEFAULT_BABY = false;
     private static final boolean DEFAULT_CAN_BREAK_DOORS = false;
     private static final int DEFAULT_IN_WATER_TIME = 0;
+    private static final float RANGED_MODE_DISTANCE_SQR = 9.0F;
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this, DOOR_BREAKING_PREDICATE);
     private boolean canBreakDoors = false;
     private int inWaterTime = 0;
@@ -151,6 +152,10 @@ public class Zombie extends Monster {
 
     public boolean canBreakDoors() {
         return this.canBreakDoors;
+    }
+
+    protected boolean hasTargetInRangedDistance() {
+        return this.getTarget() != null && this.distanceToSqr(this.getTarget()) >= 9.0;
     }
 
     public void setCanBreakDoors(final boolean canBreakDoors) {

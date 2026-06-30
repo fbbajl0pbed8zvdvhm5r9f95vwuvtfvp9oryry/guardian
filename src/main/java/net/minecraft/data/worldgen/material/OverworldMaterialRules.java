@@ -130,13 +130,12 @@ public class OverworldMaterialRules {
         SurfaceRules.ConditionSource onCeiling = SurfaceRules.getCondition(conditions, VanillaMaterialConditions.ON_CEILING);
         SurfaceRules.ConditionSource underFloor = SurfaceRules.getCondition(conditions, VanillaMaterialConditions.UNDER_FLOOR);
         SurfaceRules.ConditionSource notUnderwater = SurfaceRules.getCondition(conditions, VanillaMaterialConditions.NOT_UNDERWATER);
-        SurfaceRules.ConditionSource aboveWater = SurfaceRules.getCondition(conditions, VanillaMaterialConditions.ABOVE_WATER);
         SurfaceRules.ConditionSource notUnderDeepWater = SurfaceRules.getCondition(conditions, VanillaMaterialConditions.NOT_UNDER_DEEP_WATER);
         SurfaceRules.ConditionSource hole = SurfaceRules.hole();
         SurfaceRules.ConditionSource frozenOcean = SurfaceRules.isBiome(biomes, Biomes.FROZEN_OCEAN, Biomes.DEEP_FROZEN_OCEAN);
         SurfaceRules.ConditionSource steep = SurfaceRules.steep();
         SurfaceRules.RuleSource defaultBiomeSurface = SurfaceRules.registerAndWrap(
-            context, DEFAULT_BIOME_SURFACE, SurfaceRules.sequence(SurfaceRules.ifTrue(aboveWater, GRASS_BLOCK), DIRT)
+            context, DEFAULT_BIOME_SURFACE, SurfaceRules.sequence(SurfaceRules.ifTrue(notUnderwater, GRASS_BLOCK), DIRT)
         );
         SurfaceRules.RuleSource sandOrSandstoneIfCeiling = SurfaceRules.registerAndWrap(
             context, SAND_OR_SANDSTONE_IF_CEILING, SurfaceRules.sequence(SurfaceRules.ifTrue(onCeiling, SANDSTONE), SAND)
@@ -179,12 +178,12 @@ public class OverworldMaterialRules {
         SurfaceRules.RuleSource powderSnowUnderRule = SurfaceRules.registerAndWrap(
             context,
             POWDER_SNOW_UNDER_SURFACE,
-            SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.POWDER_SNOW, 0.45, 0.58), SurfaceRules.ifTrue(aboveWater, POWDER_SNOW))
+            SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.POWDER_SNOW, 0.45, 0.58), SurfaceRules.ifTrue(notUnderwater, POWDER_SNOW))
         );
         SurfaceRules.RuleSource powderSnowSurfaceRule = SurfaceRules.registerAndWrap(
             context,
             POWDER_SNOW_SURFACE,
-            SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.POWDER_SNOW, 0.35, 0.6), SurfaceRules.ifTrue(aboveWater, POWDER_SNOW))
+            SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.POWDER_SNOW, 0.35, 0.6), SurfaceRules.ifTrue(notUnderwater, POWDER_SNOW))
         );
         SurfaceRules.RuleSource underBiomeSurfaceRule = SurfaceRules.registerAndWrap(
             context,
@@ -199,7 +198,7 @@ public class OverworldMaterialRules {
                             SurfaceRules.ifTrue(steep, PACKED_ICE),
                             SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.PACKED_ICE, -0.5, 0.2), PACKED_ICE),
                             SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.ICE, -0.0625, 0.025), ICE),
-                            SurfaceRules.ifTrue(aboveWater, SNOW_BLOCK)
+                            SurfaceRules.ifTrue(notUnderwater, SNOW_BLOCK)
                         )
                     )
                 ),
@@ -208,7 +207,7 @@ public class OverworldMaterialRules {
                     SurfaceRules.registerAndWrap(
                         context,
                         SNOWY_SLOPES_UNDER_SURFACE,
-                        SurfaceRules.sequence(SurfaceRules.ifTrue(steep, STONE), powderSnowUnderRule, SurfaceRules.ifTrue(aboveWater, SNOW_BLOCK))
+                        SurfaceRules.sequence(SurfaceRules.ifTrue(steep, STONE), powderSnowUnderRule, SurfaceRules.ifTrue(notUnderwater, SNOW_BLOCK))
                     )
                 ),
                 SurfaceRules.ifTrue(SurfaceRules.isBiome(biomes, Biomes.JAGGED_PEAKS), SurfaceRules.registerAndWrap(context, JAGGED_PEAKS_UNDER_SURFACE, STONE)),
@@ -250,7 +249,7 @@ public class OverworldMaterialRules {
                             SurfaceRules.ifTrue(steep, PACKED_ICE),
                             SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.PACKED_ICE, 0.0, 0.2), PACKED_ICE),
                             SurfaceRules.ifTrue(SurfaceRules.noiseCondition2d(Noises.ICE, 0.0, 0.025), ICE),
-                            SurfaceRules.ifTrue(aboveWater, SNOW_BLOCK)
+                            SurfaceRules.ifTrue(notUnderwater, SNOW_BLOCK)
                         )
                     )
                 ),
@@ -259,19 +258,19 @@ public class OverworldMaterialRules {
                     SurfaceRules.registerAndWrap(
                         context,
                         SNOWY_SLOPES_SURFACE,
-                        SurfaceRules.sequence(SurfaceRules.ifTrue(steep, STONE), powderSnowSurfaceRule, SurfaceRules.ifTrue(aboveWater, SNOW_BLOCK))
+                        SurfaceRules.sequence(SurfaceRules.ifTrue(steep, STONE), powderSnowSurfaceRule, SurfaceRules.ifTrue(notUnderwater, SNOW_BLOCK))
                     )
                 ),
                 SurfaceRules.ifTrue(
                     SurfaceRules.isBiome(biomes, Biomes.JAGGED_PEAKS),
                     SurfaceRules.registerAndWrap(
-                        context, JAGGED_PEAKS_SURFACE, SurfaceRules.sequence(SurfaceRules.ifTrue(steep, STONE), SurfaceRules.ifTrue(aboveWater, SNOW_BLOCK))
+                        context, JAGGED_PEAKS_SURFACE, SurfaceRules.sequence(SurfaceRules.ifTrue(steep, STONE), SurfaceRules.ifTrue(notUnderwater, SNOW_BLOCK))
                     )
                 ),
                 SurfaceRules.ifTrue(
                     SurfaceRules.isBiome(biomes, Biomes.GROVE),
                     SurfaceRules.registerAndWrap(
-                        context, GROVE_SURFACE, SurfaceRules.sequence(powderSnowSurfaceRule, SurfaceRules.ifTrue(aboveWater, SNOW_BLOCK))
+                        context, GROVE_SURFACE, SurfaceRules.sequence(powderSnowSurfaceRule, SurfaceRules.ifTrue(notUnderwater, SNOW_BLOCK))
                     )
                 ),
                 commonSurfaceAndUnderRules,
@@ -306,7 +305,7 @@ public class OverworldMaterialRules {
                 ),
                 SurfaceRules.ifTrue(
                     SurfaceRules.isBiome(biomes, Biomes.ICE_SPIKES),
-                    SurfaceRules.registerAndWrap(context, ICE_SPIKES_SURFACE, SurfaceRules.ifTrue(aboveWater, SNOW_BLOCK))
+                    SurfaceRules.registerAndWrap(context, ICE_SPIKES_SURFACE, SurfaceRules.ifTrue(notUnderwater, SNOW_BLOCK))
                 ),
                 SurfaceRules.ifTrue(
                     SurfaceRules.isBiome(biomes, Biomes.MUSHROOM_FIELDS), SurfaceRules.registerAndWrap(context, MUSHROOM_FIELDS_SURFACE, MYCELIUM)
@@ -397,17 +396,7 @@ public class OverworldMaterialRules {
                 SurfaceRules.ifTrue(
                     onFloor,
                     SurfaceRules.ifTrue(
-                        notUnderwater,
-                        SurfaceRules.sequence(
-                            SurfaceRules.ifTrue(
-                                frozenOcean,
-                                SurfaceRules.ifTrue(
-                                    hole,
-                                    SurfaceRules.sequence(SurfaceRules.ifTrue(aboveWater, AIR), SurfaceRules.ifTrue(SurfaceRules.temperature(), ICE), WATER)
-                                )
-                            ),
-                            biomeSurfaceRule
-                        )
+                        notUnderwater, SurfaceRules.sequence(SurfaceRules.ifTrue(frozenOcean, SurfaceRules.ifTrue(hole, AIR)), biomeSurfaceRule)
                     )
                 ),
                 SurfaceRules.ifTrue(

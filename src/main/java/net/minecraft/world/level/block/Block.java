@@ -5,7 +5,6 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -76,7 +75,6 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class Block extends BlockBehaviour implements ItemLike {
-    public static final MapCodec<Block> CODEC = simpleCodec(Block::new);
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Holder.Reference<Block> builtInRegistryHolder = BuiltInRegistries.BLOCK.createIntrusiveHolder(this);
     public static final IdMapper<BlockState> BLOCK_STATE_REGISTRY = new IdMapper<>();
@@ -118,11 +116,6 @@ public class Block extends BlockBehaviour implements ItemLike {
         map.defaultReturnValue((byte)127);
         return map;
     });
-
-    @Override
-    protected MapCodec<? extends Block> codec() {
-        return CODEC;
-    }
 
     public static int getId(final @Nullable BlockState blockState) {
         if (blockState == null) {
@@ -259,7 +252,7 @@ public class Block extends BlockBehaviour implements ItemLike {
             || state.is(BlockTags.SHULKER_BOXES);
     }
 
-    protected static boolean dropFromBlockInteractLootTable(
+    public static boolean dropFromBlockInteractLootTable(
         final ServerLevel level,
         final ResourceKey<LootTable> key,
         final BlockState interactedBlockState,
@@ -555,16 +548,10 @@ public class Block extends BlockBehaviour implements ItemLike {
         BlockState result = this.defaultBlockState();
 
         for (Property<?> property : source.getBlock().getStateDefinition().getProperties()) {
-            if (result.hasProperty(property)) {
-                result = copyProperty(source, result, property);
-            }
+            result = BlockBehaviour.BlockStateBase.copyProperty(source, result, property);
         }
 
         return result;
-    }
-
-    private static <T extends Comparable<T>> BlockState copyProperty(final BlockState from, final BlockState to, final Property<T> property) {
-        return to.setValue(property, from.getValue(property));
     }
 
     @Override

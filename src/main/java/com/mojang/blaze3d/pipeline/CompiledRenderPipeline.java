@@ -4,7 +4,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface CompiledRenderPipeline {
-    boolean isValid();
+public interface CompiledRenderPipeline extends AutoCloseable {
+    RenderPipeline info();
+
+    boolean isClosed();
+
+    @Override
+    void close();
 }
 

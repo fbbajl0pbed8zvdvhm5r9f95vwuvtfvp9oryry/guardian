@@ -55,8 +55,7 @@ public class LivingEntityEmissiveLayer<S extends LivingEntityRenderState, M exte
                         LivingEntityRenderer.getOverlayCoords(state, 0.0F),
                         color,
                         null,
-                        state.outlineColor,
-                        null
+                        state.outlineColor
                     );
             }
         }

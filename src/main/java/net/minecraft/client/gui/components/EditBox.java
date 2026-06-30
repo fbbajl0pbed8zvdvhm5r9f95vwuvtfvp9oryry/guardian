@@ -349,6 +349,11 @@ public class EditBox extends AbstractWidget {
     }
 
     @Override
+    public boolean capturesInput() {
+        return this.canConsumeInput();
+    }
+
+    @Override
     public boolean charTyped(final CharacterEvent event) {
         if (!this.canConsumeInput()) {
             return false;

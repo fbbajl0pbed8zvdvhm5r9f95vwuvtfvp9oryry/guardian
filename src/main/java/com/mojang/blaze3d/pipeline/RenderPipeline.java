@@ -3,13 +3,15 @@ package com.mojang.blaze3d.pipeline;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.platform.PolygonMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -86,10 +88,6 @@ public class RenderPipeline {
         return this.colorTargetStates;
     }
 
-    public @Nullable ColorTargetState getColorTargetState() {
-        return this.colorTargetStates[0];
-    }
-
     public @Nullable DepthStencilState getDepthStencilState() {
         return this.depthStencilState;
     }
@@ -147,7 +145,7 @@ public class RenderPipeline {
         private Optional<Identifier> fragmentShader = Optional.empty();
         private Optional<Identifier> vertexShader = Optional.empty();
         private Optional<ShaderDefines.Builder> definesBuilder = Optional.empty();
-        private Optional<List<BindGroupLayout>> bindGroupLayouts = Optional.empty();
+        private Optional<Set<BindGroupLayout>> bindGroupLayouts = Optional.empty();
         private Optional<DepthStencilState> depthStencilState = Optional.empty();
         private Optional<PolygonMode> polygonMode = Optional.empty();
         private Optional<Boolean> cull = Optional.empty();
@@ -218,7 +216,7 @@ public class RenderPipeline {
 
         public RenderPipeline.Builder withBindGroupLayout(final BindGroupLayout bindGroupLayout) {
             if (this.bindGroupLayouts.isEmpty()) {
-                this.bindGroupLayouts = Optional.of(new ArrayList<>());
+                this.bindGroupLayouts = Optional.of(new ObjectOpenHashSet<>());
             }
 
             this.bindGroupLayouts.get().add(bindGroupLayout);
@@ -238,6 +236,15 @@ public class RenderPipeline {
         public RenderPipeline.Builder withColorTargetState(final int index, final ColorTargetState colorTargetState) {
             this.colorTargetStates[index] = colorTargetState;
             this.activeColorTargetStateCount = Math.max(this.activeColorTargetStateCount, index + 1);
+            return this;
+        }
+
+        public RenderPipeline.Builder withColorTargetStates(final int startIindex, final int endIndex, final Supplier<ColorTargetState> colorTargetState) {
+            for (int i = startIindex; i <= endIndex; i++) {
+                this.colorTargetStates[i] = colorTargetState.get();
+                this.activeColorTargetStateCount = Math.max(this.activeColorTargetStateCount, i + 1);
+            }
+
             return this;
         }
 
@@ -300,7 +307,7 @@ public class RenderPipeline {
                 if (this.bindGroupLayouts.isPresent()) {
                     this.bindGroupLayouts.get().addAll((Collection<? extends BindGroupLayout>)snippetLayouts);
                 } else {
-                    this.bindGroupLayouts = Optional.of(new ArrayList<>((Collection<? extends BindGroupLayout>)snippetLayouts));
+                    this.bindGroupLayouts = Optional.of(new ObjectOpenHashSet<>((Collection<? extends BindGroupLayout>)snippetLayouts));
                 }
             });
             if (snippet.depthStencilState.isPresent()) {
@@ -340,7 +347,7 @@ public class RenderPipeline {
                 this.vertexShader,
                 this.fragmentShader,
                 this.definesBuilder.map(ShaderDefines.Builder::build),
-                this.bindGroupLayouts.map(Collections::unmodifiableList),
+                this.bindGroupLayouts.map(List::copyOf),
                 this.colorTargetStates,
                 this.activeColorTargetStateCount,
                 this.depthStencilState,
@@ -370,7 +377,7 @@ public class RenderPipeline {
 
             ColorTargetState[] activeColorTargetStates;
             if (this.activeColorTargetStateCount == 0) {
-                activeColorTargetStates = new ColorTargetState[]{ColorTargetState.DEFAULT};
+                activeColorTargetStates = new ColorTargetState[0];
             } else {
                 activeColorTargetStates = Arrays.copyOf(this.colorTargetStates, this.activeColorTargetStateCount);
                 Optional<BlendFunction> lastBlend = Optional.empty();
@@ -405,7 +412,7 @@ public class RenderPipeline {
                     this.vertexShader.get(),
                     this.fragmentShader.get(),
                     this.definesBuilder.orElse(ShaderDefines.builder()).build(),
-                    List.copyOf(this.bindGroupLayouts.orElse(new ArrayList<>())),
+                    List.copyOf(this.bindGroupLayouts.orElse(Collections.emptySet())),
                     activeColorTargetStates,
                     this.depthStencilState.orElse(null),
                     this.polygonMode.orElse(PolygonMode.FILL),

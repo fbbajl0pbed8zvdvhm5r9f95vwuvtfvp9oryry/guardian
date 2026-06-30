@@ -23,8 +23,8 @@ import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import net.minecraft.world.level.levelgen.placement.SurfaceRelativeThresholdFilter;
 import net.minecraft.world.level.material.Fluids;
@@ -78,7 +78,7 @@ public class MiscOverworldPlacements {
             CountPlacement.of(2),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP,
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Blocks.SNOW_BLOCK)),
             BiomeFilter.biome()
         );
@@ -129,7 +129,7 @@ public class MiscOverworldPlacements {
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             BlockPredicateFilter.forPredicate(BlockPredicate.solid()),
             EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.ONLY_IN_AIR_PREDICATE, 32),
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Blocks.SULFUR)),
             BiomeFilter.biome()
         );
@@ -168,7 +168,7 @@ public class MiscOverworldPlacements {
             CountPlacement.of(1),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_TOP_SOLID,
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BlockPredicateFilter.forPredicate(BlockPredicate.matchesBlocks(Blocks.MUD)),
             BiomeFilter.biome()
         );

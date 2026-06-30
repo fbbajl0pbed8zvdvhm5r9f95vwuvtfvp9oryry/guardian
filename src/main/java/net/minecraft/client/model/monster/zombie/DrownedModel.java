@@ -2,6 +2,7 @@ package net.minecraft.client.model.monster.zombie;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -55,6 +56,12 @@ public class DrownedModel extends ZombieModel<ZombieRenderState> {
             this.leftLeg.xRot = this.leftLeg.xRot - swimAmount * 0.55F * Mth.sin(0.1F * state.ageInTicks);
             this.rightLeg.xRot = this.rightLeg.xRot + swimAmount * 0.55F * Mth.sin(0.1F * state.ageInTicks);
             this.head.xRot = 0.0F;
+        }
+
+        if (state.attackTime > 0.0F) {
+            AnimationUtils.animateZombieArms(this.leftArm, this.rightArm, state.isAggressive, state);
+            this.rightArm.xRot -= 1.2F;
+            this.leftArm.xRot -= 1.2F;
         }
     }
 }

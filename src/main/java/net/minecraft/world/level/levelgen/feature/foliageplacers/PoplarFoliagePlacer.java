@@ -26,12 +26,8 @@ public class PoplarFoliagePlacer extends FoliagePlacer {
             )
             .apply(i, PoplarFoliagePlacer::new)
     );
-    private final Function<Integer, Integer> topFoliageLayer = heightx -> heightx - 1;
-    private final Function<Integer, Integer> secondTopFoliageLayer = heightx -> heightx - 2;
     private final IntProvider height;
     private final float sideHoleChance;
-    private boolean flipRhombusShape;
-    private int foliageHeight;
 
     public PoplarFoliagePlacer(final IntProvider radius, final IntProvider offset, final IntProvider height, final float sideHoleChance) {
         super(radius, offset);
@@ -59,19 +55,22 @@ public class PoplarFoliagePlacer extends FoliagePlacer {
         boolean doubleTrunk = foliageAttachment.doubleTrunk();
         BlockPos foliagePos = foliageAttachment.pos().above(offset);
         int currentRadius = leafRadius + foliageAttachment.radiusOffset() - 1;
-        this.foliageHeight = foliageHeight;
-        this.flipRhombusShape = random.nextBoolean();
-        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 2, this.topFoliageLayer.apply(foliageHeight), doubleTrunk);
-        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 1, this.secondTopFoliageLayer.apply(foliageHeight), doubleTrunk);
-        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 1, foliageHeight - 3, doubleTrunk);
+        boolean flipRhombusShape = random.nextBoolean();
+        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 2, foliageHeight - 1, doubleTrunk, foliageHeight, flipRhombusShape);
+        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 1, foliageHeight - 2, doubleTrunk, foliageHeight, flipRhombusShape);
+        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 1, foliageHeight - 3, doubleTrunk, foliageHeight, flipRhombusShape);
 
         for (int y = foliageHeight - 4; y >= 1; y--) {
-            this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius, y, doubleTrunk);
+            this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius, y, doubleTrunk, foliageHeight, flipRhombusShape);
         }
 
-        this.replaceLeavesWithLog(level, foliageSetter, tree, random, foliagePos, currentRadius, foliageHeight - 4, doubleTrunk);
-        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 1, 0, doubleTrunk);
-        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, Mth.clamp(currentRadius - 2, 1, 2), -1, doubleTrunk);
+        this.replaceLeavesWithLog(
+            level, foliageSetter, tree, random, foliagePos, currentRadius, foliageHeight - 4, doubleTrunk, foliageHeight, flipRhombusShape
+        );
+        this.placeLeavesRow(level, foliageSetter, random, tree, foliagePos, currentRadius - 1, 0, doubleTrunk, foliageHeight, flipRhombusShape);
+        this.placeLeavesRow(
+            level, foliageSetter, random, tree, foliagePos, Mth.clamp(currentRadius - 2, 1, 2), -1, doubleTrunk, foliageHeight, flipRhombusShape
+        );
     }
 
     private void replaceLeavesWithLog(
@@ -82,7 +81,9 @@ public class PoplarFoliagePlacer extends FoliagePlacer {
         final BlockPos origin,
         final int currentRadius,
         final int y,
-        final boolean doubleTrunk
+        final boolean doubleTrunk,
+        final int foliageHeight,
+        final boolean flipRhombusShape
     ) {
         int offset = doubleTrunk ? 1 : 0;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -92,7 +93,11 @@ public class PoplarFoliagePlacer extends FoliagePlacer {
                 int absDz = Mth.abs(dz);
                 int absDx = Mth.abs(dx);
                 if (isWithinRhombusShape(
-                        currentRadius, absDx, absDz, this.getCornerBlocksToCutForRhombusShape(dx, dz, currentRadius, this.shouldRowBePartialRhombusShape(y)), 2
+                        currentRadius,
+                        absDx,
+                        absDz,
+                        this.getCornerBlocksToCutForRhombusShape(dx, dz, currentRadius, this.shouldRowBePartialRhombusShape(foliageHeight, y), flipRhombusShape),
+                        2
                     )
                     && (absDz == 0 && currentRadius - absDx >= 4 || absDx == 0 && currentRadius - absDz >= 4)) {
                     pos.setWithOffset(origin, dx, y, dz);
@@ -133,17 +138,43 @@ public class PoplarFoliagePlacer extends FoliagePlacer {
         return this.height.sample(random);
     }
 
-    @Override
-    protected boolean shouldSkipLocationSigned(
-        final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk
+    private void placeLeavesRow(
+        final WorldGenLevel level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeFeature tree,
+        final BlockPos origin,
+        final int currentRadius,
+        final int y,
+        final boolean doubleTrunk,
+        final int foliageHeight,
+        final boolean flipRhombusShape
     ) {
-        return this.shouldSkipLocation(random, dx, y, dz, currentRadius, doubleTrunk);
+        int offset = doubleTrunk ? 1 : 0;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        for (int dx = -currentRadius; dx <= currentRadius + offset; dx++) {
+            for (int dz = -currentRadius; dz <= currentRadius + offset; dz++) {
+                if (!this.shouldSkipLocation(random, dx, y, dz, currentRadius, doubleTrunk, foliageHeight, flipRhombusShape)) {
+                    pos.setWithOffset(origin, dx, y, dz);
+                    tryPlaceLeaf(level, foliageSetter, random, tree, pos);
+                }
+            }
+        }
     }
 
-    @Override
-    protected boolean shouldSkipLocation(final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk) {
-        boolean shouldRowBePartialRhombusShape = this.shouldRowBePartialRhombusShape(y);
-        int cornerBlocksToCutForRhombusShape = this.getCornerBlocksToCutForRhombusShape(dx, dz, currentRadius, shouldRowBePartialRhombusShape);
+    private boolean shouldSkipLocation(
+        final RandomSource random,
+        final int dx,
+        final int y,
+        final int dz,
+        final int currentRadius,
+        final boolean doubleTrunk,
+        final int foliageHeight,
+        final boolean flipRhombusShape
+    ) {
+        boolean shouldRowBePartialRhombusShape = this.shouldRowBePartialRhombusShape(foliageHeight, y);
+        int cornerBlocksToCutForRhombusShape = this.getCornerBlocksToCutForRhombusShape(dx, dz, currentRadius, shouldRowBePartialRhombusShape, flipRhombusShape);
         int absDx = Mth.abs(dx);
         int absDz = Mth.abs(dz);
         boolean isRhombusEdgeBlock = absDx == currentRadius || absDz == currentRadius;
@@ -155,8 +186,22 @@ public class PoplarFoliagePlacer extends FoliagePlacer {
         return !isWithinRhombusShape(currentRadius, absDx, absDz, cornerBlocksToCutForRhombusShape, additionalSideRemoval);
     }
 
-    private int getCornerBlocksToCutForRhombusShape(final int dx, final int dz, final int currentRadius, final boolean shouldRowBePartialRhombusShape) {
-        boolean isSmallCornerOfShape = this.flipRhombusShape ? isLeftTopCornerOrRightLowerCorner(dx, dz) : isLeftLowerCornerOrRightTopCorner(dx, dz);
+    @Override
+    protected boolean shouldSkipLocationSigned(
+        final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk
+    ) {
+        throw new IllegalStateException("Overridden method needs more context");
+    }
+
+    @Override
+    protected boolean shouldSkipLocation(final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk) {
+        throw new IllegalStateException("Overridden method needs more context");
+    }
+
+    private int getCornerBlocksToCutForRhombusShape(
+        final int dx, final int dz, final int currentRadius, final boolean shouldRowBePartialRhombusShape, final boolean flipRhombusShape
+    ) {
+        boolean isSmallCornerOfShape = flipRhombusShape ? isLeftTopCornerOrRightLowerCorner(dx, dz) : isLeftLowerCornerOrRightTopCorner(dx, dz);
         return isSmallCornerOfShape ? currentRadius - 1 : (shouldRowBePartialRhombusShape ? currentRadius + 1 : currentRadius);
     }
 
@@ -174,8 +219,8 @@ public class PoplarFoliagePlacer extends FoliagePlacer {
         return dx > 0 && dz > 0 || dz < 0 && dx < 0;
     }
 
-    private boolean shouldRowBePartialRhombusShape(final int y) {
-        return this.topFoliageLayer.apply(this.foliageHeight) == y || this.secondTopFoliageLayer.apply(this.foliageHeight) == y;
+    private boolean shouldRowBePartialRhombusShape(final int foliageHeight, final int y) {
+        return foliageHeight - 1 == y || foliageHeight - 2 == y;
     }
 }
 

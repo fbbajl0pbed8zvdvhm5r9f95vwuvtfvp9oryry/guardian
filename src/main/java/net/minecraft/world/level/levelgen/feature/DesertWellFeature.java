@@ -20,8 +20,7 @@ public record DesertWellFeature() implements Feature {
     private static final BlockState SAND_SLAB = Blocks.SANDSTONE_SLAB.defaultBlockState();
     private static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultBlockState();
     private static final BlockState WATER = Blocks.WATER.defaultBlockState();
-    public static final DesertWellFeature INSTANCE = new DesertWellFeature();
-    public static final MapCodec<DesertWellFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<DesertWellFeature> CODEC = MapCodec.unit(DesertWellFeature::new);
 
     @Override
     public MapCodec<DesertWellFeature> codec() {

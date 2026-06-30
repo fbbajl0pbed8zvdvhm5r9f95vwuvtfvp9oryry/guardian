@@ -305,6 +305,7 @@ public class VillagerTradesTagsProvider extends TagsProvider<VillagerTrade> {
                 VillagerTrades.WANDERING_TRADER_EMERALD_CHERRY_LOG,
                 VillagerTrades.WANDERING_TRADER_EMERALD_MANGROVE_LOG,
                 VillagerTrades.WANDERING_TRADER_EMERALD_PALE_OAK_LOG,
+                VillagerTrades.WANDERING_TRADER_EMERALD_POPLAR_LOG,
                 VillagerTrades.WANDERING_TRADER_EMERALD_ENCHANTED_IRON_PICKAXE,
                 VillagerTrades.WANDERING_TRADER_EMERALD_LONG_INVISIBILITY_POTION
             );

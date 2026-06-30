@@ -276,6 +276,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntitySpawnRequest;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -389,6 +390,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             return builder;
         }
     };
+    private static final EntitySpawnRequest ENTITY_SPAWN_REQUEST = new EntitySpawnRequest(EntitySpawnReason.LOAD, true);
     private final GameProfile localGameProfile;
     private ClientLevel level;
     private ClientLevel.ClientLevelData levelData;
@@ -601,7 +603,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 return new RemotePlayer(this.level, playerInfo.getProfile());
             }
         } else {
-            return type.create(this.level, EntitySpawnReason.LOAD);
+            return type.create(this.level, ENTITY_SPAWN_REQUEST);
         }
     }
 
@@ -981,10 +983,6 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft.packetProcessor());
         Entity from = this.level.getEntity(packet.getItemId());
         LivingEntity to = (LivingEntity)this.level.getEntity(packet.getPlayerId());
-        if (to == null) {
-            to = this.minecraft.player;
-        }
-
         if (from != null) {
             if (from instanceof ExperienceOrb) {
                 this.level
@@ -1013,7 +1011,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             }
 
             EntityRenderState itemState = this.minecraft.getEntityRenderDispatcher().extractEntity(from, 1.0F);
-            this.minecraft.particleEngine.add(new ItemPickupParticle(this.level, itemState, to, from.getDeltaMovement()));
+            if (to != null) {
+                this.minecraft.particleEngine.add(new ItemPickupParticle(this.level, itemState, to, from.getDeltaMovement()));
+            }
+
             if (from instanceof ItemEntity itemEntity) {
                 ItemStack itemStack = itemEntity.getItem();
                 if (!itemStack.isEmpty()) {

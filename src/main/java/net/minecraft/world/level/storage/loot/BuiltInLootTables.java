@@ -104,6 +104,7 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> HARVEST_SWEET_BERRY_BUSH = register("harvest/sweet_berry_bush");
     public static final ResourceKey<LootTable> HARVEST_BEEHIVE = register("harvest/beehive");
     public static final ResourceKey<LootTable> CARVE_PUMPKIN = register("carve/pumpkin");
+    public static final ResourceKey<LootTable> TILL_ROOTED_DIRT = register("till/rooted_dirt");
     public static final ResourceKey<LootTable> PIGLIN_BARTERING = register("gameplay/piglin_bartering");
     public static final ResourceKey<LootTable> SPAWNER_TRIAL_CHAMBER_KEY = register("spawners/trial_chamber/key");
     public static final ResourceKey<LootTable> SPAWNER_TRIAL_CHAMBER_CONSUMABLES = register("spawners/trial_chamber/consumables");

@@ -18,12 +18,14 @@ import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import org.jspecify.annotations.Nullable;
 
 public class FlatLevelSource extends ChunkGenerator {
     public static final MapCodec<FlatLevelSource> CODEC = RecordCodecBuilder.mapCodec(
@@ -128,7 +130,8 @@ public class FlatLevelSource extends ChunkGenerator {
         final RandomState randomState,
         final BiomeManager biomeManager,
         final StructureManager structureManager,
-        final ChunkAccess chunk
+        final ChunkAccess chunk,
+        final CarvingMask.@Nullable Filter filter
     ) {
     }
 

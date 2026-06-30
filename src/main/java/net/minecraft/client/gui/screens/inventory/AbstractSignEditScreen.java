@@ -96,6 +96,11 @@ public abstract class AbstractSignEditScreen extends Screen {
     }
 
     @Override
+    public boolean isInputCaptured() {
+        return this.signField != null;
+    }
+
+    @Override
     public boolean charTyped(final CharacterEvent event) {
         this.signField.charTyped(event);
         return true;

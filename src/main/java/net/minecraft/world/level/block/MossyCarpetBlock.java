@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
-import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.BooleanSupplier;
@@ -32,7 +31,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class MossyCarpetBlock extends Block implements BonemealableBlock {
-    public static final MapCodec<MossyCarpetBlock> CODEC = simpleCodec(MossyCarpetBlock::new);
     public static final BooleanProperty BASE = BlockStateProperties.BOTTOM;
     public static final EnumProperty<WallSide> NORTH = BlockStateProperties.NORTH_WALL;
     public static final EnumProperty<WallSide> EAST = BlockStateProperties.EAST_WALL;
@@ -42,11 +40,6 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         Maps.newEnumMap(Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST))
     );
     private final Function<BlockState, VoxelShape> shapes;
-
-    @Override
-    public MapCodec<MossyCarpetBlock> codec() {
-        return CODEC;
-    }
 
     public MossyCarpetBlock(final BlockBehaviour.Properties properties) {
         super(properties);

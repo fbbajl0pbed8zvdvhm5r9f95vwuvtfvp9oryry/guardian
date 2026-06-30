@@ -8,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.features.NetherFeatures;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.BiasedToBottomInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
@@ -19,9 +20,9 @@ import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.CountOnEveryLayerPlacement;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 
 public class NetherPlacements {
     public static final ResourceKey<PlacedFeature> DELTA = PlacementUtils.createKey("delta");
@@ -81,10 +82,26 @@ public class NetherPlacements {
             CountPlacement.of(BiasedToBottomInt.of(0, 9)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_4_4,
+            BlockPredicateFilter.forPredicate(
+                BlockPredicate.allOf(
+                    BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.UP, Blocks.NETHERRACK, Blocks.BASALT, Blocks.BLACKSTONE)
+                )
+            ),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            context, GLOWSTONE, glowstoneExtra, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context,
+            GLOWSTONE,
+            glowstoneExtra,
+            CountPlacement.of(10),
+            InSquarePlacement.spread(),
+            PlacementUtils.FULL_RANGE,
+            BlockPredicateFilter.forPredicate(
+                BlockPredicate.allOf(
+                    BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.UP, Blocks.NETHERRACK, Blocks.BASALT, Blocks.BLACKSTONE)
+                )
+            ),
+            BiomeFilter.biome()
         );
         PlacementUtils.register(context, CRIMSON_FOREST_VEGETATION, crimsonForestVegetation, CountOnEveryLayerPlacement.of(6), BiomeFilter.biome());
         PlacementUtils.register(context, WARPED_FOREST_VEGETATION, warpedForestVegetion, CountOnEveryLayerPlacement.of(5), BiomeFilter.biome());
@@ -102,11 +119,20 @@ public class NetherPlacements {
             PlacementUtils.FULL_RANGE,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
-            context, BASALT_PILLAR, basaltPillar, CountPlacement.of(10), InSquarePlacement.spread(), PlacementUtils.FULL_RANGE, BiomeFilter.biome()
+            context,
+            BASALT_PILLAR,
+            basaltPillar,
+            CountPlacement.of(10),
+            InSquarePlacement.spread(),
+            PlacementUtils.FULL_RANGE,
+            BlockPredicateFilter.forPredicate(
+                BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.not(BlockPredicate.matchesTag(Direction.UP, BlockTags.AIR)))
+            ),
+            BiomeFilter.biome()
         );
         PlacementUtils.register(
             context, SPRING_DELTA, springLavaNether, CountPlacement.of(16), InSquarePlacement.spread(), PlacementUtils.RANGE_4_4, BiomeFilter.biome()
@@ -137,7 +163,7 @@ public class NetherPlacements {
             PlacementUtils.RANGE_4_4,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(
                 BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN, onlyOnBlock))
             )

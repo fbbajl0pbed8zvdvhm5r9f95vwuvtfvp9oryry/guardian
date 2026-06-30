@@ -249,9 +249,9 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             }
 
             VkRect2D vkRenderArea = VkRect2D.calloc(stack);
-            assert descriptor.renderArea != null;
-            vkRenderArea.extent().set(descriptor.renderArea.width(), descriptor.renderArea.height());
-            vkRenderArea.offset().set(descriptor.renderArea.x(), descriptor.renderArea.y());
+            RenderPass.RenderArea renderArea = descriptor.renderArea();
+            vkRenderArea.extent().set(renderArea.width(), renderArea.height());
+            vkRenderArea.offset().set(renderArea.x(), renderArea.y());
             org.lwjgl.vulkan.VkRenderingAttachmentInfo.Buffer colorAttachmentInfo = VkRenderingAttachmentInfo.calloc(colorAttachments.size(), stack);
 
             for (int i = 0; i < colorAttachments.size(); i++) {
@@ -306,15 +306,7 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
 
             KHRDynamicRendering.vkCmdBeginRenderingKHR(this.commandBuffer(), renderingInfo);
             this.currentRenderPass = new VulkanRenderPass(
-                this.device,
-                this,
-                this.commandBuffer(),
-                this.checkpointStorage,
-                descriptor.renderArea,
-                width,
-                height,
-                depthAttachment != null,
-                descriptor.label()
+                this.device, this, this.commandBuffer(), this.checkpointStorage, renderArea, width, height, depthAttachment != null, descriptor.label()
             );
         }
 
@@ -393,10 +385,11 @@ public class VulkanCommandEncoder implements CommandEncoderBackend, Destroyable 
             MemoryStack stack = MemoryStack.stackPush();
         ) {
             this.createRenderPass(
-                RenderPassDescriptor.create(() -> "ClearColorDepthTextures")
+                RenderPassDescriptor.builder(() -> "ClearColorDepthTextures")
                     .withColorAttachment(colorTextureView)
                     .withDepthAttachment(depthTextureView)
                     .withRenderArea(new RenderPass.RenderArea(0, 0, colorTexture.getWidth(0), colorTexture.getHeight(0)))
+                    .build()
             );
             assert this.currentRenderPass != null;
             org.lwjgl.vulkan.VkClearRect.Buffer rects = VkClearRect.calloc(1, stack);

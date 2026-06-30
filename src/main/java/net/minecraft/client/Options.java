@@ -45,7 +45,6 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.client.input.InputQuirks;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.MusicManager;
@@ -226,14 +225,8 @@ public class Options {
     private static final Component GRAPHICS_TOOLTIP_IMPROVED_TRANSPARENCY = Component.translatable("options.improvedTransparency.tooltip");
     private final OptionInstance<Boolean> improvedTransparency = OptionInstance.createBoolean(
         "options.improvedTransparency", OptionInstance.cachedConstantTooltip(GRAPHICS_TOOLTIP_IMPROVED_TRANSPARENCY), false, value -> {
-            Minecraft minecraftx = Minecraft.getInstance();
-            GpuWarnlistManager gpuWarnlistManager = minecraftx.getGpuWarnlistManager();
-            if (!this.isApplyingGraphicsPreset && value && gpuWarnlistManager.willShowWarning()) {
-                gpuWarnlistManager.showWarning();
-            } else {
-                operateOnLevelExtractor(LevelExtractor::allChanged);
-                this.setGraphicsPresetToCustom();
-            }
+            operateOnLevelExtractor(LevelExtractor::allChanged);
+            this.setGraphicsPresetToCustom();
         }
     );
     private final OptionInstance<Boolean> ambientOcclusion = OptionInstance.createBoolean("options.ao", true, var1 -> {
@@ -733,6 +726,9 @@ public class Options {
     public final KeyMapping keyDebugFpsCharts = new KeyMapping("key.debug.fpsCharts", InputConstants.Type.KEYSYM, 50, KeyMapping.Category.DEBUG, 2);
     public final KeyMapping keyDebugNetworkCharts = new KeyMapping("key.debug.networkCharts", InputConstants.Type.KEYSYM, 51, KeyMapping.Category.DEBUG, 3);
     public final KeyMapping keyDebugLightmapTexture = new KeyMapping("key.debug.lightmapTexture", InputConstants.Type.KEYSYM, 52, KeyMapping.Category.DEBUG, 4);
+    public final KeyMapping keyDebugSwitchTranslucencyMode = new KeyMapping(
+        "key.debug.improvedTransparency", InputConstants.Type.KEYSYM, 88, KeyMapping.Category.DEBUG
+    );
     public final KeyMapping[] debugKeys = new KeyMapping[]{
         this.keyDebugReloadChunk,
         this.keyDebugShowHitboxes,
@@ -753,7 +749,8 @@ public class Options {
         this.keyDebugPofilingChart,
         this.keyDebugFpsCharts,
         this.keyDebugNetworkCharts,
-        this.keyDebugLightmapTexture
+        this.keyDebugLightmapTexture,
+        this.keyDebugSwitchTranslucencyMode
     };
     public final KeyMapping[] keyMappings = Stream.of(
             new KeyMapping[]{

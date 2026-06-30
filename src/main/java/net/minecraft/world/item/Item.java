@@ -15,6 +15,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.BlockTransformer;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
@@ -63,6 +64,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.component.AttackRange;
+import net.minecraft.world.item.component.BlockTransformerMappings;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.DamageResistant;
@@ -179,7 +181,9 @@ public class Item implements ItemLike, FeatureElement {
     }
 
     public InteractionResult useOn(final UseOnContext context) {
-        return InteractionResult.PASS;
+        ItemStack stack = context.getItemInHand();
+        BlockTransformer blockTransformer = stack.get(DataComponents.BLOCK_TRANSFORMER);
+        return blockTransformer != null ? blockTransformer.transformBlock(context) : InteractionResult.PASS;
     }
 
     public float getDestroySpeed(final ItemStack itemStack, final BlockState state) {
@@ -475,15 +479,18 @@ public class Item implements ItemLike, FeatureElement {
         }
 
         public Item.Properties axe(final ToolMaterial material, final float attackDamageBaseline, final float attackSpeedBaseline) {
-            return this.tool(material, BlockTags.MINEABLE_WITH_AXE, attackDamageBaseline, attackSpeedBaseline, 5.0F);
+            return this.tool(material, BlockTags.MINEABLE_WITH_AXE, attackDamageBaseline, attackSpeedBaseline, 5.0F)
+                .delayedComponent(DataComponents.BLOCK_TRANSFORMER, var0 -> BlockTransformerMappings.AXE);
         }
 
         public Item.Properties hoe(final ToolMaterial material, final float attackDamageBaseline, final float attackSpeedBaseline) {
-            return this.tool(material, BlockTags.MINEABLE_WITH_HOE, attackDamageBaseline, attackSpeedBaseline, 0.0F);
+            return this.tool(material, BlockTags.MINEABLE_WITH_HOE, attackDamageBaseline, attackSpeedBaseline, 0.0F)
+                .delayedComponent(DataComponents.BLOCK_TRANSFORMER, var0 -> BlockTransformerMappings.HOE);
         }
 
         public Item.Properties shovel(final ToolMaterial material, final float attackDamageBaseline, final float attackSpeedBaseline) {
-            return this.tool(material, BlockTags.MINEABLE_WITH_SHOVEL, attackDamageBaseline, attackSpeedBaseline, 0.0F);
+            return this.tool(material, BlockTags.MINEABLE_WITH_SHOVEL, attackDamageBaseline, attackSpeedBaseline, 0.0F)
+                .delayedComponent(DataComponents.BLOCK_TRANSFORMER, var0 -> BlockTransformerMappings.SHOVEL);
         }
 
         public Item.Properties sword(final ToolMaterial material, final float attackDamageBaseline, final float attackSpeedBaseline) {

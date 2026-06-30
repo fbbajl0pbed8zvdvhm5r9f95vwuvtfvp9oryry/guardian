@@ -148,9 +148,24 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
                 this.device.directStateAccess(), this.renderPassColorTextures, depthAttachment == null ? null : (GlTextureView)depthAttachment.textureView()
             );
         GlStateManager._glBindFramebuffer(36160, fbo);
-        assert descriptor.renderArea != null;
+        int width = 0;
+        int height = 0;
+        if (!colorAttachments.isEmpty()) {
+            for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> colorAttachment : colorAttachments) {
+                if (colorAttachment != null) {
+                    GpuTextureView colorTexture = colorAttachment.textureView();
+                    width = colorTexture.getWidth(0);
+                    height = colorTexture.getHeight(0);
+                }
+            }
+        } else if (depthAttachment != null) {
+            width = depthAttachment.textureView().getWidth(0);
+            height = depthAttachment.textureView().getHeight(0);
+        }
+
+        RenderPass.RenderArea renderArea = descriptor.renderArea();
         GlStateManager._enableScissorTest();
-        GlStateManager._scissorBox(descriptor.renderArea.x(), descriptor.renderArea.y(), descriptor.renderArea.width(), descriptor.renderArea.height());
+        GlStateManager._scissorBox(renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
 
         for (int i = 0; i < colorAttachments.size(); i++) {
             RenderPassDescriptor.Attachment<Optional<Vector4fc>> attachment = colorAttachments.get(i);
@@ -171,25 +186,10 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
             }
         }
 
-        int width = 0;
-        int height = 0;
-        if (!colorAttachments.isEmpty()) {
-            for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> colorAttachment : colorAttachments) {
-                if (colorAttachment != null) {
-                    GpuTextureView colorTexture = colorAttachment.textureView();
-                    width = colorTexture.getWidth(0);
-                    height = colorTexture.getHeight(0);
-                }
-            }
-        } else if (depthAttachment != null) {
-            width = depthAttachment.textureView().getWidth(0);
-            height = depthAttachment.textureView().getHeight(0);
-        }
-
         GlStateManager._viewport(0, 0, width, height);
         this.lastPipeline = null;
         ScissorState scissorState = new ScissorState();
-        scissorState.enable(descriptor.renderArea.x(), descriptor.renderArea.y(), descriptor.renderArea.width(), descriptor.renderArea.height());
+        scissorState.enable(renderArea.x(), renderArea.y(), renderArea.width(), renderArea.height());
         return new GlRenderPass(this, this.device, depthAttachment != null, this.renderPassColorTextures.size(), scissorState);
     }
 
@@ -662,10 +662,6 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
                 throw new IllegalStateException("Can't draw without a render pipeline");
             }
 
-            if (renderPass.pipeline.program() == GlProgram.INVALID_PROGRAM) {
-                throw new IllegalStateException("Pipeline contains invalid shader program");
-            }
-
             for (BindGroupLayout.UniformDescription uniform : BindGroupLayout.flattenUniforms(renderPass.pipeline.info().getBindGroupLayouts())) {
                 GpuBufferSlice value = renderPass.uniforms.get(uniform.name());
                 if (!dynamicUniforms.contains(uniform.name())) {
@@ -726,7 +722,7 @@ class GlCommandEncoder implements CommandEncoderBackend, AutoCloseable {
             if (renderPass.pipeline.info().wantsDepthTexture() && !renderPass.hasDepthTexture()) {
                 LOGGER.warn("Render pipeline {} wants a depth texture but none was provided - this is probably a bug", renderPass.pipeline.info().getLocation());
             }
-        } else if (renderPass.pipeline == null || renderPass.pipeline.program() == GlProgram.INVALID_PROGRAM) {
+        } else if (renderPass.pipeline == null) {
             return false;
         }
 

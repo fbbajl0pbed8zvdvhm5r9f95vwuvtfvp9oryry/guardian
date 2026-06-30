@@ -48,8 +48,8 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStatePr
 import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 import net.minecraft.world.level.levelgen.placement.CountPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import net.minecraft.world.level.material.Fluids;
 
@@ -165,7 +165,7 @@ public class VegetationFeatures {
         Holder<PlacedFeature> fallenPoplar = placedFeatures.getOrThrow(TreePlacements.FALLEN_POPLAR_TREE);
         context.register(BAMBOO_NO_PODZOL, new BambooFeature(0.0F));
         context.register(BAMBOO_SOME_PODZOL, new BambooFeature(0.2F));
-        context.register(VINES, VinesFeature.INSTANCE);
+        context.register(VINES, new VinesFeature());
         context.register(BROWN_MUSHROOM, new SimpleBlockFeature(BlockStateProvider.simple(Blocks.BROWN_MUSHROOM)));
         context.register(RED_MUSHROOM, new SimpleBlockFeature(BlockStateProvider.simple(Blocks.RED_MUSHROOM)));
         context.register(SUNFLOWER, new SimpleBlockFeature(BlockStateProvider.simple(Blocks.SUNFLOWER)));
@@ -309,25 +309,25 @@ public class VegetationFeatures {
                     PlacementUtils.inlinePlaced(
                         new SimpleBlockFeature(BlockStateProvider.simple(Blocks.LILAC)),
                         CountPlacement.of(96),
-                        RandomOffsetPlacement.ofTriangle(7, 3),
+                        OffsetPlacement.ofTriangle(7, 3),
                         BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
                     ),
                     PlacementUtils.inlinePlaced(
                         new SimpleBlockFeature(BlockStateProvider.simple(Blocks.ROSE_BUSH)),
                         CountPlacement.of(96),
-                        RandomOffsetPlacement.ofTriangle(7, 3),
+                        OffsetPlacement.ofTriangle(7, 3),
                         BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
                     ),
                     PlacementUtils.inlinePlaced(
                         new SimpleBlockFeature(BlockStateProvider.simple(Blocks.PEONY)),
                         CountPlacement.of(96),
-                        RandomOffsetPlacement.ofTriangle(7, 3),
+                        OffsetPlacement.ofTriangle(7, 3),
                         BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
                     ),
                     PlacementUtils.inlinePlaced(
                         new SimpleBlockFeature(BlockStateProvider.simple(Blocks.LILY_OF_THE_VALLEY)),
                         CountPlacement.of(96),
-                        RandomOffsetPlacement.ofTriangle(7, 3),
+                        OffsetPlacement.ofTriangle(7, 3),
                         BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
                     )
                 )
@@ -534,7 +534,7 @@ public class VegetationFeatures {
                 PlacementUtils.inlinePlaced(
                     grassJungle,
                     CountPlacement.of(32),
-                    RandomOffsetPlacement.ofTriangle(7, 3),
+                    OffsetPlacement.ofTriangle(7, 3),
                     BlockPredicateFilter.forPredicate(
                         BlockPredicate.allOf(
                             BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.not(BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.PODZOL))

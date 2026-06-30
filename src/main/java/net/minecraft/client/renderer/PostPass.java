@@ -117,10 +117,10 @@ public class PostPass implements AutoCloseable {
                         () -> "Post pass " + this.name,
                         outputTarget.getColorTextureView(),
                         Optional.empty(),
-                        outputTarget.useDepth ? outputTarget.getDepthTextureView() : null,
+                        outputTarget.hasDepth() ? outputTarget.getDepthTextureView() : null,
                         OptionalDouble.empty()
                     )) {
-                    renderPass.setPipeline(this.pipeline);
+                    renderPass.setPipeline(RenderSystem.getCompiledPipeline(this.pipeline));
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("SamplerInfo", this.infoUbo.currentBuffer());
 

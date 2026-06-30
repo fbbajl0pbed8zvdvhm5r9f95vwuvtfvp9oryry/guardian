@@ -24,8 +24,7 @@ public record MonsterRoomFeature() implements Feature {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final EntityType<?>[] MOBS = new EntityType[]{EntityTypes.SKELETON, EntityTypes.ZOMBIE, EntityTypes.ZOMBIE, EntityTypes.SPIDER};
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
-    public static final MonsterRoomFeature INSTANCE = new MonsterRoomFeature();
-    public static final MapCodec<MonsterRoomFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<MonsterRoomFeature> CODEC = MapCodec.unit(MonsterRoomFeature::new);
 
     @Override
     public MapCodec<MonsterRoomFeature> codec() {

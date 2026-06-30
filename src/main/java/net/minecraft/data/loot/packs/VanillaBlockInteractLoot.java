@@ -61,6 +61,15 @@ public record VanillaBlockInteractLoot(HolderLookup.Provider registries) impleme
                         .add(LootItem.lootTableItem(Items.PUMPKIN_SEEDS).apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))))
                 )
         );
+        output.accept(
+            BuiltInLootTables.TILL_ROOTED_DIRT,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.HANGING_ROOTS).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                )
+        );
     }
 }
 

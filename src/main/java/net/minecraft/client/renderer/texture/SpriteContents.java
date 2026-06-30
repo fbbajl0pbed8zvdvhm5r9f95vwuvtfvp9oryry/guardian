@@ -385,11 +385,11 @@ public class SpriteContents implements AutoCloseable, Stitcher.Entry {
             int frameProgressAsInt = (int)(frameProgress * 1000.0F);
             if (this.animationInfo.interpolateFrames) {
                 int newFrame = frames.get((this.frame + 1) % frames.size()).index;
-                renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_INTERPOLATE);
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.ANIMATE_SPRITE_INTERPOLATE));
                 renderPass.bindTexture("CurrentSprite", this.frameTexturesByIndex.get(oldFrame), sampler);
                 renderPass.bindTexture("NextSprite", this.frameTexturesByIndex.get(newFrame), sampler);
             } else if (this.isDirty) {
-                renderPass.setPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT);
+                renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.ANIMATE_SPRITE_BLIT));
                 renderPass.bindTexture("Sprite", this.frameTexturesByIndex.get(oldFrame), sampler);
             }
 

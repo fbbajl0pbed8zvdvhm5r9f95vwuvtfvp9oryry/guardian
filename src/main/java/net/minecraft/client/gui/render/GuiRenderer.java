@@ -129,6 +129,7 @@ public class GuiRenderer implements AutoCloseable {
         this.prepare();
         profiler.popPush("upload");
         this.vertexBuffer.upload();
+        RenderSystem.resizeAllAutoStorageIndexBuffers();
         profiler.popPush("draw");
         this.draw();
         profiler.popPush("endFrame");
@@ -169,6 +170,10 @@ public class GuiRenderer implements AutoCloseable {
         this.addElementsToMeshes(GuiRenderState.TraverseRange.BEFORE_BLUR);
         this.firstDrawIndexAfterBlur = this.draws.size();
         this.addElementsToMeshes(GuiRenderState.TraverseRange.AFTER_BLUR);
+
+        for (GuiRenderer.Draw draw : this.draws) {
+            this.vertexBuffer.requestIndexCount(draw.draw);
+        }
     }
 
     private void addElementsToMeshes(final GuiRenderState.TraverseRange range) {
@@ -211,7 +216,7 @@ public class GuiRenderer implements AutoCloseable {
                     label,
                     mainRenderTarget.getColorTextureView(),
                     Optional.empty(),
-                    mainRenderTarget.useDepth ? mainRenderTarget.getDepthTextureView() : null,
+                    mainRenderTarget.hasDepth() ? mainRenderTarget.getDepthTextureView() : null,
                     OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
@@ -372,7 +377,7 @@ public class GuiRenderer implements AutoCloseable {
         StagedVertexBuffer.ExecuteInfo executeInfo = this.vertexBuffer.getExecuteInfo(draw.draw);
         if (executeInfo != null) {
             RenderPipeline pipeline = draw.pipeline();
-            renderPass.setPipeline(pipeline);
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
             renderPass.setVertexBuffer(0, executeInfo.vertexBuffer().slice());
             ScreenRectangle scissorArea = draw.scissorArea();
             if (scissorArea != null) {

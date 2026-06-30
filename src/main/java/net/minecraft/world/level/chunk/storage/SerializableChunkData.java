@@ -44,7 +44,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkSource;
 import net.minecraft.world.level.chunk.DataLayer;
@@ -83,7 +82,6 @@ public record SerializableChunkData(
     BlendingData.@Nullable Packed blendingData,
     @Nullable BelowZeroRetrogen belowZeroRetrogen,
     UpgradeData upgradeData,
-    long @Nullable [] carvingMask,
     Map<Heightmap.Types, long[]> heightmaps,
     ChunkAccess.PackedTicks packedTicks,
     @Nullable ShortList[] postProcessingSections,
@@ -122,7 +120,6 @@ public record SerializableChunkData(
         boolean lightCorrect = chunkData.getBooleanOr("isLightOn", false);
         BlendingData.Packed blendingData = chunkData.read("blending_data", BlendingData.Packed.CODEC).orElse(null);
         BelowZeroRetrogen belowZeroRetrogen = chunkData.read("below_zero_retrogen", BelowZeroRetrogen.CODEC).orElse(null);
-        long[] carvingMask = chunkData.getLongArray("carving_mask").orElse(null);
         Map<Heightmap.Types, long[]> heightmaps = new EnumMap<>(Heightmap.Types.class);
         chunkData.getCompound("Heightmaps").ifPresent(heightmapsTag -> {
             for (Heightmap.Types type : status.heightmapsAfter()) {
@@ -198,7 +195,6 @@ public record SerializableChunkData(
             blendingData,
             belowZeroRetrogen,
             upgradeData,
-            carvingMask,
             heightmaps,
             packedTicks,
             postProcessingSections,
@@ -320,10 +316,6 @@ public record SerializableChunkData(
             protoChunk.setBlockEntityNbt(blockEntity);
         }
 
-        if (this.carvingMask != null) {
-            protoChunk.setCarvingMask(new CarvingMask(this.carvingMask, chunk.getMinY()));
-        }
-
         return protoChunk;
     }
 
@@ -364,14 +356,9 @@ public record SerializableChunkData(
         }
 
         List<CompoundTag> entities = new ArrayList<>();
-        long[] carvingMask = null;
         if (chunk.getPersistedStatus().getChunkType() == ChunkType.PROTOCHUNK) {
             ProtoChunk protoChunk = (ProtoChunk)chunk;
             entities.addAll(protoChunk.getEntities());
-            CarvingMask existingMask = protoChunk.getCarvingMask();
-            if (existingMask != null) {
-                carvingMask = existingMask.toArray();
-            }
         }
 
         Map<Heightmap.Types, long[]> heightmaps = new EnumMap<>(Heightmap.Types.class);
@@ -398,7 +385,6 @@ public record SerializableChunkData(
             Optionull.map(chunk.getBlendingData(), BlendingData::pack),
             chunk.getBelowZeroRetrogen(),
             chunk.getUpgradeData().copy(),
-            carvingMask,
             heightmaps,
             ticksForSerialization,
             postProcessingSections,
@@ -462,9 +448,6 @@ public record SerializableChunkData(
             ListTag entityTags = new ListTag();
             entityTags.addAll(this.entities);
             tag.put("entities", entityTags);
-            if (this.carvingMask != null) {
-                tag.putLongArray("carving_mask", this.carvingMask);
-            }
         }
 
         saveTicks(tag, this.packedTicks);

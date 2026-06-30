@@ -7,6 +7,7 @@ import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
@@ -98,8 +99,9 @@ public class PostChain implements AutoCloseable {
         }
 
         pipelineBuilder.withBindGroupLayout(bindGroupLayoutBuilder.build());
+        pipelineBuilder.withColorTargetState(ColorTargetState.DEFAULT);
         RenderPipeline pipeline = pipelineBuilder.build();
-        if (!RenderSystem.getDevice().precompilePipeline(pipeline).isValid()) {
+        if (RenderSystem.getCompiledPipelineNullable(pipeline) == null) {
             throw new ShaderManager.CompilationException("Failed to compile post processing pipeline " + pipeline.getLocation());
         }
 
@@ -137,9 +139,8 @@ public class PostChain implements AutoCloseable {
             RenderTargetDescriptor descriptor = new RenderTargetDescriptor(
                 target.width().orElse(screenWidth),
                 target.height().orElse(screenHeight),
-                true,
-                ARGB.vector4fFromARGB32(target.clearColor()),
-                GpuFormat.RGBA8_UNORM
+                new RenderTargetDescriptor.TextureProperties(ARGB.vector4fFromARGB32(target.clearColor()), GpuFormat.RGBA8_UNORM),
+                RenderTargetDescriptor.TextureProperties.DEFAULT_DEPTH
             );
             if (target.persistent()) {
                 RenderTarget persistentTarget = this.getOrCreatePersistentTarget(id, descriptor);

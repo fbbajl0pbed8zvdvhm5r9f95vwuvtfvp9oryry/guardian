@@ -69,7 +69,10 @@ public class EquipmentLayerRenderer {
         List<EquipmentClientInfo.Layer> layers = equipmentInfo.getLayers(layerType);
         if (!layers.isEmpty()) {
             int dyeColor = DyedItemColor.getOrDefault(itemStack, 0);
-            boolean renderFoil = itemStack.hasFoil();
+            boolean hasFoil = itemStack.hasFoil();
+            ArmorTrim trim = itemStack.get(DataComponents.TRIM);
+            boolean hasTrim = trim != null && layerType != EquipmentClientInfo.LayerType.HUMANOID_BABY;
+            boolean renderShaderGlint = hasFoil && !hasTrim;
             int nextOrder = order;
 
             for (EquipmentClientInfo.Layer layer : layers) {
@@ -78,46 +81,23 @@ public class EquipmentLayerRenderer {
                     Identifier layerTexture = layer.usePlayerTexture() && playerTextureOverride != null
                         ? playerTextureOverride
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
+                    RenderType renderType = renderShaderGlint ? RenderTypes.armorCutoutNoCullGlint(layerTexture) : RenderTypes.armorCutoutNoCull(layerTexture);
                     submitNodeCollector.order(nextOrder++)
-                        .submitModel(
-                            model,
-                            state,
-                            poseStack,
-                            RenderTypes.armorCutoutNoCull(layerTexture),
-                            lightCoords,
-                            OverlayTexture.NO_OVERLAY,
-                            color,
-                            null,
-                            outlineColor,
-                            null
-                        );
-                    if (renderFoil) {
-                        submitNodeCollector.order(nextOrder++)
-                            .submitModel(
-                                model,
-                                state,
-                                poseStack,
-                                RenderTypes.armorEntityGlint(),
-                                lightCoords,
-                                OverlayTexture.NO_OVERLAY,
-                                color,
-                                null,
-                                outlineColor,
-                                null
-                            );
-                    }
-
-                    renderFoil = false;
+                        .submitModel(model, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, color, null, outlineColor);
+                    renderShaderGlint = false;
                 }
             }
 
-            ArmorTrim trim = itemStack.get(DataComponents.TRIM);
-            if (trim != null && layerType != EquipmentClientInfo.LayerType.HUMANOID_BABY) {
+            if (hasTrim) {
                 PalettedTextureManager.Handle textureHandle = this.trimTextureLookup
                     .apply(new EquipmentLayerRenderer.TrimTextureKey(trim, layerType, equipmentInfo));
                 RenderType renderType = RenderTypes.armorTrim(textureHandle.textureLocation(), trim.pattern().value().decal());
                 submitNodeCollector.order(nextOrder++)
-                    .submitModel(model, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, -1, textureHandle, outlineColor, null);
+                    .submitModel(model, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, -1, textureHandle, outlineColor);
+                if (hasFoil) {
+                    submitNodeCollector.order(nextOrder++)
+                        .submitModel(model, state, poseStack, RenderTypes.trimmedArmorGlint(), lightCoords, OverlayTexture.NO_OVERLAY, -1, null, 0);
+                }
             }
         }
     }

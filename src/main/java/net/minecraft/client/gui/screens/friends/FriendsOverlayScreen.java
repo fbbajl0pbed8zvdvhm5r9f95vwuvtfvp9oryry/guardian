@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screens.friends;
 
-import com.mojang.authlib.yggdrasil.response.PresenceResponse;
-import com.mojang.authlib.yggdrasil.response.PresenceStatusDto;
+import com.mojang.authlib.services.response.PresenceResponse;
+import com.mojang.authlib.services.response.PresenceStatusDto;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -185,13 +185,7 @@ public class FriendsOverlayScreen extends Screen {
 
     @Override
     public boolean keyPressed(final KeyEvent event) {
-        if (!this.minecraft.options.keyFriends.matches(event)
-            || this.getFocused() instanceof AddFriendWidget addFriendWidget && addFriendWidget.getEditBox().isFocused()) {
-            return this.tabNavigationBar != null && this.tabNavigationBar.keyPressed(event) ? true : super.keyPressed(event);
-        }
-
-        this.onClose();
-        return true;
+        return this.tabNavigationBar != null && this.tabNavigationBar.keyPressed(event) ? true : super.keyPressed(event);
     }
 
     @Override

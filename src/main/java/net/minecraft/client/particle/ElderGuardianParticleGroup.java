@@ -58,7 +58,7 @@ public class ElderGuardianParticleGroup extends ParticleGroup<ElderGuardianParti
         public void submit(final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
             for (ElderGuardianParticleGroup.ElderGuardianParticleRenderState state : this.states) {
                 submitNodeCollector.submitModel(
-                    state.model, Unit.INSTANCE, state.poseStack, state.renderType, 15728880, OverlayTexture.NO_OVERLAY, state.color, null, 0, null
+                    state.model, Unit.INSTANCE, state.poseStack, state.renderType, 15728880, OverlayTexture.NO_OVERLAY, state.color, null, 0
                 );
             }
         }

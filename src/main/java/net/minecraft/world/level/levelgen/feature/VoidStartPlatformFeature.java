@@ -13,8 +13,7 @@ public record VoidStartPlatformFeature() implements Feature {
     private static final ChunkPos PLATFORM_ORIGIN_CHUNK = ChunkPos.containing(PLATFORM_OFFSET);
     private static final int PLATFORM_RADIUS = 16;
     private static final int PLATFORM_RADIUS_CHUNKS = 1;
-    public static final VoidStartPlatformFeature INSTANCE = new VoidStartPlatformFeature();
-    public static final MapCodec<VoidStartPlatformFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<VoidStartPlatformFeature> CODEC = MapCodec.unit(VoidStartPlatformFeature::new);
 
     @Override
     public MapCodec<VoidStartPlatformFeature> codec() {

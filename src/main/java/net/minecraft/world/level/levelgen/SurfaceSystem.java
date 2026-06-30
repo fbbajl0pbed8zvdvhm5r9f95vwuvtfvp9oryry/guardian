@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BlockColumn;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.jspecify.annotations.Nullable;
 
@@ -66,7 +65,6 @@ public class SurfaceSystem {
     public void buildSurface(
         final RandomState randomState,
         final BiomeManager biomeManager,
-        final boolean useLegacyRandom,
         final WorldGenerationContext generationContext,
         final ChunkAccess protoChunk,
         final NoiseChunk noiseChunk,
@@ -111,7 +109,7 @@ public class SurfaceSystem {
                 int blockZ = minBlockZ + z;
                 int startingHeight = protoChunk.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) + 1;
                 columnPos.setX(blockX).setZ(blockZ);
-                Holder<Biome> surfaceBiome = biomeManager.getBiome(blockPos.set(blockX, useLegacyRandom ? 0 : startingHeight, blockZ));
+                Holder<Biome> surfaceBiome = biomeManager.getBiome(blockPos.set(blockX, startingHeight, blockZ));
                 if (surfaceBiome.is(Biomes.ERODED_BADLANDS)) {
                     this.erodedBadlandsExtension(column, blockX, blockZ, startingHeight, protoChunk);
                 }
@@ -184,14 +182,15 @@ public class SurfaceSystem {
     @Deprecated
     public Optional<BlockState> topMaterial(
         final SurfaceRules.RuleSource ruleSource,
-        final CarvingContext carvingContext,
+        final RandomState randomState,
+        final WorldGenerationContext worldGenerationContext,
         final Function<BlockPos, Holder<Biome>> biomeGetter,
         final ChunkAccess chunk,
         final NoiseChunk noiseChunk,
         final BlockPos pos,
         final boolean underFluid
     ) {
-        SurfaceRules.Context context = new SurfaceRules.Context(this, carvingContext.randomState(), chunk, noiseChunk, biomeGetter, carvingContext, null);
+        SurfaceRules.Context context = new SurfaceRules.Context(this, randomState, chunk, noiseChunk, biomeGetter, worldGenerationContext, null);
         SurfaceRules.SurfaceRule rule = ruleSource.apply(context);
         int blockX = pos.getX();
         int blockY = pos.getY();

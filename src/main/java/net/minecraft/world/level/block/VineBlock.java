@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
@@ -24,7 +23,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class VineBlock extends Block {
-    public static final MapCodec<VineBlock> CODEC = simpleCodec(VineBlock::new);
     public static final BooleanProperty UP = PipeBlock.UP;
     public static final BooleanProperty NORTH = PipeBlock.NORTH;
     public static final BooleanProperty EAST = PipeBlock.EAST;
@@ -36,11 +34,6 @@ public class VineBlock extends Block {
         .filter(e -> e.getKey() != Direction.DOWN)
         .collect(Util.toMap());
     private final Function<BlockState, VoxelShape> shapes;
-
-    @Override
-    public MapCodec<VineBlock> codec() {
-        return CODEC;
-    }
 
     public VineBlock(final BlockBehaviour.Properties properties) {
         super(properties);

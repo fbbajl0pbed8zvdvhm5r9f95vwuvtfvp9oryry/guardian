@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -97,7 +96,7 @@ public enum GraphicsPreset implements StringRepresentable {
                 set(screen, minecraft.options.menuBackgroundBlurriness(), 5);
                 set(screen, minecraft.options.cloudRange(), 128);
                 set(screen, minecraft.options.cutoutLeaves(), true);
-                set(screen, minecraft.options.improvedTransparency(), Util.getPlatform() != Util.OS.OSX);
+                set(screen, minecraft.options.improvedTransparency(), true);
                 set(screen, minecraft.options.weatherRadius(), 10);
                 set(screen, minecraft.options.maxAnisotropyBit(), 2);
                 if (device.getDeviceInfo().hintsAndWorkarounds().anisotropyHasKnownIssues()) {

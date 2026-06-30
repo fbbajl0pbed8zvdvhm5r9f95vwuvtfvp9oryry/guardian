@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.pipeline.PipelineCache;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import com.mojang.blaze3d.shaders.ShaderType;
@@ -153,18 +154,18 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         Set<RenderPipeline> pipelinesToPreload = new HashSet<>(RenderPipelines.getStaticPipelines());
         List<Identifier> failedLoads = new ArrayList<>();
         GpuDevice device = RenderSystem.getDevice();
-        device.clearPipelineCache();
+        PipelineCache pipelineCache = new PipelineCache(device, newCompilationCache::getShaderSource);
+        pipelineCache.clear();
 
         for (RenderPipeline pipeline : pipelinesToPreload) {
-            CompiledRenderPipeline compiled = device.precompilePipeline(pipeline, newCompilationCache::getShaderSource);
-            if (!compiled.isValid()) {
+            CompiledRenderPipeline compiled = pipelineCache.get(pipeline);
+            if (compiled == null) {
                 failedLoads.add(pipeline.getLocation());
             }
         }
 
         if (!failedLoads.isEmpty()) {
-            device.clearPipelineCache();
-            device.loadCriticalShaders();
+            pipelineCache.close();
             throw new RuntimeException(
                 "Failed to load required shader programs:\n" + failedLoads.stream().map(entry -> " - " + entry).collect(Collectors.joining("\n"))
             );
@@ -172,6 +173,10 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
 
         this.compilationCache.close();
         this.compilationCache = newCompilationCache;
+        PipelineCache oldPipelineCache = RenderSystem.setCurrentPipelineCache(pipelineCache);
+        if (oldPipelineCache != null) {
+            oldPipelineCache.close();
+        }
     }
 
     @Override
@@ -201,10 +206,6 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     public void close() {
         this.compilationCache.close();
         this.postChainProjectionMatrixBuffer.close();
-    }
-
-    public @Nullable String getShader(final Identifier id, final ShaderType type) {
-        return this.compilationCache.getShaderSource(id, type);
     }
 
     @Environment(EnvType.CLIENT)

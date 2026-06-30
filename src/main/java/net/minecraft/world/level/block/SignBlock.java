@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -50,9 +49,6 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
         super(properties);
         this.type = type;
     }
-
-    @Override
-    protected abstract MapCodec<? extends SignBlock> codec();
 
     @Override
     protected BlockState updateShape(

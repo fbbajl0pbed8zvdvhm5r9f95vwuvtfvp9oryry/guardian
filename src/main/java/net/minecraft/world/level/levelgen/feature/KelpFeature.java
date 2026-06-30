@@ -11,8 +11,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public record KelpFeature() implements Feature {
-    public static final KelpFeature INSTANCE = new KelpFeature();
-    public static final MapCodec<KelpFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<KelpFeature> CODEC = MapCodec.unit(KelpFeature::new);
 
     @Override
     public MapCodec<KelpFeature> codec() {

@@ -10,8 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public record EndPlatformFeature() implements Feature {
-    public static final EndPlatformFeature INSTANCE = new EndPlatformFeature();
-    public static final MapCodec<EndPlatformFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<EndPlatformFeature> CODEC = MapCodec.unit(EndPlatformFeature::new);
 
     @Override
     public MapCodec<EndPlatformFeature> codec() {

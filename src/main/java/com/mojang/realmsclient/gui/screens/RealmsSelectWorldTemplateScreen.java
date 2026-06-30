@@ -35,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.CommonLinks;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -151,23 +152,21 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     private void fetchTemplatesAsync(final WorldTemplatePaginatedList startPage) {
-        (new Thread("realms-template-fetcher") {
-                @Override
-                public void run() {
+        Util.nonCriticalIoPool()
+            .execute(
+                () -> {
                     WorldTemplatePaginatedList page = startPage;
                     RealmsClient client = RealmsClient.getOrCreate();
 
                     while (page != null) {
-                        Either<WorldTemplatePaginatedList, Exception> result = RealmsSelectWorldTemplateScreen.this.fetchTemplates(page, client);
-                        page = RealmsSelectWorldTemplateScreen.this.minecraft
-                            .submit(
+                        Either<WorldTemplatePaginatedList, Exception> result = this.fetchTemplates(page, client);
+                        page = this.minecraft
+                            .<WorldTemplatePaginatedList>submit(
                                 () -> {
                                     if (result.right().isPresent()) {
-                                        RealmsSelectWorldTemplateScreen.LOGGER.error("Couldn't fetch templates", result.right().get());
-                                        if (RealmsSelectWorldTemplateScreen.this.worldTemplateList.isEmpty()) {
-                                            RealmsSelectWorldTemplateScreen.this.noTemplatesMessage = TextRenderingUtils.decompose(
-                                                I18n.get("mco.template.select.failure")
-                                            );
+                                        LOGGER.error("Couldn't fetch templates", result.right().get());
+                                        if (this.worldTemplateList.isEmpty()) {
+                                            this.noTemplatesMessage = TextRenderingUtils.decompose(I18n.get("mco.template.select.failure"));
                                         }
 
                                         return null;
@@ -175,16 +174,16 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                                         WorldTemplatePaginatedList currentPage = result.left().get();
 
                                         for (WorldTemplate template : currentPage.templates()) {
-                                            RealmsSelectWorldTemplateScreen.this.worldTemplateList.addEntry(template);
+                                            this.worldTemplateList.addEntry(template);
                                         }
 
                                         if (currentPage.templates().isEmpty()) {
-                                            if (RealmsSelectWorldTemplateScreen.this.worldTemplateList.isEmpty()) {
+                                            if (this.worldTemplateList.isEmpty()) {
                                                 String withoutLink = I18n.get("mco.template.select.none", "%link");
                                                 TextRenderingUtils.LineSegment link = TextRenderingUtils.LineSegment.link(
                                                     I18n.get("mco.template.select.none.linkTitle"), CommonLinks.REALMS_CONTENT_CREATION.toString()
                                                 );
-                                                RealmsSelectWorldTemplateScreen.this.noTemplatesMessage = TextRenderingUtils.decompose(withoutLink, link);
+                                                this.noTemplatesMessage = TextRenderingUtils.decompose(withoutLink, link);
                                             }
 
                                             return null;
@@ -197,8 +196,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                             .join();
                     }
                 }
-            })
-            .start();
+            );
     }
 
     private Either<WorldTemplatePaginatedList, Exception> fetchTemplates(final WorldTemplatePaginatedList paginatedList, final RealmsClient client) {

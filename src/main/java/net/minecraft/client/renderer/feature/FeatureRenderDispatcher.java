@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.feature;
 
+import com.mojang.blaze3d.systems.RenderPass;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.phase.FeatureRenderPhase;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
+import net.minecraft.client.renderer.oit.OitStage;
 import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.sprite.AtlasManager;
@@ -113,13 +115,11 @@ public class FeatureRenderDispatcher implements AutoCloseable {
         return frame;
     }
 
-    public void renderAllFeatures(final SubmitNodeStorage submitNodeStorage) {
-        try (FeatureRenderDispatcher.PreparedFrame frame = this.prepareFrame(submitNodeStorage)) {
-            frame.executeSolid();
-            frame.executeTranslucent();
-            frame.executeTranslucentAfterTerrain();
-            frame.executeAlwaysOnTop();
-        }
+    public static void renderAllFeatures(final RenderPass renderPass, final FeatureRenderDispatcher.PreparedFrame frame) {
+        frame.executeSolid(renderPass);
+        frame.executeTranslucent(renderPass);
+        frame.executeTranslucentAfterTerrain(renderPass);
+        frame.executeAlwaysOnTop(renderPass);
     }
 
     @Override
@@ -202,73 +202,100 @@ public class FeatureRenderDispatcher implements AutoCloseable {
             return this;
         }
 
-        public void executeSolid() {
+        public void executeSolid(final RenderPass renderPass) {
             FeatureFrameContext context = Objects.requireNonNull(this.context);
             SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                this.executePhase(collection.solid, context);
+                this.executePhase(collection.solid, context, renderPass);
             }
         }
 
-        public void executeTranslucent() {
+        public void executeTranslucent(final RenderPass renderPass) {
             FeatureFrameContext context = Objects.requireNonNull(this.context);
             SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                this.executePhase(collection.shadows, context);
-                this.executePhase(collection.translucentModels, context);
-                this.executePhase(collection.seeThroughNameTags, context);
-                this.executePhase(collection.nameTags, context);
-                this.executePhase(collection.texts, context);
-                this.executePhase(collection.translucentCustomGeometry, context);
+                this.executePhase(collection.shadows, context, renderPass);
+                this.executePhase(collection.translucentModels, context, renderPass);
+                this.executePhase(collection.seeThroughNameTags, context, renderPass);
+                this.executePhase(collection.nameTags, context, renderPass);
+                this.executePhase(collection.texts, context, renderPass);
+                this.executePhase(collection.translucentCustomGeometry, context, renderPass);
             }
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                this.executePhase(collection.shapeOutlines, context);
-                this.executePhase(collection.gizmos, context);
+                this.executePhase(collection.shapeOutlines, context, renderPass);
+                this.executePhase(collection.translucentGizmos, context, renderPass);
             }
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                this.executePhase(collection.translucentBlocksAndItems, context);
-                this.executePhase(collection.breakingOverlay, context);
-                this.executePhase(collection.waterMask, context);
+                this.executePhase(collection.translucentBlocksAndItems, context, renderPass);
+                this.executePhase(collection.breakingOverlay, context, renderPass);
+                this.executePhase(collection.waterMask, context, renderPass);
             }
         }
 
-        public void executeOutline() {
+        public void executeWaterMask(final RenderPass renderPass) {
             FeatureFrameContext context = Objects.requireNonNull(this.context);
             SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                this.executePhase(collection.outline, context);
+                this.executePhase(collection.waterMask, context, renderPass);
             }
         }
 
-        public void executeTranslucentAfterTerrain() {
+        public void executeOit(final OitStage stage, final RenderPass renderPass) {
             FeatureFrameContext context = Objects.requireNonNull(this.context);
             SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                this.executePhase(collection.afterTerrain, context);
+                this.executePhase(collection.oitTranslucent, context, stage, renderPass);
             }
         }
 
-        public void executeAlwaysOnTop() {
+        public void executeOutline(final RenderPass renderPass) {
             FeatureFrameContext context = Objects.requireNonNull(this.context);
             SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                this.executePhase(collection.alwaysOnTop, context);
+                this.executePhase(collection.outline, context, renderPass);
             }
         }
 
-        private void executePhase(final FeatureRenderPhase<?> phase, final FeatureFrameContext context) {
+        public void executeTranslucentAfterTerrain(final RenderPass renderPass) {
+            FeatureFrameContext context = Objects.requireNonNull(this.context);
+            SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
+
+            for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
+                this.executePhase(collection.afterTerrain, context, renderPass);
+            }
+        }
+
+        public void executeAlwaysOnTop(final RenderPass renderPass) {
+            FeatureFrameContext context = Objects.requireNonNull(this.context);
+            SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
+
+            for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
+                this.executePhase(collection.alwaysOnTopGizmos, context, renderPass);
+            }
+        }
+
+        private void executePhase(final FeatureRenderPhase<?> phase, final FeatureFrameContext context, final RenderPass renderPass) {
+            this.executePhase(phase, context, null, renderPass);
+        }
+
+        private void executePhase(
+            final FeatureRenderPhase<?> phase, final FeatureFrameContext context, final @Nullable OitStage stage, final RenderPass renderPass
+        ) {
             ProfilerFiller profiler = Profiler.get();
 
             for (FeatureRenderDispatcher.PreparedGroup<?> group : this.groupsByPhase.getOrDefault(phase, List.of())) {
-                profiler.push(group.featureType.toString());
-                group.execute(context, FeatureRenderDispatcher.this.featureRenderers, this.allSubmits);
+                String featureTypeName = group.featureType.toString();
+                profiler.push(featureTypeName);
+                renderPass.pushDebugGroup(() -> featureTypeName);
+                group.execute(context, stage, renderPass, FeatureRenderDispatcher.this.featureRenderers, this.allSubmits);
+                renderPass.popDebugGroup();
                 profiler.pop();
             }
         }
@@ -277,7 +304,7 @@ public class FeatureRenderDispatcher implements AutoCloseable {
             SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
-                if (!this.groupsByPhase.getOrDefault(collection.alwaysOnTop, List.of()).isEmpty()) {
+                if (!this.groupsByPhase.getOrDefault(collection.alwaysOnTopGizmos, List.of()).isEmpty()) {
                     return true;
                 }
             }
@@ -290,6 +317,18 @@ public class FeatureRenderDispatcher implements AutoCloseable {
 
             for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
                 if (!this.groupsByPhase.getOrDefault(collection.outline, List.of()).isEmpty()) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public boolean hasAnyWaterMask() {
+            SubmitNodeStorage submitNodeStorage = Objects.requireNonNull(this.submitNodeStorage);
+
+            for (SubmitNodeCollection collection : submitNodeStorage.getSubmitsPerOrder().values()) {
+                if (!this.groupsByPhase.getOrDefault(collection.waterMask, List.of()).isEmpty()) {
                     return true;
                 }
             }
@@ -352,9 +391,15 @@ public class FeatureRenderDispatcher implements AutoCloseable {
             featureRenderer.prepareGroup(context, this.sliceUnchecked(submits), this.strictlyOrdered);
         }
 
-        public void execute(final FeatureFrameContext context, final FeatureRendererMap featureRenderers, final List<SubmitNode> submits) {
+        public void execute(
+            final FeatureFrameContext context,
+            final @Nullable OitStage stage,
+            final RenderPass renderPass,
+            final FeatureRendererMap featureRenderers,
+            final List<SubmitNode> submits
+        ) {
             FeatureRenderer<Submit> featureRenderer = featureRenderers.getOrThrow(this.featureType);
-            featureRenderer.executeGroup(context, this.featureGroupIndex, this.sliceUnchecked(submits), this.strictlyOrdered);
+            featureRenderer.executeGroup(context, stage, renderPass, this.featureGroupIndex, this.sliceUnchecked(submits), this.strictlyOrdered);
         }
 
         private List<Submit> sliceUnchecked(final List<SubmitNode> submits) {

@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screens.options;
 
-import com.mojang.authlib.yggdrasil.FriendsService.ResultCode;
+import com.mojang.authlib.services.FriendsService.ResultCode;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;

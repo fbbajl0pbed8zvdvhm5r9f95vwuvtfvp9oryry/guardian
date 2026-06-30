@@ -680,7 +680,7 @@ public class Blocks {
             AmbientLeavesBlockSoundPlayer.of(SoundEvents.POPLAR_LEAVES_AMBIENT, BlockTags.REQUIRED_FOR_POPLAR_LEAF_AMBIENCE),
             p
         ),
-        leavesProperties(SoundType.LEAF_LITTER)
+        leavesProperties(SoundType.LEAF_LITTER).mapColor(MapColor.COLOR_RED)
     );
     public static final Block ORANGE_POPLAR_LEAVES = register(
         BlockItemIds.ORANGE_POPLAR_LEAVES,
@@ -690,7 +690,7 @@ public class Blocks {
             AmbientLeavesBlockSoundPlayer.of(SoundEvents.POPLAR_LEAVES_AMBIENT, BlockTags.REQUIRED_FOR_POPLAR_LEAF_AMBIENCE),
             p
         ),
-        leavesProperties(SoundType.LEAF_LITTER)
+        leavesProperties(SoundType.LEAF_LITTER).mapColor(MapColor.COLOR_ORANGE)
     );
     public static final Block YELLOW_POPLAR_LEAVES = register(
         BlockItemIds.YELLOW_POPLAR_LEAVES,
@@ -700,7 +700,7 @@ public class Blocks {
             AmbientLeavesBlockSoundPlayer.of(SoundEvents.POPLAR_LEAVES_AMBIENT, BlockTags.REQUIRED_FOR_POPLAR_LEAF_AMBIENCE),
             p
         ),
-        leavesProperties(SoundType.LEAF_LITTER)
+        leavesProperties(SoundType.LEAF_LITTER).mapColor(MapColor.COLOR_YELLOW)
     );
     public static final Block AZALEA_LEAVES = register(
         BlockItemIds.AZALEA_LEAVES,

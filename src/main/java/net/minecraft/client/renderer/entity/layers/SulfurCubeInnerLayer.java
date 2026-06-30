@@ -58,7 +58,7 @@ public class SulfurCubeInnerLayer extends RenderLayer<SulfurCubeRenderState, Sul
                 Identifier location = state.isBaby ? SULFUR_CUBE_SMALL_INNER_LOCATION : SULFUR_CUBE_INNER_LOCATION;
                 SulfurCubeModel model = state.isBaby ? this.smallModel : this.normalModel;
                 RenderType renderType = RenderTypes.entityTranslucent(location);
-                submitNodeCollector.order(-1).submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, -1, null, state.outlineColor, null);
+                submitNodeCollector.order(-1).submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, -1, null, state.outlineColor);
             }
         }
     }

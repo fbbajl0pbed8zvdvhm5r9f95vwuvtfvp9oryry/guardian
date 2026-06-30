@@ -26,9 +26,9 @@ import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.NoiseBasedCountPlacement;
 import net.minecraft.world.level.levelgen.placement.NoiseThresholdCountPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import net.minecraft.world.level.levelgen.placement.SurfaceWaterDepthFilter;
 import org.jspecify.annotations.Nullable;
@@ -146,7 +146,7 @@ public class VegetationPlacements {
         builder.add(PlacementUtils.HEIGHTMAP);
         builder.add(BiomeFilter.biome());
         builder.add(CountPlacement.of(96));
-        builder.add(RandomOffsetPlacement.ofTriangle(7, 3));
+        builder.add(OffsetPlacement.ofTriangle(7, 3));
         builder.add(BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE));
         return builder.build();
     }
@@ -265,7 +265,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -277,7 +277,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(
                 BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.GRASS_BLOCK))
             )
@@ -291,7 +291,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(32),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -303,7 +303,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(16),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -313,7 +313,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(2),
                 CountPlacement.of(32),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
             )
         );
@@ -324,7 +324,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(2),
                 CountPlacement.of(32),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(
                     BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.GRASS_BLOCK))
                 )
@@ -338,7 +338,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(32),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -348,7 +348,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(20),
                 CountPlacement.of(32),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
             )
         );
@@ -359,7 +359,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(5),
                 CountPlacement.of(32),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
             )
         );
@@ -371,7 +371,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(32),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -381,7 +381,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(7),
                 CountPlacement.of(32),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
             )
         );
@@ -392,7 +392,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(25),
                 CountPlacement.of(32),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(
                     BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.not(BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.PODZOL)))
                 )
@@ -406,7 +406,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(2),
                 CountPlacement.of(4),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
             )
         );
@@ -418,7 +418,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(4),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -428,7 +428,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(20),
                 CountPlacement.of(4),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
             )
         );
@@ -441,7 +441,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -453,7 +453,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         BlockPredicate melonPlacementPredicate = BlockPredicate.allOf(
@@ -468,7 +468,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(melonPlacementPredicate)
         );
         PlacementUtils.register(
@@ -480,7 +480,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(melonPlacementPredicate)
         );
         PlacementUtils.register(
@@ -492,7 +492,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(
                 BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.GRASS_BLOCK))
             )
@@ -506,7 +506,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(
                 BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN, Blocks.GRASS_BLOCK))
             )
@@ -518,7 +518,7 @@ public class VegetationPlacements {
             Util.copyAndAdd(
                 worldSurfaceSquaredWithCount(4),
                 CountPlacement.of(10),
-                RandomOffsetPlacement.ofTriangle(7, 3),
+                OffsetPlacement.ofTriangle(7, 3),
                 BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
             )
         );
@@ -532,7 +532,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -544,7 +544,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -556,7 +556,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -568,7 +568,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(24),
-            RandomOffsetPlacement.ofTriangle(5, 3),
+            OffsetPlacement.ofTriangle(5, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -579,7 +579,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
             BiomeFilter.biome(),
             CountPlacement.of(8),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -591,7 +591,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(10),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.wouldSurvive(Blocks.CACTUS)))
         );
         PlacementUtils.register(
@@ -603,7 +603,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(10),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.wouldSurvive(Blocks.CACTUS)))
         );
         PlacementUtils.register(
@@ -615,7 +615,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(20),
-            RandomOffsetPlacement.ofTriangle(4, 0),
+            OffsetPlacement.ofTriangle(4, 0),
             VegetationFeatures.nearWaterPredicate(Blocks.SUGAR_CANE)
         );
         PlacementUtils.register(
@@ -626,7 +626,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(20),
-            RandomOffsetPlacement.ofTriangle(4, 0),
+            OffsetPlacement.ofTriangle(4, 0),
             VegetationFeatures.nearWaterPredicate(Blocks.SUGAR_CANE)
         );
         PlacementUtils.register(
@@ -638,7 +638,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(20),
-            RandomOffsetPlacement.ofTriangle(4, 0),
+            OffsetPlacement.ofTriangle(4, 0),
             VegetationFeatures.nearWaterPredicate(Blocks.SUGAR_CANE)
         );
         PlacementUtils.register(
@@ -650,7 +650,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(20),
-            RandomOffsetPlacement.ofTriangle(4, 0),
+            OffsetPlacement.ofTriangle(4, 0),
             VegetationFeatures.nearWaterPredicate(Blocks.SUGAR_CANE)
         );
         PlacementUtils.register(
@@ -663,7 +663,7 @@ public class VegetationPlacements {
             BiomeFilter.biome(),
             VegetationFeatures.nearWaterPredicate(Blocks.FIREFLY_BUSH),
             CountPlacement.of(20),
-            RandomOffsetPlacement.ofTriangle(4, 3),
+            OffsetPlacement.ofTriangle(4, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -676,7 +676,7 @@ public class VegetationPlacements {
             BiomeFilter.biome(),
             VegetationFeatures.nearWaterPredicate(Blocks.FIREFLY_BUSH),
             CountPlacement.of(20),
-            RandomOffsetPlacement.ofTriangle(4, 3),
+            OffsetPlacement.ofTriangle(4, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -688,7 +688,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(20),
-            RandomOffsetPlacement.ofTriangle(4, 3),
+            OffsetPlacement.ofTriangle(4, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -700,7 +700,7 @@ public class VegetationPlacements {
             PlacementUtils.FULL_RANGE,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -712,7 +712,7 @@ public class VegetationPlacements {
             PlacementUtils.FULL_RANGE,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(context, BROWN_MUSHROOM_NORMAL, brownMushroom, getMushroomPlacement(256, null));
@@ -733,7 +733,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -745,7 +745,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -758,7 +758,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -770,7 +770,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -783,7 +783,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -795,7 +795,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -806,7 +806,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -828,7 +828,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(64),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(
@@ -840,7 +840,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP,
             BiomeFilter.biome(),
             CountPlacement.of(8),
-            RandomOffsetPlacement.ofTriangle(6, 2),
+            OffsetPlacement.ofTriangle(6, 2),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementModifier treeThreshold = SurfaceWaterDepthFilter.forMaxDepth(0);
@@ -914,7 +914,7 @@ public class VegetationPlacements {
             PlacementUtils.HEIGHTMAP_NO_LEAVES,
             BiomeFilter.biome(),
             CountPlacement.of(96),
-            RandomOffsetPlacement.ofTriangle(7, 3),
+            OffsetPlacement.ofTriangle(7, 3),
             BlockPredicateFilter.forPredicate(BlockPredicate.ONLY_IN_AIR_PREDICATE)
         );
         PlacementUtils.register(

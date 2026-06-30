@@ -1,8 +1,6 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.math.OctahedralGroup;
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,9 +44,6 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.jspecify.annotations.Nullable;
 
 public class BedBlock extends HorizontalDirectionalBlock {
-    public static final MapCodec<BedBlock> CODEC = RecordCodecBuilder.mapCodec(
-        i -> i.group(DyeColor.CODEC.fieldOf("color").forGetter(BedBlock::getColor), propertiesCodec()).apply(i, BedBlock::new)
-    );
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     private static final Map<Direction, VoxelShape> SHAPES = Util.make(() -> {
@@ -57,11 +52,6 @@ public class BedBlock extends HorizontalDirectionalBlock {
         return Shapes.rotateHorizontal(Shapes.or(Block.column(16.0, 3.0, 9.0), northWestLeg, northEastLeg));
     });
     private final DyeColor color;
-
-    @Override
-    public MapCodec<BedBlock> codec() {
-        return CODEC;
-    }
 
     public BedBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
         super(properties);

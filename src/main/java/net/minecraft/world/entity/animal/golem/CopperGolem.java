@@ -228,7 +228,9 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
             }
 
             if (itemStack.is(Items.HONEYCOMB) && this.nextWeatheringTick != -2L) {
-                level.levelEvent(this, 3003, this.blockPosition(), 0);
+                BlockPos pos = this.blockPosition();
+                level.levelEvent(this, 3003, pos, 0);
+                level.playSound(null, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0F, 1.0F);
                 this.nextWeatheringTick = -2L;
                 this.usePlayerItem(player, hand, itemStack);
                 return InteractionResult.SUCCESS_SERVER;

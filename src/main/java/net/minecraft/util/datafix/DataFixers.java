@@ -64,7 +64,6 @@ import net.minecraft.util.datafix.fixes.BlockPropertyRenameAndFix;
 import net.minecraft.util.datafix.fixes.BlockRenameFix;
 import net.minecraft.util.datafix.fixes.BlockStateStructureTemplateFix;
 import net.minecraft.util.datafix.fixes.BoatSplitFix;
-import net.minecraft.util.datafix.fixes.CarvingStepRemoveFix;
 import net.minecraft.util.datafix.fixes.CatTypeFix;
 import net.minecraft.util.datafix.fixes.CauldronRenameFix;
 import net.minecraft.util.datafix.fixes.CavesAndCliffsRenames;
@@ -1450,8 +1449,6 @@ public class DataFixers {
         fixerUpper.addFixer(new OminousBannerRarityFix(v4054));
         Schema v4055 = fixerUpper.addSchema(4055, SAME_NAMESPACED);
         fixerUpper.addFixer(new AttributeIdPrefixFix(v4055));
-        Schema v4057 = fixerUpper.addSchema(4057, SAME_NAMESPACED);
-        fixerUpper.addFixer(new CarvingStepRemoveFix(v4057));
         Schema v4059 = fixerUpper.addSchema(4059, V4059::new);
         fixerUpper.addFixer(new FoodToConsumableFix(v4059));
         Schema v4061 = fixerUpper.addSchema(4061, SAME_NAMESPACED);

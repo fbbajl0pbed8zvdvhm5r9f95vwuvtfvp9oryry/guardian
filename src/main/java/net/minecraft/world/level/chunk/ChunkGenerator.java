@@ -65,6 +65,7 @@ import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.feature.FeatureCountTracker;
+import net.minecraft.world.level.levelgen.placement.FeaturePlacer;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -127,7 +128,13 @@ public abstract class ChunkGenerator {
     }
 
     public abstract void applyCarvers(
-        WorldGenRegion region, long seed, final RandomState randomState, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunk
+        WorldGenRegion region,
+        long seed,
+        RandomState randomState,
+        BiomeManager biomeManager,
+        StructureManager structureManager,
+        ChunkAccess chunk,
+        CarvingMask.@Nullable Filter filter
     );
 
     public @Nullable Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
@@ -341,6 +348,7 @@ public abstract class ChunkGenerator {
             });
             possibleBiomes.retainAll(this.biomeSource.possibleBiomes());
             int featureStepCount = featureList.size();
+            FeaturePlacer placer = new FeaturePlacer(level, this);
 
             try {
                 Registry<PlacedFeature> featureRegistry = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
@@ -398,7 +406,7 @@ public abstract class ChunkGenerator {
 
                             try {
                                 level.setCurrentlyGenerating(currentlyGenerating);
-                                feature.placeWithBiomeCheck(level, this, random, origin);
+                                placer.placeWithBiomeCheck(feature, random, origin);
                             } catch (Exception e) {
                                 CrashReport report = CrashReport.forThrowable(e, "Feature placement");
                                 report.addCategory("Feature").setDetail("Description", currentlyGenerating::get);

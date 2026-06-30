@@ -218,6 +218,9 @@ public class DataComponents {
         "swing_animation", b -> b.persistent(SwingAnimation.CODEC).networkSynchronized(SwingAnimation.STREAM_CODEC)
     );
     public static final DataComponentType<Integer> ADDITIONAL_TRADE_COST = register("additional_trade_cost", b -> b.networkSynchronized(ByteBufCodecs.VAR_INT));
+    public static final DataComponentType<BlockTransformer> BLOCK_TRANSFORMER = register(
+        "block_transformer", b -> b.persistent(BlockTransformer.CODEC).networkSynchronized(BlockTransformer.STREAM_CODEC).cacheEncoding()
+    );
     public static final DataComponentType<ItemEnchantments> STORED_ENCHANTMENTS = register(
         "stored_enchantments", b -> b.persistent(ItemEnchantments.CODEC).networkSynchronized(ItemEnchantments.STREAM_CODEC).cacheEncoding()
     );

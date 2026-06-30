@@ -20,8 +20,8 @@ import net.minecraft.world.level.levelgen.placement.CountPlacement;
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.RarityFilter;
 import net.minecraft.world.level.levelgen.placement.SurfaceRelativeThresholdFilter;
 
@@ -145,7 +145,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             CountPlacement.of(UniformInt.of(1, 5)),
-            RandomOffsetPlacement.of(ClampedNormalInt.of(0.0F, 3.0F, -10, 10), ClampedNormalInt.of(0.0F, 0.6F, -2, 2)),
+            OffsetPlacement.of(ClampedNormalInt.of(0.0F, 3.0F, -10, 10), ClampedNormalInt.of(0.0F, 0.6F, -2, 2)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -156,7 +156,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             CountPlacement.of(UniformInt.of(1, 5)),
-            RandomOffsetPlacement.of(ClampedNormalInt.of(0.0F, 3.0F, -10, 10), ClampedNormalInt.of(0.0F, 0.6F, -2, 2)),
+            OffsetPlacement.of(ClampedNormalInt.of(0.0F, 3.0F, -10, 10), ClampedNormalInt.of(0.0F, 0.6F, -2, 2)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -187,7 +187,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -198,7 +198,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -209,7 +209,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.hasSturdyFace(Direction.DOWN), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -220,7 +220,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-            RandomOffsetPlacement.vertical(ConstantInt.of(1)),
+            OffsetPlacement.vertical(ConstantInt.of(1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -231,7 +231,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-            RandomOffsetPlacement.vertical(ConstantInt.of(1)),
+            OffsetPlacement.vertical(ConstantInt.of(1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -242,7 +242,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
@@ -253,7 +253,7 @@ public class CavePlacements {
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_PREDICATE, 12),
-            RandomOffsetPlacement.vertical(ConstantInt.of(-1)),
+            OffsetPlacement.vertical(ConstantInt.of(-1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(

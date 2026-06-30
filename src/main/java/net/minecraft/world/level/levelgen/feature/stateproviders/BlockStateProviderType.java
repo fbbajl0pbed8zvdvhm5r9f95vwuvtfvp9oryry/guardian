@@ -19,6 +19,9 @@ public class BlockStateProviderType<P extends BlockStateProvider> {
     public static final BlockStateProviderType<RuleBasedStateProvider> RULE_BASED_STATE_PROVIDER = register(
         "rule_based_state_provider", RuleBasedStateProvider.CODEC
     );
+    public static final BlockStateProviderType<CopyPropertiesProvider> COPY_PROPERTIES_PROVIDER = register(
+        "copy_properties_provider", CopyPropertiesProvider.CODEC
+    );
     private final MapCodec<P> codec;
 
     private static <P extends BlockStateProvider> BlockStateProviderType<P> register(final String name, final MapCodec<P> codec) {

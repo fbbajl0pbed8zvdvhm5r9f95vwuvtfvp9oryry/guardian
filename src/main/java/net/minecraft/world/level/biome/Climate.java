@@ -15,7 +15,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
@@ -87,10 +86,6 @@ public class Climate {
         return new Climate.Sampler(zero, zero, zero, zero, zero, zero);
     }
 
-    public static BlockPos findSpawnPosition(final List<Climate.ParameterPoint> targetClimates, final Climate.Sampler sampler) {
-        return (new Climate.SpawnFinder(targetClimates, sampler)).result.location();
-    }
-
     @VisibleForTesting
     interface DistanceMetric<T> {
         long distance(Climate.RTree.Node<T> node, long[] target);
@@ -136,12 +131,6 @@ public class Climate {
         public long distance(final long target) {
             long above = target - this.max;
             long below = this.min - target;
-            return above > 0L ? above : Math.max(below, 0L);
-        }
-
-        public long distance(final Climate.Parameter target) {
-            long above = target.min() - this.max;
-            long below = this.min - target.max();
             return above > 0L ? above : Math.max(below, 0L);
         }
 
@@ -228,7 +217,7 @@ public class Climate {
                 .apply(i, Climate.ParameterPoint::new)
         );
 
-        private long fitness(final Climate.TargetPoint target) {
+        public long fitness(final Climate.TargetPoint target) {
             return Mth.square(this.temperature.distance(target.temperature))
                 + Mth.square(this.humidity.distance(target.humidity))
                 + Mth.square(this.continentalness.distance(target.continentalness))
@@ -500,61 +489,6 @@ public class Climate {
                 (float)this.depth.compute(context),
                 (float)this.weirdness.compute(context)
             );
-        }
-    }
-
-    private static class SpawnFinder {
-        private static final long MAX_RADIUS = 2048L;
-        private Climate.SpawnFinder.Result result;
-
-        private SpawnFinder(final List<Climate.ParameterPoint> targetClimates, final Climate.Sampler sampler) {
-            this.result = getSpawnPositionAndFitness(targetClimates, sampler, 0, 0);
-            this.radialSearch(targetClimates, sampler, 2048.0F, 512.0F);
-            this.radialSearch(targetClimates, sampler, 512.0F, 32.0F);
-        }
-
-        private void radialSearch(
-            final List<Climate.ParameterPoint> targetClimates, final Climate.Sampler sampler, final float maxRadius, final float radiusIncrement
-        ) {
-            float angle = 0.0F;
-            float radius = radiusIncrement;
-            BlockPos searchOrigin = this.result.location();
-
-            while (radius <= maxRadius) {
-                int x = searchOrigin.getX() + (int)(Math.sin(angle) * radius);
-                int z = searchOrigin.getZ() + (int)(Math.cos(angle) * radius);
-                Climate.SpawnFinder.Result candidate = getSpawnPositionAndFitness(targetClimates, sampler, x, z);
-                if (candidate.fitness() < this.result.fitness()) {
-                    this.result = candidate;
-                }
-
-                angle += radiusIncrement / radius;
-                if (angle > Math.PI * 2) {
-                    angle = 0.0F;
-                    radius += radiusIncrement;
-                }
-            }
-        }
-
-        private static Climate.SpawnFinder.Result getSpawnPositionAndFitness(
-            final List<Climate.ParameterPoint> targetClimates, final Climate.Sampler sampler, final int blockX, final int blockZ
-        ) {
-            Climate.TargetPoint targetPoint = sampler.sample(QuartPos.fromBlock(blockX), 0, QuartPos.fromBlock(blockZ));
-            Climate.TargetPoint zeroDepthTargetPoint = new Climate.TargetPoint(
-                targetPoint.temperature(), targetPoint.humidity(), targetPoint.continentalness(), targetPoint.erosion(), 0L, targetPoint.weirdness()
-            );
-            long minFitness = Long.MAX_VALUE;
-
-            for (Climate.ParameterPoint point : targetClimates) {
-                minFitness = Math.min(minFitness, point.fitness(zeroDepthTargetPoint));
-            }
-
-            long distanceBiasToWorldOrigin = Mth.square((long)blockX) + Mth.square((long)blockZ);
-            long fitnessWithDistance = minFitness * Mth.square(2048L) + distanceBiasToWorldOrigin;
-            return new Climate.SpawnFinder.Result(new BlockPos(blockX, 0, blockZ), fitnessWithDistance);
-        }
-
-        private record Result(BlockPos location, long fitness) {
         }
     }
 

@@ -13,6 +13,7 @@ import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -118,10 +119,7 @@ public class ChunkStatusTasks {
     ) {
         ServerLevel level = context.level();
         WorldGenRegion region = new WorldGenRegion(level, chunks, step, chunk);
-        if (chunk instanceof ProtoChunk protoChunk) {
-            Blender.addAroundOldChunksCarvingMaskFilter(region, protoChunk);
-        }
-
+        CarvingMask.Filter filter = chunk instanceof ProtoChunk protoChunk ? Blender.createAroundOldChunksCarvingMaskFilter(region, protoChunk) : null;
         context.generator()
             .applyCarvers(
                 region,
@@ -129,8 +127,13 @@ public class ChunkStatusTasks {
                 level.getChunkSource().randomState(),
                 level.getBiomeManager(),
                 level.structureManager().forWorldGenRegion(region),
-                chunk
+                chunk,
+                filter
             );
+        Heightmap.primeHeightmaps(
+            chunk,
+            EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE)
+        );
         return CompletableFuture.completedFuture(chunk);
     }
 
@@ -138,10 +141,6 @@ public class ChunkStatusTasks {
         final WorldGenContext context, final ChunkStep step, final StaticCache2D<GenerationChunkHolder> chunks, final ChunkAccess chunk
     ) {
         ServerLevel level = context.level();
-        Heightmap.primeHeightmaps(
-            chunk,
-            EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE)
-        );
         WorldGenRegion region = new WorldGenRegion(level, chunks, step, chunk);
         if (!SharedConstants.DEBUG_DISABLE_FEATURES) {
             context.generator().applyBiomeDecoration(region, chunk, level.structureManager().forWorldGenRegion(region));

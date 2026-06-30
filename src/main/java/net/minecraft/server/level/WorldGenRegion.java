@@ -61,7 +61,7 @@ import org.slf4j.Logger;
 
 public class WorldGenRegion implements WorldGenLevel {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final StaticCache2D<GenerationChunkHolder> cache;
+    private final StaticCache2D<@Nullable ChunkAccess> cache;
     private final ChunkAccess center;
     private final ServerLevel level;
     private final long seed;
@@ -81,7 +81,11 @@ public class WorldGenRegion implements WorldGenLevel {
 
     public WorldGenRegion(final ServerLevel level, final StaticCache2D<GenerationChunkHolder> cache, final ChunkStep generatingStep, final ChunkAccess center) {
         this.generatingStep = generatingStep;
-        this.cache = cache;
+        this.cache = cache.map((holder, x, z) -> {
+            int distance = center.getPos().getChessboardDistance(x, z);
+            ChunkStatus maxAllowedStatus = distance >= generatingStep.directDependencies().size() ? null : generatingStep.directDependencies().get(distance);
+            return maxAllowedStatus == null ? null : holder.getChunkIfPresentUnchecked(maxAllowedStatus);
+        });
         this.center = center;
         this.level = level;
         this.seed = level.getSeed();
@@ -119,17 +123,14 @@ public class WorldGenRegion implements WorldGenLevel {
         ChunkStatus maxAllowedStatus = distance >= this.generatingStep.directDependencies().size()
             ? null
             : this.generatingStep.directDependencies().get(distance);
-        GenerationChunkHolder chunkHolder;
+        ChunkAccess chunk;
         if (maxAllowedStatus != null) {
-            chunkHolder = this.cache.get(chunkX, chunkZ);
-            if (targetStatus.isOrBefore(maxAllowedStatus)) {
-                ChunkAccess chunk = chunkHolder.getChunkIfPresentUnchecked(maxAllowedStatus);
-                if (chunk != null) {
-                    return chunk;
-                }
+            chunk = this.cache.get(chunkX, chunkZ);
+            if (chunk != null && targetStatus.isOrBefore(maxAllowedStatus)) {
+                return chunk;
             }
         } else {
-            chunkHolder = null;
+            chunk = null;
         }
 
         CrashReport report = CrashReport.forThrowable(
@@ -139,7 +140,7 @@ public class WorldGenRegion implements WorldGenLevel {
         category.setDetail("Requested chunk", String.format(Locale.ROOT, "%d, %d", chunkX, chunkZ));
         category.setDetail("Generating status", () -> this.generatingStep.targetStatus().getName());
         category.setDetail("Requested status", targetStatus::getName);
-        category.setDetail("Actual status", () -> chunkHolder == null ? "[out of cache bounds]" : chunkHolder.getPersistedStatus().getName());
+        category.setDetail("Actual status", () -> chunk == null ? "[out of cache bounds]" : chunk.getPersistedStatus().getName());
         category.setDetail("Maximum allowed status", () -> maxAllowedStatus == null ? "null" : maxAllowedStatus.getName());
         category.setDetail("Dependencies", this.generatingStep.directDependencies()::toString);
         category.setDetail("Requested distance", distance);

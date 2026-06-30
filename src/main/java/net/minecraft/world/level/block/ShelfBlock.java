@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
@@ -47,7 +46,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContainer, SideChainPartBlock, SimpleWaterloggedBlock {
-    public static final MapCodec<ShelfBlock> CODEC = simpleCodec(ShelfBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<SideChainPart> SIDE_CHAIN_PART = BlockStateProperties.SIDE_CHAIN_PART;
@@ -55,11 +53,6 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
     private static final Map<Direction, VoxelShape> SHAPES = Shapes.rotateHorizontal(
         Shapes.or(Block.box(0.0, 12.0, 11.0, 16.0, 16.0, 13.0), Block.box(0.0, 0.0, 13.0, 16.0, 16.0, 16.0), Block.box(0.0, 0.0, 11.0, 16.0, 4.0, 13.0))
     );
-
-    @Override
-    public MapCodec<ShelfBlock> codec() {
-        return CODEC;
-    }
 
     public ShelfBlock(final BlockBehaviour.Properties properties) {
         super(properties);

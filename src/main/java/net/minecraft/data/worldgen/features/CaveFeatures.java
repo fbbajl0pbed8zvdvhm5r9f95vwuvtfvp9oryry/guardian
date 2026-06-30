@@ -55,8 +55,8 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.RandomizedIntSt
 import net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 import net.minecraft.world.level.levelgen.placement.EnvironmentScanPlacement;
+import net.minecraft.world.level.levelgen.placement.OffsetPlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.placement.RandomOffsetPlacement;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
 public class CaveFeatures {
@@ -126,7 +126,7 @@ public class CaveFeatures {
         HolderGetter<Block> blocks = context.lookup(Registries.BLOCK);
         HolderGetter<Feature> configuredFeatures = context.lookup(Registries.FEATURE);
         HolderGetter<StructureProcessorList> processorLists = context.lookup(Registries.PROCESSOR_LIST);
-        context.register(MONSTER_ROOM, MonsterRoomFeature.INSTANCE);
+        context.register(MONSTER_ROOM, new MonsterRoomFeature());
         List<Identifier> fossilStructures = List.of(
             Identifier.withDefaultNamespace("fossil/spine_1"),
             Identifier.withDefaultNamespace("fossil/spine_2"),
@@ -203,7 +203,7 @@ public class CaveFeatures {
                             0.5F
                         ),
                         EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
-                        RandomOffsetPlacement.vertical(ConstantInt.of(1))
+                        OffsetPlacement.vertical(ConstantInt.of(1))
                     ),
                     PlacementUtils.inlinePlaced(
                         new SpeleothemFeature(
@@ -216,7 +216,7 @@ public class CaveFeatures {
                             0.5F
                         ),
                         EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
-                        RandomOffsetPlacement.vertical(ConstantInt.of(-1))
+                        OffsetPlacement.vertical(ConstantInt.of(-1))
                     )
                 )
             )
@@ -255,7 +255,7 @@ public class CaveFeatures {
                             0.5F
                         ),
                         EnvironmentScanPlacement.scanningFor(Direction.DOWN, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
-                        RandomOffsetPlacement.vertical(ConstantInt.of(1))
+                        OffsetPlacement.vertical(ConstantInt.of(1))
                     ),
                     PlacementUtils.inlinePlaced(
                         new SpeleothemFeature(
@@ -268,7 +268,7 @@ public class CaveFeatures {
                             0.5F
                         ),
                         EnvironmentScanPlacement.scanningFor(Direction.UP, BlockPredicate.solid(), BlockPredicate.ONLY_IN_AIR_OR_WATER_PREDICATE, 12),
-                        RandomOffsetPlacement.vertical(ConstantInt.of(-1))
+                        OffsetPlacement.vertical(ConstantInt.of(-1))
                     )
                 )
             )

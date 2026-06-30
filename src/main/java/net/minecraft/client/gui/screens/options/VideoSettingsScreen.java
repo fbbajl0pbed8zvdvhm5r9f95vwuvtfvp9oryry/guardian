@@ -88,10 +88,6 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         super(lastScreen, options, TITLE);
         this.gpuWarnlistManager = minecraft.getGpuWarnlistManager();
         this.gpuWarnlistManager.resetWarnings();
-        if (options.improvedTransparency().get()) {
-            this.gpuWarnlistManager.dismissWarning();
-        }
-
         this.oldMipmaps = options.mipmapLevels().get();
         this.oldAnisotropyBit = options.maxAnisotropyBit().get();
         this.oldTextureFiltering = options.textureFiltering().get();

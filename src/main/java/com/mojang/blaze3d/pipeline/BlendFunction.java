@@ -23,6 +23,7 @@ public record BlendFunction(BlendEquation color, BlendEquation alpha) {
     public static final BlendFunction INVERT = new BlendFunction(
         BlendFactor.ONE_MINUS_DST_COLOR, BlendFactor.ONE_MINUS_SRC_COLOR, BlendFactor.ONE, BlendFactor.ZERO
     );
+    public static final BlendFunction MAX = new BlendFunction(BlendFactor.ONE, BlendFactor.ONE, BlendOp.MAX);
 
     public BlendFunction(
         final BlendFactor srcColorFactor,

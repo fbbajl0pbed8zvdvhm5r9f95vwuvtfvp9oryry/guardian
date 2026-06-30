@@ -7,8 +7,10 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
+import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.pipeline.PipelineCache;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.GLX;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
 import java.util.Locale;
@@ -65,15 +67,54 @@ public class RenderSystem {
     private static final AtomicLong pollEventsWaitStart = new AtomicLong();
     private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
     private static final ArrayListDeque<RenderSystem.GpuAsyncTask> PENDING_FENCES = new ArrayListDeque<>();
-    public static @Nullable GpuTextureView outputColorTextureOverride;
-    public static @Nullable GpuTextureView outputDepthTextureOverride;
+    public static boolean isRenderingLevel = false;
     private static @Nullable GpuBuffer globalSettingsUniform;
     private static @Nullable DynamicUniforms dynamicUniforms;
     private static final ScissorState scissorStateForRenderTypeDraws = new ScissorState();
     private static final SamplerCache samplerCache = new SamplerCache();
+    private static @Nullable PipelineCache fallbackPipelineCache;
+    private static @Nullable PipelineCache currentPipelineCache;
 
     public static SamplerCache getSamplerCache() {
         return samplerCache;
+    }
+
+    public static void setFallbackPipelineCache(final PipelineCache pipelineCache) {
+        if (fallbackPipelineCache != null) {
+            throw new IllegalStateException("Fallback pipeline cache already set");
+        }
+
+        fallbackPipelineCache = pipelineCache;
+    }
+
+    public static @Nullable PipelineCache setCurrentPipelineCache(final PipelineCache pipelineCache) {
+        PipelineCache oldCache = currentPipelineCache;
+        currentPipelineCache = pipelineCache;
+        return oldCache;
+    }
+
+    public static @Nullable CompiledRenderPipeline getCompiledPipelineNullable(final RenderPipeline pipeline) {
+        if (currentPipelineCache != null) {
+            CompiledRenderPipeline cachedPipeline = currentPipelineCache.get(pipeline);
+            if (cachedPipeline != null) {
+                return cachedPipeline;
+            }
+        }
+
+        if (fallbackPipelineCache == null) {
+            throw new IllegalStateException("Fallback pipeline cache not yet set");
+        } else {
+            return fallbackPipelineCache.get(pipeline);
+        }
+    }
+
+    public static CompiledRenderPipeline getCompiledPipeline(final RenderPipeline pipeline) {
+        CompiledRenderPipeline compiledPipeline = getCompiledPipelineNullable(pipeline);
+        if (compiledPipeline != null) {
+            return compiledPipeline;
+        } else {
+            throw new IllegalStateException("Failed to find or load pipeline " + pipeline.getLocation());
+        }
     }
 
     public static void initRenderThread() {
@@ -156,6 +197,14 @@ public class RenderSystem {
     }
 
     public static void shutdownRenderer() {
+        if (currentPipelineCache != null) {
+            currentPipelineCache.close();
+        }
+
+        if (fallbackPipelineCache != null) {
+            fallbackPipelineCache.close();
+        }
+
         sharedSequential.close();
         sharedSequentialQuad.close();
         sharedSequentialLines.close();
@@ -295,6 +344,12 @@ public class RenderSystem {
         }
     }
 
+    public static void resizeAllAutoStorageIndexBuffers() {
+        sharedSequential.resizeToRequestedIndexCount();
+        sharedSequentialQuad.resizeToRequestedIndexCount();
+        sharedSequentialLines.resizeToRequestedIndexCount();
+    }
+
     @Environment(EnvType.CLIENT)
     public static final class AutoStorageIndexBuffer implements AutoCloseable {
         private final int vertexStride;
@@ -303,6 +358,7 @@ public class RenderSystem {
         private @Nullable GpuBuffer buffer;
         private IndexType type = IndexType.SHORT;
         private int indexCount;
+        private int maxRequestedIndexCount;
 
         private AutoStorageIndexBuffer(final int vertexStride, final int indexStride, final RenderSystem.AutoStorageIndexBuffer.IndexGenerator generator) {
             this.vertexStride = vertexStride;
@@ -321,8 +377,21 @@ public class RenderSystem {
             return indexCount <= this.indexCount;
         }
 
+        public void requestIndexCount(final int indexCount) {
+            this.maxRequestedIndexCount = Math.max(this.maxRequestedIndexCount, indexCount);
+        }
+
+        public void resizeToRequestedIndexCount() {
+            this.ensureStorage(this.maxRequestedIndexCount);
+        }
+
         public GpuBuffer getBuffer(final int indexCount) {
+            this.requestIndexCount(indexCount);
             this.ensureStorage(indexCount);
+            return this.buffer;
+        }
+
+        public GpuBuffer getBuffer() {
             return this.buffer;
         }
 

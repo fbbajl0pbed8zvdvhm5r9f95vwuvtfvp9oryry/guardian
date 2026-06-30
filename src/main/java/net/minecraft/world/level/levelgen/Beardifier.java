@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Interval;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
@@ -19,6 +20,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import org.jspecify.annotations.Nullable;
 
 public class Beardifier implements DensityFunctions.BeardifierOrMarker {
+    public static final Interval RANGE = Interval.INFINITE;
     public static final int BEARD_KERNEL_RADIUS = 12;
     private static final int BEARD_KERNEL_SIZE = 24;
     private static final float[] BEARD_KERNEL = Util.make(new float[13824], kernel -> {
@@ -153,16 +155,6 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
         }
 
         return noiseValue;
-    }
-
-    @Override
-    public double minValue() {
-        return Double.NEGATIVE_INFINITY;
-    }
-
-    @Override
-    public double maxValue() {
-        return Double.POSITIVE_INFINITY;
     }
 
     private static double getBuryContribution(final double dx, final double dy, final double dz) {

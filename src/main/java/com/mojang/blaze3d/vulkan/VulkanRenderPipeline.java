@@ -33,21 +33,48 @@ import org.lwjgl.vulkan.VkVertexInputBindingDivisorDescriptionEXT;
 import org.lwjgl.vulkan.VkPipelineShaderStageCreateInfo.Buffer;
 
 @Environment(EnvType.CLIENT)
-public record VulkanRenderPipeline(
-    RenderPipeline info,
-    VulkanDevice device,
-    long withDepthPipeline,
-    long withoutDepthPipeline,
-    long pipelineLayout,
-    VulkanBindGroupLayout layout,
-    long vertexModule,
-    long fragmentModule
-) implements CompiledRenderPipeline, Destroyable {
-    public static final long INVALID_PIPELINE = 0L;
+public final class VulkanRenderPipeline implements CompiledRenderPipeline, Destroyable {
+    private final VulkanDevice device;
+    private final RenderPipeline info;
+    private final long withDepthPipeline;
+    private final long withoutDepthPipeline;
+    private final long pipelineLayout;
+    private final VulkanBindGroupLayout layout;
+    private final long vertexModule;
+    private final long fragmentModule;
+    private boolean closed;
+
+    public VulkanRenderPipeline(
+        final VulkanDevice device,
+        final RenderPipeline info,
+        final long withDepthPipeline,
+        final long withoutDepthPipeline,
+        final long pipelineLayout,
+        final VulkanBindGroupLayout layout,
+        final long vertexModule,
+        final long fragmentModule
+    ) {
+        this.info = info;
+        this.device = device;
+        this.withDepthPipeline = withDepthPipeline;
+        this.withoutDepthPipeline = withoutDepthPipeline;
+        this.pipelineLayout = pipelineLayout;
+        this.layout = layout;
+        this.vertexModule = vertexModule;
+        this.fragmentModule = fragmentModule;
+    }
 
     @Override
-    public boolean isValid() {
-        return this.withDepthPipeline != 0L;
+    public boolean isClosed() {
+        return this.closed;
+    }
+
+    @Override
+    public void close() {
+        if (!this.closed) {
+            this.closed = true;
+            this.device.createCommandEncoder().queueForDestroy(this);
+        }
     }
 
     public static VulkanRenderPipeline compile(
@@ -220,7 +247,7 @@ public record VulkanRenderPipeline(
                 withoutDepthPipeline = 0L;
             }
 
-            return new VulkanRenderPipeline(pipeline, device, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule);
+            return new VulkanRenderPipeline(device, pipeline, withDepthPipeline, withoutDepthPipeline, pipelineLayout, layout, vertexModule, fragmentModule);
         }
     }
 
@@ -246,6 +273,39 @@ public record VulkanRenderPipeline(
             .dstColorBlendFactor(VulkanConst.toVk(blendFunction.color().destFactor()))
             .srcAlphaBlendFactor(VulkanConst.toVk(blendFunction.alpha().sourceFactor()))
             .srcColorBlendFactor(VulkanConst.toVk(blendFunction.color().sourceFactor()));
+    }
+
+    @Override
+    public RenderPipeline info() {
+        return this.info;
+    }
+
+    public VulkanDevice device() {
+        return this.device;
+    }
+
+    public long withDepthPipeline() {
+        return this.withDepthPipeline;
+    }
+
+    public long withoutDepthPipeline() {
+        return this.withoutDepthPipeline;
+    }
+
+    public long pipelineLayout() {
+        return this.pipelineLayout;
+    }
+
+    public VulkanBindGroupLayout layout() {
+        return this.layout;
+    }
+
+    public long vertexModule() {
+        return this.vertexModule;
+    }
+
+    public long fragmentModule() {
+        return this.fragmentModule;
     }
 }
 

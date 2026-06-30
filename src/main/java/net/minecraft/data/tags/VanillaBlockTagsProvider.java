@@ -325,35 +325,6 @@ public class VanillaBlockTagsProvider extends TagsProvider<Block> {
             .add(new BlockItemId[]{BlockItemIds.NETHERRACK})
             .add(new BlockItemId[]{BlockItemIds.BASALT})
             .add(new BlockItemId[]{BlockItemIds.BLACKSTONE});
-        this.tag(BlockTags.OVERWORLD_CARVER_REPLACEABLES)
-            .addTag(BlockTags.BASE_STONE_OVERWORLD)
-            .addTag(BlockTags.SUBSTRATE_OVERWORLD)
-            .addTag(BlockTags.SAND)
-            .addTag(BlockTags.TERRACOTTA)
-            .addTag(BlockTags.IRON_ORES)
-            .addTag(BlockTags.COPPER_ORES)
-            .addTag(BlockTags.SNOW)
-            .add(BlockIds.WATER)
-            .add(
-                BlockItemIds.GRAVEL,
-                BlockItemIds.SUSPICIOUS_GRAVEL,
-                BlockItemIds.SANDSTONE,
-                BlockItemIds.RED_SANDSTONE,
-                BlockItemIds.CALCITE,
-                BlockItemIds.PACKED_ICE,
-                BlockItemIds.RAW_IRON_BLOCK,
-                BlockItemIds.RAW_COPPER_BLOCK,
-                BlockItemIds.CINNABAR,
-                BlockItemIds.SULFUR,
-                BlockItemIds.POTENT_SULFUR
-            );
-        this.tag(BlockTags.NETHER_CARVER_REPLACEABLES)
-            .addTag(BlockTags.BASE_STONE_OVERWORLD)
-            .addTag(BlockTags.BASE_STONE_NETHER)
-            .addTag(BlockTags.SUBSTRATE_OVERWORLD)
-            .addTag(BlockTags.NYLIUM)
-            .addTag(BlockTags.WART_BLOCKS)
-            .add(BlockItemIds.SOUL_SAND, BlockItemIds.SOUL_SOIL);
         this.tag(BlockTags.BENEATH_TREE_PODZOL_REPLACEABLE).addTag(BlockTags.SUBSTRATE_OVERWORLD);
         this.tag(BlockTags.BENEATH_BAMBOO_PODZOL_REPLACEABLE).addTag(BlockTags.SUBSTRATE_OVERWORLD);
         this.tag(BlockTags.CANNOT_REPLACE_BELOW_TREE_TRUNK)
@@ -361,6 +332,19 @@ public class VanillaBlockTagsProvider extends TagsProvider<Block> {
             .addTag(BlockTags.MUD)
             .addTag(BlockTags.MOSS_BLOCKS)
             .add(new BlockItemId[]{BlockItemIds.PODZOL});
+        this.tag(BlockTags.CANNOT_PLACE_BASALT_PILLAR_ON)
+            .add(BlockIds.LAVA)
+            .add(
+                BlockItemIds.BEDROCK,
+                BlockItemIds.MAGMA_BLOCK,
+                BlockItemIds.SOUL_SAND,
+                BlockItemIds.NETHER_BRICKS,
+                BlockItemIds.NETHER_BRICK_FENCE,
+                BlockItemIds.NETHER_BRICK_STAIRS,
+                BlockItemIds.NETHER_WART,
+                BlockItemIds.CHEST,
+                BlockItemIds.SPAWNER
+            );
         this.tag(BlockTags.CANDLE_CAKES).add(BlockIds.CANDLE_CAKE).addAll(BlockIds.DYED_CANDLE_CAKE);
         this.tag(BlockTags.CRYSTAL_SOUND_BLOCKS).add(BlockItemIds.AMETHYST_BLOCK, BlockItemIds.BUDDING_AMETHYST);
         this.tag(BlockTags.CAULDRONS)
@@ -864,8 +848,11 @@ public class VanillaBlockTagsProvider extends TagsProvider<Block> {
             .add(BlockItemIds.CHORUS_PLANT, BlockItemIds.CHORUS_FLOWER);
         this.tag(BlockTags.SWORD_INSTANTLY_MINES).add(new BlockItemId[]{BlockItemIds.BAMBOO}).add(BlockIds.BAMBOO_SAPLING);
         this.tag(BlockTags.SHEARS_EXTREME_BREAKING_SPEED).addTag(BlockTags.LEAVES);
-        this.tag(BlockTags.SHEARS_MAJOR_BREAKING_SPEED).addTag(BlockTags.WOOL);
+        this.tag(BlockTags.SHEARS_MAJOR_BREAKING_SPEED).addTag(BlockTags.WOOL).addTag(BlockTags.WOOL_SLABS).addTag(BlockTags.WOOL_STAIRS);
         this.tag(BlockTags.SHEARS_MINOR_BREAKING_SPEED).add(BlockItemIds.GLOW_LICHEN, BlockItemIds.VINE);
+        this.tag(BlockTags.TURNS_INTO_DIRT_PATH)
+            .add(BlockItemIds.GRASS_BLOCK, BlockItemIds.DIRT, BlockItemIds.PODZOL, BlockItemIds.COARSE_DIRT, BlockItemIds.MYCELIUM, BlockItemIds.ROOTED_DIRT);
+        this.tag(BlockTags.TURNS_INTO_FARMLAND).add(BlockItemIds.GRASS_BLOCK, BlockItemIds.DIRT_PATH, BlockItemIds.DIRT);
         this.tag(BlockTags.NEEDS_DIAMOND_TOOL)
             .add(BlockItemIds.OBSIDIAN, BlockItemIds.CRYING_OBSIDIAN, BlockItemIds.NETHERITE_BLOCK, BlockItemIds.RESPAWN_ANCHOR, BlockItemIds.ANCIENT_DEBRIS);
         this.tag(BlockTags.NEEDS_IRON_TOOL)
@@ -1561,9 +1548,11 @@ public class VanillaBlockTagsProvider extends TagsProvider<Block> {
                 BlockIds.PLAYER_WALL_HEAD,
                 BlockIds.CREEPER_WALL_HEAD,
                 BlockIds.DRAGON_WALL_HEAD,
-                BlockIds.PIGLIN_WALL_HEAD
+                BlockIds.PIGLIN_WALL_HEAD,
+                BlockIds.BAMBOO_SAPLING
             )
             .add(
+                BlockItemIds.COBWEB,
                 BlockItemIds.SNOW,
                 BlockItemIds.END_ROD,
                 BlockItemIds.CHORUS_PLANT,

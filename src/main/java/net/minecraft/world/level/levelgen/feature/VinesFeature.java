@@ -10,8 +10,7 @@ import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 
 public record VinesFeature() implements Feature {
-    public static final VinesFeature INSTANCE = new VinesFeature();
-    public static final MapCodec<VinesFeature> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<VinesFeature> CODEC = MapCodec.unit(VinesFeature::new);
 
     @Override
     public MapCodec<VinesFeature> codec() {
